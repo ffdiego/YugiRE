@@ -73,7 +73,7 @@ internal static class ExodiaChecks
             side0Deck: [five[4], filler]);
         var searchEvents = new List<DemoExodiaCompletion>();
         searched.ExodiaCompleted += searchEvents.Add;
-        check(searched.Summon(0, 0, 0, true, out _, [0]) &&
+        check(TurnFixture.Summon(searched, 0, 0, 0, true, out _, [0]) &&
               searched.PendingCardSelection is { Owner: 0,
                   Source: CardSelectionSource.Deck,
                   Destination: CardSelectionDestination.Hand } &&

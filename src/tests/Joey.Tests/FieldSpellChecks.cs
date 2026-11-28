@@ -166,7 +166,7 @@ internal static class FieldSpellChecks
                   $"Sogen side {side}: field removal is idempotent");
 
             var set = Duel(side, Sogen());
-            check(set.CanSetFromHand(0) && set.SetFromHand(0, out _) &&
+            check(set.CanSetFromHand(0) && TurnFixture.SetFromHand(set, 0, out _) &&
                   set.FieldSpells[side]?.Id == 332 && set.FieldSpellFaceDown[side] &&
                   set.ActiveFieldSpell is null && set.AttackValue(0, 0) == 800 &&
                   set.Graveyard(side).Count == 0,
@@ -187,7 +187,7 @@ internal static class FieldSpellChecks
 
             var fullSet = Duel(side, Sogen());
             for (int z = 0; z < 5; z++) fullSet.Spells[side, z] = Equipment();
-            check(fullSet.CanSetFromHand(0) && fullSet.SetFromHand(0, out _) &&
+            check(fullSet.CanSetFromHand(0) && TurnFixture.SetFromHand(fullSet, 0, out _) &&
                   fullSet.FieldSpellFaceDown[side] && fullSet.Hand.Count == 0,
                   $"Sogen side {side}: can set field while ordinary spell slots are full");
         }
@@ -199,9 +199,9 @@ internal static class FieldSpellChecks
               "Sogen: playing a second field replaces own first, never stacking bonuses");
 
         var ownOccupied = Duel(0, Sogen(), Sogen());
-        check(ownOccupied.SetFromHand(0, out _), "Sogen: prepare own field set");
+        check(TurnFixture.SetFromHand(ownOccupied, 0, out _), "Sogen: prepare own field set");
         string before = State(ownOccupied);
-        check(!ownOccupied.CanSetFromHand(0) && !ownOccupied.SetFromHand(0, out _) &&
+        check(!ownOccupied.CanSetFromHand(0) && !TurnFixture.SetFromHand(ownOccupied, 0, out _) &&
               State(ownOccupied) == before,
               "Sogen: cannot overwrite own set field by setting another; preserves state");
         check(ownOccupied.Play(0, out _) && ownOccupied.Graveyard(0).Single().Id == 332 &&
@@ -219,7 +219,7 @@ internal static class FieldSpellChecks
         check(enemy.Play(3, out _) && enemy.FieldSpells[0] is not null,
               "Sogen: first player activates field before opponent's turn");
         enemy.NextTurn();
-        check(enemy.SetFromHand(3, out _) && enemy.FieldSpellFaceDown[1] &&
+        check(TurnFixture.SetFromHand(enemy, 3, out _) && enemy.FieldSpellFaceDown[1] &&
               enemy.FieldSpells[0] is not null && enemy.Graveyard(0).Count == 0 &&
               enemy.ActiveFieldSpell is not null,
               "Sogen: setting an opposing field does not destroy the existing active field");
@@ -246,7 +246,7 @@ internal static class FieldSpellChecks
               "Sogen: a buffed Warrior changes actual battle damage in playable duel");
 
         var battleSet = Duel(1, Sogen());
-        check(battleSet.SetFromHand(0, out _) && battleSet.BeginBattle(out _),
+        check(TurnFixture.SetFromHand(battleSet, 0, out _) && battleSet.BeginBattle(out _),
               "Sogen: setup of set field before battle phase");
         before = State(battleSet);
         check(!battleSet.ActivateSetFieldSpell(out _) && State(battleSet) == before,

@@ -29,7 +29,7 @@ internal static class CardSelectionChecks
 
         var summon = DemoDuel.FromPartialObservation(0, [faith], Slots(), Slots(), 8000,
             side0Graveyard: [trap, spell1, spell2]);
-        check(summon.SetFromHand(0, out _), "Magician of Faith: Set before FLIP");
+        check(TurnFixture.SetFromHand(summon, 0, out _), "Magician of Faith: Set before FLIP");
         summon.NextTurn(); summon.NextTurn();
         check(summon.ChangePosition(0, out _) &&
               summon.PendingCardSelection is { Owner: 0,
@@ -52,7 +52,7 @@ internal static class CardSelectionChecks
 
         var duplicates = DemoDuel.FromPartialObservation(0, [faith], Slots(), Slots(), 8000,
             side0Graveyard: [spell1, spell1]);
-        duplicates.SetFromHand(0, out _); duplicates.NextTurn(); duplicates.NextTurn();
+        TurnFixture.SetFromHand(duplicates, 0, out _); duplicates.NextTurn(); duplicates.NextTurn();
         check(duplicates.ChangePosition(0, out _) &&
               duplicates.PendingCardSelection!.EligibleCards.Select(c => c.SourceIndex).SequenceEqual([0, 1]) &&
               duplicates.ResolveCardSelection(1, out _) && duplicates.HandFor(0).Count == 1 &&
@@ -61,7 +61,7 @@ internal static class CardSelectionChecks
 
         var darkness = DemoDuel.FromPartialObservation(0, [mask], Slots(), Slots(), 8000,
             side0Graveyard: [spell1, trap]);
-        darkness.SetFromHand(0, out _); darkness.NextTurn(); darkness.NextTurn();
+        TurnFixture.SetFromHand(darkness, 0, out _); darkness.NextTurn(); darkness.NextTurn();
         check(darkness.ChangePosition(0, out _) &&
               darkness.PendingCardSelection is { Owner: 0, Filter: CardSelectionFilter.Trap } &&
               darkness.PendingCardSelection.EligibleCards.Single().SourceIndex == 1 &&
@@ -71,7 +71,7 @@ internal static class CardSelectionChecks
 
         var empty = DemoDuel.FromPartialObservation(0, [mask], Slots(), Slots(), 8000,
             side0Graveyard: [spell1]);
-        empty.SetFromHand(0, out _); empty.NextTurn(); empty.NextTurn();
+        TurnFixture.SetFromHand(empty, 0, out _); empty.NextTurn(); empty.NextTurn();
         check(empty.ChangePosition(0, out _) && empty.PendingCardSelection is null &&
               empty.HandFor(0).Count == 0 && empty.Graveyard(0).Single() == spell1 &&
               empty.EndTurn(out _),

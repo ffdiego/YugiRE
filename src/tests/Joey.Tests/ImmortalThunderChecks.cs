@@ -82,7 +82,7 @@ internal static class ImmortalThunderChecks
         var tribute = DemoDuel.FromPartialObservation(0, [highLevel], Slots(immortal), Slots(), 8000);
         Hide(tribute,0);
         check(tribute.RevealMonsterByEffect(0,0,out _) &&
-              tribute.Summon(0,0,0,true,out _,tributeZones: [0]) &&
+              TurnFixture.Summon(tribute, 0,0,0,true,out _,tributeZones: [0]) &&
               tribute.Graveyard(0).SequenceEqual([immortal]) &&
               tribute.Monsters[0,0] == highLevel &&
               tribute.Life.SequenceEqual([6000,8000]) &&

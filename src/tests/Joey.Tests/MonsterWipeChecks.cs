@@ -102,7 +102,7 @@ internal static class MonsterWipeChecks
 
         var setSpell = DemoDuel.FromPartialObservation(0, [darkHole],
             Slots(own), Slots(attacker), 8000);
-        check(setSpell.SetFromHand(0, out _) && setSpell.Spells[0, 0] == darkHole &&
+        check(TurnFixture.SetFromHand(setSpell, 0, out _) && setSpell.Spells[0, 0] == darkHole &&
               setSpell.SpellFaceDown[0, 0] &&
               setSpell.LastMonsterWipe is null && setSpell.Monsters[0, 0] == own,
               "Dark Hole: setting a normal Spell never destroys monsters");
@@ -118,7 +118,7 @@ internal static class MonsterWipeChecks
         var emptyBoard = DemoDuel.FromPartialObservation(0, [darkHole],
             Slots(), Slots(), 8000);
         check(!emptyBoard.CanActivateFromHand(0) && !emptyBoard.Play(0, out _) &&
-              emptyBoard.SetFromHand(0, out _) &&
+              TurnFixture.SetFromHand(emptyBoard, 0, out _) &&
               !emptyBoard.ActivateSetSpell(0, out _) &&
               emptyBoard.Spells[0, 0] == darkHole &&
               emptyBoard.SpellFaceDown[0, 0] &&
@@ -204,7 +204,7 @@ internal static class MonsterWipeChecks
         set.MonsterFaceDown[0, 0] = set.DefensePosition[0, 0] = true;
         check(!set.CanActivateFromHand(0) && !set.Play(0, out _) &&
               set.Hand.Single() == warriorElimination && set.Graveyard(1).Count == 0 &&
-              set.SetFromHand(0, out _) && !set.ActivateSetSpell(0, out _) &&
+              TurnFixture.SetFromHand(set, 0, out _) && !set.ActivateSetSpell(0, out _) &&
               set.SpellFaceDown[1, 0] && set.Spells[1, 0] == warriorElimination &&
               set.LastMonsterWipe is null,
             "Warrior Elimination: a hidden Warrior is insufficient and failed activations preserve the spell");

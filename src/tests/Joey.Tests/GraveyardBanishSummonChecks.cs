@@ -45,7 +45,7 @@ internal static class GraveyardBanishSummonChecks
 
         var afterNormal = DemoDuel.FromPartialObservation(0,[normal,necro],Slots(),Slots(),8000,
             side0Graveyard:[a,b,c]);
-        check(afterNormal.Summon(0,0,0,true,out _) &&
+        check(TurnFixture.Summon(afterNormal, 0,0,0,true,out _) &&
               afterNormal.CanSpecialSummonByGraveyardBanish(0) &&
               afterNormal.SpecialSummonByGraveyardBanish(0,1,afterNormal.Hand[0],
                 afterNormal.GraveyardBanishSummonCandidates(0),true,out _) &&

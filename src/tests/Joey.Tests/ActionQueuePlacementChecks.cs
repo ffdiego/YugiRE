@@ -87,7 +87,7 @@ internal static class ActionQueuePlacementChecks
             var queue = queued.CreatePrimitiveActionQueue();
             foreach (var zone in new[] { DuelZone.SpellTrap, DuelZone.FieldSpell })
             {
-                check(legacy.SetFromHand(0, out _) && queued.TryQueueSpellTrapSet(0, out _),
+                check(TurnFixture.SetFromHand(legacy, 0, out _) && queued.TryQueueSpellTrapSet(0, out _),
                     "C12 Set: both admission paths");
                 var entry = queue.Trace.Last(x => x.Stage == ActionTraceStage.Admitted).Entry;
                 var cue = queued.DescribeActionPresentation(entry.Command);

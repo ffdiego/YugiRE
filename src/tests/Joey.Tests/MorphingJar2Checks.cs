@@ -31,7 +31,7 @@ internal static class MorphingJar2Checks
               "Morphing Jar #2: exact Joey resource ID; not Morphing Jar or unsupported cards");
 
         var flip = DemoDuel.FromPartialObservation(0, [jar], Slots(), Slots(), 8000);
-        check(flip.SetFromHand(0, out _) && flip.MonsterFaceDown[0, 0] &&
+        check(TurnFixture.SetFromHand(flip, 0, out _) && flip.MonsterFaceDown[0, 0] &&
               !flip.ChangePosition(0, out _), "Morphing Jar #2: cannot Flip Summon in set turn");
         flip.NextTurn(); flip.NextTurn();
         check(flip.ChangePosition(0, out _) &&

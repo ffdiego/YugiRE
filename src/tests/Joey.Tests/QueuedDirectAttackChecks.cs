@@ -27,7 +27,7 @@ internal static class QueuedDirectAttackChecks
             var gate = new Gate { Release = true };
             var console = new DuelConsoleSession(duel, gate);
             var queue = console.Queue;
-            check(duel.SetFromHand(0, out _) && duel.SetFromHand(0, out _) &&
+            check(TurnFixture.SetFromHand(duel, 0, out _) && TurnFixture.SetFromHand(duel, 0, out _) &&
                 TurnFixture.End(duel, out _) && TurnFixture.Battle(duel, true, out _), "Queued Trap fixture");
             gate.Release = false;
             check(console.Execute("attack 2 direct").Enqueued &&
@@ -133,7 +133,7 @@ internal static class QueuedDirectAttackChecks
             var gate = new Gate { Release = true };
             var console = new DuelConsoleSession(duel, gate);
             var queue = console.Queue;
-            check(duel.SetFromHand(0, out _) && TurnFixture.End(duel, out _) && TurnFixture.Battle(duel, true, out _),
+            check(TurnFixture.SetFromHand(duel, 0, out _) && TurnFixture.End(duel, out _) && TurnFixture.Battle(duel, true, out _),
                 "Queued Mirror Force fixture");
 
             check(console.Execute("attack 2 direct").Enqueued, "Direct response accepts other supported normal allies");
@@ -197,10 +197,10 @@ internal static class QueuedDirectAttackChecks
                 side0Deck: side == 0 ? [attackingSideTrap] : [],
                 side1Deck: side == 1 ? [attackingSideTrap] : []);
             var queue = duel.Actions;
-            check(duel.SetFromHand(0, out _) && duel.SetFromHand(0, out _) && TurnFixture.End(duel, out _) &&
+            check(TurnFixture.SetFromHand(duel, 0, out _) && TurnFixture.SetFromHand(duel, 0, out _) && TurnFixture.End(duel, out _) &&
                 duel.TryQueueTurnDraw(out _, ActionOrigin.Test), "Both sides prepare back-row cards");
             Drain(queue);
-            check(duel.SetFromHand(0, out _) && TurnFixture.Battle(duel, true, out _), "Both sides set back-row cards");
+            check(TurnFixture.SetFromHand(duel, 0, out _) && TurnFixture.Battle(duel, true, out _), "Both sides set back-row cards");
             int baseline = queue.Trace.Count;
             duel.SpellFaceDown[responder, 0] = false;
             check(!duel.TryQueueDirectAttack(2, out _) && queue.Trace.Count == baseline,
@@ -264,7 +264,7 @@ internal static class QueuedDirectAttackChecks
             check(duel.TryQueueEquipment(DuelZone.Hand, 0, side, 2, out _),
                 "Mage Power can equip the opposing monster");
             Drain(queue);
-            check(duel.SetFromHand(0, out _) && TurnFixture.End(duel, out _) && TurnFixture.Battle(duel, true, out _) &&
+            check(TurnFixture.SetFromHand(duel, 0, out _) && TurnFixture.End(duel, out _) && TurnFixture.Battle(duel, true, out _) &&
                 duel.AttackValue(side, 2) == 2400 && duel.TryQueueDirectAttack(2, out _),
                 "Equipped direct attack admits the current ATK and the Set response");
             Drain(queue);

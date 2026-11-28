@@ -43,7 +43,7 @@ internal static class FusionChecks
 
         var repeat = DemoDuel.FromPartialObservation(0, [spell, dragon, dragon],
             [filler, filler, dragon, filler, filler], empty, 8000, side0FusionDeck: [twin, twin]);
-        check(repeat.SetFromHand(0, out _) && repeat.ActivateSetSpell(0, out _) &&
+        check(TurnFixture.SetFromHand(repeat, 0, out _) && repeat.ActivateSetSpell(0, out _) &&
               repeat.PendingFusionSummon is { FromSet: true, Options.Count: 2 },
             "Fusion: a same-turn Set can activate on a full board if a material frees a zone");
         var second = repeat.PendingFusionSummon!.Options[1];
@@ -136,7 +136,7 @@ internal static class FusionChecks
                 side1FusionDeck: side == 1 ? [thousand, thousand] : null);
             d.MonsterFaceDown[side, 0] = true;
             if (gate) check(d.Play(0, out _) && d.BeginFusionGate(side, out _), "Queued Fusion Gate fixture");
-            else if (set) check(d.SetFromHand(0, out _) && d.ActivateSetSpell(0, out _), "Queued Fusion Set fixture");
+            else if (set) check(TurnFixture.SetFromHand(d, 0, out _) && d.ActivateSetSpell(0, out _), "Queued Fusion Set fixture");
             else check(d.Play(0, out _), "Queued Fusion hand fixture");
             var request = d.PendingFusionSummon!;
             var choice = request.Options[1];
@@ -351,7 +351,7 @@ internal static class FusionChecks
         Card?[] empty = new Card?[5];
         var duel = DemoDuel.FromPartialObservation(0, [gate, faith, baby, wizard],
             [witch, null, null, null, null], empty, 8000, side0Deck: [filler], side0FusionDeck: [king, thousand]);
-        check(duel.SetFromHand(0, out _) && !duel.CanUseFusionGate(0) &&
+        check(TurnFixture.SetFromHand(duel, 0, out _) && !duel.CanUseFusionGate(0) &&
               !duel.BeginFusionGate(0, out _) && duel.ActivateSetFieldSpell(out _) &&
               duel.PendingFusionSummon is null && duel.CanUseFusionGate(0) && duel.BeginFusionGate(0, out _),
             "Fusion Gate: a set Gate cannot fuse until activated in its Field Zone");

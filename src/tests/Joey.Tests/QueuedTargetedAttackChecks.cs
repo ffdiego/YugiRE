@@ -30,7 +30,7 @@ internal static class QueuedTargetedAttackChecks
             var gate = new Gate { Release = true };
             var console = new DuelConsoleSession(duel, gate);
             var queue = console.Queue;
-            check(duel.SetFromHand(0, out _) && duel.SetFromHand(0, out _) &&
+            check(TurnFixture.SetFromHand(duel, 0, out _) && TurnFixture.SetFromHand(duel, 0, out _) &&
                 TurnFixture.End(duel, out _) && TurnFixture.Battle(duel, true, out _),
                 "Targeted attack response fixture");
             gate.Release = false;

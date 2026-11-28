@@ -29,7 +29,7 @@ internal static class QueuedFlipFieldChecks
             var d=DemoDuel.FromPartialObservation(enemy,[Spell(332),Spell(1056,21),Spell(300)],
                 side==0?Slots(Monster(id),Monster(24)):Slots(Monster(25)),
                 side==1?Slots(Monster(id),Monster(24)):Slots(Monster(25)),8000,equipmentContextResolved:true);
-            check(d.SetFromHand(0,out _)&&d.SetFromHand(0,out _)&&d.Equip(0,side,1,out _),
+            check(TurnFixture.SetFromHand(d, 0,out _)&&TurnFixture.SetFromHand(d, 0,out _)&&d.Equip(0,side,1,out _),
                 "FLIP pair tracked FIELD, Set trap and equip");
             d.NextTurn();
             d.MonsterFaceDown[side,0]=d.DefensePosition[side,0]=true;
@@ -77,7 +77,7 @@ internal static class QueuedFlipFieldChecks
             int enemy=1-side;
             var d=DemoDuel.FromPartialObservation(enemy,[Spell(332),Spell(1056,21)],
                 side==0?Slots(Monster(id)):Slots(),side==1?Slots(Monster(id)):Slots(),8000);
-            check(d.SetFromHand(0,out _)&&d.SetFromHand(0,out _),"CPU pair fixture");
+            check(TurnFixture.SetFromHand(d, 0,out _)&&TurnFixture.SetFromHand(d, 0,out _),"CPU pair fixture");
             d.NextTurn();
             d.MonsterFaceDown[side,0]=d.DefensePosition[side,0]=true;
             var q=d.CreatePrimitiveActionQueue();d.TryQueueChangePosition(0,out _);Drain(q);
@@ -96,7 +96,7 @@ internal static class QueuedFlipFieldChecks
 
         var stale=DemoDuel.FromPartialObservation(1,[Spell(1056,21),Spell(1056,21)],
             Slots(Monster(585)),Slots(),8000);
-        check(stale.SetFromHand(0,out _)&&stale.SetFromHand(0,out _),"Stale pair fixture");
+        check(TurnFixture.SetFromHand(stale, 0,out _)&&TurnFixture.SetFromHand(stale, 0,out _),"Stale pair fixture");
         stale.NextTurn();
         stale.MonsterFaceDown[0,0]=stale.DefensePosition[0,0]=true;
         var sq=stale.CreatePrimitiveActionQueue();stale.TryQueueChangePosition(0,out _);Drain(sq);

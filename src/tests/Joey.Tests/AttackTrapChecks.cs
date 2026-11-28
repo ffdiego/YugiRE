@@ -45,7 +45,7 @@ internal static class AttackTrapChecks
         wipe.MonsterFaceDown[0, 0] = wipe.DefensePosition[0, 0] = true;
         wipe.DefensePosition[1, 2] = true;
         wipe.MonsterFaceDown[1, 3] = wipe.DefensePosition[1, 3] = true;
-        check(wipe.SetFromHand(0, out _) && wipe.Spells[0, 0] == mirror &&
+        check(TurnFixture.SetFromHand(wipe, 0, out _) && wipe.Spells[0, 0] == mirror &&
               wipe.SpellFaceDown[0, 0] && wipe.PendingAttackResponse is null,
               "Mirror Force: Set does not activate Trap or consume an attack");
         wipe.NextTurn();
@@ -98,7 +98,7 @@ internal static class AttackTrapChecks
             Slots(mask), Slots(attacker), 8000,
             side0Graveyard: [trapInGrave]);
         passed.MonsterFaceDown[0, 0] = passed.DefensePosition[0, 0] = true;
-        passed.SetFromHand(0, out _);
+        TurnFixture.SetFromHand(passed, 0, out _);
         passed.NextTurn();
         check(passed.BeginBattle(out _) && passed.Attack(0, 0, out _) &&
               passed.PendingAttackResponse is not null &&
@@ -122,7 +122,7 @@ internal static class AttackTrapChecks
         // Response also applies to direct attack, before LP is touched.
         var direct = DemoDuel.FromPartialObservation(0, [mirror],
             Slots(), Slots(attacker), 8000);
-        direct.SetFromHand(0, out _); direct.NextTurn();
+        TurnFixture.SetFromHand(direct, 0, out _); direct.NextTurn();
         check(direct.BeginBattle(out _) && direct.Attack(0, -1, out _) &&
               direct.PendingAttackResponse is { Attack: { DirectAttack: true, TargetZone: -1 } } &&
               direct.Life.SequenceEqual([8000, 8000]) &&
@@ -135,7 +135,7 @@ internal static class AttackTrapChecks
 
         var directPass = DemoDuel.FromPartialObservation(0, [mirror],
             Slots(), Slots(attacker), 8000);
-        directPass.SetFromHand(0, out _); directPass.NextTurn();
+        TurnFixture.SetFromHand(directPass, 0, out _); directPass.NextTurn();
         check(directPass.BeginBattle(out _) && directPass.Attack(0, -1, out _) &&
               directPass.PassAttackResponse(out _) &&
               directPass.Life[0] == 6000 && directPass.Life[1] == 8000 &&
@@ -147,7 +147,7 @@ internal static class AttackTrapChecks
         // A Trap with the right resource ID but wrong DAT class cannot react.
         var wrong = DemoDuel.FromPartialObservation(0, [wrongClass],
             Slots(own), Slots(attacker), 8000);
-        wrong.SetFromHand(0, out _); wrong.NextTurn();
+        TurnFixture.SetFromHand(wrong, 0, out _); wrong.NextTurn();
         check(wrong.BeginBattle(out _) && wrong.Attack(0, 0, out _) &&
               wrong.PendingAttackResponse is null &&
               wrong.Spells[0, 0] == wrongClass &&
@@ -164,7 +164,7 @@ internal static class AttackTrapChecks
         var triggers = DemoDuel.FromPartialObservation(0, [mirror],
             Slots(own), Slots(attacker, sangan, witch), 8000,
             side1Deck: [lowAtk, lowDef]);
-        triggers.SetFromHand(0, out _); triggers.NextTurn();
+        TurnFixture.SetFromHand(triggers, 0, out _); triggers.NextTurn();
         check(triggers.BeginBattle(out _) && triggers.Attack(0, 0, out _) &&
               triggers.ActivateAttackTrap(0, 0, out _) &&
               triggers.Graveyard(1).SequenceEqual([attacker, sangan, witch]) &&

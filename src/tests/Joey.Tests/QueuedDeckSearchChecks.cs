@@ -27,7 +27,7 @@ internal static class QueuedDeckSearchChecks
             Card[] deck = [Monster(24), Spell(1003), Monster(25)];
             var duel = DemoDuel.FromPartialObservation(side, [Spell(DeckSearchSpellRules.FusionSage)],
                 Slots(), Slots(), 8000, side0Deck: side == 0 ? deck : null, side1Deck: side == 1 ? deck : null);
-            if (set) check(duel.SetFromHand(0, out _), "CPU Fusion Sage Set fixture");
+            if (set) check(TurnFixture.SetFromHand(duel, 0, out _), "CPU Fusion Sage Set fixture");
             check(duel.Draw(out _), "CPU Fusion Sage Draw fixture");
             var queue = duel.CreatePrimitiveActionQueue();
             var cpu = new CpuDuelController(side);

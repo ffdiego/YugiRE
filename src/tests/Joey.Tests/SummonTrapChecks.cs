@@ -36,7 +36,7 @@ internal static class SummonTrapChecks
             int owner = 1 - summoner;
             var duel = DemoDuel.FromPartialObservation(owner, [trapHole], Slots(), Slots(), 8000,
                 side0Deck: summoner == 0 ? [senju, ritual] : [], side1Deck: summoner == 1 ? [senju, ritual] : []);
-            check(duel.SetFromHand(0, out _) && duel.EndTurn(out _) && duel.Draw(out _), "Queued Trap Hole fixture");
+            check(TurnFixture.SetFromHand(duel, 0, out _) && duel.EndTurn(out _) && duel.Draw(out _), "Queued Trap Hole fixture");
             var gate = new ResponseGate { WaitingFor = nameof(SummonCommand) };
             var console = new DuelConsoleSession(duel, gate);
             var queue = console.Queue;
@@ -98,7 +98,7 @@ internal static class SummonTrapChecks
         var low = Monster(11, 102);
         var wipe = DemoDuel.FromPartialObservation(0, [torrential], Slots(sangan), Slots(witch), 8000,
             side0Deck: [low], side1Deck: [strong, low]);
-        check(wipe.SetFromHand(0, out _) && wipe.EndTurn(out _) && wipe.Draw(out _), "Queued Torrential fixture");
+        check(TurnFixture.SetFromHand(wipe, 0, out _) && wipe.EndTurn(out _) && wipe.Draw(out _), "Queued Torrential fixture");
         var wipeGate = new ResponseGate();
         var wipeConsole = new DuelConsoleSession(wipe, wipeGate);
         check(wipeConsole.Execute("summon 0 1").Enqueued, "Queued Torrential fixture summons");
@@ -144,7 +144,7 @@ internal static class SummonTrapChecks
                 summoner == 1 ? Slots(null, null, monster) : Slots(), 8000,
                 side0Deck: summoner == 0 ? [drawCard] : [], side1Deck: summoner == 1 ? [drawCard] : []);
             duel.MonsterFaceDown[summoner, 2] = duel.DefensePosition[summoner, 2] = true;
-            check(duel.SetFromHand(0, out _) && duel.EndTurn(out _), "Queued Flip Summon fixture");
+            check(TurnFixture.SetFromHand(duel, 0, out _) && duel.EndTurn(out _), "Queued Flip Summon fixture");
             var gate = new ResponseGate { WaitingFor = nameof(FlipCommand) };
             var console = new DuelConsoleSession(duel, gate);
             var queue = console.Queue;
@@ -202,7 +202,7 @@ internal static class SummonTrapChecks
         var torrential = Trap(SummonTrapRules.TorrentialTribute, 272);
         var duel = DemoDuel.FromPartialObservation(0, [torrential], Slots(), Slots(immortal), 8000);
         duel.MonsterFaceDown[1, 0] = duel.DefensePosition[1, 0] = true;
-        check(duel.SetFromHand(0, out _) && duel.EndTurn(out _), "Queued Flip batch response fixture");
+        check(TurnFixture.SetFromHand(duel, 0, out _) && duel.EndTurn(out _), "Queued Flip batch response fixture");
         var gate = new ResponseGate { WaitingFor = nameof(HealCommand) };
         var console = new DuelConsoleSession(duel, gate);
         var queue = console.Queue;
@@ -243,7 +243,7 @@ internal static class SummonTrapChecks
                 side0Deck: side == 0 ? [searchResult] : [], side1Deck: side == 1 ? [searchResult] : [],
                 side0Graveyard: side == 0 ? graveyard : [], side1Graveyard: side == 1 ? graveyard : []);
             duel.MonsterFaceDown[side, 0] = duel.DefensePosition[side, 0] = true;
-            check(duel.SetFromHand(0, out _) && duel.EndTurn(out _) &&
+            check(TurnFixture.SetFromHand(duel, 0, out _) && duel.EndTurn(out _) &&
                 duel.TryCaptureCardTarget(side, DuelZone.Graveyard, 2, out _), "FLIP recovery response fixture");
             duel.TryCaptureCardTarget(side, DuelZone.Graveyard, 2, out var secondCopy);
 
@@ -296,7 +296,7 @@ internal static class SummonTrapChecks
                 side == 0 ? Slots(vermin) : Slots(), side == 1 ? Slots(vermin) : Slots(), 8000,
                 side0Deck: side == 0 ? deck : [], side1Deck: side == 1 ? deck : []);
             duel.MonsterFaceDown[side, 0] = duel.DefensePosition[side, 0] = true;
-            check(duel.SetFromHand(0, out _) && duel.EndTurn(out _), "Bubonic response fixture");
+            check(TurnFixture.SetFromHand(duel, 0, out _) && duel.EndTurn(out _), "Bubonic response fixture");
             check(duel.TryCaptureCardTarget(side, DuelZone.Deck, 1, out var secondCopy),
                 "Bubonic fixture has two deck occurrences");
 
@@ -353,7 +353,7 @@ internal static class SummonTrapChecks
                 side == 0 ? Slots(flip) : Slots(), side == 1 ? Slots(flip) : Slots(), 8000);
             duel.MonsterFaceDown[side, 0] = duel.DefensePosition[side, 0] = true;
             for (int i = 0; i < hand.Length; i++)
-                check(duel.SetFromHand(0, out _), "Spell/Trap FLIP response fixture sets a Trap");
+                check(TurnFixture.SetFromHand(duel, 0, out _), "Spell/Trap FLIP response fixture sets a Trap");
             check(duel.EndTurn(out _), "Spell/Trap FLIP response fixture ends setup turn");
 
             var gate = new ResponseGate();
@@ -421,7 +421,7 @@ internal static class SummonTrapChecks
             var duel = DemoDuel.FromPartialObservation(responder, [trap],
                 Slots(side == 0 ? flip : target), Slots(side == 1 ? flip : target), 8000);
             duel.MonsterFaceDown[side, 0] = duel.DefensePosition[side, 0] = true;
-            check(duel.SetFromHand(0, out _) && duel.EndTurn(out _) &&
+            check(TurnFixture.SetFromHand(duel, 0, out _) && duel.EndTurn(out _) &&
                 duel.TryCaptureCardTarget(responder, DuelZone.Monster, 0, out _), "Monster FLIP response fixture");
             duel.TryCaptureCardTarget(responder, DuelZone.Monster, 0, out var targetOccurrence);
 
@@ -515,13 +515,13 @@ internal static class SummonTrapChecks
         // The first player sets; the second player successfully Summons.
         var normal = DemoDuel.FromPartialObservation(0, [trapHole], Slots(), Slots(), 8000,
             side1Deck: [exact]);
-        check(normal.SetFromHand(0, out _) &&
+        check(TurnFixture.SetFromHand(normal, 0, out _) &&
               normal.SpellFaceDown[0, 0] &&
               normal.PendingSummonResponse is null &&
               !normal.CanActivateFromHand(0),
               "Trap Hole: setting a Trap never activates it");
         normal.NextTurn();
-        check(normal.Draw(out _) && normal.SummonLeftmost(0, false, out _) &&
+        check(normal.Draw(out _) && TurnFixture.SummonLeftmost(normal, 0, false, out _) &&
               normal.PendingSummonResponse is
                   { Summon: { Player: 1, Zone: 0, Kind: DemoSummonKind.Normal } } &&
               normal.PendingSummonResponse.EligibleTraps.Single().Owner == 0 &&
@@ -545,8 +545,8 @@ internal static class SummonTrapChecks
         // its controller's own successful Summon (Torrential).
         var fresh = DemoDuel.FromPartialObservation(0, [torrential, strong],
             Slots(), Slots(), 8000);
-        check(fresh.SetFromHand(0, out _) &&
-              fresh.SummonLeftmost(0, false, out _) &&
+        check(TurnFixture.SetFromHand(fresh, 0, out _) &&
+              TurnFixture.SummonLeftmost(fresh, 0, false, out _) &&
               fresh.PendingSummonResponse is null &&
               fresh.Spells[0, 0] == torrential &&
               fresh.Monsters[0, 0] == strong &&
@@ -558,11 +558,11 @@ internal static class SummonTrapChecks
         var field = new Card(490, 332, "Sogen", "", 22u << 20);
         var buffed = DemoDuel.FromPartialObservation(0, [trapHole, field], Slots(),
             Slots(), 8000, side1Deck: [warrior], equipmentContextResolved: true);
-        check(buffed.SetFromHand(0, out _) && buffed.Play(0, out _) &&
+        check(TurnFixture.SetFromHand(buffed, 0, out _) && buffed.Play(0, out _) &&
               buffed.AttackValue(1, 0) == 0,
               "Trap Hole: prior set and field buff are legal setup");
         buffed.NextTurn();
-        check(buffed.Draw(out _) && buffed.SummonLeftmost(0, false, out _) &&
+        check(buffed.Draw(out _) && TurnFixture.SummonLeftmost(buffed, 0, false, out _) &&
               buffed.AttackValue(1, 0) == 1100 &&
               buffed.PendingSummonResponse is not null &&
               buffed.ActivateSummonTrap(0, 0, out _) &&
@@ -571,15 +571,15 @@ internal static class SummonTrapChecks
 
         var low = DemoDuel.FromPartialObservation(0, [trapHole], Slots(), Slots(), 8000,
             side1Deck: [small]);
-        low.SetFromHand(0, out _); low.NextTurn(); low.Draw(out _);
-        check(low.SummonLeftmost(0, false, out _) &&
+        TurnFixture.SetFromHand(low, 0, out _); low.NextTurn(); low.Draw(out _);
+        check(TurnFixture.SummonLeftmost(low, 0, false, out _) &&
               low.PendingSummonResponse is null &&
               low.Spells[0, 0] == trapHole && low.Monsters[1, 0] == small,
               "Trap Hole: a Normal Summon below 1000 ATK opens no response");
 
         var flip = DemoDuel.FromPartialObservation(0, [trapHole], Slots(),
             Slots(exact), 8000);
-        flip.SetFromHand(0, out _); flip.NextTurn();
+        TurnFixture.SetFromHand(flip, 0, out _); flip.NextTurn();
         flip.MonsterFaceDown[1, 0] = flip.DefensePosition[1, 0] = true;
         check(flip.ChangePosition(0, out _) &&
               flip.PendingSummonResponse is
@@ -592,7 +592,7 @@ internal static class SummonTrapChecks
 
         var external = DemoDuel.FromPartialObservation(0, [trapHole], Slots(),
             Slots(exact), 8000);
-        external.SetFromHand(0, out _); external.NextTurn();
+        TurnFixture.SetFromHand(external, 0, out _); external.NextTurn();
         external.MonsterFaceDown[1, 0] = true;
         check(external.RevealMonsterByEffect(1, 0, out _) &&
               external.PendingSummonResponse is null && external.Spells[0, 0] == trapHole,
@@ -600,8 +600,8 @@ internal static class SummonTrapChecks
 
         var faceDownSet = DemoDuel.FromPartialObservation(0, [trapHole], Slots(),
             Slots(), 8000, side1Deck: [strong]);
-        faceDownSet.SetFromHand(0, out _); faceDownSet.NextTurn(); faceDownSet.Draw(out _);
-        check(faceDownSet.SetFromHand(0, out _) &&
+        TurnFixture.SetFromHand(faceDownSet, 0, out _); faceDownSet.NextTurn(); faceDownSet.Draw(out _);
+        check(TurnFixture.SetFromHand(faceDownSet, 0, out _) &&
               faceDownSet.PendingSummonResponse is null &&
               faceDownSet.Spells[0, 0] == trapHole,
               "Trap Hole: opponent setting a monster face-down does not activate a response");
@@ -611,9 +611,9 @@ internal static class SummonTrapChecks
         var wipe = DemoDuel.FromPartialObservation(0, [torrential],
             Slots(sangan), Slots(witch), 8000,
             side0Deck: [eligibleSangan], side1Deck: [strong, eligibleWitch]);
-        check(wipe.SetFromHand(0, out _), "Torrential: set card before opponent turn");
+        check(TurnFixture.SetFromHand(wipe, 0, out _), "Torrential: set card before opponent turn");
         wipe.NextTurn();
-        check(wipe.Draw(out _) && wipe.SummonLeftmost(0, false, out _) &&
+        check(wipe.Draw(out _) && TurnFixture.SummonLeftmost(wipe, 0, false, out _) &&
               wipe.PendingSummonResponse is { Summon: { Player: 1 } } &&
               wipe.PendingSummonResponse.EligibleTraps.Single().Trap == torrential &&
               wipe.ActivateSummonTrap(0, 0, out _) &&
@@ -639,8 +639,8 @@ internal static class SummonTrapChecks
 
         var self = DemoDuel.FromPartialObservation(0, [torrential, strong],
             Slots(small), Slots(exact), 8000);
-        self.SetFromHand(0, out _); self.NextTurn(); self.NextTurn();
-        check(self.SummonLeftmost(0, false, out _) &&
+        TurnFixture.SetFromHand(self, 0, out _); self.NextTurn(); self.NextTurn();
+        check(TurnFixture.SummonLeftmost(self, 0, false, out _) &&
               self.PendingSummonResponse is { Summon: { Player: 0 } } &&
               self.PendingSummonResponse.EligibleTraps.Single().Owner == 0 &&
               self.ActivateSummonTrap(0, 0, out _) &&
@@ -649,8 +649,8 @@ internal static class SummonTrapChecks
 
         var passed = DemoDuel.FromPartialObservation(0, [trapHole],
             Slots(), Slots(), 8000, side1Deck: [senju, ritual]);
-        passed.SetFromHand(0, out _); passed.NextTurn(); passed.Draw(out _);
-        check(passed.SummonLeftmost(0, false, out _) &&
+        TurnFixture.SetFromHand(passed, 0, out _); passed.NextTurn(); passed.Draw(out _);
+        check(TurnFixture.SummonLeftmost(passed, 0, false, out _) &&
               passed.PendingSummonResponse is not null &&
               passed.PendingCardSelection is null &&
               passed.PassSummonResponse(out _) &&
@@ -664,8 +664,8 @@ internal static class SummonTrapChecks
 
         var triggered = DemoDuel.FromPartialObservation(0, [trapHole],
             Slots(), Slots(), 8000, side1Deck: [senju, ritual]);
-        triggered.SetFromHand(0, out _); triggered.NextTurn(); triggered.Draw(out _);
-        check(triggered.SummonLeftmost(0, false, out _) &&
+        TurnFixture.SetFromHand(triggered, 0, out _); triggered.NextTurn(); triggered.Draw(out _);
+        check(TurnFixture.SummonLeftmost(triggered, 0, false, out _) &&
               triggered.PendingSummonResponse is not null &&
               triggered.ActivateSummonTrap(0, 0, out _) &&
               triggered.Monsters[1, 0] is null &&

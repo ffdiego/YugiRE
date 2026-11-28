@@ -67,7 +67,7 @@ internal static class NormalMonsterPlayabilityChecks
             new Card?[5], 8000);
         if (required > 0)
             check(!noTributes.CanSummonFromHand(0) &&
-                  !noTributes.Summon(0, 0, 0, true, out _) &&
+                  !TurnFixture.Summon(noTributes, 0, 0, 0, true, out _) &&
                   noTributes.Hand.Single() == card && noTributes.Graveyard(0).Count == 0,
                   $"{label}: high-level monster never bypasses tributes");
         var duel = DemoDuel.FromPartialObservation(0, [card], Tributes(required),
@@ -75,7 +75,7 @@ internal static class NormalMonsterPlayabilityChecks
         Card physical = duel.Hand[0];
         int zone = required == 2 ? 1 : 0;
         check(duel.CanSummonFromHand(0) &&
-              duel.Summon(0, 0, zone, true, out _, paid) &&
+              TurnFixture.Summon(duel, 0, 0, zone, true, out _, paid) &&
               ReferenceEquals(duel.Monsters[0, zone], physical) && duel.Hand.Count == 0 &&
               duel.Graveyard(0).Count == required &&
               duel.AttackValue(0, zone) == card.Attack &&
@@ -89,7 +89,7 @@ internal static class NormalMonsterPlayabilityChecks
               $"{label}: normal monster can declare a direct attack");
         var set = DemoDuel.FromPartialObservation(0, [card], Tributes(required),
             new Card?[5], 8000);
-        check(set.CanSetFromHand(0) && set.SetFromHand(0, out _, paid) &&
+        check(set.CanSetFromHand(0) && TurnFixture.SetFromHand(set, 0, out _, paid) &&
               set.Monsters[0, 0] == card && set.DefensePosition[0, 0] &&
               set.MonsterFaceDown[0, 0] && set.Hand.Count == 0 &&
               set.Graveyard(0).Count == required &&

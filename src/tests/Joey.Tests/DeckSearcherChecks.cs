@@ -58,7 +58,7 @@ internal static class DeckSearcherChecks
 
         var witchDuel = DemoDuel.FromPartialObservation(0, [oneTribute], Slots(witch), Slots(), 8000,
             side0Deck: [strong, lowAtk, lowDef, nonMonster, weak]);
-        check(witchDuel.Summon(0, 0, 0, true, out _, [0]) &&
+        check(TurnFixture.Summon(witchDuel, 0, 0, 0, true, out _, [0]) &&
               witchDuel.PendingCardSelection is { Owner: 0,
                   Filter: CardSelectionFilter.MonsterDefenseAtMost1500,
                   EffectResourceId: 573 } &&
@@ -73,7 +73,7 @@ internal static class DeckSearcherChecks
 
         var noTarget = DemoDuel.FromPartialObservation(0, [oneTribute], Slots(sangan), Slots(), 8000,
             side0Deck: [strong, nonMonster]);
-        check(noTarget.Summon(0, 0, 0, true, out _, [0]) &&
+        check(TurnFixture.Summon(noTarget, 0, 0, 0, true, out _, [0]) &&
               noTarget.PendingCardSelection is null && noTarget.Graveyard(0).Single() == sangan &&
               noTarget.DeckCount(0) == 2 && noTarget.HandFor(0).Count == 0 &&
               noTarget.EndTurn(out _),
@@ -81,7 +81,7 @@ internal static class DeckSearcherChecks
 
         var badTribute = DemoDuel.FromPartialObservation(0, [oneTribute], Slots(sangan), Slots(), 8000,
             side0Deck: [weak]);
-        check(!badTribute.Summon(0, 0, 0, true, out _, [0, 0]) &&
+        check(!TurnFixture.Summon(badTribute, 0, 0, 0, true, out _, [0, 0]) &&
               badTribute.PendingCardSelection is null &&
               badTribute.DeckCount(0) == 1 && badTribute.Graveyard(0).Count == 0 &&
               badTribute.Monsters[0, 0] == sangan,
@@ -114,7 +114,7 @@ internal static class DeckSearcherChecks
 
         var two = DemoDuel.FromPartialObservation(0, [big], Slots(sangan, witch), Slots(), 8000,
             side0Deck: [lowAtk, lowDef, strong], effectShuffleSeed: 46);
-        check(two.Summon(0, 0, 0, true, out _, [0, 1]) &&
+        check(TurnFixture.Summon(two, 0, 0, 0, true, out _, [0, 1]) &&
               two.Graveyard(0).SequenceEqual([sangan, witch]) &&
               two.PendingCardSelection is { Owner: 0, EffectResourceId: 47 } &&
               two.PendingCardSelection.EligibleCards.Single().Card == lowAtk,
@@ -137,8 +137,8 @@ internal static class DeckSearcherChecks
             side0Deck: [lowAtk, lowDef, weak, strong], effectShuffleSeed: 71);
         var repeatB = DemoDuel.FromPartialObservation(0, [oneTribute], Slots(sangan), Slots(), 8000,
             side0Deck: [lowAtk, lowDef, weak, strong], effectShuffleSeed: 71);
-        repeatA.Summon(0, 0, 0, true, out _, [0]);
-        repeatB.Summon(0, 0, 0, true, out _, [0]);
+        TurnFixture.Summon(repeatA, 0, 0, 0, true, out _, [0]);
+        TurnFixture.Summon(repeatB, 0, 0, 0, true, out _, [0]);
         check(repeatA.ResolveCardSelection(0, out _) &&
               repeatB.ResolveCardSelection(0, out _) &&
               repeatA.DeckSnapshot(0).Select(c => c.Index).SequenceEqual(

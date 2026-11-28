@@ -88,7 +88,7 @@ internal static class TypeFieldSpellChecks
                       $"{rule.Name}: field removal restores base without duplicating cards");
 
                 var fromSet = Fixture(side, rule.Id, positiveType);
-                check(fromSet.CanSetFromHand(0) && fromSet.SetFromHand(0, out _) &&
+                check(fromSet.CanSetFromHand(0) && TurnFixture.SetFromHand(fromSet, 0, out _) &&
                       fromSet.FieldSpellFaceDown[side] && fromSet.ActiveFieldSpell is null &&
                       fromSet.AttackValue(0, 0) == 1200 && fromSet.Graveyard(side).Count == 0,
                       $"{rule.Name}: set has no premature modifier");
@@ -186,7 +186,7 @@ internal static class TypeFieldSpellChecks
 
         // An already set field cannot activate in Battle and does not mutate.
         var phase = Fixture(1, 329, 10);
-        check(phase.SetFromHand(0, out _) && phase.BeginBattle(out _),
+        check(TurnFixture.SetFromHand(phase, 0, out _) && phase.BeginBattle(out _),
               "Forest: test fixture enters Battle with field set");
         var prior = Snapshot(phase);
         check(!phase.ActivateSetFieldSpell(out _) && Snapshot(phase) == prior,

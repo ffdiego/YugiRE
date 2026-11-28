@@ -12,7 +12,7 @@ static class EndTurnTests
         duel.HandTransferred += transfers.Add;
         check(duel.Hand.Count == 8 && duel.EndTurn(out _) && duel.Turn == 1 && duel.ActivePlayer == 0 &&
             duel.Phase == DemoPhase.End && duel.PendingEndDiscards == 2, "End turn waits for two excess hand cards");
-        check(!duel.Draw(out _) && !duel.Play(0, out _) && !duel.Summon(0, 0, 0, true, out _) &&
+        check(!duel.Draw(out _) && !duel.Play(0, out _) && !TurnFixture.Summon(duel, 0, 0, 0, true, out _) &&
             !duel.BeginBattle(out _), "End-phase discard blocks main and battle actions");
         duel.NextTurn();
         check(duel.Turn == 1 && duel.PendingEndDiscards == 2, "Repeated end turn cannot bypass mandatory discards");

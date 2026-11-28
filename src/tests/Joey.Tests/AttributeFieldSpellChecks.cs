@@ -74,7 +74,7 @@ internal static class AttributeFieldSpellChecks
                       $"Attribute Field {id} side {side}: removing field recalculates stats");
 
                 var set = Duel(id, attribute, side);
-                check(set.CanSetFromHand(0) && set.SetFromHand(0, out _) &&
+                check(set.CanSetFromHand(0) && TurnFixture.SetFromHand(set, 0, out _) &&
                       set.FieldSpells[side]?.Id == id && set.FieldSpellFaceDown[side] &&
                       set.ActiveFieldSpell is null && set.AttackValue(0, 0) == 1200,
                       $"Attribute Field {id} side {side}: set field does not activate effect");
@@ -142,7 +142,7 @@ internal static class AttributeFieldSpellChecks
               "EARTH field affects actual battle outcome via effective ATK");
 
         var cancelled = Duel(1125, 5, 1);
-        check(cancelled.SetFromHand(0, out _) && cancelled.BeginBattle(out _),
+        check(TurnFixture.SetFromHand(cancelled, 0, out _) && cancelled.BeginBattle(out _),
               "Attribute Field: preparation for wrong-phase activation test");
         string before = Snapshot(cancelled);
         check(!cancelled.ActivateSetFieldSpell(out _) && Snapshot(cancelled) == before,

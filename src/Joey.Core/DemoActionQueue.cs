@@ -30,7 +30,9 @@ public sealed partial class DemoDuel
 
     // Historical caller compatibility: configure, never create another queue.
     internal ActionQueue CreatePrimitiveActionQueue(IPresentationGate? gate = null, bool allowLabEdits = false) =>
-        ConfigureActionQueue(gate, allowLabEdits);
+        gate is null && !allowLabEdits && primitiveActionQueue.HasDefaultSealedConfiguration
+            ? primitiveActionQueue
+            : ConfigureActionQueue(gate, allowLabEdits);
 
     private ActionQueue BuildActionQueue() =>
         new(new PrimitiveActionExecutor(this), externalAdmission:

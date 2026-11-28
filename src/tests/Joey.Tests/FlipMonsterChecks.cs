@@ -31,7 +31,7 @@ internal static class FlipMonsterChecks
 
         // A face-down set cannot flip on its own summon turn.
         var flipSummon = DemoDuel.FromPartialObservation(0, [bug], Slots(), Slots(enemy), 8000);
-        check(flipSummon.SetFromHand(0, out _) && flipSummon.MonsterFaceDown[0, 0] &&
+        check(TurnFixture.SetFromHand(flipSummon, 0, out _) && flipSummon.MonsterFaceDown[0, 0] &&
               flipSummon.DefensePosition[0, 0] && !flipSummon.ChangePosition(0, out _) &&
               flipSummon.PendingFlipTarget is null,
               "FLIP: setting consumes normal summon and locks position on summon turn");
@@ -62,7 +62,7 @@ internal static class FlipMonsterChecks
               "FLIP: one target resolves exactly once");
 
         var self = DemoDuel.FromPartialObservation(0, [bug], Slots(), Slots(), 8000);
-        self.SetFromHand(0, out _); self.NextTurn(); self.NextTurn();
+        TurnFixture.SetFromHand(self, 0, out _); self.NextTurn(); self.NextTurn();
         check(self.ChangePosition(0, out _) && self.ResolveFlipTarget(0, 0, out _) &&
               self.Monsters[0, 0] is null && self.Graveyard(0).Single() == bug,
               "Man-Eater Bug: its mandatory selection may destroy its own monster");
@@ -162,7 +162,7 @@ internal static class FlipMonsterChecks
 
         var penguinSummon = DemoDuel.FromPartialObservation(0, [penguin],
             Slots(), Slots(enemy), 8000);
-        check(penguinSummon.SetFromHand(0, out _),
+        check(TurnFixture.SetFromHand(penguinSummon, 0, out _),
               "Penguin Soldier: set on opening turn");
         penguinSummon.NextTurn(); penguinSummon.NextTurn();
         check(penguinSummon.ChangePosition(0, out _) &&
@@ -177,7 +177,7 @@ internal static class FlipMonsterChecks
 
         var two = DemoDuel.FromPartialObservation(0, [penguin],
             Slots(), Slots(enemy), 8000);
-        two.SetFromHand(0, out _); two.NextTurn(); two.NextTurn();
+        TurnFixture.SetFromHand(two, 0, out _); two.NextTurn(); two.NextTurn();
         check(two.ChangePosition(0, out _) &&
               two.ResolveFlipTarget(1, 0, out _) &&
               two.SelectedFlipTargets.Count == 1 &&
@@ -192,7 +192,7 @@ internal static class FlipMonsterChecks
 
         var zero = DemoDuel.FromPartialObservation(0, [penguin],
             Slots(), Slots(enemy), 8000);
-        zero.SetFromHand(0, out _); zero.NextTurn(); zero.NextTurn();
+        TurnFixture.SetFromHand(zero, 0, out _); zero.NextTurn(); zero.NextTurn();
         check(zero.ChangePosition(0, out _) && zero.FinishFlipTargets(out _) &&
               zero.PendingFlipTarget is null && zero.Monsters[0, 0] == penguin &&
               zero.Monsters[1, 0] == enemy && zero.HandFor(0).Count == 0,
@@ -329,7 +329,7 @@ internal static class FlipMonsterChecks
         var response = DemoDuel.FromPartialObservation(0, [trap], Slots(), Slots(angel), 8000,
             side1Deck: [attacker]);
         response.MonsterFaceDown[1, 0] = response.DefensePosition[1, 0] = true;
-        check(response.SetFromHand(0, out _), "Skelengel: set summon response fixture");
+        check(TurnFixture.SetFromHand(response, 0, out _), "Skelengel: set summon response fixture");
         response.NextTurn();
         check(response.ChangePosition(0, out _) && response.PendingSummonResponse is not null &&
               response.PendingEffectDecision is null && response.ActivateSummonTrap(0, 0, out _) &&

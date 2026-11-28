@@ -126,6 +126,10 @@ public sealed class ActionQueue : IActionCommandSink
 
     internal void SealConfiguration() => configurationSealed = true;
 
+    // Re-requesting the default configuration is a no-op; it never replaces a gate or grants lab edits.
+    internal bool HasDefaultSealedConfiguration =>
+        configurationSealed && ReferenceEquals(gate, ImmediatePresentationGate.Instance) && !allowLabEdits;
+
     public QueuedDuelCommand? Active { get; private set; }
     public CommandResult? ActiveResult { get; private set; }
     public PendingEffectDecision? PendingDecision { get; private set; }

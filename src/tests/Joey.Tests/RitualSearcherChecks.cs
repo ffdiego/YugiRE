@@ -50,7 +50,7 @@ internal static class RitualSearcherChecks
         var normal = DemoDuel.FromPartialObservation(0, [sonic], Slots(), Slots(), 8000,
             side0Deck: [genericSpell, blackIllusion, relinquished, blackLuster, fakeRitualSpell],
             effectShuffleSeed: 42);
-        check(normal.SummonLeftmost(0, false, out _) &&
+        check(TurnFixture.SummonLeftmost(normal, 0, false, out _) &&
               normal.Monsters[0, 0] == sonic &&
               normal.PendingCardSelection is {
                   Owner: 0, EffectResourceId: 1122,
@@ -77,12 +77,12 @@ internal static class RitualSearcherChecks
               normal.HandFor(0).Single() == blackLuster &&
               normal.DeckCount(0) == 4 && !normal.DeckSnapshot(0).Contains(blackLuster) &&
               !normal.ResolveCardSelection(1, out _) &&
-              !normal.SummonLeftmost(0, false, out _),
+              !TurnFixture.SummonLeftmost(normal, 0, false, out _),
               "Sonic Bird: chosen spell enters owner hand, remaining deck shuffles; summon spent");
 
         var skip = DemoDuel.FromPartialObservation(0, [sonic], Slots(), Slots(), 8000,
             side0Deck: [blackIllusion, blackLuster, genericMonster]);
-        check(skip.SetFromHand(0, out _) &&
+        check(TurnFixture.SetFromHand(skip, 0, out _) &&
               skip.PendingCardSelection is null && skip.HandFor(0).Count == 0 &&
               skip.MonsterFaceDown[0, 0],
               "Sonic Bird: setting face-down does not search Ritual Spell");
@@ -102,7 +102,7 @@ internal static class RitualSearcherChecks
         var senjuSummon = DemoDuel.FromPartialObservation(1, [senju], Slots(), Slots(), 8000,
             side1Deck: [genericMonster, blackIllusion, relinquished, blackLusterSoldier,
                         fakeRitualMonster, ritualCopy], effectShuffleSeed: 24);
-        check(senjuSummon.SummonLeftmost(0, false, out _) &&
+        check(TurnFixture.SummonLeftmost(senjuSummon, 0, false, out _) &&
               senjuSummon.PendingCardSelection is {
                   Owner: 1, EffectResourceId: 1109,
                   Source: CardSelectionSource.Deck, Destination: CardSelectionDestination.Hand,
@@ -120,7 +120,7 @@ internal static class RitualSearcherChecks
 
         var noMatch = DemoDuel.FromPartialObservation(0, [senju], Slots(), Slots(), 8000,
             side0Deck: [blackIllusion, genericMonster, fakeRitualMonster]);
-        check(noMatch.SummonLeftmost(0, false, out _) &&
+        check(TurnFixture.SummonLeftmost(noMatch, 0, false, out _) &&
               noMatch.PendingCardSelection is null &&
               noMatch.DeckSnapshot(0).SequenceEqual([blackIllusion, genericMonster, fakeRitualMonster]) &&
               !noMatch.SkipOptionalCardSelection(out _) &&

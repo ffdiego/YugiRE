@@ -37,7 +37,7 @@ internal static class CpuDuelChecks
                 side == 0 ? enemy : Slots(), 8000, side0Deck: [Monster(24)], side1Deck: [Monster(24)]);
             duel.MonsterFaceDown[1 - side, 3] = true;
             duel.DefensePosition[1 - side, 3] = true;
-            if (fromSet) check(duel.SetFromHand(0, out _), "C12 Fissure fixture Set");
+            if (fromSet) check(TurnFixture.SetFromHand(duel, 0, out _), "C12 Fissure fixture Set");
             check(DrawThroughQueue(duel), "C12 Fissure fixture draw before Main");
             var queue = duel.Actions;
             int baseline = queue.Trace.Count;
@@ -90,11 +90,11 @@ internal static class CpuDuelChecks
                 side1Deck: side == 1 ? deck : null);
             var gate = new FixedSpellGate { Release = true };
             var queue = duel.ConfigureActionQueue(gate);
-            check(duel.SetFromHand(0, out _) && TurnFixture.End(duel, out _) && DrawThroughQueue(duel),
+            check(TurnFixture.SetFromHand(duel, 0, out _) && TurnFixture.End(duel, out _) && DrawThroughQueue(duel),
                 "C12 fixed spell fixture: tracked enemy Set, draw source");
+            if (fromSet) check(TurnFixture.SetFromHand(duel, 0, out _), "C12 fixed spell fixture Set");
             gate.Release = false;
             int baseline = queue.Trace.Count;
-            if (fromSet) check(duel.SetFromHand(0, out _), "C12 fixed spell fixture Set");
             var zone = fromSet ? DuelZone.SpellTrap : DuelZone.Hand;
             check(duel.CanQueueFixedSpellActivation(zone, 0), "C12 fixed producer available on the intrinsic queue");
             if (fromSet)
@@ -152,15 +152,16 @@ internal static class CpuDuelChecks
                 MonsterWipeRules.EternalRest, SpellTrapWipeRules.HarpiesFeatherDuster, SpellTrapWipeRules.GiantTrunade })
             {
                 var duel = State(0, [Spell(id)]);
-                if (set) check(duel.SetFromHand(0, out _), "C12 unavailable source fixture Set");
+                if (set) check(TurnFixture.SetFromHand(duel, 0, out _), "C12 unavailable source fixture Set");
                 var queue = duel.CreatePrimitiveActionQueue();
+                int setupTrace = queue.Trace.Count;
                 check(!duel.CanQueueFixedSpellActivation(zone, 0) &&
-                    !duel.TryQueueActivation(0, set, out _) && queue.Trace.Count == 0 &&
+                    !duel.TryQueueActivation(0, set, out _) && queue.Trace.Count == setupTrace &&
                     !queue.IsBusy && duel.Graveyard(0).Count == 0,
                     "C12 no legal deck or targets: query and dispatcher both reject");
             }
             var wipe = State(0, [Spell(MonsterWipeRules.Raigeki)], enemy: Monster(24));
-            if (set) check(wipe.SetFromHand(0, out _), "C12 Raigeki fixture Set");
+            if (set) check(TurnFixture.SetFromHand(wipe, 0, out _), "C12 Raigeki fixture Set");
             var wipeQueue = wipe.CreatePrimitiveActionQueue();
             check(wipe.CanQueueFixedSpellActivation(zone, 0) &&
                 wipe.TryQueueActivation(0, set, out _) && wipe.Monsters[1, 0] is not null,
@@ -189,11 +190,11 @@ internal static class CpuDuelChecks
                 side1Deck: side == 1 ? deck : null);
             var gate = new FixedSpellGate { Release = true };
             var queue = duel.ConfigureActionQueue(gate);
-            check(duel.SetFromHand(0, out _) && TurnFixture.End(duel, out _) && DrawThroughQueue(duel),
+            check(TurnFixture.SetFromHand(duel, 0, out _) && TurnFixture.End(duel, out _) && DrawThroughQueue(duel),
                 "C12 targeted S/T fixture: tracked opponent card and drawn source");
-            int baseline = queue.Trace.Count;
             if (id == SpellTrapTargetRules.RemoveTrap) duel.SpellFaceDown[enemy, 0] = false;
-            if (fromSet) check(duel.SetFromHand(0, out _), "C12 targeted S/T fixture Set");
+            if (fromSet) check(TurnFixture.SetFromHand(duel, 0, out _), "C12 targeted S/T fixture Set");
+            int baseline = queue.Trace.Count;
             var zone = fromSet ? DuelZone.SpellTrap : DuelZone.Hand;
             if (fromSet && id == SpellTrapTargetRules.MysticalSpaceTyphoon)
             {
@@ -240,7 +241,7 @@ internal static class CpuDuelChecks
 
         var stale = DemoDuel.FromPartialObservation(1, [Spell(1056, 21)], Slots(), Slots(), 8000,
             side0Deck: [Spell(SpellTrapTargetRules.MysticalSpaceTyphoon)]);
-        check(stale.SetFromHand(0, out _) && TurnFixture.End(stale, out _) && DrawThroughQueue(stale),
+        check(TurnFixture.SetFromHand(stale, 0, out _) && TurnFixture.End(stale, out _) && DrawThroughQueue(stale),
             "C12 stale S/T fixture");
         var staleQueue = stale.Actions;
         int staleBaseline = staleQueue.Trace.Count;
@@ -305,7 +306,7 @@ internal static class CpuDuelChecks
             "CPU: direct declaration and damage use the typed executor");
 
         var unsupportedDirect = State(1, [Spell(0x593)], own: strong);
-        check(unsupportedDirect.SetFromHand(0, out _) && unsupportedDirect.ActivateSetSpell(0, out _),
+        check(TurnFixture.SetFromHand(unsupportedDirect, 0, out _) && unsupportedDirect.ActivateSetSpell(0, out _),
             "CPU: Infinite Cards is a tracked face-up continuous card outside the battle pilot");
         var unsupportedQueue = unsupportedDirect.CreatePrimitiveActionQueue();
         check(TurnFixture.Battle(unsupportedDirect, true, out _), "CPU: queued phase entry");

@@ -39,7 +39,7 @@ internal static class RoyalCommandSuppressionChecks
             Slots(enemy), 8000);
         PrepareFaceDown(set, 0, 0);
         check(set.CanSetFromHand(0) && !set.CanActivateFromHand(0) &&
-              set.SetFromHand(0, out _) && set.Spells[0, 0] == command &&
+              TurnFixture.SetFromHand(set, 0, out _) && set.Spells[0, 0] == command &&
               set.SpellFaceDown[0, 0] && !set.FlipEffectsNegated &&
               !set.ActivateSetSpell(0, out _) && set.SpellFaceDown[0, 0],
               "Royal Command: can Set Trap but cannot activate it from hand or on Set turn");
@@ -118,7 +118,7 @@ internal static class RoyalCommandSuppressionChecks
 
         var cannotActivateUnderJinzo = DemoDuel.FromPartialObservation(0, [command],
             Slots(), Slots(jinzo), 8000);
-        check(cannotActivateUnderJinzo.SetFromHand(0, out _),
+        check(TurnFixture.SetFromHand(cannotActivateUnderJinzo, 0, out _),
               "Royal Command: set fixture with Jinzo");
         cannotActivateUnderJinzo.NextTurn(); cannotActivateUnderJinzo.NextTurn();
         check(!cannotActivateUnderJinzo.ActivateSetSpell(0, out _) &&
@@ -236,7 +236,7 @@ internal static class RoyalCommandSuppressionChecks
         var underDecree = DemoDuel.FromPartialObservation(0, [command],
             Slots(), Slots(), 8000);
         underDecree.Spells[1, 4] = decree;
-        check(underDecree.SetFromHand(0, out _), "Royal Command: set under active Royal Decree");
+        check(TurnFixture.SetFromHand(underDecree, 0, out _), "Royal Command: set under active Royal Decree");
         underDecree.NextTurn(); underDecree.NextTurn();
         check(underDecree.ActivateSetSpell(0, out _) &&
               !underDecree.SpellFaceDown[0, 0] &&

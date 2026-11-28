@@ -26,15 +26,17 @@ internal static class DuelConsoleTargetedChecks
             var targetZone = fromSet ? DuelZone.SpellTrap : DuelZone.FieldSpell;
             var targetCard = fromSet ? Spell(1056, 21) : Spell(332);
             var duel = DemoDuel.FromPartialObservation(side, [Spell(1079), targetCard], new Card?[5], new Card?[5], 8000);
-            check(duel.SetFromHand(1, out _), "A06 targeted console registers a target occurrence");
-            var gate = new Gate();
+            // Configure the shared gate before preparation; release only the preparation.
+            var gate = new Gate { Release = true };
             var session = new DuelConsoleSession(duel, gate);
+            check(TurnFixture.SetFromHand(duel, 1, out _), "A06 targeted console registers a target occurrence");
+            gate.Release = false;
             string command = fromSet ? $"activate set 1 {side} spell 0" : $"activate hand 0 {side} field";
             if (fromSet)
             {
-                check(duel.SetFromHand(0, out _) && !session.Execute(command).Success && !session.Queue.IsBusy,
-                    "A06 targeted console rejects activating a Quick-Play spell in the turn it was Set");
                 gate.Release = true;
+                check(TurnFixture.SetFromHand(duel, 0, out _) && !session.Execute(command).Success && !session.Queue.IsBusy,
+                    "A06 targeted console rejects activating a Quick-Play spell in the turn it was Set");
                 TurnFixture.Advance(duel);
                 TurnFixture.Advance(duel);
                 gate.Release = false;
@@ -62,8 +64,8 @@ internal static class DuelConsoleTargetedChecks
 
         var original = Spell(332);
         var stale = DemoDuel.FromPartialObservation(0, [Spell(1079), original], new Card?[5], new Card?[5], 8000);
-        check(stale.SetFromHand(1, out _), "A06 stale-target setup");
         var console = new DuelConsoleSession(stale);
+        check(TurnFixture.SetFromHand(stale, 1, out _), "A06 stale-target setup");
         check(console.Execute("activate hand 0 0 field").Enqueued, "A06 targeted command admitted before replacement");
         var replacement = original with { };
         stale.FieldSpells[0] = replacement;

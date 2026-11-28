@@ -8,7 +8,7 @@ static class SummonTests
         var cerebrus = cards.Single(c => c.Id == 528);
         var duel = new DemoDuel([cerebrus]); duel.NextTurn();
         duel.Life[1] = 400; duel.Monsters[1, 0] = fusion;
-        check(duel.Summon(0, 1, 0, true, out _, [0]) && duel.Monsters[1, 0] == cerebrus &&
+        check(TurnFixture.Summon(duel, 0, 1, 0, true, out _, [0]) && duel.Monsters[1, 0] == cerebrus &&
             duel.Graveyard(1).SequenceEqual([fusion]) && duel.Hand.Count == 0 && duel.Life[1] == 400,
             "Operator case: an existing Alligator's Sword Dragon can tribute for Flame Cerebrus without LP cost");
     }
@@ -28,11 +28,11 @@ static class SummonTests
             var destructionEvents = new List<DemoMonsterDestruction>();
             duel.MonsterTributed += tributeEvents.Add;
             duel.MonsterDestroyed += destructionEvents.Add;
-            check(!duel.Summon(0, 0, 1, true, out _) && duel.Hand.Count == 1 && duel.Monsters[0, 0] == low,
+            check(!TurnFixture.Summon(duel, 0, 0, 1, true, out _) && duel.Hand.Count == 1 && duel.Monsters[0, 0] == low,
                 $"Level {level} cannot bypass the one-tribute requirement");
             check(tributeEvents.Count == 0 && destructionEvents.Count == 0,
                 $"Level {level}: rejected summon emits no tribute/destruction presentation");
-            check(duel.Summon(0, 0, 0, true, out _, [0]) && duel.Monsters[0, 0] == high && duel.Hand.Count == 0 &&
+            check(TurnFixture.Summon(duel, 0, 0, 0, true, out _, [0]) && duel.Monsters[0, 0] == high && duel.Hand.Count == 0 &&
                 duel.Graveyard(0).SequenceEqual([low]), $"Level {level} pays one tribute and reuses its occupied zone");
             check(tributeEvents.SingleOrDefault() is { Player: 0, Zone: 0, Card: var paid }
                     && ReferenceEquals(paid, low) && destructionEvents.Count == 0,
@@ -45,40 +45,40 @@ static class SummonTests
         full.MonsterTributed += fullTributes.Add;
         full.MonsterDestroyed += fullDestructions.Add;
         for (int zone = 0; zone < 5; zone++) full.Monsters[0, zone] = low;
-        check(!full.Summon(0, 0, 0, true, out _, [0, 0]) && !full.Summon(0, 0, 0, true, out _, [-1, 0]) &&
-            !full.Summon(0, 0, 0, true, out _, [0, 5]) && full.Hand.Count == 2 && full.Graveyard(0).Count == 0,
+        check(!TurnFixture.Summon(full, 0, 0, 0, true, out _, [0, 0]) && !TurnFixture.Summon(full, 0, 0, 0, true, out _, [-1, 0]) &&
+            !TurnFixture.Summon(full, 0, 0, 0, true, out _, [0, 5]) && full.Hand.Count == 2 && full.Graveyard(0).Count == 0,
             "Invalid or repeated tribute slots never pay a partial cost");
         check(fullTributes.Count == 0 && fullDestructions.Count == 0,
             "Invalid tribute transactions never emit visual events");
-        check(!full.Summon(0, 0, 4, true, out _, [0, 1]) && full.Monsters[0, 0] == low && full.Monsters[0, 1] == low,
+        check(!TurnFixture.Summon(full, 0, 0, 4, true, out _, [0, 1]) && full.Monsters[0, 0] == low && full.Monsters[0, 1] == low,
             "Occupied destination outside tribute selection is rejected before payment");
-        check(full.Summon(0, 0, 1, true, out _, [0, 1]) && full.Monsters[0, 0] == null && full.Monsters[0, 1] == boss &&
+        check(TurnFixture.Summon(full, 0, 0, 1, true, out _, [0, 1]) && full.Monsters[0, 0] == null && full.Monsters[0, 1] == boss &&
             full.Graveyard(0).Count == 2 && full.Hand.Count == 1 && full.Life.SequenceEqual(new[] { 8000, 8000 }),
             "Full field can pay two tributes without LP damage or requiring a preexisting vacancy");
         check(fullTributes.Select(e => e.Zone).SequenceEqual([0, 1]) &&
               fullTributes.All(e => ReferenceEquals(e.Card, low)) &&
               fullDestructions.Count == 0,
               "Two committed tributes produce two ordered visual events without explosions");
-        check(!full.Summon(0, 0, 2, true, out _, [2, 3]) && full.Monsters[0, 2] == low && full.Graveyard(0).Count == 2,
+        check(!TurnFixture.Summon(full, 0, 0, 2, true, out _, [2, 3]) && full.Monsters[0, 2] == low && full.Graveyard(0).Count == 2,
             "Second normal summon is rejected before spending additional tributes");
         var wrong = new DemoDuel([boss]); wrong.Monsters[1, 0] = low; wrong.Monsters[1, 1] = low;
-        check(!wrong.Summon(0, 0, 0, true, out _, [0, 1]) && !wrong.Summon(0, 1, 0, true, out _, [0, 1]) &&
+        check(!TurnFixture.Summon(wrong, 0, 0, 0, true, out _, [0, 1]) && !TurnFixture.Summon(wrong, 0, 1, 0, true, out _, [0, 1]) &&
             wrong.Monsters[1, 0] == low && wrong.Hand.Count == 1, "Opponent monsters cannot be used as ordinary demo tributes");
         var warrior = new Card(4, 4, "Warrior", "", (15u << 20) | (4u << 25));
         var sword = new Card(5, 300, "Legendary Sword", "", 22u << 20);
         var equipped = new DemoDuel([warrior, boss, sword]);
-        equipped.Summon(0, 0, 0, true, out _); equipped.Equip(1, 0, 0, out _);
+        TurnFixture.Summon(equipped, 0, 0, 0, true, out _); equipped.Equip(1, 0, 0, out _);
         equipped.NextTurn(); equipped.NextTurn();
-        check(!equipped.Summon(0, 0, 0, true, out _, [0, 1]) && equipped.Graveyard(0).Count == 0 && equipped.EquipmentCards.Count == 1,
+        check(!TurnFixture.Summon(equipped, 0, 0, 0, true, out _, [0, 1]) && equipped.Graveyard(0).Count == 0 && equipped.EquipmentCards.Count == 1,
             "Missing second tribute does not remove an equipped monster or its equipment");
         equipped.Monsters[0, 1] = low;
-        check(equipped.Summon(0, 0, 0, true, out _, [0, 1]) && equipped.Graveyard(0).Count == 3 && equipped.EquipmentCards.Count == 0,
+        check(TurnFixture.Summon(equipped, 0, 0, 0, true, out _, [0, 1]) && equipped.Graveyard(0).Count == 3 && equipped.EquipmentCards.Count == 0,
             "Tribute payment also removes equipment attached to a released monster");
         foreach (uint category in new[] { 2u, 3u })
         {
             var special = Monster(8, 9) with { Properties = (1u << 20) | (8u << 25) | (category << 18) };
             var blocked = new DemoDuel([special]); blocked.Monsters[0, 0] = low; blocked.Monsters[0, 1] = low;
-            check(!blocked.Summon(0, 0, 0, true, out _, [0, 1]) && blocked.Hand.Count == 1 && blocked.Graveyard(0).Count == 0,
+            check(!TurnFixture.Summon(blocked, 0, 0, 0, true, out _, [0, 1]) && blocked.Hand.Count == 1 && blocked.Graveyard(0).Count == 0,
                 $"Category {category} cannot use a normal summon even with sufficient tributes");
         }
         var moth = Monster(6, 0x38) with { Properties = (1u << 20) | (6u << 25) | (1u << 18) };
@@ -89,11 +89,11 @@ static class SummonTests
             NormalSummonRules.Category(new Card(0, 1, "Spell", "", (21u << 20) | (3u << 18))) == 8,
             "Derived categories retain native Egyptian God and non-monster overrides");
         var fresh = new DemoDuel([low]);
-        fresh.Summon(0, 0, 0, true, out _);
+        TurnFixture.Summon(fresh, 0, 0, 0, true, out _);
         check(!fresh.ChangePosition(0, out _) && !fresh.DefensePosition[0, 0], "Newly summoned monster cannot change position immediately");
         fresh.NextTurn(); fresh.NextTurn();
         check(fresh.ChangePosition(0, out _) && !fresh.ChangePosition(0, out _), "Position lock expires before the next own turn; once-per-turn limit remains");
-        var attacker = new DemoDuel([low]); attacker.NextTurn(); attacker.Summon(0, 1, 0, true, out _);
+        var attacker = new DemoDuel([low]); attacker.NextTurn(); TurnFixture.Summon(attacker, 0, 1, 0, true, out _);
         check(attacker.BeginBattle(out _) && attacker.Attack(0, -1, out _), "Summon-turn position lock does not create summoning sickness for attacks");
     }
 }

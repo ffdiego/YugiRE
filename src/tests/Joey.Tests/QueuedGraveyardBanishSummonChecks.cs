@@ -84,7 +84,7 @@ internal static class QueuedGraveyardBanishSummonChecks
 
         var after=DemoDuel.FromPartialObservation(0,[Monster(26),Monster(1517,3,14,1)],Slots(),Slots(),8000,
             side0Graveyard:[Monster(24,3)]);
-        check(after.SummonLeftmost(0,false,out _),"Normal Summon fixture");
+        check(TurnFixture.SummonLeftmost(after, 0,false,out _),"Normal Summon fixture");
         var aq=after.CreatePrimitiveActionQueue();
         after.TryCaptureCardTarget(0,DuelZone.Hand,0,out var aqua);
         check(after.TryQueueGraveyardBanishSummon(aqua,1,[after.QueuedGraveyardBanishSummonCandidates(aqua).Single().Target],

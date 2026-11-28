@@ -30,7 +30,7 @@ internal static class QueuedTargetedSpellTrapChecks
             var d=DemoDuel.FromPartialObservation(enemy,[Spell(300),Spell(332),Spell(1056,21)],
                 Units(),Units(),8000,equipmentContextResolved:true,
                 side0Deck:side==0?[Spell(1079)]:null,side1Deck:side==1?[Spell(1079)]:null);
-            check(d.Equip(0,side,0,out _)&&d.SetFromHand(0,out _)&&d.SetFromHand(0,out _),
+            check(d.Equip(0,side,0,out _)&&TurnFixture.SetFromHand(d, 0,out _)&&TurnFixture.SetFromHand(d, 0,out _),
                 "MST setup: real equip, FIELD and hidden trap");
             d.NextTurn();
             var removed=new List<DemoSpellTrapDestruction>();
@@ -59,7 +59,7 @@ internal static class QueuedTargetedSpellTrapChecks
         }
 
         var set=DemoDuel.FromPartialObservation(0,[Spell(1079),Spell(332)],Units(),Units(),8000);
-        set.SetFromHand(1,out _);set.SetFromHand(0,out _);
+        TurnFixture.SetFromHand(set, 1,out _);TurnFixture.SetFromHand(set, 0,out _);
         var sourceSet=Capture(set,0,DuelZone.SpellTrap,0);
         var field=Capture(set,0,DuelZone.FieldSpell,0);
         var sq=set.CreatePrimitiveActionQueue();
@@ -80,7 +80,7 @@ internal static class QueuedTargetedSpellTrapChecks
             var board=DemoDuel.FromPartialObservation(0,
                 [Spell(1528,21),Spell(1541),Spell(1056,21)],Units(),Units(),8000,
                 side1Deck:[Spell(spellId)]);
-            board.SetFromHand(0,out _);board.SetFromHand(1,out _);
+            TurnFixture.SetFromHand(board, 0,out _);TurnFixture.SetFromHand(board, 1,out _);
             board.NextTurn();board.NextTurn();
             check(board.ActivateSetSpell(0,out _),"Destiny Board activates on later turn");
             board.NextTurn();board.NextTurn();board.NextTurn();
@@ -117,7 +117,7 @@ internal static class QueuedTargetedSpellTrapChecks
                 Units(),Units(),8000,equipmentContextResolved:true,
                 side0Deck:side==0?[Spell(1539),Spell(331)]:null,
                 side1Deck:side==1?[Spell(1539),Spell(331)]:null);
-            check(d.Equip(0,side,0,out _)&&d.SetFromHand(0,out _)&&d.SetFromHand(0,out _),
+            check(d.Equip(0,side,0,out _)&&TurnFixture.SetFromHand(d, 0,out _)&&TurnFixture.SetFromHand(d, 0,out _),
                 "Spiritualism setup equip, FIELD and hidden trap");
             d.NextTurn();
             var gate=new Gate();var q=d.CreatePrimitiveActionQueue(gate);
@@ -156,7 +156,7 @@ internal static class QueuedTargetedSpellTrapChecks
         {
             var board=DemoDuel.FromPartialObservation(0,
                 [Spell(1528,21),Spell(1541)],Units(),Units(),8000,side1Deck:[Spell(1539)]);
-            board.SetFromHand(0,out _);board.NextTurn();board.NextTurn();
+            TurnFixture.SetFromHand(board, 0,out _);board.NextTurn();board.NextTurn();
             check(board.ActivateSetSpell(0,out _),"Spiritualism Board activates");
             board.NextTurn();board.NextTurn();board.NextTurn();
             var q=board.CreatePrimitiveActionQueue();q.Enqueue(new DrawCommand(1));Drain(q);
@@ -180,7 +180,7 @@ internal static class QueuedTargetedSpellTrapChecks
 
         {
             var d=DemoDuel.FromPartialObservation(0,[Spell(1539),Spell(332)],Units(),Units(),8000);
-            d.SetFromHand(1,out _);var q=d.CreatePrimitiveActionQueue();
+            TurnFixture.SetFromHand(d, 1,out _);var q=d.CreatePrimitiveActionQueue();
             var source=Capture(d,0,DuelZone.Hand,0);
             check(d.QueuedSpellTrapTargetCandidates(source).Count==0&&
                 !d.TryQueueTargetedSpellTrap(source,Capture(d,0,DuelZone.FieldSpell,0),out _)&&
@@ -188,7 +188,7 @@ internal static class QueuedTargetedSpellTrapChecks
         }
 
         var stale=DemoDuel.FromPartialObservation(0,[Spell(1079),Spell(332)],Units(),Units(),8000);
-        stale.SetFromHand(1,out _);
+        TurnFixture.SetFromHand(stale, 1,out _);
         var stq=stale.CreatePrimitiveActionQueue();
         var src=Capture(stale,0,DuelZone.Hand,0);var old=Capture(stale,0,DuelZone.FieldSpell,0);
         stale.FieldSpells[0]=Spell(332);

@@ -33,7 +33,7 @@ internal static class FlipDeckFlowChecks
 
         var summon = DemoDuel.FromPartialObservation(0, [worm], Slots(), Slots(), 8000,
             side0Deck: [monsterB], side1Deck: [monsterA, spellA, trap, monsterB, spellB, next]);
-        check(summon.SetFromHand(0, out _) && summon.MonsterFaceDown[0, 0] &&
+        check(TurnFixture.SetFromHand(summon, 0, out _) && summon.MonsterFaceDown[0, 0] &&
               summon.LastDeckFlow is null,
               "Needle Worm: set does not prematurely mill");
         summon.NextTurn(); summon.NextTurn();
@@ -137,7 +137,7 @@ internal static class FlipDeckFlowChecks
         composition.MonsterFaceDown[1, 0] = true;
         check(composition.RevealMonsterByEffect(1, 0, out _) &&
               composition.Graveyard(0).Single() == spellA &&
-              composition.SetFromHand(0, out _),
+              TurnFixture.SetFromHand(composition, 0, out _),
               "Hiro's Shadow Scout: discarded Spells populate graveyard for later Magician of Faith");
     }
 }

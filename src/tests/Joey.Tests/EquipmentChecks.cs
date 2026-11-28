@@ -99,7 +99,7 @@ internal static class EquipmentChecks
             // Real demo destruction path, equipment owned by both sides; reuse the vacated monster slot.
             var target=Monster(type); var e=EquipCard(id);
             var destruction=new DemoDuel([target,target,target,e]);
-            check(destruction.Summon(0,0,0,true,out _) && destruction.Equip(2,0,0,out _), $"P025 {id}: destruction setup own equip");
+            check(TurnFixture.Summon(destruction, 0,0,0,true,out _) && destruction.Equip(2,0,0,out _), $"P025 {id}: destruction setup own equip");
             destruction.NextTurn();
             check(destruction.Equip(3,0,0,out _), $"P025 {id}: destruction setup enemy equip");
             destruction.Monsters[1,0]=new Card(43,78,"Attacker","",(15u<<20)|(400u<<9));
@@ -109,7 +109,7 @@ internal static class EquipmentChecks
                 destruction.Graveyard(0).Count==2 && destruction.Graveyard(1).Single().Id==id,
                 $"P025 {id}: destruction clears both owners' links and spell slots");
             destruction.NextTurn();
-            check(destruction.Summon(0,0,0,true,out _) && destruction.AttackValue(0,0)==1000 &&
+            check(TurnFixture.Summon(destruction, 0,0,0,true,out _) && destruction.AttackValue(0,0)==1000 &&
                 destruction.DefenseValue(0,0)==1000, $"P025 {id}: reused monster slot has base stats");
         }
         // All added cards use the existing activation, link, stat and cleanup path.

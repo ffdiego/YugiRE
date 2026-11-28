@@ -37,7 +37,7 @@ internal static class QueuedSpellTrapWipeChecks
             var d=DemoDuel.FromPartialObservation(enemy,[Spell(300),Spell(1056,21),Spell(332)],
                 Units(),Units(),8000,equipmentContextResolved:true,
                 side0Deck:side==0?deck:null,side1Deck:side==1?deck:null);
-            check(d.Equip(0,side,0,out _)&&d.SetFromHand(0,out _)&&d.SetFromHand(0,out _)&&d.EndTurn(out _),
+            check(d.Equip(0,side,0,out _)&&TurnFixture.SetFromHand(d, 0,out _)&&TurnFixture.SetFromHand(d, 0,out _)&&d.EndTurn(out _),
                 "Final Destiny enemy equip/trap/FIELD setup");
             var gate=new Gate();var q=d.CreatePrimitiveActionQueue(gate);
             q.EnqueueBatch(Enumerable.Range(0,deck.Length).Select(_=>(DuelCommand)new DrawCommand(side)));Drain(q);
@@ -128,8 +128,8 @@ internal static class QueuedSpellTrapWipeChecks
             var d=DemoDuel.FromPartialObservation(enemy,[equip,trap,field],Units(),Units(),8000,
                 equipmentContextResolved:true,side0Deck:side==0?deck:null,side1Deck:side==1?deck:null);
             // Set up only registered occurrences through the actual APIs.
-            check(d.Equip(0,side,0,out _) && d.SetFromHand(0,out _) &&
-                d.SetFromHand(0,out _) && d.EndTurn(out _),
+            check(d.Equip(0,side,0,out _) && TurnFixture.SetFromHand(d, 0,out _) &&
+                TurnFixture.SetFromHand(d, 0,out _) && d.EndTurn(out _),
                 "S/T wipe setup: opponent equipment, set trap and FIELD");
             var gate=new Gate();var q=d.CreatePrimitiveActionQueue(gate);
             q.EnqueueBatch([new DrawCommand(side),new DrawCommand(side),new DrawCommand(side)]);
@@ -179,8 +179,8 @@ internal static class QueuedSpellTrapWipeChecks
             var d=DemoDuel.FromPartialObservation(enemy,[Spell(300),Spell(1056,21),Spell(332)],
                 Units(),Units(),8000,equipmentContextResolved:true,
                 side0Deck:side==0?deck:null,side1Deck:side==1?deck:null);
-            check(d.Equip(0,side,0,out _)&&d.SetFromHand(0,out _)&&
-                d.SetFromHand(0,out _)&&d.EndTurn(out _),"Trunade setup");
+            check(d.Equip(0,side,0,out _)&&TurnFixture.SetFromHand(d, 0,out _)&&
+                TurnFixture.SetFromHand(d, 0,out _)&&d.EndTurn(out _),"Trunade setup");
             var gate=new Gate();var q=d.CreatePrimitiveActionQueue(gate);
             q.EnqueueBatch([new DrawCommand(side),new DrawCommand(side),new DrawCommand(side)]);Drain(q);
             check(d.TryQueueSpellTrapSet(1,out _),"Trunade own trap");Drain(q);
@@ -224,7 +224,7 @@ internal static class QueuedSpellTrapWipeChecks
         {
             var d=DemoDuel.FromPartialObservation(1,[Spell(1056,21)],Units(),Units(),8000,
                 side0Deck:[Spell(1080)]);
-            d.SetFromHand(0,out _);d.NextTurn();
+            TurnFixture.SetFromHand(d, 0,out _);d.NextTurn();
             var q=d.CreatePrimitiveActionQueue();q.Enqueue(new DrawCommand(0));Drain(q);
             check(d.TryQueueSpellTrapSet(0,out _),"Trunade stale Set");Drain(q);
             check(d.TryQueueActivation(0,true,out _),"Trunade stale admitted");q.Tick();
@@ -240,7 +240,7 @@ internal static class QueuedSpellTrapWipeChecks
         var board=DemoDuel.FromPartialObservation(0,
             [Spell(DestinyBoardRules.BoardResourceId,21),Spell(1541)],Units(),Units(),8000,
             side1Deck:[Spell(671)]);
-        bool boardSet=board.SetFromHand(0,out _);
+        bool boardSet=TurnFixture.SetFromHand(board, 0,out _);
         board.NextTurn();board.NextTurn();
         bool boardActivated=board.ActivateSetSpell(0,out _);
         board.NextTurn();board.NextTurn();
@@ -260,7 +260,7 @@ internal static class QueuedSpellTrapWipeChecks
         var returnBoard=DemoDuel.FromPartialObservation(0,
             [Spell(DestinyBoardRules.BoardResourceId,21),Spell(1541)],Units(),Units(),8000,
             side1Deck:[Spell(1080)]);
-        returnBoard.SetFromHand(0,out _);
+        TurnFixture.SetFromHand(returnBoard, 0,out _);
         returnBoard.NextTurn();returnBoard.NextTurn();
         check(returnBoard.ActivateSetSpell(0,out _),"Trunade Board activation");
         returnBoard.NextTurn();returnBoard.NextTurn();returnBoard.NextTurn();
@@ -280,7 +280,7 @@ internal static class QueuedSpellTrapWipeChecks
 
         var stale=DemoDuel.FromPartialObservation(1,[Spell(1056,21)],Units(),Units(),8000,
             side0Deck:[Spell(671)]);
-        stale.SetFromHand(0,out _);stale.NextTurn();
+        TurnFixture.SetFromHand(stale, 0,out _);stale.NextTurn();
         var sq=stale.CreatePrimitiveActionQueue();sq.Enqueue(new DrawCommand(0));Drain(sq);
         stale.TryQueueSpellTrapSet(0,out _);Drain(sq);
         check(stale.TryQueueSpellTrapWipe(DuelZone.SpellTrap,0,out _),"Stale source admitted");
@@ -290,7 +290,7 @@ internal static class QueuedSpellTrapWipeChecks
 
         var replaced=DemoDuel.FromPartialObservation(1,[Spell(1056,21)],Units(),Units(),8000,
             side0Deck:[Spell(671)]);
-        replaced.SetFromHand(0,out _);replaced.NextTurn();
+        TurnFixture.SetFromHand(replaced, 0,out _);replaced.NextTurn();
         var rq=replaced.CreatePrimitiveActionQueue();rq.Enqueue(new DrawCommand(0));Drain(rq);
         check(replaced.TryQueueSpellTrapWipe(DuelZone.Hand,0,out _),"Stale target admitted");
         rq.Tick();rq.Tick();

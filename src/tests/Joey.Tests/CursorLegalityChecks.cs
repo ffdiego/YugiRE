@@ -46,7 +46,7 @@ internal static class CursorLegalityChecks
               ActionFor(hand, 3, requestSet: true) is null,
               "Monster needing unavailable tributes shows no impossible cursor action");
 
-        check(hand.SetFromHand(0, out _) && hand.Spells[0, 0]?.Id == destinyBoard.Id &&
+        check(TurnFixture.SetFromHand(hand, 0, out _) && hand.Spells[0, 0]?.Id == destinyBoard.Id &&
               hand.Hand[0].Id == fieldSpell.Id,
               "Trap Set-only cursor maps to the Core's committed Set operation");
 

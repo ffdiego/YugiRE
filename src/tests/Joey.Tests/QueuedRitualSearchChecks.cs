@@ -32,7 +32,7 @@ internal static class QueuedRitualSearchChecks
                 return d;
             }
             var legacy=State();
-            check(flip?legacy.ChangePosition(0,out _):legacy.SummonLeftmost(0,false,out _),"Legacy P165 producer");
+            check(flip?legacy.ChangePosition(0,out _):TurnFixture.SummonLeftmost(legacy, 0,false,out _),"Legacy P165 producer");
             check(accept?legacy.ResolveCardSelection(3,out _):legacy.SkipOptionalCardSelection(out _),"Legacy P165 answer");
             var d=State();var q=d.CreatePrimitiveActionQueue();
             check(flip?d.TryQueueChangePosition(0,out _):d.TryQueueNormalPlacement(0,0,false,out _),

@@ -36,7 +36,7 @@ internal static class AttackNegationTrapChecks
 
         var cylinderDuel = DemoDuel.FromPartialObservation(0, [cylinder],
             Slots(defender), Slots(attacker, secondAttacker), 8000);
-        check(cylinderDuel.SetFromHand(0, out _) &&
+        check(TurnFixture.SetFromHand(cylinderDuel, 0, out _) &&
               cylinderDuel.Spells[0, 0] == cylinder &&
               cylinderDuel.SpellFaceDown[0, 0] &&
               cylinderDuel.PendingAttackResponse is null,
@@ -74,7 +74,7 @@ internal static class AttackNegationTrapChecks
 
         var direct = DemoDuel.FromPartialObservation(0, [cylinder],
             Slots(), Slots(attacker), 8000);
-        direct.SetFromHand(0, out _);
+        TurnFixture.SetFromHand(direct, 0, out _);
         direct.NextTurn();
         check(direct.BeginBattle(out _) && direct.Attack(0, -1, out _) &&
               direct.PendingAttackResponse is { Attack: { DirectAttack: true } } &&
@@ -90,7 +90,7 @@ internal static class AttackNegationTrapChecks
         var facedown = DemoDuel.FromPartialObservation(0, [cylinder],
             Slots(flipped), Slots(attacker), 8000);
         facedown.MonsterFaceDown[0, 0] = facedown.DefensePosition[0, 0] = true;
-        facedown.SetFromHand(0, out _); facedown.NextTurn();
+        TurnFixture.SetFromHand(facedown, 0, out _); facedown.NextTurn();
         check(facedown.BeginBattle(out _) && facedown.Attack(0, 0, out _) &&
               facedown.MonsterFaceDown[0, 0] &&
               facedown.ActivateAttackTrap(0, 0, out _) &&
@@ -104,7 +104,7 @@ internal static class AttackNegationTrapChecks
         var warrior = Monster(303, 1303, 1900, 1200, kind: 15);
         var buff = DemoDuel.FromPartialObservation(0, [cylinder],
             Slots(), Slots(warrior), 8000);
-        buff.SetFromHand(0, out _);
+        TurnFixture.SetFromHand(buff, 0, out _);
         buff.FieldSpells[0] = new Card(2001, 332, "Sogen", "", 22u << 20);
         buff.NextTurn();
         check(buff.AttackValue(1, 0) == 2100 &&
@@ -116,7 +116,7 @@ internal static class AttackNegationTrapChecks
 
         var negation = DemoDuel.FromPartialObservation(0, [negate],
             Slots(defender), Slots(attacker, secondAttacker), 8000);
-        negation.SetFromHand(0, out _); negation.NextTurn();
+        TurnFixture.SetFromHand(negation, 0, out _); negation.NextTurn();
         check(negation.BeginBattle(out _) && negation.Attack(0, 0, out _) &&
               negation.PendingAttackResponse is not null &&
               negation.ActivateAttackTrap(0, 0, out _) &&
@@ -142,7 +142,7 @@ internal static class AttackNegationTrapChecks
 
         var directNegate = DemoDuel.FromPartialObservation(0, [negate],
             Slots(), Slots(attacker), 8000);
-        directNegate.SetFromHand(0, out _); directNegate.NextTurn();
+        TurnFixture.SetFromHand(directNegate, 0, out _); directNegate.NextTurn();
         check(directNegate.BeginBattle(out _) && directNegate.Attack(0, -1, out _) &&
               directNegate.PendingAttackResponse is { Attack: { DirectAttack: true } } &&
               directNegate.ActivateAttackTrap(0, 0, out _) &&
@@ -154,9 +154,9 @@ internal static class AttackNegationTrapChecks
         // exactly that Trap, not both. This is NOT a chain implementation.
         var options = DemoDuel.FromPartialObservation(0, [cylinder, negate, mirror],
             Slots(defender), Slots(attacker), 8000);
-        check(options.SetFromHand(0, out _) &&
-              options.SetFromHand(0, out _) &&
-              options.SetFromHand(0, out _),
+        check(TurnFixture.SetFromHand(options, 0, out _) &&
+              TurnFixture.SetFromHand(options, 0, out _) &&
+              TurnFixture.SetFromHand(options, 0, out _),
               "P200/P192: set three alternatives before opponent's turn");
         options.NextTurn();
         check(options.BeginBattle(out _) && options.Attack(0, 0, out _) &&
@@ -173,7 +173,7 @@ internal static class AttackNegationTrapChecks
 
         var passed = DemoDuel.FromPartialObservation(0, [cylinder],
             Slots(defender), Slots(attacker), 8000);
-        passed.SetFromHand(0, out _); passed.NextTurn();
+        TurnFixture.SetFromHand(passed, 0, out _); passed.NextTurn();
         check(passed.BeginBattle(out _) && passed.Attack(0, 0, out _) &&
               passed.PassAttackResponse(out _) &&
               passed.Life.SequenceEqual([7400, 8000]) &&
@@ -184,7 +184,7 @@ internal static class AttackNegationTrapChecks
 
         var invalid = DemoDuel.FromPartialObservation(0, [bogus],
             Slots(), Slots(attacker), 8000);
-        invalid.SetFromHand(0, out _); invalid.NextTurn();
+        TurnFixture.SetFromHand(invalid, 0, out _); invalid.NextTurn();
         check(invalid.BeginBattle(out _) && invalid.Attack(0, -1, out _) &&
               invalid.PendingAttackResponse is null &&
               invalid.Life.SequenceEqual([6000, 8000]) &&
@@ -194,7 +194,7 @@ internal static class AttackNegationTrapChecks
         var lethal = DemoDuel.FromPartialObservation(0, [cylinder],
             Slots(), Slots(attacker), 8000);
         lethal.Life[1] = 1500;
-        lethal.SetFromHand(0, out _); lethal.NextTurn();
+        TurnFixture.SetFromHand(lethal, 0, out _); lethal.NextTurn();
         check(lethal.BeginBattle(out _) && lethal.Attack(0, -1, out _) &&
               lethal.ActivateAttackTrap(0, 0, out _) &&
               lethal.Life[1] == 0 && lethal.Winner == 0 && lethal.GameOver &&

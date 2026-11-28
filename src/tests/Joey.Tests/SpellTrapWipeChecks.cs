@@ -60,7 +60,7 @@ internal static class SpellTrapWipeChecks
 
         var lonely = DemoDuel.FromPartialObservation(0, [storm], units, units, 8000);
         check(!lonely.CanActivateFromHand(0) && !lonely.Play(0, out _) &&
-              lonely.Hand.Single() == storm && lonely.SetFromHand(0, out _) &&
+              lonely.Hand.Single() == storm && TurnFixture.SetFromHand(lonely, 0, out _) &&
               !lonely.ActivateSetSpell(0, out _) && lonely.Spells[0, 0] == storm &&
               lonely.SpellFaceDown[0, 0] && lonely.Graveyard(0).Count == 0,
             "Heavy Storm: cannot count the card being activated as a destruction candidate");
@@ -99,7 +99,7 @@ internal static class SpellTrapWipeChecks
         duel.Spells[1, 4] = trap;
         check(duel.CanActivateFromHand(0) && duel.Play(0, out _) &&
               duel.PendingSpellTrapTarget is { Owner: 0, EligibleTargets.Count: 3 } &&
-              duel.Hand.Single() == typhoon && !duel.EndTurn(out _) && !duel.SetFromHand(0, out _),
+              duel.Hand.Single() == typhoon && !duel.EndTurn(out _) && !TurnFixture.SetFromHand(duel, 0, out _),
             "Typhoon: opens a blocking choice covering both sides and the field without spending the spell");
         check(duel.CancelSpellTrapTarget(out _) && duel.PendingSpellTrapTarget is null &&
               duel.Hand.Single() == typhoon && duel.Play(0, out _),
@@ -127,7 +127,7 @@ internal static class SpellTrapWipeChecks
             equipmentContextResolved: true);
         set.Spells[1, 0] = trap;
         set.SpellFaceDown[1, 0] = true;
-        check(set.SetFromHand(0, out _) && !set.ActivateSetSpell(0, out _),
+        check(TurnFixture.SetFromHand(set, 0, out _) && !set.ActivateSetSpell(0, out _),
             "Typhoon: a Quick-Play Spell cannot activate on the turn it was set");
         set.NextTurn();
         set.NextTurn();
@@ -152,7 +152,7 @@ internal static class SpellTrapWipeChecks
             "Remove Trap: a set Trap and face-up Spells do not provide a target");
         linked.Spells[1, 0] = board;
         linked.Spells[0, 2] = trap;
-        check(linked.SetFromHand(0, out _) && linked.ActivateSetSpell(0, out _) &&
+        check(TurnFixture.SetFromHand(linked, 0, out _) && linked.ActivateSetSpell(0, out _) &&
               linked.PendingSpellTrapTarget is { FromSet: true, EligibleTargets.Count: 2 },
             "Remove Trap: a Normal Spell can activate the turn it was set and can choose either side");
         linked.SpellFaceDown[1, 0] = true;

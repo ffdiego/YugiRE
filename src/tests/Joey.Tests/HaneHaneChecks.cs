@@ -25,7 +25,7 @@ internal static class HaneHaneChecks
               "Hane-Hane: exact resource ID 540 has mandatory single return, not Penguin or Morphing Jar #2");
 
         var self = DemoDuel.FromPartialObservation(0, [hane], Slots(), Slots(), 8000);
-        check(self.SetFromHand(0, out _) && self.MonsterFaceDown[0, 0] &&
+        check(TurnFixture.SetFromHand(self, 0, out _) && self.MonsterFaceDown[0, 0] &&
               !self.ChangePosition(0, out _),
               "Hane-Hane: a newly set monster cannot Flip Summon on its summon turn");
         self.NextTurn(); self.NextTurn();
@@ -47,7 +47,7 @@ internal static class HaneHaneChecks
               "Hane-Hane: after Flip Summon, itself may be the single monster returned");
 
         var other = DemoDuel.FromPartialObservation(0, [hane], Slots(), Slots(enemy), 8000);
-        other.SetFromHand(0, out _); other.NextTurn(); other.NextTurn();
+        TurnFixture.SetFromHand(other, 0, out _); other.NextTurn(); other.NextTurn();
         check(other.ChangePosition(0, out _) && other.ResolveFlipTarget(1, 0, out _) &&
               other.HandFor(1).Single() == enemy &&
               other.Monsters[1, 0] is null && other.Monsters[0, 0] == hane &&

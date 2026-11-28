@@ -276,7 +276,7 @@ internal static class BattleGraveyardEffectChecks
 
         var tributeNoEffect = DemoDuel.FromPartialObservation(0, [tribute],
             Slots(germ), Slots(), 8000, side0Deck: [germ1]);
-        check(tributeNoEffect.Summon(0, 0, 0, true, out _, [0]) &&
+        check(TurnFixture.Summon(tributeNoEffect, 0, 0, 0, true, out _, [0]) &&
               tributeNoEffect.Graveyard(0).Single() == germ &&
               tributeNoEffect.PendingCardSelection is null &&
               tributeNoEffect.Life[1] == 8000 &&

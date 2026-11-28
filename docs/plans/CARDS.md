@@ -579,6 +579,31 @@ com entradas paralelas. Próxima fatia: retirar entradas de
 invocação/Set diretas e adaptar apenas os fixtures ativos.
 C12 permanece parcial.
 
+### C12 — Invocação Normal e Set somente pela fila (28/11/2026)
+
+Removidos `DemoDuel.Summon`, `SummonLeftmost` e `SetFromHand`. App e CPU
+já usavam `TryQueueNormalPlacement`/`TryQueueSpellTrapSet`; o único
+resolvedor de invocação/Set normal passa a ser `PrepareNormalPlacementCommand`,
+`SummonCommand`/`SetCommand` e `FinishNormalPlacementCommand`. Preservados
+os primitivos privados `CommitNormalPlacement`, `FinishNormalPlacement` e
+`CommitSpellTrapSet`, usados pelo executor. Demo.cs: 2268 → 2218 linhas.
+
+Fixtures usam `TurnFixture.Summon/SummonLeftmost/SetFromHand` (admissão
+real com origem Test e drain limitado). Ativos ajustados: gate e sessão
+de console configurados antes da preparação, tributos como ocorrências
+rastreadas e trechos observados delimitados por offset. O wrapper
+histórico `CreatePrimitiveActionQueue()` sem argumentos devolve a fila
+já selada quando a configuração padrão coincide; nunca troca gate nem
+concede lab edits. Suíte ativa: 51586 checks, 0 falhas (Fedora/.NET 10).
+Suíte histórica opt-in reescrita mecanicamente, não validada. CI pendente.
+
+Restam `ActivateSetSpell`, `ActivateSetFieldSpell`, `Equip`, `ChangePosition`,
+`ResolveCardSelection`, `SelectBatchCard`, `SelectFlipSpellTrapTarget`,
+`ResolveSpellTrapTarget`, `PassSummonResponse`, `ActivateSummonTrap`,
+`ResolveFlipTarget`, `ResolveEffectDecision` e `ResolveFusionSummon`,
+todos `internal` e chamados apenas por testes. Próxima fatia: posição
+manual (`ChangePosition`) e ativação de Set. C12 permanece parcial.
+
 ### C12.1 — Estado anterior à decisão de redução do gate
 
 Rituais, fusões de Polymerization/Fusion Gate e janelas de armadilha já

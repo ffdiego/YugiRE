@@ -21,7 +21,7 @@ internal static class MonsterBattleRuleChecks
             var enemy = Monster(901, boost, 1800);
             var duel = DemoDuel.FromPartialObservation(0, [aura],
                 [ally, null, null, null, null], [enemy, null, null, null, null], 8000);
-            check(duel.Summon(0, 0, 1, true, out _) &&
+            check(TurnFixture.Summon(duel, 0, 0, 1, true, out _) &&
                   duel.AttackValue(0, 0) == 0 && duel.AttackValue(0, 1) == 1000 &&
                   duel.AttackValue(1, 0) == 2300 && duel.DefenseValue(1, 0) == 800 &&
                   MonsterAuraRules.AttackDelta(id, 0) == 0,
@@ -82,7 +82,7 @@ internal static class MonsterBattleRuleChecks
         var mirror = new Card(1056, 1056, "Mirror Force", "", 21u << 20);
         var response = DemoDuel.FromPartialObservation(0, [mirror],
             [water, null, null, null, null], [alligator, null, null, null, null], 8000);
-        check(response.SetFromHand(0, out _), "Direct response fixture sets Mirror Force");
+        check(TurnFixture.SetFromHand(response, 0, out _), "Direct response fixture sets Mirror Force");
         response.NextTurn();
         check(response.BeginBattle(out _) && response.Attack(0, -1, out _) &&
               response.PendingAttackResponse?.Attack.DirectAttack == true &&
@@ -179,7 +179,7 @@ internal static class MonsterBattleRuleChecks
 
         var trap = new Card(1214, AttackTrapRules.MagicCylinder, "Magic Cylinder", "", 21u << 20);
         var canceled = DemoDuel.FromPartialObservation(0, [trap, duplicate], Field(null), Field(source), 8000);
-        check(canceled.SetFromHand(0, out _) && canceled.EndTurn(out _) && canceled.BeginBattle(out _),
+        check(TurnFixture.SetFromHand(canceled, 0, out _) && canceled.EndTurn(out _) && canceled.BeginBattle(out _),
             "White Magical Hat trap fixture");
         var console = new DuelConsoleSession(canceled);
         check(console.Execute("attack 0 direct").Enqueued, "White Magical Hat declares before the response");
@@ -266,7 +266,7 @@ internal static class MonsterBattleRuleChecks
             var duel = DemoDuel.FromPartialObservation(opponent, [trap],
                 side == 0 ? Field(sorcerer) : Field(null), side == 1 ? Field(sorcerer) : Field(null), 8000,
                 side0Deck: side == 0 ? [first] : [], side1Deck: side == 1 ? [first] : []);
-            check(duel.SetFromHand(0, out _) && duel.EndTurn(out _) && duel.BeginBattle(out _), "Battle draw trap fixture");
+            check(TurnFixture.SetFromHand(duel, 0, out _) && duel.EndTurn(out _) && duel.BeginBattle(out _), "Battle draw trap fixture");
             var console = new DuelConsoleSession(duel);
             check(console.Execute("attack 0 direct").Enqueued, "Battle draw attack before the trap window");
             Drain(console.Queue);
@@ -307,7 +307,7 @@ internal static class MonsterBattleRuleChecks
                 side0Deck: owner == 0 ? [filler] : [], side1Deck: owner == 1 ? [filler] : []);
             duel.MonsterFaceDown[owner, 0] = duel.DefensePosition[owner, 0] = true;
             if (backRow)
-                check(duel.SetFromHand(1, out _) && duel.Play(0, out _),
+                check(TurnFixture.SetFromHand(duel, 1, out _) && duel.Play(0, out _),
                     "Princess of Tsurugi fixture: one opposing Set and one active Field Spell");
             if (battle)
             {
@@ -316,7 +316,7 @@ internal static class MonsterBattleRuleChecks
                 check(duel.BeginBattle(out _), "Princess fixture enters Battle Phase");
             }
             else
-                check(duel.EndTurn(out _) && duel.Draw(out _) && duel.SetFromHand(0, out _),
+                check(duel.EndTurn(out _) && duel.Draw(out _) && TurnFixture.SetFromHand(duel, 0, out _),
                     "Princess manual FLIP fixture has one own Set that should be excluded");
 
             var gate = new BattleDrawGate { Hold = battle ? typeof(DamageCommand) : typeof(FlipCommand) };

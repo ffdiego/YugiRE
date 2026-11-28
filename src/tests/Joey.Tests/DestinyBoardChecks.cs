@@ -56,7 +56,7 @@ internal static class DestinyBoardChecks
 
         var alone = DemoDuel.FromPartialObservation(0, [letters[0]],
             new Card?[5], new Card?[5], 8000);
-        check(!alone.CanSetFromHand(0) && !alone.SetFromHand(0, out _) &&
+        check(!alone.CanSetFromHand(0) && !TurnFixture.SetFromHand(alone, 0, out _) &&
               alone.Hand.Count == 1,
               "Destiny Board: Spirit Messages cannot be set normally from the hand");
 
@@ -71,7 +71,7 @@ internal static class DestinyBoardChecks
             duel.DestinyBoardMessagePlaced += placements.Add;
             duel.DestinyBoardCompleted += completions.Add;
 
-            check(duel.SetFromHand(0, out _) && duel.Spells[owner, 0] == board &&
+            check(TurnFixture.SetFromHand(duel, 0, out _) && duel.Spells[owner, 0] == board &&
                   duel.SpellFaceDown[owner, 0] &&
                   !duel.ActivateSetSpell(0, out _) &&
                   placements.Count == 0,
@@ -123,7 +123,7 @@ internal static class DestinyBoardChecks
         Card physicalLetter = handFirst.Hand[1];
         List<DemoDestinyBoardMessagePlaced> fromHandEvents = [];
         handFirst.DestinyBoardMessagePlaced += fromHandEvents.Add;
-        handFirst.SetFromHand(0, out _);
+        TurnFixture.SetFromHand(handFirst, 0, out _);
         handFirst.NextTurn(); handFirst.NextTurn();
         handFirst.ActivateSetSpell(0, out _);
         int handFirstDeckCount = handFirst.DeckCount(0);
@@ -137,7 +137,7 @@ internal static class DestinyBoardChecks
 
         var unavailable = DemoDuel.FromPartialObservation(0, [board],
             new Card?[5], new Card?[5], 8000, side0Deck: [dummy]);
-        unavailable.SetFromHand(0, out _);
+        TurnFixture.SetFromHand(unavailable, 0, out _);
         unavailable.NextTurn(); unavailable.NextTurn();
         unavailable.ActivateSetSpell(0, out _);
         unavailable.NextTurn(); unavailable.NextTurn();
@@ -147,7 +147,7 @@ internal static class DestinyBoardChecks
 
         var blocked = DemoDuel.FromPartialObservation(0, [board],
             new Card?[5], new Card?[5], 8000, side0Deck: letters);
-        blocked.SetFromHand(0, out _);
+        TurnFixture.SetFromHand(blocked, 0, out _);
         blocked.NextTurn(); blocked.NextTurn();
         blocked.ActivateSetSpell(0, out _);
         for (int zone = 1; zone < 5; zone++) blocked.Spells[0, zone] = dummy;

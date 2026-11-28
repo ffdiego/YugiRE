@@ -119,7 +119,7 @@ internal static class BattleRecruiterChecks
         var tribute = DemoDuel.FromPartialObservation(0, [Monster(202, 507, 1, 2400, 1800) with
             { Properties = (1u << 20) | (6u << 25) | (1u << 29) | (240u << 9) | 180u }],
             Slots(tomato), Slots(), 8000, side0Deck: [dark]);
-        check(tribute.Summon(0, 0, 0, true, out _, [0]) &&
+        check(TurnFixture.Summon(tribute, 0, 0, 0, true, out _, [0]) &&
               tribute.PendingCardSelection is null &&
               tribute.Graveyard(0).Single() == tomato &&
               tribute.DeckCount(0) == 1,
