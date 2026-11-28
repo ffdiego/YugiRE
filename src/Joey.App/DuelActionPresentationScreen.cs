@@ -6,9 +6,12 @@ static partial class Game
 {
     static ActionQueue? queuedDuel;
     static CardTarget? queuedPreviewSource;
+    static SpellDeparture? queuedSpellDeparture;
 
-    sealed record ActionVisualSnapshot(DuelActionPresentation Action, Rectangle? Origin, ActionOrigin CommandOrigin,
-        bool SourceFaceDown);
+    abstract record ActionVisualSnapshot;
+    sealed record ActionPreview(DuelActionPresentation Action, Rectangle? Origin, ActionOrigin CommandOrigin,
+        bool SourceFaceDown) : ActionVisualSnapshot;
+    sealed record SpellDeparture(CardTarget Source, Card Card, CardTravelPose Pose) : ActionVisualSnapshot;
 
     sealed class AppActionPresentationGate : ICommandPresentationGate
     {
@@ -26,6 +29,12 @@ static partial class Game
         {
             startedTurn = duel.Turn;
             commandCardEffects.Begin(command.Sequence);
+            if (command.Command is SendToGraveyardCommand spend &&
+                queuedSpellDeparture is { } departure && departure.Source == spend.Target)
+            {
+                active.Capture(command.Sequence, departure);
+                return;
+            }
             var description = duel.DescribeActionPresentation(command.Command);
             Rectangle? origin = null;
             if (description is { Source.Zone: DuelZone.Hand } hand)
@@ -40,7 +49,7 @@ static partial class Game
                     _ => false
                 });
             active.Capture(command.Sequence, description is null ? null :
-                new(description, origin, description.DeclarationOrigin ?? command.Origin, sourceFaceDown));
+                new ActionPreview(description, origin, description.DeclarationOrigin ?? command.Origin, sourceFaceDown));
         }
 
         public bool CanComplete(QueuedDuelCommand command, CommandResult result)
@@ -60,7 +69,23 @@ static partial class Game
 
     static void BeginActionVisual(ActionVisualSnapshot snapshot)
     {
-        var a = snapshot.Action;
+        if (snapshot is SpellDeparture departure)
+        {
+            int owner = departure.Source.Side;
+            var graveyard = duel.Graveyard(owner);
+            if (!duel.TryCaptureCardTarget(owner, DuelZone.Graveyard, graveyard.Count - 1, out var arrival) ||
+                arrival.Occurrence != departure.Source.Occurrence) return;
+
+            var pile = NativeDuelLayout.GraveBounds(owner == ViewPlayer);
+            var destination = new CardTravelPose(pile, departure.Pose.AngleIndex, FaceDown: false);
+            QueueCardEffect(new GraveyardTravel(departure.Card, departure.Pose, destination, owner),
+                NativePlacementTravel.DescriptorCommitUpdates);
+            queuedSpellDeparture = null;
+            return;
+        }
+
+        var preview = (ActionPreview)snapshot;
+        var a = preview.Action;
         int side = a.Source.Side, slot = a.DestinationSlot;
         bool near = side == ViewPlayer;
         switch (a.Kind)
@@ -69,15 +94,22 @@ static partial class Game
             case ActionPresentationKind.TargetedAttack:
                 // Player input follows the existing click-based aiming rule.
                 BeginAttackCue(side, a.SourceIndex, slot,
-                    alreadyAimed: snapshot.CommandOrigin == ActionOrigin.Player ? null : false);
+                    alreadyAimed: preview.CommandOrigin == ActionOrigin.Player ? null : false);
                 break;
             case ActionPresentationKind.Activate:
                 // Producer has emitted followups, but no source movement or
                 // damage/destruction yet. Show the existing travel + glow.
                 queuedPreviewSource = presentation.Style.PlayAnimations ? a.Source : null;
-                BeginCardActivation(a.Card, a.Destination == DuelZone.FieldSpell
-                    ? FieldZoneBounds(side) : ZoneBounds(side, slot, true), snapshot.Origin, near,
-                    revealFromField: snapshot.SourceFaceDown);
+                Rectangle zone = a.Destination == DuelZone.FieldSpell
+                    ? FieldZoneBounds(side) : ZoneBounds(side, slot, true);
+                BeginCardActivation(a.Card, zone, preview.Origin, near,
+                    revealFromField: preview.SourceFaceDown);
+                queuedSpellDeparture = presentation.Style.PlayAnimations && a.Card.ClassCode == 22 &&
+                    a.Destination == DuelZone.SpellTrap && a.Source.Zone is DuelZone.Hand or DuelZone.SpellTrap
+                    ? new(a.Source, a.Card, new(
+                        DuelCardLayout.BoardPortrait(DuelCardLayout.FrameCenter(ToCardBounds(zone))),
+                        near ? 0 : 256, FaceDown: false))
+                    : null;
                 BeginLiveActivationReaction(a);
                 break;
             case ActionPresentationKind.Summon:
@@ -86,7 +118,7 @@ static partial class Game
                 bool field = a.Destination == DuelZone.FieldSpell;
                 bool spell = field || a.Destination == DuelZone.SpellTrap;
                 ShowPlayedCardDetail(a.Card, hiddenFromPlayer: !near && set);
-                if (snapshot.Origin is { } from)
+                if (preview.Origin is { } from)
                 {
                     handLayouts[side].RemoveAt(a.SourceIndex);
                     BeginFlight(a.Card, side, slot, from, spell, set, field);
@@ -130,6 +162,7 @@ static partial class Game
             if (!queue.IsBusy)
             {
                 queuedPreviewSource = null;
+                queuedSpellDeparture = null;
                 queuedTurnDraw = false;
             }
         }

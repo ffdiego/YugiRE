@@ -107,6 +107,7 @@ static partial class Game
         consoleCapturedThisFrame = false;
         queuedDuel = null;
         queuedPreviewSource = null;
+        queuedSpellDeparture = null;
         ClearDuelSelection();
         StopSpellActivation();
         StopLiveActivationReaction();

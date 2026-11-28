@@ -165,6 +165,11 @@ choque no cursor de aplicação. O perfil cursor registra input,
 passagens e objetos. A execução pareada nas três telas permanece
 pendente. [Contrato V10.3](../research/native-cursor-dispatch-2026-11-24.md#v103--ciclo-da-onda-de-choque).
 
+O renderer global apresenta um anel dourado próprio do cliente por 240 ms.
+Pressionar o botão esquerdo cria um pulso na posição lógica original, que
+permanece independente de cliques posteriores e do cursor OFF/ON. O
+renderer aplica o hotspot do manifesto com a mesma escala do ponteiro.
+
 ## V11 — Janela de seleção e fusão (foco de cobertura)
 
 <a id="v11"></a>
@@ -489,6 +494,13 @@ A coleta 76 fechou o nome do áudio, o seletor do header 12 e o
 predicado de término de reaction04. Os quadros de composição e a
 validação Windows do coletor continuam pendentes.
 [Evidência V18.7](../research/native-basic-placement-cadence-2026-11-28.md#v187--descritor-e-término-de-reaction04).
+
+A ativação local de magias genéricas agora apresenta o indicador
+`Spell activated` após a viagem ou revelação e antes do brilho. O
+playback usa `Joey_51.wav` do Voice.dat local quando o áudio está
+disponível. Quando o áudio falta ou está desabilitado, a etapa visual
+termina normalmente. A CPU conserva a reação anterior à viagem.
+O indicador é desenho próprio do cliente.
 
 ## V19 — Fidelidade sistemática das demais telas/efeitos
 
@@ -901,5 +913,12 @@ Colocação e revelação existentes agora compartilham a amostragem de
 duas poses independentes, com posição, dimensões, ângulo e face.
 Os chamadores continuam responsáveis pelos dados de lado e zona.
 Testes sintéticos cobrem os extremos, o ponto intermediário e a
-preservação de faces em trajetos nos dois sentidos. As rotas 83 e 8F
-ainda aguardam integração à apresentação do duelo.
+preservação de faces em trajetos nos dois sentidos.
+
+O App liga o envio de magias ao cemitério ao comando tipado de gasto
+da mesma ocorrência. A viagem parte da posição da prévia após o
+brilho. O cemitério só aparece atualizado após a viagem e a confirmação.
+A viagem usa a ordem da fila C# vigente, na qual o gasto pode preceder
+os comandos do efeito. Destruição, descarte e tributo têm rotas
+próprias. A transferência entre controladores ainda carece de uma
+operação de controle no Core.

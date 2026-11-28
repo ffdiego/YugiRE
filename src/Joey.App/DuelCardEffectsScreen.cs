@@ -23,6 +23,7 @@ static partial class Game
     // Capture the departure before Joey.Core's committed hand is reflowed.
     // The moving card is drawn independently while its neighbours shift.
     sealed record HandTransfer(DemoHandTransfer Transfer, CardBounds? Departure = null) : CardEffect;
+    sealed record GraveyardTravel(Card Card, CardTravelPose From, CardTravelPose To, int GraveyardSide) : CardEffect;
     sealed record SetPlacement(int Player, int Zone, bool Spell, CardPoint[] ParticleOrigins, bool Field = false) : CardEffect;
     sealed record NormalSummonPlacement(Card Card, int Player, int Zone) : CardEffect;
     sealed record SpecialSummonPlacement(DemoSpecialSummon Summon, bool RevealDetailOnStart) : CardEffect;
@@ -242,6 +243,7 @@ static partial class Game
             {
                 Destruction=>DuelSoundCue.Destruction,
                 HandTransfer=>DuelSoundCue.CardMove,
+                GraveyardTravel=>DuelSoundCue.CardMove,
                 SpecialSummonPlacement=>DuelSoundCue.SpecialSummon,
                 DuelOpening=>DuelSoundCue.Start,
                 _=>null
@@ -255,7 +257,7 @@ static partial class Game
             PlayDuelSound(DuelSoundCue.Tribute);
         // One virtual native Update/Draw per rendered step for these banks.
         // Drop excess catch-up rather than skip their Draw-dependent motion.
-        if (current.Kind is CoinResultVisual or DiceResultVisual or EquipmentTravelVisual)
+        if (current.Kind is CoinResultVisual or DiceResultVisual or EquipmentTravelVisual or GraveyardTravel)
             consumed = Math.Min(consumed, 1);
         // The native terminal counter is cleared in Draw, not Update.
         // Keep the sample at 192 visible until it has actually been drawn.
@@ -318,6 +320,7 @@ static partial class Game
         cardEffects.Pending.Count(step => step.Kind is Destruction { Monster.Player: var owner } && owner == player ||
             step.Kind is BreakDestruction { Target.Side: var breakOwner } && breakOwner == player ||
             step.Kind is TributePlacement { Tribute.Player: var tributeOwner } && tributeOwner == player ||
+            step.Kind is GraveyardTravel { GraveyardSide: var destination } && destination == player ||
             step.Kind is HandTransfer { Transfer: { Player: var side, FromDeck: false } } && side == player));
 
     static int VisibleDeckCount(int player) => duel.DeckCount(player) +
@@ -390,6 +393,11 @@ static partial class Game
                 break;
             case HandTransfer transfer:
                 DrawHandTransfer(transfer);
+                break;
+            case GraveyardTravel travel:
+                var pose = NativePlacementTravel.Sample(travel.From, travel.To,
+                    NativePlacementTravel.MotionSampleUpdate(cardEffects.ElapsedUpdates), effectCosine);
+                DrawPlacementTravelCard(travel.Card, pose);
                 break;
             case SetPlacement placement:
                 DrawSetPlacement(placement, cardEffects.ElapsedUpdates);
