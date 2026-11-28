@@ -5,6 +5,8 @@ using System.Text;
 
 static partial class Game
 {
+    internal const uint PlayerActivationSound = 0x10000057;
+    static bool playerActivationReaction;
     static NativeReaction07? liveReactionBank;
     static NativeReactionPlayback? liveActivationReaction;
     static readonly PresentationTickClock liveReactionClock = new();
@@ -30,10 +32,17 @@ static partial class Game
 
     static void BeginLiveActivationReaction(DuelActionPresentation action)
     {
-        if (!presentation.Style.PlayAnimations || liveReactionBank is not { } bank ||
-            alphaCpu?.Player != action.Source.Side || action.Source.Zone != DuelZone.Hand ||
+        if (!presentation.Style.PlayAnimations ||
             !NativeReaction07.IsGenericSpellActivation(action.Card.Id, action.Card.ClassCode, action.Card.Properties))
             return;
+
+        if (action.Source.Side == ViewPlayer && action.Source.Zone is DuelZone.Hand or DuelZone.SpellTrap)
+        {
+            activationReactionPending = true;
+            return;
+        }
+        if (liveReactionBank is not { } bank || alphaCpu?.Player != action.Source.Side ||
+            action.Source.Zone != DuelZone.Hand) return;
 
         try
         {
@@ -48,16 +57,29 @@ static partial class Game
         }
     }
 
+    static void BeginPlayerActivationReaction()
+    {
+        playerActivationReaction = true;
+        liveActivationReaction = new(PlayerActivationSound);
+        liveReactionClock.Reset();
+    }
+
     static bool AdvanceLiveActivationReaction(TimeSpan elapsed)
     {
         if (liveActivationReaction is not { } playback) return false;
+        // The terminal sample was available for the previous frame's Draw.
+        if (!playback.Active)
+        {
+            StopLiveActivationReaction();
+            return false;
+        }
         if (liveActivationVoiceStarted) duelAudio?.SetOpeningVoicePaused(visualReviewPaused);
         if (liveReactionClock.Advance(elapsed, presentation.Style) == 0) return true;
 
         bool complete = !liveActivationVoiceStarted || duelAudio?.OpeningVoiceComplete != false;
-        if (playback.Step(complete).RequestedSound is not null && presentation.Style.PlayJoeyVoice)
+        if (playback.Step(complete).RequestedSound is { } request && presentation.Style.PlayJoeyVoice)
         {
-            liveActivationVoiceStarted = duelAudio?.PlayActivationReactionVoice() == true;
+            liveActivationVoiceStarted = duelAudio?.PlayActivationReactionVoice(request) == true;
             if (liveActivationVoiceStarted) duelAudio?.SetOpeningVoicePaused(visualReviewPaused);
         }
         // The existing activation remains busy until the reaction's terminal Draw.
@@ -67,8 +89,18 @@ static partial class Game
     static void DrawLiveActivationReaction()
     {
         if (liveActivationReaction is not { Counter: > 0 } playback) return;
-        DrawActivationReactionLayers(liveReactionBank!, liveReactionScene);
-        if (!playback.Active) StopLiveActivationReaction();
+        if (playerActivationReaction)
+        {
+            const string caption = "Spell activated";
+            int x = Math.Clamp(activationBounds.X + activationBounds.Width + 8, 8, 660);
+            int y = activationBounds.Y + activationBounds.Height / 2 - 12;
+            Raylib.DrawRectangle(x, y, 132, 24, Panel);
+            Label(caption, x + 8, y + 4, 14, Color.White);
+            int phase = playback.Counter / 16 % 3;
+            Raylib.DrawCircle(x + 110 + 6 * phase, y + 12, 2, Gold);
+        }
+        else if (liveReactionBank is { } bank)
+            DrawActivationReactionLayers(bank, liveReactionScene);
     }
 
     static void StopLiveActivationReaction()
@@ -76,6 +108,7 @@ static partial class Game
         if (liveActivationVoiceStarted) duelAudio?.StopOpeningVoice();
         liveActivationVoiceStarted = false;
         liveActivationReaction = null;
+        playerActivationReaction = false;
         liveReactionClock.Reset();
     }
 

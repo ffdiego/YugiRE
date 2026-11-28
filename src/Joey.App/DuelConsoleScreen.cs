@@ -136,8 +136,74 @@ static partial class Game
             Console.Error.WriteLine("Queued summon response presentation regression failed.");
             return 1;
         }
-        Console.WriteLine("Laboratory, queued automatic draw, combat, inherent and Ritual summon selections and summon responses passed.");
+        if (!CheckSpellActivationPresentation())
+        {
+            Console.Error.WriteLine("Queued spell reaction or graveyard presentation regression failed.");
+            return 1;
+        }
+        Console.WriteLine("Laboratory, queued draw, combat, summons, spell reactions and graveyard travel passed.");
         return 0;
+    }
+
+    static bool CheckSpellActivationPresentation()
+    {
+        var spell = new Card(342, 342, "Sparks", "", 22u << 20);
+        var elapsed = TimeSpan.FromMilliseconds(17);
+        foreach (bool fromSet in new[] { false, true })
+        {
+            ActionTraceEntry[]? baseline = null;
+            foreach (DuelLookAndFeel style in new DuelLookAndFeel[]
+                     { new InstantLookAndFeel(), new(), new FastLookAndFeel(), new SilentLookAndFeel() })
+            {
+                duel = DemoDuel.FromPartialObservation(0, fromSet ? [] : [spell],
+                    new Card?[5], new Card?[5], 8000,
+                    checkpoint: new(3, DrawTaken: true,
+                        Side0SetSpells: fromSet ? [spell, null, null, null, null] : null));
+                alphaCpu = null;
+                alphaBlocked = false;
+                presentation.SetStyle(style);
+                ResetDuelPresentation();
+                displayedTurn = duel.Turn;
+                displayedPhase = LogicalPhase();
+                var queue = duel.ConfigureActionQueue(new AppActionPresentationGate());
+                queuedDuel = queue;
+                SynchronizeHand(0, duel.HandFor(0), 0);
+                DuelZone sourceZone = fromSet ? DuelZone.SpellTrap : DuelZone.Hand;
+                if (!duel.TryCaptureCardTarget(0, sourceZone, 0, out var source) ||
+                    !duel.TryQueueActivation(0, fromSet, out _)) return false;
+
+                var stages = new List<string>();
+                for (int frame = 0; frame < 600 && queue.IsBusy; frame++)
+                {
+                    bool advanceEffects = CanPlayCardEffects;
+                    if (!AdvanceLiveActivationReaction(elapsed)) AdvanceSpellActivation(elapsed);
+                    if (advanceEffects) AdvanceCardEffects(elapsed);
+                    AdvanceQueuedDuel();
+                    AdvanceLifePresentation(elapsed);
+                    string? stage = playerActivationReaction ? "Reaction" :
+                        activationReactionPending && activation.Current?.Kind == ActivationStage.Glow ? null :
+                        activation.Current?.Kind.ToString();
+                    if (cardEffects.Current?.Kind is GraveyardTravel)
+                    {
+                        if (stage is not null || VisibleGraveCount(0) != 0 || VisibleGraveCount(1) != 0 ||
+                            duel.Spells[0, 0] is not null || duel.Life[1] != 8000)
+                            return false;
+                        stage = "Graveyard";
+                    }
+                    if (stage is not null && (stages.Count == 0 || stages[^1] != stage)) stages.Add(stage);
+                }
+                string[] expected = style.PlayAnimations
+                    ? [fromSet ? "Reveal" : "Travel", "Reaction", "Glow", "Graveyard"] : [];
+                if (queue.IsBusy || alphaBlocked || !stages.SequenceEqual(expected) ||
+                    duel.Life[1] != 7800 || VisibleGraveCount(0) != 1 ||
+                    !duel.TryCaptureCardTarget(0, DuelZone.Graveyard, 0, out var arrival) ||
+                    arrival.Occurrence != source.Occurrence)
+                    return false;
+                baseline ??= queue.Trace.ToArray();
+                if (!queue.Trace.SequenceEqual(baseline)) return false;
+            }
+        }
+        return true;
     }
 
     static bool CheckQueuedSummonResponse()

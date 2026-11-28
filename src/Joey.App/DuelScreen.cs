@@ -815,7 +815,7 @@ static partial class Game
         if (actionInput && duel.CanAttack(attacker) && attackCue is null)
             DrawAttackAim();
         DrawAttackCue();
-        if (liveActivationReaction is null) DrawSpellActivation();
+        DrawSpellActivation();
         DrawLifeFloatingDigits();
         DrawPhaseNotice();
         DrawLiveHelp(hoverUpdates, actionInput && !joeySpeaking && hoverCpuHand < 0 &&

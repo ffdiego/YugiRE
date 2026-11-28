@@ -269,6 +269,7 @@ static partial class Game
             float scale = Math.Min(Raylib.GetScreenWidth() / (float)width, Raylib.GetScreenHeight() / (float)height);
             Vector2 origin = new((Raylib.GetScreenWidth() - width * scale) / 2, (Raylib.GetScreenHeight() - height * scale) / 2);
             mouse = (Raylib.GetMousePosition() - origin) / scale;
+            AdvanceClickFeedback();
             debugOverlay.ResetFrame();
             Raylib.BeginTextureMode(canvas); Raylib.ClearBackground(Background);
             if (screen == "break-review")
@@ -423,6 +424,7 @@ static partial class Game
             Raylib.DrawTexturePro(canvas.Texture, new Rectangle(0, 0, width, -height),
                 new Rectangle(origin.X, origin.Y, width * scale, height * scale),
                 Vector2.Zero, 0, Color.White);
+            DrawClickFeedback(origin, scale);
             if (useNativeCursor) DrawWindowCursor(scale);
             Raylib.EndDrawing();
         }

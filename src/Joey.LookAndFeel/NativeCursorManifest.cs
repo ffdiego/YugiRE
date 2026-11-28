@@ -50,4 +50,14 @@ public static class NativeCursorManifest
         if (width != Evidence[index].Size || height != Evidence[index].Size)
             throw new InvalidDataException("Unexpected cursor dimensions: " + Evidence[index].Name);
     }
+
+    public static CardPoint Hotspot(string sprite)
+    {
+        foreach (var entry in Evidence)
+            if (entry.Parameter is { } parameter &&
+                sprite.Equals(@"cursor\" + entry.Name, StringComparison.OrdinalIgnoreCase) &&
+                int.TryParse(parameter, out int packed))
+                return new(packed / 1000, packed % 1000);
+        return new(0, 0);
+    }
 }

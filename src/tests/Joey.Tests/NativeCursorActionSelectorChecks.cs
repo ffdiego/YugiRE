@@ -59,6 +59,20 @@ internal static class NativeCursorActionSelectorChecks
             (i==0 ? "" : i==11 ? "\t043015" : i is 13 or 14 ? "\t007030" : "\t007014")+
             " // fixture"));
         var bank=NativeCursorManifest.ParseEnglish(manifest,paths);
+        check(NativeCursorManifest.Hotspot(paths[1]) == new CardPoint(7, 14) &&
+              NativeCursorManifest.Hotspot(paths[11]) == new CardPoint(43, 15) &&
+              NativeCursorManifest.Hotspot(paths[13]) == new CardPoint(7, 30),
+            "cursor placement decodes the hotspot packed in the manifest metadata");
+        var clicks = new ClickFeedback();
+        clicks.Advance(0, new(10, 20), pressed: true);
+        clicks.Advance(0.05f, new(30, 40), pressed: false);
+        clicks.Advance(0.05f, new(50, 60), pressed: true);
+        check(clicks.Pulses.Count == 2 && clicks.Pulses[0].Origin == new CardPoint(10, 20) &&
+              clicks.Pulses[1] == new ClickPulse(new(50, 60), 0),
+            "click feedback retains independent origins through pointer motion");
+        clicks.Advance(0.15f, new(90, 100), pressed: false);
+        check(clicks.Pulses.Count == 1 && clicks.Pulses[0].Origin == new CardPoint(50, 60) &&
+              clicks.Pulses[0].Sample().Opacity < 220, "click feedback expires each pulse independently");
         check(bank.Length==16 && bank[0].RawParameter is null &&
               bank[5].Path==NativeDuelCursor.ActionSprite(NativeCursorAction.Attack) &&
               bank[8].Path==NativeDuelCursor.ActionSprite(NativeCursorAction.SetDefense) &&

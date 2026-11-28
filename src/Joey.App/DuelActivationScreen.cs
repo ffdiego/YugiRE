@@ -15,6 +15,7 @@ static partial class Game
     static CardBounds activationBounds, activationOrigin;
     static int activationCategory;
     static bool activationNearSide;
+    static bool activationReactionPending;
     static bool ActivationBusy => activation.Current is not null;
 
     static CardBounds ToCardBounds(Rectangle rect) =>
@@ -57,6 +58,7 @@ static partial class Game
         activation.Clear();
         activationClock.Reset();
         activationCard = null;
+        activationReactionPending = false;
     }
 
     static void AdvanceSpellActivation(TimeSpan elapsed)
@@ -64,6 +66,12 @@ static partial class Game
         if (!ActivationBusy) return;
         if (activationClock.Advance(elapsed,presentation.Style)==0 ||
             activation.Current is not { } step) return;
+        if (step.Kind == ActivationStage.Glow && activationReactionPending)
+        {
+            activationReactionPending = false;
+            BeginPlayerActivationReaction();
+            return;
+        }
         // One observable Update per Draw. In CF the move cue precedes the
         // first travel update; 72 requests magic_active on its first Update.
         // Do not cross stages in one catch-up batch or consume their cues.
@@ -79,12 +87,14 @@ static partial class Game
     }
 
     static bool ActivationInFlight(Rectangle zone) =>
-        (activation.Current?.Kind is ActivationStage.Travel or ActivationStage.Reveal) &&
+        activationCard is not null && ActivationBusy &&
+        (liveActivationReaction is null || playerActivationReaction) &&
         activationBounds == ToCardBounds(zone);
 
     static void DrawSpellActivation()
     {
-        if (activation.Current is not { } step) return;
+        if (activation.Current is not { } step ||
+            liveActivationReaction is not null && !playerActivationReaction) return;
 
         var scratch = activationBounds;
         if (activationCard is { } card)
@@ -106,7 +116,8 @@ static partial class Game
             }
             else DrawDuelCard(card, DuelCardLayout.InTransit(portrait, activationNearSide, false, false));
         }
-        if (step.Kind != ActivationStage.Glow) return;
+        if (step.Kind != ActivationStage.Glow || activationReactionPending ||
+            playerActivationReaction) return;
 
         int counter = activation.ElapsedUpdates * NativeActivationTimeline.UpdateIncrement;
         var frame = NativeActivationFrame.FromCounter(counter, activationCategory, effectCosine);

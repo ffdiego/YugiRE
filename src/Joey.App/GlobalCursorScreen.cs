@@ -5,6 +5,27 @@ using System.Numerics;
 
 static partial class Game
 {
+    // Client artwork: a short outlined pulse in the same logical coordinates as input.
+    static readonly ClickFeedback clickFeedback = new();
+
+    static void AdvanceClickFeedback()
+    {
+        clickFeedback.Advance(Raylib.GetFrameTime(), new((int)mouse.X, (int)mouse.Y),
+            Raylib.IsMouseButtonPressed(MouseButton.Left));
+    }
+
+    static void DrawClickFeedback(Vector2 viewportOrigin, float scale)
+    {
+        foreach (var pulse in clickFeedback.Pulses)
+        {
+            if (pulse.Age == 0) continue;
+            var (radius, opacity) = pulse.Sample();
+            Vector2 center = viewportOrigin + new Vector2(pulse.Origin.X, pulse.Origin.Y) * scale;
+            Raylib.DrawRing(center, (radius - 2) * scale, radius * scale, 0, 360, 32,
+                new Color(230, 185, 93, opacity));
+        }
+    }
+
     /// <summary>
     /// Select EXACTLY ONE original cursor sprite for the current frame.
     /// Action-cloud YGAs are variants of the pointer, not additional
@@ -59,11 +80,11 @@ static partial class Game
     /// </summary>
     static void DrawWindowCursor(float canvasScale)
     {
-        var texture = graphics.Texture(ActiveWindowCursorSprite());
-        Vector2 mousePosition = Raylib.GetMousePosition();
-        var origin = NativeDuelCursor.PointerOrigin(
-            new CardPoint((int)mousePosition.X, (int)mousePosition.Y));
-        Raylib.DrawTextureEx(texture, new Vector2(origin.X, origin.Y),
+        string sprite = ActiveWindowCursorSprite();
+        var texture = graphics.Texture(sprite);
+        CardPoint hotspot = NativeCursorManifest.Hotspot(sprite);
+        Vector2 origin = Raylib.GetMousePosition() - new Vector2(hotspot.X, hotspot.Y) * canvasScale;
+        Raylib.DrawTextureEx(texture, origin,
             0f, canvasScale, Color.White);
     }
 }
