@@ -3025,6 +3025,26 @@
       "limitations": [
         "Bounded no-chain sandbox; LP cost uses existing LP decrease primitive, RNG is seeded C# not native-equivalent, visual list is provisional. No native differential validation."
       ]
+    },
+    {
+      "id": "spell.temporary-monster-control",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "mechanics": [
+        "Temporary control of an opposing monster through End Phase"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1027
+      ],
+      "evidence": [
+        "src/Joey.Cards/ControlEffects.cs",
+        "src/Joey.Core/DemoMonsterControl.cs",
+        "docs/research/native-card-transfer-and-battle-handoff.md"
+      ],
+      "limitations": [
+        "Main Phase and existing sandbox effect model; no chain response or stacking of independent control effects."
+      ]
     }
   ]
 }

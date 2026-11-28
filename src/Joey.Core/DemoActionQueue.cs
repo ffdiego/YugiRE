@@ -553,6 +553,10 @@ public sealed partial class DemoDuel
                     return duel.FinishQueuedBattlePhase(finishBattle);
                 case GoblinAttackForceDefenseCommand forcedDefense:
                     return duel.ExecuteGoblinAttackForceDefense(forcedDefense);
+                case TransferMonsterControlCommand transfer:
+                    return duel.TransferControl(transfer);
+                case ReturnMonsterControlCommand control:
+                    return ReturnMonsterControl(control, followups);
                 case EndTurnCommand endTurn:
                     return duel.ExecuteQueuedEndTurn(endTurn, followups);
                 case FinishEndPhaseReturnCommand endReturn:
@@ -880,6 +884,11 @@ public sealed partial class DemoDuel
             if (!duel.IsMonsterSpellChoice(reserved.ResourceId,reserved.Source.Side,resolve.Target))
                 return skipDraw ? new(CommandOutcome.Applied, "Next Draw Phase skipped; target no longer eligible.") :
                     new(CommandOutcome.Skipped, "Selected occurrence or effect criterion no longer valid.");
+            if (reserved.ResourceId == Joey.Cards.ControlEffects.ChangeOfHeart)
+            {
+                queue.Enqueue(new TransferMonsterControlCommand(resolve.Side, resolve.Target, resolve.Side, duel.Turn));
+                return new(CommandOutcome.Applied);
+            }
             if (Joey.Cards.PositionAndRemovalEffects.DesiredDefense(reserved.ResourceId) is bool defense)
             {
                 queue.Enqueue(new ChangePositionByFlipCommand(resolve.Target.Side, resolve.Target, defense,
@@ -1413,13 +1422,14 @@ public sealed partial class DemoDuel
             for (int p = 0; p < 2; p++)
             for (int z = 0; z < 5; z++)
             {
-                if (duel.Monsters[p,z] is null || duel.IsMarkedForBattleDestruction(p,z)) continue;
+                if (duel.Monsters[p,z] is not Card card || duel.IsMarkedForBattleDestruction(p,z)) continue;
                 if (!duel.TryCaptureCardTarget(p,DuelZone.Monster,z,out var target) ||
                     !duel.TryPlanRemovalLinks(p,z,out var links,toGraveyard:false))
                     return new(CommandOutcome.Rejected, "Untracked Jar #2 target or equipment.");
                 batch.Returns.Add(target, links);
-                returns[p].Add(new ReturnToDeckCommand(p,target));
-                returns[p].AddRange(links);
+                var ownerReturns = returns[duel.OwnerOr(card, p)];
+                ownerReturns.Add(new ReturnToDeckCommand(p,target));
+                ownerReturns.AddRange(links);
             }
             jar2 = batch;
             resolvingFlipBatch = true;
@@ -1445,11 +1455,12 @@ public sealed partial class DemoDuel
                 throw new InvalidOperationException("Reserved Jar #2 return or equipment changed.");
             batch.Returns.Remove(target);
             duel.ClearMonsterSlot(target.Side,slot,removeEquipment:false);
-            if (FusionRules.IsFusionMonster(card)) duel.fusionDecks[target.Side].Add(card);
+            int owner = duel.OwnerOr(card, target.Side);
+            if (FusionRules.IsFusionMonster(card)) duel.fusionDecks[owner].Add(card);
             else
             {
-                duel.decks[target.Side].Enqueue(card);
-                batch.Returned[target.Side]++;
+                duel.decks[owner].Enqueue(card);
+                batch.Returned[owner]++;
             }
             return new(CommandOutcome.Applied);
         }
@@ -2176,6 +2187,24 @@ public sealed partial class DemoDuel
             duel.ReturnMonsterToHand(target.Side, slot, removeEquipment: false);
             ScheduleFinish(target.Side, followups);
             return new(CommandOutcome.Applied);
+        }
+
+        private CommandResult ReturnMonsterControl(ReturnMonsterControlCommand command, IActionCommandSink followups)
+        {
+            if (!duel.queuedEndTurn || duel.Phase != DemoPhase.End ||
+                command.Side != duel.ActivePlayer || command.ExpectedTurn != duel.Turn ||
+                !duel.TryResolveCardTarget(command.Source, out _, out var card) ||
+                !duel.controlReturns.TryGetValue(card, out var pending) ||
+                pending.Controller != command.Source.Side || pending.Turn != command.ExpectedTurn)
+                return new(CommandOutcome.Skipped, "No matching End Phase control return.");
+
+            // A full destination destroys the monster through the normal removal path.
+            var result = duel.FreeControlSlot(pending.RestoreSide) < 0
+                ? DestroyMonster(command.Source, followups)
+                : duel.TransferControl(new(command.Side, command.Source, pending.RestoreSide));
+            if (result.Outcome == CommandOutcome.Applied)
+                followups.ScheduleContinuation(_ => new([duel.PlanQueuedEndResolution(command.Side, command.ExpectedTurn)]));
+            return result;
         }
 
         private CommandResult DestroyMonster(CardTarget target, IActionCommandSink followups,

@@ -146,7 +146,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [ ] **V29 — Ajuda (0045E4A0).** Status: `Parcial`. Avisos de alvo inválido (9) e falta de tributo (0) jogáveis no Alpha. Comparar a chave 9 em captura nativa e ampliar os produtores. [Detalhes](docs/plans/VISUALS.md#v29)
 - [ ] **V30 — Vija / Destiny Board (004584C0).** Status: `Parcial`. Fechar Draw (+4 por Draw; flag final diverge do predicado inclusivo). [Detalhes](docs/plans/VISUALS.md#v30)
 - [ ] **V31 — Bust-up de reações do Joey.** Status: `Parcial`. Abertura, resultado e reaction07 de magia do Joey jogáveis no Alpha. Investigar invocações características e ampliar produtores confirmados. [Detalhes](docs/plans/VISUALS.md#v31)
-- [ ] **V32 — Viagem de equipamento (00456740).** Status: `Parcial`. Validar gate/despacho de equipamento (57) e viagem de magia ao cemitério. A viagem de controle depende de operação tipada no Core. [Detalhes](docs/plans/VISUALS.md#v32)
+- [ ] **V32 — Viagem de equipamento (00456740).** Status: `Parcial`. Validar gate/despacho de equipamento (57) e comparar em janela a viagem de transferência e retorno de controle. [Detalhes](docs/plans/VISUALS.md#v32)
 
 ## Trilha AI
 

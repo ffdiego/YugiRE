@@ -30,6 +30,11 @@ Roteiro 14 executado com o DAT local em Fedora/.NET 10. O fingerprint e as 771 e
 
 <a id="c02"></a>
 
+Change of Heart (1027) usa a operação tipada de controle, preserva a ocorrência
+e resolve o retorno na End Phase. O DAT local inclui monstros em qualquer posição.
+Correntes e sobreposição de fontes de controle continuam fora deste escopo.
+
+
 Após C12.1, usar a triagem de C01/C18 e confirmar a mecânica antes de implementar. Começar por famílias independentes de baixo/médio risco com primitivas já disponíveis; não criar nova DSL. Priorizar a candidata de cura Pending com C05 e revisar manualmente os casos sem rota conclusiva antes de ampliar o lote. Usar primitivos reutilizáveis na fila, cenários por família/ID e atualizar `CARDS.md` e o manifesto a cada entrega.
   C02.1: Eternal Rest (655/P092, Kaiba) usa o mesmo executor de wipe, filtro por vínculos vivos dos dois lados e destruição individual; testes mão/Set, identidade e equipamento múltiplo. [Contrato](../../docs/cards/c02-eternal-rest.md). Done condicionado ao CI; nenhuma promoção Verified.
   C02.2: Fusion Sage (1040/P134, Joey), gasto por comando seguido de abertura de seleção Deck → Hand e reutilização do resolvedor de busca; dois IDs de Polymerization. [Contrato](../../docs/cards/c02-fusion-sage.md). Done condicionado ao CI; sem Verified.

@@ -190,7 +190,7 @@ public sealed partial class DemoDuel
 
             if (banish)
             {
-                duel.banished[target.Side].Add(card);
+                duel.banished[duel.OwnerOr(card, target.Side)].Add(card);
                 duel.ClearMonsterSlot(target.Side, index, removeEquipment: false);
             }
             else

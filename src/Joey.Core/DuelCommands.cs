@@ -59,6 +59,9 @@ internal sealed record ResolveSlateWarriorFlipCommand(int Side, CardTarget Targe
 public sealed record ChangeBattlePhaseCommand(int Side, int ExpectedTurn, bool EnterBattle) : DuelCommand(Side);
 internal sealed record FinishBattlePhaseCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
 internal sealed record GoblinAttackForceDefenseCommand(int Side, int ExpectedTurn, CardTarget Source) : DuelCommand(Side);
+public sealed record TransferMonsterControlCommand(int Side, CardTarget Source, int Destination,
+    int? ReturnTurn = null) : DuelCommand(Side);
+internal sealed record ReturnMonsterControlCommand(int Side, CardTarget Source, int ExpectedTurn) : DuelCommand(Side);
 public sealed record EndTurnCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
 internal sealed record FinishEndPhaseReturnCommand(int Side, int ExpectedTurn, CardTarget Source) : DuelCommand(Side);
 public sealed record EndTurnDiscardCommand(int Side, int ExpectedTurn, CardTarget Target) : DuelCommand(Side), ICardRemovalCommand
@@ -238,6 +241,15 @@ internal static class DuelCommandValidation
                     DuelZone.Monster, DuelZone.SpellTrap, DuelZone.FieldSpell);
                 LabDestination(move.Destination, move.Slot, move.FaceDown, move.Defense);
                 if (move.Source.Zone == move.Destination) throw new ArgumentException("Move requires distinct zones.");
+                break;
+            case TransferMonsterControlCommand transfer:
+                Target(transfer.Source, transfer.Source.Side, DuelZone.Monster);
+                if (transfer.Destination is not (0 or 1) || transfer.Destination == transfer.Source.Side ||
+                    transfer.ReturnTurn is <= 0)
+                    throw new ArgumentException("Invalid control transfer.");
+                break;
+            case ReturnMonsterControlCommand restore when restore.ExpectedTurn > 0:
+                Target(restore.Source, restore.Source.Side, DuelZone.Monster);
                 break;
             case DeclareDirectAttackCommand attack:
                 Target(attack.Attacker, attack.Side, DuelZone.Monster);

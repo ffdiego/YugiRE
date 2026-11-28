@@ -7,12 +7,18 @@ public sealed partial class DemoDuel
     // explicitly reference-keyed here and exposed as a per-duel numeric ID.
     private readonly Dictionary<Card, CardOccurrenceId> occurrenceIds =
         new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<Card, int> originalOwners = new(ReferenceEqualityComparer.Instance);
     private long nextCardOccurrenceId;
 
-    private Card NewOccurrence(Card template)
+    public int? OriginalOwner(Card card) => originalOwners.TryGetValue(card, out int side) ? side : null;
+
+    private int OwnerOr(Card card, int controller) => OriginalOwner(card) ?? controller;
+
+    private Card NewOccurrence(Card template, int owner)
     {
         var card = template with { };
         occurrenceIds.Add(card, new(checked(++nextCardOccurrenceId)));
+        originalOwners.Add(card, owner);
         return card;
     }
 

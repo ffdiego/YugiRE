@@ -23,6 +23,7 @@ static partial class Game
     // Capture the departure before Joey.Core's committed hand is reflowed.
     // The moving card is drawn independently while its neighbours shift.
     sealed record HandTransfer(DemoHandTransfer Transfer, CardBounds? Departure = null) : CardEffect;
+    sealed record ControlTravel(MonsterControlTransfer Transfer, CardTravelPose From, CardTravelPose To) : CardEffect;
     sealed record GraveyardTravel(Card Card, CardTravelPose From, CardTravelPose To, int GraveyardSide) : CardEffect;
     sealed record SetPlacement(int Player, int Zone, bool Spell, CardPoint[] ParticleOrigins, bool Field = false) : CardEffect;
     sealed record NormalSummonPlacement(Card Card, int Player, int Zone) : CardEffect;
@@ -90,6 +91,17 @@ static partial class Game
                 hiddenFromPlayer: normal.Player != ViewPlayer && normal.FaceDown);
         };
         duel.EquipmentActivated += QueueEquipmentTravel;
+        duel.MonsterControlTransferred += transfer =>
+        {
+            CardTravelPose Pose(int side, int slot)
+            {
+                bool near = side == ViewPlayer;
+                var bounds = DuelCardLayout.BoardPortrait(DuelCardLayout.Center(DuelCardZone.Monster, near, slot));
+                return new(bounds, (near ? 0 : 256) + (transfer.Defense ? 128 : 0), transfer.FaceDown);
+            }
+            QueueCardEffect(new ControlTravel(transfer, Pose(transfer.FromSide, transfer.FromSlot),
+                Pose(transfer.ToSide, transfer.ToSlot)), NativePlacementTravel.DescriptorCommitUpdates);
+        };
         duel.CardBanished += QueueLiveExclusion;
         duel.LabCoinResultReported += QueueLiveCoin;
         duel.LabDiceResultReported += result => QueueLiveDice(result.Side, result.Region, result.Index);
@@ -243,7 +255,7 @@ static partial class Game
             {
                 Destruction=>DuelSoundCue.Destruction,
                 HandTransfer=>DuelSoundCue.CardMove,
-                GraveyardTravel=>DuelSoundCue.CardMove,
+                GraveyardTravel or ControlTravel=>DuelSoundCue.CardMove,
                 SpecialSummonPlacement=>DuelSoundCue.SpecialSummon,
                 DuelOpening=>DuelSoundCue.Start,
                 _=>null
@@ -257,7 +269,7 @@ static partial class Game
             PlayDuelSound(DuelSoundCue.Tribute);
         // One virtual native Update/Draw per rendered step for these banks.
         // Drop excess catch-up rather than skip their Draw-dependent motion.
-        if (current.Kind is CoinResultVisual or DiceResultVisual or EquipmentTravelVisual or GraveyardTravel)
+        if (current.Kind is CoinResultVisual or DiceResultVisual or EquipmentTravelVisual or GraveyardTravel or ControlTravel)
             consumed = Math.Min(consumed, 1);
         // The native terminal counter is cleared in Draw, not Update.
         // Keep the sample at 192 visible until it has actually been drawn.
@@ -317,9 +329,9 @@ static partial class Game
     }
 
     static int VisibleGraveCount(int player) => Math.Max(0, duel.Graveyard(player).Count -
-        cardEffects.Pending.Count(step => step.Kind is Destruction { Monster.Player: var owner } && owner == player ||
-            step.Kind is BreakDestruction { Target.Side: var breakOwner } && breakOwner == player ||
-            step.Kind is TributePlacement { Tribute.Player: var tributeOwner } && tributeOwner == player ||
+        cardEffects.Pending.Count(step => step.Kind is Destruction { Monster: var monster } && (duel.OriginalOwner(monster.Card) ?? monster.Player) == player ||
+            step.Kind is BreakDestruction broken && (duel.OriginalOwner(broken.Card) ?? broken.Target.Side) == player ||
+            step.Kind is TributePlacement { Tribute: var tribute } && (duel.OriginalOwner(tribute.Card) ?? tribute.Player) == player ||
             step.Kind is GraveyardTravel { GraveyardSide: var destination } && destination == player ||
             step.Kind is HandTransfer { Transfer: { Player: var side, FromDeck: false } } && side == player));
 
@@ -351,6 +363,10 @@ static partial class Game
         cardEffects.Current?.Kind is HandTransfer { Transfer: { FromDeck: true } move } &&
         move.Player == player && move.Index == index &&
         ReferenceEquals(move.Card, card);
+
+    static bool ControlTransferInFlight(int side, int slot, Card card) =>
+        cardEffects.Pending.Any(step => step.Kind is ControlTravel { Transfer: var transfer } &&
+            transfer.ToSide == side && transfer.ToSlot == slot && ReferenceEquals(card, transfer.Card));
 
     static void DrawCardEffects()
     {
@@ -393,6 +409,10 @@ static partial class Game
                 break;
             case HandTransfer transfer:
                 DrawHandTransfer(transfer);
+                break;
+            case ControlTravel control:
+                DrawPlacementTravelCard(control.Transfer.Card, NativePlacementTravel.Sample(control.From, control.To,
+                    NativePlacementTravel.MotionSampleUpdate(cardEffects.ElapsedUpdates), effectCosine));
                 break;
             case GraveyardTravel travel:
                 var pose = NativePlacementTravel.Sample(travel.From, travel.To,

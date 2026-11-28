@@ -35,13 +35,10 @@ static partial class Game
         return new(card.X, card.Y - 32, card.Width, 27);
     }
 
-    static bool IsFissure(Card card) => card.ClassCode == 22 &&
-        (card.Id == TargetedMonsterSpellRules.Fissure || TargetedMonsterSpellRules.SupportsPosition(card));
-
     static bool CanActivateHandCard(int index) =>
         queuedDuel is not null && RitualSearchRules.IsRitualSpell(ViewHand[index])
             ? CanStartRitualBoardChoice(DuelZone.Hand, index)
-            : queuedDuel is not null && IsFissure(ViewHand[index])
+            : queuedDuel is not null && TargetedMonsterSpellRules.UsesBoardSelection(ViewHand[index])
             ? duel.TryCaptureCardTarget(ViewPlayer, DuelZone.Hand, index, out var source) &&
               duel.QueuedTargetedMonsterSpellCandidates(source).Count != 0
             : queuedDuel is not null && IsQueuedTargetedSpellTrap(ViewHand[index])
@@ -304,7 +301,7 @@ static partial class Game
             StartQueuedEquipChoice(DuelZone.Hand, index);
         else if (action == NativeCursorAction.Activate)
         {
-            if (queuedDuel is not null && IsFissure(card))
+            if (queuedDuel is not null && TargetedMonsterSpellRules.UsesBoardSelection(card))
             {
                 StartQueuedFissure(index, fromSet: false);
                 return;
@@ -530,7 +527,8 @@ static partial class Game
                     Raylib.DrawRectangleLinesEx(monsterRect, 1, own ? Gold : Color.Gray);
                     Raylib.DrawRectangleLinesEx(spellRect, 1, own ? Gold : Color.Gray);
                 }
-                if (monster != null && !InFlight(player, zone, false) && !FusionResultHidden(player, zone))
+                if (monster != null && !InFlight(player, zone, false) && !FusionResultHidden(player, zone) &&
+                    !ControlTransferInFlight(player, zone, monster))
                 {
                     var geometry = DuelCardLayout.OnBoard(DuelCardZone.Monster, own, zone,
                         duel.DefensePosition[player, zone], duel.MonsterFaceDown[player, zone]);
@@ -639,7 +637,7 @@ static partial class Game
                 {
                     if (queuedDuel is not null && RitualSearchRules.IsRitualSpell(setSpell))
                         TryStartRitualBoardChoice(DuelZone.SpellTrap, zone);
-                    else if (queuedDuel is not null && IsFissure(setSpell))
+                    else if (queuedDuel is not null && TargetedMonsterSpellRules.UsesBoardSelection(setSpell))
                         StartQueuedFissure(zone, fromSet: true);
                     else if (queuedDuel is not null && IsQueuedTargetedSpellTrap(setSpell))
                         StartQueuedSpellTrapTarget(zone, fromSet: true);

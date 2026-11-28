@@ -51,7 +51,7 @@ public sealed partial class DemoDuel
         if (cards is null) return;
         if (cards.Count > FusionRules.FusionDeckLimit || cards.Any(card => !FusionRules.IsFusionMonster(card)))
             throw new ArgumentException("A Fusion Deck must contain at most 15 Fusion Monsters.", nameof(cards));
-        fusionDecks[player].AddRange(cards.Select(NewOccurrence));
+        fusionDecks[player].AddRange(cards.Select(card => NewOccurrence(card, player)));
     }
 
     private IEnumerable<FusionSummonOption> FusionOptions(int owner)
@@ -130,7 +130,7 @@ public sealed partial class DemoDuel
             {
                 if (pending.FieldOwner is not null)
                 {
-                    banished[owner].Add(material.Card);
+                    banished[OwnerOr(material.Card, owner)].Add(material.Card);
                     if (material.Zone == FusionMaterialZone.Field) ClearMonsterSlot(owner, material.Index);
                 }
                 else if (material.Zone == FusionMaterialZone.Hand) graves[owner].Add(material.Card);

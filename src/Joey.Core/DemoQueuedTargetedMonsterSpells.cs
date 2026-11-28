@@ -8,7 +8,10 @@ public static class TargetedMonsterSpellRules
     public const ushort OfferingsToTheDoomed = 1451;
     public static bool Supports(Card card) => card.ClassCode == 22 &&
         (card.Id is TributeToTheDoomed or ThousandKnives or Fissure or OfferingsToTheDoomed ||
-         SupportsPosition(card));
+         SupportsPosition(card) || card.Id == Joey.Cards.ControlEffects.ChangeOfHeart);
+
+    public static bool UsesBoardSelection(Card card) => card.ClassCode == 22 &&
+        (card.Id is Fissure or Joey.Cards.ControlEffects.ChangeOfHeart || SupportsPosition(card));
 
     public static bool SupportsPosition(Card card) => card.ClassCode == 22 &&
         Joey.Cards.PositionAndRemovalEffects.DesiredDefense(card.Id) is not null;
@@ -60,6 +63,7 @@ public sealed partial class DemoDuel
             ? IsPositionSpellChoice(caster, target, defense)
             : IsTargetedMonsterSpellTarget(target) && (id switch
         {
+            Joey.Cards.ControlEffects.ChangeOfHeart => CanTransferControl(target, caster),
             TargetedMonsterSpellRules.Fissure => IsLowestFaceUpOpponent(caster,target),
             TargetedMonsterSpellRules.ThousandKnives => target.Side != caster,
             TargetedMonsterSpellRules.OfferingsToTheDoomed =>
@@ -107,7 +111,7 @@ public sealed partial class DemoDuel
         if (!CanResolveTargetedMonsterSpellSource(source,out var spell) ||
             !IsMonsterSpellChoice(spell.Id,source.Side,target)) return false;
         if (spell.Id is TargetedMonsterSpellRules.ThousandKnives or TargetedMonsterSpellRules.Fissure or TargetedMonsterSpellRules.OfferingsToTheDoomed ||
-            TargetedMonsterSpellRules.SupportsPosition(spell))
+            TargetedMonsterSpellRules.SupportsPosition(spell) || spell.Id == Joey.Cards.ControlEffects.ChangeOfHeart)
             return cost is null;
         return TargetedMonsterSpellRules.RequiresDiscard(spell) &&
             cost is { } payment && payment != source && payment.Side == source.Side &&

@@ -27,7 +27,7 @@ public sealed class CpuDuelController
         Player = player;
     }
 
-    private static (CardTarget Source, CardTarget Target)? FindFissure(DemoDuel duel, int player)
+    private static (CardTarget Source, CardTarget Target)? FindTargetedMonsterSpell(DemoDuel duel, int player)
     {
         foreach (var zone in new[] { DuelZone.Hand, DuelZone.SpellTrap })
         {
@@ -35,13 +35,12 @@ public sealed class CpuDuelController
             for (int index = 0; index < count; index++)
             {
                 Card? card = zone == DuelZone.Hand ? duel.Hand[index] : duel.Spells[player, index];
-                if (card is not { ClassCode: 22 } ||
-                    card.Id != TargetedMonsterSpellRules.Fissure && !TargetedMonsterSpellRules.SupportsPosition(card) ||
+                if (card is null || !TargetedMonsterSpellRules.UsesBoardSelection(card) ||
                     !duel.TryCaptureCardTarget(player, zone, index, out var source)) continue;
                 // Deterministic CPU tie choice. The selected occurrence still
                 // passes the same legality checks as a player's choice.
                 if (duel.QueuedTargetedMonsterSpellCandidates(source)
-                    .FirstOrDefault(c => card.Id == TargetedMonsterSpellRules.Fissure ||
+                    .FirstOrDefault(c => card.Id is TargetedMonsterSpellRules.Fissure or Joey.Cards.ControlEffects.ChangeOfHeart ||
                         card.Id == 1043 && duel.AttackValue(c.Target.Side,c.Zone) > duel.DefenseValue(c.Target.Side,c.Zone) ||
                         card.Id == 319 && duel.AttackValue(c.Target.Side,c.Zone) < duel.DefenseValue(c.Target.Side,c.Zone)) is { } choice)
                     return (source, choice.Target);
@@ -264,9 +263,9 @@ public sealed class CpuDuelController
                     }
                 }
             }
-            if (FindFissure(duel, Player) is { } fissure)
+            if (FindTargetedMonsterSpell(duel, Player) is { } targetedSpell)
                 return Act(CpuAction.Selection, (out string m) =>
-                    duel.TryQueueTargetedMonsterSpell(fissure.Source, fissure.Target, out m, ActionOrigin.Cpu));
+                    duel.TryQueueTargetedMonsterSpell(targetedSpell.Source, targetedSpell.Target, out m, ActionOrigin.Cpu));
             {
                 int searchInHand = Enumerable.Range(0, duel.Hand.Count)
                     .FirstOrDefault(i => duel.CanQueueDeckSearchSpell(DuelZone.Hand, i), -1);

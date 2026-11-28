@@ -920,5 +920,6 @@ da mesma ocorrência. A viagem parte da posição da prévia após o
 brilho. O cemitério só aparece atualizado após a viagem e a confirmação.
 A viagem usa a ordem da fila C# vigente, na qual o gasto pode preceder
 os comandos do efeito. Destruição, descarte e tributo têm rotas
-próprias. A transferência entre controladores ainda carece de uma
-operação de controle no Core.
+próprias. A transferência e o retorno de controle agora produzem snapshots do Core e
+reutilizam as poses de viagem. O renderer oculta o monstro estático no
+destino durante o movimento. A comparação pareada continua pendente.

@@ -61,7 +61,7 @@ public sealed partial class DemoDuel
     {
         if (!CanLabPlace(command.Side, command.Template, command.Destination, command.Slot))
             return new(CommandOutcome.Rejected, "Occupied, incompatible or full destination.");
-        var card = NewOccurrence(command.Template);
+        var card = NewOccurrence(command.Template, command.Side);
         LabPlace(command.Side, card, command.Destination, command.Slot, command.FaceDown, command.Defense);
         return new(CommandOutcome.Applied, $"Spawned resource {card.Id} as occurrence {occurrenceIds[card].Value}.");
     }
@@ -71,6 +71,8 @@ public sealed partial class DemoDuel
         if (!TryResolveCardTarget(command.Source, out int index, out var card))
             return new(CommandOutcome.Skipped, "Source occurrence gone.");
         int side = command.Side;
+        if (OwnerOr(card, side) != side && command.Destination != DuelZone.Monster)
+            return new(CommandOutcome.Rejected, "Use the gameplay action for a monster under another controller.");
         if (!CanLabPlace(side, card, command.Destination, command.Slot))
             return new(CommandOutcome.Rejected, "Occupied, incompatible or full destination.");
         // Do not silently tear down continuous/equipment relationships or

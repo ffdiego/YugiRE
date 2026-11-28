@@ -578,16 +578,17 @@ public sealed partial class DemoDuel
         if(r is null || r.Target!=command.Target || !r.Detached)
             return new(CommandOutcome.Rejected,"No detached combatant to send.");
         // Preserve the Card reference for effects triggered by its arrival.
-        graves[command.Side].Add(r.Card);
+        int owner = OwnerOr(r.Card, command.Side);
+        graves[owner].Add(r.Card);
         queuedBattleRemoved[command.Role]=null;
         if (!GameOver)
         {
             if (HasBattleRemovalDeckSelection(r.Card))
             {
-                queuedDeckSearches.Enqueue((command.Side,r.Card,true,false,false));
+                queuedDeckSearches.Enqueue((owner,r.Card,true,false,false));
                 queuedBattleRemovalSelectionOpening = true;
             }
-            if (QueueSpearCretinRevival(command.Side, r.Card, r.WasFlipped, destroyedByBattle: true))
+            if (QueueSpearCretinRevival(owner, r.Card, r.WasFlipped, destroyedByBattle: true))
                 queuedBattleRemovalSelectionOpening = true;
         }
         // All reserved combatants must reach GY and finish their gates

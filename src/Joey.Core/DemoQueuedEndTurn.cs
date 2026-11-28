@@ -46,6 +46,7 @@ public sealed partial class DemoDuel
 
     private DuelCommand PlanQueuedEndResolution(int endingPlayer, int turn)
     {
+        if (PlanControlReturn(endingPlayer, turn) is { } control) return control;
         int owner = 1 - endingPlayer;
         if (FindEndPhaseMessage(endingPlayer) is { } next &&
             TryCaptureCardTarget(owner, next.Source, next.Index, out var target))

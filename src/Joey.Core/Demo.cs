@@ -292,8 +292,8 @@ public sealed partial class DemoDuel
         {
             Card[] shuffled = (player == 0 ? first : second).ToArray();
             random.Shuffle(shuffled);
-            duel.hands[player].AddRange(shuffled.Take(5).Select(duel.NewOccurrence));
-            foreach (var card in shuffled.Skip(5)) duel.decks[player].Enqueue(duel.NewOccurrence(card));
+            duel.hands[player].AddRange(shuffled.Take(5).Select(card => duel.NewOccurrence(card, player)));
+            foreach (var card in shuffled.Skip(5)) duel.decks[player].Enqueue(duel.NewOccurrence(card, player));
         }
         // Opening-hand win. Simultaneous Exodia opening hands are outside
         // the observed Joey replay corpus; the seeded sandbox resolves the
@@ -355,15 +355,15 @@ public sealed partial class DemoDuel
         duel.LoadFusionDeck(0, side0FusionDeck);
         duel.LoadFusionDeck(1, side1FusionDeck);
         duel.Life[activeSide] = activeLifePoints;
-        duel.hands[activeSide].AddRange(activeHand.Select(duel.NewOccurrence));
-        if (side0Graveyard is not null) duel.graves[0].AddRange(side0Graveyard.Select(duel.NewOccurrence));
-        if (side1Graveyard is not null) duel.graves[1].AddRange(side1Graveyard.Select(duel.NewOccurrence));
-        if (side0Deck is not null) foreach (var c in side0Deck) duel.decks[0].Enqueue(duel.NewOccurrence(c));
-        if (side1Deck is not null) foreach (var c in side1Deck) duel.decks[1].Enqueue(duel.NewOccurrence(c));
+        duel.hands[activeSide].AddRange(activeHand.Select(card => duel.NewOccurrence(card, activeSide)));
+        if (side0Graveyard is not null) duel.graves[0].AddRange(side0Graveyard.Select(card => duel.NewOccurrence(card, 0)));
+        if (side1Graveyard is not null) duel.graves[1].AddRange(side1Graveyard.Select(card => duel.NewOccurrence(card, 1)));
+        if (side0Deck is not null) foreach (var c in side0Deck) duel.decks[0].Enqueue(duel.NewOccurrence(c, 0));
+        if (side1Deck is not null) foreach (var c in side1Deck) duel.decks[1].Enqueue(duel.NewOccurrence(c, 1));
         for (int slot = 0; slot < 5; slot++)
         {
-            duel.Monsters[0, slot] = side0Monsters[slot] is Card a ? duel.NewOccurrence(a) : null;
-            duel.Monsters[1, slot] = side1Monsters[slot] is Card b ? duel.NewOccurrence(b) : null;
+            duel.Monsters[0, slot] = side0Monsters[slot] is Card a ? duel.NewOccurrence(a, 0) : null;
+            duel.Monsters[1, slot] = side1Monsters[slot] is Card b ? duel.NewOccurrence(b, 1) : null;
         }
         void LoadSetSpells(int side, IReadOnlyList<Card?>? setSpells)
         {
@@ -374,7 +374,7 @@ public sealed partial class DemoDuel
             for (int slot = 0; slot < 5; slot++)
             {
                 if (setSpells[slot] is not Card spell) continue;
-                duel.Spells[side, slot] = duel.NewOccurrence(spell);
+                duel.Spells[side, slot] = duel.NewOccurrence(spell, side);
                 duel.SpellFaceDown[side, slot] = true;
                 duel.spellSetTurn[side, slot] = turn - 1;
             }
@@ -410,9 +410,9 @@ public sealed partial class DemoDuel
         // Fixed reproducible fixture; both players have an opening hand and a small deck.
         for (int p = 0; p < 2; p++)
         {
-            hands[p].AddRange(monsters.Take(3).Select(NewOccurrence));
-            hands[p].AddRange(spells.Select(NewOccurrence));
-            foreach (var c in monsters.Skip(3).Concat(spells)) decks[p].Enqueue(NewOccurrence(c));
+            hands[p].AddRange(monsters.Take(3).Select(card => NewOccurrence(card, p)));
+            hands[p].AddRange(spells.Select(card => NewOccurrence(card, p)));
+            foreach (var c in monsters.Skip(3).Concat(spells)) decks[p].Enqueue(NewOccurrence(c, p));
         }
         CheckExodia(0);
         CheckExodia(1);
@@ -1525,17 +1525,20 @@ public sealed partial class DemoDuel
 
         // Move all eligible monsters before shuffling either deck. A monster
         // already marked to die in the Damage Step remains for burial later.
+        List<Card>[] additionsByOwner = [[], []];
+        for (int p = 0; p < 2; p++)
+        for (int z = 0; z < 5; z++)
+        {
+            if (Monsters[p, z] is not Card card || IsMarkedForBattleDestruction(p, z))
+                continue;
+            int owner = OwnerOr(card, p);
+            if (FusionRules.IsFusionMonster(card)) fusionDecks[owner].Add(card);
+            else additionsByOwner[owner].Add(card);
+            ClearMonsterSlot(p, z);
+        }
         for (int p = 0; p < 2; p++)
         {
-            var additions = new List<Card>();
-            for (int z = 0; z < 5; z++)
-            {
-                if (Monsters[p, z] is not Card card || IsMarkedForBattleDestruction(p, z))
-                    continue;
-                if (FusionRules.IsFusionMonster(card)) fusionDecks[p].Add(card);
-                else additions.Add(card);
-                ClearMonsterSlot(p, z);
-            }
+            var additions = additionsByOwner[p];
             returned[p] = additions.Count;
             // A player whose field sent no monsters back keeps the deck's order.
             if (additions.Count == 0) continue;
@@ -2100,7 +2103,8 @@ public sealed partial class DemoDuel
         bool faceDown = MonsterFaceDown[p, z];
         bool defense = DefensePosition[p, z];
         bool previouslyFlipped = MonsterWasFlipped[p, z];
-        graves[p].Add(removed);
+        int owner = OwnerOr(removed, p);
+        graves[owner].Add(removed);
         ClearMonsterSlot(p, z, removeEquipment: !queueLinkedConsequences);
 
         // A separate sent-from-field-to-Graveyard effect. The legacy P065
@@ -2116,15 +2120,15 @@ public sealed partial class DemoDuel
         if (CardSelectionRules.OnFieldToGraveyardFilter(removed.Id) is not null ||
             destroyedByBattle && (CardSelectionRules.BattleRecruitAttribute(removed.Id) is not null ||
                                   CardSelectionRules.BattleSameNameRecruiter(removed.Id)))
-            queuedDeckSearches.Enqueue((p, removed, destroyedByBattle, false, false));
+            queuedDeckSearches.Enqueue((owner, removed, destroyedByBattle, false, false));
 
-        QueueSpearCretinRevival(p, removed, previouslyFlipped, destroyedByBattle);
+        QueueSpearCretinRevival(owner, removed, previouslyFlipped, destroyedByBattle);
         if (destroyedByBattle && removed.Id == RevivalJamRules.ResourceId &&
-            !GameOver && RevivalJamRules.MayPay(Life[p]))
+            !GameOver && RevivalJamRules.MayPay(Life[owner]))
         {
             // Joey's exact optional-prompt routing (human vs demo/AI) is
             // still under native investigation. This is sandbox policy.
-            queuedEffectDecisions.Enqueue(new(++nextEffectDecisionId, p, removed,
+            queuedEffectDecisions.Enqueue(new(++nextEffectDecisionId, owner, removed,
                 EffectDecisionKind.PayLifePointsForRevival,
                 RevivalJamRules.LifePointCost, Turn));
         }
@@ -2147,11 +2151,12 @@ public sealed partial class DemoDuel
     {
         Card card = Monsters[player, zone]!;
         ClearMonsterSlot(player, zone, removeEquipment);
-        if (FusionRules.IsFusionMonster(card)) fusionDecks[player].Add(card);
+        int owner = OwnerOr(card, player);
+        if (FusionRules.IsFusionMonster(card)) fusionDecks[owner].Add(card);
         else
         {
-            hands[player].Add(card);
-            CheckExodia(player);
+            hands[owner].Add(card);
+            CheckExodia(owner);
         }
     }
 
@@ -2159,20 +2164,26 @@ public sealed partial class DemoDuel
     {
         if (Monsters[player, zone] is Card departing)
         {
+            controlReturns.Remove(departing);
             temporaryStats.Remove(departing);
             persistentMonsterStats.Remove(departing);
             positionLockedThroughTurn.Remove(departing);
             ClearMonsterAttackRestrictions(departing);
         }
+        ResetMonsterSlot(player, zone);
+        // Attached equips go to their owners' Graveyards when the monster leaves.
+        if (removeEquipment)
+            foreach (var e in equipment.Where(e => e.TargetPlayer == player && e.TargetZone == zone).ToArray())
+                RemoveEquipmentCore(e.Owner, e.SourceZone);
+    }
+
+    private void ResetMonsterSlot(int player, int zone)
+    {
         Monsters[player, zone] = null;
         DefensePosition[player, zone] = MonsterFaceDown[player, zone] = false;
         MonsterWasFlipped[player, zone] = false;
         changedPosition[player, zone] = false;
         attackDeclarations[player, zone] = 0;
-        // Attached equips go to their owners' Graveyards when the monster leaves.
-        if (removeEquipment)
-            foreach (var e in equipment.Where(e => e.TargetPlayer == player && e.TargetZone == zone).ToArray())
-                RemoveEquipmentCore(e.Owner, e.SourceZone);
     }
     private void Damage(int p, int value) => ChangeLife(p, -value);
     private void AdvanceTurn()

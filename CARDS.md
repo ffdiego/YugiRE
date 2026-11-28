@@ -13,6 +13,12 @@ Este é o inventário **funcional** de `Joey.Core`/`DemoDuel`, não uma contagem
 - **Done:** funcional **no escopo indicado**, acionável em um duelo C# e coberto por testes; não exige RE exaustiva.
 - **Verified:** `Done` e resultado relevante comparado com execução observada do Joey original. Traces de uma regra ainda não implementada em C# **não** tornam a carta Verified.
 
+## Controle temporário
+
+Change of Heart (1027) está jogável pela fila. A ocorrência mantém seu proprietário, pode
+ser tributada pelo controlador atual e retorna na End Phase se ainda estiver em campo.
+O escopo é a Main Phase do sandbox, com seleção da mão ou Set.
+
 ## V21 — Graceful Dice
 
 | Carta | Estado | Contrato atual |
