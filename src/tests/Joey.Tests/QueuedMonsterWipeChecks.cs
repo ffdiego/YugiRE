@@ -91,7 +91,7 @@ internal static class QueuedMonsterWipeChecks
             check(d.EquipmentCards.Count==3,"Two links to one monster, one to the other");
             if(set){check(d.TryQueueSpellTrapSet(0,out _),"Eternal Rest Set");Drain(q);}
             int sourceSlot=set?Enumerable.Range(0,5).Single(z=>d.Spells[side,z]?.Id==655):0;
-            check(!(set?d.ActivateSetSpell(sourceSlot,out _):d.Play(0,out _)),
+            check(!(set?TurnFixture.ActivateSet(d, sourceSlot,out _):d.Play(0,out _)),
                 "Eternal Rest must not bypass the queue");
             int start=q.Trace.Count;
             check(d.TryQueueActivation(sourceSlot,set,out _),"Eternal Rest generic admission");
@@ -152,7 +152,7 @@ internal static class QueuedMonsterWipeChecks
                 d.QueuedTargetedMonsterSpellCandidates(spellSource).Count(c=>c.FaceDown)==1&&
                 !d.TryQueueTargetedMonsterSpell(spellSource,spellSource,target,out _)&&
                 !d.TryQueueTargetedMonsterSpell(spellSource,cost with {Side=1-side},target,out _)&&
-                !(set?d.ActivateSetSpell(1,out _):d.Play(0,out _))&&
+                !(set?TurnFixture.ActivateSet(d, 1,out _):d.Play(0,out _))&&
                 !q.IsBusy,"Both target sides including hidden, discard spellSource excluded, no legacy bypass");
             int start=q.Trace.Count;
             int discards=0;d.HandTransferred+=_=>discards++;
@@ -247,7 +247,7 @@ internal static class QueuedMonsterWipeChecks
                 d.QueuedTargetedMonsterSpellCandidates(knivesSource).Count==2&&
                 d.QueuedTargetedMonsterSpellCandidates(knivesSource).Any(c=>c.Target==knivesTarget&&c.FaceDown)&&
                 !d.TryQueueTargetedMonsterSpell(knivesSource,ownTarget,out _)&&
-                !(set?d.ActivateSetSpell(0,out _):d.Play(0,out _)),
+                !(set?TurnFixture.ActivateSet(d, 0,out _):d.Play(0,out _)),
                 "Knives requires no discard; own target and legacy bypass rejected");
             int start=q.Trace.Count;
             check(d.TryQueueTargetedMonsterSpell(knivesSource,knivesTarget,out _)&&
@@ -323,7 +323,7 @@ internal static class QueuedMonsterWipeChecks
                 !d.TryQueueTargetedMonsterSpell(fissureSource,Capture(d,enemy,DuelZone.Monster,0),out _)&&
                 !d.TryQueueTargetedMonsterSpell(fissureSource,Capture(d,enemy,DuelZone.Monster,2),out _)&&
                 !d.TryQueueTargetedMonsterSpell(fissureSource,Capture(d,fissureSide,DuelZone.Monster,0),out _)&&
-                !(fissureSet?d.ActivateSetSpell(fissureIndex,out _):d.Play(fissureIndex,out _)),
+                !(fissureSet?TurnFixture.ActivateSet(d, fissureIndex,out _):d.Play(fissureIndex,out _)),
                 "Fissure uses effective ATK even in defense and excludes hidden/own/higher");
             check(d.TryQueueActivation(fissureIndex,fissureSet,out _),"Fissure unique minimum automatic");
             q.Tick();q.Tick();

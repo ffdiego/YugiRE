@@ -82,7 +82,7 @@ internal static class QueuedTargetedSpellTrapChecks
                 side1Deck:[Spell(spellId)]);
             TurnFixture.SetFromHand(board, 0,out _);TurnFixture.SetFromHand(board, 1,out _);
             board.NextTurn();board.NextTurn();
-            check(board.ActivateSetSpell(0,out _),"Destiny Board activates on later turn");
+            check(TurnFixture.ActivateSet(board, 0,out _),"Destiny Board activates on later turn");
             board.NextTurn();board.NextTurn();board.NextTurn();
             var q=board.CreatePrimitiveActionQueue();q.Enqueue(new DrawCommand(1));Drain(q);
             if(!chooseMessage){check(board.TryQueueSpellTrapSet(0,out _),"Remove Trap Set");Drain(q);}
@@ -124,7 +124,7 @@ internal static class QueuedTargetedSpellTrapChecks
             q.EnqueueBatch([new DrawCommand(side),new DrawCommand(side)]);Drain(q);
             check(d.TryQueueSpellTrapSet(1,out _),"Own FIELD Set");Drain(q);
             if(fromSet){check(d.TryQueueSpellTrapSet(0,out _),"Spiritualism Set");Drain(q);}
-            check(!(fromSet?d.ActivateSetSpell(0,out _):d.Play(0,out _)),"No legacy destroy bypass");
+            check(!(fromSet?TurnFixture.ActivateSet(d, 0,out _):d.Play(0,out _)),"No legacy destroy bypass");
             var source=Capture(d,side,fromSet?DuelZone.SpellTrap:DuelZone.Hand,0);
             var own=Capture(d,side,DuelZone.FieldSpell,0);
             var target=Capture(d,enemy,targetKind==2?DuelZone.FieldSpell:DuelZone.SpellTrap,targetKind==1?1:0);
@@ -157,7 +157,7 @@ internal static class QueuedTargetedSpellTrapChecks
             var board=DemoDuel.FromPartialObservation(0,
                 [Spell(1528,21),Spell(1541)],Units(),Units(),8000,side1Deck:[Spell(1539)]);
             TurnFixture.SetFromHand(board, 0,out _);board.NextTurn();board.NextTurn();
-            check(board.ActivateSetSpell(0,out _),"Spiritualism Board activates");
+            check(TurnFixture.ActivateSet(board, 0,out _),"Spiritualism Board activates");
             board.NextTurn();board.NextTurn();board.NextTurn();
             var q=board.CreatePrimitiveActionQueue();q.Enqueue(new DrawCommand(1));Drain(q);
             var source=Capture(board,1,DuelZone.Hand,0);

@@ -48,7 +48,7 @@ internal static class QueuedCardDestructionChecks
             DuelZone zone = set ? DuelZone.SpellTrap : DuelZone.Hand;
             int traceStart = queue.Trace.Count;
             check(duel.TryCaptureCardTarget(side, zone, 0, out var source), "Card Destruction has a tracked source");
-            check(!(set ? duel.ActivateSetSpell(0, out _) : duel.Play(0, out _)) &&
+            check(!(set ? TurnFixture.ActivateSet(duel, 0, out _) : duel.Play(0, out _)) &&
                 duel.CanQueueFixedSpellActivation(zone, 0) &&
                 duel.TryQueueActivation(0, set, out _), "Card Destruction uses the common queue producer exclusively");
 

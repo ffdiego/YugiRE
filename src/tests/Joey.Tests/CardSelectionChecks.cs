@@ -31,14 +31,14 @@ internal static class CardSelectionChecks
             side0Graveyard: [trap, spell1, spell2]);
         check(TurnFixture.SetFromHand(summon, 0, out _), "Magician of Faith: Set before FLIP");
         summon.NextTurn(); summon.NextTurn();
-        check(summon.ChangePosition(0, out _) &&
+        check(TurnFixture.ChangePosition(summon, 0, out _) &&
               summon.PendingCardSelection is { Owner: 0,
                   Source: CardSelectionSource.Graveyard, Destination: CardSelectionDestination.Hand,
                   Filter: CardSelectionFilter.Spell, MinSelections: 1, MaxSelections: 1 } &&
               summon.PendingCardSelection.EligibleCards.Select(c => c.SourceIndex).SequenceEqual([1, 2]) &&
               summon.PendingFlipTarget is null &&
               !summon.EndTurn(out _) && !summon.BeginBattle(out _) && !summon.Draw(out _) &&
-              !summon.ChangePosition(0, out _),
+              !TurnFixture.ChangePosition(summon, 0, out _),
               "Magician of Faith: one spell; normal actions blocked during choice");
         check(!summon.ResolveCardSelection(0, out _) && !summon.ResolveCardSelection(99, out _) &&
               summon.Graveyard(0).SequenceEqual([trap, spell1, spell2]) &&
@@ -53,7 +53,7 @@ internal static class CardSelectionChecks
         var duplicates = DemoDuel.FromPartialObservation(0, [faith], Slots(), Slots(), 8000,
             side0Graveyard: [spell1, spell1]);
         TurnFixture.SetFromHand(duplicates, 0, out _); duplicates.NextTurn(); duplicates.NextTurn();
-        check(duplicates.ChangePosition(0, out _) &&
+        check(TurnFixture.ChangePosition(duplicates, 0, out _) &&
               duplicates.PendingCardSelection!.EligibleCards.Select(c => c.SourceIndex).SequenceEqual([0, 1]) &&
               duplicates.ResolveCardSelection(1, out _) && duplicates.HandFor(0).Count == 1 &&
               duplicates.Graveyard(0).Count == 1,
@@ -62,7 +62,7 @@ internal static class CardSelectionChecks
         var darkness = DemoDuel.FromPartialObservation(0, [mask], Slots(), Slots(), 8000,
             side0Graveyard: [spell1, trap]);
         TurnFixture.SetFromHand(darkness, 0, out _); darkness.NextTurn(); darkness.NextTurn();
-        check(darkness.ChangePosition(0, out _) &&
+        check(TurnFixture.ChangePosition(darkness, 0, out _) &&
               darkness.PendingCardSelection is { Owner: 0, Filter: CardSelectionFilter.Trap } &&
               darkness.PendingCardSelection.EligibleCards.Single().SourceIndex == 1 &&
               darkness.ResolveCardSelection(1, out _) &&
@@ -72,7 +72,7 @@ internal static class CardSelectionChecks
         var empty = DemoDuel.FromPartialObservation(0, [mask], Slots(), Slots(), 8000,
             side0Graveyard: [spell1]);
         TurnFixture.SetFromHand(empty, 0, out _); empty.NextTurn(); empty.NextTurn();
-        check(empty.ChangePosition(0, out _) && empty.PendingCardSelection is null &&
+        check(TurnFixture.ChangePosition(empty, 0, out _) && empty.PendingCardSelection is null &&
               empty.HandFor(0).Count == 0 && empty.Graveyard(0).Single() == spell1 &&
               empty.EndTurn(out _),
               "Mask of Darkness: no trap means no empty selection");

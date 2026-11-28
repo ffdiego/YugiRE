@@ -39,12 +39,12 @@ internal static class ImmortalThunderChecks
         var flip = DemoDuel.FromPartialObservation(0, [],
             Slots(immortal), Slots(), 8000);
         Hide(flip,0);
-        check(flip.ChangePosition(0, out _) &&
+        check(TurnFixture.ChangePosition(flip, 0, out _) &&
               flip.Life.SequenceEqual([11000,8000]) &&
               flip.MonsterWasFlipped[0,0] && !flip.MonsterFaceDown[0,0] &&
               flip.Monsters[0,0] == immortal &&
               flip.Graveyard(0).Count == 0 && !flip.GameOver &&
-              !flip.ChangePosition(0,out _),
+              !TurnFixture.ChangePosition(flip, 0,out _),
               "P065: Flip Summon adds 3000 only once without leaving field");
 
         var reveal = DemoDuel.FromPartialObservation(0, [],
@@ -118,7 +118,7 @@ internal static class ImmortalThunderChecks
         Hide(noGain,0);
         noGain.Spells[1,3] = command;
         check(noGain.FlipEffectsNegated &&
-              noGain.ChangePosition(0,out _) &&
+              TurnFixture.ChangePosition(noGain, 0,out _) &&
               noGain.Life.SequenceEqual([8000,8000]) &&
               noGain.MonsterWasFlipped[0,0],
               "P065: Royal Command negates FLIP LP gain; monster remains actually revealed");

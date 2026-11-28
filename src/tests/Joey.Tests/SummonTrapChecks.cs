@@ -581,7 +581,7 @@ internal static class SummonTrapChecks
             Slots(exact), 8000);
         TurnFixture.SetFromHand(flip, 0, out _); flip.NextTurn();
         flip.MonsterFaceDown[1, 0] = flip.DefensePosition[1, 0] = true;
-        check(flip.ChangePosition(0, out _) &&
+        check(TurnFixture.ChangePosition(flip, 0, out _) &&
               flip.PendingSummonResponse is
                   { Summon: { Kind: DemoSummonKind.Flip, Player: 1 } } &&
               flip.ActivateSummonTrap(0, 0, out _) &&

@@ -579,6 +579,26 @@ com entradas paralelas. Próxima fatia: retirar entradas de
 invocação/Set diretas e adaptar apenas os fixtures ativos.
 C12 permanece parcial.
 
+### C12 — Posição manual e ativação de Set somente pela fila (28/11/2026)
+
+Removidos `DemoDuel.ChangePosition`, `ActivateSetSpell` e
+`ActivateSetFieldSpell`. App e CPU já usavam `TryQueueChangePosition`,
+`TryQueueActivation(fromSet)`, `TryBeginQueuedFusionSelection` e
+`TryQueueFieldSpellActivation`; Destiny Board e Royal Command têm o
+produtor persistente. FLIPs fora de `CanQueueFlip` continuam recusados
+explicitamente, como já eram no App/CPU; sem mudança de manifesto.
+Preservados `CommitManualPosition`/`FinishManualPosition` do executor.
+Demo.cs: 2218 → 2106 linhas. Fixtures: `TurnFixture.ChangePosition`,
+`ActivateSet` e `ActivateSetField` pela fila (origem Test). Suíte ativa:
+51586 checks, 0 falhas. Suíte histórica opt-in não validada.
+
+Restam, internos e chamados só por testes: `Equip`, `Play`,
+`ResolveCardSelection`, `SelectBatchCard`, `SelectFlipSpellTrapTarget`,
+`ResolveSpellTrapTarget`, `PassSummonResponse`, `ActivateSummonTrap`,
+`ResolveFlipTarget`, `ResolveEffectDecision` e `ResolveFusionSummon`.
+Resolvedores privados que só esses caminhos usavam devem ser apagados
+na mesma limpeza. C12 permanece parcial.
+
 ### C12 — Invocação Normal e Set somente pela fila (28/11/2026)
 
 Removidos `DemoDuel.Summon`, `SummonLeftmost` e `SetFromHand`. App e CPU

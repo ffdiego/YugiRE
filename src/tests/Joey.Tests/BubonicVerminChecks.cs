@@ -33,7 +33,7 @@ internal static class BubonicVerminChecks
         DemoSpecialSummon? placement = null;
         summon.DeckShuffled += player => { if (player == 0) shuffles++; };
         summon.MonsterSpecialSummoned += e => { specials++; placement = e; };
-        check(summon.ChangePosition(0, out _) &&
+        check(TurnFixture.ChangePosition(summon, 0, out _) &&
               summon.PendingCardSelection is {
                   Owner: 0, Source: CardSelectionSource.Deck,
                   Destination: CardSelectionDestination.Field,
@@ -70,7 +70,7 @@ internal static class BubonicVerminChecks
         declined.MonsterFaceDown[0, 0] = declined.DefensePosition[0, 0] = true;
         int declineShuffles = 0;
         declined.DeckShuffled += _ => declineShuffles++;
-        check(declined.ChangePosition(0, out _) &&
+        check(TurnFixture.ChangePosition(declined, 0, out _) &&
               declined.SkipOptionalCardSelection(out _) &&
               declined.PendingCardSelection is null &&
               declined.DeckSnapshot(0).SequenceEqual([copy1, unrelated]) &&
@@ -81,7 +81,7 @@ internal static class BubonicVerminChecks
         var noCopies = DemoDuel.FromPartialObservation(0, [], Slots(vermin), Slots(),
             8000, side0Deck: [unrelated]);
         noCopies.MonsterFaceDown[0, 0] = noCopies.DefensePosition[0, 0] = true;
-        check(noCopies.ChangePosition(0, out _) &&
+        check(TurnFixture.ChangePosition(noCopies, 0, out _) &&
               noCopies.PendingCardSelection is null &&
               noCopies.DeckSnapshot(0).SequenceEqual([unrelated]) &&
               noCopies.Monsters[0, 0] == vermin,
@@ -91,21 +91,21 @@ internal static class BubonicVerminChecks
             Slots(vermin, unrelated, unrelated, unrelated, unrelated), Slots(), 8000,
             side0Deck: [copy1, copy2]);
         full.MonsterFaceDown[0, 0] = full.DefensePosition[0, 0] = true;
-        check(full.ChangePosition(0, out _) &&
+        check(TurnFixture.ChangePosition(full, 0, out _) &&
               full.PendingCardSelection is null && full.DeckCount(0) == 2 &&
               full.Monsters[0, 1] == unrelated,
               "Bubonic Vermin: no free monster zone suppresses recruitment without blocking Flip Summon");
 
         var faceUp = DemoDuel.FromPartialObservation(0, [], Slots(vermin), Slots(),
             8000, side0Deck: [copy1]);
-        check(faceUp.ChangePosition(0, out _) &&
+        check(TurnFixture.ChangePosition(faceUp, 0, out _) &&
               faceUp.PendingCardSelection is null && faceUp.DeckCount(0) == 1,
               "Bubonic Vermin: an ordinary face-up position change does not activate FLIP");
 
         var cpu = DemoDuel.FromPartialObservation(0, [], Slots(vermin), Slots(),
             8000, side0Deck: [copy1, unrelated]);
         cpu.MonsterFaceDown[0, 0] = cpu.DefensePosition[0, 0] = true;
-        check(cpu.ChangePosition(0, out _) &&
+        check(TurnFixture.ChangePosition(cpu, 0, out _) &&
               new CpuDuelController(0).Step(cpu) is {
                   Status: CpuStepStatus.Acted, Action: CpuAction.Selection } &&
               cpu.PendingCardSelection is null &&

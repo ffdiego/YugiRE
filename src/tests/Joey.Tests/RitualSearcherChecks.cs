@@ -87,11 +87,11 @@ internal static class RitualSearcherChecks
               skip.MonsterFaceDown[0, 0],
               "Sonic Bird: setting face-down does not search Ritual Spell");
         skip.NextTurn(); skip.NextTurn();
-        check(skip.ChangePosition(0, out _) &&
+        check(TurnFixture.ChangePosition(skip, 0, out _) &&
               skip.PendingCardSelection is { Owner: 0, EffectResourceId: 1122,
                   Filter: CardSelectionFilter.RitualSpell, MinSelections: 0 } &&
               skip.PendingCardSelection.EligibleCards.Count == 2 &&
-              !skip.ChangePosition(0, out _) &&
+              !TurnFixture.ChangePosition(skip, 0, out _) &&
               skip.SkipOptionalCardSelection(out _) &&
               skip.PendingCardSelection is null &&
               skip.DeckSnapshot(0).SequenceEqual([blackIllusion, blackLuster, genericMonster]) &&

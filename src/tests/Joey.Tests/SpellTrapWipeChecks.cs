@@ -30,7 +30,7 @@ internal static class SpellTrapWipeChecks
         // Set activation by player 1. Its own set field and face-up Trap survive.
         dusterDuel.Spells[1, 3] = duster;
         dusterDuel.SpellFaceDown[1, 3] = true;
-        check(dusterDuel.ActivateSetSpell(3, out _) &&
+        check(TurnFixture.ActivateSet(dusterDuel, 3, out _) &&
               dusterDuel.Spells[0, 0] is null && dusterDuel.Spells[0, 4] is null &&
               !dusterDuel.SpellFaceDown[0, 4] && dusterDuel.FieldSpells[0] is null &&
               dusterDuel.EquipmentCards.Count == 0 && dusterDuel.AttackValue(1, 0) == 1000 &&
@@ -61,11 +61,11 @@ internal static class SpellTrapWipeChecks
         var lonely = DemoDuel.FromPartialObservation(0, [storm], units, units, 8000);
         check(!lonely.CanActivateFromHand(0) && !lonely.Play(0, out _) &&
               lonely.Hand.Single() == storm && TurnFixture.SetFromHand(lonely, 0, out _) &&
-              !lonely.ActivateSetSpell(0, out _) && lonely.Spells[0, 0] == storm &&
+              !TurnFixture.ActivateSet(lonely, 0, out _) && lonely.Spells[0, 0] == storm &&
               lonely.SpellFaceDown[0, 0] && lonely.Graveyard(0).Count == 0,
             "Heavy Storm: cannot count the card being activated as a destruction candidate");
         lonely.FieldSpells[0] = field;
-        check(lonely.ActivateSetSpell(0, out _) &&
+        check(TurnFixture.ActivateSet(lonely, 0, out _) &&
               lonely.Graveyard(0).SequenceEqual([storm, field]),
             "Heavy Storm: a Field Spell on the caster's side alone is enough");
 
@@ -127,11 +127,11 @@ internal static class SpellTrapWipeChecks
             equipmentContextResolved: true);
         set.Spells[1, 0] = trap;
         set.SpellFaceDown[1, 0] = true;
-        check(TurnFixture.SetFromHand(set, 0, out _) && !set.ActivateSetSpell(0, out _),
+        check(TurnFixture.SetFromHand(set, 0, out _) && !TurnFixture.ActivateSet(set, 0, out _),
             "Typhoon: a Quick-Play Spell cannot activate on the turn it was set");
         set.NextTurn();
         set.NextTurn();
-        check(set.ActivateSetSpell(0, out _) &&
+        check(TurnFixture.ActivateSet(set, 0, out _) &&
               set.PendingSpellTrapTarget is { FromSet: true, EligibleTargets.Count: 1 } &&
               !set.ResolveSpellTrapTarget(0, 0, out _) && set.ResolveSpellTrapTarget(1, 0, out _) &&
               set.Graveyard(0).Single() == typhoon && set.Graveyard(1).Single() == trap &&
@@ -152,7 +152,7 @@ internal static class SpellTrapWipeChecks
             "Remove Trap: a set Trap and face-up Spells do not provide a target");
         linked.Spells[1, 0] = board;
         linked.Spells[0, 2] = trap;
-        check(TurnFixture.SetFromHand(linked, 0, out _) && linked.ActivateSetSpell(0, out _) &&
+        check(TurnFixture.SetFromHand(linked, 0, out _) && TurnFixture.ActivateSet(linked, 0, out _) &&
               linked.PendingSpellTrapTarget is { FromSet: true, EligibleTargets.Count: 2 },
             "Remove Trap: a Normal Spell can activate the turn it was set and can choose either side");
         linked.SpellFaceDown[1, 0] = true;

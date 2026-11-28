@@ -96,7 +96,7 @@ internal static class ExodiaChecks
         bounced.MonsterFaceDown[1, 0] = bounced.DefensePosition[1, 0] = true;
         bounced.NextTurn();
         check(bounced.ExodiaWinner is null && bounced.ActivePlayer == 1 &&
-              bounced.ChangePosition(0, out _) &&
+              TurnFixture.ChangePosition(bounced, 0, out _) &&
               bounced.PendingFlipTarget is { Effect: DemoFlipEffect.ReturnOne },
               "Exodia: an Exodia piece on the field does not win before being returned");
         check(bounced.ResolveFlipTarget(0, 0, out _) &&

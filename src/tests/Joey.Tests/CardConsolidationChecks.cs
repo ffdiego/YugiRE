@@ -17,7 +17,7 @@ internal static class CardConsolidationChecks
 
         var position = DemoDuel.FromPartialObservation(0,[],Slots(clown),Slots(enemy),8000);
         position.Spells[1,0] = command;
-        check(position.FlipEffectsNegated && position.ChangePosition(0,out _) &&
+        check(position.FlipEffectsNegated && TurnFixture.ChangePosition(position, 0,out _) &&
               position.PendingFlipTarget is { Trigger: DemoMonsterEffectTrigger.PositionChange } &&
               position.ResolveFlipTarget(1,0,out _) && position.Graveyard(1).SequenceEqual([enemy]),
               "Consolidation: Royal Command does not negate Dream Clown position trigger");
@@ -25,13 +25,13 @@ internal static class CardConsolidationChecks
         var initial = DemoDuel.FromPartialObservation(0,[],Slots(vermin),Slots(),8000,side0Deck:[copy]);
         initial.MonsterFaceDown[0,0] = initial.DefensePosition[0,0] = true;
         initial.Spells[1,0] = command;
-        check(initial.ChangePosition(0,out _) && initial.PendingCardSelection is null &&
+        check(TurnFixture.ChangePosition(initial, 0,out _) && initial.PendingCardSelection is null &&
               initial.DeckSnapshot(0).SequenceEqual([copy]) && initial.MonsterWasFlipped[0,0],
               "Consolidation: Royal Command denies Bubonic Vermin at FLIP admission");
 
         var late = DemoDuel.FromPartialObservation(0,[],Slots(vermin),Slots(),8000,side0Deck:[copy]);
         late.MonsterFaceDown[0,0] = late.DefensePosition[0,0] = true;
-        check(late.ChangePosition(0,out _) && late.PendingCardSelection is { EffectResourceId: 1307 },
+        check(TurnFixture.ChangePosition(late, 0,out _) && late.PendingCardSelection is { EffectResourceId: 1307 },
               "Consolidation: Bubonic Vermin opens optional recruit");
         late.Spells[1,0] = command;
         check(late.ResolveCardSelection(0,out _) && late.PendingCardSelection is null &&

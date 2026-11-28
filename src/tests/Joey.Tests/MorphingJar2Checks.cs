@@ -32,9 +32,9 @@ internal static class MorphingJar2Checks
 
         var flip = DemoDuel.FromPartialObservation(0, [jar], Slots(), Slots(), 8000);
         check(TurnFixture.SetFromHand(flip, 0, out _) && flip.MonsterFaceDown[0, 0] &&
-              !flip.ChangePosition(0, out _), "Morphing Jar #2: cannot Flip Summon in set turn");
+              !TurnFixture.ChangePosition(flip, 0, out _), "Morphing Jar #2: cannot Flip Summon in set turn");
         flip.NextTurn(); flip.NextTurn();
-        check(flip.ChangePosition(0, out _) &&
+        check(TurnFixture.ChangePosition(flip, 0, out _) &&
               flip.PendingFlipTarget is null &&
               flip.LastMorphingJar2.Count == 2 &&
               flip.LastMorphingJar2[0] is { ReturnedToDeck: 1, Excavated: 1,
@@ -43,7 +43,7 @@ internal static class MorphingJar2Checks
               flip.LastMorphingJar2[1].Excavated == 0 &&
               flip.Monsters[0, 0] == jar &&
               flip.MonsterFaceDown[0, 0] && flip.DefensePosition[0, 0] &&
-              !flip.ChangePosition(0, out _) &&
+              !TurnFixture.ChangePosition(flip, 0, out _) &&
               flip.HandFor(0).Count == 0 && flip.Graveyard(0).Count == 0 &&
               flip.Life.SequenceEqual([8000, 8000]) && !flip.GameOver,
               "Morphing Jar #2: Flip Summon re-shuffles itself and special summons face-down without another Flip");

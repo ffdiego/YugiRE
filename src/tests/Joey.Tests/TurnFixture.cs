@@ -58,6 +58,22 @@ internal static class TurnFixture
         return Drain(duel, duel.TryQueueSpellTrapSet(index, out message, ActionOrigin.Test), "spell/trap set");
     }
 
+    internal static bool ChangePosition(DemoDuel duel, int zone, out string message) =>
+        Drain(duel, duel.TryQueueChangePosition(zone, out message, ActionOrigin.Test), "position change");
+
+    // Set activation dispatches to the same queued producers as the App:
+    // Fusion opens its queued selection; other families admit their command.
+    internal static bool ActivateSet(DemoDuel duel, int zone, out string message)
+    {
+        if (zone is >= 0 and < 5 && duel.Spells[duel.ActivePlayer, zone] is { } card && FusionRules.Supports(card))
+            return duel.TryBeginQueuedFusionSelection(DuelZone.SpellTrap, zone, out message);
+        return Drain(duel, duel.TryQueueActivation(zone, fromSet: true, out message, ActionOrigin.Test), "Set activation");
+    }
+
+    internal static bool ActivateSetField(DemoDuel duel, out string message) =>
+        Drain(duel, duel.TryQueueFieldSpellActivation(DuelZone.FieldSpell, 0, out message, ActionOrigin.Test),
+            "Field Spell activation");
+
     private static bool Drain(DemoDuel duel, bool admitted, string what)
     {
         if (!admitted) return false;

@@ -73,14 +73,14 @@ internal static class DestinyBoardChecks
 
             check(TurnFixture.SetFromHand(duel, 0, out _) && duel.Spells[owner, 0] == board &&
                   duel.SpellFaceDown[owner, 0] &&
-                  !duel.ActivateSetSpell(0, out _) &&
+                  !TurnFixture.ActivateSet(duel, 0, out _) &&
                   placements.Count == 0,
                   $"Destiny Board P{owner}: set-turn trap cannot immediately activate");
 
             // Return to the owner's next Main Phase: only then activate.
             duel.NextTurn(); duel.NextTurn();
             check(duel.ActivePlayer == owner &&
-                  duel.ActivateSetSpell(0, out _) &&
+                  TurnFixture.ActivateSet(duel, 0, out _) &&
                   !duel.SpellFaceDown[owner, 0] &&
                   duel.Winner is null,
                   $"Destiny Board P{owner}: face-up activation is a separate committed action");
@@ -125,7 +125,7 @@ internal static class DestinyBoardChecks
         handFirst.DestinyBoardMessagePlaced += fromHandEvents.Add;
         TurnFixture.SetFromHand(handFirst, 0, out _);
         handFirst.NextTurn(); handFirst.NextTurn();
-        handFirst.ActivateSetSpell(0, out _);
+        TurnFixture.ActivateSet(handFirst, 0, out _);
         int handFirstDeckCount = handFirst.DeckCount(0);
         handFirst.NextTurn(); handFirst.NextTurn();
         check(fromHandEvents is [{ Player: 0, FromDeck: false, Card: var firstMessage }] &&
@@ -139,7 +139,7 @@ internal static class DestinyBoardChecks
             new Card?[5], new Card?[5], 8000, side0Deck: [dummy]);
         TurnFixture.SetFromHand(unavailable, 0, out _);
         unavailable.NextTurn(); unavailable.NextTurn();
-        unavailable.ActivateSetSpell(0, out _);
+        TurnFixture.ActivateSet(unavailable, 0, out _);
         unavailable.NextTurn(); unavailable.NextTurn();
         check(unavailable.Spells[0, 1] is null && unavailable.DeckCount(0) == 1 &&
               unavailable.DestinyBoardWinner is null,
@@ -149,7 +149,7 @@ internal static class DestinyBoardChecks
             new Card?[5], new Card?[5], 8000, side0Deck: letters);
         TurnFixture.SetFromHand(blocked, 0, out _);
         blocked.NextTurn(); blocked.NextTurn();
-        blocked.ActivateSetSpell(0, out _);
+        TurnFixture.ActivateSet(blocked, 0, out _);
         for (int zone = 1; zone < 5; zone++) blocked.Spells[0, zone] = dummy;
         int kept = blocked.DeckCount(0);
         blocked.NextTurn(); blocked.NextTurn();

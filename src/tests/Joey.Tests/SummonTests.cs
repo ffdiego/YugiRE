@@ -90,9 +90,9 @@ static class SummonTests
             "Derived categories retain native Egyptian God and non-monster overrides");
         var fresh = new DemoDuel([low]);
         TurnFixture.Summon(fresh, 0, 0, 0, true, out _);
-        check(!fresh.ChangePosition(0, out _) && !fresh.DefensePosition[0, 0], "Newly summoned monster cannot change position immediately");
+        check(!TurnFixture.ChangePosition(fresh, 0, out _) && !fresh.DefensePosition[0, 0], "Newly summoned monster cannot change position immediately");
         fresh.NextTurn(); fresh.NextTurn();
-        check(fresh.ChangePosition(0, out _) && !fresh.ChangePosition(0, out _), "Position lock expires before the next own turn; once-per-turn limit remains");
+        check(TurnFixture.ChangePosition(fresh, 0, out _) && !TurnFixture.ChangePosition(fresh, 0, out _), "Position lock expires before the next own turn; once-per-turn limit remains");
         var attacker = new DemoDuel([low]); attacker.NextTurn(); TurnFixture.Summon(attacker, 0, 1, 0, true, out _);
         check(attacker.BeginBattle(out _) && attacker.Attack(0, -1, out _), "Summon-turn position lock does not create summoning sickness for attacks");
     }

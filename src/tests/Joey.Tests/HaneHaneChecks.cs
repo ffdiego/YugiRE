@@ -26,10 +26,10 @@ internal static class HaneHaneChecks
 
         var self = DemoDuel.FromPartialObservation(0, [hane], Slots(), Slots(), 8000);
         check(TurnFixture.SetFromHand(self, 0, out _) && self.MonsterFaceDown[0, 0] &&
-              !self.ChangePosition(0, out _),
+              !TurnFixture.ChangePosition(self, 0, out _),
               "Hane-Hane: a newly set monster cannot Flip Summon on its summon turn");
         self.NextTurn(); self.NextTurn();
-        check(self.ChangePosition(0, out string prompt) &&
+        check(TurnFixture.ChangePosition(self, 0, out string prompt) &&
               self.PendingFlipTarget is { Effect: DemoFlipEffect.ReturnOne, Owner: 0 } &&
               prompt.Contains("exactly one", StringComparison.OrdinalIgnoreCase) &&
               self.SelectedFlipTargets.Count == 0 && self.Monsters[0, 0] == hane,
@@ -48,7 +48,7 @@ internal static class HaneHaneChecks
 
         var other = DemoDuel.FromPartialObservation(0, [hane], Slots(), Slots(enemy), 8000);
         TurnFixture.SetFromHand(other, 0, out _); other.NextTurn(); other.NextTurn();
-        check(other.ChangePosition(0, out _) && other.ResolveFlipTarget(1, 0, out _) &&
+        check(TurnFixture.ChangePosition(other, 0, out _) && other.ResolveFlipTarget(1, 0, out _) &&
               other.HandFor(1).Single() == enemy &&
               other.Monsters[1, 0] is null && other.Monsters[0, 0] == hane &&
               other.HandFor(0).Count == 0 && other.Graveyard(1).Count == 0 &&

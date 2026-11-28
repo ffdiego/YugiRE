@@ -41,7 +41,7 @@ internal static class QueuedFlipBanishBurnChecks
                 if(lethal)d.Life[enemy]=750;
                 return d;
             }
-            var legacy=State();check(legacy.ChangePosition(0,out _),"Legacy P051/P052 comparator");
+            var legacy=State();check(TurnFixture.ChangePosition(legacy, 0,out _),"Legacy P051/P052 comparator");
             var d=State();var gate=new Gate();var q=d.CreatePrimitiveActionQueue(gate);
             var original=new List<CardTarget>();
             for(int i=0;i<count;i++)

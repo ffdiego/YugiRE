@@ -48,7 +48,7 @@ internal static class ActionQueueFlipChecks
             var legacy = State();
             List<DemoHandTransfer> legacyEvents = [];
             legacy.HandTransferred += legacyEvents.Add;
-            check(legacy.ChangePosition(0, out _), "A02 legacy Morphing Jar comparison fixture");
+            check(TurnFixture.ChangePosition(legacy, 0, out _), "A02 legacy Morphing Jar comparison fixture");
             (DemoDuel Duel, ActionQueue Queue, List<DemoHandTransfer> Events) RunPilot(bool delayed)
             {
                 var gate = new Gate();

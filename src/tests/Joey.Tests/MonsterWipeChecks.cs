@@ -106,20 +106,20 @@ internal static class MonsterWipeChecks
               setSpell.SpellFaceDown[0, 0] &&
               setSpell.LastMonsterWipe is null && setSpell.Monsters[0, 0] == own,
               "Dark Hole: setting a normal Spell never destroys monsters");
-        check(setSpell.ActivateSetSpell(0, out _) &&
+        check(TurnFixture.ActivateSet(setSpell, 0, out _) &&
               setSpell.Spells[0, 0] is null && !setSpell.SpellFaceDown[0, 0] &&
               setSpell.Graveyard(0).SequenceEqual([darkHole, own]) &&
               setSpell.Graveyard(1).Single() == attacker &&
               setSpell.LastMonsterWipe is { TotalDestroyed: 2 },
               "Dark Hole: activation from a set card spends card once and clears both fields");
-        check(!setSpell.ActivateSetSpell(0, out _) && setSpell.Graveyard(0).Count == 2,
+        check(!TurnFixture.ActivateSet(setSpell, 0, out _) && setSpell.Graveyard(0).Count == 2,
               "Dark Hole: set activation is not repeatable");
 
         var emptyBoard = DemoDuel.FromPartialObservation(0, [darkHole],
             Slots(), Slots(), 8000);
         check(!emptyBoard.CanActivateFromHand(0) && !emptyBoard.Play(0, out _) &&
               TurnFixture.SetFromHand(emptyBoard, 0, out _) &&
-              !emptyBoard.ActivateSetSpell(0, out _) &&
+              !TurnFixture.ActivateSet(emptyBoard, 0, out _) &&
               emptyBoard.Spells[0, 0] == darkHole &&
               emptyBoard.SpellFaceDown[0, 0] &&
               emptyBoard.Graveyard(0).Count == 0,
@@ -204,12 +204,12 @@ internal static class MonsterWipeChecks
         set.MonsterFaceDown[0, 0] = set.DefensePosition[0, 0] = true;
         check(!set.CanActivateFromHand(0) && !set.Play(0, out _) &&
               set.Hand.Single() == warriorElimination && set.Graveyard(1).Count == 0 &&
-              TurnFixture.SetFromHand(set, 0, out _) && !set.ActivateSetSpell(0, out _) &&
+              TurnFixture.SetFromHand(set, 0, out _) && !TurnFixture.ActivateSet(set, 0, out _) &&
               set.SpellFaceDown[1, 0] && set.Spells[1, 0] == warriorElimination &&
               set.LastMonsterWipe is null,
             "Warrior Elimination: a hidden Warrior is insufficient and failed activations preserve the spell");
         set.MonsterFaceDown[0, 0] = false;
-        check(set.ActivateSetSpell(0, out _) && set.Spells[1, 0] is null &&
+        check(TurnFixture.ActivateSet(set, 0, out _) && set.Spells[1, 0] is null &&
               set.LastMonsterWipe is { Caster: 1, DestroyedPlayer0: 1, DestroyedPlayer1: 0, DestroyedFaceDown: 0 } &&
               set.Monsters[0, 0] is null && set.Monsters[1, 0] == machine &&
               set.Graveyard(0).Single() == warrior && set.Graveyard(1).Single() == warriorElimination,

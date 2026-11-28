@@ -78,11 +78,11 @@ internal static class AttributeFieldSpellChecks
                       set.FieldSpells[side]?.Id == id && set.FieldSpellFaceDown[side] &&
                       set.ActiveFieldSpell is null && set.AttackValue(0, 0) == 1200,
                       $"Attribute Field {id} side {side}: set field does not activate effect");
-                check(set.ActivateSetFieldSpell(out _) && set.AttackValue(0, 0) == 1700 &&
+                check(TurnFixture.ActivateSetField(set, out _) && set.AttackValue(0, 0) == 1700 &&
                       !set.FieldSpellFaceDown[side] && set.Graveyard(side).Count == 0,
                       $"Attribute Field {id} side {side}: set activation starts effect");
                 string after = Snapshot(set);
-                check(!set.ActivateSetFieldSpell(out _) && Snapshot(set) == after,
+                check(!TurnFixture.ActivateSetField(set, out _) && Snapshot(set) == after,
                       $"Attribute Field {id} side {side}: cannot activate field twice");
 
                 var full = Duel(id, attribute, side);
@@ -145,7 +145,7 @@ internal static class AttributeFieldSpellChecks
         check(TurnFixture.SetFromHand(cancelled, 0, out _) && cancelled.BeginBattle(out _),
               "Attribute Field: preparation for wrong-phase activation test");
         string before = Snapshot(cancelled);
-        check(!cancelled.ActivateSetFieldSpell(out _) && Snapshot(cancelled) == before,
+        check(!TurnFixture.ActivateSetField(cancelled, out _) && Snapshot(cancelled) == before,
               "Attribute Field: set activation during Battle Phase is atomic");
 
         check(!FieldSpellRules.Supports(1131) &&

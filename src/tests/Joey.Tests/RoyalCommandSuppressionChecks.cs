@@ -41,13 +41,13 @@ internal static class RoyalCommandSuppressionChecks
         check(set.CanSetFromHand(0) && !set.CanActivateFromHand(0) &&
               TurnFixture.SetFromHand(set, 0, out _) && set.Spells[0, 0] == command &&
               set.SpellFaceDown[0, 0] && !set.FlipEffectsNegated &&
-              !set.ActivateSetSpell(0, out _) && set.SpellFaceDown[0, 0],
+              !TurnFixture.ActivateSet(set, 0, out _) && set.SpellFaceDown[0, 0],
               "Royal Command: can Set Trap but cannot activate it from hand or on Set turn");
         set.NextTurn(); set.NextTurn();
-        check(set.ActivateSetSpell(0, out _) && !set.SpellFaceDown[0, 0] &&
+        check(TurnFixture.ActivateSet(set, 0, out _) && !set.SpellFaceDown[0, 0] &&
               set.FlipEffectsNegated && set.Graveyard(0).Count == 0,
               "Royal Command: activation in later owner's Main Phase establishes continuous suppression");
-        check(set.ChangePosition(0, out string flipMessage) &&
+        check(TurnFixture.ChangePosition(set, 0, out string flipMessage) &&
               flipMessage.Contains("negated", StringComparison.OrdinalIgnoreCase) &&
               !set.MonsterFaceDown[0, 0] && set.MonsterWasFlipped[0, 0] &&
               set.PendingFlipTarget is null && set.Monsters[1, 0] == enemy,
@@ -121,12 +121,12 @@ internal static class RoyalCommandSuppressionChecks
         check(TurnFixture.SetFromHand(cannotActivateUnderJinzo, 0, out _),
               "Royal Command: set fixture with Jinzo");
         cannotActivateUnderJinzo.NextTurn(); cannotActivateUnderJinzo.NextTurn();
-        check(!cannotActivateUnderJinzo.ActivateSetSpell(0, out _) &&
+        check(!TurnFixture.ActivateSet(cannotActivateUnderJinzo, 0, out _) &&
               cannotActivateUnderJinzo.SpellFaceDown[0, 0] &&
               !cannotActivateUnderJinzo.FlipEffectsNegated,
               "Jinzo: prevents activation of Set Royal Command");
         cannotActivateUnderJinzo.Monsters[1, 0] = null;
-        check(cannotActivateUnderJinzo.ActivateSetSpell(0, out _) &&
+        check(TurnFixture.ActivateSet(cannotActivateUnderJinzo, 0, out _) &&
               cannotActivateUnderJinzo.FlipEffectsNegated,
               "Jinzo: removing Jinzo allows later Royal Command activation");
 
@@ -238,7 +238,7 @@ internal static class RoyalCommandSuppressionChecks
         underDecree.Spells[1, 4] = decree;
         check(TurnFixture.SetFromHand(underDecree, 0, out _), "Royal Command: set under active Royal Decree");
         underDecree.NextTurn(); underDecree.NextTurn();
-        check(underDecree.ActivateSetSpell(0, out _) &&
+        check(TurnFixture.ActivateSet(underDecree, 0, out _) &&
               !underDecree.SpellFaceDown[0, 0] &&
               !underDecree.FlipEffectsNegated &&
               underDecree.Spells[0, 0] == command,

@@ -36,7 +36,7 @@ internal static class FlipSpellTrapSelectionChecks
         k.Spells[1, 2] = trapB;
         k.SpellFaceDown[1, 2] = true;
         k.Spells[1, 3] = spellC; // Face-up: not eligible for Greenkappa.
-        check(k.ChangePosition(0, out _) &&
+        check(TurnFixture.ChangePosition(k, 0, out _) &&
               k.PendingFlipSpellTrapTargets is { Owner: 0, Operation: FlipSpellTrapOperation.Destroy,
                   RequireFaceDown: true, EligibleTargets.Count: 2 } &&
               k.PendingFlipSpellTrapTargets.EligibleTargets
@@ -65,7 +65,7 @@ internal static class FlipSpellTrapSelectionChecks
         one.Spells[1, 0] = trapA;
         one.SpellFaceDown[1, 0] = true;
         one.Spells[1, 1] = trapB; // Face-up is ineligible.
-        check(one.ChangePosition(0, out _) &&
+        check(TurnFixture.ChangePosition(one, 0, out _) &&
               one.PendingFlipSpellTrapTargets is null &&
               one.Spells[1, 0] == trapA && one.Spells[1, 1] == trapB &&
               one.Graveyard(1).Count == 0,
@@ -77,7 +77,7 @@ internal static class FlipSpellTrapSelectionChecks
         toggle.SpellFaceDown[1, 0] = true;
         toggle.FieldSpells[0] = field;
         toggle.FieldSpellFaceDown[0] = true;
-        check(toggle.ChangePosition(0, out _) &&
+        check(TurnFixture.ChangePosition(toggle, 0, out _) &&
               toggle.PendingFlipSpellTrapTargets is { EligibleTargets.Count: 2 } &&
               toggle.SelectFlipSpellTrapTarget(1, 0, out _) &&
               toggle.SelectFlipSpellTrapTarget(1, 0, out _) &&
@@ -94,7 +94,7 @@ internal static class FlipSpellTrapSelectionChecks
         b.Spells[0, 1] = trapA;
         b.SpellFaceDown[0, 1] = true;
         b.Spells[1, 2] = spellC;
-        check(b.ChangePosition(0, out _) &&
+        check(TurnFixture.ChangePosition(b, 0, out _) &&
               b.PendingFlipSpellTrapTargets is {
                   Owner: 0, Operation: FlipSpellTrapOperation.ReturnToOwnerHand,
                   RequireFaceDown: false, EligibleTargets.Count: 2 } &&
@@ -109,7 +109,7 @@ internal static class FlipSpellTrapSelectionChecks
         var oneBird = DemoDuel.FromPartialObservation(0, [], Slots(bird), Slots(), 8000);
         oneBird.MonsterFaceDown[0, 0] = oneBird.DefensePosition[0, 0] = true;
         oneBird.Spells[1, 1] = trapA;
-        check(oneBird.ChangePosition(0, out _) &&
+        check(TurnFixture.ChangePosition(oneBird, 0, out _) &&
               oneBird.PendingFlipSpellTrapTargets is null && oneBird.HandFor(1).Count == 0 &&
               oneBird.Spells[1, 1] == trapA,
               "Tornado Bird: fewer than two S/T does not open a partial selection");
@@ -123,7 +123,7 @@ internal static class FlipSpellTrapSelectionChecks
               equipment.AttackValue(0, 1) == 1300,
               "Tornado Bird: equipped Legendary Sword fixture applies ATK bonus");
         equipment.FieldSpells[1] = field;
-        check(equipment.ChangePosition(0, out _) &&
+        check(TurnFixture.ChangePosition(equipment, 0, out _) &&
               equipment.PendingFlipSpellTrapTargets is { EligibleTargets.Count: 2 } &&
               equipment.SelectFlipSpellTrapTarget(0, 0, out _) &&
               equipment.SelectFlipSpellTrapTarget(1, SpellTrapTargetRules.FieldZone, out _) &&
@@ -139,7 +139,7 @@ internal static class FlipSpellTrapSelectionChecks
         stale.MonsterFaceDown[0, 0] = stale.DefensePosition[0, 0] = true;
         stale.Spells[1, 0] = trapA; stale.SpellFaceDown[1, 0] = true;
         stale.Spells[1, 1] = trapB; stale.SpellFaceDown[1, 1] = true;
-        check(stale.ChangePosition(0, out _) &&
+        check(TurnFixture.ChangePosition(stale, 0, out _) &&
               stale.SelectFlipSpellTrapTarget(1, 0, out _),
               "Selection: first target records card occurrence without moving it");
         stale.Spells[1, 0] = Spell(trapA.Id, 9900, trap: true); // Same ID but new object.
@@ -156,7 +156,7 @@ internal static class FlipSpellTrapSelectionChecks
         ai.MonsterFaceDown[0, 0] = ai.DefensePosition[0, 0] = true;
         ai.Spells[0, 2] = trapA;
         ai.Spells[1, 3] = trapB;
-        check(ai.ChangePosition(0, out _) &&
+        check(TurnFixture.ChangePosition(ai, 0, out _) &&
               new CpuDuelController(0).Step(ai) is {
                   Status: CpuStepStatus.Acted, Action: CpuAction.Selection } &&
               ai.SelectedFlipSpellTrapTargets.Count == 1 &&

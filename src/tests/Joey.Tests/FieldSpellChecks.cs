@@ -171,11 +171,11 @@ internal static class FieldSpellChecks
                   set.ActiveFieldSpell is null && set.AttackValue(0, 0) == 800 &&
                   set.Graveyard(side).Count == 0,
                   $"Sogen side {side}: field set is separate and has no bonus");
-            check(set.ActivateSetFieldSpell(out _) && !set.FieldSpellFaceDown[side] &&
+            check(TurnFixture.ActivateSetField(set, out _) && !set.FieldSpellFaceDown[side] &&
                   set.ActiveFieldSpell?.Id == 332 && set.AttackValue(0, 0) == 1000,
                   $"Sogen side {side}: set field activates in Main Phase");
             string activated = State(set);
-            check(!set.ActivateSetFieldSpell(out _) && State(set) == activated,
+            check(!TurnFixture.ActivateSetField(set, out _) && State(set) == activated,
                   $"Sogen side {side}: active field cannot reactivate from set slot");
 
             var fullSpells = Duel(side, Sogen());
@@ -223,7 +223,7 @@ internal static class FieldSpellChecks
               enemy.FieldSpells[0] is not null && enemy.Graveyard(0).Count == 0 &&
               enemy.ActiveFieldSpell is not null,
               "Sogen: setting an opposing field does not destroy the existing active field");
-        check(enemy.ActivateSetFieldSpell(out _) && enemy.FieldSpells[0] is null &&
+        check(TurnFixture.ActivateSetField(enemy, out _) && enemy.FieldSpells[0] is null &&
               enemy.FieldSpells[1] is not null && enemy.Graveyard(0).Single().Id == 332 &&
               enemy.Graveyard(1).Count == 0 && enemy.ActiveFieldSpell?.Id == 332,
               "Sogen: activating opposing set field sends prior field to its owner's graveyard");
@@ -249,13 +249,13 @@ internal static class FieldSpellChecks
         check(TurnFixture.SetFromHand(battleSet, 0, out _) && battleSet.BeginBattle(out _),
               "Sogen: setup of set field before battle phase");
         before = State(battleSet);
-        check(!battleSet.ActivateSetFieldSpell(out _) && State(battleSet) == before,
+        check(!TurnFixture.ActivateSetField(battleSet, out _) && State(battleSet) == before,
               "Sogen: cannot activate a set field during Battle Phase");
 
         var invalid = Duel(0, Sogen());
         before = State(invalid);
         check(!invalid.RemoveFieldSpell(-1) && !invalid.RemoveFieldSpell(2) &&
-              !invalid.ActivateSetFieldSpell(out _) && State(invalid) == before,
+              !TurnFixture.ActivateSetField(invalid, out _) && State(invalid) == before,
               "Sogen: invalid field removal and empty activation do not mutate state");
 
         var unsupported = Duel(0, new Card(491, 1999, "Unknown field", "", 22u << 20));

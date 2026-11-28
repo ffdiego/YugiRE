@@ -92,11 +92,11 @@ internal static class TypeFieldSpellChecks
                       fromSet.FieldSpellFaceDown[side] && fromSet.ActiveFieldSpell is null &&
                       fromSet.AttackValue(0, 0) == 1200 && fromSet.Graveyard(side).Count == 0,
                       $"{rule.Name}: set has no premature modifier");
-                check(fromSet.ActivateSetFieldSpell(out _) &&
+                check(TurnFixture.ActivateSetField(fromSet, out _) &&
                       fromSet.ActiveFieldSpell?.Id == rule.Id && fromSet.AttackValue(0, 0) == 1400,
                       $"{rule.Name}: set field activates once");
                 var afterSet = Snapshot(fromSet);
-                check(!fromSet.ActivateSetFieldSpell(out _) && Snapshot(fromSet) == afterSet,
+                check(!TurnFixture.ActivateSetField(fromSet, out _) && Snapshot(fromSet) == afterSet,
                       $"{rule.Name}: set field cannot resolve twice");
 
                 var full = Fixture(side, rule.Id, positiveType);
@@ -189,7 +189,7 @@ internal static class TypeFieldSpellChecks
         check(TurnFixture.SetFromHand(phase, 0, out _) && phase.BeginBattle(out _),
               "Forest: test fixture enters Battle with field set");
         var prior = Snapshot(phase);
-        check(!phase.ActivateSetFieldSpell(out _) && Snapshot(phase) == prior,
+        check(!TurnFixture.ActivateSetField(phase, out _) && Snapshot(phase) == prior,
               "Forest: set activation disallowed outside Main Phase");
 
         check(!FieldSpellRules.Supports(335) &&

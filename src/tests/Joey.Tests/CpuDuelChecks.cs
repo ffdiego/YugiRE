@@ -306,7 +306,7 @@ internal static class CpuDuelChecks
             "CPU: direct declaration and damage use the typed executor");
 
         var unsupportedDirect = State(1, [Spell(0x593)], own: strong);
-        check(TurnFixture.SetFromHand(unsupportedDirect, 0, out _) && unsupportedDirect.ActivateSetSpell(0, out _),
+        check(TurnFixture.SetFromHand(unsupportedDirect, 0, out _) && TurnFixture.ActivateSet(unsupportedDirect, 0, out _),
             "CPU: Infinite Cards is a tracked face-up continuous card outside the battle pilot");
         var unsupportedQueue = unsupportedDirect.CreatePrimitiveActionQueue();
         check(TurnFixture.Battle(unsupportedDirect, true, out _), "CPU: queued phase entry");

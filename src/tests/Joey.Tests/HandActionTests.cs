@@ -31,10 +31,10 @@ static class HandActionTests
         check(TurnFixture.SummonLeftmost(tribute, 0, true, out _, [3]) && tribute.Monsters[0, 3] == boss &&
             tribute.MonsterFaceDown[0, 3] && tribute.DefensePosition[0, 3],
             "Tribute set reuses the leftmost zone released by the selected tribute");
-        check(!tribute.ChangePosition(3, out _) && tribute.MonsterFaceDown[0, 3],
+        check(!TurnFixture.ChangePosition(tribute, 3, out _) && tribute.MonsterFaceDown[0, 3],
             "Setting also applies the placement-turn position lock");
         tribute.NextTurn(); tribute.NextTurn();
-        check(tribute.ChangePosition(3, out _) && !tribute.MonsterFaceDown[0, 3] && !tribute.DefensePosition[0, 3],
+        check(TurnFixture.ChangePosition(tribute, 3, out _) && !tribute.MonsterFaceDown[0, 3] && !tribute.DefensePosition[0, 3],
             "A later position change reveals a set monster in attack");
         DemoDuel WithSpell(Card card) => DemoDuel.FromDecks(Enumerable.Repeat(card, 40).ToArray(), Enumerable.Repeat(card, 40).ToArray());
         var spells = WithSpell(infinite);
@@ -42,16 +42,16 @@ static class HandActionTests
         check(TurnFixture.SetFromHand(spells, 0, out _) && spells.Spells[0, 1] == infinite &&
             spells.SpellFaceDown[0, 1] && !spells.HandLimitDisabled,
             "Set spell occupies the first free spell zone without applying its effect");
-        check(spells.ActivateSetSpell(1, out _) && spells.HandLimitDisabled && !spells.SpellFaceDown[0, 1],
+        check(TurnFixture.ActivateSet(spells, 1, out _) && spells.HandLimitDisabled && !spells.SpellFaceDown[0, 1],
             "Activating set Infinite Cards applies its continuous hand-limit effect");
         spells = WithSpell(sparks); spells.Spells[0, 0] = unknown; spells.Spells[0, 1] = unknown;
         check(TurnFixture.SetFromHand(spells, 0, out _) && spells.Life[1] == 8000 && spells.Spells[0, 2] == sparks,
             "Setting Sparks deals no damage");
-        check(spells.ActivateSetSpell(2, out _) && spells.Life[1] == 7800 && spells.Spells[0, 2] == null &&
+        check(TurnFixture.ActivateSet(spells, 2, out _) && spells.Life[1] == 7800 && spells.Spells[0, 2] == null &&
             spells.Graveyard(0).SequenceEqual([sparks]), "A supported set spell resolves and vacates its slot");
         spells = WithSpell(unknown); spells.Spells[0, 0] = unknown; spells.Spells[0, 1] = unknown;
         check(!spells.CanActivateFromHand(0) && spells.CanSetFromHand(0) && TurnFixture.SetFromHand(spells, 0, out _) &&
-            !spells.ActivateSetSpell(2, out _) && spells.SpellFaceDown[0, 2],
+            !TurnFixture.ActivateSet(spells, 2, out _) && spells.SpellFaceDown[0, 2],
             "Unsupported effects can be set but never pretend to activate");
         var full = new DemoDuel([sparks]);
         for (int z = 0; z < 5; z++) full.Spells[0, z] = unknown;

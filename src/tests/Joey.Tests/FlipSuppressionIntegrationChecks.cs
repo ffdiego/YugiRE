@@ -34,7 +34,7 @@ internal static class FlipSuppressionIntegrationChecks
         blockedGreen.SpellFaceDown[0, 1] = true;
         blockedGreen.Spells[1, 2] = second;
         blockedGreen.SpellFaceDown[1, 2] = true;
-        check(blockedGreen.ChangePosition(0, out string prompt) &&
+        check(TurnFixture.ChangePosition(blockedGreen, 0, out string prompt) &&
               blockedGreen.FlipEffectsNegated &&
               prompt.Contains("negated", StringComparison.OrdinalIgnoreCase) &&
               blockedGreen.PendingFlipSpellTrapTargets is null &&
@@ -59,7 +59,7 @@ internal static class FlipSuppressionIntegrationChecks
         lateGreen.SpellFaceDown[0, 1] = true;
         lateGreen.Spells[1, 2] = second;
         lateGreen.SpellFaceDown[1, 2] = true;
-        check(lateGreen.ChangePosition(0, out _) &&
+        check(TurnFixture.ChangePosition(lateGreen, 0, out _) &&
               lateGreen.PendingFlipSpellTrapTargets is { Owner: 0 } &&
               lateGreen.SelectedFlipSpellTrapTargets.Count == 0,
               "Integration: Greenkappa queues both S/T targets before late suppression");
@@ -77,7 +77,7 @@ internal static class FlipSuppressionIntegrationChecks
         Hide(lateBird);
         lateBird.Spells[0, 1] = first;
         lateBird.Spells[1, 2] = second;
-        check(lateBird.ChangePosition(0, out _) &&
+        check(TurnFixture.ChangePosition(lateBird, 0, out _) &&
               lateBird.SelectFlipSpellTrapTarget(0, 1, out _) &&
               lateBird.SelectedFlipSpellTrapTargets.Count == 1,
               "Integration: Tornado Bird remembers first target without moving it");

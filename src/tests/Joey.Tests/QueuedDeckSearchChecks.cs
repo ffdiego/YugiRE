@@ -163,7 +163,7 @@ internal static class QueuedDeckSearchChecks
             var gate=new Gate();
             var q=d.CreatePrimitiveActionQueue(gate);
             if(set){check(d.TryQueueSpellTrapSet(0,out _),"Fusion Sage Set");Drain(q);}
-            check(!(set?d.ActivateSetSpell(0,out _):d.Play(0,out _)),"No legacy activation bypass");
+            check(!(set?TurnFixture.ActivateSet(d, 0,out _):d.Play(0,out _)),"No legacy activation bypass");
             var sourceZone = set ? DuelZone.SpellTrap : DuelZone.Hand;
             check(d.CanQueueDeckSearchSpell(sourceZone, 0), "Fusion Sage UI enables the correct zone");
             check(d.TryQueueActivation(0,set,out _)&&!d.CanQueueDeckSearchSpell(sourceZone, 0)&&d.PendingCardSelection is null&&

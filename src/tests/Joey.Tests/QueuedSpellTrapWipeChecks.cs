@@ -53,7 +53,7 @@ internal static class QueuedSpellTrapWipeChecks
                 !d.TryQueueFinalDestiny(source,selected.Take(4).ToArray(),out _)&&
                 !d.TryQueueFinalDestiny(source,Enumerable.Repeat(selected[0],5).ToArray(),out _)&&
                 !d.TryQueueFinalDestiny(source,[source,.. selected.Take(4)],out _)&&
-                !(set?d.ActivateSetSpell(sourceSlot,out _):d.Play(sourceSlot,out _))&&
+                !(set?TurnFixture.ActivateSet(d, sourceSlot,out _):d.Play(sourceSlot,out _))&&
                 !q.IsBusy,"Final Destiny exact distinct costs, excludes source; no legacy bypass");
             int before=q.Trace.Count;
             int discards=0;d.HandTransferred+=_=>discards++;
@@ -187,7 +187,7 @@ internal static class QueuedSpellTrapWipeChecks
             check(d.TryQueueSpellTrapSet(1,out _),"Trunade own FIELD");Drain(q);
             int index=0;
             if(set){check(d.TryQueueSpellTrapSet(0,out _),"Trunade Set");Drain(q);index=1;}
-            check(!(set?d.ActivateSetSpell(index,out _):d.Play(index,out _)),
+            check(!(set?TurnFixture.ActivateSet(d, index,out _):d.Play(index,out _)),
                 "No legacy destruction route");
             bool equipCaptured=d.TryCaptureCardTarget(enemy,DuelZone.SpellTrap,0,out var equip);
             bool trapCaptured=d.TryCaptureCardTarget(side,DuelZone.SpellTrap,0,out var trap);
@@ -242,7 +242,7 @@ internal static class QueuedSpellTrapWipeChecks
             side1Deck:[Spell(671)]);
         bool boardSet=TurnFixture.SetFromHand(board, 0,out _);
         board.NextTurn();board.NextTurn();
-        bool boardActivated=board.ActivateSetSpell(0,out _);
+        bool boardActivated=TurnFixture.ActivateSet(board, 0,out _);
         board.NextTurn();board.NextTurn();
         check(boardSet && boardActivated && board.Spells[0,0]?.Id==1528 &&
             board.Spells[0,1]?.Id==1541 && !board.SpellFaceDown[0,1],
@@ -262,7 +262,7 @@ internal static class QueuedSpellTrapWipeChecks
             side1Deck:[Spell(1080)]);
         TurnFixture.SetFromHand(returnBoard, 0,out _);
         returnBoard.NextTurn();returnBoard.NextTurn();
-        check(returnBoard.ActivateSetSpell(0,out _),"Trunade Board activation");
+        check(TurnFixture.ActivateSet(returnBoard, 0,out _),"Trunade Board activation");
         returnBoard.NextTurn();returnBoard.NextTurn();returnBoard.NextTurn();
         var tbq=returnBoard.CreatePrimitiveActionQueue();tbq.Enqueue(new DrawCommand(1));Drain(tbq);
         check(returnBoard.TryQueueActivation(0,false,out _),"Trunade on Board admitted");

@@ -33,7 +33,7 @@ internal static class TimedEquipmentAndQueuedLpChecks
                 check(duel.TryQueueSpellTrapSet(0, out _), "Tremendous Fire Set");
                 Drain(queue);
             }
-            check(!(set ? duel.ActivateSetSpell(0, out _) : duel.Play(0, out _)) &&
+            check(!(set ? TurnFixture.ActivateSet(duel, 0, out _) : duel.Play(0, out _)) &&
                 duel.TryQueueActivation(0, set, out _), "Tremendous Fire activates only through the shared queue");
             queue.Tick(); // activate
             queue.Tick(); // spend
@@ -136,7 +136,7 @@ internal static class TimedEquipmentAndQueuedLpChecks
             var blue=DemoDuel.FromPartialObservation(side,[Spell(1006)],new Card?[5],new Card?[5],8000);
             var bq=blue.CreatePrimitiveActionQueue();
             if(set){check(blue.TryQueueSpellTrapSet(0,out _),"Blue Medicine Set");Drain(bq);}
-            check(!(set?blue.ActivateSetSpell(0,out _):blue.Play(0,out _))&&
+            check(!(set?TurnFixture.ActivateSet(blue, 0,out _):blue.Play(0,out _))&&
                 blue.Graveyard(side).Count==0&&blue.Life[side]==8000,
                 "No legacy bypass for the new effect");
             check(blue.TryCaptureCardTarget(side,set?DuelZone.SpellTrap:DuelZone.Hand,0,out var source)&&

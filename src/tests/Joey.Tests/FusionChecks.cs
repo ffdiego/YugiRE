@@ -43,7 +43,7 @@ internal static class FusionChecks
 
         var repeat = DemoDuel.FromPartialObservation(0, [spell, dragon, dragon],
             [filler, filler, dragon, filler, filler], empty, 8000, side0FusionDeck: [twin, twin]);
-        check(TurnFixture.SetFromHand(repeat, 0, out _) && repeat.ActivateSetSpell(0, out _) &&
+        check(TurnFixture.SetFromHand(repeat, 0, out _) && TurnFixture.ActivateSet(repeat, 0, out _) &&
               repeat.PendingFusionSummon is { FromSet: true, Options.Count: 2 },
             "Fusion: a same-turn Set can activate on a full board if a material frees a zone");
         var second = repeat.PendingFusionSummon!.Options[1];
@@ -87,7 +87,7 @@ internal static class FusionChecks
         Card penguin = Monster(FlipEffectRules.PenguinSoldier);
         var bounce = DemoDuel.FromPartialObservation(0, [], [penguin, thousand, null, null, null], empty, 8000);
         bounce.MonsterFaceDown[0, 0] = true;
-        check(bounce.ChangePosition(0, out _) && bounce.ResolveFlipTarget(0, 1, out _) &&
+        check(TurnFixture.ChangePosition(bounce, 0, out _) && bounce.ResolveFlipTarget(0, 1, out _) &&
               bounce.FinishFlipTargets(out _) && bounce.Hand.Count == 0 && bounce.FusionDeck(0).Single() == thousand,
             "Fusion: a Fusion Monster returned to the hand goes to the Fusion Deck");
 
@@ -95,7 +95,7 @@ internal static class FusionChecks
         var shuffle = DemoDuel.FromPartialObservation(0, [], [jar, null, null, null, null],
             [thousand, null, null, null, null], 8000, side1Deck: [filler]);
         shuffle.MonsterFaceDown[0, 0] = true;
-        check(shuffle.ChangePosition(0, out _) && shuffle.FusionDeck(1).Single() == thousand &&
+        check(TurnFixture.ChangePosition(shuffle, 0, out _) && shuffle.FusionDeck(1).Single() == thousand &&
               shuffle.DeckSnapshot(1).Single() == filler && shuffle.LastMorphingJar2[1].Excavated == 0,
             "Fusion: Morphing Jar #2 returns the Fusion Monster without adding to the Main Deck quota");
 
@@ -136,7 +136,7 @@ internal static class FusionChecks
                 side1FusionDeck: side == 1 ? [thousand, thousand] : null);
             d.MonsterFaceDown[side, 0] = true;
             if (gate) check(d.Play(0, out _) && d.BeginFusionGate(side, out _), "Queued Fusion Gate fixture");
-            else if (set) check(TurnFixture.SetFromHand(d, 0, out _) && d.ActivateSetSpell(0, out _), "Queued Fusion Set fixture");
+            else if (set) check(TurnFixture.SetFromHand(d, 0, out _) && TurnFixture.ActivateSet(d, 0, out _), "Queued Fusion Set fixture");
             else check(d.Play(0, out _), "Queued Fusion hand fixture");
             var request = d.PendingFusionSummon!;
             var choice = request.Options[1];
@@ -352,7 +352,7 @@ internal static class FusionChecks
         var duel = DemoDuel.FromPartialObservation(0, [gate, faith, baby, wizard],
             [witch, null, null, null, null], empty, 8000, side0Deck: [filler], side0FusionDeck: [king, thousand]);
         check(TurnFixture.SetFromHand(duel, 0, out _) && !duel.CanUseFusionGate(0) &&
-              !duel.BeginFusionGate(0, out _) && duel.ActivateSetFieldSpell(out _) &&
+              !duel.BeginFusionGate(0, out _) && TurnFixture.ActivateSetField(duel, out _) &&
               duel.PendingFusionSummon is null && duel.CanUseFusionGate(0) && duel.BeginFusionGate(0, out _),
             "Fusion Gate: a set Gate cannot fuse until activated in its Field Zone");
         check(duel.CancelFusionSummon(out _) && duel.FieldSpells[0] == gate && duel.Banished(0).Count == 0 &&

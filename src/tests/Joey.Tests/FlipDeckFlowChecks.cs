@@ -37,7 +37,7 @@ internal static class FlipDeckFlowChecks
               summon.LastDeckFlow is null,
               "Needle Worm: set does not prematurely mill");
         summon.NextTurn(); summon.NextTurn();
-        check(summon.ChangePosition(0, out _) &&
+        check(TurnFixture.ChangePosition(summon, 0, out _) &&
               summon.PendingFlipTarget is null && summon.PendingCardSelection is null &&
               summon.LastDeckFlow is { EffectResourceId: 561, Controller: 0,
                   AffectedPlayer: 1, Requested: 5, MovedFromDeck: 5,
@@ -47,7 +47,7 @@ internal static class FlipDeckFlowChecks
               summon.DeckSnapshot(1).SequenceEqual([next]) &&
               summon.DeckSnapshot(0).SequenceEqual([monsterB]) &&
               summon.HandFor(1).Count == 0 &&
-              summon.Life.SequenceEqual([8000, 8000]) && !summon.ChangePosition(0, out _),
+              summon.Life.SequenceEqual([8000, 8000]) && !TurnFixture.ChangePosition(summon, 0, out _),
               "Needle Worm: FLIP summon mills five ordered cards, not draws; no hand/LP change");
 
         var shortDeck = DemoDuel.FromPartialObservation(1, [], Slots(worm),

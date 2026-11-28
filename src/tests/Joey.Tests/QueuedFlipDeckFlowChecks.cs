@@ -42,7 +42,7 @@ internal static class QueuedFlipDeckFlowChecks
                 return d;
             }
             var legacy=State();
-            check(legacy.ChangePosition(0,out _),"Legacy deck flow comparator");
+            check(TurnFixture.ChangePosition(legacy, 0,out _),"Legacy deck flow comparator");
             var d=State();var gate=new Gate();var q=d.CreatePrimitiveActionQueue(gate);
             var existing=d.HandFor(enemy).ToArray();
             var captured=new List<CardTarget>();
@@ -107,7 +107,7 @@ internal static class QueuedFlipDeckFlowChecks
             d.MonsterFaceDown[0,0]=d.DefensePosition[0,0]=true;
             return d;
         }
-        var exLegacy=ExodiaState();exLegacy.ChangePosition(0,out _);
+        var exLegacy=ExodiaState();TurnFixture.ChangePosition(exLegacy, 0,out _);
         var ex=ExodiaState();var exGate=new Gate();var exq=ex.CreatePrimitiveActionQueue(exGate);
         int wins=0;ex.ExodiaCompleted+=_=>wins++;
         check(ex.TryQueueChangePosition(0,out _),"Scout Exodia fixture");

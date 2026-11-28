@@ -29,7 +29,7 @@ internal static class FlipBanishBurnChecks
         var deck = DemoDuel.FromPartialObservation(0, [other], Slots(lady), Slots(), 8000,
             side0Deck: [a,b,c,d], effectShuffleSeed: 777);
         Hide(deck, 0);
-        check(deck.ChangePosition(0,out _) &&
+        check(TurnFixture.ChangePosition(deck, 0,out _) &&
               deck.LastFlipBanishBurn is { EffectResourceId: 1435, Owner: 0,
                   CostSource: FlipBanishCostSource.Deck, RequiredCount: 3,
                   Applied: true, Damage: 800 } &&
@@ -37,7 +37,7 @@ internal static class FlipBanishBurnChecks
               deck.Banished(0).SequenceEqual([a,b,c]) &&
               deck.DeckSnapshot(0).SequenceEqual([d]) && deck.HandFor(0).SequenceEqual([other]) &&
               deck.Graveyard(0).Count == 0 && deck.Life.SequenceEqual([8000,7200]) &&
-              !deck.ChangePosition(0,out _),
+              !TurnFixture.ChangePosition(deck, 0,out _),
               "P051: banishes exactly top three Deck occurrences, burns once, preserves Hand and GY");
 
         foreach (int count in new[] {0,1,2})
@@ -46,7 +46,7 @@ internal static class FlipBanishBurnChecks
             var shortDeck = DemoDuel.FromPartialObservation(0, [], Slots(lady), Slots(), 8000,
                 side0Deck: initial);
             Hide(shortDeck,0);
-            check(shortDeck.ChangePosition(0,out _) &&
+            check(TurnFixture.ChangePosition(shortDeck, 0,out _) &&
                   shortDeck.LastFlipBanishBurn is { Applied: false, Damage: 0,
                       RequiredCount: 3, BanishedCards.Count: 0 } &&
                   shortDeck.Banished(0).Count == 0 &&
@@ -59,7 +59,7 @@ internal static class FlipBanishBurnChecks
         var random1 = DemoDuel.FromPartialObservation(0, fullHand,
             Slots(fire), Slots(), 8000, effectShuffleSeed: 4242);
         Hide(random1,0);
-        check(random1.ChangePosition(0,out _) &&
+        check(TurnFixture.ChangePosition(random1, 0,out _) &&
               random1.LastFlipBanishBurn is { CostSource: FlipBanishCostSource.Hand,
                   RequiredCount: 2, Applied: true, Damage: 800 } &&
               random1.Banished(0).Count == 2 &&
@@ -73,7 +73,7 @@ internal static class FlipBanishBurnChecks
         var random2 = DemoDuel.FromPartialObservation(0, fullHand, Slots(fire), Slots(), 8000,
             effectShuffleSeed:4242);
         Hide(random2,0);
-        check(random2.ChangePosition(0,out _) &&
+        check(TurnFixture.ChangePosition(random2, 0,out _) &&
               random2.Banished(0).SequenceEqual(random1.Banished(0)) &&
               random2.HandFor(0).SequenceEqual(random1.HandFor(0)),
               "P052: same sandbox RNG seed produces same sampled occurrences");
@@ -81,7 +81,7 @@ internal static class FlipBanishBurnChecks
             effectShuffleSeed:1122);
         Card[] physicalCopies = random3.HandFor(0).Take(2).ToArray();
         Hide(random3,0);
-        check(random3.ChangePosition(0,out _) &&
+        check(TurnFixture.ChangePosition(random3, 0,out _) &&
               random3.HandFor(0).Count == 2 &&
               random3.Banished(0).Count == 2 &&
               physicalCopies.All(copy => random3.HandFor(0).Concat(random3.Banished(0))
@@ -94,7 +94,7 @@ internal static class FlipBanishBurnChecks
             Card[] hand = new[] { a, b }.Take(count).ToArray();
             var shortHand = DemoDuel.FromPartialObservation(0, hand, Slots(fire), Slots(), 8000);
             Hide(shortHand,0);
-            check(shortHand.ChangePosition(0,out _) &&
+            check(TurnFixture.ChangePosition(shortHand, 0,out _) &&
                   shortHand.LastFlipBanishBurn is { Applied:false, Damage:0,
                       RequiredCount:2, BanishedCards.Count:0 } &&
                   shortHand.HandFor(0).SequenceEqual(hand) &&
@@ -105,7 +105,7 @@ internal static class FlipBanishBurnChecks
         var opp = DemoDuel.FromPartialObservation(1, [a,b,c], Slots(), Slots(fire), 8000,
             effectShuffleSeed:77);
         Hide(opp,1);
-        check(opp.ChangePosition(0,out _) &&
+        check(TurnFixture.ChangePosition(opp, 0,out _) &&
               opp.LastFlipBanishBurn is { Owner:1, Applied:true } &&
               opp.Banished(1).Count == 2 && opp.Banished(0).Count == 0 &&
               opp.Life.SequenceEqual([7200,8000]),
@@ -123,14 +123,14 @@ internal static class FlipBanishBurnChecks
 
         var noFlip = DemoDuel.FromPartialObservation(0, [], Slots(lady), Slots(), 8000,
             side0Deck:[a,b,c]);
-        check(noFlip.ChangePosition(0,out _) &&
+        check(TurnFixture.ChangePosition(noFlip, 0,out _) &&
               noFlip.Banished(0).Count == 0 &&
               noFlip.LastFlipBanishBurn is null,
               "P051: ordinary face-up position change does not trigger FLIP");
         var negated = DemoDuel.FromPartialObservation(0, [a,b], Slots(fire), Slots(), 8000);
         Hide(negated,0);
         negated.Spells[1,0] = new Card(1234,1530,"Royal Command","",21u<<20);
-        check(negated.ChangePosition(0,out _) &&
+        check(TurnFixture.ChangePosition(negated, 0,out _) &&
               negated.MonsterWasFlipped[0,0] &&
               negated.Banished(0).Count == 0 && negated.LastFlipBanishBurn is null &&
               negated.HandFor(0).SequenceEqual([a,b]) &&
@@ -152,7 +152,7 @@ internal static class FlipBanishBurnChecks
             side0Deck:[a,b,c]);
         Hide(lethal,0);
         lethal.Life[1] = 750;
-        check(lethal.ChangePosition(0,out _) &&
+        check(TurnFixture.ChangePosition(lethal, 0,out _) &&
               lethal.Life[1] == 0 && lethal.Winner == 0 &&
               lethal.Banished(0).Count == 3 && lethal.Graveyard(0).Count == 0,
               "P051: 800 burn uses standard LP clamp and winning condition");

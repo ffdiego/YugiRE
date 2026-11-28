@@ -39,7 +39,7 @@ internal static class QueuedMorphingJar2Checks
                 return d;
             }
             var legacy=State();var ls=new List<int>();legacy.DeckShuffled+=ls.Add;
-            check(legacy.ChangePosition(0,out _),"Legacy Jar #2 comparator");
+            check(TurnFixture.ChangePosition(legacy, 0,out _),"Legacy Jar #2 comparator");
             var d=State();var gate=new Gate();var q=d.CreatePrimitiveActionQueue(gate);
             var shuffles=new List<int>();var summons=new List<DemoSpecialSummon>();int draws=0,normal=0;
             d.DeckShuffled+=shuffles.Add;d.MonsterSpecialSummoned+=summons.Add;

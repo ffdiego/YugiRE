@@ -640,95 +640,6 @@ public sealed partial class DemoDuel
         message = $"{card.Name}: LP changed (self {change.Value.CasterDelta}, opponent {change.Value.OpponentDelta}).";
         return true;
     }
-    internal bool ActivateSetSpell(int zone, out string message)
-    {
-        message = "This set card's activation is not implemented in the demo.";
-        int p = ActivePlayer;
-        if (ActionsBlocked || Phase != DemoPhase.Main || zone < 0 || zone >= 5 ||
-            !SpellFaceDown[p, zone] || Spells[p, zone] is not Card card) return false;
-        if (FusionRules.Supports(card))
-            return BeginFusionSummon(card, zone, fromSet: true, out message);
-        if (card.ClassCode == 22 && SpellTrapTargetRules.Supports(card.Id))
-        {
-            if (card.Id == SpellTrapTargetRules.MysticalSpaceTyphoon && spellSetTurn[p, zone] >= Turn)
-            {
-                message = "Mystical Space Typhoon cannot activate on its Set turn.";
-                return false;
-            }
-            return BeginSpellTrapTarget(card, zone, fromSet: true, out message);
-        }
-        if (card.ClassCode == 22 && SpellTrapWipeRules.Supports(card.Id))
-            return ActivateSpellTrapWipe(card, zone, fromSet: true, out message);
-        if (card.Id == FlipEffectSuppressionRules.RoyalCommand && card.ClassCode == 21)
-        {
-            // This bounded trap window follows Destiny Board: owner Main Phase
-            // on a later turn. Opponent response/chains remain unimplemented.
-            if (spellSetTurn[p, zone] >= Turn)
-            {
-                message = "Royal Command cannot activate on its Set turn.";
-                return false;
-            }
-            if (FlipEffectSuppressionRules.JinzoFaceUp(Monsters, MonsterFaceDown))
-            {
-                message = "Jinzo prevents activation of Royal Command.";
-                return false;
-            }
-            SpellFaceDown[p, zone] = false;
-            message = FlipEffectsNegated
-                ? "Royal Command face-up: FLIP effects are negated."
-                : "Royal Command face-up: its Trap effect is currently negated.";
-            return true;
-        }
-        if (card.Id == DestinyBoardRules.BoardResourceId)
-        {
-            // Sandbox constraint: activation from an already-set trap is
-            // offered in the owner's Main Phase from a later turn.
-            // Opponent-response timing is not yet emulated.
-            if (spellSetTurn[p, zone] >= Turn)
-            {
-                message = "Destiny Board cannot activate on its Set turn.";
-                return false;
-            }
-            SpellFaceDown[p, zone] = false;
-            message = "Destiny Board face-up: Spirit Messages resolve on opponent End Phases.";
-            CheckDestinyBoard(p);
-            return true;
-        }
-        if (card.ClassCode == 22 && MonsterWipeRules.Scope(card.Id) is not null)
-        {
-            if (MonsterWipeRules.Targets(card.Id, p, Monsters, MonsterFaceDown).Count == 0)
-            {
-                message = "No eligible monsters can be destroyed by this set spell.";
-                return false;
-            }
-            Spells[p, zone] = null;
-            SpellFaceDown[p, zone] = false;
-            graves[p].Add(card);
-            LastMonsterWipe = ResolveMonsterWipe(card.Id, p);
-            message = $"{card.Name}: destroyed {LastMonsterWipe.TotalDestroyed} monster(s).";
-            return true;
-        }
-        if (card.Id == InfiniteCardsId)
-        {
-            CommitContinuousSpellActivation(p, zone, null);
-            message = "Infinite Cards activated."; return true;
-        }
-        if (DrawSpellRules.Effect(card) is { } draw)
-        {
-            if (!CanResolveDrawSpell(draw, out message)) return false;
-            Spells[p, zone] = null;
-            SpellFaceDown[p, zone] = false;
-            ResolveDrawSpell(card, draw, out message);
-            return true;
-        }
-        // Same bounded plan as hand activation; native suppression is not modeled.
-        var change = LifePointSpellRules.ResolveDemo(card.Id, p);
-        if (change is null) return false;
-        Spells[p, zone] = null; SpellFaceDown[p, zone] = false; graves[p].Add(card);
-        ApplyLifePointSpell(change.Value);
-        message = $"{card.Name}: LP changed (self {change.Value.CasterDelta}, opponent {change.Value.OpponentDelta}).";
-        return true;
-    }
     internal IEnumerable<DemoSpellTrapTarget> SpellTrapTargets(ushort resourceId, int sourceZone = -1)
     {
         for (int player = 0; player < 2; player++)
@@ -1000,19 +911,6 @@ public sealed partial class DemoDuel
             ? $" Opponent gained {effect.OpponentLifeGain} LP." : "");
     }
 
-    internal bool ActivateSetFieldSpell(out string message)
-    {
-        message = "Only a set Field Spell in your own zone can activate during Main Phase.";
-        int owner = ActivePlayer;
-        if (ActionsBlocked || Phase != DemoPhase.Main ||
-            FieldSpells[owner] is not Card field || !FieldSpellFaceDown[owner] ||
-            !FieldSpellRules.Supports(field.Id)) return false;
-        ReplaceActiveFields();
-        CommitFieldActivation(owner, null);
-        message = $"{field.Name}: {FieldSpellRules.EffectSummary(field.Id)}";
-        return true;
-    }
-
     private void ReplaceActiveFields()
     {
         // One active Field Spell globally in this 2004-style demo.
@@ -1188,16 +1086,6 @@ public sealed partial class DemoDuel
         TriggerFlip(player, zone, monster, out message);
         BeginNextEffectDecision();
         if (message.Length == 0) message = "Monster revealed by an effect (no supported FLIP).";
-        return true;
-    }
-
-    internal bool ChangePosition(int zone, out string message)
-    {
-        message = "Change position in main phase, once per turn, after the monster's summon turn.";
-        int owner = ActivePlayer;
-        if (!CanChangePosition(zone)) return false;
-        var change = CommitManualPosition(owner, zone);
-        FinishManualPosition(change, resolveFlip: true, out message);
         return true;
     }
 
