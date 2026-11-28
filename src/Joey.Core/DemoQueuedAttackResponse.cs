@@ -18,19 +18,21 @@ public sealed partial class DemoDuel
         UsesQueuedAttackResponse(response) && response.Attack.AttackingPlayer == ActivePlayer;
 
     // AttackValue/DefenseValue already include the active field contribution.
-    private bool IsSupportedQueuedBattleFieldSpell(int side) =>
-        FieldSpells[side] is null ||
-        FieldSpells[side] is { ClassCode: 22 } field && FieldSpellRules.Supports(field.Id) &&
-        TryCaptureCardTarget(side, DuelZone.FieldSpell, 0, out _);
-
-    private bool IsSupportedQueuedBattleBackRow(int side, int slot) =>
-        Spells[side, slot] is null ||
-        Spells[side, slot] is { ClassCode: 21 or 22 } &&
-        TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out _) &&
-        (SpellFaceDown[side, slot] || IsAttackRestrictionSpell(Spells[side, slot]) ||
-            Spells[side, slot] is { ClassCode: 21 } trap && Joey.Cards.CountedAndContinuousEffects.IsContinuousTrap(trap.Id) ||
-            Spells[side, slot] is { ClassCode: 22 } message && DestinyBoardRules.IsMessage(message.Id) ||
-            equipment.Any(e => e.Owner == side && e.SourceZone == slot));
+    // Queue consistency only, not a card allowlist: every field card is a
+    // tracked occurrence and every equipment link is a tracked queued equip.
+    private bool IsConsistentBattleField()
+    {
+        if (!equipment.All(IsTrackedBattleEquipment)) return false;
+        for (int side = 0; side < 2; side++)
+        {
+            if (FieldSpells[side] is not null && !TryCaptureCardTarget(side, DuelZone.FieldSpell, 0, out _)) return false;
+            for (int slot = 0; slot < 5; slot++)
+                if (Spells[side, slot] is not null && !TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out _) ||
+                    Monsters[side, slot] is not null && !TryCaptureCardTarget(side, DuelZone.Monster, slot, out _))
+                    return false;
+        }
+        return true;
+    }
 
     private bool IsTrackedBattleEquipment(Equipment link) =>
         link.Card.ClassCode == 22 && EquipmentRules.SupportsQueued(link.Card.Id) &&

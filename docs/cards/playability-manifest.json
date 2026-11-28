@@ -414,7 +414,7 @@
       ],
       "limitations": [
         "Sandbox uses the DAT level and keeps monsters already marked by battle on the battle removal path. Native phase timing, suppression and protection remain outside this scope.",
-        "C12: manual Flip Summon is queued; battle FLIP is not in IsBattleFlipPilot."
+        "Manual Flip Summon and battle reveal (after battle damage, ResolveBattleLadybugFlipCommand) are queued; exercised by Alpha headless duels, no dedicated native comparison."
       ]
     },
     {

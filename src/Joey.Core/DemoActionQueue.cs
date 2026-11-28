@@ -441,6 +441,8 @@ public sealed partial class DemoDuel
                 return ResolveSlateWarriorFlip(slateFlip, followups);
             if (command is ResolveBattleFlipDamageCommand damageFlip)
                 return duel.ResolveQueuedBattleFlipDamage(damageFlip, followups);
+            if (command is ResolveBattleLadybugFlipCommand ladybugFlip)
+                return ResolveBattleLadybugFlip(ladybugFlip, followups);
             if (command is OpenBattleFlipTargetsCommand openBattleTargets)
                 return duel.OpenQueuedBattleFlipTargets(openBattleTargets, followups);
             if (command is FinishBattleFlipCommand finishBattleFlip)
@@ -1688,6 +1690,45 @@ public sealed partial class DemoDuel
 
             if (!duel.GameOver && !duel.FlipEffectsNegated)
                 duel.AdjustPersistentMonsterStats(card, new(SlateWarriorStatChange, SlateWarriorStatChange));
+            return new(CommandOutcome.Applied);
+        }
+
+        // Battle-revealed Ladybug: same per-target destruction as its Flip Summon
+        // route, after battle damage; the reserved battle then finishes normally.
+        private CommandResult ResolveBattleLadybugFlip(ResolveBattleLadybugFlipCommand command, IActionCommandSink followups)
+        {
+            if (duel.queuedBattleReveal is not { FlipCalculated: true, FlipOpened: false } battle ||
+                battle.Defender.Target != command.Defender ||
+                battle.Defender.Card.Id != FlipEffectRules.FourStarredLadybugOfDoom ||
+                wipe is not null || finishScheduled || followups is not IActionBatchSink { PendingCount: 0 } queue)
+                return new(CommandOutcome.Rejected, "No matching calculated battle Ladybug FLIP.");
+            if (!duel.ValidateBattleReveal(battle, faceDown: false, allowEnded: true))
+                throw new InvalidOperationException("Reserved battle FLIP changed before Ladybug.");
+            battle.FlipOpened = true;
+            var batch = new List<DuelCommand>();
+            var plans = new Dictionary<CardTarget, DuelCommand[]>();
+            if (!duel.GameOver && !duel.FlipEffectsNegated)
+                foreach (var item in MonsterWipeRules.LevelFourOpponentTargets(command.Side, duel.Monsters, duel.MonsterFaceDown))
+                {
+                    if (duel.IsMarkedForBattleDestruction(item.Player, item.Zone)) continue;
+                    if (!duel.TryCaptureCardTarget(item.Player, DuelZone.Monster, item.Zone, out var target) ||
+                        !duel.TryPlanRemovalLinks(item.Player, item.Zone, out var links))
+                        throw new InvalidOperationException("Untracked battle Ladybug target or equipment.");
+                    plans.Add(target, links);
+                    battle.ExpectedEffectMoves.Add(target, DuelZone.Graveyard);
+                    batch.Add(new DestroyCommand(target.Side, target));
+                    batch.AddRange(links);
+                }
+            if (batch.Count == 0)
+            {
+                followups.Enqueue(new FinishBattleFlipCommand(command.Side, command.Defender));
+                return new(CommandOutcome.Applied);
+            }
+            queue.EnqueueBatch(batch);
+            foreach (var pair in plans) plannedLinks.Add(pair.Key, pair.Value);
+            linkedRemovalBatch = true;
+            ScheduleFinish(command.Side, followups);
+            followups.ScheduleContinuation(_ => new([new FinishBattleFlipCommand(command.Side, command.Defender)]));
             return new(CommandOutcome.Applied);
         }
 

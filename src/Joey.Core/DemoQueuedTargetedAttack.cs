@@ -35,42 +35,24 @@ public sealed partial class DemoDuel
     private bool queuedBattleRemovalSelectionOpening;
     private PendingCardSelection? queuedBattleRemovalSelectionRequest;
 
-    // Preserve the original pilot IDs alongside the audited Normal catalog.
-    private static bool IsSupportedBattleBystander(Card card) => card.IsMonster &&
-        (card.Id is 24 or 1351 or FlipEffectRules.PrincessOfTsurugi or DarkZebra or WickedWormBeast
-            or KineticSoldier or MadSwordBeast or HayabusaKnight or InsectSoldiersOfTheSky or ZombyraTheDark
-            or FlipEffectRules.SlateWarrior or FlipEffectRules.BiteShoes or GoblinAttackForce
-            or FlipEffectRules.DarkEyesIllusionist or InvitationToADarkSleep ||
-            NormalSummonRules.Category(card) == 0 && NormalMonsterCatalog.Contains(card.Id) ||
-            CountedAttributeRules.ContainsKey(card.Id) || BattleDamageEffectRules.SupportsQueued(card.Id) ||
-            Joey.Cards.ElementalAuraEffects.Supports(card.Id) ||
-            IsStandbyLifeMonster(card));
-
     private static bool HasBattleRemovalDeckSelection(Card card) => card.IsMonster &&
         (CardSelectionRules.BattleRecruitAttribute(card.Id) is not null ||
             CardSelectionRules.BattleSameNameRecruiter(card.Id) ||
             CardSelectionRules.OnFieldToGraveyardFilter(card.Id) is not null);
 
-    // Face-up Fusion with materials-only text, one-shot FLIP (Joey.Cards rule) or
-    // a monster whose only effect is the implemented direct attack.
-    private static bool IsBattleNeutralFaceUp(Card card) => card.IsMonster &&
-        (FusionRules.IsFusionMonster(card) && Joey.Cards.BattleNeutralEffects.IsMaterialsOnlyFusionText(card.Description) ||
-         Joey.Cards.BattleNeutralEffects.IsOneShotFlipText(card.Description) ||
-         DirectAttackRules.AttacksThroughAnyMonster(card.Id));
-
-    // Face-down monsters outside the combat have no active effect.
-    private bool IsSupportedBattleBystanderAt(int side, int zone, Card card) =>
-        IsSupportedBattleBystander(card) || MonsterFaceDown[side, zone] || IsBattleNeutralFaceUp(card);
-
-    private static bool IsOrdinaryBattlePilot(Card card) =>
-        IsSupportedBattleBystander(card) || HasBattleRemovalDeckSelection(card) ||
-        card.IsMonster && card.Id == CardSelectionRules.SpearCretin;
+    // Battle denylist (A06): every tracked monster attacks, is attacked and stands
+    // by; an unimplemented battle effect simply does not occur. Only a face-down
+    // defender whose implemented FLIP has no battle route is refused: revealing it
+    // without its effect would leave inconsistent FLIP history (e.g. Immortal of Thunder).
+    private static bool HasFlipWithoutBattleRoute(Card card) =>
+        FlipEffectRules.Supports(card.Id) && !IsBattleFlipPilot(card);
 
     private static bool IsBattleFlipPilot(Card card) => card.IsMonster &&
         (card.Id is FlipEffectRules.Skelengel or FlipEffectRules.PenguinSoldier or FlipEffectRules.ManEaterBug
             or FlipEffectRules.HaneHane or FlipEffectRules.PrincessOfTsurugi
             or FlipEffectRules.MagicianOfFaith or FlipEffectRules.MaskOfDarkness or FlipEffectRules.SlateWarrior
-            or FlipEffectRules.BiteShoes or FlipEffectRules.DarkEyesIllusionist ||
+            or FlipEffectRules.BiteShoes or FlipEffectRules.DarkEyesIllusionist
+            or FlipEffectRules.FourStarredLadybugOfDoom ||
             HasQueuedDeckFlip(card.Id));
 
     private static bool HasQueuedDeckFlip(ushort id) =>
@@ -127,9 +109,7 @@ public sealed partial class DemoDuel
             AttackRestrictedByContinuousSpells(p, ac) || AttackRestrictedByMonster(ac))
             return false;
         unsupported = (MonsterFaceDown[e,t] && !DefensePosition[e,t]) ||
-            !(IsOrdinaryBattlePilot(ac) || IsBattleNeutralFaceUp(ac)) || !(IsOrdinaryBattlePilot(bc) ||
-                !MonsterFaceDown[e,t] && IsBattleNeutralFaceUp(bc) ||
-                IsBattleFlipPilot(bc) && MonsterFaceDown[e,t] && DefensePosition[e,t]) ||
+            MonsterFaceDown[e,t] && HasFlipWithoutBattleRoute(bc) ||
             !IsSupportedBattleField(p,s,t);
         if (unsupported) return false;
         a=new(attacker,s,ac,false);
@@ -169,21 +149,7 @@ public sealed partial class DemoDuel
         return QueuePlainBattleOutcome(a,b,queue);
     }
 
-    private bool IsSupportedBattleField(int attackerSide,int source,int target)
-    {
-        if (!equipment.All(IsTrackedBattleEquipment)) return false;
-        for (int side=0;side<2;side++)
-        {
-            if (!IsSupportedQueuedBattleFieldSpell(side)) return false;
-            for (int z=0;z<5;z++)
-            {
-                if (!IsSupportedQueuedBattleBackRow(side,z)) return false;
-                if (z != (side == attackerSide ? source : target) && Monsters[side,z] is { } other &&
-                    !IsSupportedBattleBystanderAt(side,z,other)) return false;
-            }
-        }
-        return true;
-    }
+    private bool IsSupportedBattleField(int attackerSide,int source,int target) => IsConsistentBattleField();
 
     private bool ValidateBattleReveal(BattleRevealReservation reserved,bool faceDown,bool allowEnded=false)
     {
@@ -194,8 +160,7 @@ public sealed partial class DemoDuel
             TryResolveCardTarget(b.Target,out int target,out var bc) && target==b.Slot && ReferenceEquals(bc,b.Card) &&
             HasDeclaredAttack(p, source) && !MonsterFaceDown[p,source] && !DefensePosition[p,source] &&
             MonsterFaceDown[e,target]==faceDown && DefensePosition[e,target] &&
-            (IsOrdinaryBattlePilot(ac) || IsBattleNeutralFaceUp(ac)) && (IsOrdinaryBattlePilot(bc) || IsBattleFlipPilot(bc)) &&
-            IsSupportedBattleField(p,source,target);
+            !HasFlipWithoutBattleRoute(bc) && IsSupportedBattleField(p,source,target);
     }
 
     private CommandResult RevealQueuedBattleDefender(RevealBattleDefenderCommand command,IActionCommandSink followups)
@@ -233,6 +198,7 @@ public sealed partial class DemoDuel
             {
                 FlipEffectRules.Skelengel => new OpenBattleFlipDrawCommand(defender.Side, defender),
                 FlipEffectRules.PrincessOfTsurugi => new ResolveBattleFlipDamageCommand(defender.Side, defender),
+                FlipEffectRules.FourStarredLadybugOfDoom => new ResolveBattleLadybugFlipCommand(defender.Side, defender),
                 FlipEffectRules.SlateWarrior => new ResolveSlateWarriorFlipCommand(defender.Side, defender),
                 FlipEffectRules.MagicianOfFaith or FlipEffectRules.MaskOfDarkness =>
                     new OpenBattleFlipRecoveryCommand(defender.Side, defender),
@@ -370,7 +336,8 @@ public sealed partial class DemoDuel
         if (queuedBattleReveal is not { FlipCalculated:true, FlipOpened:true } reserved ||
             reserved.Defender.Target!=command.Defender || followups is not IActionBatchSink { PendingCount:0 } queue)
             return new(CommandOutcome.Rejected,"No matching opened battle FLIP.");
-        if (!(BattleTargetEffect(reserved.Defender.Card) is not null
+        if (!(BattleTargetEffect(reserved.Defender.Card) is not null ||
+              reserved.Defender.Card.Id == FlipEffectRules.FourStarredLadybugOfDoom
             ? ValidateFinishedBattleEffectMoves(reserved)
             : ValidateBattleReveal(reserved,faceDown:false,allowEnded:true)))
             throw new InvalidOperationException("Reserved FLIP combatants changed before finish.");

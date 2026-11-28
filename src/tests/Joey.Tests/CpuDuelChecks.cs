@@ -311,14 +311,10 @@ internal static class CpuDuelChecks
         var unsupportedQueue = unsupportedDirect.CreatePrimitiveActionQueue();
         check(TurnFixture.Battle(unsupportedDirect, true, out _), "CPU: queued phase entry");
         int unsupportedBaseline = unsupportedQueue.Trace.Count;
-        check(!unsupportedDirect.TryQueueAttack(0, -1, out _, out bool unsupported) && unsupported &&
-            unsupportedQueue.Trace.Count == unsupportedBaseline && unsupportedDirect.Life[0] == 8000,
-            "CPU: unsupported attack is rejected without compatibility execution");
-        // The CPU skips a rejected attack and leaves Battle Phase instead of retrying it forever.
-        check(cpu.Step(unsupportedDirect) is { Status: CpuStepStatus.Acted, Action: CpuAction.EndBattle } &&
-            unsupportedDirect.Life[0] == 8000 &&
-            !unsupportedQueue.Trace.Skip(unsupportedBaseline).Any(entry => entry.Entry.Command is DeclareDirectAttackCommand),
-            "CPU: unsupported attack is skipped and Battle Phase ends");
+        // A06 denylist: a face-up continuous Spell no longer keeps the battle out of the queue.
+        check(cpu.Step(unsupportedDirect) is { Status: CpuStepStatus.Acted, Action: CpuAction.Attack } &&
+            unsupportedQueue.Trace.Skip(unsupportedBaseline).Any(entry => entry.Entry.Command is DeclareDirectAttackCommand),
+            "CPU: a face-up continuous card does not block the queued attack");
 
         var rejectedAttack = State(1, [], own: strong, phase: DemoPhase.Battle);
         var rejectedQueue = rejectedAttack.CreatePrimitiveActionQueue();

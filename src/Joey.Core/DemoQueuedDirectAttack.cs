@@ -64,23 +64,7 @@ public sealed partial class DemoDuel
         return true;
     }
 
-    private bool SupportsQueuedDirectAttack(int side, int slot, Card card)
-    {
-        if (BattleDamageEffectRules.AfterBattleDamage(card.Id,side,1-side,1,false) is not null &&
-            !BattleDamageEffectRules.SupportsQueued(card.Id)) return false;
-        // Mirror Force already schedules linked removal through the wipe executor.
-        if (!equipment.All(IsTrackedBattleEquipment)) return false;
-        for(int p=0;p<2;p++)
-        {
-            if(!IsSupportedQueuedBattleFieldSpell(p)) return false;
-            for(int z=0;z<5;z++)
-                if(!IsSupportedQueuedBattleBackRow(p,z) ||
-                    (p!=side || z!=slot) && Monsters[p,z] is { } other &&
-                        !IsSupportedBattleBystanderAt(p,z,other))
-                    return false;
-        }
-        return true;
-    }
+    private bool SupportsQueuedDirectAttack(int side, int slot, Card card) => IsConsistentBattleField();
 
     private CommandResult ExecuteQueuedDirectAttack(DeclareDirectAttackCommand attack,IActionCommandSink followups)
     {

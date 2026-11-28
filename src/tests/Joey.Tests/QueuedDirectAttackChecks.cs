@@ -203,8 +203,8 @@ internal static class QueuedDirectAttackChecks
             check(TurnFixture.SetFromHand(duel, 0, out _) && TurnFixture.Battle(duel, true, out _), "Both sides set back-row cards");
             int baseline = queue.Trace.Count;
             duel.SpellFaceDown[responder, 0] = false;
-            check(!duel.TryQueueDirectAttack(2, out _) && queue.Trace.Count == baseline,
-                "Face-up Spell/Trap still falls outside the queued battle pilot");
+            check(duel.UnsupportedBattleBlocker(side, 2, null) is null && queue.Trace.Count == baseline,
+                "A06 a face-up Spell/Trap no longer blocks the queued battle");
             duel.SpellFaceDown[responder, 0] = true;
             check(duel.TryQueueDirectAttack(2, out _), "Direct attack admits both sides' Set cards");
             Drain(queue);
@@ -317,7 +317,9 @@ internal static class QueuedDirectAttackChecks
             var blocked=DemoDuel.FromPartialObservation(1,[],Slots(enemy?Monster(1000):null),
                 Slots(Monster(1000,BattleDamageEffectRules.DrillBug)),8000, checkpoint: new DuelCheckpoint(2, DemoPhase.Battle));
             var bq=blocked.CreatePrimitiveActionQueue();
-            check(!blocked.TryQueueDirectAttack(2,out _) && bq.Trace.Count==0,"A05.7 rejects effects/other monsters");
+            // A06 denylist: an effect monster attacks; an unqueued after-damage effect just does not occur.
+            check(blocked.TryQueueDirectAttack(2,out _) != enemy && (enemy ? bq.Trace.Count==0 : bq.IsBusy),
+                "A05.7 opposing monster blocks the direct attack; the effect monster itself does not");
         }
         var stale=DemoDuel.FromPartialObservation(1,[],Slots(),Slots(Monster(1000)),8000, checkpoint: new DuelCheckpoint(2, DemoPhase.Battle));
         var sq=stale.CreatePrimitiveActionQueue();

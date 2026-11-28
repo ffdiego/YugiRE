@@ -40,6 +40,7 @@ internal sealed record OpenBattleFlipDrawCommand(int Side, CardTarget Defender) 
 internal sealed record OpenBattleFlipRecoveryCommand(int Side, CardTarget Defender) : DuelCommand(Side);
 internal sealed record OpenBattleFlipDeckFlowCommand(int Side, CardTarget Defender) : DuelCommand(Side);
 internal sealed record ResolveBattleFlipDamageCommand(int Side, CardTarget Defender) : DuelCommand(Side);
+internal sealed record ResolveBattleLadybugFlipCommand(int Side, CardTarget Defender) : DuelCommand(Side);
 internal sealed record OpenBattleFlipTargetsCommand(int Side, CardTarget Defender) : DuelCommand(Side);
 internal sealed record FinishBattleFlipCommand(int Side, CardTarget Defender) : DuelCommand(Side);
 internal sealed record SnapshotBattleRemovalCommand(int Side, CardTarget Target, int Role) : DuelCommand(Side), ICardRemovalCommand
@@ -277,6 +278,9 @@ internal static class DuelCommandValidation
                 break;
             case ResolveBattleFlipDamageCommand damageFlip:
                 Target(damageFlip.Defender, damageFlip.Side, DuelZone.Monster);
+                break;
+            case ResolveBattleLadybugFlipCommand ladybugFlip:
+                Target(ladybugFlip.Defender, ladybugFlip.Side, DuelZone.Monster);
                 break;
             case OpenBattleFlipTargetsCommand openBattleTargets:
                 Target(openBattleTargets.Defender,openBattleTargets.Side,DuelZone.Monster);

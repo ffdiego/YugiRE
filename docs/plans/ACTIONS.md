@@ -369,6 +369,28 @@ ataques admitidos → 1464, 60/60 duelos concluídos. Restante: 4-Starred
 Ladybug of Doom face-down como defensor (FLIP de batalha sem piloto).
 Sem comparação nativa; hipótese conservadora pelo texto. CI pendente.
 
+
+### A06 — Batalha por lista de bloqueio (28/11/2026)
+
+Decisão do mantenedor: todas as cartas atacam e são atacadas. O piloto
+por lista de permissões e a regra provisória por texto (`BattleNeutralEffects`)
+foram retirados. `IsConsistentBattleField` verifica apenas consistência da
+fila (ocorrências rastreadas e equipamentos rastreados). Único bloqueio de
+regra: defensor face-down cujo FLIP tem resolvedor de Invocação-Flip mas não
+rota de batalha (`HasFlipWithoutBattleRoute`: Morphing Jar #2, Greenkappa,
+Tornado Bird, Lady Assailant of Flames, Fire Sorcerer, Immortal of Thunder,
+Bubonic Vermin), porque revelar sem o efeito deixaria o histórico de FLIP
+inconsistente. Efeito de batalha não implementado simplesmente não ocorre;
+conhecidos: efeitos após dano de Drill Bug (1328) e Kycoo (1511).
+
+4-Starred Ladybug of Doom revelada em batalha usa `ResolveBattleLadybugFlipCommand`
+após o dano: um `DestroyCommand` por alvo com vínculos planejados, movimentos
+esperados e o encerramento normal do FLIP de batalha.
+
+Validação local: suíte ativa 51587 checks, 0 falhas; testes que fixavam a
+restrição antiga foram invertidos. Headless Alpha seeds 1..60: 60/60
+concluídos, 1479 ataques admitidos, 0 recusas da CPU. CI pendente.
+
 ## A07 — Turno e fases como comandos/estágios da fila
 
 <a id="a07"></a>
