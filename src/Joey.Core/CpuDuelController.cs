@@ -401,10 +401,11 @@ public sealed class CpuDuelController
                 var enemies = Enumerable.Range(0, 5).Where(z => duel.Monsters[enemy, z] is not null).ToArray();
                 if ((power > 0 || enemies.Length == 0) && duel.CanAttackDirectly(source))
                 {
+                    // A queue rejection (e.g. outside the battle pilot) skips this
+                    // candidate; it never leaves the CPU retrying the same attack.
                     var directAttempt = Act(CpuAction.Attack, (out string m) => AttackFrom(source, -1, out m),
                         duel.Monsters[Player, source], source, -1);
-                    if (directAttempt.Status != CpuStepStatus.Blocked || !duel.HasDeclaredAttack(Player, source))
-                        return directAttempt;
+                    if (directAttempt.Status != CpuStepStatus.Blocked) return directAttempt;
                 }
                 var targets = enemies.Select(z => (Zone: z,
                         Margin: !duel.MonsterFaceDown[enemy, z]
@@ -418,8 +419,7 @@ public sealed class CpuDuelController
                 {
                     var targetedAttempt = Act(CpuAction.Attack, (out string m) => AttackFrom(source, target, out m),
                         duel.Monsters[Player, source], source, target);
-                    if (targetedAttempt.Status != CpuStepStatus.Blocked || !duel.HasDeclaredAttack(Player, source))
-                        return targetedAttempt;
+                    if (targetedAttempt.Status != CpuStepStatus.Blocked) return targetedAttempt;
                 }
             }
             return Act(CpuAction.EndBattle, LeaveBattle);

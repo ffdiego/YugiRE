@@ -59,7 +59,7 @@ static partial class Game
 
     static int RunAlphaHeadless()
     {
-        const int seed = 1979;
+        int seed = int.TryParse(Environment.GetEnvironmentVariable("YUGIRE_ALPHA_SEED"), out int chosen) ? chosen : 1979;
         var deck = AlphaDeck.Create(playableCards);
         var fusion = AlphaDeck.CreateFusionDeck(playableCards);
         var match = DemoDuel.FromDecks(deck, deck, seed, fusion, fusion);

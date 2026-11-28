@@ -340,6 +340,35 @@ tabelas consultadas do SQLite v7. Comparação dinâmica pendente.
 [PR #225](https://github.com/ffdiego/YugiRE/pull/225) ·
 [CI aprovado](https://github.com/ffdiego/YugiRE/actions/runs/45880054620).
 
+
+### A06 — Piloto de batalha: neutralidade por texto e CPU sem travar (28/11/2026)
+
+Relato no Alpha: CPU travava ao entrar na Battle Phase e o jogador não
+conseguia atacar. Causa: após a retirada do combate legado (PR #271), o
+piloto exige que todo monstro, retaguarda e campo estejam na lista de
+suporte; um único monstro fora dela recusava qualquer ataque. A CPU
+devolvia `Blocked` em vez de seguir para `EndBattle`, repetindo o mesmo
+ataque. Correções:
+
+- CPU pula candidato recusado e encerra a Battle Phase quando nenhum é
+  admitido (sem execução de compatibilidade nem consumo do ataque).
+- `Joey.Cards.BattleNeutralEffects` pelo texto do DAT local: Fusão com
+  texto só de materiais (30/34) e FLIP de efeito único sem redação
+  persistente (28/39) são neutros face-up como atacante, defensor ou
+  espectador; os 6 de ataque direto (`DirectAttackRules`) também.
+  Monstros face-down fora do combate são espectadores neutros. FLIP
+  face-down como defensor continua exigindo `IsBattleFlipPilot`.
+- Revalidação da revelação aceita atacante neutro (antes abortava com
+  "Reserved battle reveal changed").
+- Recusa nomeia o primeiro elemento fora do piloto (`UnsupportedBattleBlocker`).
+
+Validação local: suíte ativa 51587 checks, 0 falhas. Headless Alpha
+(`YUGIRE_ALPHA_SEED=1..60 Joey.App --alpha-headless`, DAT local): antes,
+seed 1979 parava no turno 3; recusas de ataque da CPU 20889 → 106 e
+ataques admitidos → 1464, 60/60 duelos concluídos. Restante: 4-Starred
+Ladybug of Doom face-down como defensor (FLIP de batalha sem piloto).
+Sem comparação nativa; hipótese conservadora pelo texto. CI pendente.
+
 ## A07 — Turno e fases como comandos/estágios da fila
 
 <a id="a07"></a>

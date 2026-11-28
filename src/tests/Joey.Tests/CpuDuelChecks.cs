@@ -312,10 +312,13 @@ internal static class CpuDuelChecks
         check(TurnFixture.Battle(unsupportedDirect, true, out _), "CPU: queued phase entry");
         int unsupportedBaseline = unsupportedQueue.Trace.Count;
         check(!unsupportedDirect.TryQueueAttack(0, -1, out _, out bool unsupported) && unsupported &&
-            unsupportedQueue.Trace.Count == unsupportedBaseline && unsupportedDirect.Life[0] == 8000 &&
-            cpu.Step(unsupportedDirect) is { Status: CpuStepStatus.Blocked, Action: CpuAction.Attack } &&
-            unsupportedDirect.Life[0] == 8000 && !unsupportedQueue.IsBusy && unsupportedQueue.Trace.Count == unsupportedBaseline,
+            unsupportedQueue.Trace.Count == unsupportedBaseline && unsupportedDirect.Life[0] == 8000,
             "CPU: unsupported attack is rejected without compatibility execution");
+        // The CPU skips a rejected attack and leaves Battle Phase instead of retrying it forever.
+        check(cpu.Step(unsupportedDirect) is { Status: CpuStepStatus.Acted, Action: CpuAction.EndBattle } &&
+            unsupportedDirect.Life[0] == 8000 &&
+            !unsupportedQueue.Trace.Skip(unsupportedBaseline).Any(entry => entry.Entry.Command is DeclareDirectAttackCommand),
+            "CPU: unsupported attack is skipped and Battle Phase ends");
 
         var rejectedAttack = State(1, [], own: strong, phase: DemoPhase.Battle);
         var rejectedQueue = rejectedAttack.CreatePrimitiveActionQueue();
@@ -332,8 +335,10 @@ internal static class CpuDuelChecks
         var untrackedQueue = untrackedAttack.CreatePrimitiveActionQueue();
         check(untrackedAttack.Phase == DemoPhase.Battle, "CPU: untracked attack is tested in Battle Phase");
         untrackedAttack.Monsters[1, 0] = strong with { };
-        check(cpu.Step(untrackedAttack) is { Status: CpuStepStatus.Blocked, Action: CpuAction.Attack } &&
-            untrackedAttack.Life[0] == 8000 && untrackedAttack.CanAttack(0) && untrackedQueue.Trace.Count == 0,
+        check(untrackedAttack.CanAttack(0) &&
+            cpu.Step(untrackedAttack) is { Status: CpuStepStatus.Acted, Action: CpuAction.EndBattle } &&
+            untrackedAttack.Life[0] == 8000 && !untrackedAttack.HasDeclaredAttack(1, 0) &&
+            !untrackedQueue.Trace.Any(entry => entry.Entry.Command is DeclareDirectAttackCommand or DeclareTargetedAttackCommand),
             "CPU: an untracked occurrence cannot fall back or consume the attack");
 
         foreach (int side in new[] { 0, 1 })

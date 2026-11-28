@@ -51,6 +51,17 @@ public sealed partial class DemoDuel
             CardSelectionRules.BattleSameNameRecruiter(card.Id) ||
             CardSelectionRules.OnFieldToGraveyardFilter(card.Id) is not null);
 
+    // Face-up Fusion with materials-only text, one-shot FLIP (Joey.Cards rule) or
+    // a monster whose only effect is the implemented direct attack.
+    private static bool IsBattleNeutralFaceUp(Card card) => card.IsMonster &&
+        (FusionRules.IsFusionMonster(card) && Joey.Cards.BattleNeutralEffects.IsMaterialsOnlyFusionText(card.Description) ||
+         Joey.Cards.BattleNeutralEffects.IsOneShotFlipText(card.Description) ||
+         DirectAttackRules.AttacksThroughAnyMonster(card.Id));
+
+    // Face-down monsters outside the combat have no active effect.
+    private bool IsSupportedBattleBystanderAt(int side, int zone, Card card) =>
+        IsSupportedBattleBystander(card) || MonsterFaceDown[side, zone] || IsBattleNeutralFaceUp(card);
+
     private static bool IsOrdinaryBattlePilot(Card card) =>
         IsSupportedBattleBystander(card) || HasBattleRemovalDeckSelection(card) ||
         card.IsMonster && card.Id == CardSelectionRules.SpearCretin;
@@ -92,7 +103,8 @@ public sealed partial class DemoDuel
             !TryCaptureCardTarget(1-ActivePlayer,DuelZone.Monster,defenderSlot,out var defender)) return false;
         if (!TryPlanTargetedAttack(attacker,defender,out _,out _,out unsupported))
         {
-            if (unsupported) message = "Targeted attack is outside the supported queued battle configurations.";
+            if (unsupported) message = "Targeted attack is outside the supported queued battle configurations" +
+                (UnsupportedBattleBlocker(ActivePlayer, attackerSlot, defenderSlot) is { } blocker ? $": {blocker}." : ".");
             unsupported &= !HasDeclaredAttack(ActivePlayer, attackerSlot);
             return false;
         }
@@ -115,7 +127,8 @@ public sealed partial class DemoDuel
             AttackRestrictedByContinuousSpells(p, ac) || AttackRestrictedByMonster(ac))
             return false;
         unsupported = (MonsterFaceDown[e,t] && !DefensePosition[e,t]) ||
-            !IsOrdinaryBattlePilot(ac) || !(IsOrdinaryBattlePilot(bc) ||
+            !(IsOrdinaryBattlePilot(ac) || IsBattleNeutralFaceUp(ac)) || !(IsOrdinaryBattlePilot(bc) ||
+                !MonsterFaceDown[e,t] && IsBattleNeutralFaceUp(bc) ||
                 IsBattleFlipPilot(bc) && MonsterFaceDown[e,t] && DefensePosition[e,t]) ||
             !IsSupportedBattleField(p,s,t);
         if (unsupported) return false;
@@ -166,7 +179,7 @@ public sealed partial class DemoDuel
             {
                 if (!IsSupportedQueuedBattleBackRow(side,z)) return false;
                 if (z != (side == attackerSide ? source : target) && Monsters[side,z] is { } other &&
-                    !IsSupportedBattleBystander(other)) return false;
+                    !IsSupportedBattleBystanderAt(side,z,other)) return false;
             }
         }
         return true;
@@ -181,7 +194,7 @@ public sealed partial class DemoDuel
             TryResolveCardTarget(b.Target,out int target,out var bc) && target==b.Slot && ReferenceEquals(bc,b.Card) &&
             HasDeclaredAttack(p, source) && !MonsterFaceDown[p,source] && !DefensePosition[p,source] &&
             MonsterFaceDown[e,target]==faceDown && DefensePosition[e,target] &&
-            IsOrdinaryBattlePilot(ac) && (IsOrdinaryBattlePilot(bc) || IsBattleFlipPilot(bc)) &&
+            (IsOrdinaryBattlePilot(ac) || IsBattleNeutralFaceUp(ac)) && (IsOrdinaryBattlePilot(bc) || IsBattleFlipPilot(bc)) &&
             IsSupportedBattleField(p,source,target);
     }
 

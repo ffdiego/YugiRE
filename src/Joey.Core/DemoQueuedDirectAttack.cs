@@ -29,7 +29,8 @@ public sealed partial class DemoDuel
             !TryCaptureCardTarget(ActivePlayer,DuelZone.Monster,slot,out var target)) return false;
         if (!TryPlanQueuedDirectAttack(target,out _,out _,out _,out unsupported))
         {
-            if (unsupported) message = "Direct attack is outside the supported queued battle configurations.";
+            if (unsupported) message = "Direct attack is outside the supported queued battle configurations" +
+                (UnsupportedBattleBlocker(ActivePlayer, slot, null) is { } blocker ? $": {blocker}." : ".");
             unsupported &= !HasDeclaredAttack(ActivePlayer, slot);
             return false;
         }
@@ -75,7 +76,7 @@ public sealed partial class DemoDuel
             for(int z=0;z<5;z++)
                 if(!IsSupportedQueuedBattleBackRow(p,z) ||
                     (p!=side || z!=slot) && Monsters[p,z] is { } other &&
-                        (p != side || !IsSupportedBattleBystander(other)))
+                        !IsSupportedBattleBystanderAt(p,z,other))
                     return false;
         }
         return true;
