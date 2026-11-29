@@ -10,7 +10,7 @@ public sealed partial class DemoDuel
     private bool CanAdmitQueuedFusion() =>
         !GameOver && Phase == DemoPhase.Main && PendingFusionSummon is { Owner: var owner } &&
         owner == ActivePlayer && PendingEndDiscards == 0 &&
-        PendingCardSelection is null && PendingSummonResponse is null &&
+        PendingCardSelection is null &&
         PendingAttackResponse is null &&
         !deferringFieldRemovalTriggers;
 

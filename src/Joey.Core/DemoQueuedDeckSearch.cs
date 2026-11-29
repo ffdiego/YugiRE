@@ -11,7 +11,7 @@ public sealed partial class DemoDuel
         PendingCardSelection is { Source: CardSelectionSource.Deck,
             Destination: CardSelectionDestination.Hand, MaxSelections: 1 } pending &&
         pending.MinSelections == 1 && DeckSearchSpellRules.Filter(pending.EffectResourceId) == pending.Filter &&
-        PendingSummonResponse is null && PendingAttackResponse is null &&
+        PendingAttackResponse is null &&
         PendingFusionSummon is null && !deferringFieldRemovalTriggers && PendingEndDiscards == 0;
 
     /// <summary>Authorized search view of the original request. Never reveal

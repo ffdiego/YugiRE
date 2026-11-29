@@ -91,10 +91,11 @@ internal static class QueuedSummonSelfDestructionChecks
             check(duel.TryQueueTurnDraw(out _), "Nuvia is drawn for its Normal Summon");
             Drain(queue);
             check(duel.TryQueueNormalPlacement(0, 0, false, out _), "Nuvia Normal Summon admits a response");
-            Drain(queue);
-            var pending = duel.PendingSummonResponse ?? throw new InvalidOperationException("Missing Trap Hole response.");
-            check(duel.Monsters[1, 0] == nuvia && duel.TryQueueSummonResponse(pending,
-                useTrap ? pending.EligibleTraps.Single() : null, out _), "Nuvia remains until the summon response is resolved");
+            for (int i = 0; i < 100 && queue.IsBusy && queue.PendingDecision is null; i++) queue.Tick();
+            var pending = queue.PendingDecision ?? throw new InvalidOperationException("Missing Trap Hole question.");
+            check(duel.Monsters[1, 0] == nuvia && queue.SubmitDecision(pending.Id,
+                useTrap ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline),
+                "Nuvia remains until the summon response is resolved");
             Drain(queue);
             check(duel.Graveyard(1).Single() == nuvia && duel.Monsters[1, 0] is null &&
                 duel.Graveyard(0).Count == (useTrap ? 1 : 0) && queue.Trace.Count(entry =>

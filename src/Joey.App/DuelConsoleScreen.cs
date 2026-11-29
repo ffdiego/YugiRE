@@ -227,9 +227,10 @@ static partial class Game
             queuedDuel = queue;
             AdvanceDuelPhases(elapsed);
 
-            void Advance()
+            // Stops at an unanswered question; an answered one is consumed by the next Tick.
+            void Advance(bool answered = false)
             {
-                for (int frame = 0; frame < 600 && queue.IsBusy; frame++)
+                for (int frame = 0; frame < 600 && queue.IsBusy && (answered || queue.PendingDecision is null); frame++)
                 {
                     AdvanceSpellActivation(elapsed);
                     if (CanPlayCardEffects) AdvanceCardEffects(elapsed);
@@ -242,16 +243,15 @@ static partial class Game
 
             if (!labSession.Execute(flip ? "flip 2" : "summon 0 2").Enqueued) return false;
             Advance();
-            if (queue.IsBusy || duel.PendingSummonResponse is not { } response ||
-                response.Summon.Kind != (flip ? DemoSummonKind.Flip : DemoSummonKind.Normal) ||
-                !CommitSummonResponse(response, pass ? null : response.EligibleTraps.Single()) ||
+            // The native window: one "activate a card?" question naming the Set Trap.
+            if (queue.PendingDecision is not { Kind: EffectDecisionKind.ActivateCard, Choices: [var choice] } offer ||
+                offer.Prompt?.Event != (flip ? ActivationPromptEvent.FlipSummoned : ActivationPromptEvent.Summoned) ||
+                !queue.SubmitDecision(offer.Id, pass ? EffectDecisionAnswer.Decline : EffectDecisionAnswer.Accept,
+                    pass ? null : choice) ||
                 duel.Spells[0, 0] != trap || duel.Monsters[1, 2] != monster)
                 return false;
-            Advance();
-            if (queue.IsBusy || queue.Fault is not null || duel.PendingSummonResponse is not null ||
-                !queue.Trace.Any(entry => entry.Stage == ActionTraceStage.Completed &&
-                    entry.Entry.Command.GetType().Name == "ResolveSummonResponseCommand" &&
-                    entry.Entry.Origin == ActionOrigin.Player) ||
+            Advance(answered: true);
+            if (queue.IsBusy || queue.Fault is not null ||
                 (pass ? duel.Spells[0, 0] != trap || duel.Monsters[1, 2] != monster :
                     !duel.Graveyard(0).SequenceEqual([trap]) || !duel.Graveyard(1).SequenceEqual([monster])))
                 return false;

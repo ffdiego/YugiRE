@@ -54,8 +54,7 @@ public sealed class CpuDuelController
     public static int? PendingOwner(DemoDuel duel) =>
         duel.PendingCardChoice?.Owner ?? duel.PendingCardSelection?.Owner ??
         duel.PendingFusionSummon?.Owner ??
-        (duel.PendingSummonResponse is { } summon ? summon.EligibleTraps[0].Owner :
-        duel.PendingAttackResponse is { } attack ? attack.EligibleTraps[0].Owner : null);
+        (duel.PendingAttackResponse is { } attack ? attack.EligibleTraps[0].Owner : null);
 
     private delegate bool Operation(out string message);
 
@@ -101,20 +100,11 @@ public sealed class CpuDuelController
                 action switch
                 {
                     CpuAction.Set => "Set a card face-down.",
-                    CpuAction.Summon => $"Summoned {card!.Name}." +
-                        (duel.PendingSummonResponse is null ? "" : " Trap response available."),
+                    CpuAction.Summon => $"Summoned {card!.Name}.",
                     _ => message
                 }, card, source, target, handIndex, additionalSpentHandIndices, fieldOwner);
         }
 
-        if (duel.PendingSummonResponse is { } summon)
-        {
-            var trap = summon.EligibleTraps.FirstOrDefault(t => t.Owner == Player &&
-                (t.Trap.Id == SummonTrapRules.TrapHole ||
-                 BoardPower(duel, 1 - Player) > BoardPower(duel, Player)));
-            return Act(CpuAction.Response, (out string m) =>
-                duel.TryQueueSummonResponse(summon, trap, out m, ActionOrigin.Cpu));
-        }
         if (duel.PendingAttackResponse is { } attack)
         {
             // Prefer what stops the attack, then attack responses, then other Traps.

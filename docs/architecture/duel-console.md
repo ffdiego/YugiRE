@@ -7,7 +7,7 @@ dotnet run --project src/Joey.Lab -- duel-console --fixture
 dotnet run --project src/Joey.Lab -- duel-console --fixture scripts/fixtures/duel-console.txt
 ```
 
-O primeiro frontend aceita stdin ou arquivo e usa fixture sintética, não DAT; não exige exe. Exemplo: state, draw 2, destroy 1 0, damage 300 1, heal 100 0, diff. Lados 0/1 (default 0); slots de monstro 0–4. draw gera N Draw(1); damage/heal são delta único; destroy resolve ID de ocorrência antes de admitir e executor revalida. state registra baseline somente na sessão, diff compara sem alterar duelo. decision ID accept|decline responde apenas ao scheduler. Comando admitido não significa aplicado; runner imprime resultado do executor. Consultas permanecem acessíveis durante gate. Não há execução de código arbitrário.
+O primeiro frontend aceita stdin ou arquivo e usa fixture sintética, não DAT; não exige exe. Exemplo: state, draw 2, destroy 1 0, damage 300 1, heal 100 0, diff. Lados 0/1 (default 0); slots de monstro 0–4. draw gera N Draw(1); damage/heal são delta único; destroy resolve ID de ocorrência antes de admitir e executor revalida. state registra baseline somente na sessão, diff compara sem alterar duelo. decision ID accept [SIDE SLOT]|decline responde apenas ao scheduler. Comando admitido não significa aplicado; runner imprime resultado do executor. Consultas permanecem acessíveis durante gate. Não há execução de código arbitrário.
 
 Testes DuelConsoleChecks: admissão inválida sem trace, busy, mesmo roteiro com gate imediato/retardado, estado e trace iguais, stdin. Próximas fatias: DAT/deck real, spawn/move tipados e validação, invocação/Set, escolhas legadas e fases (A07), integração App/gate A03, adaptador comparável ao nativo A05. State/diff atual são formato diagnóstico do sandbox, não schema nativo. A04 permanece parcial; não há console no App ainda.
 
@@ -27,9 +27,12 @@ CI A04.2 completo aprovado (45319725401). summon INDEX SLOT [tribute slots], set
 
 `summon-banish HAND SLOT attack|defense GRAVE [GRAVE [GRAVE]]` usa o lado ativo e índices começando em zero. Consulte a ordem de mão e cemitério com `state`. O comando admite a invocação inerente C16 pelo produtor compartilhado com a CPU. Valor de custo, elegibilidade, ocorrências distintas e slot livre são revalidados. Exemplo para Soul of Purity and Light na mão 0 com custos elegíveis no cemitério 0 e 2: `summon-banish 0 1 attack 0 2`.
 
-Após uma Normal Summon ou uma Flip Summon compatível pela fila,
-`choices` lista as armadilhas da janela. `respond-summon pass` mantém a carta Set e `respond-summon SIDE SLOT`
-ativa uma das opções. Os índices começam em zero.
+Quando um evento oferece cartas a ativar (por exemplo, Trap Hole após uma
+Normal ou Flip Summon), a fila abre a decisão `ActivateCard`. O `choices` lista
+as cartas Set como `SIDE SLOT: ID`. `decision ID accept SIDE SLOT` ativa a
+escolhida, `decision ID accept` ativa a primeira e `decision ID decline` passa
+todas as cartas desse jogador. Os índices começam em zero. O antigo
+`respond-summon` foi removido junto com a janela de invocação legada.
 
 A04.3 CI 45320160383 verde antes da reconciliação. A main integrou compra/LP/equipamento; removidos ActivateSimpleSpell/FinishSimpleSpell duplicados da branch A04. TryQueueActivation encaminha compra/LP para os produtores C12 e mantém a generalização de wipes. Novo equip hand|set INDEX SIDE SLOT encaminha TryQueueEquipment; nenhum executor paralelo. Preservados os testes de CARDS e os testes headless do console. CI da reconciliação pendente. A03 segue em PR independente #77. A04 parcial.
 

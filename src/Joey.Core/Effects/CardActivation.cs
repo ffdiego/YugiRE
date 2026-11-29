@@ -429,7 +429,8 @@ public sealed partial class DemoDuel
     {
         DuelEventKind.DamageTaken => e.ByBattle ? ActivationPromptEvent.BattleDamage : ActivationPromptEvent.Damage,
         DuelEventKind.MonsterSentToGraveyard => ActivationPromptEvent.SentToGraveyard,
-        DuelEventKind.MonsterSummoned => e.SpecialSummon ? ActivationPromptEvent.SpecialSummoned : ActivationPromptEvent.Summoned,
+        DuelEventKind.MonsterSummoned => e.SpecialSummon ? ActivationPromptEvent.SpecialSummoned
+            : e.FlipSummon ? ActivationPromptEvent.FlipSummoned : ActivationPromptEvent.Summoned,
         DuelEventKind.MonsterSet => ActivationPromptEvent.MonsterSet,
         _ => ActivationPromptEvent.PositionChanged,
     }, e.Side);
@@ -465,7 +466,7 @@ public sealed partial class DemoDuel
             }
             asked.Add(next);
             respondingCard = next;
-            return new([new SendToGraveyardCommand(next.Side, next)], paid =>
+            return new([new RevealResponseActivationCommand(next.Side, next), new SendToGraveyardCommand(next.Side, next)], paid =>
             {
                 respondingCard = null;
                 if (GameOver || !TryResolveCardTarget(next with { Zone = DuelZone.Graveyard }, out _, out var spent))

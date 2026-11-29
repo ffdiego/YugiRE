@@ -176,7 +176,11 @@ internal sealed record ResolveAttackResponseCommand(int Side, DemoAttackResponse
 internal sealed record ResolveSpentAttackTrapCommand(int Side, CardTarget Source) : DuelCommand(Side);
 internal sealed record ContinueAttackCommand(int Side, CardTarget Attacker, CardTarget? Defender) : DuelCommand(Side);
 internal sealed record ApplyStatChangeCommand(int Side, CardTarget Target, int Attack, int Defense, bool UntilEndOfTurn) : DuelCommand(Side);
-internal sealed record ResolveSummonResponseCommand(int Side, DemoSummonResponse Request, CardTarget? Source) : DuelCommand(Side);
+/// <summary>
+/// The Set card a player picked in an "activate a card?" window turns face-up as
+/// an activation (presentation only); paying and its steps follow as commands.
+/// </summary>
+internal sealed record RevealResponseActivationCommand(int Side, CardTarget Source) : DuelCommand(Side);
 internal sealed record ResolvePositionCommand(int Side, CardTarget Target, bool WasFaceDown, bool WasInDefense) : DuelCommand(Side);
 
 internal static class DuelCommandValidation
@@ -217,8 +221,8 @@ internal static class DuelCommandValidation
             case ApplyStatChangeCommand stat:
                 Target(stat.Target, stat.Target.Side, DuelZone.Monster);
                 break;
-            case ResolveSummonResponseCommand response when response.Request is not null:
-                if (response.Source is { } trapSource) Target(trapSource, response.Side, DuelZone.SpellTrap);
+            case RevealResponseActivationCommand reveal:
+                Target(reveal.Source, reveal.Side, DuelZone.SpellTrap);
                 break;
             case LabResetSummonCommand { ExpectedTurn: > 0 }:
                 break;

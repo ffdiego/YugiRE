@@ -704,7 +704,7 @@ static partial class Game
         var pendingOwner = CpuDuelController.PendingOwner(duel);
         var fusion = duel.PendingFusionSummon;
         bool selectingCard = queuedDuel?.PendingDecision is not null || duel.PendingCardSelection is not null || fusion is not null ||
-            duel.PendingSummonResponse is not null || duel.PendingAttackResponse is not null;
+            duel.PendingAttackResponse is not null;
         bool showingMotion = MotionBusy || PhaseBusy || queuedDuel?.IsBusy == true;
         bool turnInput = labSession is null && !ConsoleCapturesInput && !visualReviewPaused && !showingMotion && !alphaBlocked && CanPlayTurn && pendingOwner is null;
         bool actionInput = turnInput && CanPlayMainOrBattle;
@@ -822,7 +822,6 @@ static partial class Game
         else if (choiceInput && HumanChoice && pendingOwner is not null)
         {
             DrawCardSelectionOverlay();
-            DrawSummonResponseOverlay();
             DrawAttackResponseOverlay();
             DrawEffectDecisionOverlay();
         }

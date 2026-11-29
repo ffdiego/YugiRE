@@ -921,3 +921,24 @@ Goblin's Secret Remedy, Soul of the Pure, Dian Keto, Rain of Mercy, Tremendous
 Fire. Validação: suíte 51447 checks; fumaça 60/60. Pendente: apagar
 `LifePointSpellRules`/`FixedSpellEffects` e o executor antigo (agora
 inalcançáveis para esses IDs); Card Destruction segue no caminho antigo.
+
+## A11 — Replays `.ydr` do original como gabarito
+
+Proposta do mantenedor (29/11/2026). O `.ydr` ([estrutura](../29-replay-ydr.md))
+guarda os decks e uma lista de registros de 8 bytes. É o mesmo formato que a
+fila nativa grava em `005B9170` (opcode + 3 argumentos). Nos sorteios (opcode
+0x60) o registro já leva o resultado do `rand()`. Um replay do original
+contém, então, decks, decisões e aleatoriedade.
+
+Objetivo: um importador headless, sem tocador visual, que:
+1. lê o `.ydr`;
+2. monta o estado inicial com os mesmos decks;
+3. traduz cada opcode num comando tipado;
+4. executa no Core e compara o estado a cada passo, apontando a primeira
+   divergência, como em [duelos diferenciais](../architecture/duel-differential-policy.md).
+
+O custo principal é mapear os opcodes nativos, o que dá para fazer aos poucos:
+invocar, atacar, trocar de fase, ativar e responder. Dependência: as janelas
+de resposta no formato final (C06), para que as decisões do replay tenham
+onde entrar. Status: `Planejado`, depois da unificação das janelas.
+

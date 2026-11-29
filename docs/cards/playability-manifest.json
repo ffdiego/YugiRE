@@ -498,10 +498,10 @@
       "mechanics": [
         "Trap Hole destroys an opponent monster after Normal/Flip Summon with current ATK >=1000",
         "Torrential Tribute destroys all monsters on either player's Normal/Flip Summon",
-        "Previously Set Trap and explicit optional response window",
-        "One Trap activation or Pass per bounded response",
-        "After a queued Normal Summon, App, CPU and console admit the response through the queue",
-        "Queued field-to-Graveyard and summon effects survive destruction"
+        "Previously Set Trap offered by the generic event window (A10 EventResponseTrap)",
+        "One native question per player listing the eligible Set cards; the player picks the card",
+        "Flip Summon responses come before the FLIP effect, which is skipped if the monster left the field",
+        "Self-destructing summons (Nuvia, Boar Soldier) wait for the response"
       ],
       "status": "Done",
       "resourceIds": [
@@ -509,16 +509,16 @@
         1425
       ],
       "evidence": [
-        "src/Joey.Core/SummonTrapRules.cs",
-        "src/Joey.Core/DemoQueuedSummonResponse.cs",
-        "src/Joey.Core/Demo.cs",
-        "src/Joey.App/SummonResponseScreen.cs",
-        "src/tests/Joey.Tests/SummonTrapChecks.cs",
-        "docs/cards/p196-p038-summon-trap-reactions-sandbox.md"
+        "src/Joey.Cards/Cards/Traps/TrapHole.cs",
+        "src/Joey.Cards/Cards/Traps/TorrentialTribute.cs",
+        "src/Joey.Core/Effects/CardActivation.cs",
+        "src/Joey.App/ResponseWindowScreen.cs",
+        "src/tests/Joey.Tests/QueuedSummonSelfDestructionChecks.cs",
+        "docs/research/native-response-window-2026-11-29.md"
       ],
       "limitations": [
         "Sandbox only, no full chain/priority/negation, Jinzo/immunity or native timing parity.",
-        "Flip Summon response still uses legacy resolution. Torrential response to Special Summons and simultaneous FLIP chain timing remain pending."
+        "Torrential response to Special Summons and chain timing remain pending."
       ]
     },
     {

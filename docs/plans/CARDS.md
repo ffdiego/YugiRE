@@ -421,6 +421,25 @@ o dlg 0x10D, *"Activate the effect of a card?"*. Detalhes e pendências em
 Próximo: unificar a janela do Core como "evento registrado → gate → uma
 pergunta → escolha → rearmar para corrente", no lugar das janelas por tipo
 de ação.
+
+*Unificação, etapa 1 (29/11/2026):*
+- Trap Hole (1002) e Torrential Tribute (1425) viraram `EventResponseTrap`, e
+  a janela de invocação legada foi apagada: `PendingSummonResponse`,
+  `DemoQueuedSummonResponse`, `respond-summon` e o painel do App.
+- O evento de invocação marca o Flip Summon (`DuelEventView.FlipSummon`), e a
+  pergunta usa 0xFE/0xFF.
+- No Flip Summon, a resposta vem antes do efeito FLIP, que é pulado se o
+  monstro saiu do campo. Nuvia e Boar Soldier esperam a resposta para se
+  destruir.
+- A ativação escolhida passa por `RevealResponseActivationCommand`: a carta
+  vira e recebe a marca de ativação, como no comando antigo, e só então vai
+  ao cemitério. Isso vale para todas as armadilhas da janela genérica,
+  incluindo o Gift of the Mystical Elf.
+- Console: `decision ID accept [SIDE SLOT]`.
+- A CPU aceita a pergunta genérica com a primeira opção, inclusive o
+  Torrential, que antes só ativava se o campo do oponente fosse mais forte.
+  Isso é uma regressão de IA, a tratar em AI.
+- A smoke subiu de 1039 para 1090 ataques, 60/60 duelos.
 ## C07 — Gatilhos de cemitério/batalha e refinamento de FLIP
 
 <a id="c07"></a>

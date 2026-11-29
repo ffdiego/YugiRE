@@ -15,23 +15,6 @@ static partial class Game
 
     static ResponseTrapChoice? responseTrapChoice;
 
-    static void DrawSummonResponseOverlay()
-    {
-        if (duel.PendingSummonResponse is not DemoSummonResponse response) return;
-        if (!LoadDialogResources())
-        {
-            DrawLegacySummonResponse(response);
-            return;
-        }
-        var options = response.EligibleTraps;
-        int responder = options.Count > 0 ? options[0].Owner : ViewPlayer;
-        string summoned = ActivationPromptText(new(response.Summon.Kind == DemoSummonKind.Flip
-            ? ActivationPromptEvent.FlipSummoned : ActivationPromptEvent.Summoned, response.Summon.Player), responder);
-        RunResponseWindow(response, summoned, options.Select(o => (o.Owner, o.Zone)).ToList(),
-            index => CommitSummonResponse(response, index is int i ? options[i] : null),
-            () => duel.PendingSummonResponse == response);
-    }
-
     static void DrawAttackResponseOverlay()
     {
         if (duel.PendingAttackResponse is not DemoAttackResponse response) return;
@@ -97,34 +80,5 @@ static partial class Game
         if (!PointerPressed(MouseButton.Left) || ResponseOptionUnderPointer(choice) is not int index) return;
         responseTrapChoice = null;
         choice.Commit(index);
-    }
-
-    static bool CommitSummonResponse(DemoSummonResponse response, DemoSummonTrapOption? option)
-    {
-        if (!duel.TryQueueSummonResponse(response, option, out message)) return false;
-        ClearDuelSelection();
-        return true;
-    }
-
-    // Diagnostic fallback when the DAT dialog bank is unavailable.
-    static void DrawLegacySummonResponse(DemoSummonResponse response)
-    {
-        Raylib.DrawRectangle(238, 110, 535, 400, new Color(7, 15, 28, 250));
-        Raylib.DrawRectangleLines(238, 110, 535, 400, Gold);
-        Label("SUMMON RESPONSE", 258, 128, 22, Gold);
-        Label($"P{response.Summon.Player + 1}: {response.Summon.Monster.Name} ({response.Summon.Kind})",
-            258, 160, 15);
-        for (int i = 0; i < response.EligibleTraps.Count && i < 10; i++)
-        {
-            var option = response.EligibleTraps[i];
-            if (Button($"P{option.Owner + 1} Z{option.Zone + 1}: {option.Trap.Name}",
-                258 + (i % 2) * 250, 222 + (i / 2) * 44, 238, 36))
-            {
-                CommitSummonResponse(response, option);
-                return;
-            }
-        }
-        if (Button("Pass response", 565, 460, 180, 34))
-            CommitSummonResponse(response, null);
     }
 }

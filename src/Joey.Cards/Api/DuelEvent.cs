@@ -33,6 +33,8 @@ public sealed record DuelEventView(DuelEventKind Kind, int Side)
     public int Amount { get; init; }
     public bool ByBattle { get; init; }
     public bool SpecialSummon { get; init; }
+    /// <summary>A summon event that was a Flip Summon.</summary>
+    public bool FlipSummon { get; init; }
     /// <summary>For a monster leaving the field: it had been flipped face-up before.</summary>
     public bool WasFlipped { get; init; }
     /// <summary>The card involved, when there is one.</summary>

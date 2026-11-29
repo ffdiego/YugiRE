@@ -72,7 +72,6 @@ public sealed partial class DemoDuel
     // Keep Graveyard choices behind a complete board wipe or Fusion transaction.
     private bool deferringFieldRemovalTriggers;
     private readonly int[,] spellSetTurn = new int[2, 5];
-    public DemoSummonResponse? PendingSummonResponse { get; private set; }
     public DemoSummonTrapResult? LastSummonTrap { get; private set; }
     public DemoAttackResponse? PendingAttackResponse { get; private set; }
     public DemoAttackTrapResult? LastAttackTrap { get; private set; }
@@ -119,7 +118,7 @@ public sealed partial class DemoDuel
     public bool GameOver => Winner is not null || IsDraw;
     private bool ActionsBlocked => LegacyActionsBlocked || primitiveActionQueue.IsBusy;
     private bool LegacyActionsBlocked => GameOver || PendingCardChoice is not null ||
-        PendingCardSelection is not null || PendingSummonResponse is not null ||
+        PendingCardSelection is not null ||
         PendingAttackResponse is not null || PendingFusionSummon is not null || deferringFieldRemovalTriggers;
     private bool equipmentContextResolved = true; // Closed sandbox: static properties, no generic blockers.
     public IReadOnlyList<Card> Hand => hands[ActivePlayer];
@@ -444,11 +443,7 @@ public sealed partial class DemoDuel
     {
         if (!faceDown)
         {
-            var summonedMonster = Monsters[player, zone]!;
-            BeginSummonResponse(new(player, zone, summonedMonster, DemoSummonKind.Normal));
-            if (PendingSummonResponse is not null)
-                message += " Summon response: choose a set Trap or Pass.";
-            else if (PendingCardSelection is not null)
+            if (PendingCardSelection is not null)
                 message += " Resolve the pending card search.";
         }
     }
@@ -732,11 +727,8 @@ public sealed partial class DemoDuel
         message = "";
         if (change.FlipSummoned)
         {
-            RaiseMonsterEvent(DuelEventKind.MonsterSummoned, owner, zone);
-            BeginSummonResponse(new(owner, zone, monster, DemoSummonKind.Flip));
-            if (PendingSummonResponse is not null)
-                message = $"{monster.Name} Flip Summoned: choose a set Trap or Pass.";
-            else if (PendingCardSelection is not null)
+            RaiseMonsterEvent(DuelEventKind.MonsterSummoned, owner, zone, flipSummon: true);
+            if (PendingCardSelection is not null)
                 message = $"{monster.Name} Flip Summoned: resolve its pending effect.";
             else if (message.Length == 0)
                 message = "Flip Summon: face-up attack position.";
@@ -794,31 +786,6 @@ public sealed partial class DemoDuel
     }
 
 
-    /// <summary>
-    /// Open a bounded response only to a successful Normal/Flip Summon.
-    /// We do not treat attack/effect reveals, Sets or damage-step recruits as
-    /// Summons that can open this specific window.
-    /// </summary>
-    private void BeginSummonResponse(DemoSummonEvent summon)
-    {
-        if (GameOver || !ReferenceEquals(Monsters[summon.Player, summon.Zone], summon.Monster))
-        {
-            return;
-        }
-        var choices = new List<DemoSummonTrapOption>();
-        int atk = AttackValue(summon.Player, summon.Zone);
-        for (int p = 0; p < 2; p++)
-        for (int z = 0; z < 5; z++)
-        {
-            if (Spells[p, z] is not Card trap || !SpellFaceDown[p, z] ||
-                spellSetTurn[p, z] >= Turn ||
-                !SummonTrapRules.IsEligible(trap, p, summon, atk))
-                continue;
-            choices.Add(new(p, z, trap));
-        }
-        if (choices.Count > 0)
-            PendingSummonResponse = new(summon, choices.AsReadOnly());
-    }
 
 
 

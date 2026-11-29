@@ -8,17 +8,14 @@ public sealed record DuelConsoleResult(bool Success, string Message, bool Enqueu
 /// The host must opt in and drive Queue.Tick; parsing never mutates duel state.</summary>
 public sealed partial class DuelConsoleSession
 {
-    public const string Help = "coin SIDE REGION COUNT BITS HIGHLIGHT | dice SIDE REGION INDEX | draw N [side] | damage N [side] | heal N [side] | destroy side slot | spawn ID side zone [slot [attack|defense|set]] | give NAME|ID | give-to SIDE NAME|ID | reset-summon | move side zone index dest [slot [attack|defense|set]] | move-id ID side zone index dest [slot [attack|defense|set]] | summon INDEX SLOT [tribute...] | summon-banish HAND SLOT attack|defense GRAVE [GRAVE [GRAVE]] | set INDEX [SLOT [tribute...]] | respond-summon pass|SIDE SLOT | respond-attack pass|SIDE SLOT | flip SLOT | position SLOT attack|defense | activate hand|set INDEX [SIDE field|SIDE spell SLOT|SIDE monster SLOT] | activate field | equip hand|set INDEX SIDE SLOT | ritual hand|set SPELL MONSTER SLOT attack|defense (hand|field INDEX)... | battle begin|end | turn draw|end | discard-end INDEX | attack SLOT direct|TARGET_SLOT | discard SIDE INDEX | send SIDE INDEX | state | diff | trace | decision ID accept|decline | choices | select-hand INDEX|decline | select-flip SIDE SLOT|SIDE st SLOT|SIDE field|decline | select-revive INDEX SLOT attack|set | help";
+    public const string Help = "coin SIDE REGION COUNT BITS HIGHLIGHT | dice SIDE REGION INDEX | draw N [side] | damage N [side] | heal N [side] | destroy side slot | spawn ID side zone [slot [attack|defense|set]] | give NAME|ID | give-to SIDE NAME|ID | reset-summon | move side zone index dest [slot [attack|defense|set]] | move-id ID side zone index dest [slot [attack|defense|set]] | summon INDEX SLOT [tribute...] | summon-banish HAND SLOT attack|defense GRAVE [GRAVE [GRAVE]] | set INDEX [SLOT [tribute...]] | respond-attack pass|SIDE SLOT | flip SLOT | position SLOT attack|defense | activate hand|set INDEX [SIDE field|SIDE spell SLOT|SIDE monster SLOT] | activate field | equip hand|set INDEX SIDE SLOT | ritual hand|set SPELL MONSTER SLOT attack|defense (hand|field INDEX)... | battle begin|end | turn draw|end | discard-end INDEX | attack SLOT direct|TARGET_SLOT | discard SIDE INDEX | send SIDE INDEX | state | diff | trace | decision ID accept [SIDE SLOT]|decline | choices | select-hand INDEX|decline | select-flip SIDE SLOT|SIDE st SLOT|SIDE field|decline | select-revive INDEX SLOT attack|set | help";
     private readonly DemoDuel duel;
     private readonly Dictionary<ushort, Card> catalog;
     private string[]? baseline;
     public ActionQueue Queue { get; }
     public bool HasPendingEndDiscard => duel.HasQueuedEndDiscard;
-    public bool HasPendingChoice => Queue.PendingDecision is not null || PendingSummonTrapResponse is not null ||
+    public bool HasPendingChoice => Queue.PendingDecision is not null ||
         PendingAttackTrapResponse is not null || PendingHandSelection is not null || HasPendingEndDiscard || HasPendingFlipSelection || PendingFieldSelection is not null;
-
-    private DemoSummonResponse? PendingSummonTrapResponse =>
-        duel.PendingSummonResponse is { } response && duel.UsesQueuedSummonResponse(response) ? response : null;
 
     private DemoAttackResponse? PendingAttackTrapResponse =>
         duel.PendingAttackResponse is { } response && duel.UsesQueuedAttackResponse(response) ? response : null;
@@ -79,21 +76,30 @@ public sealed partial class DuelConsoleSession
         }
         if (op == "choices" && words.Length == 1)
         {
-            if (PendingSummonTrapResponse is { } response)
-                return new(true, string.Join("\n", response.EligibleTraps.Select(
-                    option => $"{option.Owner} {option.Zone}: {option.Trap.Id}").Append("pass")));
+            if (Queue.PendingDecision is { Choices: { Count: > 0 } choices })
+                return new(true, string.Join("\n", choices.Select(DescribeChoice).Append("decline")));
             if (PendingAttackTrapResponse is { } attack)
                 return new(true, string.Join("\n", attack.EligibleTraps.Select(
                     option => $"{option.Owner} {option.Zone}: {option.Trap.Id}").Append("pass")));
             return HasPendingFlipSelection ? ReadFlipChoices() : PendingFieldSelection is not null ? ReadFieldChoices() : ReadHandChoices();
         }
-        if (op == "decision" && words.Length == 3)
+        if (op == "decision" && words.Length is 3 or 5)
         {
             if (!long.TryParse(words[1], NumberStyles.None, CultureInfo.InvariantCulture, out long id) ||
-                words[2] is not ("accept" or "decline"))
-                return new(false, "Expected decision ID accept|decline.");
+                words[2] is not ("accept" or "decline") || words.Length == 5 && words[2] != "accept")
+                return new(false, "Expected decision ID accept [SIDE SLOT]|decline.");
             if (Queue.Fault is not null) return new(false, "Queue faulted; do not retry.");
-            bool ok = Queue.SubmitDecision(id, words[2] == "accept" ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline);
+            // "accept SIDE SLOT" picks one of an activation question's Set cards.
+            CardTarget? pick = null;
+            if (words.Length == 5)
+            {
+                if (!Side(words[3], out int pickSide) || !Slot(words[4], out int pickSlot) ||
+                    !duel.TryCaptureCardTarget(pickSide, DuelZone.SpellTrap, pickSlot, out var picked))
+                    return new(false, "Expected a Set card as SIDE SLOT.");
+                pick = picked;
+            }
+            bool ok = Queue.SubmitDecision(id,
+                words[2] == "accept" ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline, pick);
             return new(ok, ok ? "Decision submitted; waiting for scheduler." : "No matching unanswered queue decision.");
         }
         if (Queue.IsBusy) return new(false, "Queue busy; wait or answer its pending decision.");
@@ -102,7 +108,6 @@ public sealed partial class DuelConsoleSession
         if (op == "select-hand") return SelectHandCard(words);
         if (op == "select-flip") return SelectMonsterFlip(words);
         if (op == "select-revive") return SelectRevival(words);
-        if (op == "respond-summon") return RespondToSummon(words);
         if (op == "respond-attack") return RespondToAttack(words);
         // Legal inputs use the same producer methods as normal play, with
         // the source labelled Console only for tracing, not for rule bypass.
@@ -239,8 +244,7 @@ public sealed partial class DuelConsoleSession
         string operation = words[0].ToLowerInvariant();
         if (operation is "state" or "diff" or "trace" or "help") return true;
         return Queue.PendingDecision is not null
-            ? operation == "decision"
-            : PendingSummonTrapResponse is not null ? operation is ("choices" or "respond-summon")
+            ? operation is ("decision" or "choices")
             : PendingAttackTrapResponse is not null ? operation is ("choices" or "respond-attack")
             : PendingHandSelection is not null ? operation is ("choices" or "select-hand")
             : HasPendingEndDiscard ? operation == "discard-end"
@@ -273,20 +277,12 @@ public sealed partial class DuelConsoleSession
         return new(admitted, message, admitted);
     }
 
-    private DuelConsoleResult RespondToSummon(string[] words)
+    private string DescribeChoice(CardTarget choice)
     {
-        if (PendingSummonTrapResponse is not { } response)
-            return new(false, "No queued summon response is pending.");
-        DemoSummonTrapOption? choice = null;
-        if (words is not [_, "pass"])
-        {
-            if (words.Length != 3 || !Side(words[1], out int owner) || !Slot(words[2], out int zone))
-                return new(false, "Expected respond-summon pass | respond-summon SIDE SLOT.");
-            choice = response.EligibleTraps.FirstOrDefault(option => option.Owner == owner && option.Zone == zone);
-            if (choice is null) return new(false, "Choose a Set Trap from the current response.");
-        }
-        bool admitted = duel.TryQueueSummonResponse(response, choice, out var message, ActionOrigin.Console);
-        return new(admitted, message, admitted);
+        int slot = Enumerable.Range(0, 5).FirstOrDefault(z =>
+            duel.TryCaptureCardTarget(choice.Side, DuelZone.SpellTrap, z, out var t) && t == choice, -1);
+        return slot >= 0 && duel.Spells[choice.Side, slot] is { } card
+            ? $"{choice.Side} {slot}: {card.Id}" : $"{choice.Side} ?";
     }
 
     private DuelConsoleResult RespondToAttack(string[] words)
@@ -538,7 +534,7 @@ public sealed partial class DuelConsoleSession
         var rows = new List<string> {
             $"turn={duel.Turn} active={duel.ActivePlayer} phase={duel.Phase} main2={duel.IsMainPhase2} winner={duel.Winner?.ToString() ?? "-"} draw={duel.IsDraw}",
             $"queue busy={Queue.IsBusy} pending={Queue.PendingCount} active={Queue.Active?.Sequence.ToString() ?? "-"} decision={Queue.PendingDecision?.Id.ToString() ?? "-"} fault={Queue.Fault is not null}",
-            $"legacy choice: card={duel.PendingCardSelection is not null} choice={duel.PendingCardChoice is not null} summon={duel.PendingSummonResponse is not null} attack={duel.PendingAttackResponse is not null} fusion={duel.PendingFusionSummon is not null} endDiscards={duel.PendingEndDiscards}"
+            $"legacy choice: card={duel.PendingCardSelection is not null} choice={duel.PendingCardChoice is not null} attack={duel.PendingAttackResponse is not null} fusion={duel.PendingFusionSummon is not null} endDiscards={duel.PendingEndDiscards}"
         };
         string CardKey(int side, DuelZone zone, int index, Card? card) => card is null ? "-" :
             $"{card.Id}/{card.Index}#" + (duel.TryCaptureCardTarget(side, zone, index, out var target) ? target.Occurrence.Value.ToString(CultureInfo.InvariantCulture) : "?");

@@ -42,7 +42,6 @@ public sealed partial class DemoDuel
                 admittingHandManipulationAnswer && CanAdmitHandManipulationAnswer() ||
                 admittingQueuedDeckSearch && CanAdmitQueuedDeckSearch() ||
                 admittingQueuedFusion && CanAdmitQueuedFusion() ||
-                admittingQueuedSummonResponse && CanAdmitQueuedSummonResponse() ||
                 admittingQueuedAttackResponse && CanAdmitQueuedAttackResponse() ||
                 CanAdmitCardChoice()) &&
                 (PendingEndDiscards == 0 || admittingQueuedEndDiscard && CanAdmitQueuedEndDiscard()));
@@ -374,8 +373,9 @@ public sealed partial class DemoDuel
                 return ContinueAttack(continueAttack, followups);
             if (command is ApplyStatChangeCommand cardStatChange)
                 return duel.ApplyStatChange(cardStatChange);
-            if (command is ResolveSummonResponseCommand summonResponse)
-                return ResolveSummonResponse(summonResponse, followups);
+            if (command is RevealResponseActivationCommand responseReveal)
+                return duel.TryResolveCardTarget(responseReveal.Source, out _, out _)
+                    ? new(CommandOutcome.Applied) : new(CommandOutcome.Skipped, "The picked card is gone.");
             if (command is RunBattleFlipCommand runBattleFlip)
                 return duel.RunBattleFlip(runBattleFlip, followups);
             if (command is FinishBattleFlipCommand finishBattleFlip)
@@ -1164,13 +1164,13 @@ public sealed partial class DemoDuel
                 return new(CommandOutcome.Skipped, "Placed occurrence gone.");
             string message = "";
             duel.FinishNormalPlacement(finish.Side, slot, finish.FaceDown, ref message);
-            duel.queuedSummonResponse = duel.PendingSummonResponse;
             if (!finish.FaceDown && NormalSummonRules.DestroysAfterNormalSummon(card))
             {
-                if (duel.queuedSummonResponse is not null)
-                    selfDestructAfterSummonResponse = finish.Target;
-                else
-                    followups.Enqueue(new DestroyCommand(finish.Side, finish.Target));
+                // Summon responses first; then the monster destroys itself if still there.
+                duel.OfferRaisedEvents(followups);
+                var summoned = finish.Target;
+                followups.ScheduleContinuation(next => !duel.GameOver && duel.TryResolveCardTarget(summoned, out _, out _)
+                    ? new([new DestroyCommand(finish.Side, summoned)]) : new([]));
             }
             return new(CommandOutcome.Applied, message);
         }
@@ -1226,16 +1226,18 @@ public sealed partial class DemoDuel
                 position.WasInDefense, duel.MonsterFaceDown[side, slot], duel.DefensePosition[side, slot]);
             if (!change.FlipSummoned || duel.FlipEffectsNegated || CardRegistry.For(card.Id) is not FlipMonster flipper)
             {
-                FinishQueuedManualPosition(change, out var message);
+                duel.FinishManualPosition(change, out var message);
                 return new(CommandOutcome.Applied, message);
             }
-            // The summon response window (e.g. Trap Hole) comes first, then the FLIP effect.
+            // The summon response window (e.g. Trap Hole) comes first; the FLIP effect
+            // then resolves only if the monster is still face-up on the field.
             var steps = flipper.OnFlip(duel.FieldContext(card, side, slot)).GetEnumerator();
-            FinishQueuedManualPosition(change, out var flipMessage);
-            if (duel.PendingSummonResponse is { } waiting && duel.UsesQueuedSummonResponse(waiting))
-                flipStepsAfterSummonResponse = (card, steps);
-            else
-                followups.ScheduleContinuation(_ => duel.RunSteps(card, steps));
+            duel.FinishManualPosition(change, out var flipMessage);
+            duel.OfferRaisedEvents(followups);
+            var flipped = position.Target;
+            followups.ScheduleContinuation(next => duel.GameOver || duel.FlipEffectsNegated ||
+                !duel.TryResolveCardTarget(flipped, out int at, out _) || duel.MonsterFaceDown[flipped.Side, at]
+                    ? new([]) : duel.RunSteps(card, steps));
             return new(CommandOutcome.Applied, flipMessage);
         }
 
@@ -1681,7 +1683,6 @@ public sealed partial class DemoDuel
             finishScheduled = false;
             linkedRemovalBatch = false;
             plannedLinks.Clear();
-            bool summonResponse = wipe?.Summon is not null;
             if (wipe is { } current)
             {
                 if (current.SourceSpent)
@@ -1698,9 +1699,6 @@ public sealed partial class DemoDuel
                 }
                 wipe = null;
             }
-            // No search or optional prompt opens between the destruction commands.
-            if (summonResponse)
-                ContinueAfterSummonResponse(followups);
             return new(CommandOutcome.Applied);
         }
     }

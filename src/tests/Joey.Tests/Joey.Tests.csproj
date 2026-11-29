@@ -67,7 +67,6 @@
     <Compile Remove="RoyalCommandSuppressionChecks.cs" />
     <Compile Remove="SpellTrapWipeChecks.cs" />
     <Compile Remove="SummonTests.cs" />
-    <Compile Remove="SummonTrapChecks.cs" />
     <Compile Remove="TimedEquipmentAndQueuedLpChecks.cs" />
     <Compile Remove="TypeFieldSpellChecks.cs" />
   </ItemGroup>
