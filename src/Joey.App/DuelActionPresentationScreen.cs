@@ -29,6 +29,8 @@ static partial class Game
         {
             startedTurn = duel.Turn;
             commandCardEffects.Begin(command.Sequence);
+            if (command.Command is ShowChainLinksCommand show) BeginChainLinks(show);
+            else if (command.Command is ReleaseChainLinkCommand release) ReleaseChainLink(release);
             if (command.Command is SendToGraveyardCommand spend &&
                 queuedSpellDeparture is { } departure && departure.Source == spend.Target)
             {
@@ -54,6 +56,7 @@ static partial class Game
 
         public bool CanComplete(QueuedDuelCommand command, CommandResult result)
         {
+            if (!ChainCommandSettled(command.Command)) return false;
             if (!active.TryRelease(command.Sequence, result.Outcome == CommandOutcome.Applied,
                 BeginActionVisual, () => MotionBusy || WaitingForPhase)) return false;
             commandCardEffects.Release(command.Sequence);

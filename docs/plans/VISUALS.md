@@ -579,6 +579,29 @@ quadros do executável original continuam pendentes.
 
 V23.2: assembly do produtor 005BA230 confirma emissão de todos os elos com número 1-based, e liberação do topo antes de cada resolução. Integrar somente quando fatos reais de formação e resolução estiverem disponíveis. [Produtor](../research/native-chain-affect-contract-2026-11-24.md#v232--início-e-liberação-por-elo-2711).
 
+V23.3 (29/11/2026): integração ao duelo, sobre a corrente real (C06).
+- O Core emite dois comandos só de apresentação:
+  - `ShowChainLinksCommand`, uma vez, quando a corrente fecha com 2 ou mais
+    elos (estados 7–8 de `005BAFD0`, opcode 0A por elo, números a partir
+    de 1);
+  - `ReleaseChainLinkCommand`, antes de cada resolução, do topo para a base
+    (`005BB720` caso 1, opcode 0B).
+- O App (`DuelChainPresentation.cs`) cria um `NativeChainTimeline` por elo,
+  centrado na zona de Magia/Armadilha, e avança no relógio nativo.
+- O gate de apresentação segue o original:
+  - o 0A libera depois de 5 updates (`00408A40`);
+  - o 0B só libera quando nenhum indicador bloqueia (`0041F570`), isto é,
+    quando o elo solto terminou de 128 para 192.
+- Os 26 bitmaps do `chain.txt` têm fundo vermelho puro (255,0,0), a cor do
+  pixel (0,0). A chave verde diagnóstica deixava esse fundo opaco; agora é
+  usada a chave pela cor do canto, também na revisão isolada.
+- A intensidade dos dígitos continua com alpha linear diagnóstico.
+- Conferido no App com Trap Hole e Torrential Tribute (`scratch/v33/ch3`):
+  - os indicadores 1 e 2 aparecem sobre os dois elos;
+  - o 2 solta e resolve primeiro, depois o 1.
+- Status do `0041F870` no inventário: `Partial`.
+- Pendente: comparar pixels e ritmo com uma captura Proton de corrente.
+
 ## V24 — Destaque contextual affect (0040E260)
 
 <a id="v24"></a>

@@ -5,6 +5,15 @@ namespace Joey.Core;
 /// <summary>Activate a card through its class (A10): pay by sending it to the Graveyard, then run its steps.</summary>
 internal sealed record ActivateCardCommand(int Side, CardTarget Source) : DuelCommand(Side);
 
+/// <summary>
+/// A closed chain of two or more links shows its link numbers (native opcode 0A per
+/// link from 005BA230, numbered from 1). Presentation only.
+/// </summary>
+public sealed record ShowChainLinksCommand(int Side, IReadOnlyList<CardTarget> Links) : DuelCommand(Side);
+
+/// <summary>Before link <see cref="Number"/> resolves its indicator is released (opcode 0B). Presentation only.</summary>
+public sealed record ReleaseChainLinkCommand(int Side, CardTarget Link, int Number) : DuelCommand(Side);
+
 /// <summary>The given player skips the Draw Phase of their next turn.</summary>
 internal sealed record SkipNextDrawPhaseCommand(int Side) : DuelCommand(Side);
 internal sealed record ScheduleStandbyRevivalCommand(int Side, CardTarget Source) : DuelCommand(Side);
@@ -485,6 +494,7 @@ public sealed partial class DemoDuel
     {
         private const int MaxLinks = 15;
         private readonly List<(CardTarget Target, Card Card)> links = [];
+        private readonly HashSet<int> released = [];
 
         public ActionContinuationStep Activate(DemoDuel duel, CardTarget picked)
         {
@@ -503,7 +513,7 @@ public sealed partial class DemoDuel
             var (lastTarget, last) = links[^1];
             int controller = lastTarget.Side;
             int side = opponent ? 1 - controller : controller;
-            ActionContinuationStep Pass() => opponent ? Ask(duel, opponent: false) : Resolve(duel, links.Count - 1);
+            ActionContinuationStep Pass() => opponent ? Ask(duel, opponent: false) : Close(duel);
             var choices = duel.GameOver || links.Count >= MaxLinks ? [] : candidates()
                 .Where(target => target.Side == side && duel.TryResolveCardTarget(target, out _, out _)).ToList();
             if (choices.Count == 0 || !duel.TryResolveCardTarget(choices[0], out _, out var first)) return Pass();
@@ -517,6 +527,11 @@ public sealed partial class DemoDuel
         // A link resolves even if its card has left the field; then a Normal Trap
         // still there goes to the Graveyard (rule of the time; the native resolver
         // 005BB720 releases one link at a time, V23.2).
+        // 005BAFD0 state 7: one link resolves without numbers; state 8 shows them all.
+        private ActionContinuationStep Close(DemoDuel duel) => links.Count < 2 ? Resolve(duel, links.Count - 1)
+            : new([new ShowChainLinksCommand(links[0].Target.Side, [.. links.Select(link => link.Target)])],
+                shown => Resolve(duel, links.Count - 1));
+
         private ActionContinuationStep Resolve(DemoDuel duel, int index)
         {
             if (index < 0 || duel.GameOver)
@@ -525,6 +540,12 @@ public sealed partial class DemoDuel
                 return after?.Invoke() ?? new([]);
             }
             var (link, card) = links[index];
+            if (links.Count >= 2 && !released.Contains(index))
+            {
+                // 005BB720 case 1 releases the top link before resolving it.
+                released.Add(index);
+                return new([new ReleaseChainLinkCommand(link.Side, link, index + 1)], freed => Resolve(duel, index));
+            }
             return duel.RunSteps(card, steps(card, link.Side).GetEnumerator(), () =>
                 !duel.GameOver && duel.TryResolveCardTarget(link, out _, out _)
                     ? new([new SendToGraveyardCommand(link.Side, link)], paid => Resolve(duel, index - 1))

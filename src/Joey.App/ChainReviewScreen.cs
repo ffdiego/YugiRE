@@ -47,11 +47,11 @@ static partial class Game
                 ToRectangle(DuelSurfaceLayout.Board), Vector2.Zero, 0, Color.White);
 
         if (chain.SpriteSelector is not int selector) return;
-        var sprite = graphics.Texture(chainReviewResources[selector]);
+        var sprite = graphics.CornerKeyedBitmapTexture(chainReviewResources[selector]);
         var bounds = NativeChainDraw.Sprite(chainReviewCenter, sprite.Width, sprite.Height);
         Raylib.DrawTexture(sprite, bounds.X, bounds.Y, Color.White);
 
-        var atlas = graphics.Texture(chainReviewResources[0]);
+        var atlas = graphics.CornerKeyedBitmapTexture(chainReviewResources[0]);
         foreach (var pass in NativeChainDraw.Digits(chain, chainReviewCenter, atlas.Width, atlas.Height))
             Raylib.DrawTexturePro(atlas, ToRectangle(pass.Source), ToRectangle(pass.Destination),
                 Vector2.Zero, 0, new Color(255, 255, 255, Math.Clamp(pass.Intensity, 0, 255)));
@@ -61,13 +61,13 @@ static partial class Game
     {
         if (chainReview is not { } chain) return;
         string basename = SaveVisualReviewImage(canvas, "chain");
-        var atlas = graphics.Texture(chainReviewResources[0]);
+        var atlas = graphics.CornerKeyedBitmapTexture(chainReviewResources[0]);
         string? resource = null;
         CardBounds? bounds = null;
         if (chain.SpriteSelector is int selector)
         {
             resource = chainReviewResources[selector];
-            var texture = graphics.Texture(resource);
+            var texture = graphics.CornerKeyedBitmapTexture(resource);
             bounds = NativeChainDraw.Sprite(chainReviewCenter, texture.Width, texture.Height);
         }
 

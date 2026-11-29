@@ -158,6 +158,10 @@ internal static class CardActivationChecks
               questions[1].Choices?.Count == 1 && bothFaceUp && firstHeal < firstPaid &&
               heals.SequenceEqual([1000, 1500]) && chained.Graveyard(0).Count == 2 && chained.Life[0] == 9500,
             "A10 chain: both links stay face-up; the last resolves first, then each goes to the Graveyard");
+        check(executed.OfType<ShowChainLinksCommand>().SingleOrDefault()?.Links.Count == 2 &&
+              executed.OfType<ReleaseChainLinkCommand>().Select(release => release.Number).SequenceEqual([2, 1]) &&
+              executed.FindIndex(command => command is ReleaseChainLinkCommand) < firstHeal,
+            "V23 chain: the closed chain shows both numbers once, then releases the top link before each resolution");
 
         var declined = AttackFixture(HealOnDamage, Slots());
         declined.TryQueueAttack(0, -1, out _, ActionOrigin.Test);

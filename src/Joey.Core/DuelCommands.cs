@@ -207,6 +207,10 @@ internal static class DuelCommandValidation
                 break;
             case NegateAttackCommand:
                 break;
+            case ShowChainLinksCommand show when show.Links.Count >= 2:
+                break;
+            case ReleaseChainLinkCommand release when release.Number >= 1:
+                break;
             case ContinueAttackCommand continued:
                 Target(continued.Attacker, continued.Side, DuelZone.Monster);
                 break;

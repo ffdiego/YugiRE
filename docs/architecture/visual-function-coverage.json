@@ -144,11 +144,7 @@
       "status": "Partial",
       "client": "src/Joey.App/DuelCardEffectsScreen.cs"
     },
-    {
-      "address": "0041F870",
-      "family": "Corrente",
-      "status": "Pending"
-    },
+    {"address": "0041F870", "family": "Corrente", "status": "Partial", "client": "src/Joey.App/DuelChainPresentation.cs"},
     {
       "address": "004531C0",
       "family": "Indicador de corrente desativada",

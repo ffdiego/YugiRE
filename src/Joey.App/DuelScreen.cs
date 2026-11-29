@@ -690,6 +690,7 @@ static partial class Game
         presentation.Advance(frameElapsed);
         int hoverUpdates = hoverClock.Advance(frameElapsed, presentation.Style);
         AdvanceBreakTails(frameElapsed);
+        AdvanceChainIndicators(frameElapsed);
         AdvanceLiveExclusions(frameElapsed);
         bool effectsCouldAdvance = CanPlayCardEffects;
         liveReactionScene = unchecked(liveReactionScene + (uint)hoverUpdates);

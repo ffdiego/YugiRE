@@ -591,6 +591,8 @@ public sealed partial class DemoDuel
                     return duel.OfferAttackResponses(offer, followups);
                 case NegateAttackCommand negate:
                     return duel.NegateAttack(negate, followups);
+                case ShowChainLinksCommand or ReleaseChainLinkCommand:
+                    return new(CommandOutcome.Applied);
                 case RevealFaceUpAttackCommand reveal:
                     return duel.RevealFaceUpAttack(reveal);
                 case ResolvePositionCommand resolve:

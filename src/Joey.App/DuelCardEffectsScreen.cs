@@ -73,6 +73,7 @@ static partial class Game
         cardEffectClock.Reset();
         breakTails.Clear();
         breakTailClock.Reset();
+        ResetChainIndicators();
         liveAffect=new();
         liveExclusions.Clear();
         exclusionClock.Reset();
@@ -382,6 +383,7 @@ static partial class Game
         // Detached tails continue during later commands and never enter
         // CardEffectsBusy / MotionBusy or keep a command scope alive.
         foreach (var tail in breakTails) DrawLiveBreak(tail);
+        DrawChainIndicators();
 
         if (!playing) return;
         switch (cardEffects.Current?.Kind)
