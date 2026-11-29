@@ -14,6 +14,18 @@ public abstract class CardBehavior
 
     /// <summary>Steps performed after the card is activated and paid for.</summary>
     public virtual IEnumerable<EffectStep> OnActivate(EffectContext ctx) => [];
+
+    /// <summary>CPU hint: is activating this card worth it now? (Only asked when <see cref="CanActivate"/>.)</summary>
+    public virtual bool CpuWantsToActivate(EffectContext ctx) => true;
+}
+
+/// <summary>
+/// A Normal Spell: activated from the hand, or after being Set, in its owner's Main Phase.
+/// It goes to the Graveyard and its steps run.
+/// </summary>
+public abstract class SpellCard : CardBehavior
+{
+    public override bool CanActivate(EffectContext ctx) => true;
 }
 
 /// <summary>A monster without an effect, and the base of effect monsters.</summary>

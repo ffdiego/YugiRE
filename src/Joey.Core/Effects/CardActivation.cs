@@ -26,7 +26,9 @@ internal sealed record RevealFaceUpAttackCommand(int Side, CardTarget Target, bo
 public sealed partial class DemoDuel
 {
     /// <summary>A Set Trap whose effect is written as a card class.</summary>
-    internal static bool HasCardActivation(Card card) => card.ClassCode == 21 && CardRegistry.For(card.Id) is TrapCard;
+    internal static bool HasCardActivation(Card card) =>
+        card.ClassCode == 21 && CardRegistry.For(card.Id) is TrapCard ||
+        card.ClassCode == 22 && CardRegistry.For(card.Id) is SpellCard;
 
     internal BoardView Board()
     {
@@ -65,8 +67,18 @@ public sealed partial class DemoDuel
 
     private bool CanActivateCard(CardTarget source) =>
         TryResolveCardTarget(source, out int slot, out var card) && HasCardActivation(card) &&
-        CanActivateOwnMainTrap(source, slot) &&
+        (card.ClassCode == 21 ? CanActivateOwnMainTrap(source, slot) : CanActivateOwnSpell(source, slot)) &&
         CardRegistry.For(card.Id).CanActivate(ActivationContext(card, source.Side));
+
+    // A Normal Spell: its owner's Main Phase, from the hand (a free zone shows it) or Set.
+    private bool CanActivateOwnSpell(CardTarget source, int slot) =>
+        source.Side == ActivePlayer && Phase == DemoPhase.Main &&
+        (source.Zone == DuelZone.Hand && FirstFreeSpellZone() >= 0 ||
+         source.Zone == DuelZone.SpellTrap && slot is >= 0 and < 5 && SpellFaceDown[source.Side, slot]);
+
+    /// <summary>CPU hint of a card class (false for cards without one).</summary>
+    internal bool CpuWantsToActivate(Card card, int owner) =>
+        HasCardActivation(card) && CardRegistry.For(card.Id).CpuWantsToActivate(ActivationContext(card, owner));
 
     private bool TryQueueCardActivation(CardTarget source, out string message, ActionOrigin origin)
     {
@@ -286,6 +298,10 @@ public sealed partial class DemoDuel
             case Joey.Cards.Damage damage:
                 plan.ChangeLifePoints(damage.Side, -damage.Amount);
                 return plan.Commands;
+            case SimultaneousDamage both:
+                plan.ChangeLifePoints(both.FirstSide, -both.FirstAmount, deferDuelResult: true);
+                plan.ChangeLifePoints(both.SecondSide, -both.SecondAmount, deferDuelResult: true);
+                return [.. plan.Commands, new FinishJointDamageCommand(both.FirstSide)];
             case LoseLifePoints loss:
                 plan.ChangeLifePoints(loss.Side, -loss.Amount);
                 return plan.Commands;

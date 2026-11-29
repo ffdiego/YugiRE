@@ -910,3 +910,14 @@ detectado (quem compra primeiro perde); destruir/devolver uma Magia isolada não
 faz a cascata do Destiny Board; um Royal Command ativado no meio de uma escolha
 já aberta não a cancela; banish face-down da Lady Assailant não é modelado.
 
+
+### A10.18 — Base `SpellCard`; magias de compra e LP como classes (29/11/2026)
+
+Magia normal por classe: ativada da mão (com zona livre) ou Setada na Main Phase
+do dono, vai ao cemitério e roda `OnActivate`; dica `CpuWantsToActivate`. Passo
+`SimultaneousDamage` (empate se os dois chegam a 0). Classes: Pot of Greed,
+Upstart Goblin, Sparks, Raimei, Hinotama, Final Flame, Ookazi, Blue/Red Medicine,
+Goblin's Secret Remedy, Soul of the Pure, Dian Keto, Rain of Mercy, Tremendous
+Fire. Validação: suíte 51447 checks; fumaça 60/60. Pendente: apagar
+`LifePointSpellRules`/`FixedSpellEffects` e o executor antigo (agora
+inalcançáveis para esses IDs); Card Destruction segue no caminho antigo.

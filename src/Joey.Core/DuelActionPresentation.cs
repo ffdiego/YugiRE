@@ -75,7 +75,8 @@ public sealed partial class DemoDuel
                 destination = DuelZone.SpellTrap; slot = FirstFreeSpellZone(); break;
             case ActivateCardCommand activateCard:
                 target = activateCard.Source; kind = ActionPresentationKind.Activate;
-                destination = DuelZone.SpellTrap; slot = -1; break;
+                destination = DuelZone.SpellTrap;
+                slot = activateCard.Source.Zone == DuelZone.Hand ? FirstFreeSpellZone() : -1; break;
             case ActivateDrawSpellCommand draw:
                 target = draw.Source; kind = ActionPresentationKind.Activate;
                 destination = DuelZone.SpellTrap; slot = FirstFreeSpellZone(); break;

@@ -943,7 +943,8 @@ public sealed partial class DemoDuel
                 SpellTrapTargetRules.SupportsQueued(card.Id) || TargetedMonsterSpellRules.Supports(card) || IsRevivalSpell(card) ||
                 handManipulation?.Source == target && IsHandManipulationSpell(card) || card.Id == FinalDestiny ||
                 ritualSummon?.Spell == target && RitualSearchRules.IsRitualSpell(card));
-            bool ownMainTrap = HasCardActivation(card) && duel.CanActivateOwnMainTrap(target, slot) ||
+            bool ownMainTrap = HasCardActivation(card) &&
+                (card.ClassCode == 21 ? duel.CanActivateOwnMainTrap(target, slot) : duel.CanActivateOwnSpell(target, slot)) ||
                 duel.IsRespondingCard(target);
             bool temporaryModifier = temporaryStatActivation?.Source == target &&
                 TemporaryStatRules.For(card.Id)?.ClassCode == card.ClassCode;

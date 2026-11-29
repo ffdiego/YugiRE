@@ -142,6 +142,9 @@ public sealed record ExcavateUntilMonsters(int Side, int Monsters, Func<CardInfo
 /// <summary>The target cannot attack while the source stays on the field (or face-up).</summary>
 public sealed record PreventAttack(FieldMonster Target, bool WhileSourceFaceUp) : EffectStep;
 
+/// <summary>Damage to both players at once; the duel result is checked after both (a draw if both reach 0).</summary>
+public sealed record SimultaneousDamage(int FirstSide, int FirstAmount, int SecondSide, int SecondAmount) : EffectStep;
+
 /// <summary>Lose Life Points (a cost or a penalty, not damage).</summary>
 public sealed record LoseLifePoints(int Side, int Amount) : EffectStep;
 
