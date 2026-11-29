@@ -264,7 +264,7 @@ public sealed partial class DemoDuel
 
         reserved.FlipOpened = true;
         if (!GameOver)
-            TriggerFlip(command.Side, reserved.Defender.Slot, reserved.Defender.Card, out _);
+            OpenFlipChoice(command.Side, reserved.Defender.Slot, reserved.Defender.Card, out _);
         reserved.Recovery = PendingCardSelection;
         if (reserved.Recovery is null)
             followups.Enqueue(new FinishBattleFlipCommand(command.Side, command.Defender));

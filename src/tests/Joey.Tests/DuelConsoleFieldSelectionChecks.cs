@@ -119,8 +119,8 @@ internal static class DuelConsoleFieldSelectionChecks
                 owner==1?Slots(spear):Slots(other),8000,
                 side0Graveyard:owner==0?[ally,Spell(342),spear]:[other],
                 side1Graveyard:owner==1?[ally,Spell(342),spear]:[other]);
-            d.MonsterFaceDown[owner,0]=d.DefensePosition[owner,0]=true;
-            check(d.RevealMonsterByEffect(owner,0,out _),"A06 Spear history setup");
+            // Fixture state: Spear Cretin already flipped face-up earlier in the duel.
+            d.DefensePosition[owner,0]=true; d.MonsterWasFlipped[owner,0]=true;
             var gate=new Gate(); var console=new DuelConsoleSession(d,gate);
             check(Run(console,"activate hand 0","state").Status==DuelScriptStatus.WaitingForDecision &&
                 console.PendingChoicePrompt.Contains("select-revive") && !Complete(console),"A06 mandatory revival pauses");

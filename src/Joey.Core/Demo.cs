@@ -122,7 +122,6 @@ public sealed partial class DemoDuel
     public IReadOnlyList<DemoSelectedMonster> SelectedFlipTargets => flipSelections.AsReadOnly();
     public DemoFlipTarget? PendingFlipTarget { get; private set; }
     public PendingCardSelection? PendingCardSelection { get; private set; }
-    public PendingSpellTrapTarget? PendingSpellTrapTarget { get; private set; }
     /// <summary>Live board predicate; hidden Royal Command does not suppress FLIPs.</summary>
     public bool FlipEffectsNegated => FlipEffectSuppressionRules.RoyalCommandEffective(
         Monsters, MonsterFaceDown, Spells, SpellFaceDown);
@@ -187,7 +186,7 @@ public sealed partial class DemoDuel
         PendingFlipSpellTrapTargets is not null ||
         PendingCardSelection is not null || PendingSummonResponse is not null ||
         PendingAttackResponse is not null || PendingEffectDecision is not null ||
-        PendingSpellTrapTarget is not null || PendingFusionSummon is not null || deferringFieldRemovalTriggers;
+        PendingFusionSummon is not null || deferringFieldRemovalTriggers;
     private bool equipmentContextResolved = true; // Closed sandbox: static properties, no generic blockers.
     public IReadOnlyList<Card> Hand => hands[ActivePlayer];
     public IReadOnlyList<Card> HandFor(int player) => player is 0 or 1
@@ -614,15 +613,6 @@ public sealed partial class DemoDuel
         ? FieldSpellFaceDown[player] : SpellFaceDown[player, zone];
 
 
-    public bool CancelSpellTrapTarget(out string message)
-    {
-        message = "No Spell or Trap target choice is pending.";
-        if (primitiveActionQueue?.IsBusy == true) return false;
-        if (PendingSpellTrapTarget is null) return false;
-        PendingSpellTrapTarget = null;
-        message = "Target selection canceled.";
-        return true;
-    }
 
 
     private static bool IsDestinyBoardPiece(Card card) =>
@@ -795,23 +785,6 @@ public sealed partial class DemoDuel
         graves[owner].Add(e.Card);
         return true;
     }
-    /// <summary>
-    /// Sandbox hook for cards that reveal a monster by an external effect.
-    /// It does not impose a Flip Summon or change its battle position.
-    /// </summary>
-    internal bool RevealMonsterByEffect(int player, int zone, out string message)
-    {
-        message = "The monster must be face-down on the field.";
-        if (ActionsBlocked || player is < 0 or > 1 || zone is < 0 or >= 5 ||
-            Monsters[player, zone] is not Card monster || !MonsterFaceDown[player, zone])
-            return false;
-        MonsterFaceDown[player, zone] = false;
-        MonsterWasFlipped[player, zone] = true;
-        TriggerFlip(player, zone, monster, out message);
-        BeginNextEffectDecision();
-        if (message.Length == 0) message = "Monster revealed by an effect (no supported FLIP).";
-        return true;
-    }
 
     private DemoMonsterPositionChange CommitManualPosition(int owner, int zone, bool countsAsManualChange = true)
     {
@@ -835,7 +808,7 @@ public sealed partial class DemoDuel
         message = "";
         if (change.FlipSummoned)
         {
-            if (resolveFlip) TriggerFlip(owner, zone, monster, out message);
+            if (resolveFlip) OpenFlipChoice(owner, zone, monster, out message);
             // This route is a real Flip Summon, unlike an attack reveal or
             // RevealMonsterByEffect. P165 searches must only use this path.
             resolvingSummon = true;
@@ -880,7 +853,8 @@ public sealed partial class DemoDuel
         battlePhaseEndedThisTurn = true;
         firstBattleAttacker = null;
     }
-    private void TriggerFlip(int owner, int zone, Card card, out string message)
+    /// <summary>Opens the player choice of a choice-based FLIP; answers run through the queue.</summary>
+    private void OpenFlipChoice(int owner, int zone, Card card, out string message)
     {
         message = "";
         if (FlipEffectRules.Supports(card.Id) && FlipEffectsNegated)
@@ -969,96 +943,9 @@ public sealed partial class DemoDuel
                     CardSelectionDestination.Hand, filter.Value, candidates, 1, 1, card.Id);
                 message = $"{card.Name} FLIP (P{owner + 1}): choose one {filter.Value} from your graveyard.";
                 break;
-            case DemoFlipEffect.Gain3000LifePoints:
-                // P065: this is the FLIP half of the original card.
-                // Its separate field-to-Graveyard LP loss is handled centrally
-                // by RemoveMonster, conditional on this occurrence's flip history.
-                ChangeLife(owner, ImmortalThunderRules.FlipLifeGain);
-                message = $"{card.Name} FLIP: P{owner + 1} gained {ImmortalThunderRules.FlipLifeGain} LP.";
-                break;
-            case DemoFlipEffect.BanishThreeDeckBurn800:
-            case DemoFlipEffect.BanishTwoRandomHandBurn800:
-                // P051/P052 share native 00584E60 (800 LP), not their payment
-                // producer. Do not represent banishment as Graveyard movement.
-                LastFlipBanishBurn = FlipBanishBurnRules.Resolve(
-                    card.Id, owner, decks[owner], hands[owner], banished[owner], effectRandom);
-                if (LastFlipBanishBurn.Applied)
-                {
-                    Damage(1 - owner, LastFlipBanishBurn.Damage);
-                    message = $"{card.Name} FLIP: banished " +
-                        $"{LastFlipBanishBurn.BanishedCards.Count} cards from " +
-                        $"{LastFlipBanishBurn.CostSource} and inflicted {LastFlipBanishBurn.Damage} damage.";
-                }
-                else
-                    message = $"{card.Name} FLIP: unavailable banishment cost; no damage.";
-                break;
-            case DemoFlipEffect.MillOpponentDeck:
-                // P082: sending cards straight from deck to GY is not a draw.
-                // Missing cards simply end the mill; deck-out is checked on draw.
-                LastDeckFlow = DeckFlowRules.SendTopToGraveyard(
-                    card.Id, owner, 1 - owner, decks[1 - owner], graves[1 - owner], 5);
-                message = $"{card.Name} FLIP: sent {LastDeckFlow.MovedFromDeck} " +
-                    $"of 5 top cards from P{2 - owner}'s Deck to their Graveyard.";
-                break;
-            case DemoFlipEffect.DestroyOpponentFaceUpLevelFour:
-                var targets = MonsterWipeRules.LevelFourOpponentTargets(owner, Monsters, MonsterFaceDown)
-                    .Where(target => !IsMarkedForBattleDestruction(target.Player, target.Zone)).ToArray();
-                LastMonsterWipe = ResolveMonsterWipe(card.Id, owner, explicitTargets: targets);
-                message = $"{card.Name} FLIP: destroyed {LastMonsterWipe.TotalDestroyed} face-up Level 4 monster(s).";
-                break;
-            case DemoFlipEffect.OptionalDrawOne:
-                if (decks[owner].Count == 0 || GameOver)
-                {
-                    message = $"{card.Name} FLIP: no optional draw available.";
-                    break;
-                }
-                queuedEffectDecisions.Enqueue(new(++nextEffectDecisionId, owner, card,
-                    EffectDecisionKind.DrawOneOnFlip, LifePointCost: 0, CreatedTurn: Turn));
-                message = $"{card.Name} FLIP: P{owner + 1} may draw one card.";
-                break;
-            case DemoFlipEffect.DrawAndDiscardOpponentSpells:
-                // P088: draw exactly three (if available), then discard only
-                // Spells among those just drawn. Existing hand cards are untouched.
-                LastDeckFlow = DeckFlowRules.DrawThenDiscardNewSpells(
-                    card.Id, owner, 1 - owner, decks[1 - owner],
-                    hands[1 - owner], graves[1 - owner], 3);
-                CheckExodia(1 - owner);
-                // Bounded demo policy, not an observed native deck-out sequence:
-                // a forced draw shortfall is a loss for the drawing player.
-                if (LastDeckFlow.DrawFailed && Winner is null)
-                    Winner = owner;
-                message = $"{card.Name} FLIP: P{2 - owner} drew " +
-                    $"{LastDeckFlow.MovedFromDeck}/3, discarded " +
-                    $"{LastDeckFlow.NewlyDrawnSpellsDiscarded} newly drawn Spells." +
-                    (LastDeckFlow.DrawFailed ? " Forced draw failed: duel ended (sandbox)." : "");
-                break;
-            case DemoFlipEffect.ShuffleAndExcavate:
-                ResolveMorphingJar2(out message);
-                break;
-            case DemoFlipEffect.ReplaceHands:
-                for (int p = 0; p < 2; p++)
-                {
-                    while (hands[p].Count > 0)
-                    {
-                        Card discarded = hands[p][0];
-                        hands[p].RemoveAt(0);
-                        graves[p].Add(discarded);
-                        HandTransferred?.Invoke(new(p, 0, discarded, FromDeck: false));
-                    }
-                }
-                bool[] deckOut = [decks[0].Count < 5, decks[1].Count < 5];
-                for (int p = 0; p < 2; p++)
-                    for (int i = 0; i < 5 && decks[p].Count > 0; i++)
-                        DrawToHand(p);
-                if (!GameOver)
-                {
-                    if (deckOut[0] && deckOut[1]) IsDraw = true;
-                    else if (deckOut[0]) Winner = 1;
-                    else if (deckOut[1]) Winner = 0;
-                }
-                message = deckOut[0] || deckOut[1]
-                    ? $"{card.Name} FLIP: both discard and draw; insufficient deck cards end the demo duel."
-                    : $"{card.Name} FLIP: both discard their hands and draw 5.";
+            // Effects that change the duel directly run as queued commands in
+            // the position executor (A06); they never reach this choice opener.
+            default:
                 break;
         }
     }
@@ -1072,87 +959,6 @@ public sealed partial class DemoDuel
         if (checkExodia) CheckExodia(player);
     }
 
-    /// <summary>
-    /// Morphing Jar #2 (PSV-era sandbox): return unmarked Main Deck monsters,
-    /// independently shuffle each owner's deck, then excavate until that side
-    /// has found as many monsters as it returned. High-level/special-only
-    /// monsters and non-monsters are sent to the graveyard. Fusion monsters
-    /// return to their Fusion Deck and do not add to the Main Deck quota.
-    /// Tokens, field control changes and chain windows remain outside this model.
-    /// </summary>
-    private void ResolveMorphingJar2(out string message)
-    {
-        int[] returned = [0, 0];
-        LastMorphingJar2 = [];
-
-        // Move all eligible monsters before shuffling either deck. A monster
-        // already marked to die in the Damage Step remains for burial later.
-        List<Card>[] additionsByOwner = [[], []];
-        for (int p = 0; p < 2; p++)
-        for (int z = 0; z < 5; z++)
-        {
-            if (Monsters[p, z] is not Card card || IsMarkedForBattleDestruction(p, z))
-                continue;
-            int owner = OwnerOr(card, p);
-            if (FusionRules.IsFusionMonster(card)) fusionDecks[owner].Add(card);
-            else additionsByOwner[owner].Add(card);
-            ClearMonsterSlot(p, z);
-        }
-        for (int p = 0; p < 2; p++)
-        {
-            var additions = additionsByOwner[p];
-            returned[p] = additions.Count;
-            // A player whose field sent no monsters back keeps the deck's order.
-            if (additions.Count == 0) continue;
-            var shuffled = decks[p].Concat(additions).ToArray();
-            effectRandom.Shuffle(shuffled);
-            decks[p].Clear();
-            foreach (var card in shuffled) decks[p].Enqueue(card);
-            DeckShuffled?.Invoke(p);
-        }
-
-        var results = new List<DemoExcavationResult>(2);
-        for (int p = 0; p < 2; p++)
-        {
-            int found = 0;
-            var excavated = new List<Card>();
-            while (found < returned[p] && decks[p].TryDequeue(out Card? card))
-            {
-                excavated.Add(card);
-                if (card.IsMonster) found++;
-            }
-            int summoned = 0, sent = 0;
-            foreach (var card in excavated)
-            {
-                int zone = Enumerable.Range(0, 5)
-                    .FirstOrDefault(z => Monsters[p, z] is null, -1);
-                // Summons from excavation are not Normal Summons: no tributes,
-                // but level >4 and cards requiring a different summon cannot go.
-                if (card.IsMonster && card.Level is >= 1 and <= 4 &&
-                    !NormalSummonRules.RequiresSpecialSummon(card) && !NormalSummonRules.IsFlipOnlySummon(card) && zone >= 0)
-                {
-                    Monsters[p, zone] = card;
-                    MonsterWasFlipped[p, zone] = false;
-                    MonsterFaceDown[p, zone] = DefensePosition[p, zone] = true;
-                    changedPosition[p, zone] = true;
-                    attackDeclarations[p, zone] = 0;
-                    MonsterSpecialSummoned?.Invoke(new(p, zone, card, true));
-                    summoned++;
-                }
-                else
-                {
-                    graves[p].Add(card);
-                    sent++;
-                }
-            }
-            results.Add(new(p, returned[p], excavated.Count, found, summoned,
-                sent, found < returned[p]));
-        }
-        LastMorphingJar2 = results.AsReadOnly();
-        message = $"Morphing Jar #2 FLIP: returned {returned[0]}/{returned[1]} " +
-            $"monsters to decks; excavated {results[0].Excavated}/{results[1].Excavated}; " +
-            $"set {results[0].SpecialSummoned}/{results[1].SpecialSummoned} face-down.";
-    }
 
 
 
@@ -1405,39 +1211,6 @@ public sealed partial class DemoDuel
         return true;
     }
 
-    /// <summary>
-    /// Destroy a snapshot of all matching monster occurrences. Processing
-    /// is all-at-once from the player's perspective: deferred graveyard
-    /// triggers cannot prompt midway through the wipe.
-    /// </summary>
-    private MonsterWipeResult ResolveMonsterWipe(ushort resourceId, int caster,
-        MonsterWipeScope? overrideScope = null,
-        IReadOnlyList<MonsterWipeTarget>? explicitTargets = null)
-    {
-        var targets = explicitTargets ?? (overrideScope is MonsterWipeScope scope
-            ? MonsterWipeRules.TargetsForScope(scope, caster, Monsters, MonsterFaceDown)
-            : MonsterWipeRules.Targets(resourceId, caster, Monsters, MonsterFaceDown));
-        int[] counts = [0, 0];
-        int faceDownDestroyed = 0;
-        deferringFieldRemovalTriggers = true;
-        try
-        {
-            foreach (var target in targets)
-            {
-                if (!ReferenceEquals(Monsters[target.Player, target.Zone], target.Card))
-                    continue;
-                RemoveMonster(target.Player, target.Zone);
-                counts[target.Player]++;
-                if (target.FaceDown) faceDownDestroyed++;
-            }
-        }
-        finally { deferringFieldRemovalTriggers = false; }
-
-        // Includes Sangan/Witch and previously flipped Spear Cretin.
-        // P164/P168 do not fire: this was NOT battle destruction.
-        BeginNextQueuedDeckSearch();
-        return new(resourceId, caster, counts[0], counts[1], faceDownDestroyed);
-    }
 
     private void RemoveMonster(int p, int z, bool destroyedByBattle = false, bool isTribute = false,
         bool isFusionMaterial = false, bool queueLinkedConsequences = false,
@@ -1525,7 +1298,6 @@ public sealed partial class DemoDuel
         changedPosition[player, zone] = false;
         attackDeclarations[player, zone] = 0;
     }
-    private void Damage(int p, int value) => ChangeLife(p, -value);
     private void AdvanceTurn()
     {
         ExpireDrawPhaseSkipOnTurnExit();

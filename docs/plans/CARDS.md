@@ -579,6 +579,30 @@ com entradas paralelas. Próxima fatia: retirar entradas de
 invocação/Set diretas e adaptar apenas os fixtures ativos.
 C12 permanece parcial.
 
+### C12 — Auditoria de estados pendentes e FLIP legado (28/11/2026)
+
+`PendingSpellTrapTarget` não tinha mais produtor (só era limpo): removidos
+o estado, o cancelamento, o ramo da CPU e o seletor morto no App (sem
+mudança visual: o ramo nunca era ativado). `RevealMonsterByEffect`, última
+entrada direta (revelava e mutava na hora), foi removida. `TriggerFlip`
+virou `OpenFlipChoice` e só abre escolhas (destruir, devolver, recuperar,
+recrutar, pares S/T); os casos que mutavam direto (LP, banimento e dano,
+moer, Ladybug, compra opcional, compra e descarte, Morphing Jar e #2) já
+eram tratados antes pela fila e foram apagados, junto com três auxiliares
+mortos (IDE0051). Demo.cs: 1549 → 1325 linhas.
+
+Demais `Pending*` têm produtor e resposta pela fila (seleção para mão ou
+campo, alvos de FLIP, respostas de invocação/ataque, decisões, fusão,
+descarte de fim de turno); a fumaça de 60 duelos não encontra trava.
+Restam duas filas auxiliares de regras, `queuedDeckSearches` e
+`queuedEffectDecisions`: serão absorvidas pelos passos com pausa de A10.
+Manifesto sem reclassificação: os caminhos removidos já não eram usados
+por App/CPU; divergências de cobertura serão corrigidas pelos duelos com
+o executável real (A09).
+
+Validação: suíte ativa 51604 checks, 0 falhas; `scripts/alpha_smoke.sh 1 60`:
+60/60, 1479 ataques. Cinco arquivos históricos saíram da compilação.
+
 ### C12 — Últimas entradas diretas retiradas (28/11/2026)
 
 Removidos de `DemoDuel` os 11 resolvedores internos que só testes

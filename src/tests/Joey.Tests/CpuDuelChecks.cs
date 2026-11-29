@@ -212,12 +212,12 @@ internal static class CpuDuelChecks
             check(choices.Count == 1 && choices[0].Target.Side == enemy &&
                 choices[0].Target.Zone == (field ? DuelZone.FieldSpell : DuelZone.SpellTrap) &&
                 choices[0].Zone == (field ? SpellTrapTargetRules.FieldZone : 0) &&
-                duel.PendingSpellTrapTarget is null && !queue.IsBusy && queue.Trace.Count == baseline,
+                !queue.IsBusy && queue.Trace.Count == baseline,
                 "C12 local target query has no legacy prompt or state mutation");
             var target = choices[0].Target;
             check(new CpuDuelController(side).Step(duel) is
                 { Status: CpuStepStatus.Acted, Action: CpuAction.Selection, Card: null } &&
-                queue.IsBusy && duel.PendingSpellTrapTarget is null && duel.Graveyard(side).Count == 0 &&
+                queue.IsBusy && duel.Graveyard(side).Count == 0 &&
                 duel.TryCaptureCardTarget(enemy, target.Zone, 0, out var stillPresent) && stillPresent == target,
                 "C12 CPU admits exact target, no legacy spend or movement");
             var entry = queue.Trace.Skip(baseline).Single(e => e.Stage == ActionTraceStage.Admitted).Entry;
@@ -232,7 +232,7 @@ internal static class CpuDuelChecks
             gate.Release = true;
             for (int tick = 0; tick < 100 && queue.IsBusy; tick++) queue.Tick();
             check(!queue.IsBusy && queue.Fault is null && duel.Graveyard(side).Single().Id == id &&
-                duel.PendingSpellTrapTarget is null && !duel.TryCaptureCardTarget(enemy, target.Zone, 0, out _) &&
+                !duel.TryCaptureCardTarget(enemy, target.Zone, 0, out _) &&
                 (id == SpellTrapTargetRules.Spiritualism
                     ? duel.HandFor(enemy).Single().Id == targetCard.Id && duel.Graveyard(enemy).Count == 0
                     : duel.Graveyard(enemy).Single().Id == targetCard.Id && duel.HandFor(enemy).Count == 0),

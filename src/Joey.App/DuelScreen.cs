@@ -473,16 +473,13 @@ static partial class Game
 
     static void DrawDuelField(bool blockInput, int attributeUpdates)
     {
-        var pendingTarget = duel.PendingSpellTrapTarget;
         var pendingFlipSpells = duel.PendingFlipSpellTrapTargets;
         bool CanHighlightSpell(int player, int zone) =>
             queuedEquipChoice is not null || ritualBoardChoice is not null ? false :
             queuedSpellTrapSelection is not null ? IsQueuedSpellTrapTarget(player, zone) :
-            pendingTarget is null && pendingFlipSpells is null ||
-            HumanChoice && (pendingTarget?.EligibleTargets.Any(
-                target => target.Player == player && target.Zone == zone) == true ||
-                pendingFlipSpells?.EligibleTargets.Any(
-                    target => target.Player == player && target.Zone == zone) == true);
+            pendingFlipSpells is null ||
+            HumanChoice && pendingFlipSpells.EligibleTargets.Any(
+                target => target.Player == player && target.Zone == zone);
         for (int player = 0; player < 2; player++)
         {
             bool own = player == ViewPlayer;
@@ -504,7 +501,6 @@ static partial class Game
                 }
                 if (own && duel.FieldSpellFaceDown[player] && !blockInput && fissureSelection is null &&
                     queuedSpellTrapSelection is null && queuedEquipChoice is null &&
-                    duel.PendingSpellTrapTarget is null &&
                     PointerPressed(MouseButton.Left) && Hit(fieldRect))
                 {
                     duel.TryQueueFieldSpellActivation(DuelZone.FieldSpell, 0, out message);
@@ -536,7 +532,7 @@ static partial class Game
                     if (ritualBoardChoice is { } ritual
                         ? own && (IsRitualPick(DuelZone.Monster, zone) ||
                             Hit(monsterRect) && ritual.At(DuelZone.Monster, zone) is not null)
-                        : Hit(monsterRect) && pendingTarget is null && queuedSpellTrapSelection is null && !IsJoeySpeaking() &&
+                        : Hit(monsterRect) && queuedSpellTrapSelection is null && !IsJoeySpeaking() &&
                             (fissureSelection is null || IsFissureTarget(player, zone)) &&
                             (queuedEquipChoice is null || IsQueuedEquipTarget(player, zone)))
                         DrawFieldSelectionFrame(geometry, own);
@@ -582,7 +578,6 @@ static partial class Game
                     DrawEffectStamp(DatGraphics.AttackSword, NativeAttackFrame.SwordAnchor(zone, own),
                         0, 0x10000, 0xa0);
                 if (blockInput || queuedSpellTrapSelection is not null || queuedEquipChoice is not null ||
-                    duel.PendingSpellTrapTarget is not null ||
                     !PointerPressed(MouseButton.Left)) continue;
                 if (fissureSelection is { } fissure)
                 {
@@ -667,13 +662,6 @@ static partial class Game
         }
     }
 
-    static void ReadSpellTrapTarget(PendingSpellTrapTarget pending)
-    {
-        // No legacy activation may resolve. Cancellation only clears the prompt.
-        message = "Legacy Spell/Trap selection is unsupported.";
-        if (Raylib.IsKeyPressed(KeyboardKey.Backspace))
-            duel.CancelSpellTrapTarget(out message);
-    }
     static void DrawDuelHand()
     {
         var visible = VisibleHand(ViewPlayer);
@@ -735,7 +723,6 @@ static partial class Game
         bool turnInput = labSession is null && !ConsoleCapturesInput && !visualReviewPaused && !showingMotion && !alphaBlocked && CanPlayTurn && pendingOwner is null;
         bool actionInput = turnInput && CanPlayMainOrBattle;
         bool choiceInput = !ConsoleCapturesInput && !visualReviewPaused && !showingMotion && !alphaBlocked && HumanChoice;
-        var spellTarget = duel.PendingSpellTrapTarget;
         var flipSpellTarget = duel.PendingFlipSpellTrapTargets;
         Raylib.DrawTexture(graphics.Texture(DatGraphics.DuelDetailBackground), 0, 0, Color.White);
         if (duelTheme.Board is Texture2D board)
@@ -781,7 +768,6 @@ static partial class Game
         choiceInput &= queuedDuel?.IsBusy != true;
         bool flipInput = choiceInput && duel.PendingFlipTarget is not null;
         if (choiceInput && flipSpellTarget is not null) ReadFlipSpellTrapTarget(flipSpellTarget);
-        else if (choiceInput && spellTarget is not null) ReadSpellTrapTarget(spellTarget);
         DrawDuelField(handInput || (!actionInput && !flipInput) || selectingCard ||
             selectingQueuedSpellTrap || queuedSpellTrapSelection is not null ||
             selectingQueuedEquip || queuedEquipChoice is not null || banishSummonChoice is not null ||
@@ -837,8 +823,7 @@ static partial class Game
         else if (choiceInput && duel.PendingFlipSpellTrapTargets is { } chooseSpells)
             Label($"Select 2 {(chooseSpells.RequireFaceDown ? "Set " : "")}S/T: " +
                   $"{duel.SelectedFlipSpellTrapTargets.Count}/2", 10, 587, 11, Gold);
-        else if (choiceInput && duel.PendingSpellTrapTarget is not null ||
-                 actionInput && queuedSpellTrapSelection is not null)
+        else if (actionInput && queuedSpellTrapSelection is not null)
             Label("Choose a Spell or Trap (Backspace cancels)", 10, 587, 11, Gold);
         else if (actionInput && ritualBoardChoice is { } ritual)
             Label($"Ritual: {ritual.Selection.RemainingLevel} levels left. Right-click: {(ritual.Defense ? "DEF" : "ATK")}. Backspace cancels.",

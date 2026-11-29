@@ -11,7 +11,7 @@ public sealed partial class DemoDuel
         (IsElementalRecruitment(pending) || IsSameNameRecruitment(pending)) &&
         PendingFlipTarget is null && PendingFlipSpellTrapTargets is null &&
         PendingSummonResponse is null && PendingAttackResponse is null &&
-        PendingEffectDecision is null && PendingSpellTrapTarget is null &&
+        PendingEffectDecision is null &&
         PendingFusionSummon is null && !deferringFieldRemovalTriggers && PendingEndDiscards == 0;
 
     private static bool IsElementalRecruitment(PendingCardSelection pending) =>

@@ -5,9 +5,6 @@ public sealed record DemoSpellTrapTarget(int Player, int Zone, Card Card)
     public bool IsFieldZone => Zone == SpellTrapTargetRules.FieldZone;
 }
 
-public sealed record PendingSpellTrapTarget(int Owner, Card Spell, int SourceIndex,
-    bool FromSet, IReadOnlyList<DemoSpellTrapTarget> EligibleTargets);
-
 public static class SpellTrapTargetRules
 {
     public const ushort MysticalSpaceTyphoon = 1079;

@@ -53,7 +53,7 @@ public sealed class CpuDuelController
     public static int? PendingOwner(DemoDuel duel) =>
         duel.PendingEffectDecision?.Owner ?? duel.PendingCardSelection?.Owner ??
         duel.PendingFlipSpellTrapTargets?.Owner ??
-        duel.PendingFlipTarget?.Owner ?? duel.PendingSpellTrapTarget?.Owner ?? duel.PendingFusionSummon?.Owner ??
+        duel.PendingFlipTarget?.Owner ?? duel.PendingFusionSummon?.Owner ??
         (duel.PendingSummonResponse is { } summon ? summon.EligibleTraps[0].Owner :
         duel.PendingAttackResponse is { } attack ? attack.EligibleTraps[0].Owner : null);
 
@@ -122,8 +122,6 @@ public sealed class CpuDuelController
             return Act(CpuAction.Response, (out string m) =>
                 duel.TryQueueAttackResponse(attack, trap, out m, ActionOrigin.Cpu));
         }
-        if (duel.PendingSpellTrapTarget is not null)
-            return Idle(CpuStepStatus.Blocked, "Legacy Spell/Trap selection is unsupported.");
         if (duel.PendingFusionSummon is { } fusion)
         {
             var option = fusion.Options.MaxBy(option => option.Result.Attack)!;

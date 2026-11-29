@@ -140,7 +140,7 @@ public sealed partial class DemoDuel
         PendingFlipTarget is { } pending && SupportsQueuedMonsterSelection(pending) &&
         PendingFlipSpellTrapTargets is null && PendingCardSelection is null &&
         PendingSummonResponse is null && PendingAttackResponse is null &&
-        PendingEffectDecision is null && PendingSpellTrapTarget is null &&
+        PendingEffectDecision is null &&
         PendingFusionSummon is null && !deferringFieldRemovalTriggers && PendingEndDiscards == 0;
 
     public IReadOnlyList<QueuedMonsterFlipCandidate> QueuedMonsterFlipCandidates()

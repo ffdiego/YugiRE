@@ -50,7 +50,7 @@ public sealed partial class DemoDuel
         PendingCardSelection is { } request && IsHandManipulationRequest(request) &&
         PendingFlipTarget is null && PendingFlipSpellTrapTargets is null &&
         PendingSummonResponse is null && PendingAttackResponse is null &&
-        PendingEffectDecision is null && PendingSpellTrapTarget is null &&
+        PendingEffectDecision is null &&
         PendingFusionSummon is null && !deferringFieldRemovalTriggers && PendingEndDiscards == 0;
 
     private bool TryGetHandManipulationTarget(PendingCardSelection request, int index, out CardTarget target)

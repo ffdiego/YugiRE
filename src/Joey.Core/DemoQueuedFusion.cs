@@ -13,7 +13,7 @@ public sealed partial class DemoDuel
         PendingFlipTarget is null && PendingFlipSpellTrapTargets is null &&
         PendingCardSelection is null && PendingSummonResponse is null &&
         PendingAttackResponse is null && PendingEffectDecision is null &&
-        PendingSpellTrapTarget is null && !deferringFieldRemovalTriggers;
+        !deferringFieldRemovalTriggers;
 
     public bool TryQueueFusionSummon(PendingFusionSummon request, int deckIndex,
         IReadOnlyList<FusionMaterial> materials, out string message, bool defense = false,
