@@ -137,7 +137,6 @@ internal sealed record FinishRitualSummonCommand(int Side) : DuelCommand(Side);
 internal sealed record PrepareGraveyardBanishSummonCommand(int Side, CardTarget Source, int Slot, bool Defense, CardTarget First, CardTarget? Second, CardTarget? Third) : DuelCommand(Side);
 internal sealed record FinishGraveyardBanishSummonCommand(int Side) : DuelCommand(Side);
 internal sealed record ResolveSameNameRecruitmentCommand(int Side, PendingCardSelection Request, CardTarget? First, CardTarget? Second, int? SingleSlot) : DuelCommand(Side);
-internal sealed record ResolveDeckRecruitmentCommand(int Side, PendingCardSelection Request, CardTarget? Target, int? Slot) : DuelCommand(Side);
 internal sealed record ResolveDeckSearchCommand(int Side, PendingCardSelection Request, CardTarget? Target) : DuelCommand(Side);
 internal sealed record FinishDeckSearchCommand(int Side) : DuelCommand(Side);
 internal sealed record ResolveGraveyardRevivalCommand(int Side, PendingCardSelection Request, CardTarget Target, int Slot, bool FaceDownDefense) : DuelCommand(Side);
@@ -371,12 +370,6 @@ internal static class DuelCommandValidation
                     throw new ArgumentException("Invalid same-name recruitment choice.");
                 foreach (var copy in new CardTarget?[] { sameName.First, sameName.Second }.OfType<CardTarget>())
                     Target(copy, sameName.Side, DuelZone.Deck);
-                break;
-            case ResolveDeckRecruitmentCommand recruit when recruit.Request is not null && recruit.Request.Owner == recruit.Side:
-                if (recruit.Target is { } recruitPick && recruit.Slot is >= 0 and < 5)
-                    Target(recruitPick, recruit.Side, DuelZone.Deck);
-                else if (recruit.Target is not null || recruit.Slot is not null)
-                    throw new ArgumentException("Invalid recruitment choice.");
                 break;
             case MoveToHandCommand move:
                 Target(move.Source, move.Side, DuelZone.Graveyard, DuelZone.Deck);

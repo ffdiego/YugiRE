@@ -104,6 +104,14 @@ public sealed partial class DemoDuel
                     var options = ChoiceOptions(choose);
                     if (options.Count == 0) { choose.Chosen = null; continue; }
                     return new(commands, opened => OpenCardChoice(source, choose, options, steps, after));
+                case Joey.Cards.SpecialSummon summon:
+                    // One at a time, so each summon takes the first zone still free.
+                    if (commands.Count > 0) return new(commands, flushed => RunSteps(source, Prepend(summon, steps), after));
+                    int owner = summon.Card.Side;
+                    int slot = Enumerable.Range(0, 5).FirstOrDefault(z => Monsters[owner, z] is null, -1);
+                    if (slot < 0 || !TryCaptureCardTarget(owner, ToDuelZone(summon.Card.Zone), summon.Card.Index, out var recruit))
+                        continue;
+                    return new([new SpecialSummonCommand(owner, recruit, slot, FaceDownDefense: summon.FaceDownDefense)], Resume());
                 case Joey.Cards.Destroy destroy:
                     if (!TryCaptureCardTarget(destroy.Monster.Side, DuelZone.Monster, destroy.Monster.Slot, out var doomed))
                         continue;
@@ -116,6 +124,12 @@ public sealed partial class DemoDuel
             }
         }
         return new(commands, after is null ? null : finished => after());
+    }
+
+    private static IEnumerator<EffectStep> Prepend(EffectStep first, IEnumerator<EffectStep> rest)
+    {
+        yield return first;
+        while (rest.MoveNext()) yield return rest.Current;
     }
 
     private IReadOnlyList<DuelCommand> PlanStep(EffectStep step)
@@ -144,6 +158,8 @@ public sealed partial class DemoDuel
             case RevealFaceUp inPlace:
                 return TryCaptureCardTarget(inPlace.Monster.Side, DuelZone.Monster, inPlace.Monster.Slot, out var faceDown)
                     ? [new RevealFaceUpAttackCommand(inPlace.Monster.Side, faceDown, ToAttack: false)] : [];
+            case Joey.Cards.ShuffleDeck shuffle:
+                return [new ShuffleDeckCommand(shuffle.Side)];
             case AddToHand toHand:
                 return PlanZoneCardStep(toHand.Card, banish: false);
             case Joey.Cards.Banish banish:

@@ -805,3 +805,23 @@ do Backup Soldier e 63 do Skull Lair pela CPU. Próximo: migrar Spear Cretin,
 recrutador de mesmo nome e buscador de ritual para esse passo e retirar as
 filas auxiliares do C12.
 
+### A10.13 — Gatilhos de cemitério pelo evento; fila antiga sem buscas/recrutamentos (29/11/2026)
+
+O evento `MonsterSentToGraveyard` agora roda o `OnSentToGraveyard` da própria
+carta (antes das respostas de armadilha) pelos passos genéricos. Sangan e Witch
+(`DeckSearcher`), os recrutadores por atributo e os de mesmo nome (classes novas
+Nimble Momonga e Giant Germ, `SameNameRecruiter`) usam `ChooseFromDeck`,
+`AddToHand`, `SpecialSummon` e `ShuffleDeck`. Removidos do Core: os passos
+`SearchDeckToHand`/`RecruitFromDeck`, `BattleSameNameRecruiter`/`BattleSameNameLifeChange`
+(LP alterado direto na remoção), a abertura de buscas/recrutamentos pela
+`queuedDeckSearches`, o efeito de LP planejado no combate e todo o caminho
+`TryQueueDeckRecruitment`/`ResolveDeckRecruitmentCommand`. O console responde
+escolhas de zona por `select-hand INDEX...|decline`.
+
+Mudança de comportamento: o monstro recrutado vai para o primeiro slot livre (o
+fluxo antigo permitia escolher o slot). Validação: suíte ativa 51649 checks,
+0 falhas (testes de console e fila adaptados à escolha de zona);
+`scripts/alpha_smoke.sh 1 60`: 60/60, 1028 ataques (igual ao estado anterior).
+Restam na fila antiga: Spear Cretin, busca de ritual, Revival Jam e a compra do
+Skelengel com a fila bloqueada.
+

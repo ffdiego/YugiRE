@@ -12,7 +12,7 @@ public sealed partial class DemoDuel
         request is { Destination: CardSelectionDestination.Hand, MaxSelections: 1 } &&
         (request.Source == CardSelectionSource.Deck &&
             ((request.MinSelections == 1 &&
-                (request.FromCardEffect ||
+                (
                  DeckSearchSpellRules.Filter(request.EffectResourceId) == request.Filter)) ||
              (request.MinSelections == 0 &&
                 RitualSearchRules.OnNormalOrFlipSummon(request.EffectResourceId) == request.Filter)) ||

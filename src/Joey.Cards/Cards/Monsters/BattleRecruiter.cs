@@ -7,9 +7,13 @@ public abstract class BattleRecruiter(CardAttribute attribute) : EffectMonster
 {
     public override IEnumerable<EffectStep> OnSentToGraveyard(EffectContext ctx)
     {
-        if (ctx.From == CardZone.Field && ctx.DestroyedByBattle)
-            yield return ctx.RecruitFromDeck(card =>
-                card.IsMonster && card.Attack <= 1500 && card.Attribute == attribute);
+        if (ctx.From != CardZone.Field || !ctx.DestroyedByBattle || ctx.FreeMonsterZones == 0) yield break;
+        var pick = ctx.ChooseFromDeck(card => card.IsMonster && card.Attack <= 1500 && card.Attribute == attribute,
+            min: 0, max: 1, card => card.Attack);
+        yield return pick;
+        foreach (var card in pick.Chosen) yield return ctx.SpecialSummon(card);
+        // The Deck was searched: it is shuffled afterwards, as in the previous sandbox flow.
+        if (pick.Chosen.Count > 0) yield return ctx.ShuffleDeck(ctx.Owner);
     }
 }
 

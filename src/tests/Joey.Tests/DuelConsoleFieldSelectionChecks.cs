@@ -92,20 +92,17 @@ internal static class DuelConsoleFieldSelectionChecks
             check(!Complete(console) && Run(console).Status==DuelScriptStatus.WaitingForDecision,
                 "A06 even empty script cannot complete at field prompt");
             check(d.TryCaptureCardTarget(0,DuelZone.Deck,2,out var first),"A06 track selected first copy");
+            // Card-class Deck choices (A10): picks by source index; the monster takes the first free zone.
             if(id==1123)
-                check(!console.Execute("select-recruit batch 2 0").Success &&
-                    console.Execute("select-recruit 2 4").Enqueued,"A06 elemental recruit uses explicit slot");
+                check(!console.Execute("select-hand 2 0").Success &&
+                    console.Execute("select-hand 2").Enqueued,"A06 elemental recruit takes one pick");
             else
-                check(!console.Execute("select-recruit batch 2 2").Success &&
-                    !console.Execute("select-recruit 2 4").Success &&
-                    console.Execute("select-recruit batch 2 0").Enqueued,"A06 same-name batch accepts distinct indices");
-            console.Queue.Tick();
-            gate.Release=false; console.Queue.Tick(); console.Queue.Tick();
-            int firstSlot=id==1123?4:0;
-            check(console.Queue.IsBusy && d.TryCaptureCardTarget(0,DuelZone.Monster,firstSlot,out var moved) &&
-                moved.Occurrence==first.Occurrence && d.DeckCount(0)==2 &&
-                !console.Queue.Trace.Any(t=>t.Entry.Command is ShuffleDeckCommand),"A06 first recruit gates later movement and shuffle");
+                check(!console.Execute("select-hand 2 2").Success &&
+                    console.Execute("select-hand 2 0").Enqueued,"A06 same-name batch accepts distinct indices");
             gate.Release=true; Drain(console.Queue);
+            int firstSlot=0;
+            check(d.TryCaptureCardTarget(0,DuelZone.Monster,firstSlot,out var moved) && moved.Occurrence==first.Occurrence,
+                "A06 the first pick is Special Summoned first");
             check(Complete(console) && d.DeckCount(0)==(id==1123?2:1) &&
                 console.Queue.Trace.Count(t=>t.Stage==ActionTraceStage.Executed && t.Entry.Command is ShuffleDeckCommand)==1 &&
                 d.MonsterFaceDown[0,firstSlot]==(id==1115),"A06 correct recruit count, pose and single shuffle");

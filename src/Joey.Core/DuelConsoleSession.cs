@@ -30,7 +30,8 @@ public sealed partial class DuelConsoleSession
     }
 
     private PendingCardSelection? PendingHandSelection =>
-        duel.PendingCardSelection is { MaxSelections: 1 } request && duel.UsesQueuedHandSelection(request)
+        duel.PendingCardSelection is { } request &&
+        (request.MaxSelections == 1 && duel.UsesQueuedHandSelection(request) || duel.UsesZoneChoice(request))
             ? request
             : null;
 
@@ -455,6 +456,20 @@ public sealed partial class DuelConsoleSession
     {
         if (PendingHandSelection is not { } request)
             return new(false, "No pending hand selection available.");
+        // A card-class Deck/Graveyard choice (A10): one or more source indices, or decline.
+        if (duel.UsesZoneChoice(request))
+        {
+            var picks = new List<int>();
+            if (words.Length < 2) return new(false, "Expected select-hand INDEX [INDEX...]|decline.");
+            if (words[1] != "decline")
+                foreach (var word in words.Skip(1))
+                {
+                    if (!Index(word, out int pick)) return new(false, "Choose listed source indices.");
+                    picks.Add(pick);
+                }
+            bool admitted = duel.TrySubmitZoneChoice(request, picks, out string zoneMessage, ActionOrigin.Console);
+            return new(admitted, zoneMessage, admitted);
+        }
         if (words.Length != 2)
             return new(false, "Expected select-hand INDEX|decline.");
 

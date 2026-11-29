@@ -35,10 +35,6 @@ public sealed partial class DemoDuel
     private bool queuedBattleRemovalSelectionOpening;
     private PendingCardSelection? queuedBattleRemovalSelectionRequest;
 
-    private static bool HasBattleRemovalDeckSelection(Card card) => card.IsMonster &&
-        (CardEffects.DeckRecruitOnBattleLoss(card) is not null ||
-            CardSelectionRules.BattleSameNameRecruiter(card.Id) ||
-            CardEffects.DeckSearchOnLeavingField(card) is not null);
 
     // Battle denylist (A06): every tracked monster attacks, is attacked and stands
     // by; an unimplemented battle effect simply does not occur. Only a face-down
@@ -469,14 +465,6 @@ public sealed partial class DemoDuel
             queuedBattleEquipmentRemovals.Add(equipmentDestroy.Target);
             batch.Add(equipmentDestroy);
         }
-        if (CardSelectionRules.BattleSameNameLifeChange(removed.Card.Id, removed.Target.Side) is { } lifeChange)
-        {
-            DuelCommand effect = lifeChange.Delta > 0
-                ? new HealCommand(lifeChange.Side, lifeChange.Delta)
-                : new DamageCommand(lifeChange.Side, -lifeChange.Delta);
-            queuedBattlePostRemovalEffects.Enqueue(effect);
-            batch.Add(effect);
-        }
         if (survivor is not null && BattleDestructionStatChange(survivor.Card, removed.Card) != default &&
             TryResolveCardTarget(survivor.Target, out _, out _))
         {
@@ -549,10 +537,7 @@ public sealed partial class DemoDuel
     private void RefreshQueuedBattleRemovalSelectionRequest()
     {
         queuedBattleRemovalSelectionRequest = PendingCardSelection is { } next &&
-            (IsElementalRecruitment(next) || IsSpearCretinRevival(next) ||
-                CardSelectionRules.BattleSameNameRecruiter(next.EffectResourceId) && IsSameNameRecruitment(next) ||
-                UsesQueuedHandSelection(next) && next.FromCardEffect)
-            ? next : null;
+            IsSpearCretinRevival(next) ? next : null;
     }
 
     private CommandResult FinishQueuedBattleRemoval(FinishBattleRemovalCommand command,IActionCommandSink followups)
@@ -563,15 +548,10 @@ public sealed partial class DemoDuel
         // Preserve the Card reference for effects triggered by its arrival.
         int owner = OwnerOr(r.Card, command.Side);
         graves[owner].Add(r.Card);
-        RaiseEvent(new(DuelEventKind.MonsterSentToGraveyard, owner) { ByBattle = true, Card = CardEffects.Info(r.Card) });
+        RaiseEvent(new(DuelEventKind.MonsterSentToGraveyard, owner) { ByBattle = true, Card = CardEffects.Info(r.Card) }, r.Card);
         queuedBattleRemoved[command.Role]=null;
         if (!GameOver)
         {
-            if (HasBattleRemovalDeckSelection(r.Card))
-            {
-                queuedDeckSearches.Enqueue((owner,r.Card,true,false,false));
-                queuedBattleRemovalSelectionOpening = true;
-            }
             if (QueueSpearCretinRevival(owner, r.Card, r.WasFlipped, destroyedByBattle: true))
                 queuedBattleRemovalSelectionOpening = true;
         }

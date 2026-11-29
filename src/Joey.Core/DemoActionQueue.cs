@@ -403,8 +403,6 @@ public sealed partial class DemoDuel
                 return FinishGraveyardBanishSummon(finishBanishSummon.Side);
             if (command is ResolveSameNameRecruitmentCommand sameName)
                 return ResolveSameNameRecruitment(sameName, followups);
-            if (command is ResolveDeckRecruitmentCommand recruit)
-                return ResolveDeckRecruitment(recruit, followups);
             if (command is ResolveDeckSearchCommand search)
                 return ResolveDeckSearch(search, followups);
             if (command is FinishDeckSearchCommand finishSearch)
@@ -2021,16 +2019,6 @@ public sealed partial class DemoDuel
             return new(CommandOutcome.Applied);
         }
 
-        private CommandResult ResolveDeckRecruitment(ResolveDeckRecruitmentCommand answer, IActionCommandSink followups)
-        {
-            if (reservedDeckSearchOwner is not null || followups is not IActionBatchSink { PendingCount: 0 } queue ||
-                !duel.TryPlanQueuedDeckRecruitment(answer.Request, answer.Target, answer.Slot))
-                return new(CommandOutcome.Rejected, "Recruitment request, target or slot changed.");
-            DuelCommand? movement = answer.Target is { } target && answer.Slot is int slot
-                ? new SpecialSummonCommand(answer.Side, target, slot) : null;
-            ReserveDeckTransfer(answer.Side, movement is null ? [] : [movement], queue);
-            return new(CommandOutcome.Applied);
-        }
 
         private CommandResult ResolveSameNameRecruitment(ResolveSameNameRecruitmentCommand answer, IActionCommandSink followups)
         {

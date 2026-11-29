@@ -22,9 +22,9 @@ public sealed partial class DemoDuel
     private bool admittingCardChoice;
 
     // Card events raised by state changes; the executor offers responses after each command.
-    private readonly List<DuelEventView> raisedEvents = [];
+    private readonly List<(DuelEventView View, Card? Card)> raisedEvents = [];
 
-    private void RaiseEvent(DuelEventView e) => raisedEvents.Add(e);
+    private void RaiseEvent(DuelEventView e, Card? card = null) => raisedEvents.Add((e, card));
 
     private void RaiseMonsterEvent(DuelEventKind kind, int side, int slot, bool specialSummon = false)
     {
@@ -38,7 +38,18 @@ public sealed partial class DemoDuel
         if (raisedEvents.Count == 0) return;
         var events = raisedEvents.ToArray();
         raisedEvents.Clear();
-        foreach (var e in events) OfferEventResponses(e, followups);
+        foreach (var (e, card) in events)
+        {
+            // The card's own trigger first (e.g. Sangan), then the Trap response window.
+            if (e.Kind == DuelEventKind.MonsterSentToGraveyard && card is not null &&
+                CardRegistry.For(card.Id) is EffectMonster monster)
+            {
+                var ctx = new Joey.Cards.EffectContext(CardEffects.Info(card), e.Side, CardZone.Field, e.ByBattle) { Board = Board() };
+                var steps = monster.OnSentToGraveyard(ctx).GetEnumerator();
+                followups.ScheduleContinuation(start => RunSteps(card, steps));
+            }
+            OfferEventResponses(e, followups);
+        }
     }
 
     private List<CardChoiceOption> ChoiceOptions(ChooseMonster choose)

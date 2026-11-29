@@ -58,11 +58,9 @@ public sealed partial class DuelConsoleSession
         }
         else return new(false, "Expected select-recruit INDEX SLOT|batch INDEX [INDEX]|decline.");
 
-        string message;
-        bool accepted = sameName
-            ? duel.TryQueueSameNameRecruitment(request, targets, out message, destination, ActionOrigin.Console)
-            : duel.TryQueueDeckRecruitment(request, targets.Count == 0 ? null : targets[0],
-                destination, out message, ActionOrigin.Console);
+        string message = "No pending same-name recruitment.";
+        bool accepted = sameName &&
+            duel.TryQueueSameNameRecruitment(request, targets, out message, destination, ActionOrigin.Console);
         return new(accepted, message, accepted);
     }
 

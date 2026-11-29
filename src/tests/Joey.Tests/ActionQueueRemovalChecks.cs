@@ -80,7 +80,7 @@ internal static class ActionQueueRemovalChecks
                     $"A02 P{caster}: real wipe preserves own field, then exposes Sangan search");
                 var wipeTrace = queue.Trace.ToArray();
                 var sanganRequest = duel.PendingCardSelection!;
-                check(duel.TrySubmitQueuedHandSelection(sanganRequest, sanganRequest.EligibleCards.Single().SourceIndex,
+                check(duel.TrySubmitZoneChoice(sanganRequest, [sanganRequest.EligibleCards.Single().SourceIndex],
                         out _, ActionOrigin.Test), $"A02 P{caster}: Sangan search admitted through the queue");
                 Drain(queue);
                 check(duel.HandFor(opponent).Single() == normal, $"A02 P{caster}: Sangan search resolves");

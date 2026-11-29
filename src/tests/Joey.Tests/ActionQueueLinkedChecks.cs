@@ -129,7 +129,7 @@ internal static class ActionQueueLinkedChecks
         bool blocked = false;
         try { sq.Enqueue(new DrawCommand(0)); } catch (InvalidOperationException) { blocked = true; }
         check(blocked && search.PendingCardSelection is { } searchRequest &&
-            search.TrySubmitQueuedHandSelection(searchRequest, searchRequest.EligibleCards.Single().SourceIndex,
+            search.TrySubmitZoneChoice(searchRequest, [searchRequest.EligibleCards.Single().SourceIndex],
                 out _, ActionOrigin.Test),
             "A02 a pending choice blocks new admissions until its queued answer");
     }

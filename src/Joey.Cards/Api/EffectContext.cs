@@ -7,8 +7,6 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
 
     public int Opponent => 1 - Owner;
 
-    public EffectStep SearchDeckToHand(Func<CardInfo, bool> filter) => new SearchDeckToHand(filter);
-    public EffectStep RecruitFromDeck(Func<CardInfo, bool> filter) => new RecruitFromDeck(filter);
     public EffectStep Draw(int side, int count = 1) => new Draw(side, count);
     public EffectStep GainLifePoints(int side, int amount) => new GainLifePoints(side, amount);
     public EffectStep Damage(int side, int amount) => new Damage(side, amount);
@@ -20,6 +18,16 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     /// <summary>Let this card's owner pick cards from their own Graveyard.</summary>
     public ChooseFromZone ChooseFromGraveyard(Func<CardInfo, bool> filter, int min, int max, Func<CardInfo, int> cpuPrefers) =>
         new(Owner, Owner, CardZone.Graveyard, filter, min, max, cpuPrefers);
+
+    /// <summary>Let this card's owner pick cards from their own Deck.</summary>
+    public ChooseFromZone ChooseFromDeck(Func<CardInfo, bool> filter, int min, int max, Func<CardInfo, int> cpuPrefers) =>
+        new(Owner, Owner, CardZone.Deck, filter, min, max, cpuPrefers);
+
+    public EffectStep SpecialSummon(ZoneCard card, bool faceDownDefense = false) => new SpecialSummon(card, faceDownDefense);
+    public EffectStep ShuffleDeck(int side) => new ShuffleDeck(side);
+
+    /// <summary>Free Monster Zones on this card's owner's side.</summary>
+    public int FreeMonsterZones => 5 - Board.MonstersOf(Owner).Count();
 
     public EffectStep AddToHand(ZoneCard card) => new AddToHand(card);
     public EffectStep Banish(ZoneCard card) => new Banish(card);

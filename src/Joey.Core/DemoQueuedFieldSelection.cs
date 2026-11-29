@@ -7,7 +7,7 @@ public sealed partial class DemoDuel
         ReferenceEquals(PendingCardSelection, request) &&
         request.Destination == CardSelectionDestination.Field &&
         (request.Source == CardSelectionSource.Deck && request.MinSelections == 0 &&
-            (IsElementalRecruitment(request) || IsSameNameRecruitment(request)) ||
+            IsSameNameRecruitment(request) ||
          IsSpearCretinRevival(request) || IsRevivalSpellRequest(request));
 
     /// <summary>Capture a displayed occurrence, without staging game state.</summary>
@@ -47,10 +47,7 @@ public sealed partial class DemoDuel
         if (request.Source == CardSelectionSource.Graveyard)
             return targets.Count == 1 && TryQueueGraveyardRevival(request, targets[0], slot,
                 faceDownDefense, out message, origin);
-        if (IsSameNameRecruitment(request))
-            return TryQueueSameNameRecruitment(request, targets, out message,
-                request.MaxSelections == 1 && targets.Count == 1 ? slot : null, origin);
-        return TryQueueDeckRecruitment(request, targets.Count == 1 ? targets[0] : null,
-            targets.Count == 1 ? slot : null, out message, origin);
+        return TryQueueSameNameRecruitment(request, targets, out message,
+            request.MaxSelections == 1 && targets.Count == 1 ? slot : null, origin);
     }
 }

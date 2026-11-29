@@ -5,9 +5,6 @@ namespace Joey.Cards;
 [CardId(573)]
 public sealed class WitchOfTheBlackForest : EffectMonster
 {
-    public override IEnumerable<EffectStep> OnSentToGraveyard(EffectContext ctx)
-    {
-        if (ctx.From == CardZone.Field)
-            yield return ctx.SearchDeckToHand(card => card.IsMonster && card.Defense <= 1500);
-    }
+    public override IEnumerable<EffectStep> OnSentToGraveyard(EffectContext ctx) =>
+        DeckSearcher.Search(ctx, card => card.IsMonster && card.Defense <= 1500);
 }

@@ -1127,54 +1127,6 @@ public sealed partial class DemoDuel
                 return;
             }
 
-            var cardSearch = CardEffects.DeckSearchOnLeavingField(source, owner, destroyedByBattle);
-            var recruit = destroyedByBattle ? CardEffects.DeckRecruitOnBattleLoss(source, owner) : null;
-            byte? attribute = null;
-            bool sameName = destroyedByBattle &&
-                CardSelectionRules.BattleSameNameRecruiter(source.Id);
-            CardSelectionFilter filter;
-            CardSelectionDestination destination;
-            int minimum;
-            ushort? requiredId = null;
-            CardSelectionPosition summonPosition = CardSelectionPosition.FaceUpAttack;
-            Func<Card, bool>? predicate = null;
-            if (cardSearch is not null)
-            {
-                filter = CardSelectionFilter.CardEffect;
-                predicate = CardEffects.Predicate(cardSearch);
-                destination = CardSelectionDestination.Hand;
-                minimum = 1;
-            }
-            else if (recruit is not null && empty > 0)
-            {
-                filter = CardSelectionFilter.CardEffect;
-                predicate = CardEffects.Predicate(recruit);
-                destination = CardSelectionDestination.Field;
-                minimum = 0;
-            }
-            else if (sameName && empty > 0)
-            {
-                filter = CardSelectionFilter.SameNameMonster;
-                destination = CardSelectionDestination.Field;
-                minimum = 0;
-                requiredId = source.Id;
-                if (source.Id == CardSelectionRules.NimbleMomonga)
-                    summonPosition = CardSelectionPosition.FaceDownDefense;
-            }
-            else continue;
-
-            var deck = decks[owner].ToArray();
-            IReadOnlyList<CardSelectionCandidate> eligible = predicate is null
-                ? CardSelectionRules.Candidates(deck, filter, attribute, requiredId)
-                : deck.Select((card, index) => new CardSelectionCandidate(index, card)).Where(c => predicate(c.Card)).ToArray();
-            if (eligible.Count == 0) continue;
-            int maximum = sameName ? Math.Min(2, Math.Min(empty, eligible.Count)) : 1;
-            if (maximum == 0) continue;
-            selectedBatchIndices.Clear();
-            PendingCardSelection = new(owner, CardSelectionSource.Deck, destination,
-                filter, eligible, minimum, maximum, source.Id, attribute,
-                RequiredResourceId: requiredId, SummonPosition: summonPosition, Predicate: predicate);
-            return;
         }
     }
 
@@ -1226,7 +1178,7 @@ public sealed partial class DemoDuel
         int owner = OwnerOr(removed, p);
         graves[owner].Add(removed);
         RaiseEvent(new(DuelEventKind.MonsterSentToGraveyard, owner)
-            { ByBattle = destroyedByBattle, Card = CardEffects.Info(removed) });
+            { ByBattle = destroyedByBattle, Card = CardEffects.Info(removed) }, removed);
         ClearMonsterSlot(p, z, removeEquipment: !queueLinkedConsequences);
 
         // A separate sent-from-field-to-Graveyard effect. The legacy P065
@@ -1236,13 +1188,6 @@ public sealed partial class DemoDuel
         if (!queueLinkedConsequences && ImmortalThunderRules.LosesLifeOnFieldToGraveyard(removed.Id, previouslyFlipped))
             ChangeLife(p, -ImmortalThunderRules.GraveyardLifeLoss);
 
-        if (destroyedByBattle && CardSelectionRules.BattleSameNameLifeChange(removed.Id, p) is { } lifeChange)
-            ChangeLife(lifeChange.Side, lifeChange.Delta);
-
-        if (CardEffects.DeckSearchOnLeavingField(removed, owner, destroyedByBattle) is not null ||
-            destroyedByBattle && (CardEffects.DeckRecruitOnBattleLoss(removed, owner) is not null ||
-                                  CardSelectionRules.BattleSameNameRecruiter(removed.Id)))
-            queuedDeckSearches.Enqueue((owner, removed, destroyedByBattle, false, false));
 
         QueueSpearCretinRevival(owner, removed, previouslyFlipped, destroyedByBattle);
         if (destroyedByBattle && removed.Id == RevivalJamRules.ResourceId &&

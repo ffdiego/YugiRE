@@ -28,11 +28,16 @@ public sealed class Sangan : EffectMonster
 {
     public override IEnumerable<EffectStep> OnSentToGraveyard(EffectContext ctx)
     {
-        if (ctx.From == CardZone.Field)
-            yield return ctx.SearchDeckToHand(card => card.IsMonster && card.Attack <= 1500);
+        if (ctx.From != CardZone.Field) yield break;
+        var pick = ctx.ChooseFromDeck(card => card.IsMonster && card.Attack <= 1500, min: 1, max: 1, card => card.Attack);
+        yield return pick;
+        foreach (var card in pick.Chosen) yield return ctx.AddToHand(card);
+        if (pick.Chosen.Count > 0) yield return ctx.ShuffleDeck(ctx.Owner);
     }
 }
 ```
+
+(No código real, Sangan e Witch compartilham esse corpo em `DeckSearcher.Search`.)
 
 Não é preciso registrar a carta em outro lugar: o `CardRegistry` encontra
 toda classe com `[CardId]`. Monstro sem efeito não precisa de classe.
@@ -53,7 +58,7 @@ toda classe com `[CardId]`. Monstro sem efeito não precisa de classe.
 
 | Gancho | Passos suportados | Cartas |
 | --- | --- | --- |
-| `OnSentToGraveyard` (do campo) | `SearchDeckToHand` | Sangan, Witch of the Black Forest |
+| `OnSentToGraveyard` (do campo) | `ChooseFromDeck`, `AddToHand`, `SpecialSummon`, `ShuffleDeck`, LP/dano | Sangan, Witch of the Black Forest, recrutadores por atributo, Nimble Momonga, Giant Germ |
 | `CanActivate` + `OnActivate` (`TrapCard`) | `Draw`, `GainLifePoints`, `SkipNextDrawPhase`, `ChangePosition`, `ChangeStats`, `RevealFaceUp`, `Damage`, `ChooseMonster` | Jar of Greed, Gift of the Mystical Elf, Time Seal, Windstorm of Etaqua, Ceasefire, Kunai with Chain |
 | `OnOpponentAttack` (`AttackResponseTrap`) | os mesmos; o ataque continua depois | Enchanted Javelin, Mask of Weakness |
 | `RespondsTo` + `OnEvent` (`EventResponseTrap`) | os mesmos, `Damage`, `ChooseMonster`, `Destroy` | Attack and Receive, Numinous Healer (`DamageTaken`); Michizure (`MonsterSentToGraveyard`); Shadow of Eyes (`MonsterSet`, `FlipFaceUpAttack`); Chain Destruction (`MonsterSummoned`, `DestroyInHandAndDeck`) |

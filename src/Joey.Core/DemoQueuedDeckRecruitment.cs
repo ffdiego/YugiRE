@@ -8,26 +8,17 @@ public sealed partial class DemoDuel
         !GameOver &&
         PendingCardSelection is { Source: CardSelectionSource.Deck,
             Destination: CardSelectionDestination.Field, MinSelections: 0 } pending &&
-        (IsElementalRecruitment(pending) || IsSameNameRecruitment(pending)) &&
+        IsSameNameRecruitment(pending) &&
         PendingFlipTarget is null && PendingFlipSpellTrapTargets is null &&
         PendingSummonResponse is null && PendingAttackResponse is null &&
         PendingEffectDecision is null &&
         PendingFusionSummon is null && !deferringFieldRemovalTriggers && PendingEndDiscards == 0;
 
-    // A card-class Deck recruit (A10), e.g. the BattleRecruiter family.
-    private static bool IsElementalRecruitment(PendingCardSelection pending) =>
-        pending is { MaxSelections: 1, FromCardEffect: true, Source: CardSelectionSource.Deck,
-            Destination: CardSelectionDestination.Field, SummonPosition: CardSelectionPosition.FaceUpAttack };
-
     private static bool IsSameNameRecruitment(PendingCardSelection pending) =>
         pending.Filter == CardSelectionFilter.SameNameMonster &&
         pending.RequiredResourceId == pending.EffectResourceId &&
-        (pending.EffectResourceId == FlipEffectRules.BubonicVermin
-            ? pending.MaxSelections == 1 && pending.SummonPosition == CardSelectionPosition.FaceDownDefense
-            : CardSelectionRules.BattleSameNameRecruiter(pending.EffectResourceId) &&
-              pending.MaxSelections is 1 or 2 &&
-              pending.SummonPosition == (pending.EffectResourceId == CardSelectionRules.NimbleMomonga
-                  ? CardSelectionPosition.FaceDownDefense : CardSelectionPosition.FaceUpAttack));
+        pending.EffectResourceId == FlipEffectRules.BubonicVermin &&
+        pending.MaxSelections == 1 && pending.SummonPosition == CardSelectionPosition.FaceDownDefense;
 
     private bool IsSuppressedRecruitment(PendingCardSelection request) =>
         request.EffectResourceId == FlipEffectRules.BubonicVermin && FlipEffectsNegated;
@@ -52,32 +43,7 @@ public sealed partial class DemoDuel
         return result.AsReadOnly();
     }
 
-    /// <summary>Accept one occurrence and a free monster slot, or decline
-    /// with both arguments null. Requests may originate from completed queued battle removal.</summary>
-    public bool TryQueueDeckRecruitment(PendingCardSelection request, CardTarget? target, int? slot,
-        out string message, ActionOrigin origin = ActionOrigin.Player)
-    {
-        message = "Choose an eligible recruit and free slot, or decline.";
-        if (primitiveActionQueue is not { IsBusy: false } queue ||
-            !TryPlanQueuedDeckRecruitment(request, target, slot)) return false;
-        admittingQueuedDeckRecruitment = true;
-        try { queue.Enqueue(new ResolveDeckRecruitmentCommand(request.Owner, request, target, slot), origin); }
-        finally { admittingQueuedDeckRecruitment = false; }
-        message = "Recruitment answer admitted.";
-        return true;
-    }
 
-    private bool TryPlanQueuedDeckRecruitment(PendingCardSelection request, CardTarget? target, int? slot)
-    {
-        if (!CanAdmitQueuedDeckRecruitment() || !ReferenceEquals(PendingCardSelection, request) || !IsElementalRecruitment(request))
-            return false;
-        if (target is null) return slot is null;
-        return slot is int z && z is >= 0 and < 5 && Monsters[request.Owner, z] is null &&
-            target.Value.Side == request.Owner && target.Value.Zone == DuelZone.Deck &&
-            TryResolveCardTarget(target.Value, out _, out var card) &&
-            request.EligibleCards.Any(c => ReferenceEquals(c.Card, card)) &&
-            request.Accepts(card);
-    }
 
     /// <summary>Reserve zero, one or two same-name copies. Multiple selections
     /// use the legacy leftmost free slots; a single-choice request can specify

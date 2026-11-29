@@ -6,11 +6,6 @@ namespace Joey.Cards;
 /// </summary>
 public abstract record EffectStep;
 
-/// <summary>The owner moves one matching card from their Deck to their hand, then shuffles.</summary>
-public sealed record SearchDeckToHand(Func<CardInfo, bool> Filter) : EffectStep;
-
-/// <summary>The owner may Special Summon one matching monster from their Deck in face-up Attack Position.</summary>
-public sealed record RecruitFromDeck(Func<CardInfo, bool> Filter) : EffectStep;
 
 /// <summary>A player draws cards, one command per card.</summary>
 public sealed record Draw(int Side, int Count) : EffectStep;
@@ -51,6 +46,12 @@ public sealed record AddToHand(ZoneCard Card) : EffectStep;
 
 /// <summary>Remove a card from play (banish) from a Deck, hand or Graveyard.</summary>
 public sealed record Banish(ZoneCard Card) : EffectStep;
+
+/// <summary>Special Summon a monster from a Deck or Graveyard to its owner's first free zone.</summary>
+public sealed record SpecialSummon(ZoneCard Card, bool FaceDownDefense = false) : EffectStep;
+
+/// <summary>Shuffle a player's Deck.</summary>
+public sealed record ShuffleDeck(int Side) : EffectStep;
 
 /// <summary>Destroy a monster on the field (it goes to its owner's Graveyard).</summary>
 public sealed record Destroy(FieldMonster Monster) : EffectStep;
