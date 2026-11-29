@@ -2521,7 +2521,7 @@
       "mechanics": [
         "Gift of The Mystical Elf: gain 300 LP per monster on either side"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         1092
       ],
@@ -2530,7 +2530,7 @@
         "src/Joey.Core/Effects/CardActivation.cs"
       ],
       "limitations": [
-        "Sandbox timing: activated from Set in the owner's Main Phase on a later turn; no activation in the opponent's turn, responses or chains yet. Card class in Joey.Cards (A10); no native comparison."
+        "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Not offered at attack declaration; no chains. Card class in Joey.Cards (A10); no native comparison."
       ]
     },
     {
@@ -2540,7 +2540,7 @@
       "mechanics": [
         "Jar of Greed: draw one card"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         1447
       ],
@@ -2549,7 +2549,7 @@
         "src/Joey.Core/Effects/CardActivation.cs"
       ],
       "limitations": [
-        "Sandbox timing: activated from Set in the owner's Main Phase on a later turn; no activation in the opponent's turn, responses or chains yet. Card class in Joey.Cards (A10); no native comparison."
+        "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Not offered at attack declaration; no chains. Card class in Joey.Cards (A10); no native comparison."
       ]
     },
     {
@@ -3053,7 +3053,7 @@
       "mechanics": [
         "Opponent skips the Draw Phase of their next turn"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         1090
       ],
@@ -3062,7 +3062,7 @@
         "src/Joey.Core/Effects/CardActivation.cs"
       ],
       "limitations": [
-        "Sandbox timing: activated from Set in the owner's Main Phase on a later turn; no activation in the opponent's turn, responses or chains yet. Card class in Joey.Cards (A10); no native comparison."
+        "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Not offered at attack declaration; no chains. Card class in Joey.Cards (A10); no native comparison."
       ]
     },
     {
@@ -3072,7 +3072,7 @@
       "mechanics": [
         "Switch the battle position of every face-up opposing monster"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         1177
       ],
@@ -3081,7 +3081,7 @@
         "src/Joey.Core/Effects/CardActivation.cs"
       ],
       "limitations": [
-        "Sandbox timing: activated from Set in the owner's Main Phase on a later turn; no activation in the opponent's turn, responses or chains yet. Card class in Joey.Cards (A10); no native comparison."
+        "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Not offered at attack declaration; no chains. Card class in Joey.Cards (A10); no native comparison."
       ]
     },
     {
@@ -3225,7 +3225,7 @@
       "mechanics": [
         "Flip all face-down monsters face-up in place without FLIP effects; 500 damage per Effect Monster on the field"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         1150
       ],
@@ -3234,7 +3234,7 @@
         "src/Joey.Core/Effects/CardActivation.cs"
       ],
       "limitations": [
-        "Sandbox timing: activated from Set in the owner's Main Phase on a later turn; no activation in the opponent's turn or chains. Card class in Joey.Cards (A10); no native comparison.",
+        "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Not offered at attack declaration; no chains. Card class in Joey.Cards (A10); no native comparison.",
         "Effect Monster means the versioned subtype Effect (monster-subtypes.json)."
       ]
     },
@@ -3254,7 +3254,7 @@
         "src/Joey.Core/Effects/CardChoice.cs"
       ],
       "limitations": [
-        "Sandbox timing: activated from Set in the owner's Main Phase on a later turn; no activation in the opponent's turn or chains. Card class in Joey.Cards (A10); no native comparison.",
+        "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Not offered at attack declaration; no chains. Card class in Joey.Cards (A10); no native comparison.",
         "Each part is chosen whenever a monster qualifies (not skippable); the +500 ATK lasts while the monster stays on the field (text gives no duration)."
       ]
     }

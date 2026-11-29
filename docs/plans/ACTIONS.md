@@ -748,3 +748,18 @@ Validação: `CardActivationChecks` (revelação no lugar e contagem por tipo; d
 escolhas em sequência); suíte ativa 51632 checks, 0 falhas;
 `scripts/alpha_smoke.sh 1 60`: 60/60, 960 ataques, 92 escolhas da CPU admitidas.
 
+### A10.9 — Armadilhas normais no turno do oponente (29/11/2026)
+
+A janela de eventos também oferece `TrapCard` comuns (`OffersOnEvent`): só ao
+jogador que não está no turno e quando `CanActivate` é verdadeiro; no sim roda
+`OnActivate`. No próprio turno continuam ativadas por clique. Jar of Greed,
+Gift of the Mystical Elf, Time Seal, Windstorm of Etaqua e Ceasefire passaram
+a Done; Kunai with Chain segue Partial (interpretação do texto).
+
+Validação: `CardActivationChecks` (oferecida no turno do oponente e roda os
+passos; não oferecida nas próprias ações); suíte ativa 51634 checks, 0 falhas;
+`scripts/alpha_smoke.sh 1 60`: 60/60; log temporário em 15 seeds: todas as 11
+armadilhas de classe ativadas no turno do oponente. Limitações: sem oferta na
+declaração de ataque nem correntes; quem é perguntado primeiro não foi
+comparado com o original.
+

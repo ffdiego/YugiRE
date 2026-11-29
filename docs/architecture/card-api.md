@@ -110,8 +110,9 @@ public sealed class EnchantedJavelin : AttackResponseTrap
 ```
 
 `TrapCard` é uma Armadilha Normal: setada, ativada depois, vai para o
-cemitério e então os passos rodam. No sandbox, a ativação é na Main Phase
-do dono, num turno posterior ao Set. `ctx.Board` dá uma visão só de leitura
+cemitério e então os passos rodam. Pode ser ativada pelo dono na própria
+Main Phase (num turno posterior ao Set) e também é oferecida no turno do
+oponente, depois de cada evento modelado, quando `CanActivate` é verdadeiro. `ctx.Board` dá uma visão só de leitura
 dos monstros em campo e do tamanho dos decks para a carta decidir.
 
 Exemplo de armadilha:

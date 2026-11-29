@@ -118,6 +118,24 @@ internal static class CardActivationChecks
         CheckSummonEvents(check);
         CheckBattleRecruit(check);
         CheckMainPhaseChoices(check);
+        CheckNormalTrapOnEvent(check);
+    }
+
+    private static void CheckNormalTrapOnEvent(Action<bool, string> check)
+    {
+        var opponentTurn = DemoDuel.FromPartialObservation(1, [Monster(42)], Slots(), Slots(), 8000,
+            side0Deck: [Monster(30)], checkpoint: new DuelCheckpoint(2, DemoPhase.Main, Side0SetSpells: Slots(Trap(Draw))));
+        int hand = opponentTurn.HandFor(0).Count;
+        check(opponentTurn.TryQueueNormalPlacement(0, 0, faceDown: false, out _, origin: ActionOrigin.Test) &&
+              RunAnswering(opponentTurn, EffectDecisionAnswer.Accept) == 1 &&
+              opponentTurn.HandFor(0).Count == hand + 1 && opponentTurn.Graveyard(0).Single().Id == Draw,
+            "A10 Normal Trap on event: offered in the opponent's turn and its activation steps run");
+
+        var ownTurn = DemoDuel.FromPartialObservation(0, [Monster(42)], Slots(), Slots(), 8000,
+            side0Deck: [Monster(30)], checkpoint: new DuelCheckpoint(3, DemoPhase.Main, Side0SetSpells: Slots(Trap(Draw))));
+        check(ownTurn.TryQueueNormalPlacement(0, 0, faceDown: false, out _, origin: ActionOrigin.Test) &&
+              RunAnswering(ownTurn, EffectDecisionAnswer.Accept) == 0 && ownTurn.Spells[0, 0] is not null,
+            "A10 Normal Trap on event: not offered for its owner's own actions");
     }
 
     private static void CheckMainPhaseChoices(Action<bool, string> check)

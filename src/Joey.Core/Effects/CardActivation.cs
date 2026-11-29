@@ -148,11 +148,27 @@ public sealed partial class DemoDuel
         for (int side = 0; side < 2; side++)
         for (int slot = 0; slot < 5; slot++)
             if (Spells[side, slot] is { ClassCode: 21 } card && SpellFaceDown[side, slot] &&
-                spellSetTurn[side, slot] < Turn && CardRegistry.For(card.Id) is EventResponseTrap trap &&
-                trap.RespondsTo(ActivationContext(card, side), e) &&
+                spellSetTurn[side, slot] < Turn && OffersOnEvent(card, side, e) &&
                 TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var target))
                 yield return target;
     }
+
+    // Event-response Traps answer their own events. A plain Normal Trap is also
+    // offered at any event, but only to the player whose turn it is not: in
+    // their own turn it is activated directly from the field.
+    private bool OffersOnEvent(Card card, int side, DuelEventView e) => CardRegistry.For(card.Id) switch
+    {
+        EventResponseTrap trap => trap.RespondsTo(ActivationContext(card, side), e),
+        AttackResponseTrap => false,
+        TrapCard trap => side != ActivePlayer && trap.CanActivate(ActivationContext(card, side)),
+        _ => false,
+    };
+
+    private IEnumerable<EffectStep> EventSteps(Card card, int side, DuelEventView e) => CardRegistry.For(card.Id) switch
+    {
+        EventResponseTrap trap => trap.OnEvent(ActivationContext(card, side), e),
+        CardBehavior trap => trap.OnActivate(ActivationContext(card, side)),
+    };
 
     /// <summary>
     /// The native "activate a card?" window after an event: each eligible Set
@@ -179,11 +195,9 @@ public sealed partial class DemoDuel
             return new([new SendToGraveyardCommand(next.Side, next)], paid =>
             {
                 respondingCard = null;
-                if (GameOver || !TryResolveCardTarget(next with { Zone = DuelZone.Graveyard }, out _, out var spent) ||
-                    CardRegistry.For(spent.Id) is not EventResponseTrap trap)
+                if (GameOver || !TryResolveCardTarget(next with { Zone = DuelZone.Graveyard }, out _, out var spent))
                     return AskNextResponder(e, asked);
-                return RunSteps(spent, trap.OnEvent(ActivationContext(spent, next.Side), e).GetEnumerator(),
-                    () => AskNextResponder(e, asked));
+                return RunSteps(spent, EventSteps(spent, next.Side, e).GetEnumerator(), () => AskNextResponder(e, asked));
             });
         }, request);
     }
