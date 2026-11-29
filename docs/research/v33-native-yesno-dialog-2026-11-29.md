@@ -50,6 +50,16 @@ O despachante `005BF9C0` só é chamado pelo construtor de prompt humano `0040BE
 - A resposta vai para o Core quando o fechamento começa, como em `0043E0A0`. O fechamento continua desenhando depois que a decisão sai da fila.
 - Sem os recursos do DAT, o painel antigo fica como fallback de diagnóstico.
 
+## Janelas de resposta (invocação e ataque)
+
+O `0040BE00` monta o texto do evento (dlg 0xA9–0xCB), `\n` e dlg 0xCC na mesma caixa tipo 1. A quebra forçada vira `<BR>` no `005BF590`. O App usa 0xA9–0xAC para Normal e Flip Summon. Para a declaração de ataque usa 0xB6/0xB7, o que ainda é inferência.
+
+Comportamento observado pelo mantenedor no original:
+
+- Depois do "yes", nada fica destacado nem em foco. O jogador clica na carta baixada, sem lista.
+- O botão direito nesse estado reabre a pergunta, com a animação de queda.
+- Com a caixa aberta, o botão direito continua respondendo "no".
+
 ## Limitações
 
 - **Fonte:** o Proton usa uma Arial com as métricas da Liberation. Com a mesma altura de maiúscula (12 px), os avanços do GDI saem cerca de 5% mais largos que os do raylib, que trunca os avanços sem hinting. A paridade horizontal do texto continua pendente, e a quebra de nomes longos pode divergir.

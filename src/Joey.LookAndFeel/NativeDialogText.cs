@@ -71,6 +71,13 @@ public static class NativeDialogText
         {
             foreach (string token in Tokens(run.Text))
             {
+                if (token == "\n")
+                {
+                    // 005BF590 turns "\n" into <BR>: a forced line break.
+                    lines.Add([]);
+                    lineText = "";
+                    continue;
+                }
                 string candidate = lineText + token;
                 if (lineText.Length > 0 && token.Trim().Length > 0 && measure(candidate.TrimEnd()) > maxWidth)
                 {
@@ -139,10 +146,10 @@ public static class NativeDialogText
         int start = 0;
         for (int i = 0; i <= text.Length; i++)
         {
-            if (i == text.Length || text[i] == ' ')
+            if (i == text.Length || text[i] == ' ' || text[i] == '\n')
             {
                 if (i > start) yield return text[start..i];
-                if (i < text.Length) yield return " ";
+                if (i < text.Length) yield return text[i] == '\n' ? "\n" : " ";
                 start = i + 1;
             }
         }

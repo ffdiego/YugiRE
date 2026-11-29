@@ -3,11 +3,10 @@ using Raylib_cs;
 
 static partial class Game
 {
-    // Provisional hot-seat UI: attack declaration, one bounded response,
-    // no chains/negation/priority. The Core supplies validated candidates.
-    static void DrawAttackResponseOverlay()
+    // Diagnostic fallback when the DAT dialog bank is unavailable; the
+    // native flow is in SummonResponseScreen.cs (RunResponseWindow).
+    static void DrawLegacyAttackResponse(DemoAttackResponse response)
     {
-        if (duel.PendingAttackResponse is not DemoAttackResponse response) return;
         Raylib.DrawRectangle(238, 110, 535, 400, new Color(7, 15, 28, 250));
         Raylib.DrawRectangleLines(238, 110, 535, 400, Gold);
         Label("ATTACK RESPONSE", 258, 128, 22, Gold);

@@ -960,6 +960,18 @@ Limitações: avanços horizontais do GDI cerca de 5% maiores que os do raylib,
 deslizar do cursor até o "yes" (`0047FCB0`), hover por máscara e navegação por
 teclado. [Pesquisa](../research/v33-native-yesno-dialog-2026-11-29.md).
 
+*Janelas de resposta (29/11/2026):* as respostas à invocação e à declaração de
+ataque também usam a caixa nativa, com o texto do evento + `<BR>` + dlg 0xCC.
+O 0xA9–0xAC vem do `0040BE00`, e o 0xB6/0xB7 é inferido para a declaração de
+ataque. O "yes" não abre lista: o campo fica livre, sem destaque nem foco, e o
+jogador clica na própria carta baixada. O botão direito nesse momento reabre a
+pergunta, com a caixa caindo de novo. Com a caixa aberta, o direito continua
+valendo "no". Esse fluxo foi observado pelo mantenedor no original. A
+conferência foi feita no App em Xvfb (Trap Hole contra Mystic Tomato: "yes" →
+clique na carta → monstro destruído; "yes" → direito → caixa de volta). O
+tipo de pedido que o nativo passa e a mensagem exata do ataque aguardam
+captura de um duelo humano.
+
 Próximo: avanços de glifo do GDI (Arial Bold 18) para o texto dos diálogos e
 deslizar do cursor. Os outros tipos do despachante (0, 2–9) reutilizam a mesma
 base `00487E70`.

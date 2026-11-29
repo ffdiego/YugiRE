@@ -12,10 +12,18 @@ static partial class Game
     // 0043E2D0 loads duel/dialog/button_?.txt; the English Joey uses 'e'.
     const char DialogLocale = 'e';
 
-    sealed class YesNoDialogView(long decisionId, string text)
+    /// <summary>
+    /// One native type-1 question. <paramref name="key"/> identifies the request
+    /// (a Core decision or a response window); <paramref name="isCurrent"/> drops
+    /// the view if something else answered it; <paramref name="answer"/> runs
+    /// once, when closing starts (0043E0A0).
+    /// </summary>
+    sealed class YesNoDialogView(object key, string text, Func<bool> isCurrent, Action<bool> answer)
     {
-        public long DecisionId { get; } = decisionId;
+        public object Key { get; } = key;
         public string Text { get; } = text;
+        public Func<bool> IsCurrent { get; } = isCurrent;
+        public Action<bool> Answer { get; } = answer;
         public NativeYesNoDialog Model { get; } = new();
         public PresentationTickClock Clock { get; } = new();
         public bool Submitted { get; set; }
@@ -83,8 +91,20 @@ static partial class Game
             DrawLegacyEffectDecision(request);
             return;
         }
-        if (yesNoDialog is null || yesNoDialog.DecisionId != request.Id)
-            yesNoDialog = new YesNoDialogView(request.Id, DecisionText(request));
+        long id = request.Id;
+        ShowYesNoDialog(id, DecisionText(request),
+            () => queuedDuel?.PendingDecision?.Id == id,
+            yes =>
+            {
+                if (ResolvePresentedDecision(id, yes ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline))
+                    ClearDuelSelection();
+            });
+    }
+
+    static void ShowYesNoDialog(object key, string text, Func<bool> isCurrent, Action<bool> answer)
+    {
+        if (yesNoDialog is null || !Equals(yesNoDialog.Key, key))
+            yesNoDialog = new YesNoDialogView(key, text, isCurrent, answer);
     }
 
     /// <summary>Runs every duel frame so the closing slide outlives the Core decision.</summary>
@@ -92,7 +112,7 @@ static partial class Game
     {
         if (yesNoDialog is not { } view || dialogFrameEntries is null || dialogButtonEntries is null) return;
         // Answered elsewhere (console, script, new duel): nothing native to close.
-        if (!view.Submitted && queuedDuel?.PendingDecision?.Id != view.DecisionId)
+        if (!view.Submitted && !view.IsCurrent())
         {
             yesNoDialog = null;
             return;
@@ -128,9 +148,7 @@ static partial class Game
         if (model.Closing && !view.Submitted && model.Answer is bool yes)
         {
             view.Submitted = true;
-            if (ResolvePresentedDecision(view.DecisionId,
-                    yes ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline))
-                ClearDuelSelection();
+            view.Answer(yes);
         }
         if (model.Closed)
         {

@@ -22,6 +22,7 @@ static partial class Game
     static void ResetDuelPhases()
     {
         yesNoDialog = null;
+        responseTrapChoice = null;
         displayedTurn = 0;
         displayedPhase = DuelPhaseDisplay.Draw;
         phaseUpdates = 0;
