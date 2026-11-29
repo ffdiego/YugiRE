@@ -71,7 +71,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [ ] **A07 — Turno e fases como comandos/estágios da fila.** Status: `Parcial`. Completar turno/fases na fila e correlacionar dispatcher, bits de fase e rótulos. [Detalhes](docs/plans/ACTIONS.md#a07)
 - [ ] **A08 — Extrair `Joey.Cards` e definir `EffectContext`.** Status: `Parcial`. Modifiers genéricos por instância (ataque, ATK/DEF, trava de posição, retorno de controle); cartas como dados em Joey.Cards. Próximo: seguir C12 e converter famílias por ID em tabelas de propriedades. [Detalhes](docs/plans/ACTIONS.md#a08)
 - [ ] **A10 — API de cartas por classes e passos genéricos.** Status: `Em andamento`. Piloto: buscadores ao ir para o cemitério (Sangan, Witch of the Black Forest). [Detalhes](docs/plans/ACTIONS.md#a10)
-- [ ] **A09 — Laboratório diferencial de duelos.** Status: `Parcial`. Trace C# registra cálculo de batalha por ocorrência. Comparar atributos nativos e C# em pares explícitos e validar um duelo real equivalente. [Detalhes](docs/plans/ACTIONS.md#a09)
+- [ ] **A09 — Laboratório diferencial de duelos.** Status: `Parcial`. Trace C# registra cálculo de batalha por ocorrência. Comparar atributos nativos e C# em pares explícitos e validar um duelo real equivalente. O original roda no Linux via Proton (mantenedor, 28/11/2026); adaptar o roteiro de captura antes de exigir Windows. [Detalhes](docs/plans/ACTIONS.md#a09)
 
 ## Trilha CARDS
 
