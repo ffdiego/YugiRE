@@ -99,9 +99,8 @@ devolve 0
 - **YugiRE** (C06): `Chain` em `CardActivation.cs` segue essa ordem. Os
   candidatos são os da própria janela (os eventos pendentes), e a resolução
   vai do último elo para o primeiro.
-- **Divergência registrada:** o YugiRE paga a carta (manda ao cemitério) ao
-  ativar. No original ela fica no campo até resolver, com o número do elo
-  (V23).
+- Como no original, o elo fica virado no campo até resolver. O número do elo
+  (V23) ainda não é desenhado.
 
 ## Pendências
 

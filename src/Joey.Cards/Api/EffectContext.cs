@@ -66,9 +66,13 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public ChooseMonster ChooseMonster(Func<FieldMonster, bool> filter, Func<FieldMonster, int> cpuPrefers) =>
         new(Owner, filter, cpuPrefers);
 
-    /// <summary>Copies of this card in the owner's Graveyard other than this one (it is paid before its steps).</summary>
+    /// <summary>Whether this card has already been paid into the Graveyard (a chain link
+    /// resolves from the field and is sent there afterwards).</summary>
+    public bool SelfInGraveyard { get; init; } = true;
+
+    /// <summary>Copies of this card in the owner's Graveyard other than this one.</summary>
     public int AdditionalCopiesInGraveyard() =>
-        Math.Max(0, Board.GraveyardOf(Owner).Count(card => card.Id == Self.Id) - 1);
+        Math.Max(0, Board.GraveyardOf(Owner).Count(card => card.Id == Self.Id) - (SelfInGraveyard ? 1 : 0));
     public EffectStep SkipNextDrawPhase(int side) => new SkipNextDrawPhase(side);
     public EffectStep ChangePosition(FieldMonster monster) => new ChangePosition(monster);
     public EffectStep ChangeStats(FieldMonster monster, int attack, int defense = 0, bool untilEndOfTurn = true) =>

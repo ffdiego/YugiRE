@@ -60,7 +60,8 @@ public sealed partial class DemoDuel
             { Board = Board(), SelfOnField = Monster(side, slot, card) };
 
     internal Joey.Cards.EffectContext ActivationContext(Card card, int owner) =>
-        new(CardEffects.Info(card), owner, CardZone.Field, DestroyedByBattle: false) { Board = Board() };
+        new(CardEffects.Info(card), owner, CardZone.Field, DestroyedByBattle: false)
+            { Board = Board(), SelfInGraveyard = graves[owner].Any(paid => ReferenceEquals(paid, card)) };
 
     private bool CanActivateCard(CardTarget source) =>
         TryResolveCardTarget(source, out int slot, out var card) && HasCardActivation(card) &&
@@ -342,9 +343,20 @@ public sealed partial class DemoDuel
     }
 
     // The Set Trap currently paying for an event response; SpendSetActivation accepts it.
-    private CardTarget? respondingCard;
+    // Set cards activated as chain links: face-up on the field until they resolve.
+    private readonly HashSet<CardTarget> chainLinks = [];
 
-    internal bool IsRespondingCard(CardTarget target) => respondingCard == target;
+    internal bool IsRespondingCard(CardTarget target) => chainLinks.Contains(target);
+
+    /// <summary>The picked Set card turns face-up as a chain link; it is paid after it resolves.</summary>
+    private CommandResult RevealChainLink(CardTarget source)
+    {
+        if (!TryResolveCardTarget(source, out int slot, out _) || source.Zone != DuelZone.SpellTrap)
+            return new(CommandOutcome.Skipped, "The picked card is gone.");
+        SpellFaceDown[source.Side, slot] = false;
+        chainLinks.Add(source);
+        return new(CommandOutcome.Applied);
+    }
 
     private IEnumerable<CardTarget> EventResponders(DuelEventView e)
     {
@@ -472,24 +484,24 @@ public sealed partial class DemoDuel
         Func<Card, int, IEnumerable<EffectStep>> steps, Func<ActionContinuationStep>? after, Action<Card>? onActivate)
     {
         private const int MaxLinks = 15;
-        private readonly List<(Card Card, int Side)> links = [];
+        private readonly List<(CardTarget Target, Card Card)> links = [];
 
         public ActionContinuationStep Activate(DemoDuel duel, CardTarget picked)
         {
-            if (duel.TryResolveCardTarget(picked, out _, out var card)) onActivate?.Invoke(card);
-            duel.respondingCard = picked;
-            return new([new RevealResponseActivationCommand(picked.Side, picked), new SendToGraveyardCommand(picked.Side, picked)], paid =>
+            if (!duel.TryResolveCardTarget(picked, out _, out var card)) return links.Count == 0
+                ? after?.Invoke() ?? new([]) : Ask(duel, opponent: true);
+            onActivate?.Invoke(card);
+            return new([new RevealResponseActivationCommand(picked.Side, picked)], revealed =>
             {
-                duel.respondingCard = null;
-                if (!duel.GameOver && duel.TryResolveCardTarget(picked with { Zone = DuelZone.Graveyard }, out _, out var spent))
-                    links.Add((spent, picked.Side));
+                if (duel.IsRespondingCard(picked)) links.Add((picked, card));
                 return links.Count == 0 ? after?.Invoke() ?? new([]) : Ask(duel, opponent: true);
             });
         }
 
         private ActionContinuationStep Ask(DemoDuel duel, bool opponent)
         {
-            var (last, controller) = links[^1];
+            var (lastTarget, last) = links[^1];
+            int controller = lastTarget.Side;
             int side = opponent ? 1 - controller : controller;
             ActionContinuationStep Pass() => opponent ? Ask(duel, opponent: false) : Resolve(duel, links.Count - 1);
             var choices = duel.GameOver || links.Count >= MaxLinks ? [] : candidates()
@@ -502,11 +514,21 @@ public sealed partial class DemoDuel
                 ? Activate(duel, next) : Pass(), request);
         }
 
+        // A link resolves even if its card has left the field; then a Normal Trap
+        // still there goes to the Graveyard (rule of the time; the native resolver
+        // 005BB720 releases one link at a time, V23.2).
         private ActionContinuationStep Resolve(DemoDuel duel, int index)
         {
-            if (index < 0 || duel.GameOver) return after?.Invoke() ?? new([]);
-            var (card, side) = links[index];
-            return duel.RunSteps(card, steps(card, side).GetEnumerator(), () => Resolve(duel, index - 1));
+            if (index < 0 || duel.GameOver)
+            {
+                foreach (var (target, _) in links) duel.chainLinks.Remove(target);
+                return after?.Invoke() ?? new([]);
+            }
+            var (link, card) = links[index];
+            return duel.RunSteps(card, steps(card, link.Side).GetEnumerator(), () =>
+                !duel.GameOver && duel.TryResolveCardTarget(link, out _, out _)
+                    ? new([new SendToGraveyardCommand(link.Side, link)], paid => Resolve(duel, index - 1))
+                    : Resolve(duel, index - 1));
         }
     }
 

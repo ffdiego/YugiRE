@@ -1025,3 +1025,33 @@ transparente o verde puro do `lp_123.bmp`, e o modo de blend nativo do
 `004803C0` não foi investigado. Pendentes: placar de partida (`rengame_*`, `match.txt`),
 brilho e explosão de dano e números flutuantes, todos ainda Partial em
 `0047C660`. [Pesquisa](../research/native-life-point-presentation.md#hud-nativo-lifepointtxt-29112026).
+
+## V35 — Ritmo entre ativação e resolução de uma resposta
+
+<a id="v35"></a>
+
+Relato do mantenedor (29/11/2026): o Trap Hole precisa aparecer na tela antes
+de o monstro invocado ser destruído. No App os dois parecem simultâneos.
+
+Medição no App em Xvfb, com quadros a cada ~0,13 s (`scratch/v33/th2`):
+
+| Tempo | O que se vê |
+| --- | --- |
+| ~12,2 s | O brilho de ativação começa no slot. |
+| ~12,6 s | O Trap Hole aparece virado. |
+| ~12,75 s | O monstro já está em pedaços e o Trap Hole saiu do campo. |
+
+A fila já separa as etapas em comandos distintos, nesta ordem:
+1. `RevealResponseActivationCommand`
+2. a destruição
+3. o envio do elo ao cemitério (o elo fica no campo até resolver, C06)
+
+Falta dar a cada etapa a duração do original, sem mudar a ordem lógica.
+
+Investigar antes de alterar:
+- a apresentação nativa da ativação de armadilha (V25 `00450AD0` e o affect
+  do elo, V23);
+- o tempo até a resolução, conferido numa captura Proton com Trap Hole.
+
+Status: `Planejado`.
+

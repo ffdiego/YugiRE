@@ -365,8 +365,7 @@ public sealed partial class DemoDuel
             if (command is ApplyStatChangeCommand cardStatChange)
                 return duel.ApplyStatChange(cardStatChange);
             if (command is RevealResponseActivationCommand responseReveal)
-                return duel.TryResolveCardTarget(responseReveal.Source, out _, out _)
-                    ? new(CommandOutcome.Applied) : new(CommandOutcome.Skipped, "The picked card is gone.");
+                return duel.RevealChainLink(responseReveal.Source);
             if (command is RunBattleFlipCommand runBattleFlip)
                 return duel.RunBattleFlip(runBattleFlip, followups);
             if (command is FinishBattleFlipCommand finishBattleFlip)
@@ -940,11 +939,15 @@ public sealed partial class DemoDuel
             bool temporaryModifier = temporaryStatActivation?.Source == target &&
                 TemporaryStatRules.For(card.Id)?.ClassCode == card.ClassCode;
             bool gracefulDice = gracefulDiceSource == target && IsGracefulDice(card);
-            if (!(fixedSpell || ownMainTrap || temporaryModifier || gracefulDice) || !duel.SpellFaceDown[target.Side, slot] ||
+            // A chain link stays face-up on the field until it has resolved.
+            bool resolvedLink = duel.IsRespondingCard(target) && !duel.SpellFaceDown[target.Side, slot];
+            if (!(fixedSpell || ownMainTrap || temporaryModifier || gracefulDice) ||
+                !duel.SpellFaceDown[target.Side, slot] && !resolvedLink ||
                 duel.equipment.Any(e => e.Owner == target.Side && e.SourceZone == slot))
                 return new(CommandOutcome.Rejected, "Only supported unlinked Set activations are migrated here.");
             duel.ClearSpellTrapSlot(target.Side, slot);
             duel.graves[target.Side].Add(card);
+            duel.chainLinks.Remove(target);
             return new(CommandOutcome.Applied);
         }
 

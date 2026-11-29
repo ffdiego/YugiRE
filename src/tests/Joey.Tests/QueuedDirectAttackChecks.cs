@@ -195,7 +195,7 @@ internal static class QueuedDirectAttackChecks
             check(duel.Life[side] == (response == MagicCylinder ? 5600 : 8000) &&
                 duel.Life[responder] == (pass ? 5600 : 8000) &&
                 (wipe ? duel.Graveyard(side).SequenceEqual([attacker]) &&
-                    duel.Graveyard(responder).SequenceEqual([trap, magePower]) &&
+                    duel.Graveyard(responder).SequenceEqual([magePower, trap]) && // the link leaves after resolving
                     duel.EquipmentCards.Count == 0 && duel.Spells[responder, 0] is null :
                     duel.Monsters[side, 2] == attacker && duel.Spells[responder, 0] == magePower &&
                     duel.EquipmentCards.Count == 1),

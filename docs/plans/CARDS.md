@@ -480,9 +480,15 @@ de ação.
 - Cada elo lê o ataque no momento da sua ativação.
 - A CPU não encadeia sobre a própria ativação, só sobre a do oponente.
 - Teste de infraestrutura em `CardActivationChecks`; o App mostra a pergunta.
-- Divergências: a carta vai ao cemitério ao ativar, não ao resolver, e os
-  números de elo (V23) ainda não aparecem. Magias rápidas na mão e efeitos de
-  monstro não entram como elos.
+- Depois, no mesmo dia: o elo vira no campo (`RevealChainLink`) e só vai ao
+  cemitério depois de resolver, mesmo que tenha saído do campo antes.
+  - `EffectContext.SelfInGraveyard` corrige o `AdditionalCopiesInGraveyard`.
+    Com dois Numinous Healer encadeados, o último cura 1000 e o primeiro 1500.
+  - O Mage Power ligado a um atacante destruído pelo Mirror Force chega ao
+    cemitério antes da armadilha.
+- Divergências: os números de elo (V23) ainda não aparecem. Magias rápidas na
+  mão e efeitos de monstro não entram como elos. A ativação na Main Phase
+  (`ActivateCardCommand`) ainda paga antes de resolver.
 - Smoke: 60/60 duelos, 1023 ataques.
 ## C07 — Gatilhos de cemitério/batalha e refinamento de FLIP
 

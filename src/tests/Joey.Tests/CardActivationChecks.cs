@@ -129,12 +129,14 @@ internal static class CardActivationChecks
             "A10 event response: one question lists both Set Traps; the chosen one is activated");
 
         // Chain (005BAFD0/005BAAB0): after an activation its controller's opponent and
-        // then the controller are asked "<card> is activated. Chain another card?";
-        // the links resolve last first, after both cards were paid.
+        // then the controller are asked "<card> is activated. Chain another card?".
+        // Links stay face-up on the field; they resolve last first, each card going
+        // to the Graveyard after its own resolution.
         var chained = DemoDuel.FromPartialObservation(1, [], Slots(), Slots(Monster(40, 1000)), 8000,
             checkpoint: new DuelCheckpoint(2, DemoPhase.Battle, Side0SetSpells: Slots(Trap(HealOnDamage), Trap(HealOnDamage))));
         chained.TryQueueAttack(0, -1, out _, ActionOrigin.Test);
         var questions = new List<PendingEffectDecision>();
+        bool bothFaceUp = false;
         for (int tick = 0; tick < 300 && chained.Actions.IsBusy; tick++)
         {
             if (chained.Actions.PendingDecision is { Kind: EffectDecisionKind.ActivateCard } offer)
@@ -142,16 +144,20 @@ internal static class CardActivationChecks
                 questions.Add(offer);
                 chained.Actions.SubmitDecision(offer.Id, EffectDecisionAnswer.Accept, offer.Choices![0]);
             }
+            bothFaceUp |= chained.Spells[0, 0] is not null && chained.Spells[0, 1] is not null &&
+                !chained.SpellFaceDown[0, 0] && !chained.SpellFaceDown[0, 1];
             chained.Actions.Tick();
         }
         var executed = chained.Actions.Trace.Where(entry => entry.Stage == ActionTraceStage.Executed)
             .Select(entry => entry.Entry.Command).ToList();
-        int lastPaid = executed.FindLastIndex(command => command is SendToGraveyardCommand);
+        var heals = executed.OfType<HealCommand>().Select(heal => heal.Amount).ToList();
+        int firstHeal = executed.FindIndex(command => command is HealCommand);
+        int firstPaid = executed.FindIndex(command => command is SendToGraveyardCommand);
         check(questions.Count == 2 && questions[0].Prompt?.Event == ActivationPromptEvent.Damage &&
               questions[1].Prompt is { Event: ActivationPromptEvent.ChainLink, Actor: 0, ChainedTo.Id: HealOnDamage } &&
-              questions[1].Choices?.Count == 1 && chained.Graveyard(0).Count == 2 &&
-              executed.Skip(lastPaid).Count(command => command is HealCommand) == 2 && chained.Life[0] > 8000,
-            "A10 chain: the controller may chain the other copy; both are paid, then both resolve");
+              questions[1].Choices?.Count == 1 && bothFaceUp && firstHeal < firstPaid &&
+              heals.SequenceEqual([1000, 1500]) && chained.Graveyard(0).Count == 2 && chained.Life[0] == 9500,
+            "A10 chain: both links stay face-up; the last resolves first, then each goes to the Graveyard");
 
         var declined = AttackFixture(HealOnDamage, Slots());
         declined.TryQueueAttack(0, -1, out _, ActionOrigin.Test);
