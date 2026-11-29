@@ -69,7 +69,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [x] **A05 — Trace de comandos comparável.** Status: `Concluído`. Trace comparável compra → invocação → ataque → dano; [contrato](docs/architecture/native-replay-scenarios.md). [Detalhes](docs/plans/ACTIONS.md#a05)
 - [ ] **A06 — Quebrar `DemoDuel` em motor + fila.** Status: `Parcial`. Batalha por lista de bloqueio (todas as cartas atacam); Ladybug em batalha pela fila. Próximo: rota de batalha dos 7 FLIPs restantes e efeitos após dano (Drill Bug, Kycoo); coordenar C12. [Detalhes](docs/plans/ACTIONS.md#a06)
 - [ ] **A07 — Turno e fases como comandos/estágios da fila.** Status: `Parcial`. Completar turno/fases na fila e correlacionar dispatcher, bits de fase e rótulos. [Detalhes](docs/plans/ACTIONS.md#a07)
-- [ ] **A08 — Extrair `Joey.Cards` e definir `EffectContext`.** Status: `Parcial`. Regras puras iniciais em Joey.Cards; continuar a extração por família e separar a posse da fila e a resolução legada (C12). [Detalhes](docs/plans/ACTIONS.md#a08)
+- [ ] **A08 — Extrair `Joey.Cards` e definir `EffectContext`.** Status: `Parcial`. Modifiers genéricos por instância (CannotAttack) com cartas como dados em Joey.Cards. Próximo: trava de posição, retorno de controle e bônus de ATK/DEF como modifiers; seguir C12. [Detalhes](docs/plans/ACTIONS.md#a08)
 - [ ] **A09 — Laboratório diferencial de duelos.** Status: `Parcial`. Trace C# registra cálculo de batalha por ocorrência. Comparar atributos nativos e C# em pares explícitos e validar um duelo real equivalente. [Detalhes](docs/plans/ACTIONS.md#a09)
 
 ## Trilha CARDS
@@ -190,6 +190,12 @@ O limite atual com estado é **até 3 duelos e 1 worker, sem --trace-ai**. Para 
 
 ```powershell
 python scripts/duelos.py --duels 10 --workers 2 --no-state
+```
+
+### Fumaça local de duelos (Linux/Windows, DAT local)
+
+```bash
+scripts/alpha_smoke.sh 1 60   # CPU vs CPU Alpha sem janela; falha se algum duelo abortar
 ```
 
 A captura nativa usa padrão `deck0_deck1_HHMMSSffffff-YYYYMMDD_v2.jsonl` (horário local, microssegundos para unicidade). `v2` se refere ao `metadata.formatVersion` do envelope JSONL, **não** às versões internas dos schemas de observação. O PID continua em `metadata.processId`. Capturas antigas mantêm seus nomes válidos.

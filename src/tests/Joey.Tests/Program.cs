@@ -143,6 +143,7 @@ if (historicalCards) QueuedBattleFlipChecks.Run(Check);
 if (historicalCards) QueuedBattlePenguinChecks.Run(Check);
 if (historicalCards) QueuedBattleManEaterChecks.Run(Check);
 if (historicalCards) QueuedBattleRecruiterChecks.Run(Check);
+CardModifierChecks.Run(Check);
 ActionPresentationGateChecks.Run(Check);
 CommandScopedPresentationChecks.Run(Check);
 DifferentialNormalSummonTests.Run(Check,

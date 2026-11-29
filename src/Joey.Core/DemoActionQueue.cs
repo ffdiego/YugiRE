@@ -1,3 +1,4 @@
+using Joey.Cards;
 namespace Joey.Core;
 
 public sealed partial class DemoDuel
@@ -668,8 +669,8 @@ public sealed partial class DemoDuel
                     return MovePosition(position.Target, false, position.Defense, followups);
                 case ChangePositionByFlipCommand flipPosition:
                     return ApplyFlipPositionChange(flipPosition);
-                case BindMonsterAttackCommand restriction:
-                    return duel.ApplyMonsterAttackRestriction(restriction);
+                case ApplyCardModifierCommand modifier:
+                    return duel.ApplyCardModifier(modifier);
                 case ResolvePositionCommand resolve:
                     return ResolvePosition(resolve, followups);
                 case SendToGraveyardCommand send when send.Target.Zone == DuelZone.Deck:
@@ -1236,7 +1237,7 @@ public sealed partial class DemoDuel
             string message = "";
             duel.FinishNormalPlacement(finish.Side, slot, finish.FaceDown, ref message);
             duel.queuedSummonResponse = duel.PendingSummonResponse;
-            if (!finish.FaceDown && card.Id == InvitationToADarkSleep)
+            if (!finish.FaceDown && TargetModifierEffects.For(card.Id) is { Trigger: ModifierTrigger.NormalOrFlipSummon })
                 OpenAttackRestrictionAfterSummon(finish.Target, slot, card, DemoMonsterEffectTrigger.NormalOrFlipSummon);
             if (!finish.FaceDown && NormalSummonRules.DestroysAfterNormalSummon(card))
             {
@@ -1340,10 +1341,10 @@ public sealed partial class DemoDuel
             int side = position.Side;
             var change = new DemoMonsterPositionChange(side, slot, card, position.WasFaceDown,
                 position.WasInDefense, duel.MonsterFaceDown[side, slot], duel.DefensePosition[side, slot]);
-            if (change.FlipSummoned && (card.Id == InvitationToADarkSleep ||
-                card.Id == FlipEffectRules.DarkEyesIllusionist && !duel.FlipEffectsNegated))
+            if (change.FlipSummoned && TargetModifierEffects.For(card.Id) is { } modifierEffect &&
+                (modifierEffect.Trigger == ModifierTrigger.NormalOrFlipSummon || !duel.FlipEffectsNegated))
             {
-                var trigger = card.Id == InvitationToADarkSleep
+                var trigger = modifierEffect.Trigger == ModifierTrigger.NormalOrFlipSummon
                     ? DemoMonsterEffectTrigger.NormalOrFlipSummon : DemoMonsterEffectTrigger.Flip;
                 FinishQueuedManualPosition(change, resolveFlip: false, out var message);
                 OpenAttackRestrictionAfterSummon(position.Target, slot, card, trigger);

@@ -1,3 +1,4 @@
+using Joey.Cards;
 namespace Joey.Core;
 
 public sealed partial class DemoDuel
@@ -106,7 +107,7 @@ public sealed partial class DemoDuel
             !TryResolveCardTarget(attacker,out int s,out var ac) ||
             !TryResolveCardTarget(defender,out int t,out var bc) ||
             !AllowsQueuedAttackUse(p, s, ac, declared) || MonsterFaceDown[p,s] || DefensePosition[p,s] ||
-            AttackRestrictedByContinuousSpells(p, ac) || AttackRestrictedByMonster(ac))
+            AttackRestrictedByContinuousSpells(p, ac) || HasActiveModifier(ac, CardModifierKind.CannotAttack))
             return false;
         unsupported = (MonsterFaceDown[e,t] && !DefensePosition[e,t]) ||
             MonsterFaceDown[e,t] && HasFlipWithoutBattleRoute(bc) ||

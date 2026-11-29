@@ -53,8 +53,8 @@ public sealed partial class DemoDuel
                 if(MonsterAuraRules.AttackDelta(other.Id,(byte)(card.Properties>>29))!=0 ||
                    MonsterAuraRules.AttackDelta(card.Id,(byte)(other.Properties>>29))!=0)
                     Add(side,DuelZone.Monster,z,DemoAffectKind.Power);
-                if(restrictedAttackTargets.TryGetValue(card,out var restricted) && ReferenceEquals(restricted,other) ||
-                   restrictedAttackTargets.TryGetValue(other,out var restrictedByOther) && ReferenceEquals(restrictedByOther,card))
+                if(Modifiers(other).Any(modifier => ReferenceEquals(modifier.Source,card)) ||
+                   Modifiers(card).Any(modifier => ReferenceEquals(modifier.Source,other)))
                     Add(side,DuelZone.Monster,z,DemoAffectKind.Restriction);
             }
         }

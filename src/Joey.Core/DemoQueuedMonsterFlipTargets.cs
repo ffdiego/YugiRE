@@ -1,3 +1,4 @@
+using Joey.Cards;
 namespace Joey.Core;
 
 /// <summary>Read-only FLIP target view. Opponent hidden identity is for
@@ -19,7 +20,7 @@ public sealed partial class DemoDuel
         DemoMonsterEffectTrigger.PositionChange => pending.Effect == DemoFlipEffect.DestroyOpponentMonster &&
             MonsterPositionEffectRules.TriggersOnAttackToDefense(pending.SourceCard.Id),
         DemoMonsterEffectTrigger.NormalOrFlipSummon => pending.Effect == DemoFlipEffect.PreventMonsterAttack &&
-            pending.SourceCard.Id == InvitationToADarkSleep,
+            TargetModifierEffects.For(pending.SourceCard.Id) is { Trigger: ModifierTrigger.NormalOrFlipSummon },
         _ => false
     };
 
@@ -30,8 +31,8 @@ public sealed partial class DemoDuel
         pending.Effect is DemoFlipEffect.ReturnOne or DemoFlipEffect.ReturnUpToTwo;
 
     private static bool IsEligibleTargetSide(DemoFlipTarget pending, int side) =>
-        (pending.Effect != DemoFlipEffect.DestroyOpponentMonster &&
-            pending.Trigger != DemoMonsterEffectTrigger.NormalOrFlipSummon) || side != pending.Owner;
+        side != pending.Owner || pending.Effect != DemoFlipEffect.DestroyOpponentMonster &&
+            TargetModifierEffects.For(pending.SourceCard.Id) is not { OpponentOnly: true };
 
     private static bool MovesMonsterFlipTarget(DemoFlipTarget pending) =>
         pending.Effect is not (DemoFlipEffect.ChangeFaceUpPosition or DemoFlipEffect.PreventMonsterAttack);
@@ -223,7 +224,7 @@ public sealed partial class DemoDuel
             }
             if (pending.Effect == DemoFlipEffect.PreventMonsterAttack)
             {
-                result.Add(new BindMonsterAttackCommand(source.Side, source, target));
+                result.Add(new ApplyCardModifierCommand(source.Side, source, target));
                 continue;
             }
             if (bounce && IsMarkedForBattleDestruction(target.Side,slot) ||

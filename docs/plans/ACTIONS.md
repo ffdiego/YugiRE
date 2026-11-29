@@ -453,6 +453,27 @@ configuração de gate/lab, retirar entradas legadas e estados que
 não têm produtor atual; verificar cobertura e manter as regras
 de supressão A07 separadas. Nenhuma remoção nesta fatia.
 
+
+### A08 — Modifiers genéricos por instância (28/11/2026)
+
+Diretriz do mantenedor: a engine não compara ID de carta; consulta
+propriedades genéricas. O ID aparece só nas tabelas de dados de
+`Joey.Cards`. Primeira fatia: `TargetModifierEffects` (gatilho, tipo,
+duração, só-oponente) e `CardModifier(Kind, Source, Lifetime)` no Core,
+armazenado por instância. `ClearModifiers` no ponto único de saída de
+campo remove o que a carta carrega e o que ela aplicou; uma nova
+designação da mesma fonte substitui a anterior; `WhileSourceFaceUp`
+fica inativo com a fonte face-down. Dark-Eyes Illusionist e Invitation
+to a Dark Sleep viraram dados; `restrictedAttackTargets`,
+`AttackRestrictedByMonster` e `BindMonsterAttackCommand` foram retirados
+(`ApplyCardModifierCommand`). Sem mudança de comportamento pretendida.
+
+Validação: `CardModifierChecks` (infraestrutura, 10 checks) e suíte ativa
+51597 checks, 0 falhas; `scripts/alpha_smoke.sh 1 60` (local, DAT
+necessário): 60/60 duelos, 1479 ataques, igual ao estado anterior.
+Próximo: migrar para modifiers a trava de posição, o retorno de
+controle e os bônus temporários/persistentes de ATK/DEF.
+
 ## A09 — Comparar combate em condição equivalente e apresentar o trace no App
 
 <a id="a09"></a>

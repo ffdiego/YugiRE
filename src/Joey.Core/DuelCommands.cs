@@ -147,7 +147,7 @@ internal sealed record ResolveFlipSpellTrapPairCommand(int Side, PendingFlipSpel
 internal sealed record ResolveMonsterFlipTargetsCommand(int Side, CardTarget Source, CardTarget? First, CardTarget? Second) : DuelCommand(Side);
 internal sealed record ResolveMonsterPositionTargetCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
 internal sealed record ResolveMonsterSummonTargetCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
-internal sealed record BindMonsterAttackCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
+internal sealed record ApplyCardModifierCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
 internal sealed record ActivateTemporaryStatCommand(int Side, CardTarget Source, CardTarget Target,
     int ExpectedTurn) : DuelCommand(Side);
 internal sealed record ResolveTemporaryStatCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
@@ -403,9 +403,9 @@ internal static class DuelCommandValidation
                 Target(summonTarget.Source, summonTarget.Side, DuelZone.Monster);
                 Target(summonTarget.Target, 1 - summonTarget.Side, DuelZone.Monster);
                 break;
-            case BindMonsterAttackCommand restriction:
-                Target(restriction.Source, restriction.Side, DuelZone.Monster);
-                Target(restriction.Target, restriction.Target.Side, DuelZone.Monster);
+            case ApplyCardModifierCommand modifier:
+                Target(modifier.Source, modifier.Side, DuelZone.Monster);
+                Target(modifier.Target, modifier.Target.Side, DuelZone.Monster);
                 break;
             case ResolveMonsterFlipTargetsCommand flipTargets:
                 Target(flipTargets.Source, flipTargets.Side, DuelZone.Monster);

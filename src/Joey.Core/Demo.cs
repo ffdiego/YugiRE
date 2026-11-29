@@ -1,3 +1,4 @@
+using Joey.Cards;
 namespace Joey.Core;
 
 public enum DemoPhase { Main, Battle, End }
@@ -536,7 +537,7 @@ public sealed partial class DemoDuel
         (!HasDeclaredAttack(ActivePlayer, zone) ||
             AllowsQueuedAttackUse(ActivePlayer, zone, attacker, declared: false)) &&
         (attacker.Id != ZombyraTheDark || CountOccupiedMonsters(1 - ActivePlayer) > 0) &&
-        !AttackRestrictedByContinuousSpells(ActivePlayer, attacker) && !AttackRestrictedByMonster(attacker);
+        !AttackRestrictedByContinuousSpells(ActivePlayer, attacker) && !HasActiveModifier(attacker, CardModifierKind.CannotAttack);
     public bool CanAttackDirectly(int zone) => CanAttack(zone) &&
         DirectAttackAllowed(ActivePlayer, Monsters[ActivePlayer, zone]!);
 
@@ -2006,7 +2007,7 @@ public sealed partial class DemoDuel
             temporaryStats.Remove(departing);
             persistentMonsterStats.Remove(departing);
             positionLockedThroughTurn.Remove(departing);
-            ClearMonsterAttackRestrictions(departing);
+            ClearModifiers(departing);
         }
         ResetMonsterSlot(player, zone);
         // Attached equips go to their owners' Graveyards when the monster leaves.
