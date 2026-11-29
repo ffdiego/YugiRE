@@ -56,17 +56,19 @@ static partial class Game
             () => duel.PendingAttackResponse == response);
     }
 
-    static void RunResponseWindow(object response, string eventText,
+    /// <param name="eventText">The event line above dlg 0xCC, or null when the request has none.</param>
+    static void RunResponseWindow(object response, string? eventText,
         IReadOnlyList<(int Owner, int Zone)> options, Action<int?> commit, Func<bool> isCurrent)
     {
-        if (responseTrapChoice is { } choice && ReferenceEquals(choice.Response, response))
+        if (responseTrapChoice is { } choice && Equals(choice.Response, response))
         {
             ReadResponseTrapChoice(choice);
             return;
         }
         responseTrapChoice = null;
+        const string ActivatePrompt = "Do you wish to @3activate@0 a @2Quick-play Spell@0 or @2Trap@0 card?"; // dlg 0xCC
         ShowYesNoDialog(response,
-            eventText + "\n" + "Do you wish to @3activate@0 a @2Quick-play Spell@0 or @2Trap@0 card?", // + dlg 0xCC
+            eventText is null ? ActivatePrompt : eventText + "\n" + ActivatePrompt,
             isCurrent,
             yes =>
             {

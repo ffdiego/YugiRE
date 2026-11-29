@@ -8,8 +8,14 @@ public enum EffectDecisionKind { PayLifePointsForRevival, ActivateCard, Optional
 public enum EffectDecisionAnswer { Accept, Decline }
 public enum EffectPromptMode { Ask, Automatic, Off }
 
+/// <param name="Choices">
+/// ActivateCard only: every Set card this player may activate now. The native
+/// window asks once ("activate a card?"); on yes the player picks one of these
+/// on the field. <paramref name="Source"/> is the first choice.
+/// </param>
 public sealed record PendingEffectDecision(
-    long Id, int Owner, Card Source, EffectDecisionKind Kind, int LifePointCost, int CreatedTurn);
+    long Id, int Owner, Card Source, EffectDecisionKind Kind, int LifePointCost, int CreatedTurn,
+    IReadOnlyList<CardTarget>? Choices = null);
 
 /// <summary>A promise to try to revive this exact Card occurrence, not any card with its ID.</summary>
 public sealed record PendingDelayedRevival(long DecisionId, int Owner, Card Source, int DueTurn);

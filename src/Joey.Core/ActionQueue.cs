@@ -102,6 +102,7 @@ public sealed class ActionQueue : IActionCommandSink
     private bool configurationSealed;
     private ActionContinuation? decisionContinuation;
     private EffectDecisionAnswer? decisionAnswer;
+    private CardTarget? decisionChoice;
 
     public ActionQueue(IDuelCommandExecutor executor, IPresentationGate? gate = null, Func<bool>? externalAdmission = null, bool allowLabEdits = false)
     {
@@ -190,14 +191,30 @@ public sealed class ActionQueue : IActionCommandSink
     }
 
     // Submitting a choice does not resume the effect or change the duel.
-    public bool SubmitDecision(long id, EffectDecisionAnswer answer)
+    /// <summary>
+    /// Answer the pending decision. For a decision with <see cref="PendingEffectDecision.Choices"/>,
+    /// an Accept names the chosen card (default: the first choice) and it must be one of them.
+    /// </summary>
+    public bool SubmitDecision(long id, EffectDecisionAnswer answer, CardTarget? choice = null)
     {
         EnsureHealthy();
-        if (ticking || PendingDecision?.Id != id || decisionAnswer.HasValue || !Enum.IsDefined(answer))
+        if (ticking || PendingDecision is not { } pending || pending.Id != id || decisionAnswer.HasValue ||
+            !Enum.IsDefined(answer))
             return false;
+        CardTarget? chosen = null;
+        if (answer == EffectDecisionAnswer.Accept && pending.Choices is { Count: > 0 } choices)
+        {
+            chosen = choice ?? choices[0];
+            if (!choices.Contains(chosen.Value)) return false;
+        }
+        else if (choice is not null) return false;
         decisionAnswer = answer;
+        decisionChoice = chosen;
         return true;
     }
+
+    /// <summary>The card chosen with the decision being resumed; valid inside its continuation.</summary>
+    public CardTarget? DecisionChoice { get; private set; }
 
     public ActionTickResult Tick()
     {
@@ -233,7 +250,10 @@ public sealed class ActionQueue : IActionCommandSink
                 PendingDecision = null;
                 decisionContinuation = null;
                 decisionAnswer = null;
-                Resume(resume, answer);
+                DecisionChoice = decisionChoice;
+                decisionChoice = null;
+                try { Resume(resume, answer); }
+                finally { DecisionChoice = null; }
                 return ActionTickResult.Continued;
             }
 

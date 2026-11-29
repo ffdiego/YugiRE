@@ -92,6 +92,24 @@ static partial class Game
             return;
         }
         long id = request.Id;
+        // ActivateCard: "yes" only frees the field; the player then clicks one
+        // of the Core's choices (the native window never picks the card).
+        if (request is { Kind: EffectDecisionKind.ActivateCard, Choices: { Count: > 0 } choices } &&
+            ActivationChoiceSlots(choices) is { } slots)
+        {
+            RunResponseWindow(id, null, slots,
+                index =>
+                {
+                    if (index is not int i)
+                        ResolvePresentedDecision(id, EffectDecisionAnswer.Decline);
+                    else if (queuedDuel?.PendingDecision?.Id == id &&
+                             queuedDuel.SubmitDecision(id, EffectDecisionAnswer.Accept, choices[i]))
+                        message = "Decision admitted.";
+                    ClearDuelSelection();
+                },
+                () => queuedDuel?.PendingDecision?.Id == id);
+            return;
+        }
         ShowYesNoDialog(id, DecisionText(request),
             () => queuedDuel?.PendingDecision?.Id == id,
             yes =>
@@ -99,6 +117,20 @@ static partial class Game
                 if (ResolvePresentedDecision(id, yes ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline))
                     ClearDuelSelection();
             });
+    }
+
+    /// <summary>The field slot of each Set card choice, or null if one is not on the field.</summary>
+    static IReadOnlyList<(int Owner, int Zone)>? ActivationChoiceSlots(IReadOnlyList<CardTarget> choices)
+    {
+        List<(int, int)> slots = [];
+        foreach (var choice in choices)
+        {
+            int slot = Enumerable.Range(0, 5).FirstOrDefault(z =>
+                duel.TryCaptureCardTarget(choice.Side, DuelZone.SpellTrap, z, out var t) && t == choice, -1);
+            if (slot < 0) return null;
+            slots.Add((choice.Side, slot));
+        }
+        return slots;
     }
 
     static void ShowYesNoDialog(object key, string text, Func<bool> isCurrent, Action<bool> answer)

@@ -424,22 +424,34 @@ public sealed partial class DemoDuel
     }
 
     /// <summary>
-    /// Ask each candidate Set Trap's owner in turn; on yes pay the card and run its
-    /// steps. <paramref name="after"/> continues once every candidate was asked.
+    /// The native window asks each player once ("activate a card?") with all of
+    /// that player's candidates; on yes the player picks one (the decision's
+    /// choice), which is paid and run. Declining passes all of that player's
+    /// candidates. <paramref name="after"/> continues once nobody is left to ask.
     /// </summary>
     private ActionContinuationStep AskEach(Func<IEnumerable<CardTarget>> candidates,
         Func<Card, int, IEnumerable<EffectStep>> steps, Func<ActionContinuationStep>? after, HashSet<CardTarget> asked)
     {
         ActionContinuationStep Next() => AskEach(candidates, steps, after, asked);
-        if (GameOver || candidates().Where(target => !asked.Contains(target)).Cast<CardTarget?>().FirstOrDefault() is not { } next ||
-            !TryResolveCardTarget(next, out _, out var card))
-            return after?.Invoke() ?? new([]);
-        asked.Add(next);
-        var request = new PendingEffectDecision(++nextEffectDecisionId, next.Side, card,
-            EffectDecisionKind.ActivateCard, 0, Turn);
+        var open = GameOver ? [] : candidates().Where(target => !asked.Contains(target)).ToList();
+        if (open.Count == 0) return after?.Invoke() ?? new([]);
+        int side = open[0].Side;
+        var choices = open.Where(target => target.Side == side && TryResolveCardTarget(target, out _, out _)).ToList();
+        if (choices.Count == 0 || !TryResolveCardTarget(choices[0], out _, out var first))
+        {
+            asked.UnionWith(open.Where(target => target.Side == side));
+            return Next();
+        }
+        var request = new PendingEffectDecision(++nextEffectDecisionId, side, first,
+            EffectDecisionKind.ActivateCard, 0, Turn, choices.AsReadOnly());
         return new([], answer =>
         {
-            if (answer != EffectDecisionAnswer.Accept) return Next();
+            if (answer != EffectDecisionAnswer.Accept || Actions.DecisionChoice is not { } next)
+            {
+                asked.UnionWith(choices);
+                return Next();
+            }
+            asked.Add(next);
             respondingCard = next;
             return new([new SendToGraveyardCommand(next.Side, next)], paid =>
             {

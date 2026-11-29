@@ -972,6 +972,19 @@ clique na carta → monstro destruído; "yes" → direito → caixa de volta). O
 tipo de pedido que o nativo passa e a mensagem exata do ataque aguardam
 captura de um duelo humano.
 
+*Ativação pelas classes A10 (29/11/2026):* a decisão `ActivateCard` agora leva
+`Choices`, com todas as cartas baixadas que aquele jogador pode ativar, e
+pergunta uma vez por jogador. O "yes" nunca escolhe a carta: o App libera o
+campo, mostra o cursor "Activate!" sobre as opções e envia a escolhida com
+`SubmitDecision(id, Accept, alvo)`. A CPU e o console seguem com a primeira
+opção. O "no" passa todas as opções daquele jogador. O caso relatado era o
+Gift of the Mystical Elf, ativado direto pelo "yes". O teste no `--alpha`
+usou duas cópias baixadas e a invocação de Axe Raider pela CPU: "yes", hover
+na segunda cópia com o balão, clique, só ela ativa e o LP vai a 8300.
+Pendente: depois de uma ativação, a pergunta volta para as cartas restantes.
+No original o seguinte é o encadeamento (dlg 0x07/0x08, "Chain another
+card?"), ainda não investigado.
+
 Próximo: avanços de glifo do GDI (Arial Bold 18) para o texto dos diálogos e
 deslizar do cursor. Os outros tipos do despachante (0, 2–9) reutilizam a mesma
 base `00487E70`.
@@ -998,6 +1011,9 @@ com fonte muito diferente, e a carta em destaque estava levemente deslocada.
   O Draw estático que posiciona a imagem ainda não foi identificado.
 
 A comparação lado a lado com a captura nativa coincide nos dígitos, nas barras
-e nas bordas da carta. Pendentes: placar de partida (`rengame_*`, `match.txt`),
+e nas bordas da carta. A transparência dos dígitos ainda diverge do original
+(relato do mantenedor) e fica para o ajuste fino. Hoje o App só torna
+transparente o verde puro do `lp_123.bmp`, e o modo de blend nativo do
+`004803C0` não foi investigado. Pendentes: placar de partida (`rengame_*`, `match.txt`),
 brilho e explosão de dano e números flutuantes, todos ainda Partial em
 `0047C660`. [Pesquisa](../research/native-life-point-presentation.md#hud-nativo-lifepointtxt-29112026).

@@ -102,6 +102,32 @@ internal static class CardActivationChecks
         check(asked == 1 && healed.Life[0] == 8000 - 1000 + 1000 && healed.Graveyard(0).Single().Id == HealOnDamage,
             "A10 event response: damage asks the Trap owner; accepting pays and runs the steps");
 
+        // Native window: one question per player listing every candidate; the
+        // player picks which Set card to activate (never the engine).
+        var pair = DemoDuel.FromPartialObservation(1, [], Slots(), Slots(Monster(40, 1000)), 8000,
+            checkpoint: new DuelCheckpoint(2, DemoPhase.Battle, Side0SetSpells: Slots(Trap(HealOnDamage), Trap(HealOnDamage))));
+        pair.TryQueueAttack(0, -1, out _, ActionOrigin.Test);
+        PendingEffectDecision? first = null;
+        bool foreignRefused = false, picked = false;
+        for (int tick = 0; tick < 200 && pair.Actions.IsBusy; tick++)
+        {
+            if (pair.Actions.PendingDecision is { Kind: EffectDecisionKind.ActivateCard } offer)
+            {
+                if (first is null)
+                {
+                    first = offer;
+                    pair.TryCaptureCardTarget(1, DuelZone.Monster, 0, out var foreign);
+                    foreignRefused = !pair.Actions.SubmitDecision(offer.Id, EffectDecisionAnswer.Accept, foreign);
+                    picked = pair.Actions.SubmitDecision(offer.Id, EffectDecisionAnswer.Accept, offer.Choices![1]);
+                }
+                else pair.Actions.SubmitDecision(offer.Id, EffectDecisionAnswer.Decline);
+            }
+            pair.Actions.Tick();
+        }
+        check(first?.Choices?.Count == 2 && foreignRefused && picked &&
+              pair.Spells[0, 1] is null && pair.Spells[0, 0] is not null && pair.Life[0] == 8000,
+            "A10 event response: one question lists both Set Traps; the chosen one is activated");
+
         var declined = AttackFixture(HealOnDamage, Slots());
         declined.TryQueueAttack(0, -1, out _, ActionOrigin.Test);
         check(RunAnswering(declined, EffectDecisionAnswer.Decline) == 1 && declined.Life[0] == 7000 &&
