@@ -11,11 +11,8 @@ public sealed partial class DemoDuel
         (IsHandManipulationRequest(request) ||
         request is { Destination: CardSelectionDestination.Hand, MaxSelections: 1 } &&
         (request.Source == CardSelectionSource.Deck &&
-            ((request.MinSelections == 1 &&
-                (
-                 DeckSearchSpellRules.Filter(request.EffectResourceId) == request.Filter)) ||
-             (request.MinSelections == 0 &&
-                RitualSearchRules.OnNormalOrFlipSummon(request.EffectResourceId) == request.Filter)) ||
+            request.MinSelections == 1 &&
+                DeckSearchSpellRules.Filter(request.EffectResourceId) == request.Filter ||
          request.Source == CardSelectionSource.Graveyard && (Phase == DemoPhase.Main || HasQueuedBattleRecoveryChoice) &&
             request.MinSelections == 1 &&
             CardSelectionRules.FlipGraveyardFilter(request.EffectResourceId) == request.Filter));

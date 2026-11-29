@@ -32,8 +32,6 @@ public sealed partial class DemoDuel
         public ChangePositionByFlipCommand? ExpectedPositionChange { get; set; }
     }
     private BattleRevealReservation? queuedBattleReveal;
-    private bool queuedBattleRemovalSelectionOpening;
-    private PendingCardSelection? queuedBattleRemovalSelectionRequest;
 
 
     // Battle denylist (A06): every tracked monster attacks, is attacked and stands
@@ -512,33 +510,7 @@ public sealed partial class DemoDuel
         return new(CommandOutcome.Applied) { BattleRemoval=new(r.Target,card.Id,slot,command.Role) };
     }
 
-    private bool HasQueuedBattleRemovalSelectionChoice =>
-        queuedBattleRemovalSelectionRequest is not null &&
-        ReferenceEquals(PendingCardSelection,queuedBattleRemovalSelectionRequest);
-
-    private CommandResult OpenQueuedBattleRemovalSelection()
-    {
-        if (!queuedBattleRemovalSelectionOpening || queuedBattleRemoved.Any(x=>x is not null) ||
-            queuedBattleRemovalSelectionRequest is not null || PendingCardSelection is not null)
-            return new(CommandOutcome.Rejected,"No pending selection after battle removal.");
-        queuedBattleRemovalSelectionOpening=false;
-        BeginNextQueuedDeckSearch();
-        RefreshQueuedBattleRemovalSelectionRequest();
-        return new(CommandOutcome.Applied);
-    }
-
-    private void ContinueQueuedGraveyardOrDeckSelection()
-    {
-        BeginNextQueuedDeckSearch();
-        if (queuedBattleRemovalSelectionRequest is not null)
-            RefreshQueuedBattleRemovalSelectionRequest();
-    }
-
-    private void RefreshQueuedBattleRemovalSelectionRequest()
-    {
-        queuedBattleRemovalSelectionRequest = PendingCardSelection is { } next &&
-            IsSpearCretinRevival(next) ? next : null;
-    }
+    private void ContinueQueuedGraveyardOrDeckSelection() => BeginNextQueuedDeckSearch();
 
     private CommandResult FinishQueuedBattleRemoval(FinishBattleRemovalCommand command,IActionCommandSink followups)
     {
@@ -548,17 +520,9 @@ public sealed partial class DemoDuel
         // Preserve the Card reference for effects triggered by its arrival.
         int owner = OwnerOr(r.Card, command.Side);
         graves[owner].Add(r.Card);
-        RaiseEvent(new(DuelEventKind.MonsterSentToGraveyard, owner) { ByBattle = true, Card = CardEffects.Info(r.Card) }, r.Card);
+        RaiseEvent(new(DuelEventKind.MonsterSentToGraveyard, owner)
+            { ByBattle = true, Card = CardEffects.Info(r.Card), WasFlipped = r.WasFlipped }, r.Card);
         queuedBattleRemoved[command.Role]=null;
-        if (!GameOver)
-        {
-            if (QueueSpearCretinRevival(owner, r.Card, r.WasFlipped, destroyedByBattle: true))
-                queuedBattleRemovalSelectionOpening = true;
-        }
-        // All reserved combatants must reach GY and finish their gates
-        // before the first owner receives a selection request.
-        if (queuedBattleRemovalSelectionOpening && queuedBattleRemoved.All(x=>x is null))
-            followups.ScheduleContinuation(_ => new([new OpenBattleRecruitmentCommand(command.Side)]));
         return new(CommandOutcome.Applied) { BattleRemoval=new(r.Target,r.Card.Id,r.Slot,command.Role) };
     }
 }

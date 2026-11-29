@@ -7,5 +7,10 @@ internal static class CardEffects
 {
     public static CardInfo Info(Card card) =>
         new(card.Id, card.Name, card.IsMonster, card.Attack, card.Defense, card.Level,
-            (CardAttribute)(card.Properties >> 29 & 7), card.IsMonster ? MonsterSubtypeCatalog.Kind(card.Id) : MonsterKind.None);
+            (CardAttribute)(card.Properties >> 29 & 7), card.IsMonster ? MonsterSubtypeCatalog.Kind(card.Id) : MonsterKind.None)
+        {
+            IsRitualSpell = RitualSearchRules.IsRitualSpell(card),
+            IsRitualMonster = RitualSearchRules.IsRitualMonster(card),
+            CanBeSpecialSummoned = card.IsMonster && !NormalSummonRules.IsFlipOnlySummon(card),
+        };
 }

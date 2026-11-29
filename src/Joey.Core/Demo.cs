@@ -90,8 +90,6 @@ public sealed partial class DemoDuel
     // Serial choice resolution shared by post-graveyard effects and P165
     // Normal/Flip Summon triggers. Preserve provenance: battle and Graveyard
     // events must not be interpreted as a Summon, or vice versa.
-    private readonly Queue<(int Owner, Card Source, bool DestroyedByBattle,
-        bool GraveyardRevival, bool NormalOrFlipSummon)> queuedDeckSearches = new();
     private readonly List<int> selectedBatchIndices = [];
     private readonly Queue<PendingEffectDecision> queuedEffectDecisions = new();
     private readonly List<PendingDelayedRevival> delayedRevivals = [];
@@ -515,8 +513,7 @@ public sealed partial class DemoDuel
             // its source immediately after the successful Summon.
             var summonedMonster = Monsters[player, zone]!;
             resolvingSummon = true;
-            try { QueueRitualSummonSearch(player, summonedMonster); }
-            finally { resolvingSummon = false; }
+            resolvingSummon = false;
             BeginSummonResponse(new(player, zone, summonedMonster, DemoSummonKind.Normal));
             if (PendingSummonResponse is not null)
                 message += " Summon response: choose a set Trap or Pass.";
@@ -814,8 +811,7 @@ public sealed partial class DemoDuel
             // This route is a real Flip Summon, unlike an attack reveal or
             // RevealMonsterByEffect. P165 searches must only use this path.
             resolvingSummon = true;
-            try { QueueRitualSummonSearch(owner, monster); }
-            finally { resolvingSummon = false; }
+            resolvingSummon = false;
             BeginSummonResponse(new(owner, zone, monster, DemoSummonKind.Flip));
             BeginNextEffectDecision();
             if (PendingSummonResponse is not null)
@@ -970,7 +966,7 @@ public sealed partial class DemoDuel
     internal bool FinishOptionalCardSelection(out string message)
     {
         message = "No multiple same-name recruitment is pending.";
-        if (primitiveActionQueue?.IsBusy == true || HasQueuedBattleRemovalSelectionChoice) return false;
+        if (primitiveActionQueue?.IsBusy == true) return false;
         if (TryNegatePendingFlip(PendingFlipChoice.CardSelection, out message)) return true;
         if (PendingCardSelection is not
             { Source: CardSelectionSource.Deck, Destination: CardSelectionDestination.Field,
@@ -1027,7 +1023,7 @@ public sealed partial class DemoDuel
     internal bool SkipOptionalCardSelection(out string message)
     {
         message = "No optional card selection is pending.";
-        if (primitiveActionQueue?.IsBusy == true || HasQueuedBattleRemovalSelectionChoice) return false;
+        if (primitiveActionQueue?.IsBusy == true) return false;
         if (TryNegatePendingFlip(PendingFlipChoice.CardSelection, out message)) return true;
         if (PendingCardSelection is not { MinSelections: 0 } pending)
             return false;
@@ -1074,13 +1070,7 @@ public sealed partial class DemoDuel
 
 
 
-    private void QueueRitualSummonSearch(int owner, Card card)
-    {
-        if (RitualSearchRules.OnNormalOrFlipSummon(card.Id) is null) return;
-        queuedDeckSearches.Enqueue((owner, card, false, false, true));
-        BeginNextQueuedDeckSearch();
-    }
-
+    // Opens the next legacy optional decision (Revival Jam, blocked Skelengel draw) once nothing else is pending.
     private void BeginNextQueuedDeckSearch()
     {
         if (PendingCardSelection is not null || PendingFlipTarget is not null ||
@@ -1088,46 +1078,6 @@ public sealed partial class DemoDuel
             resolvingSummon || GameOver)
             return;
         BeginNextEffectDecision();
-        if (PendingEffectDecision is not null) return;
-        while (queuedDeckSearches.Count > 0)
-        {
-            var (owner, source, destroyedByBattle, graveyardRevival,
-                normalOrFlipSummon) = queuedDeckSearches.Dequeue();
-
-            if (normalOrFlipSummon)
-            {
-                var summonFilter = RitualSearchRules.OnNormalOrFlipSummon(source.Id);
-                if (summonFilter is null) continue;
-                var ritualCandidates = CardSelectionRules.Candidates(
-                    decks[owner].ToArray(), summonFilter.Value);
-                if (ritualCandidates.Count == 0) continue;
-                // The search is optional in the historical card text.
-                // There is no effect or shuffle when declined or no targets exist.
-                selectedBatchIndices.Clear();
-                PendingCardSelection = new(owner, CardSelectionSource.Deck,
-                    CardSelectionDestination.Hand, summonFilter.Value, ritualCandidates,
-                    0, 1, source.Id);
-                return;
-            }
-
-            int empty = Enumerable.Range(0, 5).Count(z => Monsters[owner, z] is null);
-            if (graveyardRevival)
-            {
-                if (empty == 0) continue;
-                // Spear Cretin never resurrects its very same card occurrence.
-                var monsters = CardSelectionRules.Candidates(
-                    graves[owner], CardSelectionFilter.AnyMonster)
-                    .Where(c => !ReferenceEquals(c.Card, source) && !NormalSummonRules.IsFlipOnlySummon(c.Card)).ToArray();
-                if (monsters.Length == 0) continue;
-                selectedBatchIndices.Clear();
-                PendingCardSelection = new(owner, CardSelectionSource.Graveyard,
-                    CardSelectionDestination.Field, CardSelectionFilter.AnyMonster,
-                    monsters, 1, 1, CardSelectionRules.SpearCretin,
-                    MaySelectFaceDownDefense: true);
-                return;
-            }
-
-        }
     }
 
 
@@ -1178,7 +1128,7 @@ public sealed partial class DemoDuel
         int owner = OwnerOr(removed, p);
         graves[owner].Add(removed);
         RaiseEvent(new(DuelEventKind.MonsterSentToGraveyard, owner)
-            { ByBattle = destroyedByBattle, Card = CardEffects.Info(removed) }, removed);
+            { ByBattle = destroyedByBattle, Card = CardEffects.Info(removed), WasFlipped = MonsterWasFlipped[p, z] }, removed);
         ClearMonsterSlot(p, z, removeEquipment: !queueLinkedConsequences);
 
         // A separate sent-from-field-to-Graveyard effect. The legacy P065
@@ -1189,7 +1139,6 @@ public sealed partial class DemoDuel
             ChangeLife(p, -ImmortalThunderRules.GraveyardLifeLoss);
 
 
-        QueueSpearCretinRevival(owner, removed, previouslyFlipped, destroyedByBattle);
         if (destroyedByBattle && removed.Id == RevivalJamRules.ResourceId &&
             !GameOver && RevivalJamRules.MayPay(Life[owner]))
         {

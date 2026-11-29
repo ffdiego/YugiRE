@@ -5,6 +5,9 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
 {
     public BoardView Board { get; init; } = BoardView.Empty;
 
+    /// <summary>For a monster leaving the field: it had been flipped face-up before.</summary>
+    public bool WasFlipped { get; init; }
+
     public int Opponent => 1 - Owner;
 
     public EffectStep Draw(int side, int count = 1) => new Draw(side, count);
@@ -27,7 +30,12 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public EffectStep ShuffleDeck(int side) => new ShuffleDeck(side);
 
     /// <summary>Free Monster Zones on this card's owner's side.</summary>
-    public int FreeMonsterZones => 5 - Board.MonstersOf(Owner).Count();
+    public int FreeMonsterZones => FreeMonsterZonesOf(Owner);
+    public int FreeMonsterZonesOf(int side) => 5 - Board.MonstersOf(side).Count();
+
+    /// <summary>Let <paramref name="side"/> pick cards from their own Graveyard.</summary>
+    public ChooseFromZone ChooseFromGraveyardOf(int side, Func<CardInfo, bool> filter, int min, int max,
+        Func<CardInfo, int> cpuPrefers) => new(side, side, CardZone.Graveyard, filter, min, max, cpuPrefers);
 
     public EffectStep AddToHand(ZoneCard card) => new AddToHand(card);
     public EffectStep Banish(ZoneCard card) => new Banish(card);

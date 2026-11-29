@@ -441,7 +441,7 @@ public sealed partial class DuelConsoleSession
     {
         if (Queue.IsBusy || PendingHandSelection is not { } request)
             return new(false, "No pending hand selection available.");
-        var choices = request.Source == CardSelectionSource.Hand
+        var choices = request.Source == CardSelectionSource.Hand || duel.UsesZoneChoice(request)
             ? request.EligibleCards.Select(item => (item.SourceIndex,item.Card))
             : request.Source == CardSelectionSource.Deck
                 ? duel.QueuedDeckSearchCandidates(request).Select(item => (item.SourceIndex, item.Card))
@@ -460,14 +460,15 @@ public sealed partial class DuelConsoleSession
         if (duel.UsesZoneChoice(request))
         {
             var picks = new List<int>();
-            if (words.Length < 2) return new(false, "Expected select-hand INDEX [INDEX...]|decline.");
+            if (words.Length < 2) return new(false, "Expected select-hand INDEX [INDEX...] [set]|decline.");
+            bool setDefense = words[^1] == "set";
             if (words[1] != "decline")
-                foreach (var word in words.Skip(1))
+                foreach (var word in words.Skip(1).Where(word => word != "set"))
                 {
                     if (!Index(word, out int pick)) return new(false, "Choose listed source indices.");
                     picks.Add(pick);
                 }
-            bool admitted = duel.TrySubmitZoneChoice(request, picks, out string zoneMessage, ActionOrigin.Console);
+            bool admitted = duel.TrySubmitZoneChoice(request, picks, out string zoneMessage, ActionOrigin.Console, setDefense);
             return new(admitted, zoneMessage, admitted);
         }
         if (words.Length != 2)

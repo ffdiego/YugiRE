@@ -4,23 +4,11 @@ public sealed partial class DemoDuel
 {
     private bool admittingQueuedGraveyardRevival;
 
-    private static bool IsSpearCretinRevival(PendingCardSelection request) =>
-        request is { Source: CardSelectionSource.Graveyard, Destination: CardSelectionDestination.Field,
-            MinSelections: 1, MaxSelections: 1, Filter: CardSelectionFilter.AnyMonster,
-            EffectResourceId: CardSelectionRules.SpearCretin, MaySelectFaceDownDefense: true };
 
-    private bool QueueSpearCretinRevival(int owner, Card source, bool wasFlipped, bool destroyedByBattle)
-    {
-        if (source.Id != CardSelectionRules.SpearCretin || !wasFlipped) return false;
-        queuedDeckSearches.Enqueue((owner, source, destroyedByBattle, true, false));
-        queuedDeckSearches.Enqueue((1 - owner, source, destroyedByBattle, true, false));
-        return true;
-    }
 
     private bool CanAdmitQueuedGraveyardRevival() =>
         !GameOver &&
-        PendingCardSelection is { } request && (IsSpearCretinRevival(request) ||
-            IsRevivalSpellRequest(request) && request.Owner == ActivePlayer && Phase == DemoPhase.Main) &&
+        PendingCardSelection is { } request && (IsRevivalSpellRequest(request) && request.Owner == ActivePlayer && Phase == DemoPhase.Main) &&
         PendingFlipTarget is null && PendingFlipSpellTrapTargets is null &&
         PendingSummonResponse is null && PendingAttackResponse is null &&
         PendingEffectDecision is null &&

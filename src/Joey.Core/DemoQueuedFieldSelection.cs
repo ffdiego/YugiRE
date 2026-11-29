@@ -8,7 +8,7 @@ public sealed partial class DemoDuel
         request.Destination == CardSelectionDestination.Field &&
         (request.Source == CardSelectionSource.Deck && request.MinSelections == 0 &&
             IsSameNameRecruitment(request) ||
-         IsSpearCretinRevival(request) || IsRevivalSpellRequest(request));
+         IsRevivalSpellRequest(request));
 
     /// <summary>Capture a displayed occurrence, without staging game state.</summary>
     public bool TryCaptureQueuedFieldSelection(PendingCardSelection request, int sourceIndex,

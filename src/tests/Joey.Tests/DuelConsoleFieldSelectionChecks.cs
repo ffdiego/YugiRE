@@ -120,22 +120,21 @@ internal static class DuelConsoleFieldSelectionChecks
             d.DefensePosition[owner,0]=true; d.MonsterWasFlipped[owner,0]=true;
             var gate=new Gate(); var console=new DuelConsoleSession(d,gate);
             check(Run(console,"activate hand 0","state").Status==DuelScriptStatus.WaitingForDecision &&
-                console.PendingChoicePrompt.Contains("select-revive") && !Complete(console),"A06 mandatory revival pauses");
+                console.PendingChoicePrompt.Contains("select-hand") && !Complete(console),"A06 mandatory revival pauses");
             var options=console.Execute("choices");
+            // Card-class Graveyard choice (A10): the triggering occurrence and the Spell are not offered.
             check(options.Success && options.Message.Contains("2: 1116") &&
-                !options.Message.Contains("3: 1116") && !console.Execute("select-revive 3 4 set").Success &&
-                !console.Execute("select-revive 1 4 attack").Success &&
-                !console.Execute("select-revive decline").Success,"A06 excludes exact triggering Spear and spell");
+                !options.Message.Contains("3: 1116") && !console.Execute("select-hand 3 set").Success &&
+                !console.Execute("select-hand 1").Success &&
+                !console.Execute("select-hand decline").Success,"A06 excludes exact triggering Spear and spell");
             check(d.TryCaptureCardTarget(owner,DuelZone.Graveyard,2,out var target) &&
-                console.Execute("select-revive 2 4 set").Enqueued,"A06 select first revival");
-            console.Queue.Tick(); gate.Release=false; console.Queue.Tick(); console.Queue.Tick();
-            check(console.Queue.IsBusy && d.PendingCardSelection is null && d.MonsterFaceDown[owner,4] &&
-                d.TryCaptureCardTarget(owner,DuelZone.Monster,4,out var placed) && placed.Occurrence==target.Occurrence,
-                "A06 first revival gates next owner's request");
-            gate.Release=true; Drain(console.Queue);
-            check(d.PendingCardSelection is {Owner:var next} && next==enemy && !Complete(console) &&
-                !console.Execute("select-revive 0 0 attack").Success,"A06 second owner cannot use occupied slot");
-            check(Run(console,"select-revive 0 1 attack","state").Status==DuelScriptStatus.Completed &&
+                console.Execute("select-hand 2 set").Enqueued,"A06 select first revival");
+            Drain(console.Queue);
+            check(d.MonsterFaceDown[owner,0] && d.TryCaptureCardTarget(owner,DuelZone.Monster,0,out var placed) &&
+                placed.Occurrence==target.Occurrence,"A06 first revival set face-down in the first free zone");
+            check(d.PendingCardSelection is {Owner:var next} && next==enemy && !Complete(console),
+                "A06 then the opponent chooses");
+            check(Run(console,"select-hand 0","state").Status==DuelScriptStatus.Completed &&
                 Complete(console) && d.Monsters[enemy,1]?.Id==25 && !d.MonsterFaceDown[enemy,1] &&
                 !console.Queue.Trace.Any(t=>t.Entry.Command is ShuffleDeckCommand),"A06 both revivals use same queue without shuffle");
         }

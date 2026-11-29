@@ -50,7 +50,6 @@ internal sealed record SnapshotBattleRemovalCommand(int Side, CardTarget Target,
 internal sealed record ResolveBattleDamageDrawCommand(int Side, BattleDamageEffectIntent Intent) : DuelCommand(Side);
 internal sealed record ResolveBattleDamageDiscardCommand(int Side, int DamagedSide) : DuelCommand(Side);
 internal sealed record FinishBattleDamageDrawCommand(int Side, BattleDamageEffectIntent Intent, int Drawn) : DuelCommand(Side);
-internal sealed record OpenBattleRecruitmentCommand(int Side) : DuelCommand(Side);
 internal sealed record FinishBattleRemovalCommand(int Side, CardTarget Target, int Role) : DuelCommand(Side), ICardRemovalCommand
 {
     public RemovalCause Cause => RemovalCause.BattleDestruction;
@@ -321,7 +320,6 @@ internal static class DuelCommandValidation
             case DrawCommand:
             case FinishFieldRemovalCommand:
             case FinishSummonFlipDrawCommand:
-            case OpenBattleRecruitmentCommand:
                 break;
             case StandbyDefenseCommand position when position.ExpectedTurn > 0:
                 Target(position.Source, position.Side, DuelZone.Monster);

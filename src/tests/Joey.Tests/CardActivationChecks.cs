@@ -122,6 +122,30 @@ internal static class CardActivationChecks
         CheckNormalTrapOnAttack(check);
         CheckPhaseChangeOffers(check);
         CheckZoneChoices(check);
+        CheckSummonTrigger(check);
+    }
+
+    // OnSummoned (A10): a Normal Summon runs the card's own optional Deck search.
+    private static void CheckSummonTrigger(Action<bool, string> check)
+    {
+        const ushort searcher = 1122, ritualSpell = 672;
+        foreach (bool accept in new[] { true, false })
+        {
+            var duel = DemoDuel.FromPartialObservation(0, [Monster(searcher)], Slots(), Slots(), 8000,
+                side0Deck: [Monster(30), new Card(ritualSpell, ritualSpell, "Ritual", "", 22u << 20), Monster(31)],
+                checkpoint: new DuelCheckpoint(3, DemoPhase.Main));
+            check(duel.TryQueueNormalPlacement(0, 0, faceDown: false, out _, origin: ActionOrigin.Test),
+                "A10 summon trigger: summon admitted");
+            Drain(duel.Actions);
+            var request = duel.PendingCardSelection;
+            check(request is { MinSelections: 0, MaxSelections: 1 } && request.EligibleCards.Single().Card.Id == ritualSpell &&
+                  duel.TrySubmitZoneChoice(request, accept ? [request.EligibleCards[0].SourceIndex] : [], out _, ActionOrigin.Test),
+                "A10 summon trigger: optional search lists only the matching card");
+            Drain(duel.Actions);
+            check(duel.Hand.Any(card => card.Id == ritualSpell) == accept &&
+                  duel.Actions.Trace.Any(t => t.Entry.Command is ShuffleDeckCommand) == accept,
+                $"A10 summon trigger: {(accept ? "accepting adds and shuffles" : "declining changes nothing")}");
+        }
     }
 
     // Deck/Graveyard picks through the shared selection window, resumed by the card class.

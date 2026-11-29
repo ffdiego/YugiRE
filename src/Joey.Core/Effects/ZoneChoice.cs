@@ -3,7 +3,8 @@ using Joey.Cards;
 namespace Joey.Core;
 
 /// <summary>The chooser's picks for a card-effect selection from a Deck or Graveyard.</summary>
-internal sealed record ResolveZoneChoiceCommand(int Side, IReadOnlyList<CardTarget> Targets) : DuelCommand(Side);
+internal sealed record ResolveZoneChoiceCommand(int Side, IReadOnlyList<CardTarget> Targets, bool FaceDownDefense = false)
+    : DuelCommand(Side);
 
 public sealed partial class DemoDuel
 {
@@ -30,7 +31,8 @@ public sealed partial class DemoDuel
     {
         var cards = ZoneCards(choose.Side, choose.Zone);
         var options = cards.Select((card, index) => new CardSelectionCandidate(index, card))
-            .Where(option => choose.Filter(CardEffects.Info(option.Card))).ToArray();
+            .Where(option => !(choose.ExcludeSource && ReferenceEquals(option.Card, source)) &&
+                choose.Filter(CardEffects.Info(option.Card))).ToArray();
         if (options.Length < Math.Max(1, choose.Min))
         {
             choose.Chosen = [];
@@ -40,7 +42,8 @@ public sealed partial class DemoDuel
             choose.Zone == CardZone.Graveyard ? CardSelectionSource.Graveyard : CardSelectionSource.Deck,
             CardSelectionDestination.Effect, CardSelectionFilter.CardEffect, options,
             choose.Min, Math.Min(choose.Max, options.Length), source.Id,
-            HandSourceSide: choose.Side, Predicate: card => choose.Filter(CardEffects.Info(card)),
+            HandSourceSide: choose.Side, MaySelectFaceDownDefense: choose.OffersFaceDownDefense,
+            Predicate: card => !(choose.ExcludeSource && ReferenceEquals(card, source)) && choose.Filter(CardEffects.Info(card)),
             CpuPreference: card => choose.CpuPreference(CardEffects.Info(card)));
         zoneChoiceResume = (source, choose, steps, after);
         return new([]);
@@ -48,7 +51,7 @@ public sealed partial class DemoDuel
 
     /// <summary>Answer a card-effect selection with source indices from its eligible cards.</summary>
     public bool TrySubmitZoneChoice(PendingCardSelection request, IReadOnlyList<int> sourceIndices, out string message,
-        ActionOrigin origin = ActionOrigin.Player)
+        ActionOrigin origin = ActionOrigin.Player, bool faceDownDefense = false)
     {
         message = "Choose the required number of distinct listed cards.";
         if (!UsesZoneChoice(request) || primitiveActionQueue is not { IsBusy: false } queue ||
@@ -65,7 +68,8 @@ public sealed partial class DemoDuel
             targets.Add(target);
         }
         admittingCardChoice = true;
-        try { queue.Enqueue(new ResolveZoneChoiceCommand(request.Owner, targets), origin); }
+        try { queue.Enqueue(new ResolveZoneChoiceCommand(request.Owner, targets,
+            faceDownDefense && request.MaySelectFaceDownDefense), origin); }
         finally { admittingCardChoice = false; }
         message = "Selection admitted.";
         return true;
@@ -82,6 +86,7 @@ public sealed partial class DemoDuel
         PendingCardSelection = null;
         zoneChoiceResume = null;
         resume.Step.Chosen = chosen;
+        resume.Step.FaceDownDefense = command.FaceDownDefense;
         followups.ScheduleContinuation(answer => RunSteps(resume.Source, resume.Steps, resume.After));
         return new(CommandOutcome.Applied);
     }

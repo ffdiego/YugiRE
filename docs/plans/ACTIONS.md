@@ -825,3 +825,19 @@ fluxo antigo permitia escolher o slot). Validação: suíte ativa 51649 checks,
 Restam na fila antiga: Spear Cretin, busca de ritual, Revival Jam e a compra do
 Skelengel com a fila bloqueada.
 
+### A10.14 — Spear Cretin e buscadores de ritual; fila de buscas apagada (29/11/2026)
+
+Gancho `OnSummoned` (evento `MonsterSummoned`), `ctx.WasFlipped`, opções
+`ExcludeSource`/`OffersFaceDownDefense` na escolha de zona e `CardInfo`
+`IsRitualSpell`/`IsRitualMonster` (catálogo de vínculos do EXE) e
+`CanBeSpecialSummoned`. Spear Cretin, Sonic Bird e Senju viraram classes.
+Apagados: `queuedDeckSearches` e seu abridor, os produtores
+`QueueSpearCretinRevival`/`QueueRitualSummonSearch`, `OnNormalOrFlipSummon`,
+o reconhecimento de revivência do Spear Cretin e toda a seleção pós-remoção em
+batalha (`OpenBattleRecruitmentCommand` e estados). Console: `select-hand ... set`.
+
+Validação: suíte ativa 51655 checks, 0 falhas (teste de console do Spear Cretin
+reescrito; caso novo de gatilho de invocação); `scripts/alpha_smoke.sh 1 60`:
+60/60, 1028 ataques. Resta `queuedEffectDecisions` (Revival Jam e compra do
+Skelengel com a fila bloqueada).
+

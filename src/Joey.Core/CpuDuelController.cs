@@ -164,8 +164,11 @@ public sealed class CpuDuelController
                 .OrderByDescending(option => zoneSelection.CpuPreference?.Invoke(option.Card) ?? 0)
                 .ThenBy(option => option.SourceIndex)
                 .Take(zoneSelection.MaxSelections).Select(option => option.SourceIndex).ToArray();
+            bool setDefense = zoneSelection.MaySelectFaceDownDefense && picks.Length == 1 &&
+                zoneSelection.EligibleCards.First(option => option.SourceIndex == picks[0]).Card is { } pickCard &&
+                pickCard.Defense > pickCard.Attack;
             return Act(CpuAction.Selection, (out string m) =>
-                duel.TrySubmitZoneChoice(zoneSelection, picks, out m, ActionOrigin.Cpu));
+                duel.TrySubmitZoneChoice(zoneSelection, picks, out m, ActionOrigin.Cpu, setDefense));
         }
         if (duel.PendingCardSelection is { } selection)
         {

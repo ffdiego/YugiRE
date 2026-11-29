@@ -30,7 +30,7 @@ public sealed partial class DemoDuel
     {
         if (Monsters[side, slot] is not Card monster) return;
         var view = Monster(side, slot, monster);
-        RaiseEvent(new(kind, side) { Card = view.Card, Monster = view, SpecialSummon = specialSummon });
+        RaiseEvent(new(kind, side) { Card = view.Card, Monster = view, SpecialSummon = specialSummon }, monster);
     }
 
     internal void OfferRaisedEvents(IActionCommandSink followups)
@@ -41,11 +41,13 @@ public sealed partial class DemoDuel
         foreach (var (e, card) in events)
         {
             // The card's own trigger first (e.g. Sangan), then the Trap response window.
-            if (e.Kind == DuelEventKind.MonsterSentToGraveyard && card is not null &&
-                CardRegistry.For(card.Id) is EffectMonster monster)
+            if (card is not null && CardRegistry.For(card.Id) is EffectMonster monster &&
+                e.Kind is DuelEventKind.MonsterSentToGraveyard or DuelEventKind.MonsterSummoned)
             {
-                var ctx = new Joey.Cards.EffectContext(CardEffects.Info(card), e.Side, CardZone.Field, e.ByBattle) { Board = Board() };
-                var steps = monster.OnSentToGraveyard(ctx).GetEnumerator();
+                var ctx = new Joey.Cards.EffectContext(CardEffects.Info(card), e.Side, CardZone.Field, e.ByBattle)
+                    { Board = Board(), WasFlipped = e.WasFlipped };
+                var steps = (e.Kind == DuelEventKind.MonsterSummoned
+                    ? monster.OnSummoned(ctx, e) : monster.OnSentToGraveyard(ctx)).GetEnumerator();
                 followups.ScheduleContinuation(start => RunSteps(card, steps));
             }
             OfferEventResponses(e, followups);

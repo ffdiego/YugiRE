@@ -11,4 +11,11 @@ public sealed record CardInfo(ushort Id, string Name, bool IsMonster, int Attack
     CardAttribute Attribute = CardAttribute.None, MonsterKind Kind = MonsterKind.None)
 {
     public bool IsEffectMonster => Kind == MonsterKind.Effect;
+
+    /// <summary>A Ritual Spell / Ritual Monster (engine catalog of the 16 Ritual bindings, EXE 0x005ED060).</summary>
+    public bool IsRitualSpell { get; init; }
+    public bool IsRitualMonster { get; init; }
+
+    /// <summary>A monster that may be Special Summoned (not a FLIP-only-summon card).</summary>
+    public bool CanBeSpecialSummoned { get; init; }
 }

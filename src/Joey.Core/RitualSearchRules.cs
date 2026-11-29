@@ -47,11 +47,4 @@ public static class RitualSearchRules
     public static bool IsRitualMonster(Card card) =>
         card.IsMonster && RitualMonsterIds.Contains(card.Id);
 
-    public static CardSelectionFilter? OnNormalOrFlipSummon(ushort resourceId) =>
-        resourceId switch
-        {
-            SonicBird => CardSelectionFilter.RitualSpell,
-            SenjuOfTheThousandHands => CardSelectionFilter.RitualMonster,
-            _ => null
-        };
 }

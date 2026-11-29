@@ -58,6 +58,7 @@ toda classe com `[CardId]`. Monstro sem efeito não precisa de classe.
 
 | Gancho | Passos suportados | Cartas |
 | --- | --- | --- |
+| `OnSummoned` (`EffectMonster`) | `ChooseFromDeck`, `AddToHand`, `ShuffleDeck` | Sonic Bird, Senju of the Thousand Hands (`RitualSearcher`) |
 | `OnSentToGraveyard` (do campo) | `ChooseFromDeck`, `AddToHand`, `SpecialSummon`, `ShuffleDeck`, LP/dano | Sangan, Witch of the Black Forest, recrutadores por atributo, Nimble Momonga, Giant Germ |
 | `CanActivate` + `OnActivate` (`TrapCard`) | `Draw`, `GainLifePoints`, `SkipNextDrawPhase`, `ChangePosition`, `ChangeStats`, `RevealFaceUp`, `Damage`, `ChooseMonster` | Jar of Greed, Gift of the Mystical Elf, Time Seal, Windstorm of Etaqua, Ceasefire, Kunai with Chain |
 | `OnOpponentAttack` (`AttackResponseTrap`) | os mesmos; o ataque continua depois | Enchanted Javelin, Mask of Weakness |
@@ -73,10 +74,13 @@ conta as outras cópias no cemitério do dono. `CardInfo` também traz
 
 ### Escolher no deck ou no cemitério
 
-`ctx.ChooseFromGraveyard(filtro, min, max, preferênciaDaCpu)` abre a janela de
+`ctx.ChooseFromGraveyard(filtro, min, max, preferênciaDaCpu)` (ou
+`ChooseFromGraveyardOf(lado, ...)`/`ChooseFromDeck(...)`) abre a janela de
 seleção compartilhada. Depois do `yield return`, `Chosen` tem as `ZoneCard`
 escolhidas (vazio se havia menos que `min` candidatas). Use `ctx.AddToHand(carta)`
-ou `ctx.Banish(carta)` sobre elas. Exemplos: `BackupSoldier.cs`, `SkullLair.cs`.
+ou `ctx.Banish(carta)` sobre elas. Com `with { ExcludeSource = true, OffersFaceDownDefense = true }`
+a carta não oferece a si mesma e deixa o jogador escolher defesa face para baixo
+(`pick.FaceDownDefense`); ver `SpearCretin.cs`. Exemplos: `BackupSoldier.cs`, `SkullLair.cs`.
 
 ### Escolhas
 

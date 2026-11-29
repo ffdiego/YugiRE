@@ -39,6 +39,13 @@ public sealed record ChooseFromZone(int Chooser, int Side, CardZone Zone, Func<C
     int Min, int Max, Func<CardInfo, int> CpuPreference) : EffectStep
 {
     public IReadOnlyList<ZoneCard> Chosen { get; internal set; } = [];
+
+    /// <summary>The card whose effect asks is not offered (e.g. it just arrived in the Graveyard).</summary>
+    public bool ExcludeSource { get; init; }
+
+    /// <summary>The chooser also picks face-up Attack or face-down Defense; see <see cref="FaceDownDefense"/>.</summary>
+    public bool OffersFaceDownDefense { get; init; }
+    public bool FaceDownDefense { get; internal set; }
 }
 
 /// <summary>Move a card from a Deck or Graveyard to its owner's hand.</summary>

@@ -469,8 +469,6 @@ public sealed partial class DemoDuel
             if (duel.GameOver && command is SnapshotBattleRemovalCommand afterWin &&
                 duel.queuedBattleRemoved[afterWin.Role] is { } marked && marked.Target == afterWin.Target)
                 return duel.SnapshotQueuedBattleRemoval(afterWin);
-            if (command is OpenBattleRecruitmentCommand)
-                return duel.OpenQueuedBattleRemovalSelection();
             if (command is FinishBattleRemovalCommand battleFinish)
                 return duel.FinishQueuedBattleRemoval(battleFinish, followups);
             // The equipped monster's reserved cleanup still runs after lethal battle damage.

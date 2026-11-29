@@ -20,7 +20,11 @@ public abstract class CardBehavior
 public class MonsterCard : CardBehavior;
 
 /// <summary>A monster whose text has an effect.</summary>
-public abstract class EffectMonster : MonsterCard;
+public abstract class EffectMonster : MonsterCard
+{
+    /// <summary>This card was just summoned (Normal, Flip or Special; see <c>e.SpecialSummon</c>).</summary>
+    public virtual IEnumerable<EffectStep> OnSummoned(EffectContext ctx, DuelEventView e) => [];
+}
 
 /// <summary>
 /// A Normal Trap: Set first, then activated; it goes to the Graveyard and its

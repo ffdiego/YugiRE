@@ -168,7 +168,8 @@ static partial class Game
 
     static bool SubmitZonePicks(PendingCardSelection request)
     {
-        if (!duel.TrySubmitZoneChoice(request, queuedFieldPicks.Select(p => p.Index).ToArray(), out message)) return false;
+        if (!duel.TrySubmitZoneChoice(request, queuedFieldPicks.Select(p => p.Index).ToArray(), out message,
+                faceDownDefense: request.MaySelectFaceDownDefense && selectionFaceDownDefense)) return false;
         queuedFieldPicks.Clear();
         return true;
     }
