@@ -19,7 +19,7 @@ public sealed partial class DemoDuel
 
         DuelCommand command = queuedEndTurn
             ? PlanQueuedEndResolution(ActivePlayer, Turn)
-            : new EndTurnCommand(ActivePlayer, Turn);
+            : WithPhaseTrapOffers(new EndTurnCommand(ActivePlayer, Turn));
         queue.Enqueue(command, origin);
         message = queuedEndTurn ? "Turn advance admitted." : "End Phase admitted.";
         return true;

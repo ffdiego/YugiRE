@@ -9,7 +9,7 @@ internal static class TurnFixture
         if (!duel.TryQueueEndTurn(out message, ActionOrigin.Test)) return false;
         var queue = duel.Actions;
         for (int tick = 0; tick < 1000 && queue.IsBusy; tick++)
-            queue.Tick();
+            TickDecliningActivations(queue);
         if (queue.IsBusy || queue.Fault is not null)
             throw new InvalidOperationException("Fixture end-turn queue did not drain.");
         return true;
@@ -20,10 +20,18 @@ internal static class TurnFixture
         if (!duel.TryQueueBattlePhaseChange(enterBattle, out message, ActionOrigin.Test)) return false;
         var queue = duel.Actions;
         for (int tick = 0; tick < 1000 && queue.IsBusy; tick++)
-            queue.Tick();
+            TickDecliningActivations(queue);
         if (queue.IsBusy || queue.Fault is not null)
             throw new InvalidOperationException("Fixture battle-phase queue did not drain.");
         return duel.Phase == (enterBattle ? DemoPhase.Battle : DemoPhase.Main);
+    }
+
+    // Passing the turn answers "no" to activation prompts; other decisions stay explicit.
+    private static void TickDecliningActivations(ActionQueue queue)
+    {
+        if (queue.PendingDecision is { Kind: EffectDecisionKind.ActivateCard } offer)
+            queue.SubmitDecision(offer.Id, EffectDecisionAnswer.Decline);
+        queue.Tick();
     }
 
     internal static void Advance(DemoDuel duel)

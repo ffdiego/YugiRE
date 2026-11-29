@@ -2539,7 +2539,7 @@
         "src/Joey.Core/Effects/CardActivation.cs"
       ],
       "limitations": [
-        "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Offered only when activatable: after events in the opponent's turn, at the opponent's attack declaration, and at its owner's own attack declaration (maintainer observation of the original; see native-activation-prompt-events). Phase-change prompts not modeled; no chains. Card class in Joey.Cards (A10); no native comparison."
+        "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Offered only when activatable: after events in the opponent's turn, at the opponent's attack declaration, and at its owner's own attack declaration (maintainer observation of the original; see native-activation-prompt-events). Also offered before the opponent ends their turn or Battle Phase (dlg 0xFB/0x110). No chains. Card class in Joey.Cards (A10); no native comparison."
       ]
     },
     {
@@ -2558,7 +2558,7 @@
         "src/Joey.Core/Effects/CardActivation.cs"
       ],
       "limitations": [
-        "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Offered only when activatable: after events in the opponent's turn, at the opponent's attack declaration, and at its owner's own attack declaration (maintainer observation of the original; see native-activation-prompt-events). Phase-change prompts not modeled; no chains. Card class in Joey.Cards (A10); no native comparison."
+        "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Offered only when activatable: after events in the opponent's turn, at the opponent's attack declaration, and at its owner's own attack declaration (maintainer observation of the original; see native-activation-prompt-events). Also offered before the opponent ends their turn or Battle Phase (dlg 0xFB/0x110). No chains. Card class in Joey.Cards (A10); no native comparison."
       ]
     },
     {
@@ -3071,7 +3071,7 @@
         "src/Joey.Core/Effects/CardActivation.cs"
       ],
       "limitations": [
-        "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Offered only when activatable: after events in the opponent's turn, at the opponent's attack declaration, and at its owner's own attack declaration (maintainer observation of the original; see native-activation-prompt-events). Phase-change prompts not modeled; no chains. Card class in Joey.Cards (A10); no native comparison."
+        "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Offered only when activatable: after events in the opponent's turn, at the opponent's attack declaration, and at its owner's own attack declaration (maintainer observation of the original; see native-activation-prompt-events). Also offered before the opponent ends their turn or Battle Phase (dlg 0xFB/0x110). No chains. Card class in Joey.Cards (A10); no native comparison."
       ]
     },
     {
@@ -3090,7 +3090,7 @@
         "src/Joey.Core/Effects/CardActivation.cs"
       ],
       "limitations": [
-        "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Offered only when activatable: after events in the opponent's turn, at the opponent's attack declaration, and at its owner's own attack declaration (maintainer observation of the original; see native-activation-prompt-events). Phase-change prompts not modeled; no chains. Card class in Joey.Cards (A10); no native comparison."
+        "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Offered only when activatable: after events in the opponent's turn, at the opponent's attack declaration, and at its owner's own attack declaration (maintainer observation of the original; see native-activation-prompt-events). Also offered before the opponent ends their turn or Battle Phase (dlg 0xFB/0x110). No chains. Card class in Joey.Cards (A10); no native comparison."
       ]
     },
     {
@@ -3243,7 +3243,7 @@
         "src/Joey.Core/Effects/CardActivation.cs"
       ],
       "limitations": [
-        "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Offered only when activatable: after events in the opponent's turn, at the opponent's attack declaration, and at its owner's own attack declaration (maintainer observation of the original; see native-activation-prompt-events). Phase-change prompts not modeled; no chains. Card class in Joey.Cards (A10); no native comparison.",
+        "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Offered only when activatable: after events in the opponent's turn, at the opponent's attack declaration, and at its owner's own attack declaration (maintainer observation of the original; see native-activation-prompt-events). Also offered before the opponent ends their turn or Battle Phase (dlg 0xFB/0x110). No chains. Card class in Joey.Cards (A10); no native comparison.",
         "Effect Monster means the versioned subtype Effect (monster-subtypes.json)."
       ]
     },
@@ -3263,7 +3263,7 @@
         "src/Joey.Core/Effects/CardChoice.cs"
       ],
       "limitations": [
-        "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Offered only when activatable: after events in the opponent's turn, at the opponent's attack declaration, and at its owner's own attack declaration (maintainer observation of the original; see native-activation-prompt-events). Phase-change prompts not modeled; no chains. Card class in Joey.Cards (A10); no native comparison.",
+        "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Offered only when activatable: after events in the opponent's turn, at the opponent's attack declaration, and at its owner's own attack declaration (maintainer observation of the original; see native-activation-prompt-events). Also offered before the opponent ends their turn or Battle Phase (dlg 0xFB/0x110). No chains. Card class in Joey.Cards (A10); no native comparison.",
         "Each part is chosen whenever a monster qualifies (not skippable); the +500 ATK lasts while the monster stays on the field (text gives no duration)."
       ]
     }

@@ -775,3 +775,16 @@ ordem e supressão listadas em [native-activation-prompt-events](../research/nat
 Validação: `CardActivationChecks` (oferecida na janela de ataque; passos e
 replanejamento); suíte ativa 51636 checks, 0 falhas; `scripts/alpha_smoke.sh 1 60`: 60/60.
 
+### A10.11 — Armadilhas antes da troca de fase do oponente (29/11/2026)
+
+Textos nativos 0xFB ("Your opponent is about to end his turn.") e 0x110 ("Your
+opponent's Battle Phase will soon end."), achados por busca de texto constante
+na tabela de diálogos. `OfferPhaseTrapsCommand(lado, comando)` pergunta ao outro
+jogador antes de `EndTurnCommand` e do fim da Battle Phase e só então enfileira
+a mudança. Os fixtures de turno respondem "não" a esses prompts. Produtor no
+assembly ainda não identificado (coleta de memória).
+
+Validação: `CardActivationChecks` (perguntado antes do fim do turno e da Battle
+Phase do oponente; efeito antes da troca); suíte ativa 51641 checks, 0 falhas;
+`scripts/alpha_smoke.sh 1 60`: 60/60.
+

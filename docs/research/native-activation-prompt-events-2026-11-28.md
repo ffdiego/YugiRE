@@ -85,6 +85,23 @@ prompt é a interface do jogador humano e não roda entre duas CPUs.
 Próxima coleta útil: Frida no original sob Proton com hook em `FUN_0040BE00`
 registrando o ID do evento a cada prompt durante um duelo comum.
 
+## Prompts de troca de fase (29/11/2026)
+
+Busca na tabela de diálogos por texto constante (sugestão do mantenedor):
+
+| dlg | Texto |
+| --- | --- |
+| 0xFB | "Your opponent is about to end his turn." |
+| 0x110 | "Your opponent's Battle Phase will soon end." |
+| 0xFA | "Activate the effect of %s?" |
+| 0x10D | "Activate the effect of a card?" |
+
+Os prompts de fase são escritos do ponto de vista de quem não está no turno.
+Nenhum desses IDs aparece como constante nas decompilações: o produtor deve
+chegar por tabela ou cálculo e fica para coleta de memória. O C# pergunta ao
+outro jogador antes de `EndTurnCommand` e antes do fim da Battle Phase
+(`OfferPhaseTrapsCommand`).
+
 ## Observação do mantenedor no original (29/11/2026)
 
 Comportamento observado jogando o Joey original (não é evidência de assembly):
@@ -121,8 +138,8 @@ Situação das hipóteses do C# após a observação do mantenedor:
 3. A janela abre apenas quando há carta elegível: **confirmada** por observação.
 4. Na declaração de ataque, qualquer armadilha ativável: **confirmada** por observação.
 
-Ainda sem demonstração: prompt na troca de fase; produtores das entradas
-0xA0–0xA2. O buffer drenado por `FUN_005BC580` mostrou ser o registro de replay
+Ainda sem demonstração: produtores das entradas 0xA0–0xA2 e dos prompts de
+fase (0xFB, 0x110). O buffer drenado por `FUN_005BC580` mostrou ser o registro de replay
 (`FUN_00449D50`, chamado por `FUN_005B9170` e `FUN_005B93F0`), não a origem
 dos prompts. Fechar exige coleta dinâmica com jogador humano simulado.
 

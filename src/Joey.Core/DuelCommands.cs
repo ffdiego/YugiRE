@@ -584,6 +584,9 @@ internal static class DuelCommandValidation
                 break;
             case SkipNextDrawPhaseCommand:
                 break;
+            case OfferPhaseTrapsCommand phaseOffer:
+                Validate(phaseOffer.Then);
+                break;
             case OfferAttackerTrapsCommand offer:
                 Target(offer.Attacker, offer.Side, DuelZone.Monster);
                 break;

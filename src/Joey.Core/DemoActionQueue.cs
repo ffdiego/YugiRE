@@ -692,6 +692,8 @@ public sealed partial class DemoDuel
                     return duel.ActivateCard(activateCard, followups);
                 case SkipNextDrawPhaseCommand skipDraw:
                     return duel.SkipNextDrawPhase(skipDraw);
+                case OfferPhaseTrapsCommand phaseOffer:
+                    return duel.OfferPhaseTraps(phaseOffer, followups);
                 case OfferAttackerTrapsCommand offer:
                     return duel.OfferAttackerTraps(offer, followups);
                 case RevealFaceUpAttackCommand reveal:

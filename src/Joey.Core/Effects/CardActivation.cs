@@ -8,6 +8,13 @@ internal sealed record ActivateCardCommand(int Side, CardTarget Source) : DuelCo
 /// <summary>The given player skips the Draw Phase of their next turn.</summary>
 internal sealed record SkipNextDrawPhaseCommand(int Side) : DuelCommand(Side);
 
+/// <summary>
+/// Before a phase change, ask the other player about their activatable Normal Traps
+/// (native dlg 0xFB "Your opponent is about to end his turn.", 0x110 "Your opponent's
+/// Battle Phase will soon end."); <see cref="Then"/> is the phase change itself.
+/// </summary>
+internal sealed record OfferPhaseTrapsCommand(int Side, DuelCommand Then) : DuelCommand(Side);
+
 /// <summary>Before an attack resolves, ask the attacker about their activatable Normal Traps.</summary>
 internal sealed record OfferAttackerTrapsCommand(int Side, CardTarget Attacker, CardTarget? Defender) : DuelCommand(Side);
 
@@ -167,8 +174,8 @@ public sealed partial class DemoDuel
         _ => false,
     };
 
-    // The attacker's own Set Normal Traps that can be activated now.
-    private IEnumerable<CardTarget> AttackerTrapOffers(int side)
+    // A player's Set Normal Traps (no response class) that can be activated now.
+    private IEnumerable<CardTarget> PlainTrapOffers(int side)
     {
         if (AreTrapsSuppressed) yield break;
         for (int slot = 0; slot < 5; slot++)
@@ -179,14 +186,26 @@ public sealed partial class DemoDuel
                 yield return target;
     }
 
-    internal bool HasAttackerTrapOffers(int side) => AttackerTrapOffers(side).Any();
+    internal bool HasAttackerTrapOffers(int side) => PlainTrapOffers(side).Any();
+
+    /// <summary>The phase change, preceded by the other player's Trap offers when they have any.</summary>
+    private DuelCommand WithPhaseTrapOffers(DuelCommand change) =>
+        PlainTrapOffers(1 - ActivePlayer).Any() ? new OfferPhaseTrapsCommand(1 - ActivePlayer, change) : change;
+
+    private CommandResult OfferPhaseTraps(OfferPhaseTrapsCommand command, IActionCommandSink followups)
+    {
+        followups.ScheduleContinuation(start => AskEach(() => PlainTrapOffers(command.Side),
+            (card, side) => CardRegistry.For(card.Id).OnActivate(ActivationContext(card, side)),
+            () => new([command.Then]), []));
+        return new(CommandOutcome.Applied);
+    }
 
     private CommandResult OfferAttackerTraps(OfferAttackerTrapsCommand command, IActionCommandSink followups)
     {
         DuelCommand Proceed() => HasQueuedAttackResponseTrap(command.Side)
             ? new OpenAttackResponseCommand(command.Side, command.Attacker, command.Defender, ActionOrigin.Effect)
             : new ContinueAttackCommand(command.Side, command.Attacker, command.Defender);
-        followups.ScheduleContinuation(start => AskEach(() => AttackerTrapOffers(command.Side),
+        followups.ScheduleContinuation(start => AskEach(() => PlainTrapOffers(command.Side),
             (card, side) => CardRegistry.For(card.Id).OnActivate(ActivationContext(card, side)),
             () => new([Proceed()]), []));
         return new(CommandOutcome.Applied);

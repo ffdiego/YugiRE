@@ -120,6 +120,37 @@ internal static class CardActivationChecks
         CheckMainPhaseChoices(check);
         CheckNormalTrapOnEvent(check);
         CheckNormalTrapOnAttack(check);
+        CheckPhaseChangeOffers(check);
+    }
+
+    // dlg 0xFB / 0x110: before the opponent ends their turn or Battle Phase, the other player is asked.
+    private static void CheckPhaseChangeOffers(Action<bool, string> check)
+    {
+        DemoDuel Fixture(DemoPhase phase) => DemoDuel.FromPartialObservation(1, [], Slots(), Slots(Monster(40)), 8000,
+            side0Deck: [Monster(30)], side1Deck: [Monster(31)],
+            checkpoint: new DuelCheckpoint(2, phase, Side0SetSpells: Slots(Trap(Draw))));
+
+        var endTurn = Fixture(DemoPhase.Main);
+        int hand = endTurn.HandFor(0).Count;
+        bool drewBeforeTurnChanged = false;
+        check(endTurn.TryQueueEndTurn(out _, ActionOrigin.Test), "A10 phase offer: end of turn admitted");
+        for (int tick = 0; tick < 200 && endTurn.Actions.IsBusy; tick++)
+        {
+            if (endTurn.Actions.PendingDecision is { Kind: EffectDecisionKind.ActivateCard } offer)
+            {
+                check(offer.Owner == 0 && endTurn.Turn == 2, "A10 phase offer: asked before the opponent's turn ends");
+                endTurn.Actions.SubmitDecision(offer.Id, EffectDecisionAnswer.Accept);
+            }
+            endTurn.Actions.Tick();
+            if (endTurn.HandFor(0).Count == hand + 1 && endTurn.Turn == 2) drewBeforeTurnChanged = true;
+        }
+        check(drewBeforeTurnChanged && endTurn.Turn == 3, "A10 phase offer: the effect runs, then the turn ends");
+
+        var battle = Fixture(DemoPhase.Battle);
+        check(battle.TryQueueBattlePhaseChange(false, out _, ActionOrigin.Test) &&
+              RunAnswering(battle, EffectDecisionAnswer.Decline) == 1 && battle.Phase != DemoPhase.Battle &&
+              battle.Spells[0, 0] is not null,
+            "A10 phase offer: asked before the opponent's Battle Phase ends; declining keeps the Trap Set");
     }
 
     private static void CheckNormalTrapOnAttack(Action<bool, string> check)

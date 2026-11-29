@@ -10,7 +10,8 @@ public sealed partial class DemoDuel
         if (primitiveActionQueue is not { IsBusy: false } queue || ActionsBlocked || !AllowsBattlePhaseChange(enterBattle))
             return false;
 
-        queue.Enqueue(new ChangeBattlePhaseCommand(ActivePlayer, Turn, enterBattle), origin);
+        DuelCommand change = new ChangeBattlePhaseCommand(ActivePlayer, Turn, enterBattle);
+        queue.Enqueue(enterBattle ? change : WithPhaseTrapOffers(change), origin);
         message = "Battle Phase change admitted.";
         return true;
     }
