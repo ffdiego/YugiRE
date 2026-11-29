@@ -17,12 +17,11 @@ public static class NativeDetailPanel
     public const int TextWidth = TextRight - TextX;
     public const int TextHeight = TextBottom - TextY;
 
-    // The original DAT card front/back is 200x290; the detail image should
-    // not shrink it to 186x265. X is centered within detail.bmp (230px).
-    // X=8 (vs provisional 15) measured against the paired original/RE
-    // screenshot, while Y=75 preserves the already-matched vertical edge.
-    // Absolute position still awaits static Draw correlation.
-    public static CardBounds PreviewBounds => new(8, 75, 200, 290);
+    // The original DAT card front/back is 200x290, drawn 1:1. Five Proton
+    // captures (scripts/proton_capture.sh) put its outline at x=2..201 and
+    // y=74..363, one pixel above the text window (0041BE80: y=365). The
+    // static Draw that places the picture is not yet identified.
+    public static CardBounds PreviewBounds => new(2, 74, 200, 290);
 
     // 0041C920 sets the scroll widget origin, using virtual SetPosition.
     public const int ScrollWidgetX = 186;

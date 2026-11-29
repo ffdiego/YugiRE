@@ -75,6 +75,19 @@ static partial class Game
             });
     }
 
+    static bool CanActivateResponseCardUnderPointer() =>
+        responseTrapChoice is { } choice && ResponseOptionUnderPointer(choice) is not null;
+
+    static int? ResponseOptionUnderPointer(ResponseTrapChoice choice)
+    {
+        for (int i = 0; i < choice.Options.Count; i++)
+        {
+            var (owner, zone) = choice.Options[i];
+            if (Hit(ZoneBounds(owner, zone, true))) return i;
+        }
+        return null;
+    }
+
     static void ReadResponseTrapChoice(ResponseTrapChoice choice)
     {
         if (Raylib.IsMouseButtonReleased(MouseButton.Right) && !debugOverlay.CapturesPointerPress)
@@ -84,15 +97,9 @@ static partial class Game
             yesNoDialog = null;
             return;
         }
-        if (!PointerPressed(MouseButton.Left)) return;
-        for (int i = 0; i < choice.Options.Count; i++)
-        {
-            var (owner, zone) = choice.Options[i];
-            if (!Hit(ZoneBounds(owner, zone, true))) continue;
-            responseTrapChoice = null;
-            choice.Commit(i);
-            return;
-        }
+        if (!PointerPressed(MouseButton.Left) || ResponseOptionUnderPointer(choice) is not int index) return;
+        responseTrapChoice = null;
+        choice.Commit(index);
     }
 
     static bool CommitSummonResponse(DemoSummonResponse response, DemoSummonTrapOption? option)

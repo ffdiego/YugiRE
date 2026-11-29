@@ -37,15 +37,11 @@ sealed class DatGraphics : IDisposable
     public const string LifeBackgroundFar = @"j\duel\life\lp_aite1.bmp";
     public const string LifeFillNear = @"j\duel\life\lp_jibu2.bmp";
     public const string LifeFillFar = @"j\duel\life\lp_aite2.bmp";
-    // The large LP labels in native screenshots use the large-number
-    // atlas; the previously selected medium-yellow atlas was too small.
-    // Keep the latter only as a manifest-validated fallback.
-    public const string LifeNumberFont = @"j\duel\font\duel_fontl.bmp";
+    // 0047C660: LP digits are lifepoint.txt entry 0, green-keyed, 10 glyphs.
+    public const string LifeNumberFont = @"j\duel\life\lp_123.bmp";
+    public const string LifePointManifest = @"j\duel\life\lifepoint.txt";
     // 0041A070 / 0041A3B0 select resource #8 from number.txt.
-    // The same yellow 10-column bitmap was already validated/loaded
-    // as the LP fallback; naming it here does not enable status Draws.
     public const string CardStatusNumberFont = NativeCardStatusDigits.FontResource;
-    public const string LifeNumberFallback = CardStatusNumberFont;
     public static readonly string[] LifeFloatingFonts =
     [
         @"j\duel\font\damage00.bmp", @"j\duel\font\damage01.bmp"
@@ -62,7 +58,7 @@ sealed class DatGraphics : IDisposable
     public static readonly string[] LifeSprites =
     [
         LifeBackgroundNear, LifeBackgroundFar, LifeFillNear, LifeFillFar,
-        LifeNumberFont, LifeNumberFallback
+        LifeNumberFont
     ];
     public const string SpecialSummonManifest = @"j\duel\effect\sp_summon.txt";
     public static readonly string[] SpecialSummonAttackSprites =
@@ -104,8 +100,7 @@ sealed class DatGraphics : IDisposable
     public MenuResources? Menu { get; private set; }
     public CardListResources CardList { get; private set; } = null!;
     public CardArtwork Artwork { get; private set; } = null!;
-    public int? LifeNumberGlyphColumns { get; private set; }
-    public string LifeNumberSprite { get; private set; } = LifeNumberFont;
+    public NativeLifePointLayout? LifePointLayout { get; private set; }
     public int?[] LifeFloatingGlyphColumns { get; } = new int?[2];
     public void LoadArtwork(List<Card> cards) => Artwork = CardArtwork.Load(archive!, cards);
 
@@ -174,12 +169,15 @@ sealed class DatGraphics : IDisposable
         Menu = MenuResources.Load(archive);
         CardList = CardListResources.Load(archive);
         string fonts = System.Text.Encoding.Latin1.GetString(archive.Read(LifeNumberManifest));
-        LifeNumberSprite = LifeNumberFont;
-        LifeNumberGlyphColumns = NativeLifeHud.TryFontColumns(fonts, "duel_fontl.bmp");
-        if (LifeNumberGlyphColumns is null)
+        try
         {
-            LifeNumberSprite = LifeNumberFallback;
-            LifeNumberGlyphColumns = NativeLifeHud.TryFontColumns(fonts, "duel_fontm_y.bmp");
+            LifePointLayout = NativeLifePointLayout.Parse(NativeDialogManifest.Parse(
+                System.Text.Encoding.Latin1.GetString(archive.Read(LifePointManifest))));
+        }
+        catch (Exception ex) when (ex is InvalidDataException or IOException or KeyNotFoundException or FormatException)
+        {
+            Console.Error.WriteLine("[life] lifepoint.txt unavailable: " + ex.Message);
+            LifePointLayout = null;
         }
         for (int i = 0; i < LifeFloatingFonts.Length; i++)
             LifeFloatingGlyphColumns[i] = NativeLifeHud.TryFontColumns(
@@ -361,7 +359,6 @@ sealed class DatGraphics : IDisposable
             name.Equals(NativeBreakResources.Shine, StringComparison.OrdinalIgnoreCase) || // V22 review; native +AC pending
             IsPhaseBanner(name) || SetSprites.Contains(name, StringComparer.OrdinalIgnoreCase) ||
             name.Equals(LifeNumberFont, StringComparison.OrdinalIgnoreCase) ||
-            name.Equals(LifeNumberFallback, StringComparison.OrdinalIgnoreCase) ||
             LifeFloatingFonts.Contains(name, StringComparer.OrdinalIgnoreCase) ||
             name.Equals(DuelStartEnglish, StringComparison.OrdinalIgnoreCase) ||
             ShuffleSprites.Contains(name, StringComparer.OrdinalIgnoreCase))

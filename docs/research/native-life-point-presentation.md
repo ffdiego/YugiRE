@@ -222,3 +222,33 @@ extraídas de `0045C140`. Os recursos originais 16x40 e as curvas
 anteriores permanecem, sem migrar para fonte do sistema.
 
 A implementação de LP permanece **Partial**, sem alteração de badge.
+
+## HUD nativo: lifepoint.txt (29/11/2026)
+
+O construtor `0044C3E0` carrega `duel/life/lifepoint.txt` (string `005EBCB4`).
+No DAT local, o arquivo contém:
+
+```
+LP_123.bmp      186001528   // X à direita, Y do oponente, Y do jogador
+rengame_sita.yga 000527
+rengame_ue.yga   000000
+lp_jibu1.bmp    014571      // medidor próprio
+lp_aite1.bmp    014043      // medidor do oponente
+lp_jibu2.bmp    042573
+lp_aite2.bmp    042045
+```
+
+O Draw `0047C660` foi decompilado por `scripts/run-archive-query.sh`. O
+relatório local `docs/evidence/v34-lp-draw.txt` não é versionado. O Draw faz,
+nesta ordem:
+
+1. Desenha a entrada 3 ou 4 (base).
+2. Desenha a entrada 5 ou 6, recortada em min(LP, 8000) × largura / 8000.
+3. Grava 10 em obj+1Ch e chama `004803C0` com X = valor / 10⁶ e Y = valor % 1000
+   para o jogador ou (valor / 1000) % 1000 para o oponente.
+
+O `004803C0` desenha cada dígito com largura = largura do atlas / glifos, da
+direita para a esquerda. O `lp_123.bmp` tem 260×34, ou seja, 26 px por glifo,
+com fundo verde puro. Com isso, a hipótese anterior (`duel_fontl` ampliado 3×,
+X à direita 195 e Y −1/532) foi substituída. A comparação com a captura Proton
+coincide.

@@ -2,32 +2,19 @@ namespace Joey.LookAndFeel;
 
 /// <summary>
 /// Static HUD subcontracts supported by 0047C660 (LP Draw) and
-/// 004803C0/00480200 (numeric atlas Draw). All coordinates and blend choices
-/// are still client presentation details until compared with native frames.
+/// 004803C0/00480200 (numeric atlas Draw). Positions come from
+/// `j\duel\life\lifepoint.txt` (see <see cref="NativeLifePointLayout"/>).
 /// </summary>
 public static class NativeLifeHud
 {
     public const int BarFullAtLife = 8000;
 
-    // The DAT's verified LP fontl BMP is 80x12 with ten 8x12 glyphs.
-    // Native screenshot shows a roughly 3x pixel scale for these digits.
-    // This scale and anchors are PAIR-CAPTURE estimates, not verified
-    // arguments from Draw 0047C660. Keep the multiplier in LookAndFeel.
-    public const int DisplayGlyphScale = 3;
-    public const int DisplayGlyphHeight = 12 * DisplayGlyphScale;
-    public const int DisplayRightX = 195;
-    // Preserve the previous visible bottom edges as size increases 32→36.
-    public const int DisplayTopY = -1;
-    public const int DisplayBottomY = 532;
-
-    public static int DisplayGlyphWidth(int atlasWidth, int atlasHeight, int columns)
-    {
-        if (atlasHeight <= 0)
-            throw new ArgumentOutOfRangeException(nameof(atlasHeight));
-        // An integer scale prevents uneven fractional rasterization of
-        // the native 8px bitmap glyphs (previously 21.3333px at 32px).
-        return GlyphWidth(atlasWidth, columns) * DisplayGlyphScale;
-    }
+    /// <summary>
+    /// `j\duel\life\lp_123.bmp`: the LP digits. 0047C660 sets the glyph count
+    /// (obj+1Ch) to 10 before calling 004803C0, so each glyph is width/10 and
+    /// is drawn 1:1, right to left from the manifest X.
+    /// </summary>
+    public const int DigitGlyphCount = 10;
 
     /// <summary>
     /// 0047C69A..0047C6AB: negative slot selects region 5, slot 2;
@@ -58,13 +45,6 @@ public static class NativeLifeHud
         do { count++; remaining /= 10; } while (remaining != 0);
         if (columns == 12) count++;
         return new(center.X + checked(count * glyphWidth) / 2, center.Y - glyphHeight / 2);
-    }
-
-    public static int DisplayHeightForAtlas(int atlasHeight)
-    {
-        if (atlasHeight <= 0)
-            throw new ArgumentOutOfRangeException(nameof(atlasHeight));
-        return atlasHeight * DisplayGlyphScale;
     }
 
     /// <summary>
@@ -127,5 +107,27 @@ public static class NativeLifeHud
         }
         result.Reverse();
         return [.. result];
+    }
+}
+
+/// <summary>
+/// `j\duel\life\lifepoint.txt`, loaded by 0044C3E0 and read by 0047C660.
+/// Entry 0 (`LP_123.bmp`) packs the digits' right X and the two tops as
+/// X*10^6 + far*10^3 + near (186001528); the meters pack X*1000 + Y
+/// (entries 3/4 base, 5/6 fill, near before far). Bars draw first, digits on top.
+/// </summary>
+public sealed record NativeLifePointLayout(
+    int DigitRightX, int DigitNearY, int DigitFarY,
+    (int X, int Y) MeterNear, (int X, int Y) MeterFar,
+    (int X, int Y) FillNear, (int X, int Y) FillFar)
+{
+    public static NativeLifePointLayout Parse(IReadOnlyList<(string Name, int Value)> entries)
+    {
+        if (entries.Count < 7) throw new InvalidDataException("Unexpected lifepoint.txt layout.");
+        static (int, int) Point(int value) => (value / 1000, value % 1000);
+        int digits = entries[0].Value;
+        return new(digits / 1_000_000, digits % 1000, digits / 1000 % 1000,
+            Point(entries[3].Value), Point(entries[4].Value),
+            Point(entries[5].Value), Point(entries[6].Value));
     }
 }

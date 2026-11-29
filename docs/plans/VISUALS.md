@@ -964,7 +964,7 @@ teclado. [Pesquisa](../research/v33-native-yesno-dialog-2026-11-29.md).
 ataque também usam a caixa nativa, com o texto do evento + `<BR>` + dlg 0xCC.
 O 0xA9–0xAC vem do `0040BE00`, e o 0xB6/0xB7 é inferido para a declaração de
 ataque. O "yes" não abre lista: o campo fica livre, sem destaque nem foco, e o
-jogador clica na própria carta baixada. O botão direito nesse momento reabre a
+jogador clica na própria carta baixada. Sobre uma carta que o Core lista como ativável nessa resposta, o cursor vira o balão "Activate!" (`cursor_e_act.yga`), pedido do mantenedor. O botão direito nesse momento reabre a
 pergunta, com a caixa caindo de novo. Com a caixa aberta, o direito continua
 valendo "no". Esse fluxo foi observado pelo mantenedor no original. A
 conferência foi feita no App em Xvfb (Trap Hole contra Mystic Tomato: "yes" →
@@ -976,3 +976,28 @@ Próximo: avanços de glifo do GDI (Arial Bold 18) para o texto dos diálogos e
 deslizar do cursor. Os outros tipos do despachante (0, 2–9) reutilizam a mesma
 base `00487E70`.
 
+
+## V34 — HUD de LP e carta em destaque
+
+Relato do mantenedor (29/11/2026): os dígitos de LP do painel lateral estavam
+com fonte muito diferente, e a carta em destaque estava levemente deslocada.
+
+*Entregue (29/11/2026):*
+- **Dígitos de LP.** O `0044C3E0` carrega `j\duel\life\lifepoint.txt` e o Draw
+  `0047C660` lê esse arquivo. A entrada 0 é `LP_123.bmp 186001528`, que codifica
+  X à direita = 186, topo do oponente = 1 e topo do jogador = 528. O Draw grava
+  10 glifos (obj+1Ch) e chama `004803C0`, que desenha da direita para a
+  esquerda em 1:1. O cliente usava o `duel_fontl.bmp` (8×12) ampliado 3×, por
+  estimativa, e agora usa o `lp_123.bmp` (26×34, chave verde).
+- **Barras.** Pelo mesmo manifesto, a base `lp_jibu1`/`lp_aite1` fica em (14,571)
+  e (14,43), e o preenchimento `lp_jibu2`/`lp_aite2` fica em (42,573) e (42,45).
+  O recorte é min(LP, 8000) × 150 / 8000. Antes eram 137×14 esticados em
+  posições estimadas.
+- **Carta em destaque.** Em (2,74), antes (8,75). Medido em cinco capturas
+  Proton, sem contradição com o retângulo de texto do `0041BE80` (Y=365).
+  O Draw estático que posiciona a imagem ainda não foi identificado.
+
+A comparação lado a lado com a captura nativa coincide nos dígitos, nas barras
+e nas bordas da carta. Pendentes: placar de partida (`rengame_*`, `match.txt`),
+brilho e explosão de dano e números flutuantes, todos ainda Partial em
+`0047C660`. [Pesquisa](../research/native-life-point-presentation.md#hud-nativo-lifepointtxt-29112026).

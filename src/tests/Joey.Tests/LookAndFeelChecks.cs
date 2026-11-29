@@ -699,11 +699,10 @@ internal static class LookAndFeelChecks
                       new CardBounds(325, 300, 50, 72), 58, 80, degrees) ==
                       new CardBounds(321, 296, 58, 80),
                   $"Field attack focus: 58x80 footprint stays upright ({degrees} degrees)");
-        check(NativeDetailPanel.PreviewBounds ==
-                  new CardBounds(8, 75, 200, 290) &&
+        check(NativeDetailPanel.PreviewBounds == new CardBounds(2, 74, 200, 290) &&
               NativeDetailPanel.PreviewBounds.Y +
-                  NativeDetailPanel.PreviewBounds.Height == NativeDetailPanel.TextY,
-              "Native sidebar: 200x290 at x=8 aligned with original paired screenshot");
+                  NativeDetailPanel.PreviewBounds.Height + 1 == NativeDetailPanel.TextY,
+              "Native sidebar: 200x290 card at (2,74), as in the Proton captures");
 
         check(NativeCardRaster.Project(200, 290, 50, 72, 0) == (50, 72) &&
               NativeCardRaster.Project(200, 290, 72, 50, 90) == (50, 72) &&
@@ -1228,13 +1227,15 @@ internal static class LookAndFeelChecks
         check(deferredLife.PendingDelta == -500 &&
               deferredLife.RampCounter == 0,
               "Life order: damage starts its own native ramp after activation/attack");
-        check(NativeLifeHud.DisplayGlyphScale == 3 &&
-              NativeLifeHud.DisplayGlyphHeight == 36 &&
-              NativeLifeHud.DisplayRightX == 195 &&
-              NativeLifeHud.DisplayGlyphWidth(120, 12, 10) == 36 &&
-              NativeLifeHud.DisplayTopY == -1 &&
-              NativeLifeHud.DisplayBottomY == 532,
-              "LP digits: client uses 3x bitmap glyph scale, right-aligned to atlas evidence");
+// DAT lifepoint.txt as shipped (comments stripped by the manifest parser).
+        var lifeLayout = NativeLifePointLayout.Parse(NativeDialogManifest.Parse(
+            "LP_123.bmp 186001528\nrengame_sita.yga 000527\nrengame_ue.yga 000000\n" +
+            "lp_jibu1.bmp 014571\nlp_aite1.bmp 014043\nlp_jibu2.bmp 042573\nlp_aite2.bmp 042045\n"));
+        check(lifeLayout.DigitRightX == 186 && lifeLayout.DigitNearY == 528 && lifeLayout.DigitFarY == 1 &&
+              lifeLayout.MeterNear == (14, 571) && lifeLayout.MeterFar == (14, 43) &&
+              lifeLayout.FillNear == (42, 573) && lifeLayout.FillFar == (42, 45) &&
+              NativeLifeHud.DigitGlyphCount == 10 && NativeLifeHud.GlyphWidth(260, 10) == 26,
+              "LP HUD: lifepoint.txt positions (0047C660) and lp_123 26-px glyphs");
         // 0047C660 uses displayed (not logical) LP for the native bar,
         // saturating at 8000 even though the numeric display reaches 65535.
         check(NativeLifeHud.FilledBarPixels(0, 137) == 0 &&
@@ -1259,14 +1260,8 @@ internal static class LookAndFeelChecks
               NativeLifeHud.TryFontColumns(observedFontManifest, "damage01.bmp") == 12 &&
               NativeLifeHud.GlyphWidth(80, 10) == 8 &&
               NativeLifeHud.GlyphWidth(70, 10) == 7 &&
-              NativeLifeHud.GlyphWidth(192, 12) == 16 &&
-              NativeLifeHud.DisplayGlyphWidth(80, 12, 10) == 24 &&
-              NativeLifeHud.DisplayHeightForAtlas(12) == 36 &&
-              NativeLifeHud.DisplayGlyphWidth(70, 10, 10) == 21 &&
-              NativeLifeHud.DisplayHeightForAtlas(10) == 30 &&
-              NativeLifeHud.DisplayTopY + NativeLifeHud.DisplayGlyphHeight == 35 &&
-              NativeLifeHud.DisplayBottomY + NativeLifeHud.DisplayGlyphHeight == 568,
-              "LP font manifests agree with integer 3x presentation raster/anchors");
+              NativeLifeHud.GlyphWidth(192, 12) == 16,
+              "Number font manifests give the native glyph widths");
         string fontManifest = "duel_fontl.bmp 10\n" +
             "j/duel/font/duel_fontm_y.bmp 12 // sprite count\n" +
             "duel_fonts.bmp 8\n";

@@ -130,57 +130,41 @@ static partial class Game
         return null;
     }
 
+    // 0047C660: meter base, then the fill cropped to
+    // floor(min(displayed, 8000) * fillWidth / 8000), both 1:1 at the
+    // lifepoint.txt positions; the digits go on top.
     static void DrawLifeBar(int player, bool near)
     {
-        // 0047C660: bar length = floor(min(displayed, 8000) * width / 8000).
-        // The actual native image placement and pass order need frame comparison.
+        if (graphics.LifePointLayout is not { } layout) return;
         var baseSprite = graphics.Texture(near ? DatGraphics.LifeBackgroundNear : DatGraphics.LifeBackgroundFar);
         var fillSprite = graphics.Texture(near ? DatGraphics.LifeFillNear : DatGraphics.LifeFillFar);
-        const int x = 62, width = 137, height = 14;
-        int y = near ? 582 : 36;
-        Raylib.DrawTexturePro(baseSprite, new Rectangle(0, 0, baseSprite.Width, baseSprite.Height),
-            new Rectangle(x, y, width, height), Vector2.Zero, 0, Color.White);
-        int filled = NativeLifeHud.FilledBarPixels(lifeDisplays[player].Displayed, width);
+        var meter = near ? layout.MeterNear : layout.MeterFar;
+        var fill = near ? layout.FillNear : layout.FillFar;
+        Raylib.DrawTexture(baseSprite, meter.X, meter.Y, Color.White);
+        int filled = NativeLifeHud.FilledBarPixels(lifeDisplays[player].Displayed, fillSprite.Width);
         if (filled <= 0) return;
-
-        // Crop both source and destination: do not stretch a full native
-        // bitmap into a shorter filled bar.
-        float sourceWidth = fillSprite.Width * filled / (float)width;
-        Raylib.DrawTexturePro(fillSprite, new Rectangle(0, 0, sourceWidth, fillSprite.Height),
-            new Rectangle(x, y, filled, height), Vector2.Zero, 0, Color.White);
+        Raylib.DrawTextureRec(fillSprite, new Rectangle(0, 0, filled, fillSprite.Height),
+            new Vector2(fill.X, fill.Y), Color.White);
     }
 
-    static void DrawLifeDigits(int player, int y)
+    static void DrawLifeDigits(int player, bool near)
     {
         int displayed = lifeDisplays[player].Displayed;
-        if (graphics.LifeNumberGlyphColumns is not int columns)
+        if (graphics.LifePointLayout is not { } layout)
         {
-            // Unknown number.txt descriptor: keep the working legacy HUD.
-            Label(displayed.ToString(), 74, y, 19, Gold);
+            Label(displayed.ToString(), 74, near ? 557 : 9, 19, Gold);
             return;
         }
-
-        var font = graphics.Texture(graphics.LifeNumberSprite);
-        if (font.Width % columns != 0)
-        {
-            Label(displayed.ToString(), 74, y, 19, Gold);
-            return;
-        }
-
-        // The DAT's fontl atlas has ten 8x12 decimal glyphs. Draw each
-        // at a whole-number multiplier (3x), not fractional 21.33x32,
-        // to preserve the native hard pixel edges.
-        int sourceWidth = NativeLifeHud.GlyphWidth(font.Width, columns);
-        int glyphWidth = NativeLifeHud.DisplayGlyphWidth(font.Width, font.Height, columns);
-        int glyphHeight = NativeLifeHud.DisplayHeightForAtlas(font.Height);
+        // 004803C0: right to left from the manifest X, one glyph width per digit.
+        var font = graphics.Texture(DatGraphics.LifeNumberFont);
+        int glyphWidth = NativeLifeHud.GlyphWidth(font.Width, NativeLifeHud.DigitGlyphCount);
         int[] digits = NativeLifeHud.DecimalGlyphs(displayed);
-        int x = NativeLifeHud.DisplayRightX - digits.Length * glyphWidth;
+        int x = layout.DigitRightX - digits.Length * glyphWidth;
+        int y = near ? layout.DigitNearY : layout.DigitFarY;
         foreach (int digit in digits)
         {
-            Raylib.DrawTexturePro(font,
-                new Rectangle(digit * sourceWidth, 0, sourceWidth, font.Height),
-                new Rectangle(x, y, glyphWidth, glyphHeight),
-                Vector2.Zero, 0, Color.White);
+            Raylib.DrawTextureRec(font, new Rectangle(digit * glyphWidth, 0, glyphWidth, font.Height),
+                new Vector2(x, y), Color.White);
             x += glyphWidth;
         }
     }
@@ -234,8 +218,8 @@ static partial class Game
         // description area with solid raylib Panel rectangles.
         DrawLifeBar(1 - ViewPlayer, near: false);
         DrawLifeBar(ViewPlayer, near: true);
-        DrawLifeDigits(1 - ViewPlayer, NativeLifeHud.DisplayTopY);
-        DrawLifeDigits(ViewPlayer, NativeLifeHud.DisplayBottomY);
+        DrawLifeDigits(1 - ViewPlayer, near: false);
+        DrawLifeDigits(ViewPlayer, near: true);
         if (detailShowsBack)
         {
             var bounds = NativeDetailPanel.PreviewBounds;

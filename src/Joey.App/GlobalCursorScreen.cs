@@ -34,6 +34,10 @@ static partial class Game
     static string ActiveWindowCursorSprite()
     {
         bool pressed = Raylib.IsMouseButtonDown(MouseButton.Left);
+        // Response window after "yes": the Activate balloon appears only over a
+        // Set card the Core lists as legal for this response (its CanActivate).
+        if (screen == "duel" && !ConsoleCapturesInput && CanActivateResponseCardUnderPointer())
+            return NativeDuelCursor.CursorSprite(NativeCursorAction.Activate, pressed);
         if (screen == "duel" && !ConsoleCapturesInput && !visualReviewPaused &&
             !MotionBusy && !PhaseBusy && !alphaBlocked &&
             CanPlayTurn && CanPlayMainOrBattle &&
