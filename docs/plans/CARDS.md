@@ -405,6 +405,8 @@ comparação do empate com o Joey segue pendente.
 
 <a id="c06"></a>
 
+Evidência nativa (28/11/2026): lista dos 35 eventos que abrem o prompt de ativação, em [native-activation-prompt-events](../research/native-activation-prompt-events-2026-11-28.md). Base para a janela de resposta genérica.
+
 As cinco já feitas reaproveitam janelas de Summon/ataque. Faltam as outras, Special Summon como gatilho e correntes/respostas, **sem fingir que uma fila simples cobre todos os casos**.
 
 ## C07 — Gatilhos de cemitério/batalha e refinamento de FLIP
