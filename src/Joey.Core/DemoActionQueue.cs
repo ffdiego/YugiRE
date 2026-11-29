@@ -601,6 +601,8 @@ public sealed partial class DemoDuel
                     return new(CommandOutcome.Applied);
                 case DamageCommand damage:
                     duel.ChangeLife(damage.Side, -damage.Amount, damage.DeferDuelResult);
+                    if (damage.Amount > 0 && !damage.DeferDuelResult)
+                        duel.OfferEventResponses(new(DuelEventKind.DamageTaken, damage.Side, damage.Amount, ByBattle: false), followups);
                     if (flipBanish is { } paid && paid.Removed.Count == paid.Required &&
                         damage.Side == 1 - paid.Owner && damage.Amount == FlipBanishBurnRules.BurnDamage)
                         paid.DamageApplied = true;
@@ -1025,7 +1027,8 @@ public sealed partial class DemoDuel
                 SpellTrapTargetRules.SupportsQueued(card.Id) || TargetedMonsterSpellRules.Supports(card) || IsRevivalSpell(card) ||
                 handManipulation?.Source == target && IsHandManipulationSpell(card) || card.Id == FinalDestiny ||
                 ritualSummon?.Spell == target && RitualSearchRules.IsRitualSpell(card));
-            bool ownMainTrap = HasCardActivation(card) && duel.CanActivateOwnMainTrap(target, slot);
+            bool ownMainTrap = HasCardActivation(card) && duel.CanActivateOwnMainTrap(target, slot) ||
+                duel.IsRespondingCard(target);
             bool temporaryModifier = temporaryStatActivation?.Source == target &&
                 TemporaryStatRules.For(card.Id)?.ClassCode == card.ClassCode;
             bool reservedTrapWipe = wipe is { } responseWipe &&

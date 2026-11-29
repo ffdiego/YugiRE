@@ -56,6 +56,14 @@ toda classe com `[CardId]`. Monstro sem efeito não precisa de classe.
 | `OnSentToGraveyard` (do campo) | `SearchDeckToHand` | Sangan, Witch of the Black Forest |
 | `CanActivate` + `OnActivate` (`TrapCard`) | `Draw`, `GainLifePoints`, `SkipNextDrawPhase`, `ChangePosition`, `ChangeStats` | Jar of Greed, Gift of the Mystical Elf, Time Seal, Windstorm of Etaqua |
 | `OnOpponentAttack` (`AttackResponseTrap`) | os mesmos; o ataque continua depois | Enchanted Javelin, Mask of Weakness |
+| `RespondsTo` + `OnEvent` (`EventResponseTrap`) | os mesmos e `Damage` | Attack and Receive, Numinous Healer (`DamageTaken`) |
+
+`EventResponseTrap` responde aos eventos que, no original, abrem o prompt
+"quer ativar uma Quick-play ou armadilha?" ([lista nativa](../research/native-activation-prompt-events-2026-11-28.md)).
+`DuelEventKind` cresce conforme as cartas precisarem; hoje existe
+`DamageTaken`. Depois do evento, a engine pergunta ao dono de cada armadilha
+elegível; no sim, paga a carta e roda os passos. `ctx.AdditionalCopiesInGraveyard()`
+conta as outras cópias no cemitério do dono.
 
 `AttackResponseTrap` só é ativada quando o oponente declara um ataque. A
 carta recebe o `AttackView` (atacante e alvo, com ATK/DEF atuais); depois dos

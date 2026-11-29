@@ -7,9 +7,12 @@ public sealed record FieldMonster(int Side, int Slot, CardInfo Card, bool FaceDo
 public sealed record AttackView(FieldMonster Attacker, FieldMonster? Target);
 
 /// <summary>Read-only snapshot of the duel for deciding what an effect does.</summary>
-public sealed record BoardView(IReadOnlyList<FieldMonster> Monsters, IReadOnlyList<int> DeckCounts)
+public sealed record BoardView(IReadOnlyList<FieldMonster> Monsters, IReadOnlyList<int> DeckCounts,
+    IReadOnlyList<IReadOnlyList<CardInfo>> Graveyards)
 {
-    public static readonly BoardView Empty = new([], [0, 0]);
+    public static readonly BoardView Empty = new([], [0, 0], [[], []]);
+
+    public IReadOnlyList<CardInfo> GraveyardOf(int side) => Graveyards[side];
 
     public IEnumerable<FieldMonster> MonstersOf(int side) => Monsters.Where(monster => monster.Side == side);
 

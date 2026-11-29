@@ -3120,6 +3120,45 @@
       "limitations": [
         "Responds to the opponent's attack declaration through the queued attack response window; the attack then continues with current values. No chains or responses to the response. Card class in Joey.Cards (A10); no native comparison."
       ]
+    },
+    {
+      "id": "trap.damage-response-burn",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "When you take damage: 700 damage to the opponent, +300 per additional copy in your Graveyard"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1304
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/AttackAndReceive.cs",
+        "src/Joey.Core/Effects/CardActivation.cs"
+      ],
+      "limitations": [
+        "Event-response window after Life Point damage (native prompt event 0xB9/0xBD): the owner is asked; on yes the card is paid, then its steps run. No chains. Card class in Joey.Cards (A10); no native comparison."
+      ]
+    },
+    {
+      "id": "trap.damage-response-heal",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "When you take damage: gain 1000 LP, +500 per additional copy in the Graveyard"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1140
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/NuminousHealer.cs",
+        "src/Joey.Core/Effects/CardActivation.cs"
+      ],
+      "limitations": [
+        "Event-response window after Life Point damage (native prompt event 0xB9/0xBD): the owner is asked; on yes the card is paid, then its steps run. No chains. Card class in Joey.Cards (A10); no native comparison.",
+        "\"the Graveyard\" read as the owner's Graveyard (conservative)."
+      ]
     }
   ]
 }

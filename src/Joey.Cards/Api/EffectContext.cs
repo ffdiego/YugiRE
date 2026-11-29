@@ -10,6 +10,11 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public EffectStep SearchDeckToHand(Func<CardInfo, bool> filter) => new SearchDeckToHand(filter);
     public EffectStep Draw(int side, int count = 1) => new Draw(side, count);
     public EffectStep GainLifePoints(int side, int amount) => new GainLifePoints(side, amount);
+    public EffectStep Damage(int side, int amount) => new Damage(side, amount);
+
+    /// <summary>Copies of this card in the owner's Graveyard other than this one (it is paid before its steps).</summary>
+    public int AdditionalCopiesInGraveyard() =>
+        Math.Max(0, Board.GraveyardOf(Owner).Count(card => card.Id == Self.Id) - 1);
     public EffectStep SkipNextDrawPhase(int side) => new SkipNextDrawPhase(side);
     public EffectStep ChangePosition(FieldMonster monster) => new ChangePosition(monster);
     public EffectStep ChangeStats(FieldMonster monster, int attack, int defense = 0, bool untilEndOfTurn = true) =>

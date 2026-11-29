@@ -61,7 +61,8 @@ public sealed class CpuDuelController
 
     // A CPU-owned queue decision must not wait for a human preference or click.
     public static EffectDecisionAnswer DecideOptionalEffect(DemoDuel duel, PendingEffectDecision request) =>
-        request.Kind == EffectDecisionKind.DrawOneOnFlip && duel.DeckCount(request.Owner) > 0
+        request.Kind == EffectDecisionKind.DrawOneOnFlip && duel.DeckCount(request.Owner) > 0 ||
+        request.Kind == EffectDecisionKind.ActivateCard
             ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline;
 
     // Historical source compatibility only: false cannot select an executor.

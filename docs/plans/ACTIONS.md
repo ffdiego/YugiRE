@@ -659,3 +659,24 @@ continua; combate usa o ATK reduzido; passar mantém a armadilha setada);
 suíte ativa 51615 checks, 0 falhas; `scripts/alpha_smoke.sh 1 60`: 60/60,
 1456 ataques. Próximo: respostas a invocação e a dano, e passos com escolha.
 
+### A10.4 — Janela genérica de resposta a eventos (28/11/2026)
+
+Contrato a partir da lista nativa dos 35 eventos do prompt de ativação
+([evidência](../research/native-activation-prompt-events-2026-11-28.md)).
+API: `DuelEventKind` (por ora `DamageTaken`), `DuelEventView`, base
+`EventResponseTrap` (`RespondsTo`/`OnEvent`), passo `Damage`, cemitérios no
+`BoardView`. Core: `OfferEventResponses` após cada `DamageCommand` (exceto dano
+conjunto adiado) pergunta, pela decisão da fila (`EffectDecisionKind.ActivateCard`),
+a cada dono de armadilha elegível, em ordem de lado e slot; no sim paga
+(`SendToGraveyard`, aceito por `IsRespondingCard`) e roda os passos, e segue para
+a próxima. App mostra o texto do dlg 0xCC; CPU aceita. Attack and Receive e
+Numinous Healer (Done) entraram no Alpha no lugar de Red Medicine e Dian Keto.
+
+Validação: `CardActivationChecks` (dano pergunta, sim paga e aplica, não mantém
+setada, cópia adicional no cemitério soma); suíte ativa 51618 checks, 0 falhas;
+`scripts/alpha_smoke.sh 1 60`: 60/60, 1442 ataques; log temporário em 20 seeds:
+48 respostas, dos dois lados. Limitações: sem correntes; ordem de pergunta e
+supressão do prompt não comparadas com o original (próxima coleta: Frida em
+`FUN_0040BE00` sob Proton). Próximo: eventos de invocação e cemitério e passos
+com escolha.
+

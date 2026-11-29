@@ -20,7 +20,8 @@ public sealed partial class DemoDuel
         for (int slot = 0; slot < 5; slot++)
             if (Monsters[side, slot] is Card monster)
                 monsters.Add(Monster(side, slot, monster));
-        return new(monsters, [decks[0].Count, decks[1].Count]);
+        IReadOnlyList<CardInfo>[] graveyards = [graves[0].Select(CardEffects.Info).ToArray(), graves[1].Select(CardEffects.Info).ToArray()];
+        return new(monsters, [decks[0].Count, decks[1].Count], graveyards);
     }
 
     private FieldMonster Monster(int side, int slot, Card monster) =>
@@ -78,6 +79,9 @@ public sealed partial class DemoDuel
                 case GainLifePoints gain:
                     plan.ChangeLifePoints(gain.Side, gain.Amount);
                     break;
+                case Joey.Cards.Damage damage:
+                    plan.ChangeLifePoints(damage.Side, -damage.Amount);
+                    break;
                 case SkipNextDrawPhase skip:
                     commands.AddRange(plan.Commands);
                     plan = new CommandPlan();
@@ -103,6 +107,56 @@ public sealed partial class DemoDuel
         }
         commands.AddRange(plan.Commands);
         return commands;
+    }
+
+    // The Set Trap currently paying for an event response; SpendSetActivation accepts it.
+    private CardTarget? respondingCard;
+
+    internal bool IsRespondingCard(CardTarget target) => respondingCard == target;
+
+    private IEnumerable<CardTarget> EventResponders(DuelEventView e)
+    {
+        if (AreTrapsSuppressed) yield break;
+        for (int side = 0; side < 2; side++)
+        for (int slot = 0; slot < 5; slot++)
+            if (Spells[side, slot] is { ClassCode: 21 } card && SpellFaceDown[side, slot] &&
+                spellSetTurn[side, slot] < Turn && CardRegistry.For(card.Id) is EventResponseTrap trap &&
+                trap.RespondsTo(ActivationContext(card, side), e) &&
+                TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var target))
+                yield return target;
+    }
+
+    /// <summary>
+    /// The native "activate a card?" window after an event: each eligible Set
+    /// Trap's owner is asked in turn; on yes the card is paid and its steps run.
+    /// </summary>
+    internal void OfferEventResponses(DuelEventView e, IActionCommandSink followups)
+    {
+        if (GameOver || !EventResponders(e).Any()) return;
+        followups.ScheduleContinuation(start => AskNextResponder(e, []));
+    }
+
+    private ActionContinuationStep AskNextResponder(DuelEventView e, HashSet<CardTarget> asked)
+    {
+        if (GameOver || EventResponders(e).Where(target => !asked.Contains(target)).Cast<CardTarget?>().FirstOrDefault() is not { } next ||
+            !TryResolveCardTarget(next, out _, out var card))
+            return new([]);
+        asked.Add(next);
+        var request = new PendingEffectDecision(++nextEffectDecisionId, next.Side, card,
+            EffectDecisionKind.ActivateCard, 0, Turn);
+        return new([], answer =>
+        {
+            if (answer != EffectDecisionAnswer.Accept) return AskNextResponder(e, asked);
+            respondingCard = next;
+            return new([new SendToGraveyardCommand(next.Side, next)], paid =>
+            {
+                respondingCard = null;
+                if (GameOver || !TryResolveCardTarget(next with { Zone = DuelZone.Graveyard }, out _, out var spent) ||
+                    CardRegistry.For(spent.Id) is not EventResponseTrap trap)
+                    return AskNextResponder(e, asked);
+                return new(PlanSteps(trap.OnEvent(ActivationContext(spent, next.Side), e)), resolved => AskNextResponder(e, asked));
+            });
+        }, request);
     }
 
     internal AttackView DescribeAttack(DemoAttackDeclaration attack) =>

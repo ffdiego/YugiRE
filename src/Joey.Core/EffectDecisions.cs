@@ -4,7 +4,7 @@ namespace Joey.Core;
 /// A rule request is independent of how it is shown (raylib, AI, or replay).
 /// Optional costs and effects share the same decision lifecycle.
 /// </summary>
-public enum EffectDecisionKind { PayLifePointsForRevival, DrawOneOnFlip }
+public enum EffectDecisionKind { PayLifePointsForRevival, DrawOneOnFlip, ActivateCard }
 public enum EffectDecisionAnswer { Accept, Decline }
 public enum EffectPromptMode { Ask, Automatic, Off }
 

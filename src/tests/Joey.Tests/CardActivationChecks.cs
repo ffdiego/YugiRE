@@ -6,6 +6,7 @@ internal static class CardActivationChecks
 {
     private const ushort Draw = 1447, Life = 1092, SkipDraw = 1090, Positions = 1177;
     private const ushort GainOnAttack = 1098, WeakenAttacker = 1415; // AttackResponseTrap classes
+    private const ushort BurnOnDamage = 1304, HealOnDamage = 1140;    // EventResponseTrap classes (DamageTaken)
 
     private static Card Trap(ushort id) => new(id, id, $"Trap {id}", "", 21u << 20);
     private static Card Monster(ushort id, int attack = 1000) =>
@@ -71,6 +72,45 @@ internal static class CardActivationChecks
         check(skip.HandFor(1).Count == opponentHand, "A10 skip draw: the opponent's next Draw Phase draws nothing");
 
         CheckAttackResponses(check);
+        CheckEventResponses(check);
+    }
+
+    // Run the queue, answering every "activate a card?" decision with the given answer.
+    private static int RunAnswering(DemoDuel duel, EffectDecisionAnswer answer)
+    {
+        int asked = 0;
+        for (int tick = 0; tick < 200 && duel.Actions.IsBusy; tick++)
+        {
+            if (duel.Actions.PendingDecision is { Kind: EffectDecisionKind.ActivateCard } decision)
+            {
+                asked++;
+                duel.Actions.SubmitDecision(decision.Id, answer);
+            }
+            duel.Actions.Tick();
+        }
+        if (duel.Actions.IsBusy) throw new InvalidOperationException("Event response fixture did not drain.");
+        return asked;
+    }
+
+    private static void CheckEventResponses(Action<bool, string> check)
+    {
+        var healed = AttackFixture(HealOnDamage, Slots());
+        healed.TryQueueAttack(0, -1, out _, ActionOrigin.Test);
+        int asked = RunAnswering(healed, EffectDecisionAnswer.Accept);
+        check(asked == 1 && healed.Life[0] == 8000 - 1000 + 1000 && healed.Graveyard(0).Single().Id == HealOnDamage,
+            "A10 event response: damage asks the Trap owner; accepting pays and runs the steps");
+
+        var declined = AttackFixture(HealOnDamage, Slots());
+        declined.TryQueueAttack(0, -1, out _, ActionOrigin.Test);
+        check(RunAnswering(declined, EffectDecisionAnswer.Decline) == 1 && declined.Life[0] == 7000 &&
+              declined.Spells[0, 0] is not null, "A10 event response: declining keeps the Trap Set");
+
+        var burn = DemoDuel.FromPartialObservation(1, [], Slots(), Slots(Monster(40, 1000)), 8000,
+            side0Graveyard: [Trap(BurnOnDamage)],
+            checkpoint: new DuelCheckpoint(2, DemoPhase.Battle, Side0SetSpells: Slots(Trap(BurnOnDamage))));
+        burn.TryQueueAttack(0, -1, out _, ActionOrigin.Test);
+        RunAnswering(burn, EffectDecisionAnswer.Accept);
+        check(burn.Life[1] == 8000 - 700 - 300, "A10 event response: additional copies in the Graveyard add to the effect");
     }
 
     // P2 attacks in Battle Phase; P1 holds a Trap Set on an earlier turn.

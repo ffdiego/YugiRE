@@ -15,6 +15,9 @@ public sealed record Draw(int Side, int Count) : EffectStep;
 /// <summary>A player gains Life Points.</summary>
 public sealed record GainLifePoints(int Side, int Amount) : EffectStep;
 
+/// <summary>A player takes direct damage.</summary>
+public sealed record Damage(int Side, int Amount) : EffectStep;
+
 /// <summary>A player skips the Draw Phase of their next turn.</summary>
 public sealed record SkipNextDrawPhase(int Side) : EffectStep;
 
