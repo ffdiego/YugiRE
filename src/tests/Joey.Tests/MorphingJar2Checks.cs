@@ -8,7 +8,7 @@ internal static class MorphingJar2Checks
 {
     private static Card Monster(ushort id, int index, int level = 3,
                                 int attack = 800, int defense = 700) =>
-        new(index, id, id == FlipEffectRules.MorphingJar2 ? "Morphing Jar #2" : $"Monster {id}",
+        new(index, id, id == 1163 ? "Morphing Jar #2" : $"Monster {id}",
             "", (6u << 20) | ((uint)level << 25) |
             ((uint)(attack / 10) << 9) | (uint)(defense / 10));
 

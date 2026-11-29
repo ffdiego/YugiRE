@@ -87,7 +87,7 @@ internal static class ExodiaChecks
         // A monster returned from the field to the owner's hand counts
         // only after the bounce is committed. Hane-Hane may target the
         // opponent's monster during the opponent's own turn.
-        Card hane = new(502, FlipEffectRules.HaneHane, "Hane-Hane", "",
+        Card hane = new(502, 540, "Hane-Hane", "",
             (11u << 20) | (4u << 25));
         var bounced = DemoDuel.FromPartialObservation(0,
             five.Take(4).ToArray(),

@@ -2,13 +2,10 @@ namespace Joey.Core;
 
 public sealed partial class DemoDuel
 {
-    // Includes P164 requests after completed queued battle removal.
+    // Graveyard → field selection of a revival spell.
     public bool UsesQueuedFieldSelection(PendingCardSelection request) =>
         ReferenceEquals(PendingCardSelection, request) &&
-        request.Destination == CardSelectionDestination.Field &&
-        (request.Source == CardSelectionSource.Deck && request.MinSelections == 0 &&
-            IsSameNameRecruitment(request) ||
-         IsRevivalSpellRequest(request));
+        request.Destination == CardSelectionDestination.Field && IsRevivalSpellRequest(request);
 
     /// <summary>Capture a displayed occurrence, without staging game state.</summary>
     public bool TryCaptureQueuedFieldSelection(PendingCardSelection request, int sourceIndex,
@@ -18,8 +15,7 @@ public sealed partial class DemoDuel
         if (!UsesQueuedFieldSelection(request) || primitiveActionQueue is not { IsBusy: false })
             return false;
         var option = request.EligibleCards.FirstOrDefault(c => c.SourceIndex == sourceIndex);
-        DuelZone zone = request.Source == CardSelectionSource.Deck ? DuelZone.Deck : DuelZone.Graveyard;
-        if (option is null || !TryCaptureCardTarget(request.Owner, zone, sourceIndex, out var captured) ||
+        if (option is null || !TryCaptureCardTarget(request.Owner, DuelZone.Graveyard, sourceIndex, out var captured) ||
             !TryResolveCardTarget(captured, out int index, out var card) ||
             index != sourceIndex || !ReferenceEquals(card, option.Card) ||
             !request.Accepts(card))
@@ -44,10 +40,7 @@ public sealed partial class DemoDuel
         int slot = destinationZone ?? Enumerable.Range(0, 5)
             .FirstOrDefault(z => Monsters[request.Owner, z] is null, -1);
 
-        if (request.Source == CardSelectionSource.Graveyard)
-            return targets.Count == 1 && TryQueueGraveyardRevival(request, targets[0], slot,
-                faceDownDefense, out message, origin);
-        return TryQueueSameNameRecruitment(request, targets, out message,
-            request.MaxSelections == 1 && targets.Count == 1 ? slot : null, origin);
+        return targets.Count == 1 && TryQueueGraveyardRevival(request, targets[0], slot,
+            faceDownDefense, out message, origin);
     }
 }

@@ -125,6 +125,34 @@ internal static class CardActivationChecks
         CheckSummonTrigger(check);
         CheckLifePointOffer(check);
         CheckBattleFlip(check);
+        CheckZoneOrderSteps(check);
+    }
+
+    private static DemoDuel FlipSummon(ushort flip, Card?[] opponent, Card[] hand0, Card[] deck0, Card[] deck1)
+    {
+        var duel = DemoDuel.FromPartialObservation(0, hand0, Slots(Monster(flip)), opponent, 8000,
+            side0Deck: deck0, side1Deck: deck1, checkpoint: new DuelCheckpoint(3, DemoPhase.Main));
+        duel.MonsterFaceDown[0, 0] = duel.DefensePosition[0, 0] = true;
+        if (!duel.TryQueueChangePosition(0, out _, ActionOrigin.Test)) throw new InvalidOperationException("Flip refused.");
+        RunAnswering(duel, EffectDecisionAnswer.Decline);
+        return duel;
+    }
+
+    // MillDeck, DiscardHand + Draw, ReturnToDeck + ExcavateUntilMonsters (A10): plans read the zones as they are.
+    private static void CheckZoneOrderSteps(Action<bool, string> check)
+    {
+        Card[] Deck(int n, ushort first) => [.. Enumerable.Range(0, n).Select(i => Monster((ushort)(first + i)))];
+        var worm = FlipSummon(561, Slots(), [], Deck(3, 30), Deck(7, 40));
+        check(worm.DeckCount(1) == 2 && worm.Graveyard(1).Select(c => c.Id).SequenceEqual(new ushort[] { 40, 41, 42, 43, 44 }),
+            "A10 zone steps: Needle Worm mills the top 5 of the opponent's Deck in order");
+        var jar = FlipSummon(590, Slots(), [Monster(20)], Deck(6, 30), Deck(6, 40));
+        check(jar.HandFor(0).Count == 5 && jar.HandFor(1).Count == 5 && jar.DeckCount(1) == 1 && jar.Graveyard(0).Any(c => c.Id == 20),
+            "A10 zone steps: Morphing Jar discards both hands, then both players draw 5");
+        var jar2 = FlipSummon(1163, Slots(Monster(25)), [], Deck(4, 30), Deck(4, 40));
+        check(Enumerable.Range(0, 5).Count(z => jar2.Monsters[0, z] is not null) == 1 &&
+              Enumerable.Range(0, 5).Count(z => jar2.Monsters[1, z] is not null) == 1 &&
+              jar2.MonsterFaceDown[1, 0] && jar2.DefensePosition[1, 0],
+            "A10 zone steps: Morphing Jar #2 returns every monster and each side excavates its count face-down");
     }
 
     // OnFlip by attack (A10): damage first, then the FLIP choice, then the battle removal finishes.

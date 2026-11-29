@@ -28,8 +28,8 @@ internal static class QueuedBattleFlipChecks
         var magePower = new Card(DynamicEquipmentRules.MagePower, DynamicEquipmentRules.MagePower,
             "Mage Power", "", 22u << 20);
         foreach (int attackerSide in new[] { 0, 1 })
-        foreach (ushort id in new[] { FlipEffectRules.Skelengel, FlipEffectRules.ManEaterBug,
-            FlipEffectRules.PenguinSoldier, FlipEffectRules.HaneHane })
+        foreach (ushort id in new[] { 539, 500,
+            601, 540 })
         {
             int owner = 1 - attackerSide;
             var attacker = Monster(24, atk: 1200);
@@ -52,14 +52,14 @@ internal static class QueuedBattleFlipChecks
             check(duel.IsMarkedForBattleDestruction(owner, 3) &&
                 duel.Life.SequenceEqual([8000, 8000]), "The equipment bonus changes the destruction marker before FLIP");
 
-            if (id == FlipEffectRules.Skelengel)
+            if (id == 539)
             {
                 check(queue.PendingDecision is { } decision &&
                     console.Execute($"decision {decision.Id} accept").Success, "Skelengel accepts the queued draw");
             }
             else
             {
-                if (id == FlipEffectRules.HaneHane)
+                if (id == 540)
                     check(!console.Execute("select-flip decline").Enqueued &&
                         !console.Execute($"select-flip {owner} 3").Enqueued && !queue.IsBusy,
                         "Hane-Hane requires one target and cannot bounce its marked defender");
@@ -69,13 +69,13 @@ internal static class QueuedBattleFlipChecks
             }
             Drain(queue);
 
-            check(duel.Graveyard(owner).SequenceEqual(id == FlipEffectRules.Skelengel
+            check(duel.Graveyard(owner).SequenceEqual(id == 539
                     ? [defender] : [magePower, defender]) &&
                 (id switch
                 {
-                    FlipEffectRules.Skelengel => duel.HandFor(owner).SequenceEqual([draw]) &&
+                    539 => duel.HandFor(owner).SequenceEqual([draw]) &&
                         duel.EquipmentCards.Count == 1 && duel.Monsters[attackerSide, 2] == attacker,
-                    FlipEffectRules.ManEaterBug => duel.Graveyard(attackerSide).SequenceEqual([attacker]) &&
+                    500 => duel.Graveyard(attackerSide).SequenceEqual([attacker]) &&
                         duel.EquipmentCards.Count == 0,
                     _ => duel.HandFor(attackerSide).SequenceEqual([attacker]) && duel.EquipmentCards.Count == 0
                 }) && !console.HasPendingChoice && queue.Fault is null,
@@ -89,7 +89,7 @@ internal static class QueuedBattleFlipChecks
         {
             int owner = 1 - side;
             var attacker = Monster(24, atk: 1000);
-            var defender = Monster(FlipEffectRules.HaneHane, def: 1200);
+            var defender = Monster(540, def: 1200);
             var duel = DemoDuel.FromPartialObservation(owner, [],
                 owner == 0 ? Slots(defender, 3) : Slots(attacker, 2),
                 owner == 1 ? Slots(defender, 3) : Slots(attacker, 2), 8000);
@@ -124,7 +124,7 @@ internal static class QueuedBattleFlipChecks
         foreach(bool accept in new[]{true,false})
         {
             int owner=1-side;
-            var a=Monster(24,atk);var b=Monster(FlipEffectRules.Skelengel);
+            var a=Monster(24,atk);var b=Monster(539);
             var pick=Monster(1351);
             DemoDuel State()
             {

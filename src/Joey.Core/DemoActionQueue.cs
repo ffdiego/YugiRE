@@ -37,13 +37,10 @@ public sealed partial class DemoDuel
 
     private ActionQueue BuildActionQueue() =>
         new(new PrimitiveActionExecutor(this), externalAdmission:
-            () => (!LegacyActionsBlocked || admittingQueuedMonsterFlipAnswer && CanAdmitQueuedMonsterFlipAnswer() ||
-                admittingQueuedFlipSpellTrapPair && CanAdmitQueuedFlipSpellTrapPair() ||
-                admittingQueuedGraveyardRecovery && CanAdmitQueuedGraveyardRecovery() ||
+            () => (!LegacyActionsBlocked ||
                 admittingQueuedGraveyardRevival && CanAdmitQueuedGraveyardRevival() ||
                 admittingHandManipulationAnswer && CanAdmitHandManipulationAnswer() ||
                 admittingQueuedDeckSearch && CanAdmitQueuedDeckSearch() ||
-                admittingQueuedDeckRecruitment && CanAdmitQueuedDeckRecruitment() ||
                 admittingQueuedFusion && CanAdmitQueuedFusion() ||
                 admittingQueuedSummonResponse && CanAdmitQueuedSummonResponse() ||
                 admittingQueuedAttackResponse && CanAdmitQueuedAttackResponse() ||
@@ -243,7 +240,6 @@ public sealed partial class DemoDuel
         if (primitiveActionQueue is not { IsBusy: false } queue || !CanChangePosition(zone) ||
             !TryCaptureCardTarget(ActivePlayer, DuelZone.Monster, zone, out var target)) return false;
         int side = ActivePlayer;
-        if (MonsterFaceDown[side, zone] && !CanQueueFlip(Monsters[side, zone]!)) return false;
         DuelCommand command = MonsterFaceDown[side, zone] ? new FlipCommand(side, target)
             : new ChangePositionCommand(side, target, !DefensePosition[side, zone]);
         queue.Enqueue(command, origin);
@@ -251,20 +247,6 @@ public sealed partial class DemoDuel
         return true;
     }
 
-    // These effects either emit explicit commands or only open a legacy
-    // selection/prompt. Never run a legacy bulk mutation from this path.
-    private bool CanQueueFlip(Card card) => FlipEffectsNegated ||
-        FlipEffectRules.Effect(card.Id) is DemoFlipEffect.None or DemoFlipEffect.ReplaceHands or
-        DemoFlipEffect.Gain3000LifePoints or DemoFlipEffect.DestroyMonster or
-        DemoFlipEffect.ReturnUpToTwo or DemoFlipEffect.ReturnOne or
-        DemoFlipEffect.RecoverFromGraveyard or DemoFlipEffect.OptionalDrawOne or
-        DemoFlipEffect.DestroyTwoSetSpellTraps or DemoFlipEffect.ReturnTwoSpellTraps or
-        DemoFlipEffect.RecruitSameNameFaceDown or DemoFlipEffect.MillOpponentDeck or
-        DemoFlipEffect.DrawAndDiscardOpponentSpells or DemoFlipEffect.DestroyOpponentFaceUpLevelFour or
-        DemoFlipEffect.BanishThreeDeckBurn800 or DemoFlipEffect.BanishTwoRandomHandBurn800 or
-        DemoFlipEffect.DamagePerOpposingSpellTrap or DemoFlipEffect.RaiseSelfStats or DemoFlipEffect.ChangeFaceUpPosition or
-        DemoFlipEffect.PreventMonsterAttack or
-        DemoFlipEffect.ShuffleAndExcavate;
 
     // Snapshot linked consequences before the producer admits any removals.
     // Each is a normal typed command, in the legacy per-removal order.
@@ -313,7 +295,6 @@ public sealed partial class DemoDuel
         private bool finishScheduled;
         private PrepareNormalPlacementCommand? placement;
         private readonly HashSet<CardTarget> paidTributes = [];
-        private bool resolvingJar;
         private readonly Queue<DuelCommand> reservedMandatoryDrawEffects = new();
         private CardTarget? drawSpellSource;
         private bool drawSpellSourceSpent;
@@ -330,47 +311,11 @@ public sealed partial class DemoDuel
         private CardTarget? fieldActivationSource;
         private readonly Queue<CardTarget> fieldReplacementTargets=new();
         private bool fieldActivationFailed;
-        private bool resolvingFlipBatch;
-        private sealed class FlipDeckFlow(ushort effect, int controller, int requested, IEnumerable<CardTarget> expected)
-        {
-            public ushort Effect { get; } = effect;
-            public int Controller { get; } = controller;
-            public int Side => 1 - Controller;
-            public int Requested { get; } = requested;
-            public bool IsMill => Effect == FlipEffectRules.NeedleWorm;
-            public Queue<CardTarget> Expected { get; } = new(expected);
-            public List<CardTarget> NewSpells { get; } = [];
-            public int Moved { get; set; }
-            public int Discarded { get; set; }
-        }
-        private FlipDeckFlow? flipDeckFlow;
-        private sealed class FlipBanishBatch(ushort effect, int owner, FlipBanishCostSource source, int required, IEnumerable<CardTarget> expected)
-        {
-            public ushort Effect { get; } = effect;
-            public int Owner { get; } = owner;
-            public FlipBanishCostSource Source { get; } = source;
-            public int Required { get; } = required;
-            public Queue<CardTarget> Expected { get; } = new(expected);
-            public List<Card> Removed { get; } = [];
-            public bool DamageApplied { get; set; }
-        }
-        private FlipBanishBatch? flipBanish;
-        private sealed class Jar2Batch(DemoMonsterPositionChange change)
-        {
-            public DemoMonsterPositionChange Change { get; } = change;
-            public Dictionary<CardTarget, DuelCommand[]> Returns { get; } = new();
-            public int[] Returned { get; } = [0, 0];
-            public int[] Found { get; } = [0, 0];
-            public int[] Summoned { get; } = [0, 0];
-            public int[] Sent { get; } = [0, 0];
-        }
-        private Jar2Batch? jar2;
         private PrepareGraveyardBanishSummonCommand? banishSummon;
         private readonly Queue<CardTarget> banishSummonCosts = new();
         private int banishSummonPaid;
         private readonly Dictionary<CardTarget, DuelCommand[]> plannedLinks = new();
         private bool linkedRemovalBatch;
-        private PendingEffectDecision? queueDrawDecision;
         private bool resolvingGraveyardRecovery;
         private readonly HashSet<CardTarget> reservedDeckSearch = [];
         private int? reservedDeckSearchOwner;
@@ -399,8 +344,6 @@ public sealed partial class DemoDuel
             // The executor itself must use only the legacy rule blockers.
             if (command is FinishGraveyardBanishSummonCommand finishBanishSummon)
                 return FinishGraveyardBanishSummon(finishBanishSummon.Side);
-            if (command is ResolveSameNameRecruitmentCommand sameName)
-                return ResolveSameNameRecruitment(sameName, followups);
             if (command is ResolveDeckSearchCommand search)
                 return ResolveDeckSearch(search, followups);
             if (command is FinishDeckSearchCommand finishSearch)
@@ -413,22 +356,8 @@ public sealed partial class DemoDuel
                 return AdvanceHandManipulation(handAdvance,followups);
             if (command is ResolveGraveyardRevivalCommand revival)
                 return ResolveGraveyardRevival(revival, followups);
-            if (command is ResolveGraveyardRecoveryCommand recovery)
-                return ResolveGraveyardRecovery(recovery, followups);
             if (command is FinishGraveyardRecoveryCommand)
                 return FinishGraveyardRecovery();
-            if (command is ResolveFlipSpellTrapPairCommand pair)
-                return ResolveFlipSpellTrapPair(pair, followups);
-            if (command is ResolveMonsterFlipTargetsCommand flipTargets)
-                return ResolveQueuedMonsterTargets(flipTargets.Source,
-                    new CardTarget?[] { flipTargets.First, flipTargets.Second }.OfType<CardTarget>().ToArray(),
-                    DemoMonsterEffectTrigger.Flip, followups);
-            if (command is ResolveMonsterPositionTargetCommand positionTarget)
-                return ResolveQueuedMonsterTargets(positionTarget.Source, [positionTarget.Target],
-                    DemoMonsterEffectTrigger.PositionChange, followups);
-            if (command is ResolveMonsterSummonTargetCommand summonTarget)
-                return ResolveQueuedMonsterTargets(summonTarget.Source, [summonTarget.Target],
-                    DemoMonsterEffectTrigger.NormalOrFlipSummon, followups);
             if (command is OpenAttackResponseCommand openAttackResponse)
                 return duel.OpenAttackResponse(openAttackResponse);
             if (command is ResolveAttackResponseCommand attackResponse)
@@ -447,20 +376,6 @@ public sealed partial class DemoDuel
                 return duel.ApplyStatChange(cardStatChange);
             if (command is ResolveSummonResponseCommand summonResponse)
                 return ResolveSummonResponse(summonResponse, followups);
-            if (command is OpenBattleFlipDrawCommand openBattleFlip)
-                return OpenBattleFlipDraw(openBattleFlip, followups);
-            if (command is OpenBattleFlipRecoveryCommand recoveryFlip)
-                return duel.OpenQueuedBattleFlipRecovery(recoveryFlip, followups);
-            if (command is OpenBattleFlipDeckFlowCommand deckFlip)
-                return OpenBattleFlipDeckFlow(deckFlip, followups);
-            if (command is ResolveSlateWarriorFlipCommand slateFlip)
-                return ResolveSlateWarriorFlip(slateFlip, followups);
-            if (command is ResolveBattleFlipDamageCommand damageFlip)
-                return duel.ResolveQueuedBattleFlipDamage(damageFlip, followups);
-            if (command is ResolveBattleLadybugFlipCommand ladybugFlip)
-                return ResolveBattleLadybugFlip(ladybugFlip, followups);
-            if (command is OpenBattleFlipTargetsCommand openBattleTargets)
-                return duel.OpenQueuedBattleFlipTargets(openBattleTargets, followups);
             if (command is RunBattleFlipCommand runBattleFlip)
                 return duel.RunBattleFlip(runBattleFlip, followups);
             if (command is FinishBattleFlipCommand finishBattleFlip)
@@ -476,8 +391,6 @@ public sealed partial class DemoDuel
                 return DestroyQueuedSpellTrap(linkedEquip.Target);
             if (command is FinishFieldRemovalCommand)
                 return FinishRemoval(followups);
-            if (command is FinishSummonFlipDrawCommand)
-                return new(CommandOutcome.Applied);
             if (command is ResolveFinalDestinyCommand finalDestinyResolve)
                 return ResolveFinalDestiny(finalDestinyResolve,followups);
             if (command is ResolveTargetedMonsterSpellCommand resolveDiscardSpell)
@@ -489,11 +402,7 @@ public sealed partial class DemoDuel
                 return new(CommandOutcome.Skipped, "Ritual spell was not spent.");
             if (command is FinishNormalPlacementCommand finish)
                 return FinishPlacement(finish, followups);
-            if (command is FinishFlipBatchCommand jar) return FinishFlipBatch(jar);
-            if (command is FinishFlipDeckFlowCommand deckFlow) return FinishFlipDeckFlow(deckFlow);
-            if (command is FinishMorphingJarCommand morphingJar) return FinishMorphingJar(morphingJar);
             if (command is FinishCardDestructionCommand cardDestruction) return FinishCardDestruction(cardDestruction);
-            if (command is RecordFlipDrawDecisionCommand decision) return RecordFlipDrawDecision(decision, followups);
             // An unspent source cancels the entire reserved wipe, including linked consequences.
             if (wipe is { SourceSpent: false } pendingWipe &&
                 (command is not SendToGraveyardCommand sendSource || sendSource.Target != pendingWipe.Source))
@@ -536,7 +445,7 @@ public sealed partial class DemoDuel
             if (finishMandatoryDrawEffect) reservedMandatoryDrawEffects.Dequeue();
             // Admitted mandatory batches still finish after Exodia or lethal damage.
             if (duel.LegacyActionsBlocked && !(duel.GameOver &&
-                ((resolvingJar && command is DrawCommand) || finishMandatoryDrawEffect || finishBattleRemovalEffect || (command is ShuffleDeckCommand reservedShuffle && reservedDeckSearchOwner == reservedShuffle.Side && deckSearchMoved) || wipe is not null || placement is not null || linkedRemovalBatch)))
+                (finishMandatoryDrawEffect || finishBattleRemovalEffect || (command is ShuffleDeckCommand reservedShuffle && reservedDeckSearchOwner == reservedShuffle.Side && deckSearchMoved) || wipe is not null || placement is not null || linkedRemovalBatch)))
                 return new(CommandOutcome.Rejected, "Duel has ended or a legacy decision is pending.");
 
             if (duel.HasQueuedEndDiscard && command is not EndTurnDiscardCommand)
@@ -596,8 +505,6 @@ public sealed partial class DemoDuel
                 case StandbyDefenseCommand standbyDefense:
                     return duel.ExecuteStandbyDefense(standbyDefense);
                 case DrawCommand draw:
-                    if (flipDeckFlow is { IsMill: false } flow && flow.Side == draw.Side)
-                        return DrawForShadowScout(flow);
                     if (duel.decks[draw.Side].Count == 0)
                     {
                         duel.Winner = 1 - draw.Side;
@@ -609,9 +516,6 @@ public sealed partial class DemoDuel
                     duel.ChangeLife(damage.Side, -damage.Amount, damage.DeferDuelResult);
                     if (damage.Amount > 0 && !damage.DeferDuelResult)
                         duel.RaiseEvent(new(DuelEventKind.DamageTaken, damage.Side) { Amount = damage.Amount });
-                    if (flipBanish is { } paid && paid.Removed.Count == paid.Required &&
-                        damage.Side == 1 - paid.Owner && damage.Amount == FlipBanishBurnRules.BurnDamage)
-                        paid.DamageApplied = true;
                     return new(CommandOutcome.Applied);
                 case ApplyBattleDestructionStatChangeCommand statChange when finishBattleRemovalEffect:
                     return duel.ApplyBattleDestructionStatChange(statChange);
@@ -685,6 +589,8 @@ public sealed partial class DemoDuel
                     return ApplyFlipPositionChange(flipPosition);
                 case ActivateCardCommand activateCard:
                     return duel.ActivateCard(activateCard, followups);
+                case ApplyCannotAttackCommand cannotAttack:
+                    return duel.ApplyCannotAttack(cannotAttack);
                 case ScheduleStandbyRevivalCommand standbyRevival:
                     return duel.ScheduleStandbyRevival(standbyRevival);
                 case SkipNextDrawPhaseCommand skipDraw:
@@ -695,8 +601,6 @@ public sealed partial class DemoDuel
                     return duel.OfferAttackerTraps(offer, followups);
                 case RevealFaceUpAttackCommand reveal:
                     return duel.RevealFaceUpAttack(reveal);
-                case ApplyCardModifierCommand modifier:
-                    return duel.ApplyCardModifier(modifier);
                 case ResolvePositionCommand resolve:
                     return ResolvePosition(resolve, followups);
                 case SendToGraveyardCommand send when send.Target.Zone == DuelZone.Deck:
@@ -720,8 +624,6 @@ public sealed partial class DemoDuel
                     }
                     if (targetedMonsterSpell is { } reservedSpell && reservedSpell.Cost == discard.Target)
                         targetedMonsterSpellPaid = discarded.Outcome == CommandOutcome.Applied;
-                    if (discarded.Outcome == CommandOutcome.Applied && flipDeckFlow is { IsMill: false } scout &&
-                        scout.NewSpells.Contains(discard.Target)) scout.Discarded++;
                     if (discarded.Outcome == CommandOutcome.Applied && cardDestructionDiscards is { } counts)
                         counts[discard.Side]++;
                     return discarded;
@@ -1262,8 +1164,6 @@ public sealed partial class DemoDuel
             string message = "";
             duel.FinishNormalPlacement(finish.Side, slot, finish.FaceDown, ref message);
             duel.queuedSummonResponse = duel.PendingSummonResponse;
-            if (!finish.FaceDown && TargetModifierEffects.For(card.Id) is { Trigger: ModifierTrigger.NormalOrFlipSummon })
-                OpenAttackRestrictionAfterSummon(finish.Target, slot, card, DemoMonsterEffectTrigger.NormalOrFlipSummon);
             if (!finish.FaceDown && NormalSummonRules.DestroysAfterNormalSummon(card))
             {
                 if (duel.queuedSummonResponse is not null)
@@ -1300,7 +1200,7 @@ public sealed partial class DemoDuel
 
         private CommandResult MovePosition(CardTarget target, bool flip, bool? defense, IActionCommandSink followups)
         {
-            if (placement is not null || wipe is not null || finishScheduled || resolvingFlipBatch ||
+            if (placement is not null || wipe is not null || finishScheduled ||
                 followups is not IActionBatchSink { PendingCount: 0 })
                 return new(CommandOutcome.Rejected, "Position change requires an isolated action.");
             if (!duel.TryResolveCardTarget(target, out int slot, out var card))
@@ -1308,51 +1208,8 @@ public sealed partial class DemoDuel
             int side = target.Side;
             if (side != duel.ActivePlayer || duel.Phase != DemoPhase.Main || duel.IsManualPositionLocked(side, slot, card) ||
                 duel.MonsterFaceDown[side, slot] != flip ||
-                (!flip && defense != !duel.DefensePosition[side, slot]) ||
-                (flip && !duel.CanQueueFlip(card)))
-                return new(CommandOutcome.Rejected, "Illegal or unmigrated position change.");
-            // Verify every hand occurrence before revealing a Morphing Jar.
-            if (flip && !duel.FlipEffectsNegated && card.Id == FlipEffectRules.MorphingJar)
-                for (int p = 0; p < 2; p++)
-                    for (int i = 0; i < duel.hands[p].Count; i++)
-                        if (!duel.TryCaptureCardTarget(p, DuelZone.Hand, i, out _))
-                            return new(CommandOutcome.Rejected, "Untracked Morphing Jar hand occurrence.");
-
-            if (flip && !duel.FlipEffectsNegated &&
-                card.Id is FlipEffectRules.NeedleWorm or FlipEffectRules.HirosShadowScout)
-            {
-                int requested = card.Id == FlipEffectRules.NeedleWorm ? 5 : 3;
-                for (int i = 0; i < Math.Min(requested, duel.decks[1 - side].Count); i++)
-                    if (!duel.TryCaptureCardTarget(1 - side, DuelZone.Deck, i, out _))
-                        return new(CommandOutcome.Rejected, "Untracked deck-flow occurrence.");
-            }
-
-            if (flip && !duel.FlipEffectsNegated && FlipBanishBurnRules.Cost(card.Id) is { } cost)
-            {
-                DuelZone zone = cost == FlipBanishCostSource.Deck ? DuelZone.Deck : DuelZone.Hand;
-                int available = zone == DuelZone.Deck ? duel.decks[side].Count : duel.hands[side].Count;
-                int required = FlipBanishBurnRules.RequiredCount(card.Id);
-                if (available >= required)
-                    for (int i = 0; i < (zone == DuelZone.Deck ? required : available); i++)
-                        if (!duel.TryCaptureCardTarget(side, zone, i, out _))
-                            return new(CommandOutcome.Rejected, "Untracked banishment cost occurrence.");
-            }
-
-            if (flip && !duel.FlipEffectsNegated && card.Id == FlipEffectRules.MorphingJar2)
-            {
-                for (int p = 0; p < 2; p++)
-                {
-                    for (int z = 0; z < 5; z++)
-                        if (duel.Monsters[p,z] is not null && !duel.IsMarkedForBattleDestruction(p,z) &&
-                            (!duel.TryCaptureCardTarget(p,DuelZone.Monster,z,out _) ||
-                             !duel.TryPlanRemovalLinks(p,z,out _,toGraveyard:false)))
-                            return new(CommandOutcome.Rejected,"Untracked Jar #2 return.");
-                    for (int i = 0; i < duel.decks[p].Count; i++)
-                        if (!duel.TryCaptureCardTarget(p,DuelZone.Deck,i,out _))
-                            return new(CommandOutcome.Rejected,"Untracked Jar #2 deck.");
-                }
-            }
-
+                (!flip && defense != !duel.DefensePosition[side, slot]))
+                return new(CommandOutcome.Rejected, "Illegal position change.");
             var change = duel.CommitManualPosition(side, slot);
             followups.ScheduleContinuation(_ => new([new ResolvePositionCommand(side, target,
                 change.WasFaceDown, change.WasInDefense)]));
@@ -1366,209 +1223,35 @@ public sealed partial class DemoDuel
             int side = position.Side;
             var change = new DemoMonsterPositionChange(side, slot, card, position.WasFaceDown,
                 position.WasInDefense, duel.MonsterFaceDown[side, slot], duel.DefensePosition[side, slot]);
-            if (change.FlipSummoned && TargetModifierEffects.For(card.Id) is { } modifierEffect &&
-                (modifierEffect.Trigger == ModifierTrigger.NormalOrFlipSummon || !duel.FlipEffectsNegated))
+            if (!change.FlipSummoned || duel.FlipEffectsNegated || CardRegistry.For(card.Id) is not FlipMonster flipper)
             {
-                var trigger = modifierEffect.Trigger == ModifierTrigger.NormalOrFlipSummon
-                    ? DemoMonsterEffectTrigger.NormalOrFlipSummon : DemoMonsterEffectTrigger.Flip;
-                FinishQueuedManualPosition(change, resolveFlip: false, out var message);
-                OpenAttackRestrictionAfterSummon(position.Target, slot, card, trigger);
+                FinishQueuedManualPosition(change, out var message);
                 return new(CommandOutcome.Applied, message);
             }
-            if (!change.FlipSummoned || duel.FlipEffectsNegated)
-            {
-                FinishQueuedManualPosition(change, resolveFlip: true, out var message);
-                return new(CommandOutcome.Applied, message);
-            }
-            if (CardRegistry.For(card.Id) is FlipMonster flipper)
-            {
-                // The summon response window (e.g. Trap Hole) comes first, then the FLIP effect.
-                var steps = flipper.OnFlip(duel.FieldContext(card, side, slot)).GetEnumerator();
-                FinishQueuedManualPosition(change, resolveFlip: false, out var flipMessage);
-                if (duel.PendingSummonResponse is { } waiting && duel.UsesQueuedSummonResponse(waiting))
-                    flipStepsAfterSummonResponse = (card, steps);
-                else
-                    followups.ScheduleContinuation(_ => duel.RunSteps(card, steps));
-                return new(CommandOutcome.Applied, flipMessage);
-            }
-            if (!duel.CanQueueFlip(card))
-                return new(CommandOutcome.Rejected, "Unmigrated FLIP effect.");
-            if (card.Id == FlipEffectRules.Skelengel && duel.decks[side].Count > 0)
-            {
-                var request = new PendingEffectDecision(++duel.nextEffectDecisionId, side, card,
-                    EffectDecisionKind.DrawOneOnFlip, 0, duel.Turn);
-                FinishQueuedManualPosition(change, resolveFlip: false, out var message);
-                if (duel.PendingSummonResponse is { } response && duel.UsesQueuedSummonResponse(response))
-                    flipDrawAfterSummonResponse = request;
-                else
-                    ScheduleManualFlipDraw(request, followups);
-                return new(CommandOutcome.Applied, message);
-            }
-            if (HasQueuedDeckFlip(card.Id))
-                return ResolveFlipDeckFlow(position.Side, card,
-                    new FinishFlipBatchCommand(position.Side, position.Target, position.WasInDefense), followups);
-            if (card.Id == FlipEffectRules.SlateWarrior)
-            {
-                followups.Enqueue(new ResolveSlateWarriorFlipCommand(side, position.Target));
-                followups.ScheduleContinuation(_ => new([new FinishFlipBatchCommand(side,
-                    position.Target, position.WasInDefense)]));
-                resolvingFlipBatch = true;
-                return new(CommandOutcome.Applied);
-            }
-            if (card.Id == FlipEffectRules.BiteShoes)
-            {
-                duel.PendingFlipTarget = new(side, slot, card, DemoFlipEffect.ChangeFaceUpPosition);
-                FinishQueuedManualPosition(change, resolveFlip: false, out var message);
-                return new(CommandOutcome.Applied, message);
-            }
-            if (card.Id == FlipEffectRules.FourStarredLadybugOfDoom)
-                return ResolveLadybug(position, followups);
-            if (card.Id == FlipEffectRules.MorphingJar2)
-                return ResolveJar2(position, change, followups);
-            if (FlipBanishBurnRules.Cost(card.Id) is not null)
-                return ResolveFlipBanish(position, card, followups);
-            if (card.Id == FlipEffectRules.PrincessOfTsurugi)
-            {
-                duel.EnqueueOpposingSpellTrapDamage(side, followups);
-                followups.ScheduleContinuation(_ => new([new FinishFlipBatchCommand(side,
-                    position.Target, position.WasInDefense)]));
-                resolvingFlipBatch = true;
-                return new(CommandOutcome.Applied);
-            }
-            if (card.Id == FlipEffectRules.ImmortalOfThunder)
-            {
-                followups.Enqueue(new HealCommand(side, ImmortalThunderRules.FlipLifeGain));
-                followups.ScheduleContinuation(_ => new([new FinishFlipBatchCommand(side,
-                    position.Target, position.WasInDefense)]));
-                // The common finish stage skips legacy FLIP mutations.
-                resolvingFlipBatch = true;
-                return new(CommandOutcome.Applied);
-            }
-
-            // Choice-only effects can open a legacy request, but cannot
-            // execute its answer here. A06/C12 migrate the response path.
-            FinishQueuedManualPosition(change, resolveFlip: true, out var detail);
-            return new(CommandOutcome.Applied, detail);
+            // The summon response window (e.g. Trap Hole) comes first, then the FLIP effect.
+            var steps = flipper.OnFlip(duel.FieldContext(card, side, slot)).GetEnumerator();
+            FinishQueuedManualPosition(change, out var flipMessage);
+            if (duel.PendingSummonResponse is { } waiting && duel.UsesQueuedSummonResponse(waiting))
+                flipStepsAfterSummonResponse = (card, steps);
+            else
+                followups.ScheduleContinuation(_ => duel.RunSteps(card, steps));
+            return new(CommandOutcome.Applied, flipMessage);
         }
 
-        private CommandResult ResolveJar2(ResolvePositionCommand position, DemoMonsterPositionChange change, IActionCommandSink followups)
-        {
-            if (jar2 is not null || resolvingFlipBatch || wipe is not null || finishScheduled ||
-                followups is not IActionBatchSink { PendingCount: 0 } queue)
-                return new(CommandOutcome.Rejected, "Morphing Jar #2 requires isolated resolution.");
-            var batch = new Jar2Batch(change);
-            List<DuelCommand>[] returns = [[], []];
-            for (int p = 0; p < 2; p++)
-            for (int z = 0; z < 5; z++)
-            {
-                if (duel.Monsters[p,z] is not Card card || duel.IsMarkedForBattleDestruction(p,z)) continue;
-                if (!duel.TryCaptureCardTarget(p,DuelZone.Monster,z,out var target) ||
-                    !duel.TryPlanRemovalLinks(p,z,out var links,toGraveyard:false))
-                    return new(CommandOutcome.Rejected, "Untracked Jar #2 target or equipment.");
-                batch.Returns.Add(target, links);
-                var ownerReturns = returns[duel.OwnerOr(card, p)];
-                ownerReturns.Add(new ReturnToDeckCommand(p,target));
-                ownerReturns.AddRange(links);
-            }
-            jar2 = batch;
-            resolvingFlipBatch = true;
-            duel.LastMorphingJar2 = [];
-            queue.EnqueueBatch(returns[0]);
-            // Same order as the legacy sandbox: return side 0, shuffle if
-            // needed, return side 1, shuffle if needed, then excavate.
-            queue.ScheduleContinuation(_ => new(
-                batch.Returned[0] > 0 ? [new ShuffleDeckCommand(0), .. returns[1]] : returns[1],
-                _ => new(batch.Returned[1] > 0 ? [new ShuffleDeckCommand(1)] : [],
-                    _ => PlanJar2Excavation(batch, position))));
-            return new(CommandOutcome.Applied);
-        }
-
+        // A card class's ReturnToDeck step; its equipment links were planned with it.
         private CommandResult ReturnMonsterToDeck(CardTarget target)
         {
-            if (jar2 is not { } batch || !batch.Returns.TryGetValue(target,out var expected))
-                return new(CommandOutcome.Rejected, "Only reserved Morphing Jar #2 return is migrated.");
-            if (!duel.TryResolveCardTarget(target,out int slot,out var card) ||
-                duel.IsMarkedForBattleDestruction(target.Side,slot) ||
-                !duel.TryPlanRemovalLinks(target.Side,slot,out var links,toGraveyard:false) ||
-                !links.SequenceEqual(expected))
-                throw new InvalidOperationException("Reserved Jar #2 return or equipment changed.");
-            batch.Returns.Remove(target);
-            duel.ClearMonsterSlot(target.Side,slot,removeEquipment:false);
+            if (!duel.TryResolveCardTarget(target, out int slot, out var card))
+                return new(CommandOutcome.Skipped, "The monster is no longer on the field.");
+            duel.ClearMonsterSlot(target.Side, slot, removeEquipment: false);
             int owner = duel.OwnerOr(card, target.Side);
             if (FusionRules.IsFusionMonster(card)) duel.fusionDecks[owner].Add(card);
-            else
-            {
-                duel.decks[owner].Enqueue(card);
-                batch.Returned[owner]++;
-            }
+            else duel.decks[owner].Enqueue(card);
             return new(CommandOutcome.Applied);
         }
 
-        private static bool Jar2CanSummon(Card card) =>
-            card.IsMonster && card.Level is >= 1 and <= 4 && !NormalSummonRules.RequiresSpecialSummon(card) &&
-            !NormalSummonRules.IsFlipOnlySummon(card);
 
-        private ActionContinuationStep PlanJar2Excavation(Jar2Batch batch, ResolvePositionCommand position)
-        {
-            // Pure plan over the shuffled snapshots. Count every monster,
-            // even those that cannot be placed. No drawing or temporary hand.
-            var commands = new List<DuelCommand>();
-            for (int p = 0; p < 2; p++)
-            {
-                int found = 0;
-                var free = new Queue<int>(Enumerable.Range(0,5).Where(z => duel.Monsters[p,z] is null));
-                var deck = duel.decks[p].ToArray();
-                for (int i = 0; i < deck.Length && found < batch.Returned[p]; i++)
-                {
-                    Card card = deck[i];
-                    if (!duel.TryCaptureCardTarget(p,DuelZone.Deck,i,out var target))
-                        throw new InvalidOperationException("Untracked Jar #2 excavation occurrence.");
-                    if (card.IsMonster) found++;
-                    if (Jar2CanSummon(card) && free.TryDequeue(out int slot))
-                        commands.Add(new SpecialSummonCommand(p,target,slot,true));
-                    else commands.Add(new SendToGraveyardCommand(p,target));
-                }
-            }
-            commands.Add(new FinishFlipBatchCommand(position.Side,position.Target,position.WasInDefense));
-            return new(commands);
-        }
 
-        private CommandResult ResolveFlipBanish(ResolvePositionCommand position, Card card, IActionCommandSink followups)
-        {
-            if (resolvingFlipBatch || followups is not IActionBatchSink { PendingCount: 0 } queue ||
-                FlipBanishBurnRules.Cost(card.Id) is not { } cost)
-                return new(CommandOutcome.Rejected, "Banish burn requires isolated resolution.");
-            int side = position.Side, required = FlipBanishBurnRules.RequiredCount(card.Id);
-            DuelZone zone = cost == FlipBanishCostSource.Deck ? DuelZone.Deck : DuelZone.Hand;
-            int available = zone == DuelZone.Deck ? duel.decks[side].Count : duel.hands[side].Count;
-            var picks = new List<CardTarget>();
-            if (available >= required)
-            {
-                // Capture before sampling. The seeded RNG is shared with the
-                // existing legacy helper and is never consumed on shortfall.
-                int count = zone == DuelZone.Deck ? required : available;
-                var candidates = new CardTarget[count];
-                for (int i = 0; i < count; i++)
-                    if (!duel.TryCaptureCardTarget(side, zone, i, out candidates[i]))
-                        return new(CommandOutcome.Rejected, "Untracked banishment cost occurrence.");
-                if (zone == DuelZone.Deck) picks.AddRange(candidates);
-                else foreach (int i in FlipBanishBurnRules.SampleHandIndices(available, required, duel.effectRandom))
-                    picks.Add(candidates[i]);
-            }
-            flipBanish = new(card.Id, side, cost, required, picks);
-            resolvingFlipBatch = true;
-            queue.EnqueueBatch(picks.Select(t => new BanishCommand(side, t)));
-            queue.ScheduleContinuation(_ =>
-            {
-                var finish = new FinishFlipBatchCommand(side, position.Target, position.WasInDefense);
-                // Damage is admitted only once every required occurrence has
-                // actually been banished and its presentation has completed.
-                return new(flipBanish!.Removed.Count == required
-                    ? [new DamageCommand(1 - side, FlipBanishBurnRules.BurnDamage), finish]
-                    : [finish]);
-            });
-            return new(CommandOutcome.Applied);
-        }
 
         private CommandResult PrepareGraveyardBanishSummon(PrepareGraveyardBanishSummonCommand prepare, IActionCommandSink followups)
         {
@@ -1605,23 +1288,19 @@ public sealed partial class DemoDuel
         {
             if (!duel.TryResolveCardTarget(target, out int index, out var card))
                 return new(CommandOutcome.Skipped, "Banishment occurrence gone.");
-            if (target.Zone == DuelZone.Deck && index != 0)
-                return new(CommandOutcome.Skipped, "Only the current top occurrence may be banished from Deck.");
             if (target.Zone is not (DuelZone.Deck or DuelZone.Hand or DuelZone.Graveyard))
                 return new(CommandOutcome.Rejected, "Unsupported banishment zone.");
-            if (flipBanish is { } batch && (!batch.Expected.TryPeek(out var expected) || expected != target))
-                return new(CommandOutcome.Rejected, "Unexpected reserved banishment occurrence.");
             if (banishSummon is not null && (!banishSummonCosts.TryPeek(out var expectedCost) || expectedCost != target))
                 return new(CommandOutcome.Rejected, "Unexpected inherent summon cost occurrence.");
-            if (target.Zone == DuelZone.Deck) duel.decks[target.Side].Dequeue();
+            if (target.Zone == DuelZone.Deck)
+            {
+                var remaining = duel.decks[target.Side].Where((_, i) => i != index).ToArray();
+                duel.decks[target.Side].Clear();
+                foreach (var kept in remaining) duel.decks[target.Side].Enqueue(kept);
+            }
             else if (target.Zone == DuelZone.Graveyard) duel.graves[target.Side].RemoveAt(index);
             else duel.hands[target.Side].RemoveAt(index);
             duel.banished[target.Side].Add(card);
-            if (flipBanish is { } current)
-            {
-                current.Expected.Dequeue();
-                current.Removed.Add(card);
-            }
             if (banishSummon is not null)
             {
                 banishSummonCosts.Dequeue();
@@ -1634,68 +1313,30 @@ public sealed partial class DemoDuel
             return new(CommandOutcome.Applied);
         }
 
-        private CommandResult ResolveLadybug(ResolvePositionCommand position, IActionCommandSink followups)
-        {
-            if (wipe is not null || finishScheduled || resolvingFlipBatch ||
-                followups is not IActionBatchSink { PendingCount: 0 } queue)
-                return new(CommandOutcome.Rejected, "Ladybug requires isolated resolution.");
-            var targets = new List<CardTarget>();
-            var plans = new Dictionary<CardTarget, DuelCommand[]>();
-            var batch = new List<DuelCommand>();
-            foreach (var item in MonsterWipeRules.LevelFourOpponentTargets(position.Side, duel.Monsters, duel.MonsterFaceDown))
-            {
-                if (duel.IsMarkedForBattleDestruction(item.Player, item.Zone)) continue;
-                if (!duel.TryCaptureCardTarget(item.Player, DuelZone.Monster, item.Zone, out var target) ||
-                    !duel.TryPlanRemovalLinks(item.Player, item.Zone, out var links))
-                    return new(CommandOutcome.Rejected, "Untracked Ladybug target or equipment.");
-                targets.Add(target);
-                plans.Add(target, links);
-                batch.Add(new DestroyCommand(target.Side, target));
-                batch.AddRange(links);
-            }
-            queue.EnqueueBatch(batch);
-            foreach (var plan in plans) plannedLinks.Add(plan.Key, plan.Value);
-            wipe = new(position.Side, FlipEffectRules.FourStarredLadybugOfDoom, position.Target, targets) { SourceSpent = true };
-            resolvingFlipBatch = true;
-            ScheduleFinish(position.Side, followups);
-            followups.ScheduleContinuation(_ => new([new FinishFlipBatchCommand(position.Side,
-                position.Target, position.WasInDefense)]));
-            return new(CommandOutcome.Applied);
-        }
 
-        private CommandResult ResolveFlipSpellTrapPair(ResolveFlipSpellTrapPairCommand answer, IActionCommandSink followups)
-        {
-            CardTarget[] targets = new CardTarget?[] { answer.First, answer.Second }.OfType<CardTarget>().ToArray();
-            if (wipe is not null || finishScheduled || followups is not IActionBatchSink { PendingCount: 0 } queue ||
-                !duel.TryPlanFlipSpellTrapPair(answer.Request, targets, out var source, out var batch, out var cascade))
-                return new(CommandOutcome.Rejected, "FLIP pair request or occurrence changed.");
-            duel.PendingFlipSpellTrapTargets = null;
-            duel.resumedSummonFlipPair = null;
-            duel.flipSpellTrapSelections.Clear();
-            queue.EnqueueBatch(batch);
-            wipe = new(answer.Side, answer.Request.Source.Id, source, targets.Concat(cascade), monsterWipe: false)
-                { SourceSpent = true, FlipPair = new(targets) };
-            ScheduleFinish(answer.Side, followups);
-            return new(CommandOutcome.Applied);
-        }
 
         private CommandResult ReturnQueuedSpellTrap(CardTarget target)
         {
             if (wipe is not { MonsterWipe: false, SourceSpent: true } current ||
                 !current.Targets.Contains(target))
-                return new(CommandOutcome.Rejected, "Only reserved Spell/Trap return is migrated.");
+            {
+                // A card class's ReturnSpellTrapToHand step (no Destiny Board cascade).
+                if (!duel.TryResolveCardTarget(target, out int ownSlot, out var own))
+                    return new(CommandOutcome.Skipped, "Spell/Trap occurrence gone.");
+                if (!duel.SpellTrapRemovalLinkMatches(target.Side, target.Zone, ownSlot, own))
+                    return new(CommandOutcome.Rejected, "Spell/Trap link changed.");
+                duel.ReturnSpellTrapCardToOwnerHand(target.Side, target.Zone == DuelZone.FieldSpell ? SpellTrapTargetRules.FieldZone : ownSlot);
+                return new(CommandOutcome.Applied);
+            }
             bool massReturn = SpellTrapWipeRules.ReturnsToHand(current.ResourceId);
             bool singleReturn = SpellTrapTargetRules.ReturnsToHand(current.ResourceId) &&
                 current.PrimaryTarget == target && SpellTrapTargetRules.AcceptsSide(current.ResourceId, current.Caster, target.Side);
-            if (!massReturn && !singleReturn && (current.ResourceId != FlipEffectRules.TornadoBird ||
-                current.FlipPair is not { } pair || !pair.Contains(target)))
+            if (!massReturn && !singleReturn)
                 return new(CommandOutcome.Rejected, "Not a reserved return target.");
             if (!duel.TryResolveCardTarget(target, out int slot, out var card))
                 return new(CommandOutcome.Skipped, "Spell/Trap occurrence gone.");
             int zone = target.Zone == DuelZone.FieldSpell ? SpellTrapTargetRules.FieldZone : slot;
-            bool eligible = massReturn || singleReturn ? card.ClassCode is 21 or 22 :
-                FlipSpellTrapSelectionRules.IsEligible(current.ResourceId, card, duel.IsSpellTrapFaceDown(target.Side, zone));
-            if (!eligible || !duel.SpellTrapRemovalLinkMatches(target.Side, target.Zone, slot, card))
+            if (card.ClassCode is not (21 or 22) || !duel.SpellTrapRemovalLinkMatches(target.Side, target.Zone, slot, card))
                 return new(CommandOutcome.Rejected, "Spell/Trap return no longer eligible.");
             if (card.Id == DestinyBoardRules.BoardResourceId && !duel.IsSpellTrapFaceDown(target.Side, zone) &&
                 DestinyBoardRules.HasActiveBoard(target.Side, duel.Spells, duel.SpellFaceDown))
@@ -1706,302 +1347,27 @@ public sealed partial class DemoDuel
             return new(CommandOutcome.Applied);
         }
 
-        private CommandResult ResolveSlateWarriorFlip(ResolveSlateWarriorFlipCommand command, IActionCommandSink followups)
-        {
-            if (!duel.TryResolveCardTarget(command.Target, out int slot, out var card) ||
-                card.Id != FlipEffectRules.SlateWarrior || duel.MonsterFaceDown[command.Side, slot])
-                throw new InvalidOperationException("Reserved Slate Warrior FLIP changed.");
 
-            if (duel.queuedBattleReveal is { FlipCalculated: true, FlipOpened: false } battle &&
-                battle.Defender.Target == command.Target)
-            {
-                if (!duel.ValidateBattleReveal(battle, faceDown: false, allowEnded: true))
-                    throw new InvalidOperationException("Reserved battle FLIP changed before the stat increase.");
-                battle.FlipOpened = true;
-                followups.Enqueue(new FinishBattleFlipCommand(command.Side, command.Target));
-            }
-            else if (!resolvingFlipBatch)
-                return new(CommandOutcome.Rejected, "No matching Slate Warrior FLIP.");
 
-            if (!duel.GameOver && !duel.FlipEffectsNegated)
-                duel.AdjustPersistentMonsterStats(card, new(SlateWarriorStatChange, SlateWarriorStatChange));
-            return new(CommandOutcome.Applied);
-        }
 
-        // Battle-revealed Ladybug: same per-target destruction as its Flip Summon
-        // route, after battle damage; the reserved battle then finishes normally.
-        private CommandResult ResolveBattleLadybugFlip(ResolveBattleLadybugFlipCommand command, IActionCommandSink followups)
-        {
-            if (duel.queuedBattleReveal is not { FlipCalculated: true, FlipOpened: false } battle ||
-                battle.Defender.Target != command.Defender ||
-                battle.Defender.Card.Id != FlipEffectRules.FourStarredLadybugOfDoom ||
-                wipe is not null || finishScheduled || followups is not IActionBatchSink { PendingCount: 0 } queue)
-                return new(CommandOutcome.Rejected, "No matching calculated battle Ladybug FLIP.");
-            if (!duel.ValidateBattleReveal(battle, faceDown: false, allowEnded: true))
-                throw new InvalidOperationException("Reserved battle FLIP changed before Ladybug.");
-            battle.FlipOpened = true;
-            var batch = new List<DuelCommand>();
-            var plans = new Dictionary<CardTarget, DuelCommand[]>();
-            if (!duel.GameOver && !duel.FlipEffectsNegated)
-                foreach (var item in MonsterWipeRules.LevelFourOpponentTargets(command.Side, duel.Monsters, duel.MonsterFaceDown))
-                {
-                    if (duel.IsMarkedForBattleDestruction(item.Player, item.Zone)) continue;
-                    if (!duel.TryCaptureCardTarget(item.Player, DuelZone.Monster, item.Zone, out var target) ||
-                        !duel.TryPlanRemovalLinks(item.Player, item.Zone, out var links))
-                        throw new InvalidOperationException("Untracked battle Ladybug target or equipment.");
-                    plans.Add(target, links);
-                    battle.ExpectedEffectMoves.Add(target, DuelZone.Graveyard);
-                    batch.Add(new DestroyCommand(target.Side, target));
-                    batch.AddRange(links);
-                }
-            if (batch.Count == 0)
-            {
-                followups.Enqueue(new FinishBattleFlipCommand(command.Side, command.Defender));
-                return new(CommandOutcome.Applied);
-            }
-            queue.EnqueueBatch(batch);
-            foreach (var pair in plans) plannedLinks.Add(pair.Key, pair.Value);
-            linkedRemovalBatch = true;
-            ScheduleFinish(command.Side, followups);
-            followups.ScheduleContinuation(_ => new([new FinishBattleFlipCommand(command.Side, command.Defender)]));
-            return new(CommandOutcome.Applied);
-        }
 
-        private CommandResult OpenBattleFlipDeckFlow(OpenBattleFlipDeckFlowCommand command, IActionCommandSink followups)
-        {
-            if (duel.queuedBattleReveal is not { FlipCalculated: true, FlipOpened: false } reserved ||
-                reserved.Defender.Target != command.Defender ||
-                !HasQueuedDeckFlip(reserved.Defender.Card.Id) ||
-                followups is not IActionBatchSink { PendingCount: 0 })
-                return new(CommandOutcome.Rejected, "No matching calculated battle deck FLIP.");
-            if (!duel.ValidateBattleReveal(reserved, faceDown: false, allowEnded: true))
-                throw new InvalidOperationException("Reserved battle FLIP changed before deck flow.");
 
-            var finish = new FinishBattleFlipCommand(command.Side, command.Defender);
-            if (duel.GameOver || duel.FlipEffectsNegated)
-                followups.Enqueue(finish);
-            else
-            {
-                var result = ResolveFlipDeckFlow(command.Side, reserved.Defender.Card, finish, followups);
-                if (result.Outcome != CommandOutcome.Applied)
-                    throw new InvalidOperationException("Reserved battle FLIP could not start deck flow.");
-            }
-            reserved.FlipOpened = true;
-            return new(CommandOutcome.Applied);
-        }
 
-        private CommandResult ResolveFlipDeckFlow(int controller, Card card, DuelCommand finish, IActionCommandSink followups)
-        {
-            if (resolvingFlipBatch || resolvingJar || flipDeckFlow is not null ||
-                followups is not IActionBatchSink { PendingCount: 0 } queue)
-                return new(CommandOutcome.Rejected, "Deck flow needs isolated resolution.");
-            if (card.Id == FlipEffectRules.MorphingJar) return ResolveMorphingJar(controller, finish, queue);
-            bool mill = card.Id == FlipEffectRules.NeedleWorm;
-            int side = 1 - controller, requested = mill ? 5 : 3;
-            var expected = new List<CardTarget>();
-            for (int i = 0; i < Math.Min(requested, duel.decks[side].Count); i++)
-            {
-                if (!duel.TryCaptureCardTarget(side, DuelZone.Deck, i, out var target))
-                    return new(CommandOutcome.Rejected, "Untracked deck occurrence.");
-                expected.Add(target);
-            }
-            var flow = new FlipDeckFlow(card.Id, controller, requested, expected);
-            flipDeckFlow = flow;
-            resolvingFlipBatch = finish is FinishFlipBatchCommand;
-            queue.EnqueueBatch(expected.Select(target => mill
-                ? (DuelCommand)new SendToGraveyardCommand(side, target)
-                : new DrawCommand(side)));
-            queue.ScheduleContinuation(_ =>
-            {
-                // Read-only continuation: only successfully drawn Spell copies
-                // participate; never select matching resource IDs in old hand.
-                return new([.. flow.NewSpells.Select(t => (DuelCommand)new DiscardCommand(side, t)),
-                    new FinishFlipDeckFlowCommand(controller), finish]);
-            });
-            return new(CommandOutcome.Applied);
-        }
 
-        private CommandResult ResolveMorphingJar(int controller, DuelCommand finish, IActionBatchSink queue)
-        {
-            var commands = new List<DuelCommand>();
-            for (int side = 0; side < 2; side++)
-                for (int index = 0; index < duel.hands[side].Count; index++)
-                {
-                    if (!duel.TryCaptureCardTarget(side, DuelZone.Hand, index, out var target))
-                        throw new InvalidOperationException("Reserved Morphing Jar hand changed.");
-                    commands.Add(new DiscardCommand(side, target));
-                }
-            bool deckOut0 = duel.decks[0].Count < 5, deckOut1 = duel.decks[1].Count < 5;
-            for (int side = 0; side < 2; side++)
-                for (int index = 0; index < Math.Min(5, duel.decks[side].Count); index++)
-                    commands.Add(new DrawCommand(side));
-            queue.EnqueueBatch(commands);
-            resolvingJar = true;
-            resolvingFlipBatch = finish is FinishFlipBatchCommand;
-            queue.ScheduleContinuation(_ => new([new FinishMorphingJarCommand(controller, deckOut0, deckOut1), finish]));
-            return new(CommandOutcome.Applied);
-        }
-
-        private CommandResult FinishMorphingJar(FinishMorphingJarCommand command)
-        {
-            if (!resolvingJar) return new(CommandOutcome.Rejected, "No pending Morphing Jar batch.");
-            resolvingJar = false;
-            if (!duel.GameOver)
-            {
-                if (command.DeckOut0 && command.DeckOut1) duel.IsDraw = true;
-                else if (command.DeckOut0) duel.Winner = 1;
-                else if (command.DeckOut1) duel.Winner = 0;
-            }
-            return new(CommandOutcome.Applied);
-        }
-
-        private CommandResult FinishFlipDeckFlow(FinishFlipDeckFlowCommand command)
-        {
-            if (flipDeckFlow is not { } flow || flow.Controller != command.Side)
-                return new(CommandOutcome.Rejected, "No matching FLIP deck flow.");
-            flipDeckFlow = null;
-            int sent = flow.IsMill ? flow.Moved : flow.Discarded;
-            bool shortfall = !flow.IsMill && flow.Moved < flow.Requested;
-            duel.LastDeckFlow = new(flow.Effect, flow.Controller, flow.Side, flow.Requested,
-                flow.Moved, flow.IsMill ? 0 : flow.Moved - flow.Discarded, sent, flow.Discarded, shortfall);
-            if (!flow.IsMill)
-            {
-                duel.CheckExodia(flow.Side);
-                if (shortfall && duel.Winner is null) duel.Winner = flow.Controller;
-            }
-            return new(CommandOutcome.Applied);
-        }
-
-        private CommandResult DrawForShadowScout(FlipDeckFlow flow)
-        {
-            if (!flow.Expected.TryDequeue(out var expected) ||
-                !duel.TryCaptureCardTarget(flow.Side, DuelZone.Deck, 0, out var top) || top != expected)
-                return new(CommandOutcome.Skipped, "Reserved draw occurrence changed.");
-            var card = duel.decks[flow.Side].Dequeue();
-            int index = duel.hands[flow.Side].Count;
-            duel.hands[flow.Side].Add(card);
-            flow.Moved++;
-            if (card.ClassCode == 22)
-            {
-                if (!duel.TryCaptureCardTarget(flow.Side, DuelZone.Hand, index, out var selected))
-                    throw new InvalidOperationException("Newly drawn occurrence is not tracked.");
-                flow.NewSpells.Add(selected);
-            }
-            // Emit the logical draw for presentation, but defer Exodia
-            // and shortfall until all draws and discards have finished.
-            duel.HandTransferred?.Invoke(new(flow.Side, index, card, FromDeck: true));
-            return new(CommandOutcome.Applied);
-        }
 
         private CommandResult SendDeckCardToGraveyard(CardTarget target)
         {
-            // Mill and Jar #2 reservations send only the top occurrence. Outside
-            // them, a card effect may send any tracked Deck occurrence (A10).
-            if (!duel.TryCaptureCardTarget(target.Side, DuelZone.Deck, 0, out var top) || top != target)
-            {
-                if (jar2 is not null) throw new InvalidOperationException("Reserved Jar #2 excavation occurrence changed.");
-                if (flipDeckFlow is null && duel.TryResolveCardTarget(target, out int index, out var card))
-                {
-                    var remaining = duel.decks[target.Side].Where((_, i) => i != index).ToArray();
-                    duel.decks[target.Side].Clear();
-                    foreach (var kept in remaining) duel.decks[target.Side].Enqueue(kept);
-                    duel.graves[target.Side].Add(card);
-                    return new(CommandOutcome.Applied);
-                }
-                return new(CommandOutcome.Skipped, "Expected deck top occurrence gone.");
-            }
-            if (flipDeckFlow is { IsMill: true } mill &&
-                (!mill.Expected.TryDequeue(out var expected) || expected != target))
-                return new(CommandOutcome.Rejected, "Unexpected reserved mill occurrence.");
-            Card sent = duel.decks[target.Side].Dequeue();
-            duel.graves[target.Side].Add(sent);
-            if (jar2 is { } excavation)
-            {
-                excavation.Sent[target.Side]++;
-                if (sent.IsMonster) excavation.Found[target.Side]++;
-            }
-            if (flipDeckFlow is { IsMill: true } current && current.Side == target.Side) current.Moved++;
+            if (!duel.TryResolveCardTarget(target, out int index, out var card))
+                return new(CommandOutcome.Skipped, "Deck occurrence gone.");
+            var remaining = duel.decks[target.Side].Where((_, i) => i != index).ToArray();
+            duel.decks[target.Side].Clear();
+            foreach (var kept in remaining) duel.decks[target.Side].Enqueue(kept);
+            duel.graves[target.Side].Add(card);
             return new(CommandOutcome.Applied);
         }
 
-        private CommandResult OpenBattleFlipDraw(OpenBattleFlipDrawCommand command,IActionCommandSink followups)
-        {
-            if (duel.queuedBattleReveal is not { FlipCalculated:true, FlipOpened:false } reserved ||
-                reserved.Defender.Target!=command.Defender || queueDrawDecision is not null ||
-                followups is not IActionBatchSink { PendingCount:0 })
-                return new(CommandOutcome.Rejected,"No matching calculated battle FLIP.");
-            if (!duel.ValidateBattleReveal(reserved,faceDown:false,allowEnded:true))
-                throw new InvalidOperationException("Reserved battle FLIP changed before decision.");
-            reserved.FlipOpened=true;
-            var finish=new FinishBattleFlipCommand(command.Side,command.Defender);
-            // No optional draw when damage has ended the duel or deck is empty.
-            if (duel.GameOver || duel.FlipEffectsNegated || duel.DeckCount(command.Side)==0)
-            {
-                followups.Enqueue(finish);
-                return new(CommandOutcome.Applied);
-            }
-            var request=new PendingEffectDecision(++duel.nextEffectDecisionId,command.Side,
-                reserved.Defender.Card,EffectDecisionKind.DrawOneOnFlip,0,duel.Turn);
-            queueDrawDecision=request;
-            followups.ScheduleContinuation(_ => new([],answer =>
-            {
-                var selected=answer ?? throw new InvalidOperationException("Missing battle FLIP answer.");
-                return new([new RecordFlipDrawDecisionCommand(command.Side,request.Id,selected)],
-                    _ => new([finish]));
-            },request));
-            return new(CommandOutcome.Applied);
-        }
 
-        private CommandResult RecordFlipDrawDecision(RecordFlipDrawDecisionCommand decision, IActionCommandSink followups)
-        {
-            if (queueDrawDecision is not { } request || request.Id != decision.DecisionId || request.Owner != decision.Side)
-                return new(CommandOutcome.Rejected, "No matching queued draw decision.");
 
-            if (duel.queuedBattleReveal is { FlipCalculated:true, FlipOpened:true } battle &&
-                !duel.ValidateBattleReveal(battle,faceDown:false))
-                throw new InvalidOperationException("Reserved battle FLIP changed before answer.");
-            queueDrawDecision = null;
-            if (duel.FlipEffectsNegated)
-                return new(CommandOutcome.Skipped, "Optional draw effect is now negated.");
-            if (duel.LegacyActionsBlocked || request.CreatedTurn != duel.Turn ||
-                (decision.Answer == EffectDecisionAnswer.Accept && duel.DeckCount(decision.Side) == 0))
-                return new(CommandOutcome.Rejected, "Optional draw is no longer legal.");
-
-            if (decision.Answer == EffectDecisionAnswer.Accept)
-                followups.Enqueue(new DrawCommand(decision.Side));
-            int life = duel.Life[decision.Side];
-            duel.effectDecisionHistory.Add(new(request.Id, request.Owner, request.Kind, decision.Answer, duel.Turn, life, life));
-            return new(CommandOutcome.Applied);
-        }
-
-        private CommandResult FinishFlipBatch(FinishFlipBatchCommand finish)
-        {
-            if (!resolvingFlipBatch) return new(CommandOutcome.Rejected, "No pending FLIP batch.");
-            resolvingFlipBatch = false;
-            if (jar2 is { } excavation)
-            {
-                jar2 = null;
-                duel.LastMorphingJar2 = Array.AsReadOnly(Enumerable.Range(0,2).Select(p => new DemoExcavationResult(
-                    p,excavation.Returned[p],excavation.Summoned[p]+excavation.Sent[p],excavation.Found[p],
-                    excavation.Summoned[p],excavation.Sent[p],excavation.Found[p]<excavation.Returned[p])).ToArray());
-                // The original FLIP source may now be in another zone or
-                // face-down again. Preserve the original position event.
-                FinishQueuedManualPosition(excavation.Change,resolveFlip:false,out var jar2Detail);
-                return new(CommandOutcome.Applied,jar2Detail);
-            }
-            if (flipBanish is { } burn)
-            {
-                flipBanish = null;
-                duel.LastFlipBanishBurn = new(burn.Effect, burn.Owner, burn.Source, burn.Required,
-                    Array.AsReadOnly(burn.Removed.ToArray()), burn.DamageApplied ? FlipBanishBurnRules.BurnDamage : 0, burn.DamageApplied);
-            }
-            if (!duel.TryResolveCardTarget(finish.Target, out int slot, out var card))
-                return new(CommandOutcome.Skipped, "FLIP source gone.");
-            var change = new DemoMonsterPositionChange(finish.Side, slot, card, true, finish.WasInDefense,
-                duel.MonsterFaceDown[finish.Side, slot], duel.DefensePosition[finish.Side, slot]);
-            FinishQueuedManualPosition(change, resolveFlip: false, out var detail);
-            return new(CommandOutcome.Applied, detail);
-        }
 
         private CommandResult SendHandToGraveyard(CardTarget target, bool discard)
         {
@@ -2026,15 +1392,6 @@ public sealed partial class DemoDuel
         }
 
 
-        private CommandResult ResolveSameNameRecruitment(ResolveSameNameRecruitmentCommand answer, IActionCommandSink followups)
-        {
-            CardTarget[] targets = new CardTarget?[] { answer.First, answer.Second }.OfType<CardTarget>().ToArray();
-            if (reservedDeckSearchOwner is not null || followups is not IActionBatchSink { PendingCount: 0 } queue ||
-                !duel.TryPlanSameNameRecruitment(answer.Request, targets, answer.SingleSlot, out var movements))
-                return new(CommandOutcome.Rejected, "Same-name recruitment request, copies or slots changed.");
-            ReserveDeckTransfer(answer.Side, movements, queue);
-            return new(CommandOutcome.Applied);
-        }
 
         private void ReserveDeckTransfer(int side, IReadOnlyList<DuelCommand> movements, IActionBatchSink queue)
         {
@@ -2061,13 +1418,7 @@ public sealed partial class DemoDuel
         private CommandResult SpecialSummonFromSource(SpecialSummonCommand summon)
         {
             if (!duel.TryResolveCardTarget(summon.Source, out int index, out var card))
-            {
-                if (jar2 is not null) throw new InvalidOperationException("Reserved Jar #2 summon occurrence changed.");
                 return new(CommandOutcome.Skipped, "Special Summon source occurrence gone.");
-            }
-            if (jar2 is not null && (summon.Source.Zone != DuelZone.Deck || index != 0 ||
-                !Jar2CanSummon(card) || !summon.FaceDownDefense || duel.Monsters[summon.Side,summon.Slot] is not null))
-                throw new InvalidOperationException("Reserved Jar #2 summon conditions changed.");
             if (!card.IsMonster || NormalSummonRules.IsFlipOnlySummon(card) ||
                 duel.Monsters[summon.Side, summon.Slot] is not null)
                 return new(CommandOutcome.Rejected, "Special Summon requires a monster and a free slot.");
@@ -2092,11 +1443,6 @@ public sealed partial class DemoDuel
 
             // Position is supplied by the admitted effect. No generic summon response is introduced here.
             duel.PlaceSelectedMonster(summon.Side, summon.Slot, card, summon.FaceDownDefense, summon.FaceUpDefense);
-            if (jar2 is { } excavation)
-            {
-                excavation.Found[summon.Side]++;
-                excavation.Summoned[summon.Side]++;
-            }
             if (reservedDeckSearch.Contains(summon.Source)) deckSearchMoved = true;
             return new(CommandOutcome.Applied);
         }
@@ -2130,18 +1476,6 @@ public sealed partial class DemoDuel
             return new(CommandOutcome.Applied);
         }
 
-        private CommandResult ResolveGraveyardRecovery(ResolveGraveyardRecoveryCommand answer, IActionCommandSink followups)
-        {
-            if (resolvingGraveyardRecovery || followups is not IActionBatchSink { PendingCount: 0 } queue ||
-                !duel.TryPlanQueuedGraveyardRecovery(answer.Request, answer.Target, out var movement))
-                return new(CommandOutcome.Rejected, "Graveyard recovery request or target changed.");
-
-            var battle = duel.HasQueuedBattleRecoveryChoice ? duel.queuedBattleReveal : null;
-            ReserveGraveyardTransfer(answer.Side, movement, queue);
-            if (battle is not null)
-                followups.ScheduleContinuation(_ => new([new FinishBattleFlipCommand(answer.Side, battle.Defender.Target)]));
-            return new(CommandOutcome.Applied);
-        }
 
         private void ReserveGraveyardTransfer(int side, DuelCommand? movement, IActionBatchSink queue)
         {
@@ -2181,43 +1515,6 @@ public sealed partial class DemoDuel
             return new(CommandOutcome.Applied);
         }
 
-        private CommandResult ResolveQueuedMonsterTargets(CardTarget source, IReadOnlyList<CardTarget> targets,
-            DemoMonsterEffectTrigger trigger, IActionCommandSink followups)
-        {
-            if (followups is not IActionBatchSink { PendingCount: 0 } queue ||
-                wipe is not null || finishScheduled || duel.PendingFlipTarget is not { } pending ||
-                pending.Trigger != trigger || !duel.CanAdmitQueuedMonsterFlipAnswer())
-                return new(CommandOutcome.Rejected, "No matching queued monster selection.");
-            if (!duel.TryPlanQueuedMonsterFlipAnswer(source, targets, out var batch, out var plans))
-                return new(CommandOutcome.Rejected, "Monster effect source or target choice no longer valid.");
-
-            var battle = duel.HasQueuedBattleTargetChoice ? duel.queuedBattleReveal : null;
-            if (battle is not null)
-            {
-                if (pending.Effect == DemoFlipEffect.ChangeFaceUpPosition)
-                    battle.ExpectedPositionChange = batch.OfType<ChangePositionByFlipCommand>().SingleOrDefault();
-                else if (MovesMonsterFlipTarget(pending))
-                {
-                    var destination = IsBounce(pending) ? DuelZone.Hand : DuelZone.Graveyard;
-                    foreach (var target in targets) battle.ExpectedEffectMoves.Add(target, destination);
-                }
-            }
-            // Clear only this pending interaction inside its command, not at
-            // admission. The reserved queued battle owns its continuation.
-            duel.PendingFlipTarget = null;
-            duel.resumedSummonMonsterFlip = null;
-            duel.flipSelections.Clear();
-            queue.EnqueueBatch(batch);
-            if (MovesMonsterFlipTarget(pending))
-            {
-                foreach (var pair in plans) plannedLinks.Add(pair.Key, pair.Value);
-                linkedRemovalBatch = true;
-                ScheduleFinish(source.Side, followups);
-            }
-            if (battle is not null)
-                followups.ScheduleContinuation(_ => new([new FinishBattleFlipCommand(source.Side,battle.Defender.Target)]));
-            return new(CommandOutcome.Applied);
-        }
 
         private CommandResult ApplyFlipPositionChange(ChangePositionByFlipCommand command)
         {
@@ -2227,7 +1524,7 @@ public sealed partial class DemoDuel
 
             var change = duel.CommitManualPosition(command.Side, slot, countsAsManualChange: false);
             if (command.FromPositionSpell)
-                duel.FinishManualPosition(change, resolveFlip: false, out _);
+                duel.FinishManualPosition(change, out _);
             return new(CommandOutcome.Applied);
         }
 
@@ -2328,20 +1625,6 @@ public sealed partial class DemoDuel
             if (!duel.TryResolveCardTarget(target, out int slot, out var card))
                 return new(CommandOutcome.Skipped, "Spell/Trap occurrence gone.");
 
-            if (reserved && wipe is { FlipPair: { } pair } flipPair)
-            {
-                int zone = target.Zone == DuelZone.FieldSpell ? SpellTrapTargetRules.FieldZone : slot;
-                bool hidden = duel.IsSpellTrapFaceDown(target.Side, zone);
-                if (pair.Contains(target))
-                {
-                    if (flipPair.ResourceId != FlipEffectRules.Greenkappa ||
-                        !FlipSpellTrapSelectionRules.IsEligible(flipPair.ResourceId, card, hidden))
-                        return new(CommandOutcome.Skipped, "Selected Set target no longer eligible.");
-                }
-                else if (!flipPair.BoardReturned.Contains(target.Side) || hidden || !IsDestinyBoardPiece(card))
-                    return new(CommandOutcome.Skipped, "No active Board returned for cascade.");
-            }
-
             if (reserved && wipe is { PrimaryTarget: { } primary } targeted)
             {
                 int zone = target.Zone == DuelZone.FieldSpell ? SpellTrapTargetRules.FieldZone : slot;
@@ -2357,12 +1640,8 @@ public sealed partial class DemoDuel
                     return new(CommandOutcome.Skipped, "No qualifying Destiny Board cascade.");
             }
 
-            // Outside a reserved wipe retain the previous narrow linked-equipment
-            // executor: standalone S/T destruction needs Destiny Board handling.
-            if (!reserved && (target.Zone != DuelZone.SpellTrap ||
-                !duel.equipment.Any(e => e.Owner == target.Side && e.SourceZone == slot &&
-                    ReferenceEquals(e.Card, card))))
-                return new(CommandOutcome.Rejected, "Only reserved S/T or linked equipment destruction is migrated.");
+            // Outside a reserved wipe: a linked equipment or a card class's DestroySpellTrap step.
+            // Limitation: no Destiny Board cascade for a standalone destruction.
             if (!duel.SpellTrapRemovalLinkMatches(target.Side, target.Zone, slot, card))
                 return new(CommandOutcome.Rejected, "Spell/Trap link changed.");
 
@@ -2372,9 +1651,9 @@ public sealed partial class DemoDuel
             bool wasHidden = duel.IsSpellTrapFaceDown(target.Side, removedZone);
             // Primary selected targets and direct wipes are effect destruction.
             // Do not synthesize Break for dependent equipment/Board cleanup.
-            bool directEffect = cause == RemovalCause.EffectDestruction && reserved && wipe is { } removal &&
+            bool directEffect = cause == RemovalCause.EffectDestruction && (!reserved || wipe is { } removal &&
                 (removal.PrimaryTarget is null || removal.PrimaryTarget == target) &&
-                (removal.FlipPair is not { } directPair || directPair.Contains(target));
+                (removal.FlipPair is not { } directPair || directPair.Contains(target)));
             duel.DestroySpellTrapCard(target.Side, removedZone);
             if (directEffect)
                 duel.SpellTrapDestroyed?.Invoke(new(target.Side, removedZone, card, wasHidden));

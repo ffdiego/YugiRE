@@ -19,6 +19,9 @@ public enum DuelEventKind
 
     /// <summary>A monster was Set face-down (0xAF/0xB0).</summary>
     MonsterSet,
+
+    /// <summary>A face-up monster was changed from Attack to Defense Position (0xB2).</summary>
+    MonsterChangedToDefense,
 }
 
 /// <summary>

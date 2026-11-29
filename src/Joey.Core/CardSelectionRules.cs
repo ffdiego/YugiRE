@@ -31,12 +31,6 @@ public sealed record PendingCardSelection(
 /// </summary>
 public static class CardSelectionRules
 {
-    public static CardSelectionFilter? FlipGraveyardFilter(ushort resourceId) => resourceId switch
-    {
-        FlipEffectRules.MagicianOfFaith => CardSelectionFilter.Spell,
-        FlipEffectRules.MaskOfDarkness => CardSelectionFilter.Trap,
-        _ => null
-    };
 
 
 

@@ -2,11 +2,11 @@ using Joey.Cards;
 using Joey.Core;
 
 // Engine-level checks of the generic modifier store: apply, replace, lifetime
-// and two-way cleanup. Card data comes from TargetModifierEffects; no per-card rule.
+// and two-way cleanup. The lifetime comes with the command (a card's PreventAttack step).
 internal static class CardModifierChecks
 {
-    private const ushort WhileOnFieldSource = 729;  // TargetModifierEffects: Flip, WhileSourceOnField
-    private const ushort WhileFaceUpSource = 1332;  // TargetModifierEffects: Summon, WhileSourceFaceUp
+    private const ushort WhileOnFieldSource = 729;
+    private const ushort WhileFaceUpSource = 1332;
 
     private static Card Monster(ushort id, int attack = 1000) =>
         new(id, id, $"Monster {id}", "", (1u << 20) | (4u << 25) | ((uint)attack / 10 << 9));
@@ -25,10 +25,6 @@ internal static class CardModifierChecks
 
     public static void Run(Action<bool, string> check)
     {
-        check(TargetModifierEffects.For(WhileOnFieldSource) is { Lifetime: ModifierLifetime.WhileSourceOnField } &&
-              TargetModifierEffects.For(WhileFaceUpSource) is { Lifetime: ModifierLifetime.WhileSourceFaceUp, OpponentOnly: true },
-            "Modifiers: fixture sources carry the expected card data");
-
         var duel = DemoDuel.FromPartialObservation(1, [], Slots(Monster(24)),
             Slots(Monster(WhileOnFieldSource), Monster(25), Monster(26)), 8000,
             checkpoint: new DuelCheckpoint(2, DemoPhase.Battle));
@@ -39,13 +35,13 @@ internal static class CardModifierChecks
         var secondTarget = Capture(duel, 1, 2);
         check(duel.CanAttack(1), "Modifiers: the target can attack before any modifier");
 
-        queue.Enqueue(new ApplyCardModifierCommand(1, source, firstTarget));
+        queue.Enqueue(new ApplyCannotAttackCommand(1, source, firstTarget, ModifierLifetime.WhileSourceOnField));
         Drain(queue);
         check(duel.Modifiers(first) is [CannotAttackModifier applied] &&
               ReferenceEquals(applied.Source, duel.Monsters[1, 0]) && !duel.CanAttack(1),
             "Modifiers: CannotAttack is stored on the target instance and blocks its attack");
 
-        queue.Enqueue(new ApplyCardModifierCommand(1, source, secondTarget));
+        queue.Enqueue(new ApplyCannotAttackCommand(1, source, secondTarget, ModifierLifetime.WhileSourceOnField));
         Drain(queue);
         check(duel.Modifiers(first).Count == 0 && duel.Modifiers(second).Count == 1 &&
               duel.CanAttack(1) && !duel.CanAttack(2),
@@ -61,16 +57,11 @@ internal static class CardModifierChecks
         var faceUpQueue = faceUp.Actions;
         Card bound = faceUp.Monsters[1, 0]!;
         var faceUpSource = Capture(faceUp, 0, 0);
-        var ownTarget = Capture(faceUp, 0, 1);
         var faceUpTarget = Capture(faceUp, 1, 0);
-        faceUpQueue.Enqueue(new ApplyCardModifierCommand(0, faceUpSource, ownTarget));
-        Drain(faceUpQueue);
-        check(faceUp.Modifiers(faceUp.Monsters[0, 1]!).Count == 0,
-            "Modifiers: an opponent-only effect cannot bind its own side");
-        faceUpQueue.Enqueue(new ApplyCardModifierCommand(0, faceUpSource, faceUpTarget));
+        faceUpQueue.Enqueue(new ApplyCannotAttackCommand(0, faceUpSource, faceUpTarget, ModifierLifetime.WhileSourceFaceUp));
         Drain(faceUpQueue);
         check(faceUp.Modifiers(bound).Count == 1 && !faceUp.CanAttack(0),
-            "Modifiers: an opponent-only effect binds the opposing target");
+            "Modifiers: the modifier binds the opposing target");
         faceUp.MonsterFaceDown[0, 0] = true;
         check(faceUp.Modifiers(bound).Count == 1 && faceUp.CanAttack(0),
             "Modifiers: WhileSourceFaceUp is inactive while its source is face-down");

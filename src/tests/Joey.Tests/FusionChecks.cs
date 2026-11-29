@@ -84,14 +84,14 @@ internal static class FusionChecks
               cpuDuel.Monsters[1, 0] == thousand && cpuDuel.Hand.Single() == filler,
             "Fusion: the CPU commits both selections and reports all spent hand indices");
 
-        Card penguin = Monster(FlipEffectRules.PenguinSoldier);
+        Card penguin = Monster(601);
         var bounce = DemoDuel.FromPartialObservation(0, [], [penguin, thousand, null, null, null], empty, 8000);
         bounce.MonsterFaceDown[0, 0] = true;
         check(TurnFixture.ChangePosition(bounce, 0, out _) && bounce.ResolveFlipTarget(0, 1, out _) &&
               bounce.FinishFlipTargets(out _) && bounce.Hand.Count == 0 && bounce.FusionDeck(0).Single() == thousand,
             "Fusion: a Fusion Monster returned to the hand goes to the Fusion Deck");
 
-        Card jar = Monster(FlipEffectRules.MorphingJar2);
+        Card jar = Monster(1163);
         var shuffle = DemoDuel.FromPartialObservation(0, [], [jar, null, null, null, null],
             [thousand, null, null, null, null], 8000, side1Deck: [filler]);
         shuffle.MonsterFaceDown[0, 0] = true;

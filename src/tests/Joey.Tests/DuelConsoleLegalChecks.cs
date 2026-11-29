@@ -18,7 +18,7 @@ internal static class DuelConsoleLegalChecks
         Card upstart = new(1065,1065,"Upstart Goblin","",22u << 20);
         Card dian = new(341,341,"Dian Keto","",22u << 20);
         Card dark = new(335,335,"Dark Hole","",22u << 20);
-        Card jar = low with { Id = FlipEffectRules.MorphingJar };
+        Card jar = low with { Id = 590 };
         Card?[] Slots(params Card[] cards) => Enumerable.Range(0,5).Select(i => i < cards.Length ? cards[i] : null).ToArray();
         foreach (int side in new[] { 0, 1 })
         {

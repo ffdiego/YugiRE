@@ -22,7 +22,6 @@ static partial class Game
     static void DrawEffectDecisionOverlay()
     {
         if (queuedDuel?.PendingDecision is not { } request) return;
-        bool draw = request.Kind == EffectDecisionKind.DrawOneOnFlip;
         bool activate = request.Kind == EffectDecisionKind.ActivateCard;
         bool optional = request.Kind == EffectDecisionKind.OptionalEffect;
         Raylib.DrawRectangle(238, 126, 535, 340, new Color(7, 15, 28, 250));
@@ -32,17 +31,16 @@ static partial class Game
         // Native dlg 0xCC wording for the event-response window.
         // Native dlg 0xFA for an optional ("you can") effect.
         Label(optional ? $"Activate the effect of {request.Source.Name}?" :
-              activate ? "Do you wish to activate a Quick-play Spell or Trap card?" :
-              draw ? "Draw one card?" : $"Pay {request.LifePointCost} LP to revive at your next Standby Phase?",
+              activate ? "Do you wish to activate a Quick-play Spell or Trap card?" : $"Pay {request.LifePointCost} LP to revive at your next Standby Phase?",
             258, 224, 14);
-        if (!draw && !activate && !optional) Label($"LP: {duel.Life[request.Owner]}", 258, 259, 15);
+        if (!activate && !optional) Label($"LP: {duel.Life[request.Owner]}", 258, 259, 15);
         // Original UI: a right click answers no to the activation prompt.
         if (activate && PointerPressed(MouseButton.Right))
         {
             if (ResolvePresentedDecision(request.Id, EffectDecisionAnswer.Decline)) ClearDuelSelection();
             return;
         }
-        if (Button(activate || optional ? "Activate" : draw ? "Draw" : "Pay LP", 258, 332, 205, 40))
+        if (Button(activate || optional ? "Activate" : "Pay LP", 258, 332, 205, 40))
         {
             if (ResolvePresentedDecision(request.Id, EffectDecisionAnswer.Accept))
                 ClearDuelSelection();

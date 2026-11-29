@@ -185,7 +185,7 @@ internal static class QueuedMonsterFlipTargetChecks
 
     private static void CheckBiteShoes(Action<bool, string> check)
     {
-        var bite = Monster(FlipEffectRules.BiteShoes);
+        var bite = Monster(1330);
         var normal = Monster(24);
         foreach (int side in new[] { 0, 1 })
         {

@@ -137,7 +137,7 @@ internal static class SummonTrapChecks
         foreach (bool pass in new[] { false, true })
         {
             int owner = 1 - summoner;
-            var monster = skelengel ? Monster(FlipEffectRules.Skelengel, 230, 900) : Monster(24, 231, 1400);
+            var monster = skelengel ? Monster(539, 230, 900) : Monster(24, 231, 1400);
             var trap = skelengel ? Trap(SummonTrapRules.TorrentialTribute, 272) : Trap(SummonTrapRules.TrapHole, 120);
             var duel = DemoDuel.FromPartialObservation(owner, [trap],
                 summoner == 0 ? Slots(null, null, monster) : Slots(),
@@ -184,7 +184,7 @@ internal static class SummonTrapChecks
             if (skelengel)
             {
                 var decision = queue.PendingDecision!;
-                check(decision.Source.Id == FlipEffectRules.Skelengel && decision.Owner == summoner &&
+                check(decision.Source.Id == 539 && decision.Owner == summoner &&
                     duel.Hand.Count == 0 && console.Execute($"decision {decision.Id} accept").Success,
                     "Skelengel draw remains queued even after the Trap destroys its source");
                 StepUntil(queue, () => !queue.IsBusy);
@@ -198,7 +198,7 @@ internal static class SummonTrapChecks
 
     private static void RunQueuedFlipBatchResponse(Action<bool, string> check)
     {
-        var immortal = Monster(FlipEffectRules.ImmortalOfThunder, 232, 1500);
+        var immortal = Monster(461, 232, 1500);
         var torrential = Trap(SummonTrapRules.TorrentialTribute, 272);
         var duel = DemoDuel.FromPartialObservation(0, [torrential], Slots(), Slots(immortal), 8000);
         duel.MonsterFaceDown[1, 0] = duel.DefensePosition[1, 0] = true;
@@ -286,7 +286,7 @@ internal static class SummonTrapChecks
     private static void RunQueuedRecruitmentAfterSummonResponse(Action<bool, string> check)
     {
         var torrential = Trap(SummonTrapRules.TorrentialTribute, 272);
-        var vermin = Monster(FlipEffectRules.BubonicVermin, 241);
+        var vermin = Monster(1307, 241);
         foreach (int side in new[] { 0, 1 })
         foreach (bool pass in new[] { false, true })
         {
@@ -343,7 +343,7 @@ internal static class SummonTrapChecks
         var first = Trap(SummonTrapRules.TrapHole, 273);
         var second = Trap(AttackTrapRules.MirrorForce, 274);
         foreach (int side in new[] { 0, 1 })
-        foreach (ushort id in new[] { FlipEffectRules.Greenkappa, FlipEffectRules.TornadoBird })
+        foreach (ushort id in new[] { 585, 1521 })
         foreach (var (pass, enoughAfterTrap) in new[] { (true, false), (false, false), (false, true) })
         {
             int responder = 1 - side;
@@ -393,7 +393,7 @@ internal static class SummonTrapChecks
                 "The original surviving pair can be selected after pass or source destruction");
             StepUntil(queue, () => !queue.IsBusy);
 
-            bool destroys = id == FlipEffectRules.Greenkappa;
+            bool destroys = id == 585;
             Card firstSelected = pass ? torrential : first;
             Card secondSelected = pass ? first : second;
             var destination = destroys ? duel.Graveyard(responder) : duel.HandFor(responder);
@@ -410,12 +410,12 @@ internal static class SummonTrapChecks
         var trapHole = Trap(SummonTrapRules.TrapHole, 273);
         var target = Monster(24, 240);
         foreach (int side in new[] { 0, 1 })
-        foreach (ushort id in new[] { FlipEffectRules.ManEaterBug, FlipEffectRules.HaneHane, FlipEffectRules.PenguinSoldier })
+        foreach (ushort id in new[] { 500, 540, 601 })
         foreach (var (trap, pass) in new[] { (torrential, true), (torrential, false), (trapHole, false) })
         {
             int responder = 1 - side;
             bool wiped = !pass && trap == torrential;
-            bool optional = id == FlipEffectRules.PenguinSoldier;
+            bool optional = id == 601;
             // Raised fixture ATK permits testing Trap Hole separately from a full wipe.
             var flip = Monster(id, 241, atk: 1100);
             var duel = DemoDuel.FromPartialObservation(responder, [trap],
@@ -470,7 +470,7 @@ internal static class SummonTrapChecks
             }
             StepUntil(queue, () => !queue.IsBusy);
 
-            DuelZone destination = id == FlipEffectRules.ManEaterBug ? DuelZone.Graveyard : DuelZone.Hand;
+            DuelZone destination = id == 500 ? DuelZone.Graveyard : DuelZone.Hand;
             int destinationIndex = destination == DuelZone.Graveyard && !pass ? 1 : 0;
             check(duel.PendingFlipTarget is null && duel.Monsters[responder, 0] is null &&
                 (wiped || duel.TryCaptureCardTarget(responder, destination, destinationIndex, out var moved) &&

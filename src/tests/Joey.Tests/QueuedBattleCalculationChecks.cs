@@ -71,7 +71,7 @@ internal static class QueuedBattleCalculationChecks
                 "Mad Sword Beast deals the positive difference against either defense visibility");
         }
 
-        var needleWorm = Monster(FlipEffectRules.NeedleWorm, 14, 750, 600);
+        var needleWorm = Monster(561, 14, 750, 600);
         var flip = Battle(beast, needleWorm, defense: true, faceDown: true);
         var flipQueue = flip.CreatePrimitiveActionQueue();
         check(flip.TryQueueTargetedAttack(0, 0, out _), "Mad Sword Beast can attack a supported FLIP defender");
@@ -198,7 +198,7 @@ internal static class QueuedBattleCalculationChecks
             !tieQueue.Trace.Any(entry => entry.Entry.Command.GetType().Name == "ApplyBattleDestructionStatChangeCommand"),
             "A Zombyra destroyed in the same battle leaves no surviving occurrence to modify");
 
-        var flip = Battle(zombyra, Monster(FlipEffectRules.NeedleWorm, 10, 750, 600), defense: true, faceDown: true);
+        var flip = Battle(zombyra, Monster(561, 10, 750, 600), defense: true, faceDown: true);
         var flipQueue = flip.CreatePrimitiveActionQueue();
         check(flip.TryQueueTargetedAttack(0, 0, out _), "Zombyra can attack a supported FLIP defender");
         Drain(flipQueue);
@@ -208,7 +208,7 @@ internal static class QueuedBattleCalculationChecks
 
     private static void CheckSlateWarrior(Action<bool, string> check)
     {
-        var slate = Monster(FlipEffectRules.SlateWarrior, 3, 1900, 400);
+        var slate = Monster(1254, 3, 1900, 400);
         var weak = Monster(77, 15, 300, 1000);
         Card?[] empty = [null, null, null, null, null];
         Card?[] field = [slate, null, null, null, null];

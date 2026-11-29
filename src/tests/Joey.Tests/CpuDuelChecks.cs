@@ -371,7 +371,7 @@ internal static class CpuDuelChecks
         foreach (int side in new[] { 0, 1 })
         foreach (bool optional in new[] { false, true })
         {
-            var positionCard = optional ? Monster(FlipEffectRules.Skelengel, 100, 100) : strong;
+            var positionCard = optional ? Monster(539, 100, 100) : strong;
             var d = State(side, [], own: positionCard, deck: [Spell(999), Spell(998)]);
             d.MonsterFaceDown[side,0] = d.DefensePosition[side,0] = true;
             var queue = d.CreatePrimitiveActionQueue();

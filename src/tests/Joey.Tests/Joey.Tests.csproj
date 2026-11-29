@@ -60,6 +60,9 @@
     <Compile Remove="QueuedTargetedSpellTrapChecks.cs" />
     <Compile Remove="QueuedTemporaryStatChecks.cs" />
     <Compile Remove="RevivalJamDecisionChecks.cs" />
+    <Compile Remove="ActionQueueFlipChecks.cs" />
+    <Compile Remove="QueuedFlipDeckFlowChecks.cs" />
+    <Compile Remove="QueuedFlipBanishBurnChecks.cs" />
     <Compile Remove="RitualSearcherChecks.cs" />
     <Compile Remove="RoyalCommandSuppressionChecks.cs" />
     <Compile Remove="SpellTrapWipeChecks.cs" />

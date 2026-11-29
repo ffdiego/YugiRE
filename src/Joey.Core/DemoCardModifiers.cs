@@ -84,22 +84,16 @@ public sealed partial class DemoDuel
                 modifiers.Remove(target);
     }
 
-    private CommandResult ApplyCardModifier(ApplyCardModifierCommand command)
+    private CommandResult ApplyCannotAttack(ApplyCannotAttackCommand command)
     {
-        if (!TryResolveCardTarget(command.Source, out int slot, out var source) ||
-            TargetModifierEffects.For(source.Id) is not { } effect ||
-            MonsterFaceDown[command.Side, slot] ||
-            effect.OpponentOnly && command.Target.Side == command.Side ||
+        if (!TryResolveCardTarget(command.Source, out int slot, out var source) || MonsterFaceDown[command.Side, slot] ||
             !TryResolveCardTarget(command.Target, out _, out var target))
             return new(CommandOutcome.Skipped, "The modifier source or target is no longer eligible.");
-        CardModifier modifier = effect.Kind switch
-        {
-            CardModifierKind.CannotAttack => new CannotAttackModifier(source, effect.Lifetime),
-            _ => throw new InvalidOperationException($"Unhandled modifier kind {effect.Kind}."),
-        };
+        var modifier = new CannotAttackModifier(source, command.Lifetime);
         // A source designates one target; a new choice replaces the previous one.
-        RemoveModifiers(existing => existing.GetType() == modifier.GetType() && ReferenceEquals(existing.Source, source));
+        RemoveModifiers(existing => existing is CannotAttackModifier && ReferenceEquals(existing.Source, source));
         AddModifier(target, modifier);
         return new(CommandOutcome.Applied);
     }
+
 }

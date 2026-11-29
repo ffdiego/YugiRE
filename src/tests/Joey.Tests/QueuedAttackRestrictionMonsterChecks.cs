@@ -24,7 +24,7 @@ internal static class QueuedAttackRestrictionMonsterChecks
 
     public static void Run(Action<bool, string> check)
     {
-        var darkEyes = Monster(FlipEffectRules.DarkEyesIllusionist, 0, 1100);
+        var darkEyes = Monster(729, 0, 1100);
         var invitation = Monster(1332, 1500);
         var ordinary = Monster(24, 1600);
 

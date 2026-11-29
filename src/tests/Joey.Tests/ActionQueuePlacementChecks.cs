@@ -102,7 +102,6 @@ internal static class ActionQueuePlacementChecks
                     "C12 Set: same committed state");
             }
         }
-        ActionQueueFlipChecks.Run(check);
         var simple = DemoDuel.FromPartialObservation(0, [low, spell], new Card?[5], new Card?[5], 8000);
         var simpleQueue = simple.CreatePrimitiveActionQueue();
         check(simple.TryQueueNormalPlacement(0, 2, false, out _), "A02 no-tribute normal summon admitted");

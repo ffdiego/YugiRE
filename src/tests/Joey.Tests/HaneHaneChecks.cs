@@ -8,7 +8,7 @@ internal static class HaneHaneChecks
 {
     private static Card Monster(ushort resourceId, int index, int attack, int defense, string name) =>
         new(index, resourceId, name, "",
-            ((resourceId == FlipEffectRules.HaneHane ? 11u : 1u) << 20) |
+            ((resourceId == 540 ? 11u : 1u) << 20) |
             (4u << 25) | ((uint)(attack / 10) << 9) | (uint)(defense / 10));
     private static Card?[] Slots(Card? first = null) => [first, null, null, null, null];
 
@@ -18,7 +18,7 @@ internal static class HaneHaneChecks
         Card enemy = Monster(111, 300, 1300, 1000, "Attacker");
         Card weaker = Monster(112, 301, 400, 200, "Weaker");
 
-        check(FlipEffectRules.Effect(FlipEffectRules.HaneHane) == DemoFlipEffect.ReturnOne &&
+        check(FlipEffectRules.Effect(540) == DemoFlipEffect.ReturnOne &&
               FlipEffectRules.Supports(540) &&
               FlipEffectRules.Effect(1163) == DemoFlipEffect.ShuffleAndExcavate &&
               FlipEffectRules.Effect(601) == DemoFlipEffect.ReturnUpToTwo,

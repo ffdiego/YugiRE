@@ -22,12 +22,12 @@ internal static class QueuedGraveyardRecoveryChecks
     {
         var attacker = new Card(24, 24, "Normal Monster", "", (3u << 20) | (4u << 25) | (140u << 9));
         foreach (int owner in new[] { 0, 1 })
-        foreach (ushort id in new ushort[] { FlipEffectRules.MagicianOfFaith, FlipEffectRules.MaskOfDarkness })
+        foreach (ushort id in new ushort[] { 427, 101 })
         foreach (bool hasCandidate in new[] { false, true })
         {
             int enemy = 1 - owner;
-            var desired = Spell(id == FlipEffectRules.MagicianOfFaith ? (ushort)342 : (ushort)1056,
-                id == FlipEffectRules.MagicianOfFaith ? 22 : 21);
+            var desired = Spell(id == 427 ? (ushort)342 : (ushort)1056,
+                id == 427 ? 22 : 21);
             var wrong = Spell(999, desired.ClassCode == 22 ? 21 : 22);
             Card[] grave = hasCandidate ? [desired, wrong, desired] : [wrong];
             var duel = DemoDuel.FromPartialObservation(1, [],

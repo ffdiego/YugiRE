@@ -878,3 +878,35 @@ resolução; caso novo de FLIP por ataque); `scripts/alpha_smoke.sh 1 60`: 60/60
 1043 ataques. Os ramos antigos desses IDs ficaram inalcançáveis e saem na fatia
 seguinte, junto com os 10 FLIPs restantes.
 
+### A10.17 — Todos os FLIPs como classes; maquinário antigo de FLIP apagado (29/11/2026)
+
+Os 10 FLIPs restantes (Penguin Soldier, Morphing Jar, Morphing Jar #2, Needle
+Worm, Hiro's Shadow Scout, Greenkappa, Tornado Bird, Lady Assailant of Flames,
+Fire Sorcerer, Dark-Eyes Illusionist), Invitation to a Dark Sleep, Dream Clown
+(`OnChangedToDefense`, evento 0xB2) e as propriedades de ataque direto e de
+penalidade em batalha (Mystic Lamp e família, Alligator's Sword Dragon, Zombyra,
+Slate Warrior) viraram classes. A escolha de carta ficou genérica: monstro ou
+Magia/Armadilha do campo, opcional ("Done"/`select-flip decline`). Passos novos
+de zona planejados na hora de rodar: `MillDeck`, `DiscardHand`, `BanishTopOfDeck`,
+`BanishRandomFromHand`, `DrawAndDiscard`, `ReturnToDeck`, `ExcavateUntilMonsters`,
+e `PreventAttack` (modifier com duração explícita).
+
+Apagados: `FlipEffectRules`/`DemoFlipEffect`, `PendingFlipTarget`,
+`PendingFlipSpellTrapTargets`, `DemoQueuedMonsterFlipTargets`,
+`DemoQueuedFlipSpellTrapPair`, `FlipSpellTrapSelectionRules`, `FlipBanishBurnRules`,
+`ImmortalThunderRules`, `MonsterPositionEffectRules`, `TargetModifierEffects`,
+`DirectAttackRules`, o recrutamento de mesmo nome e a recuperação do cemitério
+antigos, os fluxos de baralho/Jar/Jar #2/banish-burn, 15 comandos de FLIP, o
+tipo de decisão `DrawOneOnFlip`, a UI e a CPU antigas de FLIP e o
+`select-st-pair`/`select-recruit` do console. Todo FLIP agora tem rota de batalha.
+
+Validação: suíte ativa 51447 checks, 0 falhas (testes de console reescritos;
+aposentados 3 arquivos históricos por carta: `ActionQueueFlipChecks`,
+`QueuedFlipDeckFlowChecks`, `QueuedFlipBanishBurnChecks`; casos novos de passos
+de zona); `scripts/alpha_smoke.sh 1 60`: 60/60, 1039 ataques.
+
+Limitações: empate por baralho vazio simultâneo do Morphing Jar não é mais
+detectado (quem compra primeiro perde); destruir/devolver uma Magia isolada não
+faz a cascata do Destiny Board; um Royal Command ativado no meio de uma escolha
+já aberta não a cancela; banish face-down da Lady Assailant não é modelado.
+

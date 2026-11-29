@@ -20,7 +20,7 @@ internal static class ActionQueueFlipChecks
     public static void Run(Action<bool, string> check)
     {
         CheckBattleMorphingJar(check);
-        var jar = Monster(FlipEffectRules.MorphingJar);
+        var jar = Monster(590);
         var ordinary = Monster(24);
         Card[] Deck(int count) => Enumerable.Range(0, count).Select(i => Monster((ushort)(3000 + i))).ToArray();
 
@@ -106,7 +106,7 @@ internal static class ActionQueueFlipChecks
         check(normal.DefensePosition[0, 0] && !normal.TryQueueChangePosition(0, out _) &&
             normalQueue.Trace.Any(t => t.Entry.Command is ChangePositionCommand), "A02 position lock enforced");
 
-        var immortal = DemoDuel.FromPartialObservation(0, [], Slots(Monster(FlipEffectRules.ImmortalOfThunder)), Slots(), 8000);
+        var immortal = DemoDuel.FromPartialObservation(0, [], Slots(Monster(461)), Slots(), 8000);
         immortal.MonsterFaceDown[0, 0] = immortal.DefensePosition[0, 0] = true;
         var iq = immortal.CreatePrimitiveActionQueue();
         check(immortal.TryQueueChangePosition(0, out _), "A02 Immortal FLIP admitted");
@@ -114,7 +114,7 @@ internal static class ActionQueueFlipChecks
         check(immortal.Life[0] == 11000 && iq.Trace.Count(t => t.Stage == ActionTraceStage.Executed &&
             t.Entry.Command is HealCommand) == 1, "A02 Immortal FLIP gain is its own command");
 
-        var jar2 = DemoDuel.FromPartialObservation(0, [], Slots(Monster(FlipEffectRules.MorphingJar2)), Slots(), 8000);
+        var jar2 = DemoDuel.FromPartialObservation(0, [], Slots(Monster(1163)), Slots(), 8000);
         jar2.MonsterFaceDown[0, 0] = jar2.DefensePosition[0, 0] = true;
         var jq2 = jar2.CreatePrimitiveActionQueue();
         check(jar2.TryQueueChangePosition(0, out _) && jar2.MonsterFaceDown[0, 0],
@@ -126,7 +126,7 @@ internal static class ActionQueueFlipChecks
 
     private static void CheckBattleMorphingJar(Action<bool, string> check)
     {
-        var jar = Monster(FlipEffectRules.MorphingJar);
+        var jar = Monster(590);
         var ordinary = Monster(24);
         var attacker = ordinary with { Properties = ordinary.Properties | (140u << 9) };
         foreach (int attackingSide in new[] { 0, 1 })

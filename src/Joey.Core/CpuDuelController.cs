@@ -53,8 +53,7 @@ public sealed class CpuDuelController
     /// <summary>Who owns the current blocking choice; null means ordinary turn play.</summary>
     public static int? PendingOwner(DemoDuel duel) =>
         duel.PendingCardChoice?.Owner ?? duel.PendingCardSelection?.Owner ??
-        duel.PendingFlipSpellTrapTargets?.Owner ??
-        duel.PendingFlipTarget?.Owner ?? duel.PendingFusionSummon?.Owner ??
+        duel.PendingFusionSummon?.Owner ??
         (duel.PendingSummonResponse is { } summon ? summon.EligibleTraps[0].Owner :
         duel.PendingAttackResponse is { } attack ? attack.EligibleTraps[0].Owner : null);
 
@@ -62,7 +61,6 @@ public sealed class CpuDuelController
 
     // A CPU-owned queue decision must not wait for a human preference or click.
     public static EffectDecisionAnswer DecideOptionalEffect(DemoDuel duel, PendingEffectDecision request) =>
-        request.Kind == EffectDecisionKind.DrawOneOnFlip && duel.DeckCount(request.Owner) > 0 ||
         request.Kind is EffectDecisionKind.ActivateCard or EffectDecisionKind.PayLifePointsForRevival or
             EffectDecisionKind.OptionalEffect
             ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline;
@@ -129,34 +127,17 @@ public sealed class CpuDuelController
         }
         if (duel.PendingCardChoice is { } cardChoice)
         {
-            var best = cardChoice.Options.MaxBy(option => cardChoice.CpuPreference(option.Monster))!;
+            // An optional choice is declined when no option is worth it (preference <= 0).
+            var best = cardChoice.Options.MaxBy(cardChoice.CpuPreference)!;
+            CardTarget? pick = cardChoice.MayDecline && cardChoice.CpuPreference(best) <= 0 ? null : best.Target;
             return Act(CpuAction.Selection, (out string m) =>
-                duel.TrySubmitCardChoice(cardChoice, best.Target, out m, ActionOrigin.Cpu));
+                duel.TrySubmitCardChoice(cardChoice, pick, out m, ActionOrigin.Cpu));
         }
         if (duel.PendingFusionSummon is { } fusion)
         {
             var option = fusion.Options.MaxBy(option => option.Result.Attack)!;
             return Act(CpuAction.Spell, (out string m) => duel.TryQueueFusionSummon(
                 fusion, option.DeckIndex, option.SuggestedMaterials, out m, origin: ActionOrigin.Cpu));
-        }
-        if (duel.PendingFlipSpellTrapTargets is { } twoSpellTargets)
-        {
-            if (duel.UsesQueuedFlipSpellTrapSelection(twoSpellTargets))
-            {
-                if (duel.FlipEffectsNegated)
-                    return Act(CpuAction.Selection, (out string m) =>
-                        duel.TrySelectQueuedFlipSpellTrapTarget(twoSpellTargets, -1, -1, out m, ActionOrigin.Cpu));
-                var queuedChoice = duel.QueuedFlipSpellTrapCandidates(twoSpellTargets)
-                    .Where(c => !duel.SelectedFlipSpellTrapTargets.Any(s =>
-                        s.Player == c.Target.Side && s.Zone == c.Zone))
-                    .OrderBy(c => c.Target.Side == Player ? 1 : 0)
-                    .ThenBy(c => c.Zone).FirstOrDefault();
-                return queuedChoice is null
-                    ? Idle(CpuStepStatus.Blocked, "Mandatory queued Spell/Trap pair has no candidate.")
-                    : Act(CpuAction.Selection, (out string m) => duel.TrySelectQueuedFlipSpellTrapTarget(
-                        twoSpellTargets, queuedChoice.Target.Side, queuedChoice.Zone, out m, ActionOrigin.Cpu));
-            }
-            return Idle(CpuStepStatus.Blocked, "Unsupported Spell/Trap selection.");
         }
         if (duel.PendingCardSelection is { } zoneSelection && duel.UsesZoneChoice(zoneSelection))
         {
@@ -201,30 +182,6 @@ public sealed class CpuDuelController
                     selection, targets, set, out m, ActionOrigin.Cpu), choices.FirstOrDefault()?.Card);
             }
             return Idle(CpuStepStatus.Blocked, "Unsupported card selection.");
-        }
-        if (duel.PendingFlipTarget is { } flip)
-        {
-            if (duel.UsesQueuedMonsterFlipSelection(flip))
-            {
-                if (flip.Trigger == DemoMonsterEffectTrigger.Flip && duel.FlipEffectsNegated)
-                    return Act(CpuAction.Selection, (out string m) =>
-                        duel.TryFinishQueuedMonsterFlipSelection(flip, out m, ActionOrigin.Cpu));
-                var choice = duel.QueuedMonsterFlipCandidates()
-                    .Where(c => !duel.SelectedFlipTargets.Any(t => t.Player == c.Target.Side && t.Zone == c.Zone))
-                    .Where(c => flip.Effect != DemoFlipEffect.ReturnUpToTwo || c.Target.Side != Player)
-                    .OrderByDescending(c => c.Target.Side != Player)
-                    .ThenByDescending(c => c.Target.Side == Player ? -KnownPower(duel, Player, c.Zone) :
-                        KnownPower(duel, c.Target.Side, c.Zone))
-                    .ThenBy(c => c.Zone).FirstOrDefault();
-                if (choice is not null)
-                    return Act(CpuAction.Selection, (out string m) =>
-                        duel.TrySelectQueuedMonsterFlipTarget(flip, choice.Target.Side, choice.Zone, out m, ActionOrigin.Cpu));
-                if (flip.Effect == DemoFlipEffect.ReturnUpToTwo)
-                    return Act(CpuAction.Selection, (out string m) =>
-                        duel.TryFinishQueuedMonsterFlipSelection(flip, out m, ActionOrigin.Cpu));
-                return Idle(CpuStepStatus.Blocked, "Mandatory queued FLIP has no legal target.");
-            }
-            return Idle(CpuStepStatus.Blocked, "Unsupported monster selection.");
         }
         bool DrawTurnCard(out string pending) => duel.TryQueueTurnDraw(out pending, ActionOrigin.Cpu);
         bool EnterBattle(out string pending) => duel.TryQueueBattlePhaseChange(true, out pending, ActionOrigin.Cpu);
@@ -335,8 +292,8 @@ public sealed class CpuDuelController
                 bool flipUseful = duel.MonsterFaceDown[Player, z] && FlipUseful(duel, duel.Monsters[Player, z]!);
                 bool positionEffectUseful = !duel.MonsterFaceDown[Player, z] &&
                     !duel.DefensePosition[Player, z] &&
-                    MonsterPositionEffectRules.TriggersOnAttackToDefense(duel.Monsters[Player, z]!.Id) &&
-                    Enumerable.Range(0, 5).Any(e => duel.Monsters[1 - Player, e] is not null);
+                    CardRegistry.For(duel.Monsters[Player, z]!.Id) is EffectMonster positionEffect &&
+                    positionEffect.CpuWantsToChangeToDefense(duel.ActivationContext(duel.Monsters[Player, z]!, Player));
                 if (positionEffectUseful || flipUseful ||
                     !duel.MonsterFaceDown[Player, z] && duel.DefensePosition[Player, z] != wantDefense ||
                     duel.MonsterFaceDown[Player, z] && !wantDefense && duel.AttackValue(Player, z) >= 1000)
@@ -469,20 +426,8 @@ public sealed class CpuDuelController
     private int MaxVisibleEnemyAttack(DemoDuel d) => Enumerable.Range(0, 5)
         .Where(z => d.Monsters[1 - Player, z] is not null)
         .Select(z => d.MonsterFaceDown[1 - Player, z] ? 1200 : d.AttackValue(1 - Player, z)).DefaultIfEmpty(0).Max();
-    private static bool HasFlip(Card c) => FlipEffectRules.Supports(c.Id) || CardRegistry.For(c.Id) is FlipMonster;
+    private static bool HasFlip(Card c) => CardRegistry.For(c.Id) is FlipMonster;
 
-    private bool FlipUseful(DemoDuel d, Card c) => CardRegistry.For(c.Id) is FlipMonster flip
-        ? flip.CpuWantsToFlip(d.ActivationContext(c, Player)) : c.Id switch
-    {
-        FlipEffectRules.PenguinSoldier =>
-            Enumerable.Range(0, 5).Any(z => d.Monsters[1 - Player, z] is not null),
-        FlipEffectRules.MorphingJar => d.HandFor(Player).Count < 3 && d.DeckCount(Player) >= 5,
-        FlipEffectRules.NeedleWorm or FlipEffectRules.HirosShadowScout => true,
-        FlipEffectRules.LadyAssailantOfFlames => d.DeckCount(Player) >= 3,
-        FlipEffectRules.FireSorcerer => d.HandFor(Player).Count >= 2,
-        FlipEffectRules.Greenkappa or FlipEffectRules.TornadoBird =>
-            FlipSpellTrapSelectionRules.Candidates(c.Id, d.Spells,
-                d.SpellFaceDown, d.FieldSpells, d.FieldSpellFaceDown).Count >= 2,
-        _ => false
-    };
+    private bool FlipUseful(DemoDuel d, Card c) =>
+        CardRegistry.For(c.Id) is FlipMonster flip && flip.CpuWantsToFlip(d.ActivationContext(c, Player));
 }

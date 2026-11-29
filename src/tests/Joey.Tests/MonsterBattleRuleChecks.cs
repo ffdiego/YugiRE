@@ -291,7 +291,7 @@ internal static class MonsterBattleRuleChecks
 
     private static void RunPrincessOfTsurugi(Action<bool, string> check)
     {
-        var princess = Monster(FlipEffectRules.PrincessOfTsurugi, 6, 900);
+        var princess = Monster(265, 6, 900);
         var filler = new Card(999, 999, "Inert Spell", "", 22u << 20);
         var forest = new Card(329, 329, "Forest", "", 22u << 20);
         foreach (int owner in new[] { 0, 1 })

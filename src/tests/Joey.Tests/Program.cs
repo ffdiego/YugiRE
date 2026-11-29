@@ -211,8 +211,6 @@ DuelConsoleTraceChecks.Run(Check);
 DuelConsoleFlipSelectionChecks.Run(Check);
 DuelConsoleFieldSelectionChecks.Run(Check);
 if (historicalCards) QueuedRitualSummonChecks.Run(Check, args.FirstOrDefault());
-if (historicalCards) QueuedFlipDeckFlowChecks.Run(Check);
-if (historicalCards) QueuedFlipBanishBurnChecks.Run(Check);
 if (historicalCards) QueuedGraveyardBanishSummonChecks.Run(Check);
 if (historicalCards) ElementalBattleAttributeChecks.Run(Check);
 if (historicalCards) ElementalPositionRuleChecks.Run(Check);

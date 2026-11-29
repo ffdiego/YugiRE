@@ -12,10 +12,7 @@ public sealed partial class DemoDuel
         request is { Destination: CardSelectionDestination.Hand, MaxSelections: 1 } &&
         (request.Source == CardSelectionSource.Deck &&
             request.MinSelections == 1 &&
-                DeckSearchSpellRules.Filter(request.EffectResourceId) == request.Filter ||
-         request.Source == CardSelectionSource.Graveyard && (Phase == DemoPhase.Main || HasQueuedBattleRecoveryChoice) &&
-            request.MinSelections == 1 &&
-            CardSelectionRules.FlipGraveyardFilter(request.EffectResourceId) == request.Filter));
+                DeckSearchSpellRules.Filter(request.EffectResourceId) == request.Filter));
 
     /// <summary>Shared UI/CPU producer for supported hand-selection prompts.
     /// The old list index must still identify the same eligible occurrence.
@@ -28,22 +25,17 @@ public sealed partial class DemoDuel
             return false;
         if (IsHandManipulationRequest(request))
             return TrySubmitHandManipulationAnswer(request,sourceIndex,out message,origin);
-        if (request.Source == CardSelectionSource.Graveyard && FlipEffectsNegated)
-            return TryQueueGraveyardRecovery(request, null, out message, origin);
         if (sourceIndex is null)
             return request.Source == CardSelectionSource.Deck &&
                 TryQueueDeckSearch(request, null, out message, origin);
 
         var option = request.EligibleCards.FirstOrDefault(c => c.SourceIndex == sourceIndex.Value);
         if (option is null) return false;
-        DuelZone zone = request.Source == CardSelectionSource.Deck ? DuelZone.Deck : DuelZone.Graveyard;
-        if (!TryCaptureCardTarget(request.Owner, zone, sourceIndex.Value, out var target) ||
+        if (!TryCaptureCardTarget(request.Owner, DuelZone.Deck, sourceIndex.Value, out var target) ||
             !TryResolveCardTarget(target, out int currentIndex, out var card) ||
             currentIndex != sourceIndex.Value || !ReferenceEquals(option.Card, card))
             return false;
 
-        return zone == DuelZone.Deck
-            ? TryQueueDeckSearch(request, target, out message, origin)
-            : TryQueueGraveyardRecovery(request, target, out message, origin);
+        return TryQueueDeckSearch(request, target, out message, origin);
     }
 }

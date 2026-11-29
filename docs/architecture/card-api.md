@@ -58,7 +58,10 @@ toda classe com `[CardId]`. Monstro sem efeito não precisa de classe.
 
 | Gancho | Passos suportados | Cartas |
 | --- | --- | --- |
-| `OnSummoned` (`EffectMonster`) | `ChooseFromDeck`, `AddToHand`, `ShuffleDeck` | Sonic Bird, Senju of the Thousand Hands (`RitualSearcher`) |
+| `OnFlip` (`FlipMonster`) | todos os passos; escolhas `ChooseMonster`/`ChooseSpellTrap` (com `Optional`), `Confirm`, `ReturnToHand`, `MillDeck`, `DiscardHand`, `BanishTopOfDeck`, `BanishRandomFromHand`, `DrawAndDiscard`, `ReturnToDeck`, `ExcavateUntilMonsters`, `PreventAttack` | Os 21 FLIPs de `Cards/Monsters/Flip/` (Man-Eater Bug, Penguin Soldier, Morphing Jar #2, Greenkappa…) |
+| `OnChangedToDefense` (`EffectMonster`) | `ChooseMonster`, `Destroy` | Dream Clown |
+| Propriedades de `MonsterCard` | `CannotAttackDirectly`, `AttacksDirectlyPast`, `StatChangeForDestroyer`, `StatChangeOnDestroying` | Mystic Lamp e outros (`DirectAttacker`), Alligator's Sword Dragon, Zombyra the Dark, Slate Warrior |
+| `OnSummoned` (`EffectMonster`) | `ChooseFromDeck`, `AddToHand`, `ShuffleDeck`, `ChooseMonster`, `PreventAttack` | Sonic Bird, Senju of the Thousand Hands (`RitualSearcher`), Invitation to a Dark Sleep |
 | `OnSentToGraveyard` (do campo) | `ChooseFromDeck`, `AddToHand`, `SpecialSummon`, `ShuffleDeck`, LP/dano | Sangan, Witch of the Black Forest, recrutadores por atributo, Nimble Momonga, Giant Germ |
 | `CanActivate` + `OnActivate` (`TrapCard`) | `Draw`, `GainLifePoints`, `SkipNextDrawPhase`, `ChangePosition`, `ChangeStats`, `RevealFaceUp`, `Damage`, `ChooseMonster` | Jar of Greed, Gift of the Mystical Elf, Time Seal, Windstorm of Etaqua, Ceasefire, Kunai with Chain |
 | `OnOpponentAttack` (`AttackResponseTrap`) | os mesmos; o ataque continua depois | Enchanted Javelin, Mask of Weakness |

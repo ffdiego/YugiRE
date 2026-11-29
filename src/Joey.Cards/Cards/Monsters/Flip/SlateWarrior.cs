@@ -9,4 +9,6 @@ public sealed class SlateWarrior : FlipMonster
     {
         if (ctx.SelfOnField is { } self) yield return ctx.ChangeStats(self, 500, 500, untilEndOfTurn: false);
     }
+
+    public override (int Attack, int Defense) StatChangeForDestroyer => (-500, -500);
 }

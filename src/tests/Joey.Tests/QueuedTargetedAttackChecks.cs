@@ -313,12 +313,6 @@ internal static class QueuedTargetedAttackChecks
                 "A06 same-ID replacement faults safely before next stage");
         }
 
-        var hiddenEffect=DemoDuel.FromPartialObservation(1,[],Slots(Monster(FlipEffectRules.LadyAssailantOfFlames,500,500),3),
-            Slots(Monster(24,1400,500),2),8000, checkpoint: new DuelCheckpoint(2, DemoPhase.Battle));
-        hiddenEffect.MonsterFaceDown[0,3]=hiddenEffect.DefensePosition[0,3]=true;
-        var hq=hiddenEffect.CreatePrimitiveActionQueue();
-        check(!hiddenEffect.TryQueueTargetedAttack(2,3,out _) && hq.Trace.Count==0 &&
-            hiddenEffect.MonsterFaceDown[0,3],"A06 a FLIP without battle route is refused, no partial reveal");
 
         var withUnsupportedExtra = DemoDuel.FromPartialObservation(1, [], Slots(Monster(1351, 500, 500), 3),
             Slots(Monster(24, 1400, 500), 2), 8000, checkpoint: new DuelCheckpoint(2, DemoPhase.Battle));
@@ -332,12 +326,12 @@ internal static class QueuedTargetedAttackChecks
         d2.Life[0]=100;var q2=d2.CreatePrimitiveActionQueue();
         d2.TryQueueTargetedAttack(2,3,out _);for(int i=0;i<30 && q2.IsBusy;i++)q2.Tick();
         check(d2.Winner==1 && d2.Graveyard(0).Count==1 && !q2.IsBusy,"A05.8 reserved cleanup after lethal (sandbox policy)");
-        var d3=DemoDuel.FromPartialObservation(1,[],Slots(Monster(FlipEffectRules.MorphingJar2,500,500),3),Slots(Monster(24,1400,500),2),8000, checkpoint: new DuelCheckpoint(2, DemoPhase.Battle));
+        var d3=DemoDuel.FromPartialObservation(1,[],Slots(Monster(1163,500,500),3),Slots(Monster(24,1400,500),2),8000, checkpoint: new DuelCheckpoint(2, DemoPhase.Battle));
         var q3=d3.CreatePrimitiveActionQueue();
         check(d3.TryQueueTargetedAttack(2,3,out _),"A06 a face-up FLIP monster is an ordinary defender");
-        var d4=DemoDuel.FromPartialObservation(1,[],Slots(Monster(FlipEffectRules.MorphingJar2,500,500),3),Slots(Monster(24,1400,500),2),8000, checkpoint: new DuelCheckpoint(2, DemoPhase.Battle));
+        var d4=DemoDuel.FromPartialObservation(1,[],Slots(Monster(1163,500,500),3),Slots(Monster(24,1400,500),2),8000, checkpoint: new DuelCheckpoint(2, DemoPhase.Battle));
         d4.MonsterFaceDown[0,3]=d4.DefensePosition[0,3]=true;
         var q4=d4.CreatePrimitiveActionQueue();
-        check(!d4.TryQueueTargetedAttack(2,3,out _) && q4.Trace.Count==0,"A06 face-down FLIP without battle route rejected");
+        check(d4.TryQueueTargetedAttack(2,3,out _),"A06 every face-down FLIP monster can be attacked (card-class route)");
     }
 }

@@ -14,7 +14,17 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     /// <summary>Ask this card's owner whether to apply an optional ("you can") effect.</summary>
     public Confirm Confirm() => new(Owner);
     public ReturnToHand ReturnToHand(FieldMonster monster) => new(monster);
+    public ChooseSpellTrap ChooseSpellTrap(Func<FieldSpellTrap, bool> filter, Func<FieldSpellTrap, int> cpuPrefers) =>
+        new(Owner, filter, cpuPrefers);
+    public DestroySpellTrap Destroy(FieldSpellTrap card) => new(card);
+    public ReturnSpellTrapToHand ReturnToHand(FieldSpellTrap card) => new(card);
     public LoseLifePoints LoseLifePoints(int amount) => new(Owner, amount);
+    public DiscardHand DiscardHand(int side) => new(side);
+    public MillDeck MillDeck(int side, int count) => new(side, count);
+    public BanishTopOfDeck BanishTopOfDeck(int count) => new(Owner, count);
+    public BanishRandomFromHand BanishRandomFromHand(int count) => new(Owner, count);
+    public ReturnToDeck ReturnToDeck(FieldMonster monster) => new(monster);
+    public PreventAttack PreventAttack(FieldMonster target, bool whileSourceFaceUp = false) => new(target, whileSourceFaceUp);
 
     public int Opponent => 1 - Owner;
 

@@ -144,11 +144,11 @@ internal static class QueuedFlipDeckFlowChecks
     private static void CheckBattleDeckFlow(Action<bool, string> check)
     {
         foreach (int attackerSide in new[] { 0, 1 })
-        foreach (ushort id in new[] { FlipEffectRules.NeedleWorm, FlipEffectRules.HirosShadowScout })
+        foreach (ushort id in new[] { 561, 610 })
         foreach (int size in new[] { 0, 2, 6 })
         {
             int owner = 1 - attackerSide;
-            bool mill = id == FlipEffectRules.NeedleWorm;
+            bool mill = id == 561;
             var attacker = Monster(24, 1400);
             var defender = Monster(id);
             var oldSpell = Spell(342);

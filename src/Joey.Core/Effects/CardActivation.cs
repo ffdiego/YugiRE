@@ -8,6 +8,7 @@ internal sealed record ActivateCardCommand(int Side, CardTarget Source) : DuelCo
 /// <summary>The given player skips the Draw Phase of their next turn.</summary>
 internal sealed record SkipNextDrawPhaseCommand(int Side) : DuelCommand(Side);
 internal sealed record ScheduleStandbyRevivalCommand(int Side, CardTarget Source) : DuelCommand(Side);
+internal sealed record ApplyCannotAttackCommand(int Side, CardTarget Source, CardTarget Target, ModifierLifetime Lifetime) : DuelCommand(Side);
 
 /// <summary>
 /// Before a phase change, ask the other player about their activatable Normal Traps
@@ -121,7 +122,15 @@ public sealed partial class DemoDuel
                 case ChooseMonster choose:
                     var options = ChoiceOptions(choose);
                     if (options.Count == 0) { choose.Chosen = null; continue; }
-                    return new(commands, opened => OpenCardChoice(source, choose, options, steps, after));
+                    return new(commands, opened => OpenCardChoice(source, choose.Chooser, options,
+                        option => choose.CpuPreference(option.Monster!), choose.Optional,
+                        picked => choose.Chosen = picked?.Monster, steps, after));
+                case ChooseSpellTrap chooseSpell:
+                    var spellOptions = ChoiceOptions(chooseSpell);
+                    if (spellOptions.Count == 0) { chooseSpell.Chosen = null; continue; }
+                    return new(commands, opened => OpenCardChoice(source, chooseSpell.Chooser, spellOptions,
+                        option => chooseSpell.CpuPreference(option.SpellTrap!), chooseSpell.Optional,
+                        picked => chooseSpell.Chosen = picked?.SpellTrap, steps, after));
                 case Joey.Cards.SpecialSummon summon:
                     // One at a time, so each summon takes the first zone still free.
                     if (commands.Count > 0) return new(commands, flushed => RunSteps(source, Prepend(summon, steps), after));
@@ -160,6 +169,18 @@ public sealed partial class DemoDuel
                     if (graveIndex >= 0 && TryCaptureCardTarget(revive.Side, DuelZone.Graveyard, graveIndex, out var jam))
                         commands.Add(new ScheduleStandbyRevivalCommand(revive.Side, jam));
                     break;
+                case DiscardHand or MillDeck or BanishTopOfDeck or BanishRandomFromHand or DrawAndDiscard
+                    or ExcavateUntilMonsters or ReturnToDeck:
+                    // Index-based plans: earlier commands must change the zones first.
+                    if (commands.Count > 0) return new(commands, flushed => RunSteps(source, Prepend(steps.Current, steps), after));
+                    if (PlanZoneStep(steps.Current, Resume()) is { } zoneStep) return zoneStep;
+                    continue;
+                case PreventAttack prevent:
+                    if (TryCaptureCardTarget(prevent.Target.Side, DuelZone.Monster, prevent.Target.Slot, out var restricted) &&
+                        FindOnField(source) is { } sourceTarget)
+                        commands.Add(new ApplyCannotAttackCommand(sourceTarget.Side, sourceTarget, restricted,
+                            prevent.WhileSourceFaceUp ? ModifierLifetime.WhileSourceFaceUp : ModifierLifetime.WhileSourceOnField));
+                    break;
                 case Joey.Cards.Destroy destroy:
                     if (!TryCaptureCardTarget(destroy.Monster.Side, DuelZone.Monster, destroy.Monster.Slot, out var doomed))
                         continue;
@@ -180,6 +201,77 @@ public sealed partial class DemoDuel
         while (rest.MoveNext()) yield return rest.Current;
     }
 
+    private CardTarget? FindOnField(Card card)
+    {
+        for (int side = 0; side < 2; side++)
+        for (int slot = 0; slot < 5; slot++)
+            if (ReferenceEquals(Monsters[side, slot], card) && TryCaptureCardTarget(side, DuelZone.Monster, slot, out var target))
+                return target;
+        return null;
+    }
+
+    private IEnumerable<CardTarget> Captured(int side, DuelZone zone, IEnumerable<int> indices)
+    {
+        foreach (int index in indices)
+            if (TryCaptureCardTarget(side, zone, index, out var target)) yield return target;
+    }
+
+    // Steps whose plan reads the current order of a Deck or hand (planned right before they run).
+    private ActionContinuationStep? PlanZoneStep(EffectStep step, ActionContinuation? resume)
+    {
+        switch (step)
+        {
+            case DiscardHand discard:
+                return new([.. Captured(discard.Side, DuelZone.Hand, Enumerable.Range(0, hands[discard.Side].Count))
+                    .Select(target => new DiscardCommand(discard.Side, target))], resume);
+            case MillDeck mill:
+                return new([.. Captured(mill.Side, DuelZone.Deck, Enumerable.Range(0, Math.Min(mill.Count, decks[mill.Side].Count)))
+                    .Select(target => new SendToGraveyardCommand(mill.Side, target))], resume);
+            case BanishTopOfDeck top:
+                return new([.. Captured(top.Side, DuelZone.Deck, Enumerable.Range(0, Math.Min(top.Count, decks[top.Side].Count)))
+                    .Select(target => new BanishCommand(top.Side, target))], resume);
+            case BanishRandomFromHand random:
+                int[] indices = Enumerable.Range(0, hands[random.Side].Count).ToArray();
+                effectRandom.Shuffle(indices);
+                return new([.. Captured(random.Side, DuelZone.Hand, indices.Take(random.Count))
+                    .Select(target => new BanishCommand(random.Side, target))], resume);
+            case DrawAndDiscard draw:
+                var drawn = decks[draw.Side].Take(draw.Count).ToArray();
+                return new([.. drawn.Select(_ => new DrawCommand(draw.Side))], afterDraw => new(
+                    [.. drawn.Where(card => draw.DiscardIf(CardEffects.Info(card)))
+                        .Select(card => hands[draw.Side].FindIndex(held => ReferenceEquals(held, card)))
+                        .Where(index => index >= 0)
+                        .SelectMany(index => Captured(draw.Side, DuelZone.Hand, [index]))
+                        .Select(target => new DiscardCommand(draw.Side, target))], resume));
+            case ReturnToDeck back:
+                if (Monsters[back.Monster.Side, back.Monster.Slot] is not Card monster ||
+                    !TryCaptureCardTarget(back.Monster.Side, DuelZone.Monster, back.Monster.Slot, out var returning) ||
+                    !TryPlanRemovalLinks(back.Monster.Side, back.Monster.Slot, out var links, toGraveyard: false))
+                    return null;
+                back.Owner = OwnerOr(monster, back.Monster.Side);
+                back.ToMainDeck = !FusionRules.IsFusionMonster(monster);
+                return new([new ReturnToDeckCommand(back.Monster.Side, returning), .. links], resume);
+            case ExcavateUntilMonsters excavate:
+                var commands = new List<DuelCommand>();
+                var free = new Queue<int>(Enumerable.Range(0, 5).Where(z => Monsters[excavate.Side, z] is null));
+                var deck = decks[excavate.Side].ToArray();
+                for (int i = 0, found = 0; i < deck.Length && found < excavate.Monsters; i++)
+                {
+                    if (!TryCaptureCardTarget(excavate.Side, DuelZone.Deck, i, out var picked)) continue;
+                    if (deck[i].IsMonster) found++;
+                    if (excavate.SummonIf(CardEffects.Info(deck[i])) && free.TryDequeue(out int slot))
+                        commands.Add(new SpecialSummonCommand(excavate.Side, picked, slot, FaceDownDefense: true));
+                    else commands.Add(new SendToGraveyardCommand(excavate.Side, picked));
+                }
+                return new(commands, resume);
+        }
+        return null;
+    }
+
+    private CardTarget? SpellTrapTarget(FieldSpellTrap card) =>
+        TryCaptureCardTarget(card.Side, card.IsFieldSpell ? DuelZone.FieldSpell : DuelZone.SpellTrap,
+            card.IsFieldSpell ? 0 : card.Slot, out var target) ? target : null;
+
     private IReadOnlyList<DuelCommand> PlanStep(EffectStep step)
     {
         var plan = new CommandPlan();
@@ -197,6 +289,10 @@ public sealed partial class DemoDuel
             case LoseLifePoints loss:
                 plan.ChangeLifePoints(loss.Side, -loss.Amount);
                 return plan.Commands;
+            case DestroySpellTrap destroySpell:
+                return SpellTrapTarget(destroySpell.Card) is { } doomedSpell ? [new DestroyCommand(destroySpell.Card.Side, doomedSpell)] : [];
+            case ReturnSpellTrapToHand bounceSpell:
+                return SpellTrapTarget(bounceSpell.Card) is { } bouncedSpell ? [new ReturnToHandCommand(bounceSpell.Card.Side, bouncedSpell)] : [];
             case ReturnToHand bounce:
                 return TryCaptureCardTarget(bounce.Monster.Side, DuelZone.Monster, bounce.Monster.Slot, out var bounced)
                     ? [new ReturnToHandCommand(bounce.Monster.Side, bounced)] : [];

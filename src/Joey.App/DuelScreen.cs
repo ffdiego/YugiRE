@@ -473,13 +473,10 @@ static partial class Game
 
     static void DrawDuelField(bool blockInput, int attributeUpdates)
     {
-        var pendingFlipSpells = duel.PendingFlipSpellTrapTargets;
         bool CanHighlightSpell(int player, int zone) =>
             queuedEquipChoice is not null || ritualBoardChoice is not null ? false :
-            queuedSpellTrapSelection is not null ? IsQueuedSpellTrapTarget(player, zone) :
-            pendingFlipSpells is null ||
-            HumanChoice && pendingFlipSpells.EligibleTargets.Any(
-                target => target.Player == player && target.Zone == zone);
+            duel.PendingCardChoice is { PicksSpellTrap: true } spellChoice ? HumanChoice && IsSpellTrapOption(spellChoice, player, zone) :
+            queuedSpellTrapSelection is not null ? IsQueuedSpellTrapTarget(player, zone) : true;
         for (int player = 0; player < 2; player++)
         {
             bool own = player == ViewPlayer;
@@ -493,9 +490,6 @@ static partial class Game
                     var geometry = DuelCardLayout.OnBoard(
                         DuelCardZone.Field, own, 0, false, duel.FieldSpellFaceDown[player]);
                     DrawDuelCard(fieldCard, geometry);
-                    if (duel.SelectedFlipSpellTrapTargets.Any(t => t.Player == player &&
-                        t.Zone == SpellTrapTargetRules.FieldZone))
-                        DrawFieldSelectionFrame(geometry, own);
                     if (Hit(fieldRect) && CanHighlightSpell(player, SpellTrapTargetRules.FieldZone) && !IsJoeySpeaking())
                         DrawFieldSelectionFrame(geometry, own);
                 }
@@ -558,21 +552,14 @@ static partial class Game
 
                 if (own && (attacker == zone || tributeZones.Contains(zone)))
                     Raylib.DrawRectangleLinesEx(monsterRect, 3, tributeZones.Contains(zone) ? Color.Red : Color.White);
-                if (duel.SelectedFlipTargets.Any(t => t.Player == player && t.Zone == zone) ||
-                    duel.PendingCardChoice is { } choiceHighlight &&
-                    choiceHighlight.Options.Any(option => option.Target.Side == player && option.Monster.Slot == zone))
+                if (duel.PendingCardChoice is { } choiceHighlight &&
+                    choiceHighlight.Options.Any(option => option.Target.Side == player && option.Monster?.Slot == zone))
                     Raylib.DrawRectangleLinesEx(monsterRect, 4, Color.SkyBlue);
-                if (duel.PendingFlipTarget is
-                    { Effect: DemoFlipEffect.ReturnUpToTwo or DemoFlipEffect.ReturnOne } &&
-                    duel.IsMarkedForBattleDestruction(player, zone))
-                    Raylib.DrawRectangleLinesEx(monsterRect, 3, Color.Red);
                 if (duel.Spells[player, zone] is Card spell && !InFlight(player, zone, true) && !ActivationInFlight(spellRect))
                 {
                     var geometry = DuelCardLayout.OnBoard(
                         DuelCardZone.Spell, own, zone, false, duel.SpellFaceDown[player, zone]);
                     DrawDuelCard(spell, geometry);
-                    if (duel.SelectedFlipSpellTrapTargets.Any(t => t.Player == player && t.Zone == zone))
-                        DrawFieldSelectionFrame(geometry, own);
                     if (Hit(spellRect) && CanHighlightSpell(player, zone) && !IsJoeySpeaking())
                         DrawFieldSelectionFrame(geometry, own);
                 }
@@ -596,14 +583,6 @@ static partial class Game
                     if (duel.PendingCardChoice is { } cardChoice)
                     {
                         if (duel.TrySubmitCardChoice(cardChoice, player, zone, out message)) ClearDuelSelection();
-                    }
-                    else if (duel.PendingFlipTarget is { } flipRequest)
-                    {
-                        if (monster is not null)
-                        {
-                            bool accepted = duel.TrySelectQueuedMonsterFlipTarget(flipRequest, player, zone, out message);
-                            if (accepted) ClearDuelSelection();
-                        }
                     }
                     else if (choosingTributes && own && monster != null)
                     {
@@ -634,7 +613,7 @@ static partial class Game
                         duel.TryQueueChangePosition(zone, out message);
                     }
                 }
-                else if (own && Hit(spellRect) && duel.Spells[player, zone] is Card setSpell)
+                else if (own && duel.PendingCardChoice is null && Hit(spellRect) && duel.Spells[player, zone] is Card setSpell)
                 {
                     if (queuedDuel is not null && RitualSearchRules.IsRitualSpell(setSpell))
                         TryStartRitualBoardChoice(DuelZone.SpellTrap, zone);
@@ -653,17 +632,19 @@ static partial class Game
         }
     }
 
-    static void ReadFlipSpellTrapTarget(PendingFlipSpellTrapTargets pending)
+    static bool IsSpellTrapOption(PendingCardChoice choice, int player, int zone) =>
+        choice.Options.Any(option => option.SpellTrap is { } card && card.Side == player &&
+            (card.IsFieldSpell ? zone == SpellTrapTargetRules.FieldZone : card.Slot == zone));
+
+    // A card class's ChooseSpellTrap step: click a highlighted Spell/Trap (or the Field Spell).
+    static void ReadSpellTrapChoice(PendingCardChoice choice)
     {
         if (!PointerPressed(MouseButton.Left)) return;
-        foreach (var target in pending.EligibleTargets)
+        foreach (var card in choice.Options.Select(option => option.SpellTrap!))
         {
-            var area = target.IsFieldZone ? FieldZoneBounds(target.Player) :
-                ZoneBounds(target.Player, target.Zone, true);
+            var area = card.IsFieldSpell ? FieldZoneBounds(card.Side) : ZoneBounds(card.Side, card.Slot, true);
             if (!Hit(area)) continue;
-            bool accepted = duel.TrySelectQueuedFlipSpellTrapTarget(pending, target.Player, target.Zone, out message);
-            if (accepted && (duel.PendingFlipSpellTrapTargets is null || queuedDuel?.IsBusy == true))
-                ClearDuelSelection();
+            if (duel.TrySubmitSpellTrapChoice(choice, card.Side, card.Slot, out message)) ClearDuelSelection();
             return;
         }
     }
@@ -722,14 +703,12 @@ static partial class Game
         AdvanceConsoleLab();
         var pendingOwner = CpuDuelController.PendingOwner(duel);
         var fusion = duel.PendingFusionSummon;
-        bool selectingCard = queuedDuel?.PendingDecision is not null || duel.PendingCardSelection is not null ||
-            duel.PendingFlipSpellTrapTargets is not null || fusion is not null ||
+        bool selectingCard = queuedDuel?.PendingDecision is not null || duel.PendingCardSelection is not null || fusion is not null ||
             duel.PendingSummonResponse is not null || duel.PendingAttackResponse is not null;
         bool showingMotion = MotionBusy || PhaseBusy || queuedDuel?.IsBusy == true;
         bool turnInput = labSession is null && !ConsoleCapturesInput && !visualReviewPaused && !showingMotion && !alphaBlocked && CanPlayTurn && pendingOwner is null;
         bool actionInput = turnInput && CanPlayMainOrBattle;
         bool choiceInput = !ConsoleCapturesInput && !visualReviewPaused && !showingMotion && !alphaBlocked && HumanChoice;
-        var flipSpellTarget = duel.PendingFlipSpellTrapTargets;
         Raylib.DrawTexture(graphics.Texture(DatGraphics.DuelDetailBackground), 0, 0, Color.White);
         if (duelTheme.Board is Texture2D board)
             Raylib.DrawTexturePro(board, new Rectangle(0, 0, board.Width, board.Height),
@@ -772,8 +751,12 @@ static partial class Game
         bool handInput = actionInput && handHovered;
         actionInput &= queuedDuel?.IsBusy != true;
         choiceInput &= queuedDuel?.IsBusy != true;
-        bool flipInput = choiceInput && duel.PendingFlipTarget is not null;
-        if (choiceInput && flipSpellTarget is not null) ReadFlipSpellTrapTarget(flipSpellTarget);
+        bool flipInput = choiceInput && duel.PendingCardChoice is not null;
+        if (choiceInput && duel.PendingCardChoice is { PicksSpellTrap: true } spellTrapChoice) ReadSpellTrapChoice(spellTrapChoice);
+        if (choiceInput && duel.PendingCardChoice is { MayDecline: true } optionalChoice && Button("Done", 132, 584, 76, 16, choiceInput))
+        {
+            if (duel.TryDeclineCardChoice(optionalChoice, out message)) ClearDuelSelection();
+        }
         DrawDuelField(handInput || (!actionInput && !flipInput) || selectingCard ||
             selectingQueuedSpellTrap || queuedSpellTrapSelection is not null ||
             selectingQueuedEquip || queuedEquipChoice is not null || banishSummonChoice is not null ||
@@ -784,12 +767,6 @@ static partial class Game
         if (!joeySpeaking) UpdateDuelDetail();
         AdvanceLifePresentation(frameElapsed);
         DrawDuelDetail();
-        if (duel.PendingFlipTarget is { Effect: DemoFlipEffect.ReturnUpToTwo } optionalFlip &&
-            Button("Done", 132, 584, 76, 16, choiceInput))
-        {
-            bool accepted = duel.TryFinishQueuedMonsterFlipSelection(optionalFlip, out message);
-            if (accepted) ClearDuelSelection();
-        }
         DrawSidePiles();
         DrawDuelHand();
         DrawCardEffects();
@@ -811,27 +788,9 @@ static partial class Game
         DrawLiveHelp(hoverUpdates, actionInput && !joeySpeaking && hoverCpuHand < 0 &&
             !selectingCard && !MotionBusy && !PhaseBusy && queuedDuel?.IsBusy == false, handHovered);
         if (duel.PendingCardChoice is { } pendingChoice)
-            Label($"{pendingChoice.Source.Name}: select one monster", 10, 587, 11, Gold);
-        if (duel.PendingFlipTarget is DemoFlipTarget flip)
-        {
-            string help = flip.Effect switch
-            {
-                DemoFlipEffect.ReturnUpToTwo =>
-                    $"Select up to 2 ({duel.SelectedFlipTargets.Count}/2)",
-                DemoFlipEffect.ReturnOne =>
-                    "Select one monster",
-                DemoFlipEffect.DestroyOpponentMonster =>
-                    "Select an opposing monster",
-                DemoFlipEffect.PreventMonsterAttack when flip.Trigger == DemoMonsterEffectTrigger.NormalOrFlipSummon =>
-                    "Select an opposing monster",
-                _ => "Select a FLIP target"
-            };
-            if (HumanChoice) Label(help, 10, 587, 11, Gold);
-        }
-        else if (choiceInput && duel.PendingFlipSpellTrapTargets is { } chooseSpells)
-            Label($"Select 2 {(chooseSpells.RequireFaceDown ? "Set " : "")}S/T: " +
-                  $"{duel.SelectedFlipSpellTrapTargets.Count}/2", 10, 587, 11, Gold);
-        else if (actionInput && queuedSpellTrapSelection is not null)
+            Label($"{pendingChoice.Source.Name}: select {(pendingChoice.PicksSpellTrap ? "a Spell/Trap" : "a monster")}" +
+                  (pendingChoice.MayDecline ? " or Done" : ""), 10, 587, 11, Gold);
+        if (actionInput && queuedSpellTrapSelection is not null)
             Label("Choose a Spell or Trap (Backspace cancels)", 10, 587, 11, Gold);
         else if (actionInput && ritualBoardChoice is { } ritual)
             Label($"Ritual: {ritual.Selection.RemainingLevel} levels left. Right-click: {(ritual.Defense ? "DEF" : "ATK")}. Backspace cancels.",

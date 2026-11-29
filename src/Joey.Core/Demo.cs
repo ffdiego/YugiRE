@@ -66,7 +66,6 @@ public sealed partial class DemoDuel
     private readonly Queue<Card>[] decks = [new(), new()];
     // Seeded sandbox-only effect shuffling; separate from initial deck randomization.
     private Random effectRandom = new(1979);
-    public IReadOnlyList<DemoExcavationResult> LastMorphingJar2 { get; private set; } = [];
     /// <summary>Last P082/P088 deck-effect audit (sandbox, not native transcript).</summary>
     public DemoDeckFlowResult? LastDeckFlow { get; private set; }
     public MonsterWipeResult? LastMonsterWipe { get; private set; }
@@ -83,9 +82,6 @@ public sealed partial class DemoDuel
     public IReadOnlyList<Card> DeckSnapshot(int player) => player is 0 or 1
         ? Array.AsReadOnly(decks[player].ToArray()) : throw new ArgumentOutOfRangeException(nameof(player));
     private readonly List<Card>[] graves = [[], []];
-    // The banished zone is shared with Fusion Gate in DemoFusion.cs.
-    // FLIP banishment reuses those same physical card occurrences.
-    public DemoFlipBanishBurnResult? LastFlipBanishBurn { get; private set; }
     // Serial choice resolution shared by post-graveyard effects and P165
     // Normal/Flip Summon triggers. Preserve provenance: battle and Graveyard
     // events must not be interpreted as a Summon, or vice versa.
@@ -109,69 +105,20 @@ public sealed partial class DemoDuel
     public IReadOnlyList<int> SelectedBatchIndices => selectedBatchIndices.AsReadOnly();
     public bool[,] SpellFaceDown { get; } = new bool[2, 5];
     private bool summoned, drawn;
-    private readonly List<DemoSelectedMonster> flipSelections = [];
-    private readonly List<DemoSpellTrapTarget> flipSpellTrapSelections = [];
-    public IReadOnlyList<DemoSpellTrapTarget> SelectedFlipSpellTrapTargets =>
-        flipSpellTrapSelections.AsReadOnly();
-    public PendingFlipSpellTrapTargets? PendingFlipSpellTrapTargets { get; private set; }
-    public IReadOnlyList<DemoSelectedMonster> SelectedFlipTargets => flipSelections.AsReadOnly();
-    public DemoFlipTarget? PendingFlipTarget { get; private set; }
     public PendingCardSelection? PendingCardSelection { get; private set; }
     /// <summary>Live board predicate; hidden Royal Command does not suppress FLIPs.</summary>
     public bool FlipEffectsNegated => FlipEffectSuppressionRules.RoyalCommandEffective(
         Monsters, MonsterFaceDown, Spells, SpellFaceDown);
 
-    private enum PendingFlipChoice { MonsterTarget, CardSelection, SpellTrapTargets }
-
-    /// <summary>
-    /// Cancel an already queued FLIP when Royal Command becomes effective
-    /// before its resolver. A non-FLIP request (e.g. Sangan/Witch) is unaffected.
-    /// The caller passes the pending-request family to avoid consuming a
-    /// different kind of player interaction by mistake.
-    /// </summary>
-    private bool TryNegatePendingFlip(PendingFlipChoice expected, out string message)
-    {
-        message = "";
-        if (!FlipEffectsNegated) return false;
-        string? effectName = null;
-        switch (expected)
-        {
-            case PendingFlipChoice.MonsterTarget
-                when PendingFlipTarget is { Trigger: DemoMonsterEffectTrigger.Flip } target &&
-                     FlipEffectRules.Supports(target.SourceCard.Id):
-                effectName = target.SourceCard.Name;
-                PendingFlipTarget = null;
-                flipSelections.Clear();
-                break;
-            case PendingFlipChoice.CardSelection
-                when PendingCardSelection is { } selection &&
-                     FlipEffectRules.Supports(selection.EffectResourceId):
-                effectName = $"card {selection.EffectResourceId}";
-                PendingCardSelection = null;
-                selectedBatchIndices.Clear();
-                break;
-            case PendingFlipChoice.SpellTrapTargets
-                when PendingFlipSpellTrapTargets is { } targets &&
-                     FlipEffectRules.Supports(targets.Source.Id):
-                effectName = targets.Source.Name;
-                PendingFlipSpellTrapTargets = null;
-                flipSpellTrapSelections.Clear();
-                break;
-        }
-        if (effectName is null) return false;
-        message = $"{effectName} FLIP effect negated by Royal Command; no effect applied.";
-        return true;
-    }
     /// <summary>
     /// Determined destroyed at damage calculation, but still present during FLIP resolution.
     /// Such monsters cannot be returned to the hand by Penguin Soldier.
     /// </summary>
     public bool IsMarkedForBattleDestruction(int player, int zone) => IsQueuedBattleMarked(player, zone);
-    public bool IsDraw { get; private set; } // Sandbox draw when both decks cannot complete Morphing Jar.
+    public bool IsDraw { get; private set; } // Both players lose at once (sandbox draw).
     public bool GameOver => Winner is not null || IsDraw;
     private bool ActionsBlocked => LegacyActionsBlocked || primitiveActionQueue.IsBusy;
-    private bool LegacyActionsBlocked => GameOver || PendingFlipTarget is not null || PendingCardChoice is not null ||
-        PendingFlipSpellTrapTargets is not null ||
+    private bool LegacyActionsBlocked => GameOver || PendingCardChoice is not null ||
         PendingCardSelection is not null || PendingSummonResponse is not null ||
         PendingAttackResponse is not null || PendingFusionSummon is not null || deferringFieldRemovalTriggers;
     private bool equipmentContextResolved = true; // Closed sandbox: static properties, no generic blockers.
@@ -379,10 +326,10 @@ public sealed partial class DemoDuel
         var warrior = all.FirstOrDefault(c => c.ClassCode == 15);
         if (warrior != null && !monsters.Take(3).Contains(warrior)) monsters.Insert(0, warrior);
         // Prioritize featured FLIP monsters in the local demo's opening hand.
-        foreach (ushort id in new ushort[] { FlipEffectRules.PenguinSoldier, FlipEffectRules.MorphingJar,
-                                             FlipEffectRules.ManEaterBug, FlipEffectRules.HaneHane,
-                                             FlipEffectRules.MorphingJar2,
-                                              FlipEffectRules.MagicianOfFaith, FlipEffectRules.MaskOfDarkness })
+        foreach (ushort id in new ushort[] { 601, 590,
+                                             500, 540,
+                                             1163,
+                                              427, 101 })
         {
             var flip = all.FirstOrDefault(c => c.Id == id);
             if (flip is null) continue;
@@ -516,23 +463,19 @@ public sealed partial class DemoDuel
         !DefensePosition[ActivePlayer, zone] && !MonsterFaceDown[ActivePlayer, zone] &&
         (!HasDeclaredAttack(ActivePlayer, zone) ||
             AllowsQueuedAttackUse(ActivePlayer, zone, attacker, declared: false)) &&
-        (attacker.Id != ZombyraTheDark || CountOccupiedMonsters(1 - ActivePlayer) > 0) &&
+        (!CardEffects.Behavior(attacker).CannotAttackDirectly || CountOccupiedMonsters(1 - ActivePlayer) > 0) &&
         !AttackRestrictedByContinuousSpells(ActivePlayer, attacker) && !CannotAttack(attacker);
     public bool CanAttackDirectly(int zone) => CanAttack(zone) &&
         DirectAttackAllowed(ActivePlayer, Monsters[ActivePlayer, zone]!);
 
     private bool DirectAttackAllowed(int player, Card attacker)
     {
-        if (attacker.Id == ZombyraTheDark) return false;
-        if (DirectAttackRules.AttacksThroughAnyMonster(attacker.Id)) return true;
+        var behavior = CardEffects.Behavior(attacker);
+        if (behavior.CannotAttackDirectly) return false;
         int opponent = 1 - player;
         for (int zone = 0; zone < 5; zone++)
-        {
-            if (Monsters[opponent, zone] is not Card defender) continue;
-            if (attacker.Id != DirectAttackRules.AlligatorsSwordDragon) return false;
-            if (!MonsterFaceDown[opponent, zone] &&
-                !DirectAttackRules.AllowsAlligatorDefender((byte)(defender.Properties >> 29))) return false;
-        }
+            if (Monsters[opponent, zone] is Card defender && !behavior.AttacksDirectlyPast(Monster(opponent, zone, defender)))
+                return false;
         return true;
     }
 
@@ -782,7 +725,7 @@ public sealed partial class DemoDuel
         return change;
     }
 
-    private void FinishManualPosition(DemoMonsterPositionChange change, bool resolveFlip, out string message)
+    private void FinishManualPosition(DemoMonsterPositionChange change, out string message)
     {
         int owner = change.Player, zone = change.Zone;
         Card monster = change.Card;
@@ -790,7 +733,6 @@ public sealed partial class DemoDuel
         if (change.FlipSummoned)
         {
             RaiseMonsterEvent(DuelEventKind.MonsterSummoned, owner, zone);
-            if (resolveFlip) OpenFlipChoice(owner, zone, monster, out message);
             BeginSummonResponse(new(owner, zone, monster, DemoSummonKind.Flip));
             if (PendingSummonResponse is not null)
                 message = $"{monster.Name} Flip Summoned: choose a set Trap or Pass.";
@@ -799,19 +741,12 @@ public sealed partial class DemoDuel
             else if (message.Length == 0)
                 message = "Flip Summon: face-up attack position.";
         }
-        else if (MonsterPositionEffectRules.Trigger(change) ==
-                 MonsterPositionTriggeredEffect.DestroyOpponentMonster)
+        else
         {
-            if (Enumerable.Range(0, 5).Any(z => Monsters[1 - owner, z] is not null))
-            {
-                PendingFlipTarget = new(owner, zone, monster, DemoFlipEffect.DestroyOpponentMonster,
-                    DemoMonsterEffectTrigger.PositionChange);
-                message = $"{monster.Name}: choose an opposing monster to destroy.";
-            }
-            else message = $"{monster.Name}: no opposing monster to destroy.";
+            if (change.FaceUpAttackToDefense) RaiseMonsterEvent(DuelEventKind.MonsterChangedToDefense, owner, zone);
+            message = DefensePosition[owner, zone] ?
+                "Monster in face-up defense (demo)." : "Monster in attack position (demo).";
         }
-        else message = DefensePosition[owner, zone] ?
-            "Monster in face-up defense (demo)." : "Monster in attack position (demo).";
     }
     private bool AllowsBattlePhaseChange(bool enterBattle) => enterBattle
         ? Turn > 1 && Phase == DemoPhase.Main && !battlePhaseEndedThisTurn
@@ -829,102 +764,6 @@ public sealed partial class DemoDuel
         battlePhaseEndedThisTurn = true;
         firstBattleAttacker = null;
     }
-    /// <summary>Opens the player choice of a choice-based FLIP; answers run through the queue.</summary>
-    private void OpenFlipChoice(int owner, int zone, Card card, out string message)
-    {
-        message = "";
-        if (FlipEffectRules.Supports(card.Id) && FlipEffectsNegated)
-        {
-            message = $"{card.Name} revealed; FLIP effect negated by Royal Command.";
-            return;
-        }
-        switch (FlipEffectRules.Effect(card.Id))
-        {
-            case DemoFlipEffect.DestroyMonster:
-                PendingFlipTarget = new(owner, zone, card, DemoFlipEffect.DestroyMonster);
-                message = $"{card.Name} FLIP (P{owner + 1}): choose a monster on either side to destroy.";
-                break;
-            case DemoFlipEffect.ReturnUpToTwo:
-                PendingFlipTarget = new(owner, zone, card, DemoFlipEffect.ReturnUpToTwo);
-                flipSelections.Clear();
-                message = $"{card.Name} FLIP (P{owner + 1}): choose up to two monsters to return to hand, then Done.";
-                break;
-            case DemoFlipEffect.ReturnOne:
-                // An obligatory single-target effect only starts target selection
-                // when a monster can legally return. Both battle-destroyed
-                // combatants may still occupy the field during the Damage Step.
-                bool anyEligible = Enumerable.Range(0, 2).Any(p =>
-                    Enumerable.Range(0, 5).Any(z =>
-                        Monsters[p, z] is not null && !IsMarkedForBattleDestruction(p, z)));
-                if (!anyEligible)
-                {
-                    message = $"{card.Name} FLIP: no eligible monster remains to return.";
-                    break;
-                }
-                PendingFlipTarget = new(owner, zone, card, DemoFlipEffect.ReturnOne);
-                flipSelections.Clear();
-                message = $"{card.Name} FLIP (P{owner + 1}): choose exactly one monster to return to its owner's hand.";
-                break;
-            case DemoFlipEffect.DestroyTwoSetSpellTraps:
-            case DemoFlipEffect.ReturnTwoSpellTraps:
-                var effect = FlipSpellTrapSelectionRules.Effect(card.Id);
-                if (effect is null) break;
-                var spellTargets = FlipSpellTrapSelectionRules.Candidates(card.Id, Spells,
-                    SpellFaceDown, FieldSpells, FieldSpellFaceDown);
-                if (spellTargets.Count < PendingFlipSpellTrapTargets.RequiredCount)
-                {
-                    message = $"{card.Name} FLIP: fewer than two eligible Spell/Trap Cards.";
-                    break;
-                }
-                flipSpellTrapSelections.Clear();
-                PendingFlipSpellTrapTargets = new(owner, card, effect.Value,
-                    card.Id == FlipEffectRules.Greenkappa, spellTargets);
-                message = $"{card.Name} FLIP (P{owner + 1}): select exactly two " +
-                    (card.Id == FlipEffectRules.Greenkappa ? "face-down " : "") +
-                    "Spell/Trap Cards on either side.";
-                break;
-            case DemoFlipEffect.RecruitSameNameFaceDown:
-                // Bubonic Vermin: optional same-name FLIP recruit, not a battle-to-GY trigger.
-                if (!Enumerable.Range(0, 5).Any(z => Monsters[owner, z] is null))
-                {
-                    message = $"{card.Name} FLIP: no free monster zone for a recruit.";
-                    break;
-                }
-                var sameNameCandidates = CardSelectionRules.Candidates(
-                    decks[owner].ToArray(), CardSelectionFilter.SameNameMonster,
-                    requiredResourceId: card.Id);
-                if (sameNameCandidates.Count == 0)
-                {
-                    message = $"{card.Name} FLIP: no same-name monster in your Deck.";
-                    break;
-                }
-                selectedBatchIndices.Clear();
-                PendingCardSelection = new(owner, CardSelectionSource.Deck,
-                    CardSelectionDestination.Field, CardSelectionFilter.SameNameMonster,
-                    sameNameCandidates, 0, 1, card.Id,
-                    RequiredResourceId: card.Id,
-                    SummonPosition: CardSelectionPosition.FaceDownDefense);
-                message = $"{card.Name} FLIP: optionally select one same-name monster from your Deck.";
-                break;
-            case DemoFlipEffect.RecoverFromGraveyard:
-                var filter = CardSelectionRules.FlipGraveyardFilter(card.Id);
-                if (filter is null) break;
-                var candidates = CardSelectionRules.Candidates(graves[owner], filter.Value);
-                if (candidates.Count == 0)
-                {
-                    message = $"{card.Name} FLIP: no eligible card in P{owner + 1}'s graveyard.";
-                    break;
-                }
-                PendingCardSelection = new(owner, CardSelectionSource.Graveyard,
-                    CardSelectionDestination.Hand, filter.Value, candidates, 1, 1, card.Id);
-                message = $"{card.Name} FLIP (P{owner + 1}): choose one {filter.Value} from your graveyard.";
-                break;
-            // Effects that change the duel directly run as queued commands in
-            // the position executor (A06); they never reach this choice opener.
-            default:
-                break;
-        }
-    }
 
     private void DrawToHand(int player, bool checkExodia = true)
     {
@@ -940,49 +779,6 @@ public sealed partial class DemoDuel
 
 
 
-    /// <summary>Commit selected P168 same-name copies as a single transaction.</summary>
-    internal bool FinishOptionalCardSelection(out string message)
-    {
-        message = "No multiple same-name recruitment is pending.";
-        if (primitiveActionQueue?.IsBusy == true) return false;
-        if (TryNegatePendingFlip(PendingFlipChoice.CardSelection, out message)) return true;
-        if (PendingCardSelection is not
-            { Source: CardSelectionSource.Deck, Destination: CardSelectionDestination.Field,
-              Filter: CardSelectionFilter.SameNameMonster, MinSelections: 0, MaxSelections: > 1 } pending)
-            return false;
-        if (selectedBatchIndices.Count == 0)
-            return SkipOptionalCardSelection(out message);
-
-        int owner = pending.Owner;
-        int[] choices = selectedBatchIndices.ToArray();
-        Card[] deck = decks[owner].ToArray();
-        int[] zones = Enumerable.Range(0, 5)
-            .Where(z => Monsters[owner, z] is null).Take(choices.Length).ToArray();
-        if (choices.Length > pending.MaxSelections || zones.Length < choices.Length ||
-            choices.Distinct().Count() != choices.Length ||
-            choices.Any(index => index < 0 || index >= deck.Length ||
-                !pending.EligibleCards.Any(option => option.SourceIndex == index &&
-                    ReferenceEquals(option.Card, deck[index])) ||
-                !pending.Accepts(deck[index])))
-            return false;
-
-        var chosen = choices.Select(index => deck[index]).ToArray();
-        var omitted = choices.ToHashSet();
-        Card[] remainder = deck.Where((_, index) => !omitted.Contains(index)).ToArray();
-        effectRandom.Shuffle(remainder);
-        decks[owner].Clear();
-        foreach (Card card in remainder) decks[owner].Enqueue(card);
-        DeckShuffled?.Invoke(owner);
-        for (int i = 0; i < chosen.Length; i++)
-            PlaceSelectedMonster(owner, zones[i], chosen[i],
-                pending.SummonPosition == CardSelectionPosition.FaceDownDefense);
-
-        PendingCardSelection = null;
-        selectedBatchIndices.Clear();
-        message = $"P{owner + 1} Special Summoned {chosen.Length} copies; Main Deck shuffled once.";
-        if (PendingCardSelection is not null) message += " Another card selection is pending.";
-        return true;
-    }
 
     private void PlaceSelectedMonster(int owner, int zone, Card card, bool faceDownDefense, bool faceUpDefense = false,
         IReadOnlyList<Card>? fusionMaterials = null)
@@ -997,23 +793,6 @@ public sealed partial class DemoDuel
         RaiseMonsterEvent(DuelEventKind.MonsterSummoned, owner, zone, specialSummon: true);
     }
 
-    internal bool SkipOptionalCardSelection(out string message)
-    {
-        message = "No optional card selection is pending.";
-        if (primitiveActionQueue?.IsBusy == true) return false;
-        if (TryNegatePendingFlip(PendingFlipChoice.CardSelection, out message)) return true;
-        if (PendingCardSelection is not { MinSelections: 0 } pending)
-            return false;
-        // Zero is the only skip option: do not silently lose already chosen copies.
-        if (selectedBatchIndices.Count != 0) return false;
-        PendingCardSelection = null;
-        selectedBatchIndices.Clear();
-        message = pending.Destination == CardSelectionDestination.Hand
-            ? $"P{pending.Owner + 1} declined optional card search; deck unchanged."
-            : $"P{pending.Owner + 1} declined optional Special Summon; deck unchanged.";
-        if (PendingCardSelection is not null) message += " Another card selection is pending.";
-        return true;
-    }
 
     /// <summary>
     /// Open a bounded response only to a successful Normal/Flip Summon.
@@ -1045,40 +824,7 @@ public sealed partial class DemoDuel
 
 
 
-    /// <summary>Finish Penguin Soldier with zero or one selected target.</summary>
-    internal bool FinishFlipTargets(out string message)
-    {
-        message = "No optional FLIP target selection is pending.";
-        if (primitiveActionQueue?.IsBusy == true || HasQueuedBattleTargetChoice) return false;
-        if (PendingFlipTarget is not { Effect: DemoFlipEffect.ReturnUpToTwo }) return false;
-        return CompleteReturnTargets(out message);
-    }
 
-    private bool CompleteReturnTargets(out string message)
-    {
-        message = "No return-target FLIP effect is pending.";
-        if (TryNegatePendingFlip(PendingFlipChoice.MonsterTarget, out message)) return true;
-        if (PendingFlipTarget is not { Effect: DemoFlipEffect.ReturnOne or DemoFlipEffect.ReturnUpToTwo } pending)
-            return false;
-        if (pending.Effect == DemoFlipEffect.ReturnOne && flipSelections.Count != 1)
-            return false;
-        // Clear the pending interaction before cleaning up equipped monsters.
-        var targets = flipSelections.ToArray();
-        flipSelections.Clear();
-        PendingFlipTarget = null;
-        int returned = 0;
-        foreach (var target in targets)
-        {
-            if (ReferenceEquals(Monsters[target.Player, target.Zone], target.Card) &&
-                !IsMarkedForBattleDestruction(target.Player, target.Zone))
-            {
-                ReturnMonsterToHand(target.Player, target.Zone);
-                returned++;
-            }
-        }
-        message = $"{pending.SourceCard.Name} FLIP: returned {returned} monster(s).";
-        return true;
-    }
 
 
     private void RemoveMonster(int p, int z, bool destroyedByBattle = false, bool isTribute = false,

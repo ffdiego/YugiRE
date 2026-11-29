@@ -17,13 +17,32 @@ public abstract class CardBehavior
 }
 
 /// <summary>A monster without an effect, and the base of effect monsters.</summary>
-public class MonsterCard : CardBehavior;
+public class MonsterCard : CardBehavior
+{
+    /// <summary>"This card cannot attack a player directly." (It then attacks only monsters.)</summary>
+    public virtual bool CannotAttackDirectly => false;
+
+    /// <summary>May attack directly even though this opposing monster is on the field.</summary>
+    public virtual bool AttacksDirectlyPast(FieldMonster opponentMonster) => false;
+
+    /// <summary>Lasting ATK/DEF change of the monster that destroys this card in battle.</summary>
+    public virtual (int Attack, int Defense) StatChangeForDestroyer => default;
+
+    /// <summary>Lasting ATK/DEF change of this card each time it destroys a monster in battle.</summary>
+    public virtual (int Attack, int Defense) StatChangeOnDestroying => default;
+}
 
 /// <summary>A monster whose text has an effect.</summary>
 public abstract class EffectMonster : MonsterCard
 {
     /// <summary>This card was just summoned (Normal, Flip or Special; see <c>e.SpecialSummon</c>).</summary>
     public virtual IEnumerable<EffectStep> OnSummoned(EffectContext ctx, DuelEventView e) => [];
+
+    /// <summary>This card was changed from Attack Position to Defense Position.</summary>
+    public virtual IEnumerable<EffectStep> OnChangedToDefense(EffectContext ctx) => [];
+
+    /// <summary>CPU hint: change this face-up Attack Position card to Defense now for its effect?</summary>
+    public virtual bool CpuWantsToChangeToDefense(EffectContext ctx) => false;
 }
 
 /// <summary>

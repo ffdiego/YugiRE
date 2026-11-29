@@ -36,12 +36,6 @@ public sealed record DeclareDirectAttackCommand(int Side, CardTarget Attacker) :
 public sealed record DeclareTargetedAttackCommand(int Side, CardTarget Attacker, CardTarget Defender) : DuelCommand(Side);
 internal sealed record RevealBattleDefenderCommand(int Side, CardTarget Attacker, CardTarget Defender) : DuelCommand(Side);
 internal sealed record ResolveRevealedBattleCommand(int Side, CardTarget Attacker, CardTarget Defender) : DuelCommand(Side);
-internal sealed record OpenBattleFlipDrawCommand(int Side, CardTarget Defender) : DuelCommand(Side);
-internal sealed record OpenBattleFlipRecoveryCommand(int Side, CardTarget Defender) : DuelCommand(Side);
-internal sealed record OpenBattleFlipDeckFlowCommand(int Side, CardTarget Defender) : DuelCommand(Side);
-internal sealed record ResolveBattleFlipDamageCommand(int Side, CardTarget Defender) : DuelCommand(Side);
-internal sealed record ResolveBattleLadybugFlipCommand(int Side, CardTarget Defender) : DuelCommand(Side);
-internal sealed record OpenBattleFlipTargetsCommand(int Side, CardTarget Defender) : DuelCommand(Side);
 internal sealed record FinishBattleFlipCommand(int Side, CardTarget Defender) : DuelCommand(Side);
 internal sealed record RunBattleFlipCommand(int Side, CardTarget Defender) : DuelCommand(Side);
 internal sealed record SnapshotBattleRemovalCommand(int Side, CardTarget Target, int Role) : DuelCommand(Side), ICardRemovalCommand
@@ -56,7 +50,6 @@ internal sealed record FinishBattleRemovalCommand(int Side, CardTarget Target, i
     public RemovalCause Cause => RemovalCause.BattleDestruction;
 }
 internal sealed record ApplyBattleDestructionStatChangeCommand(int Side, CardTarget Survivor, CardTarget Destroyed) : DuelCommand(Side);
-internal sealed record ResolveSlateWarriorFlipCommand(int Side, CardTarget Target) : DuelCommand(Side);
 public sealed record ChangeBattlePhaseCommand(int Side, int ExpectedTurn, bool EnterBattle) : DuelCommand(Side);
 internal sealed record FinishBattlePhaseCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
 internal sealed record GoblinAttackForceDefenseCommand(int Side, int ExpectedTurn, CardTarget Source) : DuelCommand(Side);
@@ -136,17 +129,10 @@ internal sealed record PrepareRitualSummonCommand(int Side, CardTarget Spell, Ca
 internal sealed record FinishRitualSummonCommand(int Side) : DuelCommand(Side);
 internal sealed record PrepareGraveyardBanishSummonCommand(int Side, CardTarget Source, int Slot, bool Defense, CardTarget First, CardTarget? Second, CardTarget? Third) : DuelCommand(Side);
 internal sealed record FinishGraveyardBanishSummonCommand(int Side) : DuelCommand(Side);
-internal sealed record ResolveSameNameRecruitmentCommand(int Side, PendingCardSelection Request, CardTarget? First, CardTarget? Second, int? SingleSlot) : DuelCommand(Side);
 internal sealed record ResolveDeckSearchCommand(int Side, PendingCardSelection Request, CardTarget? Target) : DuelCommand(Side);
 internal sealed record FinishDeckSearchCommand(int Side) : DuelCommand(Side);
 internal sealed record ResolveGraveyardRevivalCommand(int Side, PendingCardSelection Request, CardTarget Target, int Slot, bool FaceDownDefense) : DuelCommand(Side);
-internal sealed record ResolveGraveyardRecoveryCommand(int Side, PendingCardSelection Request, CardTarget? Target) : DuelCommand(Side);
 internal sealed record FinishGraveyardRecoveryCommand(int Side) : DuelCommand(Side);
-internal sealed record ResolveFlipSpellTrapPairCommand(int Side, PendingFlipSpellTrapTargets Request, CardTarget? First, CardTarget? Second) : DuelCommand(Side);
-internal sealed record ResolveMonsterFlipTargetsCommand(int Side, CardTarget Source, CardTarget? First, CardTarget? Second) : DuelCommand(Side);
-internal sealed record ResolveMonsterPositionTargetCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
-internal sealed record ResolveMonsterSummonTargetCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
-internal sealed record ApplyCardModifierCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
 internal sealed record ActivateTemporaryStatCommand(int Side, CardTarget Source, CardTarget Target,
     int ExpectedTurn) : DuelCommand(Side);
 internal sealed record ResolveTemporaryStatCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
@@ -191,12 +177,7 @@ internal sealed record ResolveSpentAttackTrapCommand(int Side, CardTarget Source
 internal sealed record ContinueAttackCommand(int Side, CardTarget Attacker, CardTarget? Defender) : DuelCommand(Side);
 internal sealed record ApplyStatChangeCommand(int Side, CardTarget Target, int Attack, int Defense, bool UntilEndOfTurn) : DuelCommand(Side);
 internal sealed record ResolveSummonResponseCommand(int Side, DemoSummonResponse Request, CardTarget? Source) : DuelCommand(Side);
-internal sealed record FinishSummonFlipDrawCommand(int Side) : DuelCommand(Side);
 internal sealed record ResolvePositionCommand(int Side, CardTarget Target, bool WasFaceDown, bool WasInDefense) : DuelCommand(Side);
-internal sealed record FinishFlipBatchCommand(int Side, CardTarget Target, bool WasInDefense) : DuelCommand(Side);
-internal sealed record FinishMorphingJarCommand(int Side, bool DeckOut0, bool DeckOut1) : DuelCommand(Side);
-internal sealed record FinishFlipDeckFlowCommand(int Side) : DuelCommand(Side);
-internal sealed record RecordFlipDrawDecisionCommand(int Side, long DecisionId, EffectDecisionAnswer Answer) : DuelCommand(Side);
 
 internal static class DuelCommandValidation
 {
@@ -274,24 +255,6 @@ internal static class DuelCommandValidation
                 Target(resolve.Attacker,resolve.Side,DuelZone.Monster);
                 Target(resolve.Defender,1-resolve.Side,DuelZone.Monster);
                 break;
-            case OpenBattleFlipDrawCommand openBattleFlip:
-                Target(openBattleFlip.Defender,openBattleFlip.Side,DuelZone.Monster);
-                break;
-            case OpenBattleFlipRecoveryCommand recoveryFlip:
-                Target(recoveryFlip.Defender, recoveryFlip.Side, DuelZone.Monster);
-                break;
-            case OpenBattleFlipDeckFlowCommand deckFlip:
-                Target(deckFlip.Defender, deckFlip.Side, DuelZone.Monster);
-                break;
-            case ResolveBattleFlipDamageCommand damageFlip:
-                Target(damageFlip.Defender, damageFlip.Side, DuelZone.Monster);
-                break;
-            case ResolveBattleLadybugFlipCommand ladybugFlip:
-                Target(ladybugFlip.Defender, ladybugFlip.Side, DuelZone.Monster);
-                break;
-            case OpenBattleFlipTargetsCommand openBattleTargets:
-                Target(openBattleTargets.Defender,openBattleTargets.Side,DuelZone.Monster);
-                break;
             case RunBattleFlipCommand runBattleFlip:
                 Target(runBattleFlip.Defender, runBattleFlip.Side, DuelZone.Monster);
                 break;
@@ -308,13 +271,9 @@ internal static class DuelCommandValidation
                 Target(statChange.Survivor, statChange.Side, DuelZone.Monster);
                 Target(statChange.Destroyed, 1 - statChange.Side, DuelZone.Graveyard);
                 break;
-            case ResolveSlateWarriorFlipCommand slateFlip:
-                Target(slateFlip.Target, slateFlip.Side, DuelZone.Monster);
-                break;
             case GoblinAttackForceDefenseCommand forcedDefense when forcedDefense.ExpectedTurn > 0:
                 Target(forcedDefense.Source, forcedDefense.Side, DuelZone.Monster);
                 break;
-            case RecordFlipDrawDecisionCommand record when record.DecisionId > 0 && Enum.IsDefined(record.Answer):
             case ChangeBattlePhaseCommand { ExpectedTurn: > 0 }:
             case FinishBattlePhaseCommand { ExpectedTurn: > 0 }:
             case EndTurnCommand { ExpectedTurn: > 0 }:
@@ -323,7 +282,6 @@ internal static class DuelCommandValidation
             case ResolveStandbyRevivalCommand { ExpectedTurn: > 0 }:
             case DrawCommand:
             case FinishFieldRemovalCommand:
-            case FinishSummonFlipDrawCommand:
                 break;
             case StandbyDefenseCommand position when position.ExpectedTurn > 0:
                 Target(position.Source, position.Side, DuelZone.Monster);
@@ -364,15 +322,6 @@ internal static class DuelCommandValidation
                     throw new ArgumentException("Duplicate cost occurrence.");
                 foreach (var costCopy in costCopies) Target(costCopy, prepareBanish.Side, DuelZone.Graveyard);
                 break;
-            case ResolveSameNameRecruitmentCommand sameName when sameName.Request is not null && sameName.Request.Owner == sameName.Side:
-                if (sameName.Second is not null && sameName.First is null ||
-                    sameName.First is { } firstCopy && sameName.Second == firstCopy ||
-                    sameName.SingleSlot is int chosenSlot && (chosenSlot is < 0 or >= 5 ||
-                        sameName.First is null || sameName.Second is not null))
-                    throw new ArgumentException("Invalid same-name recruitment choice.");
-                foreach (var copy in new CardTarget?[] { sameName.First, sameName.Second }.OfType<CardTarget>())
-                    Target(copy, sameName.Side, DuelZone.Deck);
-                break;
             case MoveToHandCommand move:
                 Target(move.Source, move.Side, DuelZone.Graveyard, DuelZone.Deck);
                 break;
@@ -382,44 +331,11 @@ internal static class DuelCommandValidation
             case ResolveGraveyardRevivalCommand revive when revive.Request is not null && revive.Request.Owner == revive.Side && revive.Slot is >= 0 and < 5:
                 Target(revive.Target, revive.Side, DuelZone.Graveyard);
                 break;
-            case ResolveGraveyardRecoveryCommand recover when recover.Request is not null && recover.Request.Owner == recover.Side:
-                if (recover.Target is { } selected) Target(selected, recover.Side, DuelZone.Graveyard);
-                break;
             case ReturnToDeckCommand returnDeck:
                 Target(returnDeck.Target, returnDeck.Side, DuelZone.Monster, DuelZone.Hand);
                 break;
             case ReturnToHandCommand bounce:
                 Target(bounce.Target, bounce.Side, DuelZone.Monster, DuelZone.SpellTrap, DuelZone.FieldSpell);
-                break;
-            case ResolveFlipSpellTrapPairCommand pair when pair.Request is not null && pair.Request.Owner == pair.Side:
-                if ((pair.First is null) != (pair.Second is null) ||
-                    pair.First is { } firstPair && pair.Second == firstPair)
-                    throw new ArgumentException("Invalid FLIP Spell/Trap pair.");
-                foreach (var pairPick in new CardTarget?[] { pair.First, pair.Second }.OfType<CardTarget>())
-                    Target(pairPick, pairPick.Side, DuelZone.SpellTrap, DuelZone.FieldSpell);
-                break;
-            case ResolveMonsterPositionTargetCommand positionTarget:
-                Target(positionTarget.Source, positionTarget.Side, DuelZone.Monster);
-                Target(positionTarget.Target, 1 - positionTarget.Side, DuelZone.Monster);
-                break;
-            case ResolveMonsterSummonTargetCommand summonTarget:
-                Target(summonTarget.Source, summonTarget.Side, DuelZone.Monster);
-                Target(summonTarget.Target, 1 - summonTarget.Side, DuelZone.Monster);
-                break;
-            case ApplyCardModifierCommand modifier:
-                Target(modifier.Source, modifier.Side, DuelZone.Monster);
-                Target(modifier.Target, modifier.Target.Side, DuelZone.Monster);
-                break;
-            case ResolveMonsterFlipTargetsCommand flipTargets:
-                Target(flipTargets.Source, flipTargets.Side, DuelZone.Monster);
-                if (flipTargets.Second is not null && flipTargets.First is null ||
-                    flipTargets.First is { } firstPick && flipTargets.Second == firstPick)
-                    throw new ArgumentException("Invalid FLIP target list.");
-                foreach (var pick in new CardTarget?[] { flipTargets.First, flipTargets.Second }.OfType<CardTarget>())
-                {
-                    if (pick.Side is not (0 or 1)) throw new ArgumentException("Invalid target side.");
-                    Target(pick, pick.Side, DuelZone.Monster);
-                }
                 break;
             case EquipCommand equip when equip.SpellSlot is >= 0 and < 5:
                 Target(equip.Source, equip.Side, DuelZone.Hand, DuelZone.SpellTrap);
@@ -528,14 +444,9 @@ internal static class DuelCommandValidation
             case ResolvePositionCommand position:
                 Target(position.Target, position.Side, DuelZone.Monster);
                 break;
-            case FinishFlipBatchCommand jar:
-                Target(jar.Target, jar.Side, DuelZone.Monster);
-                break;
             case DamageCommand damage when damage.Amount > 0:
             case FinishJointDamageCommand:
             case FinishCardDestructionCommand:
-            case FinishFlipDeckFlowCommand:
-            case FinishMorphingJarCommand:
             case HealCommand { Amount: > 0 }:
                 break;
             case SummonCommand summon when summon.Slot is >= 0 and < 5:
@@ -579,6 +490,10 @@ internal static class DuelCommandValidation
                 break;
             case SkipNextDrawPhaseCommand:
                 break;
+            case ApplyCannotAttackCommand cannotAttack:
+                Target(cannotAttack.Source, cannotAttack.Side, DuelZone.Monster);
+                Target(cannotAttack.Target, cannotAttack.Target.Side, DuelZone.Monster);
+                break;
             case ScheduleStandbyRevivalCommand standbyRevival:
                 Target(standbyRevival.Source, standbyRevival.Side, DuelZone.Graveyard);
                 break;
@@ -596,8 +511,10 @@ internal static class DuelCommandValidation
                     if (target.Zone is not (DuelZone.Graveyard or DuelZone.Deck))
                         throw new ArgumentException("Zone choice targets must be in a Deck or Graveyard.");
                 break;
-            case ResolveCardChoiceCommand choice:
-                Target(choice.Target, choice.Target.Side, DuelZone.Monster);
+            case ResolveCardChoiceCommand { Target: { } chosen }:
+                Target(chosen, chosen.Side, DuelZone.Monster, DuelZone.SpellTrap, DuelZone.FieldSpell);
+                break;
+            case ResolveCardChoiceCommand:
                 break;
             default:
                 throw new ArgumentException("Unknown command or invalid arguments.", nameof(command));

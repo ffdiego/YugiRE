@@ -36,7 +36,7 @@ internal static class QueuedBattleManEaterChecks
         {
             int owner=1-side,targetSide=self?owner:side,targetSlot=self?3:2;
             bool battleRemoval=atk>1000&&!self;
-            var a=Monster(24,atk);var b=Monster(FlipEffectRules.ManEaterBug);
+            var a=Monster(24,atk);var b=Monster(500);
             DemoDuel State()
             {
                 var d=DemoDuel.FromPartialObservation(side,[],side==0?Slots(a,2):Slots(b,3),

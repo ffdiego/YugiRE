@@ -221,7 +221,7 @@ internal static class QueuedEquipmentChecks
 
         foreach (bool lethal in new[] { false, true })
         {
-            var worm = defender with { Id = FlipEffectRules.NeedleWorm };
+            var worm = defender with { Id = 561 };
             var duel = DemoDuel.FromPartialObservation(0, [Spell(fairy), Spell(fairy)],
                 [worm, null, null, null, null], attackerField, 8000, equipmentContextResolved: true,
                 side1Deck: [Spell(cyclon), Monster(77)]);

@@ -248,7 +248,7 @@ internal static class ActionQueueChecks
             "A06 executor sink permits only in-scope follow-ups and blocks external callback writes");
 
         var source = new Card(1, 1, "Decision fixture", "", 1u << 20);
-        var request = new PendingEffectDecision(1, 0, source, EffectDecisionKind.DrawOneOnFlip, 0, 1);
+        var request = new PendingEffectDecision(1, 0, source, EffectDecisionKind.OptionalEffect, 0, 1);
         var decisionExecutor = new RecordingExecutor();
         gate = new Gate();
         queue = new ActionQueue(decisionExecutor, gate);

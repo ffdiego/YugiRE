@@ -2,22 +2,25 @@ using Joey.Cards;
 
 namespace Joey.Core;
 
-/// <summary>One monster a player may pick for a card's choice step.</summary>
-public sealed record CardChoiceOption(CardTarget Target, FieldMonster Monster);
+/// <summary>One field card (a monster or a Spell/Trap) a player may pick for a card's choice step.</summary>
+public sealed record CardChoiceOption(CardTarget Target, FieldMonster? Monster, FieldSpellTrap? SpellTrap = null);
 
-/// <summary>A card effect waiting for its chooser to pick a monster (A10).</summary>
+/// <summary>A card effect waiting for its chooser to pick a field card (A10).</summary>
 public sealed record PendingCardChoice(long Id, int Owner, Card Source, IReadOnlyList<CardChoiceOption> Options,
-    Func<FieldMonster, int> CpuPreference);
+    Func<CardChoiceOption, int> CpuPreference, bool MayDecline = false)
+{
+    public bool PicksSpellTrap => Options.Count > 0 && Options[0].SpellTrap is not null;
+}
 
-/// <summary>The chooser's answer to a pending card choice.</summary>
-internal sealed record ResolveCardChoiceCommand(int Side, long ChoiceId, CardTarget Target) : DuelCommand(Side);
+/// <summary>The chooser's answer to a pending card choice (null target: declined).</summary>
+internal sealed record ResolveCardChoiceCommand(int Side, long ChoiceId, CardTarget? Target) : DuelCommand(Side);
 
 public sealed partial class DemoDuel
 {
     public PendingCardChoice? PendingCardChoice { get; private set; }
 
     // Where the paused effect resumes once the choice is answered.
-    private (Card Source, ChooseMonster Step, IEnumerator<EffectStep> Steps, Func<ActionContinuationStep>? After)? cardChoiceResume;
+    private (Card Source, Action<CardChoiceOption?> Answer, IEnumerator<EffectStep> Steps, Func<ActionContinuationStep>? After)? cardChoiceResume;
     private long nextCardChoiceId;
     private bool admittingCardChoice;
 
@@ -42,12 +45,16 @@ public sealed partial class DemoDuel
         {
             // The card's own trigger first (e.g. Sangan), then the Trap response window.
             if (card is not null && CardRegistry.For(card.Id) is EffectMonster monster &&
-                e.Kind is DuelEventKind.MonsterSentToGraveyard or DuelEventKind.MonsterSummoned)
+                e.Kind is DuelEventKind.MonsterSentToGraveyard or DuelEventKind.MonsterSummoned or DuelEventKind.MonsterChangedToDefense)
             {
                 var ctx = new Joey.Cards.EffectContext(CardEffects.Info(card), e.Side, CardZone.Field, e.ByBattle)
-                    { Board = Board(), WasFlipped = e.WasFlipped };
-                var steps = (e.Kind == DuelEventKind.MonsterSummoned
-                    ? monster.OnSummoned(ctx, e) : monster.OnSentToGraveyard(ctx)).GetEnumerator();
+                    { Board = Board(), WasFlipped = e.WasFlipped, SelfOnField = e.Monster };
+                var steps = (e.Kind switch
+                {
+                    DuelEventKind.MonsterSummoned => monster.OnSummoned(ctx, e),
+                    DuelEventKind.MonsterChangedToDefense => monster.OnChangedToDefense(ctx),
+                    _ => monster.OnSentToGraveyard(ctx),
+                }).GetEnumerator();
                 followups.ScheduleContinuation(start => RunSteps(card, steps));
             }
             OfferEventResponses(e, followups);
@@ -64,11 +71,22 @@ public sealed partial class DemoDuel
         return options;
     }
 
-    private ActionContinuationStep OpenCardChoice(Card source, ChooseMonster choose, IReadOnlyList<CardChoiceOption> options,
+    private List<CardChoiceOption> ChoiceOptions(ChooseSpellTrap choose)
+    {
+        var options = new List<CardChoiceOption>();
+        foreach (var card in Board().SpellTraps)
+            if (choose.Filter(card) && TryCaptureCardTarget(card.Side, card.IsFieldSpell ? DuelZone.FieldSpell : DuelZone.SpellTrap,
+                    card.IsFieldSpell ? 0 : card.Slot, out var target))
+                options.Add(new(target, null, card));
+        return options;
+    }
+
+    private ActionContinuationStep OpenCardChoice(Card source, int chooser, IReadOnlyList<CardChoiceOption> options,
+        Func<CardChoiceOption, int> cpuPreference, bool optional, Action<CardChoiceOption?> answer,
         IEnumerator<EffectStep> steps, Func<ActionContinuationStep>? after)
     {
-        PendingCardChoice = new(++nextCardChoiceId, choose.Chooser, source, options, choose.CpuPreference);
-        cardChoiceResume = (source, choose, steps, after);
+        PendingCardChoice = new(++nextCardChoiceId, chooser, source, options, cpuPreference, optional);
+        cardChoiceResume = (source, answer, steps, after);
         return new([]);
     }
 
@@ -76,12 +94,12 @@ public sealed partial class DemoDuel
         (PendingCardChoice is not null || PendingCardSelection is { Destination: CardSelectionDestination.Effect });
 
     /// <summary>Answer the pending choice with one of its options.</summary>
-    public bool TrySubmitCardChoice(PendingCardChoice choice, CardTarget target, out string message,
+    public bool TrySubmitCardChoice(PendingCardChoice choice, CardTarget? target, out string message,
         ActionOrigin origin = ActionOrigin.Player)
     {
-        message = "Choose one of the highlighted monsters.";
+        message = "Choose one of the highlighted cards.";
         if (!ReferenceEquals(PendingCardChoice, choice) || primitiveActionQueue is not { IsBusy: false } queue ||
-            !choice.Options.Any(option => option.Target == target))
+            (target is null ? !choice.MayDecline : !choice.Options.Any(option => option.Target == target)))
             return false;
         admittingCardChoice = true;
         try { queue.Enqueue(new ResolveCardChoiceCommand(choice.Owner, choice.Id, target), origin); }
@@ -93,22 +111,45 @@ public sealed partial class DemoDuel
     public bool TrySubmitCardChoice(PendingCardChoice choice, int side, int slot, out string message,
         ActionOrigin origin = ActionOrigin.Player)
     {
-        message = "Choose one of the highlighted monsters.";
+        message = "Choose one of the highlighted cards.";
         return TryCaptureCardTarget(side, DuelZone.Monster, slot, out var target) &&
             TrySubmitCardChoice(choice, target, out message, origin);
     }
 
+    /// <summary>Pick a Spell/Trap Zone (slot 0-4) or the Field Spell Zone (slot 5).</summary>
+    public bool TrySubmitSpellTrapChoice(PendingCardChoice choice, int side, int slot, out string message,
+        ActionOrigin origin = ActionOrigin.Player)
+    {
+        message = "Choose one of the highlighted cards.";
+        return TryCaptureCardTarget(side, slot == 5 ? DuelZone.FieldSpell : DuelZone.SpellTrap, slot == 5 ? 0 : slot, out var target) &&
+            TrySubmitCardChoice(choice, target, out message, origin);
+    }
+
+    /// <summary>Pick nothing, when the effect allows it.</summary>
+    public bool TryDeclineCardChoice(PendingCardChoice choice, out string message, ActionOrigin origin = ActionOrigin.Player) =>
+        TrySubmitCardChoice(choice, null, out message, origin);
+
     private CommandResult ResolveCardChoice(ResolveCardChoiceCommand command, IActionCommandSink followups)
     {
+        CardChoiceOption? picked = null;
         if (PendingCardChoice is not { } choice || choice.Id != command.ChoiceId || cardChoiceResume is not { } resume ||
-            choice.Options.FirstOrDefault(option => option.Target == command.Target) is not { } picked)
+            (command.Target is { } target ? (picked = choice.Options.FirstOrDefault(option => option.Target == target)) is null
+                                          : !choice.MayDecline))
             return new(CommandOutcome.Rejected, "No matching pending choice.");
         PendingCardChoice = null;
         cardChoiceResume = null;
-        // The pick is re-read now: the monster may have changed since the choice opened.
-        resume.Step.Chosen = TryResolveCardTarget(picked.Target, out int slot, out var monster)
-            ? Monster(picked.Target.Side, slot, monster) : null;
+        // The pick is re-read now: the card may have changed since the choice opened.
+        resume.Answer(picked is null ? null : Reread(picked));
         followups.ScheduleContinuation(answer => RunSteps(resume.Source, resume.Steps, resume.After));
         return new(CommandOutcome.Applied);
+    }
+
+    private CardChoiceOption? Reread(CardChoiceOption picked)
+    {
+        if (!TryResolveCardTarget(picked.Target, out int slot, out var card)) return null;
+        if (picked.Monster is not null) return picked with { Monster = Monster(picked.Target.Side, slot, card) };
+        bool field = picked.Target.Zone == DuelZone.FieldSpell;
+        return picked with { SpellTrap = new(picked.Target.Side, field ? 5 : slot, CardEffects.Info(card),
+            field ? FieldSpellFaceDown[picked.Target.Side] : SpellFaceDown[picked.Target.Side, slot], field) };
     }
 }

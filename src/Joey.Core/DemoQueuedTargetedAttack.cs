@@ -7,9 +7,6 @@ public sealed partial class DemoDuel
     private const ushort MadSwordBeast = 1341;
     private const ushort HayabusaKnight = 1336;
     private const ushort InsectSoldiersOfTheSky = 477;
-    private const ushort ZombyraTheDark = 1523;
-    private const int ZombyraAttackLossPerBattle = 200;
-    private const int SlateWarriorStatChange = 500;
     private const int WarriorType = 15;
     private const int WindAttribute = 6;
 
@@ -27,30 +24,13 @@ public sealed partial class DemoDuel
     {
         public bool FlipCalculated { get; set; }
         public bool FlipOpened { get; set; }
-        public PendingCardSelection? Recovery { get; set; }
-        public Dictionary<CardTarget,DuelZone> ExpectedEffectMoves { get; } = [];
-        public ChangePositionByFlipCommand? ExpectedPositionChange { get; set; }
     }
     private BattleRevealReservation? queuedBattleReveal;
 
 
-    // Battle denylist (A06): every tracked monster attacks, is attacked and stands
-    // by; an unimplemented battle effect simply does not occur. Only a face-down
-    // defender whose implemented FLIP has no battle route is refused: revealing it
-    // without its effect would leave inconsistent FLIP history (e.g. Immortal of Thunder).
-    private static bool HasFlipWithoutBattleRoute(Card card) =>
-        FlipEffectRules.Supports(card.Id) && !IsBattleFlipPilot(card);
 
-    private static bool IsBattleFlipPilot(Card card) => card.IsMonster &&
-        (CardRegistry.For(card.Id) is FlipMonster || card.Id is FlipEffectRules.Skelengel or FlipEffectRules.PenguinSoldier or FlipEffectRules.ManEaterBug
-            or FlipEffectRules.HaneHane or FlipEffectRules.PrincessOfTsurugi
-            or FlipEffectRules.MagicianOfFaith or FlipEffectRules.MaskOfDarkness or FlipEffectRules.SlateWarrior
-            or FlipEffectRules.BiteShoes or FlipEffectRules.DarkEyesIllusionist
-            or FlipEffectRules.FourStarredLadybugOfDoom ||
-            HasQueuedDeckFlip(card.Id));
+    private static bool IsBattleFlipPilot(Card card) => card.IsMonster && CardRegistry.For(card.Id) is FlipMonster;
 
-    private static bool HasQueuedDeckFlip(ushort id) =>
-        id is FlipEffectRules.NeedleWorm or FlipEffectRules.HirosShadowScout or FlipEffectRules.MorphingJar;
 
     internal bool HasDeclaredAttack(int side, int slot) => attackDeclarations[side, slot] != 0;
 
@@ -103,7 +83,6 @@ public sealed partial class DemoDuel
             AttackRestrictedByContinuousSpells(p, ac) || CannotAttack(ac))
             return false;
         unsupported = (MonsterFaceDown[e,t] && !DefensePosition[e,t]) ||
-            MonsterFaceDown[e,t] && HasFlipWithoutBattleRoute(bc) ||
             !IsSupportedBattleField(p,s,t);
         if (unsupported) return false;
         a=new(attacker,s,ac,false);
@@ -160,7 +139,7 @@ public sealed partial class DemoDuel
             TryResolveCardTarget(b.Target,out int target,out var bc) && target==b.Slot && ReferenceEquals(bc,b.Card) &&
             HasDeclaredAttack(p, source) && !MonsterFaceDown[p,source] && !DefensePosition[p,source] &&
             MonsterFaceDown[e,target]==faceDown && DefensePosition[e,target] &&
-            !HasFlipWithoutBattleRoute(bc) && IsSupportedBattleField(p,source,target);
+            IsSupportedBattleField(p,source,target);
     }
 
     private CommandResult RevealQueuedBattleDefender(RevealBattleDefenderCommand command,IActionCommandSink followups)
@@ -194,18 +173,7 @@ public sealed partial class DemoDuel
             queuedBattleRemoved[1]=delta>0?reserved.Defender:null;
             queue.EnqueueBatch(TargetedBattleDamage(reserved.Attacker, reserved.Defender, delta));
             var defender = reserved.Defender.Target;
-            queue.Enqueue(reserved.Defender.Card.Id switch
-            {
-                var id when CardRegistry.For(id) is FlipMonster => new RunBattleFlipCommand(defender.Side, defender),
-                FlipEffectRules.Skelengel => new OpenBattleFlipDrawCommand(defender.Side, defender),
-                FlipEffectRules.PrincessOfTsurugi => new ResolveBattleFlipDamageCommand(defender.Side, defender),
-                FlipEffectRules.FourStarredLadybugOfDoom => new ResolveBattleLadybugFlipCommand(defender.Side, defender),
-                FlipEffectRules.SlateWarrior => new ResolveSlateWarriorFlipCommand(defender.Side, defender),
-                FlipEffectRules.MagicianOfFaith or FlipEffectRules.MaskOfDarkness =>
-                    new OpenBattleFlipRecoveryCommand(defender.Side, defender),
-                var id when HasQueuedDeckFlip(id) => new OpenBattleFlipDeckFlowCommand(defender.Side, defender),
-                _ => new OpenBattleFlipTargetsCommand(defender.Side, defender)
-            });
+            queue.Enqueue(new RunBattleFlipCommand(defender.Side, defender));
         }
         else
         {
@@ -233,117 +201,6 @@ public sealed partial class DemoDuel
         return new(CommandOutcome.Applied);
     }
 
-    private void EnqueueOpposingSpellTrapDamage(int side, IActionCommandSink followups)
-    {
-        int count = SpellTrapWipeRules.CountOnSide(1 - side, Spells, FieldSpells);
-        if (count > 0) followups.Enqueue(new DamageCommand(1 - side, count * 500));
-    }
-
-    private CommandResult ResolveQueuedBattleFlipDamage(ResolveBattleFlipDamageCommand command, IActionCommandSink followups)
-    {
-        if (queuedBattleReveal is not { FlipCalculated: true, FlipOpened: false } reserved ||
-            reserved.Defender.Target != command.Defender || reserved.Defender.Card.Id != FlipEffectRules.PrincessOfTsurugi ||
-            followups is not IActionBatchSink { PendingCount: 0 })
-            return new(CommandOutcome.Rejected, "No matching calculated battle damage FLIP.");
-        if (!ValidateBattleReveal(reserved, faceDown: false, allowEnded: true))
-            throw new InvalidOperationException("Reserved battle FLIP changed before damage.");
-        reserved.FlipOpened = true;
-        if (!GameOver && !FlipEffectsNegated) EnqueueOpposingSpellTrapDamage(command.Side, followups);
-        followups.Enqueue(new FinishBattleFlipCommand(command.Side, command.Defender));
-        return new(CommandOutcome.Applied);
-    }
-
-    private static DemoFlipEffect? BattleTargetEffect(Card card) => card.Id switch
-    {
-        FlipEffectRules.PenguinSoldier => DemoFlipEffect.ReturnUpToTwo,
-        FlipEffectRules.HaneHane => DemoFlipEffect.ReturnOne,
-        FlipEffectRules.ManEaterBug => DemoFlipEffect.DestroyMonster,
-        FlipEffectRules.BiteShoes => DemoFlipEffect.ChangeFaceUpPosition,
-        FlipEffectRules.DarkEyesIllusionist => DemoFlipEffect.PreventMonsterAttack,
-        _ => null
-    };
-
-    private bool HasQueuedBattleRecoveryChoice =>
-        queuedBattleReveal is { FlipCalculated: true, FlipOpened: true, Recovery: { } request } &&
-        ReferenceEquals(PendingCardSelection, request);
-
-    private bool AllowsQueuedRecoveryPhase() => Phase == DemoPhase.Main ||
-        HasQueuedBattleRecoveryChoice && queuedBattleReveal is { } battle &&
-        ValidateBattleReveal(battle, faceDown: false);
-
-    private CommandResult OpenQueuedBattleFlipRecovery(OpenBattleFlipRecoveryCommand command, IActionCommandSink followups)
-    {
-        if (queuedBattleReveal is not { FlipCalculated: true, FlipOpened: false } reserved ||
-            reserved.Defender.Target != command.Defender ||
-            CardSelectionRules.FlipGraveyardFilter(reserved.Defender.Card.Id) is null ||
-            followups is not IActionBatchSink { PendingCount: 0 } || PendingCardSelection is not null)
-            return new(CommandOutcome.Rejected, "No matching calculated battle recovery FLIP.");
-        if (!ValidateBattleReveal(reserved, faceDown: false, allowEnded: true))
-            throw new InvalidOperationException("Reserved battle FLIP changed before recovery.");
-
-        reserved.FlipOpened = true;
-        if (!GameOver)
-            OpenFlipChoice(command.Side, reserved.Defender.Slot, reserved.Defender.Card, out _);
-        reserved.Recovery = PendingCardSelection;
-        if (reserved.Recovery is null)
-            followups.Enqueue(new FinishBattleFlipCommand(command.Side, command.Defender));
-        return new(CommandOutcome.Applied);
-    }
-
-    private bool HasQueuedBattleTargetChoice =>
-        queuedBattleReveal is { FlipCalculated:true, FlipOpened:true } reserved &&
-        BattleTargetEffect(reserved.Defender.Card) is { } effect &&
-        PendingFlipTarget is { } pending && pending.Effect==effect &&
-        pending.Owner==reserved.Defender.Target.Side && pending.SourceZone==reserved.Defender.Slot &&
-        ReferenceEquals(pending.SourceCard,reserved.Defender.Card);
-
-    private CommandResult OpenQueuedBattleFlipTargets(OpenBattleFlipTargetsCommand command,IActionCommandSink followups)
-    {
-        if (queuedBattleReveal is not { FlipCalculated:true, FlipOpened:false } reserved ||
-            reserved.Defender.Target!=command.Defender || BattleTargetEffect(reserved.Defender.Card) is not { } effect ||
-            followups is not IActionBatchSink { PendingCount:0 } ||
-            PendingFlipTarget is not null)
-            return new(CommandOutcome.Rejected,"No matching calculated battle target FLIP.");
-        if (!ValidateBattleReveal(reserved,faceDown:false,allowEnded:true))
-            throw new InvalidOperationException("Reserved battle FLIP changed before targets.");
-        reserved.FlipOpened=true;
-        if (GameOver || FlipEffectsNegated)
-            followups.Enqueue(new FinishBattleFlipCommand(command.Side,command.Defender));
-        else
-            PendingFlipTarget=new(command.Side,reserved.Defender.Slot,reserved.Defender.Card,effect);
-        return new(CommandOutcome.Applied);
-    }
-
-    private bool ValidateFinishedBattleEffectMoves(BattleRevealReservation reserved)
-    {
-        if (Turn!=reserved.Turn || ActivePlayer!=reserved.Attacker.Target.Side || Phase!=DemoPhase.Battle ||
-            !IsSupportedBattleField(reserved.Attacker.Target.Side,reserved.Attacker.Slot,reserved.Defender.Slot))
-            return false;
-        foreach (var (target, destination) in reserved.ExpectedEffectMoves)
-            if (!TryResolveCardTarget(target with { Zone = destination }, out _, out _)) return false;
-        if (reserved.ExpectedPositionChange is { } position &&
-            (!TryResolveCardTarget(position.Target, out int positionSlot, out _) ||
-             MonsterFaceDown[position.Side, positionSlot] || DefensePosition[position.Side, positionSlot] != position.Defense))
-            return false;
-
-        foreach (var combatant in new[]{reserved.Attacker,reserved.Defender})
-        {
-            int side=combatant.Target.Side,slot=combatant.Slot;
-            bool expectedDefense = reserved.ExpectedPositionChange is { } change && change.Target == combatant.Target
-                ? change.Defense : combatant.Defense;
-            if (reserved.ExpectedEffectMoves.ContainsKey(combatant.Target))
-            {
-                if (Monsters[side,slot] is not null) return false;
-            }
-            else if (!TryResolveCardTarget(combatant.Target,out int index,out var card) ||
-                index!=slot || !ReferenceEquals(card,combatant.Card) || MonsterFaceDown[side,slot] ||
-                DefensePosition[side,slot]!=expectedDefense ||
-                (combatant==reserved.Attacker && !HasDeclaredAttack(side, slot)))
-                return false;
-        }
-        return true;
-    }
-
     private bool IsQueuedBattleMarked(int side,int slot) =>
         queuedBattleReveal is { FlipCalculated:true } reserved &&
         queuedBattleRemoved[1] is { } marked && marked.Target==reserved.Defender.Target &&
@@ -355,25 +212,13 @@ public sealed partial class DemoDuel
         if (queuedBattleReveal is not { FlipCalculated:true, FlipOpened:true } reserved ||
             reserved.Defender.Target!=command.Defender || followups is not IActionBatchSink { PendingCount:0 } queue)
             return new(CommandOutcome.Rejected,"No matching opened battle FLIP.");
-        bool cardClass = CardRegistry.For(reserved.Defender.Card.Id) is FlipMonster;
-        if (!cardClass && !(BattleTargetEffect(reserved.Defender.Card) is not null ||
-              reserved.Defender.Card.Id == FlipEffectRules.FourStarredLadybugOfDoom
-            ? ValidateFinishedBattleEffectMoves(reserved)
-            : ValidateBattleReveal(reserved,faceDown:false,allowEnded:true)))
-            throw new InvalidOperationException("Reserved FLIP combatants changed before finish.");
-        // A combatant destroyed by its own FLIP already reached the GY
-        // by effect. Do not emit a second removal or a battle trigger.
-        if (reserved.ExpectedEffectMoves.TryGetValue(reserved.Defender.Target,out var destination) &&
-            destination==DuelZone.Graveyard)
-            queuedBattleRemoved[1]=null;
-        // A card-class FLIP may have moved the marked defender itself (e.g. back to the hand).
-        if (cardClass && queuedBattleRemoved[1] is { } moved && !ReferenceEquals(Monsters[moved.Target.Side, moved.Slot], moved.Card))
+        // The FLIP may have moved the marked defender itself (e.g. back to the hand or deck).
+        if (queuedBattleRemoved[1] is { } moved && !ReferenceEquals(Monsters[moved.Target.Side, moved.Slot], moved.Card))
             queuedBattleRemoved[1]=null;
         queuedBattleReveal=null;
         if (queuedBattleRemoved[1] is { } marked)
         {
-            if (reserved.ExpectedPositionChange is { } change && change.Target == marked.Target)
-                queuedBattleRemoved[1] = marked = marked with { Defense = change.Defense };
+            queuedBattleRemoved[1] = marked = marked with { Defense = DefensePosition[marked.Target.Side, marked.Slot] };
             var batch = new List<DuelCommand> { new SnapshotBattleRemovalCommand(command.Side, marked.Target, 1) };
             PlanBattleRemoval(marked, 1, batch, reserved.Attacker);
             queue.EnqueueBatch(batch);
@@ -498,9 +343,9 @@ public sealed partial class DemoDuel
 
     private static NativeAiAttributeDelta BattleDestructionStatChange(Card survivor, Card destroyed)
     {
-        int loss = destroyed.Id == FlipEffectRules.SlateWarrior ? SlateWarriorStatChange : 0;
-        int additionalAttackLoss = survivor.Id == ZombyraTheDark ? ZombyraAttackLossPerBattle : 0;
-        return new(-loss - additionalAttackLoss, -loss);
+        var (attack, defense) = CardEffects.Behavior(destroyed).StatChangeForDestroyer;
+        var (ownAttack, ownDefense) = CardEffects.Behavior(survivor).StatChangeOnDestroying;
+        return new(attack + ownAttack, defense + ownDefense);
     }
 
     private void AdjustPersistentMonsterStats(Card card, NativeAiAttributeDelta delta) =>

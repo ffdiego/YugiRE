@@ -22,7 +22,7 @@ internal static class ActionQueueLinkedChecks
     public static void Run(Action<bool, string> check)
     {
         var normal = Monster(24, 15);
-        var immortal = Monster(ImmortalThunderRules.ResourceId);
+        var immortal = Monster(461); // The Immortal of Thunder
         var raigeki = new Card(336, 336, "Raigeki", "", 22u << 20);
         var sword = new Card(300, 300, "Legendary Sword", "", 22u << 20);
         foreach (int life in new[] { 8000, 4000 })
@@ -81,7 +81,7 @@ internal static class ActionQueueLinkedChecks
 
         foreach (var answer in new[] { EffectDecisionAnswer.Accept, EffectDecisionAnswer.Decline })
         {
-            var skelengel = Monster(FlipEffectRules.Skelengel);
+            var skelengel = Monster(539);
             var d = DemoDuel.FromPartialObservation(0, [], Slots(skelengel), Slots(), 8000, side0Deck: [normal]);
             d.MonsterFaceDown[0, 0] = d.DefensePosition[0, 0] = true;
             var q = d.CreatePrimitiveActionQueue();

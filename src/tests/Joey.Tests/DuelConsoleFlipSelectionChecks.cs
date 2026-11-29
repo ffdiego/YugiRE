@@ -86,13 +86,15 @@ internal static class DuelConsoleFlipSelectionChecks
             check(Run(console,"flip 0").Status==DuelScriptStatus.WaitingForDecision &&
                 console.Execute("choices").Message.Contains($"{enemy} field: hidden"),"A06 pair lists FIELD separately");
             int count=console.Queue.Trace.Count;
-            check(!console.Execute($"select-st-pair {enemy} field {enemy} field").Success &&
-                !console.Execute($"select-st-pair {enemy} field").Success &&
-                !console.Execute("select-st-pair decline").Success &&
-                console.Queue.Trace.Count==count,"A06 pair requires exactly two distinct legal targets");
-            check(Run(console,$"select-st-pair {enemy} field {enemy} 0","state").Status==DuelScriptStatus.Completed &&
+            // Card-class pair (A10): two successive Spell/Trap picks with select-flip.
+            check(!console.Execute($"select-flip {enemy} st 3").Success &&
+                !console.Execute("select-flip decline").Success &&
+                console.Queue.Trace.Count==count,"A06 pair requires legal targets");
+            check(Run(console,$"select-flip {enemy} field").Status==DuelScriptStatus.WaitingForDecision &&
+                !console.Execute("choices").Message.Contains($"{enemy} field"),"A06 pair: the second pick excludes the first");
+            check(Run(console,$"select-flip {enemy} st 0","state").Status==DuelScriptStatus.Completed &&
                 !console.HasPendingChoice && d.FieldSpells[enemy] is null && d.Spells[enemy,0] is null &&
-                (id==585?d.Graveyard(enemy):d.HandFor(enemy)).Select(c=>c.Id).SequenceEqual(new ushort[]{332,1056}),
+                (id==585?d.Graveyard(enemy):d.HandFor(enemy)).Select(c=>c.Id).Order().SequenceEqual(new ushort[]{332,1056}),
                 "A06 pair uses queued FIELD and S/T movements");
         }
     }

@@ -9,7 +9,7 @@ public static class AlphaDeck
         (439, 1), (1, 1), (73, 1), (1050, 1), // 7 Colored Fish, Mystical Elf, Giant Soldier, Neo
         (1123, 1), (421, 1),                  // Mystic Tomato (A10 BattleRecruiter), Jinzo #7
         (500, 1), (590, 1), (427, 1), (101, 1), // FLIP: Bug, Jar, Faith, Mask
-        (FlipEffectRules.FourStarredLadybugOfDoom, 1), (FlipEffectRules.Skelengel, 1),
+        (1338, 1), (539, 1),
         (Joey.Cards.DiceSpellEffects.GracefulDice, 1),
         (FusionRules.Polymerization, 1), (FusionRules.FusionGate, 1),
         (SpellTrapWipeRules.HarpiesFeatherDuster, 1),

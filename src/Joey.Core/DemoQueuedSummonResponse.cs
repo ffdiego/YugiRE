@@ -64,125 +64,29 @@ public sealed partial class DemoDuel
 
     private sealed partial class PrimitiveActionExecutor
     {
-        private PendingEffectDecision? flipDrawAfterSummonResponse;
         private (Card Card, IEnumerator<Joey.Cards.EffectStep> Steps)? flipStepsAfterSummonResponse;
-        private PendingCardSelection? cardSelectionAfterSummonResponse;
-        private (PendingFlipSpellTrapTargets Request, CardTarget Source)? pairAfterSummonResponse;
-        private (DemoFlipTarget Request, CardTarget Source)? monsterFlipAfterSummonResponse;
         private CardTarget? selfDestructAfterSummonResponse;
 
-        private void OpenAttackRestrictionAfterSummon(CardTarget source, int slot, Card card,
-            DemoMonsterEffectTrigger trigger)
+        private void FinishQueuedManualPosition(DemoMonsterPositionChange change, out string message)
         {
-            var request = new DemoFlipTarget(source.Side, slot, card, DemoFlipEffect.PreventMonsterAttack, trigger);
-            if (!duel.CurrentMonsterFlipCandidates(request).Any()) return;
-            if (duel.queuedSummonResponse is not null)
-                monsterFlipAfterSummonResponse = (request, source);
-            else
-                duel.PendingFlipTarget = request;
-        }
-
-        private void FinishQueuedManualPosition(DemoMonsterPositionChange change, bool resolveFlip, out string message)
-        {
-            duel.FinishManualPosition(change, resolveFlip, out message);
-            if (!change.FlipSummoned || duel.PendingSummonResponse is not { Summon.Kind: DemoSummonKind.Flip } response) return;
-
-            if (duel.PendingFlipTarget is { } monster)
-            {
-                if (monster.Trigger != DemoMonsterEffectTrigger.Flip || monster.Owner != change.Player ||
-                    monster.SourceZone != change.Zone || !ReferenceEquals(monster.SourceCard, change.Card) ||
-                    !duel.UsesQueuedMonsterFlipSelection(monster) ||
-                    !duel.TryCaptureCardTarget(change.Player, DuelZone.Monster, change.Zone, out var source))
-                    return;
-                monsterFlipAfterSummonResponse = (monster, source);
-                duel.PendingFlipTarget = null;
-            }
-            else if (duel.PendingFlipSpellTrapTargets is { } pair)
-            {
-                if (pair.Owner != change.Player || !ReferenceEquals(pair.Source, change.Card) ||
-                    !duel.UsesQueuedFlipSpellTrapSelection(pair) ||
-                    !duel.TryCaptureCardTarget(change.Player, DuelZone.Monster, change.Zone, out var source))
-                    return;
-                pairAfterSummonResponse = (pair, source);
-                duel.PendingFlipSpellTrapTargets = null;
-            }
-            else if (duel.PendingCardSelection is { } selection)
-            {
-                bool graveyardRecovery = selection.Source == CardSelectionSource.Graveyard &&
-                    duel.UsesQueuedHandSelection(selection);
-                bool bubonicRecruitment = selection.EffectResourceId == FlipEffectRules.BubonicVermin &&
-                    duel.UsesQueuedFieldSelection(selection);
-                if (selection.Owner != change.Player || selection.EffectResourceId != change.Card.Id ||
-                    !(graveyardRecovery || bubonicRecruitment)) return;
-                // Hold the original candidates until the Trap and linked removals finish.
-                // Destroying the source does not erase an already opened FLIP choice.
-                cardSelectionAfterSummonResponse = selection;
-                duel.PendingCardSelection = null;
-            }
-            duel.queuedSummonResponse = response;
-        }
-
-        private void ScheduleManualFlipDraw(PendingEffectDecision request, IActionCommandSink followups,
-            bool resumeSummonTriggers = false)
-        {
-            queueDrawDecision = request;
-            followups.ScheduleContinuation(_ => new([], answer =>
-            {
-                var selected = answer ?? throw new InvalidOperationException("Missing draw answer.");
-                return new([new RecordFlipDrawDecisionCommand(request.Owner, request.Id, selected)],
-                    resumeSummonTriggers ? _ => new([new FinishSummonFlipDrawCommand(request.Owner)]) : null);
-            }, request));
+            duel.FinishManualPosition(change, out message);
+            if (change.FlipSummoned && duel.PendingSummonResponse is { Summon.Kind: DemoSummonKind.Flip } response)
+                duel.queuedSummonResponse = response;
         }
 
         private void ContinueAfterSummonResponse(IActionCommandSink followups)
         {
-            if (flipStepsAfterSummonResponse is { } flip)
-            {
-                flipStepsAfterSummonResponse = null;
-                if (!duel.GameOver && !duel.FlipEffectsNegated)
-                    followups.ScheduleContinuation(_ => duel.RunSteps(flip.Card, flip.Steps));
-                return;
-            }
-            var draw = flipDrawAfterSummonResponse;
-            var selection = cardSelectionAfterSummonResponse;
-            var pair = pairAfterSummonResponse;
-            var monster = monsterFlipAfterSummonResponse;
+            var flip = flipStepsAfterSummonResponse;
             var selfDestruct = selfDestructAfterSummonResponse;
-            flipDrawAfterSummonResponse = null;
-            cardSelectionAfterSummonResponse = null;
-            pairAfterSummonResponse = null;
-            monsterFlipAfterSummonResponse = null;
+            flipStepsAfterSummonResponse = null;
             selfDestructAfterSummonResponse = null;
             if (!duel.GameOver && selfDestruct is { } target && duel.TryResolveCardTarget(target, out _, out _))
             {
                 followups.Enqueue(new DestroyCommand(target.Side, target));
                 return;
             }
-            if (!duel.GameOver && !duel.FlipEffectsNegated)
-            {
-                if (draw is not null)
-                {
-                    ScheduleManualFlipDraw(draw, followups, resumeSummonTriggers: true);
-                    return;
-                }
-                if (pair is { } choice && duel.CurrentFlipSpellTrapCandidates(choice.Request)
-                    .Take(PendingFlipSpellTrapTargets.RequiredCount).Count() == PendingFlipSpellTrapTargets.RequiredCount)
-                {
-                    duel.resumedSummonFlipPair = choice;
-                    duel.PendingFlipSpellTrapTargets = choice.Request;
-                }
-                if (selection is not null)
-                    duel.PendingCardSelection = selection;
-            }
-            if (!duel.GameOver && monster is { } targets && !duel.SuppressesQueuedMonsterSelection(targets.Request) &&
-                (targets.Request.Effect != DemoFlipEffect.PreventMonsterAttack ||
-                 duel.TryResolveCardTarget(targets.Source, out _, out _)) &&
-                (targets.Request.Effect == DemoFlipEffect.ReturnUpToTwo ||
-                 duel.CurrentMonsterFlipCandidates(targets.Request).Any()))
-            {
-                duel.resumedSummonMonsterFlip = targets;
-                duel.PendingFlipTarget = targets.Request;
-            }
+            if (flip is { } pending && !duel.GameOver && !duel.FlipEffectsNegated)
+                followups.ScheduleContinuation(_ => duel.RunSteps(pending.Card, pending.Steps));
         }
 
         private CommandResult ResolveSummonResponse(ResolveSummonResponseCommand command, IActionCommandSink followups)

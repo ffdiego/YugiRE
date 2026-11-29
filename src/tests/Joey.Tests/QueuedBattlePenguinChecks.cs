@@ -35,7 +35,7 @@ internal static class QueuedBattlePenguinChecks
         foreach(int choice in atk>1000?new[]{0,1}:new[]{0,1,2,3})
         {
             int owner=1-side;
-            var a=Monster(24,atk);var b=Monster(FlipEffectRules.PenguinSoldier);
+            var a=Monster(24,atk);var b=Monster(601);
             bool returnAttacker=(choice&1)!=0,returnDefender=(choice&2)!=0;
             bool destroyed=atk>1000;
             DemoDuel State()
@@ -129,7 +129,7 @@ internal static class QueuedBattlePenguinChecks
         foreach (int side in new[] { 0, 1 })
         {
             int owner = 1 - side;
-            var bouncer = Monster(FlipEffectRules.PenguinSoldier);
+            var bouncer = Monster(601);
             var attacker = Monster(24, 1400);
             var bystander = Monster(1351);
             DemoDuel State()
@@ -186,7 +186,7 @@ internal static class QueuedBattlePenguinChecks
             lq.Trace.Where(t=>t.Stage==ActionTraceStage.Executed).All(t=>t.Result?.Outcome==CommandOutcome.Applied),
             "A06 lethal damage skips target prompt (bounded terminal policy)");
 
-        var other=DemoDuel.FromPartialObservation(1,[],Slots(Monster(FlipEffectRules.ImmortalOfThunder),3),Slots(Monster(24),2),8000);
+        var other=DemoDuel.FromPartialObservation(1,[],Slots(Monster(461),3),Slots(Monster(24),2),8000);
         other.MonsterFaceDown[0,3]=other.DefensePosition[0,3]=true;
         var oq=other.CreatePrimitiveActionQueue();other.BeginBattle(out _);
         check(!other.TryQueueTargetedAttack(2,3,out _)&&oq.Trace.Count==0,"A06 other FLIPs still fail closed");

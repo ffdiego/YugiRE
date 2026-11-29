@@ -8,7 +8,7 @@ public sealed record DuelConsoleResult(bool Success, string Message, bool Enqueu
 /// The host must opt in and drive Queue.Tick; parsing never mutates duel state.</summary>
 public sealed partial class DuelConsoleSession
 {
-    public const string Help = "coin SIDE REGION COUNT BITS HIGHLIGHT | dice SIDE REGION INDEX | draw N [side] | damage N [side] | heal N [side] | destroy side slot | spawn ID side zone [slot [attack|defense|set]] | give NAME|ID | give-to SIDE NAME|ID | reset-summon | move side zone index dest [slot [attack|defense|set]] | move-id ID side zone index dest [slot [attack|defense|set]] | summon INDEX SLOT [tribute...] | summon-banish HAND SLOT attack|defense GRAVE [GRAVE [GRAVE]] | set INDEX [SLOT [tribute...]] | respond-summon pass|SIDE SLOT | respond-attack pass|SIDE SLOT | flip SLOT | position SLOT attack|defense | activate hand|set INDEX [SIDE field|SIDE spell SLOT|SIDE monster SLOT] | activate field | equip hand|set INDEX SIDE SLOT | ritual hand|set SPELL MONSTER SLOT attack|defense (hand|field INDEX)... | battle begin|end | turn draw|end | discard-end INDEX | attack SLOT direct|TARGET_SLOT | discard SIDE INDEX | send SIDE INDEX | state | diff | trace | decision ID accept|decline | choices | select-hand INDEX|decline | select-flip SIDE SLOT [SIDE SLOT]|decline | select-st-pair SIDE SLOT|field SIDE SLOT|field|decline | select-recruit INDEX SLOT|batch INDEX [INDEX]|decline | select-revive INDEX SLOT attack|set | help";
+    public const string Help = "coin SIDE REGION COUNT BITS HIGHLIGHT | dice SIDE REGION INDEX | draw N [side] | damage N [side] | heal N [side] | destroy side slot | spawn ID side zone [slot [attack|defense|set]] | give NAME|ID | give-to SIDE NAME|ID | reset-summon | move side zone index dest [slot [attack|defense|set]] | move-id ID side zone index dest [slot [attack|defense|set]] | summon INDEX SLOT [tribute...] | summon-banish HAND SLOT attack|defense GRAVE [GRAVE [GRAVE]] | set INDEX [SLOT [tribute...]] | respond-summon pass|SIDE SLOT | respond-attack pass|SIDE SLOT | flip SLOT | position SLOT attack|defense | activate hand|set INDEX [SIDE field|SIDE spell SLOT|SIDE monster SLOT] | activate field | equip hand|set INDEX SIDE SLOT | ritual hand|set SPELL MONSTER SLOT attack|defense (hand|field INDEX)... | battle begin|end | turn draw|end | discard-end INDEX | attack SLOT direct|TARGET_SLOT | discard SIDE INDEX | send SIDE INDEX | state | diff | trace | decision ID accept|decline | choices | select-hand INDEX|decline | select-flip SIDE SLOT|SIDE st SLOT|SIDE field|decline | select-revive INDEX SLOT attack|set | help";
     private readonly DemoDuel duel;
     private readonly Dictionary<ushort, Card> catalog;
     private string[]? baseline;
@@ -101,8 +101,6 @@ public sealed partial class DuelConsoleSession
         if (HasPendingChoice && !AllowsPendingChoiceInput(line)) return new(false, PendingChoicePrompt);
         if (op == "select-hand") return SelectHandCard(words);
         if (op == "select-flip") return SelectMonsterFlip(words);
-        if (op == "select-st-pair") return SelectSpellTrapPair(words);
-        if (op == "select-recruit") return SelectRecruitment(words);
         if (op == "select-revive") return SelectRevival(words);
         if (op == "respond-summon") return RespondToSummon(words);
         if (op == "respond-attack") return RespondToAttack(words);
@@ -246,9 +244,7 @@ public sealed partial class DuelConsoleSession
             : PendingAttackTrapResponse is not null ? operation is ("choices" or "respond-attack")
             : PendingHandSelection is not null ? operation is ("choices" or "select-hand")
             : HasPendingEndDiscard ? operation == "discard-end"
-            : duel.PendingCardChoice is not null || duel.PendingFlipTarget is not null ? operation is ("choices" or "select-flip")
-            : duel.PendingFlipSpellTrapTargets is not null ? operation is ("choices" or "select-st-pair")
-            : PendingFieldSelection is { Source: CardSelectionSource.Deck } ? operation is ("choices" or "select-recruit")
+            : duel.PendingCardChoice is not null ? operation is ("choices" or "select-flip")
             : PendingFieldSelection is { Source: CardSelectionSource.Graveyard } && operation is ("choices" or "select-revive");
     }
 
@@ -445,7 +441,7 @@ public sealed partial class DuelConsoleSession
             ? request.EligibleCards.Select(item => (item.SourceIndex,item.Card))
             : request.Source == CardSelectionSource.Deck
                 ? duel.QueuedDeckSearchCandidates(request).Select(item => (item.SourceIndex, item.Card))
-                : duel.QueuedGraveyardRecoveryCandidates(request).Select(item => (item.SourceIndex, item.Card));
+                : [];
         var lines = choices.Select(item => $"{item.SourceIndex}: {item.Card.Id}").ToArray();
         string prompt = $"Chooser {request.Owner}: side {request.SourceSide} {request.Source} → {request.Destination} (source indices):";
         if (request.MinSelections == 0) prompt += " select-hand decline is available.";
@@ -491,10 +487,8 @@ public sealed partial class DuelConsoleSession
             target = selected;
         }
 
-        string message;
-        bool accepted = fromDeck
-            ? duel.TryQueueDeckSearch(request, target, out message, ActionOrigin.Console)
-            : duel.TryQueueGraveyardRecovery(request, target, out message, ActionOrigin.Console);
+        string message = "Only a Deck search is a legacy hand selection.";
+        bool accepted = fromDeck && duel.TryQueueDeckSearch(request, target, out message, ActionOrigin.Console);
         return new(accepted, message, accepted);
     }
 
@@ -544,7 +538,7 @@ public sealed partial class DuelConsoleSession
         var rows = new List<string> {
             $"turn={duel.Turn} active={duel.ActivePlayer} phase={duel.Phase} main2={duel.IsMainPhase2} winner={duel.Winner?.ToString() ?? "-"} draw={duel.IsDraw}",
             $"queue busy={Queue.IsBusy} pending={Queue.PendingCount} active={Queue.Active?.Sequence.ToString() ?? "-"} decision={Queue.PendingDecision?.Id.ToString() ?? "-"} fault={Queue.Fault is not null}",
-            $"legacy choice: card={duel.PendingCardSelection is not null} flip={duel.PendingFlipTarget is not null} flipSpell={duel.PendingFlipSpellTrapTargets is not null} summon={duel.PendingSummonResponse is not null} attack={duel.PendingAttackResponse is not null} fusion={duel.PendingFusionSummon is not null} endDiscards={duel.PendingEndDiscards}"
+            $"legacy choice: card={duel.PendingCardSelection is not null} choice={duel.PendingCardChoice is not null} summon={duel.PendingSummonResponse is not null} attack={duel.PendingAttackResponse is not null} fusion={duel.PendingFusionSummon is not null} endDiscards={duel.PendingEndDiscards}"
         };
         string CardKey(int side, DuelZone zone, int index, Card? card) => card is null ? "-" :
             $"{card.Id}/{card.Index}#" + (duel.TryCaptureCardTarget(side, zone, index, out var target) ? target.Occurrence.Value.ToString(CultureInfo.InvariantCulture) : "?");

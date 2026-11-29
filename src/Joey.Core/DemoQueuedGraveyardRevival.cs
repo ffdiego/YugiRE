@@ -9,7 +9,6 @@ public sealed partial class DemoDuel
     private bool CanAdmitQueuedGraveyardRevival() =>
         !GameOver &&
         PendingCardSelection is { } request && (IsRevivalSpellRequest(request) && request.Owner == ActivePlayer && Phase == DemoPhase.Main) &&
-        PendingFlipTarget is null && PendingFlipSpellTrapTargets is null &&
         PendingSummonResponse is null && PendingAttackResponse is null &&
         PendingFusionSummon is null && !deferringFieldRemovalTriggers && PendingEndDiscards == 0;
 
