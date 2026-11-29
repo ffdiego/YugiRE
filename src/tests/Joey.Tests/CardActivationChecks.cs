@@ -117,6 +117,29 @@ internal static class CardActivationChecks
         CheckChoice(check);
         CheckSummonEvents(check);
         CheckBattleRecruit(check);
+        CheckMainPhaseChoices(check);
+    }
+
+    private static void CheckMainPhaseChoices(Action<bool, string> check)
+    {
+        const ushort ceasefire = 1150, kunai = 650, effectMonster = 427, normalMonster = 1;
+        var cease = SetAndWait(ceasefire, Slots(), Slots(Monster(effectMonster), Monster(normalMonster)), out _);
+        cease.MonsterFaceDown[1, 0] = cease.DefensePosition[1, 0] = true;
+        Activate(cease, check, "reveal");
+        check(!cease.MonsterFaceDown[1, 0] && cease.DefensePosition[1, 0] && cease.Life[1] == 8000 - 500,
+            "A10 reveal: face-down monsters turn face-up in place; damage counts Effect Monsters by catalog kind");
+
+        var chain = SetAndWait(kunai, Slots(Monster(46, 1000)), Slots(Monster(47, 1800)), out _);
+        Activate(chain, check, "two choices");
+        int answered = 0;
+        while (chain.PendingCardChoice is { } choice && answered < 3)
+        {
+            chain.TrySubmitCardChoice(choice, choice.Options[0].Target, out _, ActionOrigin.Test);
+            Drain(chain.Actions);
+            answered++;
+        }
+        check(answered == 2 && chain.DefensePosition[1, 0] && chain.AttackValue(0, 0) == 1500,
+            "A10 two choices: each pick applies its own step in order");
     }
 
     // A card-class OnSentToGraveyard recruit opens the shared Deck → Field selection.

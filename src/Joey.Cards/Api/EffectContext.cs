@@ -14,6 +14,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public EffectStep Damage(int side, int amount) => new Damage(side, amount);
     public EffectStep Destroy(FieldMonster monster) => new Destroy(monster);
     public EffectStep FlipFaceUpAttack(FieldMonster monster) => new FlipFaceUpAttack(monster);
+    public EffectStep RevealFaceUp(FieldMonster monster) => new RevealFaceUp(monster);
     public EffectStep DestroyInHandAndDeck(int side, Func<CardInfo, bool> filter) => new DestroyInHandAndDeck(side, filter);
 
     /// <summary>Let this card's owner pick a monster; <paramref name="cpuPrefers"/> ranks options for the CPU.</summary>

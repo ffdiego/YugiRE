@@ -3217,6 +3217,46 @@
       "limitations": [
         "Offered only for the opponent's Normal, Flip or Special Summons; the text also allows your own. Event-response window (native prompt events 0xA9-0xAE). No chains; no native comparison."
       ]
+    },
+    {
+      "id": "trap.reveal-all-burn-effect-monsters",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "Flip all face-down monsters face-up in place without FLIP effects; 500 damage per Effect Monster on the field"
+      ],
+      "status": "Partial",
+      "resourceIds": [
+        1150
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/Ceasefire.cs",
+        "src/Joey.Core/Effects/CardActivation.cs"
+      ],
+      "limitations": [
+        "Sandbox timing: activated from Set in the owner's Main Phase on a later turn; no activation in the opponent's turn or chains. Card class in Joey.Cards (A10); no native comparison.",
+        "Effect Monster means the versioned subtype Effect (monster-subtypes.json)."
+      ]
+    },
+    {
+      "id": "trap.shift-and-boost",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "Shift an opposing Attack Position monster to Defense; +500 ATK to one of your monsters"
+      ],
+      "status": "Partial",
+      "resourceIds": [
+        650
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/KunaiWithChain.cs",
+        "src/Joey.Core/Effects/CardChoice.cs"
+      ],
+      "limitations": [
+        "Sandbox timing: activated from Set in the owner's Main Phase on a later turn; no activation in the opponent's turn or chains. Card class in Joey.Cards (A10); no native comparison.",
+        "Each part is chosen whenever a monster qualifies (not skippable); the +500 ATK lasts while the monster stays on the field (text gives no duration)."
+      ]
     }
   ]
 }

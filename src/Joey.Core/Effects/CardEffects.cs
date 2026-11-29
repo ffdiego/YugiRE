@@ -7,7 +7,7 @@ internal static class CardEffects
 {
     public static CardInfo Info(Card card) =>
         new(card.Id, card.Name, card.IsMonster, card.Attack, card.Defense, card.Level,
-            (CardAttribute)(card.Properties >> 29 & 7));
+            (CardAttribute)(card.Properties >> 29 & 7), card.IsMonster ? MonsterSubtypeCatalog.Kind(card.Id) : MonsterKind.None);
 
     /// <summary>Steps of the card's "sent from the field to the Graveyard" effect.</summary>
     public static IReadOnlyList<EffectStep> SentFromFieldToGraveyard(Card card, int owner, bool destroyedByBattle) =>

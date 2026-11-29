@@ -8,8 +8,8 @@ internal sealed record ActivateCardCommand(int Side, CardTarget Source) : DuelCo
 /// <summary>The given player skips the Draw Phase of their next turn.</summary>
 internal sealed record SkipNextDrawPhaseCommand(int Side) : DuelCommand(Side);
 
-/// <summary>Turn a face-down monster face-up in Attack Position without its FLIP effect.</summary>
-internal sealed record RevealFaceUpAttackCommand(int Side, CardTarget Target) : DuelCommand(Side);
+/// <summary>Turn a face-down monster face-up without its FLIP effect, in Attack Position or in place.</summary>
+internal sealed record RevealFaceUpAttackCommand(int Side, CardTarget Target, bool ToAttack = true) : DuelCommand(Side);
 
 public sealed partial class DemoDuel
 {
@@ -122,6 +122,9 @@ public sealed partial class DemoDuel
             case FlipFaceUpAttack reveal:
                 return TryCaptureCardTarget(reveal.Monster.Side, DuelZone.Monster, reveal.Monster.Slot, out var hidden)
                     ? [new RevealFaceUpAttackCommand(reveal.Monster.Side, hidden)] : [];
+            case RevealFaceUp inPlace:
+                return TryCaptureCardTarget(inPlace.Monster.Side, DuelZone.Monster, inPlace.Monster.Slot, out var faceDown)
+                    ? [new RevealFaceUpAttackCommand(inPlace.Monster.Side, faceDown, ToAttack: false)] : [];
             case DestroyInHandAndDeck wipe:
                 return PlanHandAndDeckDestruction(wipe);
             case Joey.Cards.ChangePosition change:
@@ -216,10 +219,19 @@ public sealed partial class DemoDuel
 
     private CommandResult RevealFaceUpAttack(RevealFaceUpAttackCommand command)
     {
-        if (!TryResolveCardTarget(command.Target, out int slot, out _) ||
-            !MonsterFaceDown[command.Side, slot] || !DefensePosition[command.Side, slot])
-            return new(CommandOutcome.Skipped, "The monster is no longer face-down in Defense Position.");
-        CommitManualPosition(command.Side, slot, countsAsManualChange: false);
+        if (!TryResolveCardTarget(command.Target, out int slot, out var monster) ||
+            !MonsterFaceDown[command.Side, slot] || command.ToAttack && !DefensePosition[command.Side, slot])
+            return new(CommandOutcome.Skipped, "The monster is no longer face-down.");
+        if (command.ToAttack)
+        {
+            CommitManualPosition(command.Side, slot, countsAsManualChange: false);
+            return new(CommandOutcome.Applied);
+        }
+        // Face-up in place: same reveal presentation as a position change, position kept.
+        bool defense = DefensePosition[command.Side, slot];
+        MonsterFaceDown[command.Side, slot] = false;
+        MonsterWasFlipped[command.Side, slot] = true;
+        MonsterPositionChanged?.Invoke(new(command.Side, slot, monster, true, defense, false, defense));
         return new(CommandOutcome.Applied);
     }
 

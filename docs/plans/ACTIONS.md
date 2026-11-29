@@ -736,3 +736,15 @@ Validação: suíte ativa 51628 checks, 0 falhas; `scripts/alpha_smoke.sh 1 60`:
 60/60. As filas auxiliares continuam: esta fatia trocou a origem das regras
 (classe em vez de ID), não a coreografia das retomadas.
 
+### A10.8 — Tipo de monstro e revelação no lugar (29/11/2026)
+
+`CardInfo.Kind` (`MonsterKind`) lido de `monster-subtypes.json` por
+`MonsterSubtypeCatalog` (o antigo catálogo de Normais virou atalho). Passo
+`RevealFaceUp` (face-up mantendo a posição, sem FLIP, com o evento de mudança
+de posição para a apresentação). Ceasefire e Kunai with Chain (Partial)
+entraram no Alpha no lugar de Pot of Greed e de um Magician of Faith.
+
+Validação: `CardActivationChecks` (revelação no lugar e contagem por tipo; duas
+escolhas em sequência); suíte ativa 51632 checks, 0 falhas;
+`scripts/alpha_smoke.sh 1 60`: 60/60, 960 ataques, 92 escolhas da CPU admitidas.
+
