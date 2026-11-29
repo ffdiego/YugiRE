@@ -126,6 +126,12 @@ public sealed partial class DemoDuel
             return new(CommandOutcome.Rejected,"Targeted battle no longer satisfies pilot restrictions.");
 
         RecordBattleAttack(a.Target.Side, a.Slot, a.Card);
+        if (HasAttackerTrapOffers(command.Side))
+        {
+            queue.Enqueue(new OfferAttackerTrapsCommand(command.Side, command.Attacker, command.Defender));
+            return new(CommandOutcome.Applied, "Targeted attack declared; the attacker may activate a Trap.")
+                { TargetedAttack = new(a.Target, b.Target, a.Slot, b.Slot) };
+        }
         if (HasQueuedAttackResponseTrap(command.Side))
         {
             queue.Enqueue(new OpenAttackResponseCommand(command.Side, command.Attacker, command.Defender,

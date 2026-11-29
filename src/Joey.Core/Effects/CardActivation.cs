@@ -8,6 +8,9 @@ internal sealed record ActivateCardCommand(int Side, CardTarget Source) : DuelCo
 /// <summary>The given player skips the Draw Phase of their next turn.</summary>
 internal sealed record SkipNextDrawPhaseCommand(int Side) : DuelCommand(Side);
 
+/// <summary>Before an attack resolves, ask the attacker about their activatable Normal Traps.</summary>
+internal sealed record OfferAttackerTrapsCommand(int Side, CardTarget Attacker, CardTarget? Defender) : DuelCommand(Side);
+
 /// <summary>Turn a face-down monster face-up without its FLIP effect, in Attack Position or in place.</summary>
 internal sealed record RevealFaceUpAttackCommand(int Side, CardTarget Target, bool ToAttack = true) : DuelCommand(Side);
 
@@ -153,16 +156,41 @@ public sealed partial class DemoDuel
                 yield return target;
     }
 
-    // Event-response Traps answer their own events. A plain Normal Trap is also
-    // offered at any event whenever it can be activated, in either player's turn
-    // (maintainer observation of the original, 29/11/2026).
+    // Event-response Traps answer their own events. A plain Normal Trap is offered
+    // at events in the opponent's turn; in its owner's turn only when they attack
+    // (OfferAttackerTraps). Maintainer observation of the original, 29/11/2026.
     private bool OffersOnEvent(Card card, int side, DuelEventView e) => CardRegistry.For(card.Id) switch
     {
         EventResponseTrap trap => trap.RespondsTo(ActivationContext(card, side), e),
         AttackResponseTrap => false,
-        TrapCard trap => trap.CanActivate(ActivationContext(card, side)),
+        TrapCard trap => side != ActivePlayer && trap.CanActivate(ActivationContext(card, side)),
         _ => false,
     };
+
+    // The attacker's own Set Normal Traps that can be activated now.
+    private IEnumerable<CardTarget> AttackerTrapOffers(int side)
+    {
+        if (AreTrapsSuppressed) yield break;
+        for (int slot = 0; slot < 5; slot++)
+            if (Spells[side, slot] is { ClassCode: 21 } card && SpellFaceDown[side, slot] && spellSetTurn[side, slot] < Turn &&
+                CardRegistry.For(card.Id) is TrapCard trap and not (EventResponseTrap or AttackResponseTrap) &&
+                trap.CanActivate(ActivationContext(card, side)) &&
+                TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var target))
+                yield return target;
+    }
+
+    internal bool HasAttackerTrapOffers(int side) => AttackerTrapOffers(side).Any();
+
+    private CommandResult OfferAttackerTraps(OfferAttackerTrapsCommand command, IActionCommandSink followups)
+    {
+        DuelCommand Proceed() => HasQueuedAttackResponseTrap(command.Side)
+            ? new OpenAttackResponseCommand(command.Side, command.Attacker, command.Defender, ActionOrigin.Effect)
+            : new ContinueAttackCommand(command.Side, command.Attacker, command.Defender);
+        followups.ScheduleContinuation(start => AskEach(() => AttackerTrapOffers(command.Side),
+            (card, side) => CardRegistry.For(card.Id).OnActivate(ActivationContext(card, side)),
+            () => new([Proceed()]), []));
+        return new(CommandOutcome.Applied);
+    }
 
     private IEnumerable<EffectStep> EventSteps(Card card, int side, DuelEventView e) => CardRegistry.For(card.Id) switch
     {
@@ -177,27 +205,34 @@ public sealed partial class DemoDuel
     internal void OfferEventResponses(DuelEventView e, IActionCommandSink followups)
     {
         if (GameOver || !EventResponders(e).Any()) return;
-        followups.ScheduleContinuation(start => AskNextResponder(e, []));
+        followups.ScheduleContinuation(start => AskEach(() => EventResponders(e),
+            (card, side) => EventSteps(card, side, e), null, []));
     }
 
-    private ActionContinuationStep AskNextResponder(DuelEventView e, HashSet<CardTarget> asked)
+    /// <summary>
+    /// Ask each candidate Set Trap's owner in turn; on yes pay the card and run its
+    /// steps. <paramref name="after"/> continues once every candidate was asked.
+    /// </summary>
+    private ActionContinuationStep AskEach(Func<IEnumerable<CardTarget>> candidates,
+        Func<Card, int, IEnumerable<EffectStep>> steps, Func<ActionContinuationStep>? after, HashSet<CardTarget> asked)
     {
-        if (GameOver || EventResponders(e).Where(target => !asked.Contains(target)).Cast<CardTarget?>().FirstOrDefault() is not { } next ||
+        ActionContinuationStep Next() => AskEach(candidates, steps, after, asked);
+        if (GameOver || candidates().Where(target => !asked.Contains(target)).Cast<CardTarget?>().FirstOrDefault() is not { } next ||
             !TryResolveCardTarget(next, out _, out var card))
-            return new([]);
+            return after?.Invoke() ?? new([]);
         asked.Add(next);
         var request = new PendingEffectDecision(++nextEffectDecisionId, next.Side, card,
             EffectDecisionKind.ActivateCard, 0, Turn);
         return new([], answer =>
         {
-            if (answer != EffectDecisionAnswer.Accept) return AskNextResponder(e, asked);
+            if (answer != EffectDecisionAnswer.Accept) return Next();
             respondingCard = next;
             return new([new SendToGraveyardCommand(next.Side, next)], paid =>
             {
                 respondingCard = null;
                 if (GameOver || !TryResolveCardTarget(next with { Zone = DuelZone.Graveyard }, out _, out var spent))
-                    return AskNextResponder(e, asked);
-                return RunSteps(spent, EventSteps(spent, next.Side, e).GetEnumerator(), () => AskNextResponder(e, asked));
+                    return Next();
+                return RunSteps(spent, steps(spent, next.Side).GetEnumerator(), Next);
             });
         }, request);
     }

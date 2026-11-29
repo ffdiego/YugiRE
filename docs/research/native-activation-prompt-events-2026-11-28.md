@@ -91,7 +91,9 @@ Comportamento observado jogando o Joey original (não é evidência de assembly)
 
 - O prompt só aparece quando o jogador tem uma carta setada que pode ser
   ativada naquele momento.
-- Aparece nos turnos dos dois jogadores, inclusive depois das próprias ações.
+- No turno do oponente aparece em vários eventos. No próprio turno, para as
+  próprias armadilhas, só ao atacar (confirmado pelo mantenedor; o assembly
+  ainda não mostra onde essa condição é aplicada).
 - Na declaração de ataque oferece qualquer armadilha ativável; as que têm
   condição (ex.: Negate Attack, "quando o oponente declarar um ataque") só
   quando ela vale.
@@ -99,8 +101,8 @@ Comportamento observado jogando o Joey original (não é evidência de assembly)
   0xA9–0xCB; investigar).
 - Não há opção para desligar. O botão direito responde "não"; segurar o
   botão direito pula o prompt sem mostrá-lo. Com o prompt aberto, o clique
-  direito provavelmente anima o botão "Não" como se fosse pressionado
-  (a confirmar).
+  direito não acende o botão "Não": a caixa apenas faz a mesma animação de
+  saída de quando "Não" é clicado (confirmado).
 - Só o jogador humano é perguntado (coerente com a coleta 1: o construtor não
   roda na demonstração CPU × CPU).
 
@@ -111,15 +113,18 @@ equivalentes a esta lista; cada armadilha declara a quais eventos responde.
 
 Situação das hipóteses do C# após a observação do mantenedor:
 
-1. ~~Armadilhas normais só ao jogador que não está no turno~~: **corrigida**;
-   são oferecidas nos dois turnos.
+1. Armadilhas normais: no turno do oponente, a cada evento; no próprio turno,
+   só ao declarar ataque (`OfferAttackerTrapsCommand`, antes da janela do
+   defensor ou do combate). **Ajustada** à observação.
 2. Ordem entre os lados: irrelevante para o humano (só ele é perguntado); a
    CPU decide pela própria política.
 3. A janela abre apenas quando há carta elegível: **confirmada** por observação.
 4. Na declaração de ataque, qualquer armadilha ativável: **confirmada** por observação.
 
 Ainda sem demonstração: prompt na troca de fase; produtores das entradas
-0xA0–0xA2 (buffer secundário drenado por `FUN_005BC580`).
+0xA0–0xA2. O buffer drenado por `FUN_005BC580` mostrou ser o registro de replay
+(`FUN_00449D50`, chamado por `FUN_005B9170` e `FUN_005B93F0`), não a origem
+dos prompts. Fechar exige coleta dinâmica com jogador humano simulado.
 
 Coleta que fecha as quatro: Frida no original sob Proton com hook em
 `FUN_005B9170` (opcode, lado) e em `FUN_0040BE00` (evento e lado de cada

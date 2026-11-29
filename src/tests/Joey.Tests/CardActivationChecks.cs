@@ -148,8 +148,16 @@ internal static class CardActivationChecks
         var ownTurn = DemoDuel.FromPartialObservation(0, [Monster(42)], Slots(), Slots(), 8000,
             side0Deck: [Monster(30)], checkpoint: new DuelCheckpoint(3, DemoPhase.Main, Side0SetSpells: Slots(Trap(Draw))));
         check(ownTurn.TryQueueNormalPlacement(0, 0, faceDown: false, out _, origin: ActionOrigin.Test) &&
-              RunAnswering(ownTurn, EffectDecisionAnswer.Decline) == 1 && ownTurn.Spells[0, 0] is not null,
-            "A10 Normal Trap on event: also offered after its owner's own actions; declining keeps it Set");
+              RunAnswering(ownTurn, EffectDecisionAnswer.Accept) == 0 && ownTurn.Spells[0, 0] is not null,
+            "A10 Normal Trap on event: not offered after its owner's own summon");
+
+        // In its owner's turn a Normal Trap is offered when they attack, before the battle resolves.
+        var attacking = DemoDuel.FromPartialObservation(0, [], Slots(Monster(40, 1000)), Slots(), 8000,
+            side0Deck: [Monster(30)], checkpoint: new DuelCheckpoint(3, DemoPhase.Battle, Side0SetSpells: Slots(Trap(Draw))));
+        int before = attacking.HandFor(0).Count;
+        attacking.TryQueueAttack(0, -1, out _, ActionOrigin.Test);
+        check(RunAnswering(attacking, EffectDecisionAnswer.Accept) == 1 && attacking.HandFor(0).Count == before + 1 &&
+              attacking.Life[1] == 7000, "A10 Normal Trap on own attack: offered to the attacker, then the attack resolves");
     }
 
     private static void CheckMainPhaseChoices(Action<bool, string> check)

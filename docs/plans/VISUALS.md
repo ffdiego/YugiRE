@@ -933,7 +933,8 @@ original é a caixa de diálogo de sim/não do despachante de UI (`FUN_005BF9C0`
 tipo 1; ver [P002](../research/p002-native-decision-dispatch-2026-11-21.md)) com
 o texto do evento + dlg 0xCC. Observação do mantenedor: o botão direito
 responde "não" e segurá-lo pula o prompt (já implementado como entrada); com o
-prompt aberto, o clique direito parece animar o botão "Não" (a confirmar).
+prompt aberto, o clique direito não acende o botão "Não": a caixa só faz a
+animação de saída de quando "Não" é clicado (confirmado).
 Próximo: confirmar a animação e investigar a geometria/sprites da caixa pelo
 assembly antes de desenhar.
 

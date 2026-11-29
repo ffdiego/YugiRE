@@ -75,6 +75,12 @@ public sealed partial class DemoDuel
             !TryPlanQueuedDirectAttack(attack.Attacker,out int slot,out var card,out int damage,out _,out var stats))
             return new(CommandOutcome.Rejected,"Direct attack no longer satisfies pilot restrictions.");
         RecordBattleAttack(attack.Side, slot, card);
+        if (HasAttackerTrapOffers(attack.Side))
+        {
+            followups.Enqueue(new OfferAttackerTrapsCommand(attack.Side, attack.Attacker, null));
+            return new(CommandOutcome.Applied, "Direct attack declared; the attacker may activate a Trap.")
+                { DirectAttack = new(attack.Attacker, card.Id, slot, damage) };
+        }
         if (HasQueuedAttackResponseTrap(attack.Side))
         {
             followups.Enqueue(new OpenAttackResponseCommand(attack.Side, attack.Attacker, null,

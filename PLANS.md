@@ -148,7 +148,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [ ] **V30 — Vija / Destiny Board (004584C0).** Status: `Parcial`. Fechar Draw (+4 por Draw; flag final diverge do predicado inclusivo). [Detalhes](docs/plans/VISUALS.md#v30)
 - [ ] **V31 — Bust-up de reações do Joey.** Status: `Parcial`. Abertura, resultado e reaction07 de magia do Joey jogáveis no Alpha. Investigar invocações características e ampliar produtores confirmados. [Detalhes](docs/plans/VISUALS.md#v31)
 - [ ] **V32 — Viagem de equipamento (00456740).** Status: `Parcial`. Validar gate/despacho de equipamento (57) e comparar em janela a viagem de transferência e retorno de controle. [Detalhes](docs/plans/VISUALS.md#v32)
-- [ ] **V33 — Prompt nativo de ativação (sim/não).** Status: `Aguardando evidência`. Trocar o painel provisório pela caixa nativa (dlg 0xCC; despachante P002) com resposta pelo botão direito; confirmar a animação do "Não" no clique direito. [Detalhes](docs/plans/VISUALS.md#v33)
+- [ ] **V33 — Prompt nativo de ativação (sim/não).** Status: `Aguardando evidência`. Trocar o painel provisório pela caixa nativa (dlg 0xCC; despachante P002) com resposta pelo botão direito (sem acender o "Não"; animação de saída). [Detalhes](docs/plans/VISUALS.md#v33)
 
 ## Trilha AI
 
