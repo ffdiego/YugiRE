@@ -48,24 +48,33 @@ Mensagens relacionadas: 0x07/0x08 *"… is activated. Chain another card?"*,
 0xCD/0xCE (escolher carta para ativar/encadear), 0x107 *"Missed your chance!
 Cannot activate effect."*
 
-## Os eventos são entradas da fila nativa (29/11/2026)
+## O prompt é uma entrada da fila nativa (29/11/2026)
 
-`FUN_005B9170(opcode, a, b, c)` acrescenta uma entrada de 8 bytes à fila em
-`DAT_00A550A8` (até 0x100 entradas; 88 chamadores). `FUN_005B9470` é o
-despachante: `switch` sobre `DAT_00A550A0 & 0xFFF` (entrada ativa). Exemplos de
-produtores de eventos do prompt, com o lado no bit 15 do opcode:
+`FUN_005B9470` é o despachante da fila nativa: `switch` sobre o opcode da
+entrada ativa (`DAT_00A550A0 & 0xFFF`). O prompt de ativação (`FUN_0040BE00`) é
+o `case` dos opcodes **0xA0, 0xA1 e 0xA2**; os argumentos da entrada trazem o
+tipo de pedido (word alta de `DAT_00A550A0`), o **ID da mensagem do evento**
+(word baixa de `DAT_00A550A4`) e um argumento (word alta).
 
-| Produtor | Opcode | Evento |
-| --- | --- | --- |
-| `FUN_00576170` | 0xAE | Special Summon do oponente |
-| `FUN_005749B0` | 0xB2 | Posição mudou |
-| `FUN_005797E0` | 0xC6 | Compra |
-| `FUN_00583510` | 0xB1 | Alvo do ataque |
-| `FUN_004797E0` (via `FUN_00566420`) | 0xCB / 0xC9 | Monstro ao cemitério / descarte |
+**Correção:** uma versão anterior desta nota listava produtores com opcodes
+0xAE, 0xB2, 0xC6 e 0xB1 como eventos do prompt. Isso estava errado: são
+outros opcodes da fila (ex.: `FUN_00576170`, 0xAE, conta monstros e sorteia);
+a numeração apenas coincide com os IDs de mensagem.
 
-Logo, o prompt acontece quando a entrada do evento é executada na fila, depois
-das ações que a enfileiraram. É o mesmo modelo do C# (evento registrado pelo
-estado e oferecido depois do comando).
+Entradas chegam à fila por `FUN_005B9170` (88 chamadores, nenhum com opcode
+constante 0xA0–0xA2) e por `FUN_005B9370`, que só recebe o que
+`FUN_005BC580` drena de um buffer secundário (`FUN_00449DF0`). Os produtores
+das entradas de prompt ainda não foram identificados; o buffer secundário é o
+candidato.
+
+### Coleta dinâmica 1 — demonstração (29/11/2026)
+
+`scripts/proton_capture.sh scripts/regression/80-wine-prompt-events.gdb 240`
+(Proton 9.0 Beta, Xvfb 800×600, GDB com breakpoints de hardware em
+`FUN_005B9170` e `FUN_0040BE00`), duelo de demonstração CPU × CPU iniciado sem
+cliques. Em 240 s: **nenhuma** entrada em `FUN_0040BE00`; uma única entrada de
+opcode na faixa 0xA9–0xCB (0xB2, não relacionada ao prompt). Indica que o
+prompt é a interface do jogador humano e não roda entre duas CPUs.
 
 ## O que não está demonstrado
 

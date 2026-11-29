@@ -564,3 +564,13 @@ orientação, resource ID e o pedido `(7, 0x1000003A)`. A série de
 Draws inclui o contador de cena usado pelos seletores e o flag de
 bloqueio. O primeiro Draw esperado é 8 e o último sem som é 256.
 Registre o modo capturado e mantenha os logs em `scratch/`.
+
+## 80 — C06: eventos do prompt de ativação em Proton
+
+`scripts/proton_capture.sh scripts/regression/80-wine-prompt-events.gdb <segundos> [args do jogo]`
+sobe Xvfb e um prefixo descartável em `scratch/proton-capture.*`, copia o jogo,
+anexa o GDB ao processo confirmado pelo cwd e pelo mapeamento e grava JSONL em
+`probe.jsonl` (entradas de `FUN_005B9170` com opcode 0xA9–0xCB e entradas em
+`FUN_0040BE00`). Sem cliques roda a demonstração CPU × CPU. Resultado da
+primeira coleta: [native-activation-prompt-events](../../docs/research/native-activation-prompt-events-2026-11-28.md#coleta-dinâmica-1--demonstração-29112026).
+
