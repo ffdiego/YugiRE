@@ -1,4 +1,5 @@
 using Joey.Core;
+using Joey.LookAndFeel;
 using Raylib_cs;
 
 static partial class Game
@@ -6,6 +7,23 @@ static partial class Game
     // Presentation preference only. OFF declines optional costs rather than
     // silently accepting them; no native-CPU decision policy is claimed.
     private static EffectPromptMode optionalEffectPrompts = EffectPromptMode.Ask;
+
+    const string DialogPrefix = @"j\duel\dialog\";
+    // 0043E2D0 loads duel/dialog/button_?.txt; the English Joey uses 'e'.
+    const char DialogLocale = 'e';
+
+    sealed class YesNoDialogView(long decisionId, string text)
+    {
+        public long DecisionId { get; } = decisionId;
+        public string Text { get; } = text;
+        public NativeYesNoDialog Model { get; } = new();
+        public PresentationTickClock Clock { get; } = new();
+        public bool Submitted { get; set; }
+    }
+
+    static YesNoDialogView? yesNoDialog;
+    static IReadOnlyList<(string Name, int Value)>? dialogFrameEntries, dialogButtonEntries;
+    static bool dialogResourcesMissing;
 
     static bool ResolvePresentedDecision(long id, EffectDecisionAnswer answer)
     {
@@ -19,22 +37,181 @@ static partial class Game
         return false;
     }
 
+    // Native dlg texts with their @ colour tags (dlg_texteng.bin).
+    static string DecisionText(PendingEffectDecision request) => request.Kind switch
+    {
+        EffectDecisionKind.OptionalEffect => $"Activate the effect of @2{request.Source.Name}@0?", // 0xFA
+        EffectDecisionKind.ActivateCard =>
+            "Do you wish to @3activate@0 a @2Quick-play Spell@0 or @2Trap@0 card?", // 0xCC
+        _ => $"Do you wish to pay @3{request.LifePointCost}LP@0 to Special-Summon @2{request.Source.Name}@0 " +
+             "in your next @2Standby Phase@0?" // 0x48
+    };
+
+    static bool LoadDialogResources()
+    {
+        if (dialogFrameEntries is not null) return true;
+        if (dialogResourcesMissing) return false;
+        try
+        {
+            dialogFrameEntries = NativeDialogManifest.Parse(graphics.ReadText(DialogPrefix + "dialog.txt"));
+            dialogButtonEntries = NativeDialogManifest.Parse(
+                graphics.ReadText(DialogPrefix + $"button_{DialogLocale}.txt"))
+                .Select(e => (e.Name.Replace('?', DialogLocale), e.Value)).ToList();
+            if (dialogFrameEntries.Count < 2 || dialogButtonEntries.Count < 21)
+                throw new InvalidDataException("Unexpected dialog manifest layout.");
+            return true;
+        }
+        catch (Exception ex) when (ex is InvalidDataException or IOException or KeyNotFoundException or InvalidOperationException)
+        {
+            Console.Error.WriteLine("[dialog] legacy prompt fallback: " + ex.Message);
+            dialogFrameEntries = dialogButtonEntries = null;
+            dialogResourcesMissing = true;
+            return false;
+        }
+    }
+
+    static Texture2D DialogTexture(string name) => name.EndsWith(".bmp", StringComparison.OrdinalIgnoreCase)
+        ? graphics.CornerKeyedBitmapTexture(DialogPrefix + name)
+        : graphics.Texture(DialogPrefix + name);
+
+    /// <summary>Called while the Core waits for this side's yes/no decision.</summary>
     static void DrawEffectDecisionOverlay()
     {
         if (queuedDuel?.PendingDecision is not { } request) return;
+        if (!LoadDialogResources())
+        {
+            DrawLegacyEffectDecision(request);
+            return;
+        }
+        if (yesNoDialog is null || yesNoDialog.DecisionId != request.Id)
+            yesNoDialog = new YesNoDialogView(request.Id, DecisionText(request));
+    }
+
+    /// <summary>Runs every duel frame so the closing slide outlives the Core decision.</summary>
+    static void AdvanceAndDrawYesNoDialog(TimeSpan elapsed)
+    {
+        if (yesNoDialog is not { } view || dialogFrameEntries is null || dialogButtonEntries is null) return;
+        // Answered elsewhere (console, script, new duel): nothing native to close.
+        if (!view.Submitted && queuedDuel?.PendingDecision?.Id != view.DecisionId)
+        {
+            yesNoDialog = null;
+            return;
+        }
+        var model = view.Model;
+        var layout = MeasureYesNoDialog(view);
+
+        // Input is read once per render frame, before the native Updates.
+        if (model.Settled && !model.AnswerPending && !view.Submitted && !ConsoleCapturesInput)
+        {
+            model.SetHover(HoveredYesNoButton(layout));
+            // Capture 81: the cancel closes on the right-button release, without
+            // lighting "no". Holding it earlier skips the prompt (AdvanceQueuedDuel).
+            if (!debugOverlay.CapturesPointerPress && Raylib.IsMouseButtonReleased(MouseButton.Right))
+                model.Cancel();
+            else
+            {
+                if (PointerPressed(MouseButton.Left)) model.PointerDown();
+                if (Raylib.IsMouseButtonReleased(MouseButton.Left)) model.PointerUp();
+                if (Raylib.IsKeyPressed(KeyboardKey.Enter))
+                    model.Click(model.Hovered ?? NativeYesNoButton.Yes);
+            }
+        }
+
+        int updates = presentation.Style.PlayAnimations ? view.Clock.Advance(elapsed, presentation.Style) : 64;
+        for (int i = 0; i < updates && !model.Closed; i++)
+        {
+            model.Update();
+            // Instant profile: no Draw consumes the press counter, so do it here.
+            if (!presentation.Style.PlayAnimations) model.AfterButtonsDrawn();
+        }
+        // The answer is written when closing starts (0043E0A0 -> 005BFCC0).
+        if (model.Closing && !view.Submitted && model.Answer is bool yes)
+        {
+            view.Submitted = true;
+            if (ResolvePresentedDecision(view.DecisionId,
+                    yes ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline))
+                ClearDuelSelection();
+        }
+        if (model.Closed)
+        {
+            yesNoDialog = null;
+            return;
+        }
+        DrawYesNoDialog(view, layout);
+    }
+
+    readonly record struct YesNoLayout(int FrameHeight, int BaseWidth, int TextWidth, int TextHeight);
+
+    static YesNoLayout MeasureYesNoDialog(YesNoDialogView view)
+    {
+        var baseTexture = DialogTexture(dialogFrameEntries![0].Name);
+        var (width, height) = MeasureDialogText(view.Text, DialogTextWrapWidth(baseTexture.Width));
+        return new(NativeYesNoDialog.FrameHeight(height + NativeDialogText.BlockPadding),
+                   baseTexture.Width, width, height);
+    }
+
+    // 00488140/00487E70: text area width = base width - 2*areaX, wrapped at that minus 8.
+    static int DialogTextWrapWidth(int baseWidth) =>
+        baseWidth - 2 * (dialogFrameEntries![0].Value / 1000) - 8;
+
+    static NativeYesNoButton? HoveredYesNoButton(YesNoLayout layout)
+    {
+        foreach (var button in new[] { NativeYesNoButton.Yes, NativeYesNoButton.No })
+        {
+            int id = (int)button * 4;
+            var mask = DialogTexture(dialogButtonEntries![id].Name);
+            var (cx, cy) = NativeYesNoDialog.ButtonCenter(layout.FrameHeight,
+                dialogButtonEntries[id].Value, dialogButtonEntries[id + 1].Value);
+            var bounds = new Rectangle(cx - mask.Width / 2, cy - mask.Height / 2, mask.Width, mask.Height);
+            if (Hit(bounds)) return button;
+        }
+        return null;
+    }
+
+    static void DrawYesNoDialog(YesNoDialogView view, YesNoLayout layout)
+    {
+        var model = view.Model;
+        int offset = NativeYesNoDialog.VerticalOffset(model.Counter, effectCosine);
+        int centerY = NativeYesNoDialog.CenterY + offset;
+        var baseTexture = DialogTexture(dialogFrameEntries![0].Name);
+        var bottomTexture = DialogTexture(dialogFrameEntries[1].Name);
+        var rect = NativeYesNoDialog.BaseRect(centerY, layout.FrameHeight, baseTexture.Width,
+            dialogFrameEntries[0].Value);
+        Raylib.DrawTextureRec(baseTexture, new Rectangle(0, 0, rect.Width, Math.Min(rect.Height, baseTexture.Height)),
+            new System.Numerics.Vector2(rect.X, rect.Y), Color.White);
+        var (bx, by) = NativeYesNoDialog.BottomOrigin(centerY, layout.FrameHeight, baseTexture.Width,
+            dialogFrameEntries[1].Value);
+        Raylib.DrawTexture(bottomTexture, bx, by, Color.White);
+        if (!model.DrawsContents) return;
+
+        var (tx, ty) = NativeYesNoDialog.TextOrigin(layout.FrameHeight, layout.TextWidth);
+        DrawDialogText(view.Text, tx, ty, DialogTextWrapWidth(baseTexture.Width), model.RevealedUnits);
+        foreach (var button in new[] { NativeYesNoButton.Yes, NativeYesNoButton.No })
+        {
+            int id = (int)button * 4;
+            var mask = DialogTexture(dialogButtonEntries![id].Name);
+            var (cx, cy) = NativeYesNoDialog.ButtonCenter(layout.FrameHeight,
+                dialogButtonEntries[id].Value, dialogButtonEntries[id + 1].Value);
+            var face = DialogTexture(dialogButtonEntries[id + NativeYesNoDialog.FaceEntry(model.Face(button))].Name);
+            Raylib.DrawTexture(face, cx - mask.Width / 2, cy - mask.Height / 2, Color.White);
+            if (model.CircleFrame(button) is int frame)
+            {
+                var circle = DialogTexture(dialogButtonEntries[0x11 + frame].Name);
+                Raylib.DrawTexture(circle, cx - circle.Width / 2 + dialogButtonEntries[id + 2].Value,
+                    cy - circle.Height / 2, Color.White);
+            }
+        }
+        model.AfterButtonsDrawn();
+    }
+
+    static void DrawLegacyEffectDecision(PendingEffectDecision request)
+    {
+        // Diagnostic fallback when the DAT dialog bank is unavailable.
         bool activate = request.Kind == EffectDecisionKind.ActivateCard;
         bool optional = request.Kind == EffectDecisionKind.OptionalEffect;
         Raylib.DrawRectangle(238, 126, 535, 340, new Color(7, 15, 28, 250));
         Raylib.DrawRectangleLines(238, 126, 535, 340, Gold);
-        Label("OPTIONAL EFFECT", 258, 149, 22, Gold);
-        Label($"P{request.Owner + 1} - {request.Source.Name}", 258, 192, 17);
-        // Native dlg 0xCC wording for the event-response window.
-        // Native dlg 0xFA for an optional ("you can") effect.
-        Label(optional ? $"Activate the effect of {request.Source.Name}?" :
-              activate ? "Do you wish to activate a Quick-play Spell or Trap card?" : $"Pay {request.LifePointCost} LP to revive at your next Standby Phase?",
-            258, 224, 14);
-        if (!activate && !optional) Label($"LP: {duel.Life[request.Owner]}", 258, 259, 15);
-        // Original UI: a right click answers no to the activation prompt.
+        Label(NativeDialogText.Plain(DecisionText(request)), 258, 224, 14);
         if (activate && PointerPressed(MouseButton.Right))
         {
             if (ResolvePresentedDecision(request.Id, EffectDecisionAnswer.Decline)) ClearDuelSelection();
@@ -42,14 +219,46 @@ static partial class Game
         }
         if (Button(activate || optional ? "Activate" : "Pay LP", 258, 332, 205, 40))
         {
-            if (ResolvePresentedDecision(request.Id, EffectDecisionAnswer.Accept))
-                ClearDuelSelection();
+            if (ResolvePresentedDecision(request.Id, EffectDecisionAnswer.Accept)) ClearDuelSelection();
             return;
         }
-        if (Button("Decline", 490, 332, 205, 40))
+        if (Button("Decline", 490, 332, 205, 40) &&
+            ResolvePresentedDecision(request.Id, EffectDecisionAnswer.Decline))
+            ClearDuelSelection();
+    }
+}
+
+static partial class Game
+{
+    static int MeasureDialogRun(string text) => duelTheme.DialogTextFont() is Font font
+        ? (int)MathF.Ceiling(Raylib.MeasureTextEx(font, text, NativeDialogText.FontSize, 0).X)
+        : Raylib.MeasureText(text, NativeDialogText.FontSize);
+
+    static (int Width, int Height) MeasureDialogText(string text, int wrapWidth)
+    {
+        var lines = NativeDialogText.Wrap(text, wrapWidth, MeasureDialogRun);
+        int width = lines.Max(line => MeasureDialogRun(string.Concat(line.Select(run => run.Text)).TrimEnd()));
+        return (width, lines.Count * NativeDialogText.LineHeight);
+    }
+
+    static void DrawDialogText(string text, int x, int y, int wrapWidth, int revealedUnits)
+    {
+        // Lines are left-aligned inside the block centred on the full text width.
+        var lines = NativeDialogText.Reveal(
+            NativeDialogText.Wrap(text, wrapWidth, MeasureDialogRun), revealedUnits);
+        for (int i = 0; i < lines.Count; i++)
         {
-            if (ResolvePresentedDecision(request.Id, EffectDecisionAnswer.Decline))
-                ClearDuelSelection();
+            int cursor = x;
+            foreach (var run in lines[i])
+            {
+                var (r, g, b) = NativeDialogText.Color(run.Color);
+                var tint = new Color(r, g, b, (byte)255);
+                var position = new System.Numerics.Vector2(cursor, y + i * NativeDialogText.LineHeight);
+                if (duelTheme.DialogTextFont() is Font font)
+                    Raylib.DrawTextEx(font, run.Text, position, NativeDialogText.FontSize, 0, tint);
+                else Raylib.DrawText(run.Text, (int)position.X, (int)position.Y, NativeDialogText.FontSize, tint);
+                cursor += MeasureDialogRun(run.Text);
+            }
         }
     }
 }

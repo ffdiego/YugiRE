@@ -188,6 +188,10 @@ sealed class DatGraphics : IDisposable
     }
     public Texture2D Texture(string name) => Texture(name, NativeFieldAttributeFrame.ActiveOpacity);
 
+    /// <summary>A Latin-1 text resource (manifest) from the open DAT.</summary>
+    public string ReadText(string name) => System.Text.Encoding.Latin1.GetString(
+        (archive ?? throw new InvalidOperationException("No DAT open")).Read(name));
+
     // Separate cache entry: the same bitmap can also be drawn opaque.
     public Texture2D CornerKeyedBitmapTexture(string name)
     {

@@ -226,6 +226,12 @@
       "address": "00444490",
       "family": "Saída do banner de resultado",
       "status": "Pending"
+    },
+    {
+      "address": "0043FCE0",
+      "family": "Caixa de sim/não",
+      "status": "Partial",
+      "client": "src/Joey.App/EffectDecisionScreen.cs"
     }
   ]
 }

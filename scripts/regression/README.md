@@ -574,3 +574,20 @@ anexa o GDB ao processo confirmado pelo cwd e pelo mapeamento e grava JSONL em
 `FUN_0040BE00`). Sem cliques roda a demonstração CPU × CPU. Resultado da
 primeira coleta: [native-activation-prompt-events](../../docs/research/native-activation-prompt-events-2026-11-28.md#coleta-dinâmica-1--demonstração-29112026).
 
+
+## 81 — V33: caixa nativa de sim/não em Proton
+
+`YUGIRE_YESNO_ACTION=no|yes|right|none YUGIRE_YESNO_DLG=0xCC scripts/proton_capture.sh scripts/regression/81-wine-yesno-dialog-frames.gdb 150`
+
+O prompt humano não roda na demonstração. A probe usa uma vez a entrada de
+`FUN_005B9170`, que roda na thread principal, como ponto de chamada. Com
+`YUGIRE_YESNO_DLG`, ela chama `FUN_005BF800(id)`, ativa o tipo 1 e chama o
+despachante `005BF9C0`. Assim a caixa nativa abre com o texto real convertido.
+Sem `YUGIRE_YESNO_DLG`, a probe passa `YUGIRE_YESNO_TEXT` literal, já
+residente na memória.
+
+Cada Draw (`0043FCE0`) grava em JSONL o contador, a altura e o estado dos
+botões, além de um PNG. O PNG mostra o quadro anterior. A probe move o
+cursor e clica por XTest depois que a caixa assenta. Use `YUGIRE_DISPLAY` para
+rodar sessões em paralelo. Resultado:
+[v33-native-yesno-dialog](../../docs/research/v33-native-yesno-dialog-2026-11-29.md).

@@ -826,6 +826,7 @@ static partial class Game
             DrawAttackResponseOverlay();
             DrawEffectDecisionOverlay();
         }
+        AdvanceAndDrawYesNoDialog(frameElapsed);
         DrawConsoleLab();
     }
     static void DrawDuelDebug(bool selectingCard)

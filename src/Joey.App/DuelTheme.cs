@@ -13,7 +13,27 @@ sealed class DuelTheme : IDisposable
     public bool UsesNativeCardBack =>
         backEntry?.Equals(DatGraphics.DuelBack, StringComparison.OrdinalIgnoreCase) == true;
     public Font? Text { get; private set; }
-    private Font? nativeDetailRegular, nativeDetailBold;
+    private Font? nativeDetailRegular, nativeDetailBold, nativeDialog;
+    private bool nativeDialogTried;
+
+    /// <summary>
+    /// 00487E70 selects font 0040F650(1) = 00544B80 index 1 (Arial) for the
+    /// English locale, at 18 px (005630F0(0x12)). Arial-compatible system
+    /// fonts only; nothing is bundled.
+    /// </summary>
+    public Font? DialogTextFont()
+    {
+        if (Text is not null) return Text;
+        if (!nativeDialogTried)
+        {
+            nativeDialogTried = true;
+            // Capture 81 shows 2-px bold strokes with no antialiasing.
+            nativeDialog = LoadAvailableFont(NativeDialogText.FontSize, "arialbd.ttf", "Arial Bold.ttf",
+                "LiberationSans-Bold.ttf");
+            if (nativeDialog is Font font) nativeDialog = WithoutAntialiasing(font);
+        }
+        return nativeDialog;
+    }
 
     /// <summary>
     /// Native English Joey uses GDI fonts rather than duel/font/number.txt,
@@ -41,6 +61,22 @@ sealed class DuelTheme : IDisposable
             Console.WriteLine("[detail] Courier New-compatible system font unavailable; using raylib fallback.");
     }
 
+    /// <summary>Binarise glyph coverage at 50% so text has hard GDI-like edges.</summary>
+    private static unsafe Font WithoutAntialiasing(Font font)
+    {
+        var image = Raylib.LoadImageFromTexture(font.Texture);
+        Raylib.ImageFormat(ref image, PixelFormat.UncompressedR8G8B8A8);
+        var pixels = new Span<byte>(image.Data, image.Width * image.Height * 4);
+        for (int i = 3; i < pixels.Length; i += 4)
+            pixels[i] = pixels[i] >= 128 ? (byte)255 : (byte)0;
+        var texture = Raylib.LoadTextureFromImage(image);
+        Raylib.UnloadImage(image);
+        Raylib.UnloadTexture(font.Texture);
+        Raylib.SetTextureFilter(texture, TextureFilter.Point);
+        font.Texture = texture;
+        return font;
+    }
+
     private static Font? LoadAvailableFont(int size, params string[] names)
     {
         string windowsFonts = Path.Combine(
@@ -52,6 +88,8 @@ sealed class DuelTheme : IDisposable
             "/usr/share/fonts/truetype/liberation2",
             "/usr/share/fonts/truetype/liberation",
             "/usr/share/fonts/liberation-mono",
+            "/usr/share/fonts/liberation-sans-fonts",
+            "/usr/share/fonts/liberation-sans",
             "/usr/share/fonts/truetype/dejavu",
             "/usr/share/fonts/dejavu-sans-mono-fonts"
         ];

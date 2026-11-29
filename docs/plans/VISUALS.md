@@ -938,3 +938,29 @@ animação de saída de quando "Não" é clicado (confirmado).
 Próximo: confirmar a animação e investigar a geometria/sprites da caixa pelo
 assembly antes de desenhar.
 
+*Entregue (29/11/2026):* caixa nativa no lugar do painel provisório, nas três
+perguntas (0xFA, 0xCC e 0x48). Valores do assembly (`0043F740`, VT `005DAD68`,
+`004884C0`, `00488350`, `0043E9C0`) e do `dialog.txt`/`button_e.txt`,
+conferidos com a captura nativa do roteiro 81. Essa captura usa a caixa real
+injetada no despachante pela demonstração em Proton.
+
+Confirmados nas capturas:
+- 7 Draws de abertura (224 a 32) e o deslocamento em cosseno.
+- Base em (319, 227), H 74/96 e botões em (461, 318) e (589, 315).
+- 8 Draws do círculo de clique antes da resposta e 8 de fechamento.
+- Cancelamento ao soltar o botão direito, sem animar o "no".
+- Texto revelado token a token, paleta `@n` da tabela `005DD9AC` (ordem de
+  bytes conferida) e nenhum som.
+
+Testes: 12 checagens `V33:` em `NativeYesNoDialogChecks`. A comparação visual
+do App em Xvfb (Skelengel, clique no "no") não alcança Verified. O teste é
+sintético e a fonte diverge.
+
+Limitações: avanços horizontais do GDI cerca de 5% maiores que os do raylib,
+deslizar do cursor até o "yes" (`0047FCB0`), hover por máscara e navegação por
+teclado. [Pesquisa](../research/v33-native-yesno-dialog-2026-11-29.md).
+
+Próximo: avanços de glifo do GDI (Arial Bold 18) para o texto dos diálogos e
+deslizar do cursor. Os outros tipos do despachante (0, 2–9) reutilizam a mesma
+base `00487E70`.
+
