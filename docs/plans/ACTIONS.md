@@ -680,3 +680,21 @@ supressão do prompt não comparadas com o original (próxima coleta: Frida em
 `FUN_0040BE00` sob Proton). Próximo: eventos de invocação e cemitério e passos
 com escolha.
 
+### A10.5 — Escolhas com pausa e evento monstro → cemitério (28/11/2026)
+
+Passos `ChooseMonster` (pausa) e `Destroy`; evento `MonsterSentToGraveyard`
+(0xCB). `RunSteps` executa os passos da carta mantendo o enumerador: uma
+escolha abre `PendingCardChoice` (bloqueia outras ações) e a resposta
+(`TrySubmitCardChoice` → `ResolveCardChoiceCommand`) retoma o mesmo efeito;
+`Destroy` roda isolado para que os vínculos sigam o monstro. Eventos agora são
+registrados pelo estado (`RaiseEvent`) e oferecidos pelo executor depois de cada
+comando (`OfferRaisedEvents`), incluindo o dano. App: destaque azul e clique da
+seleção de alvo existente, legenda com o nome da carta. CPU: maior preferência
+dada pela carta. Michizure (Done) entrou no Alpha no lugar de um Mystical Elf.
+
+Validação: `CardActivationChecks` (pausa com opções e bloqueio, só opção listada
+admitida, retomada destrói o escolhido); suíte ativa 51621 checks, 0 falhas;
+`scripts/alpha_smoke.sh 1 60`: 60/60, 1277 ataques; log temporário em 20 seeds:
+23 respostas da Michizure, 23 escolhas. Próximo: absorver `queuedDeckSearches`
+e `queuedEffectDecisions` pelos passos com pausa; eventos de invocação.
+

@@ -584,6 +584,9 @@ internal static class DuelCommandValidation
                 break;
             case SkipNextDrawPhaseCommand:
                 break;
+            case ResolveCardChoiceCommand choice:
+                Target(choice.Target, choice.Target.Side, DuelZone.Monster);
+                break;
             default:
                 throw new ArgumentException("Unknown command or invalid arguments.", nameof(command));
         }

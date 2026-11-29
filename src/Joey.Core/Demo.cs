@@ -182,7 +182,7 @@ public sealed partial class DemoDuel
     public bool IsDraw { get; private set; } // Sandbox draw when both decks cannot complete Morphing Jar.
     public bool GameOver => Winner is not null || IsDraw;
     private bool ActionsBlocked => LegacyActionsBlocked || primitiveActionQueue.IsBusy;
-    private bool LegacyActionsBlocked => GameOver || PendingFlipTarget is not null ||
+    private bool LegacyActionsBlocked => GameOver || PendingFlipTarget is not null || PendingCardChoice is not null ||
         PendingFlipSpellTrapTargets is not null ||
         PendingCardSelection is not null || PendingSummonResponse is not null ||
         PendingAttackResponse is not null || PendingEffectDecision is not null ||
@@ -1222,6 +1222,7 @@ public sealed partial class DemoDuel
         bool previouslyFlipped = MonsterWasFlipped[p, z];
         int owner = OwnerOr(removed, p);
         graves[owner].Add(removed);
+        RaiseEvent(new(DuelEventKind.MonsterSentToGraveyard, owner, 0, destroyedByBattle, CardEffects.Info(removed)));
         ClearMonsterSlot(p, z, removeEquipment: !queueLinkedConsequences);
 
         // A separate sent-from-field-to-Graveyard effect. The legacy P065

@@ -558,7 +558,9 @@ static partial class Game
 
                 if (own && (attacker == zone || tributeZones.Contains(zone)))
                     Raylib.DrawRectangleLinesEx(monsterRect, 3, tributeZones.Contains(zone) ? Color.Red : Color.White);
-                if (duel.SelectedFlipTargets.Any(t => t.Player == player && t.Zone == zone))
+                if (duel.SelectedFlipTargets.Any(t => t.Player == player && t.Zone == zone) ||
+                    duel.PendingCardChoice is { } choiceHighlight &&
+                    choiceHighlight.Options.Any(option => option.Target.Side == player && option.Monster.Slot == zone))
                     Raylib.DrawRectangleLinesEx(monsterRect, 4, Color.SkyBlue);
                 if (duel.PendingFlipTarget is
                     { Effect: DemoFlipEffect.ReturnUpToTwo or DemoFlipEffect.ReturnOne } &&
@@ -591,7 +593,11 @@ static partial class Game
                 }
                 if (Hit(monsterRect))
                 {
-                    if (duel.PendingFlipTarget is { } flipRequest)
+                    if (duel.PendingCardChoice is { } cardChoice)
+                    {
+                        if (duel.TrySubmitCardChoice(cardChoice, player, zone, out message)) ClearDuelSelection();
+                    }
+                    else if (duel.PendingFlipTarget is { } flipRequest)
                     {
                         if (monster is not null)
                         {
@@ -804,6 +810,8 @@ static partial class Game
         DrawPhaseNotice();
         DrawLiveHelp(hoverUpdates, actionInput && !joeySpeaking && hoverCpuHand < 0 &&
             !selectingCard && !MotionBusy && !PhaseBusy && queuedDuel?.IsBusy == false, handHovered);
+        if (duel.PendingCardChoice is { } pendingChoice)
+            Label($"{pendingChoice.Source.Name}: select one monster", 10, 587, 11, Gold);
         if (duel.PendingFlipTarget is DemoFlipTarget flip)
         {
             string help = flip.Effect switch

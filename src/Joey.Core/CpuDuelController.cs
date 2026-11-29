@@ -51,7 +51,7 @@ public sealed class CpuDuelController
 
     /// <summary>Who owns the current blocking choice; null means ordinary turn play.</summary>
     public static int? PendingOwner(DemoDuel duel) =>
-        duel.PendingEffectDecision?.Owner ?? duel.PendingCardSelection?.Owner ??
+        duel.PendingCardChoice?.Owner ?? duel.PendingEffectDecision?.Owner ?? duel.PendingCardSelection?.Owner ??
         duel.PendingFlipSpellTrapTargets?.Owner ??
         duel.PendingFlipTarget?.Owner ?? duel.PendingFusionSummon?.Owner ??
         (duel.PendingSummonResponse is { } summon ? summon.EligibleTraps[0].Owner :
@@ -122,6 +122,12 @@ public sealed class CpuDuelController
             var trap = attack.EligibleTraps.FirstOrDefault(t => t.Owner == Player);
             return Act(CpuAction.Response, (out string m) =>
                 duel.TryQueueAttackResponse(attack, trap, out m, ActionOrigin.Cpu));
+        }
+        if (duel.PendingCardChoice is { } cardChoice)
+        {
+            var best = cardChoice.Options.MaxBy(option => cardChoice.CpuPreference(option.Monster))!;
+            return Act(CpuAction.Selection, (out string m) =>
+                duel.TrySubmitCardChoice(cardChoice, best.Target, out m, ActionOrigin.Cpu));
         }
         if (duel.PendingFusionSummon is { } fusion)
         {

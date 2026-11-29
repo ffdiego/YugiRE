@@ -7,6 +7,7 @@ internal static class CardActivationChecks
     private const ushort Draw = 1447, Life = 1092, SkipDraw = 1090, Positions = 1177;
     private const ushort GainOnAttack = 1098, WeakenAttacker = 1415; // AttackResponseTrap classes
     private const ushort BurnOnDamage = 1304, HealOnDamage = 1140;    // EventResponseTrap classes (DamageTaken)
+    private const ushort DestroyOnLoss = 1301;                        // EventResponseTrap with a choice (monster to GY)
 
     private static Card Trap(ushort id) => new(id, id, $"Trap {id}", "", 21u << 20);
     private static Card Monster(ushort id, int attack = 1000) =>
@@ -111,6 +112,34 @@ internal static class CardActivationChecks
         burn.TryQueueAttack(0, -1, out _, ActionOrigin.Test);
         RunAnswering(burn, EffectDecisionAnswer.Accept);
         check(burn.Life[1] == 8000 - 700 - 300, "A10 event response: additional copies in the Graveyard add to the effect");
+
+        CheckChoice(check);
+    }
+
+    // P1's monster is destroyed in battle; its Set Trap responds and its owner picks the monster to destroy.
+    private static void CheckChoice(Action<bool, string> check)
+    {
+        var duel = AttackFixture(DestroyOnLoss, Slots(Monster(41, 500)));
+        duel.TryQueueAttack(0, 0, out _, ActionOrigin.Test);
+        PendingCardChoice? opened = null;
+        for (int tick = 0; tick < 200 && (duel.Actions.IsBusy || duel.PendingCardChoice is not null); tick++)
+        {
+            if (duel.Actions.PendingDecision is { Kind: EffectDecisionKind.ActivateCard } decision)
+                duel.Actions.SubmitDecision(decision.Id, EffectDecisionAnswer.Accept);
+            if (!duel.Actions.IsBusy && duel.PendingCardChoice is { } choice)
+            {
+                opened = choice;
+                check(choice.Owner == 0 && choice.Options.Count == 1 && duel.Monsters[1, 0] is not null &&
+                      !duel.TryQueueEndTurn(out _), "A10 choice: the effect pauses with its options and blocks other actions");
+                check(!duel.TrySubmitCardChoice(choice, 1, 4, out _) &&
+                      duel.TrySubmitCardChoice(choice, choice.Options[0].Target, out _, ActionOrigin.Test),
+                    "A10 choice: only a listed option is admitted");
+            }
+            duel.Actions.Tick();
+        }
+        check(opened is not null && duel.PendingCardChoice is null && duel.Monsters[1, 0] is null &&
+              duel.Graveyard(1).Count == 1 && duel.Graveyard(0).Select(c => c.Id).Order().SequenceEqual(new ushort[] { 41, DestroyOnLoss }.Order()),
+            "A10 choice: the effect resumes after the answer and destroys the chosen monster");
     }
 
     // P2 attacks in Battle Phase; P1 holds a Trap Set on an earlier turn.

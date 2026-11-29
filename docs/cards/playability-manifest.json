@@ -3159,6 +3159,25 @@
         "Event-response window after Life Point damage (native prompt event 0xB9/0xBD): the owner is asked; on yes the card is paid, then its steps run. No chains. Card class in Joey.Cards (A10); no native comparison.",
         "\"the Graveyard\" read as the owner's Graveyard (conservative)."
       ]
+    },
+    {
+      "id": "trap.monster-to-graveyard-destroy",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "When your monster goes from the field to the Graveyard: destroy 1 chosen monster on the field"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1301
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/Michizure.cs",
+        "src/Joey.Core/Effects/CardChoice.cs"
+      ],
+      "limitations": [
+        "Event-response window after a monster is sent from the field to the Graveyard (native prompt event 0xCB), by battle, effect or Tribute. The owner chooses through the queued card choice. No chains. Card class in Joey.Cards (A10); no native comparison."
+      ]
     }
   ]
 }

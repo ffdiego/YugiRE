@@ -1,0 +1,93 @@
+using Joey.Cards;
+
+namespace Joey.Core;
+
+/// <summary>One monster a player may pick for a card's choice step.</summary>
+public sealed record CardChoiceOption(CardTarget Target, FieldMonster Monster);
+
+/// <summary>A card effect waiting for its chooser to pick a monster (A10).</summary>
+public sealed record PendingCardChoice(long Id, int Owner, Card Source, IReadOnlyList<CardChoiceOption> Options,
+    Func<FieldMonster, int> CpuPreference);
+
+/// <summary>The chooser's answer to a pending card choice.</summary>
+internal sealed record ResolveCardChoiceCommand(int Side, long ChoiceId, CardTarget Target) : DuelCommand(Side);
+
+public sealed partial class DemoDuel
+{
+    public PendingCardChoice? PendingCardChoice { get; private set; }
+
+    // Where the paused effect resumes once the choice is answered.
+    private (Card Source, ChooseMonster Step, IEnumerator<EffectStep> Steps, Func<ActionContinuationStep>? After)? cardChoiceResume;
+    private long nextCardChoiceId;
+    private bool admittingCardChoice;
+
+    // Card events raised by state changes; the executor offers responses after each command.
+    private readonly List<DuelEventView> raisedEvents = [];
+
+    private void RaiseEvent(DuelEventView e) => raisedEvents.Add(e);
+
+    internal void OfferRaisedEvents(IActionCommandSink followups)
+    {
+        if (raisedEvents.Count == 0) return;
+        var events = raisedEvents.ToArray();
+        raisedEvents.Clear();
+        foreach (var e in events) OfferEventResponses(e, followups);
+    }
+
+    private List<CardChoiceOption> ChoiceOptions(ChooseMonster choose)
+    {
+        var options = new List<CardChoiceOption>();
+        foreach (var monster in Board().Monsters)
+            if (!IsMarkedForBattleDestruction(monster.Side, monster.Slot) && choose.Filter(monster) &&
+                TryCaptureCardTarget(monster.Side, DuelZone.Monster, monster.Slot, out var target))
+                options.Add(new(target, monster));
+        return options;
+    }
+
+    private ActionContinuationStep OpenCardChoice(Card source, ChooseMonster choose, IReadOnlyList<CardChoiceOption> options,
+        IEnumerator<EffectStep> steps, Func<ActionContinuationStep>? after)
+    {
+        PendingCardChoice = new(++nextCardChoiceId, choose.Chooser, source, options, choose.CpuPreference);
+        cardChoiceResume = (source, choose, steps, after);
+        return new([]);
+    }
+
+    internal bool CanAdmitCardChoice() => PendingCardChoice is not null && admittingCardChoice;
+
+    /// <summary>Answer the pending choice with one of its options.</summary>
+    public bool TrySubmitCardChoice(PendingCardChoice choice, CardTarget target, out string message,
+        ActionOrigin origin = ActionOrigin.Player)
+    {
+        message = "Choose one of the highlighted monsters.";
+        if (!ReferenceEquals(PendingCardChoice, choice) || primitiveActionQueue is not { IsBusy: false } queue ||
+            !choice.Options.Any(option => option.Target == target))
+            return false;
+        admittingCardChoice = true;
+        try { queue.Enqueue(new ResolveCardChoiceCommand(choice.Owner, choice.Id, target), origin); }
+        finally { admittingCardChoice = false; }
+        message = "Choice admitted.";
+        return true;
+    }
+
+    public bool TrySubmitCardChoice(PendingCardChoice choice, int side, int slot, out string message,
+        ActionOrigin origin = ActionOrigin.Player)
+    {
+        message = "Choose one of the highlighted monsters.";
+        return TryCaptureCardTarget(side, DuelZone.Monster, slot, out var target) &&
+            TrySubmitCardChoice(choice, target, out message, origin);
+    }
+
+    private CommandResult ResolveCardChoice(ResolveCardChoiceCommand command, IActionCommandSink followups)
+    {
+        if (PendingCardChoice is not { } choice || choice.Id != command.ChoiceId || cardChoiceResume is not { } resume ||
+            choice.Options.FirstOrDefault(option => option.Target == command.Target) is not { } picked)
+            return new(CommandOutcome.Rejected, "No matching pending choice.");
+        PendingCardChoice = null;
+        cardChoiceResume = null;
+        // The pick is re-read now: the monster may have changed since the choice opened.
+        resume.Step.Chosen = TryResolveCardTarget(picked.Target, out int slot, out var monster)
+            ? Monster(picked.Target.Side, slot, monster) : null;
+        followups.ScheduleContinuation(answer => RunSteps(resume.Source, resume.Steps, resume.After));
+        return new(CommandOutcome.Applied);
+    }
+}

@@ -10,7 +10,11 @@ public enum DuelEventKind
 {
     /// <summary>A player's Life Points were reduced (0xB9 battle / 0xBD effect).</summary>
     DamageTaken,
+
+    /// <summary>A monster on the field was sent to its owner's Graveyard (0xCB).</summary>
+    MonsterSentToGraveyard,
 }
 
-/// <summary>An event as card code sees it. <see cref="Side"/> is the player it happened to.</summary>
-public sealed record DuelEventView(DuelEventKind Kind, int Side, int Amount, bool ByBattle);
+/// <summary>An event as card code sees it. <see cref="Side"/> is the player it happened to
+/// (for a monster, its owner); <see cref="Card"/> is the card involved, if any.</summary>
+public sealed record DuelEventView(DuelEventKind Kind, int Side, int Amount, bool ByBattle, CardInfo? Card = null);

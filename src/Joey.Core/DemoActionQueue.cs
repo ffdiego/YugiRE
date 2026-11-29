@@ -46,7 +46,8 @@ public sealed partial class DemoDuel
                 admittingQueuedDeckRecruitment && CanAdmitQueuedDeckRecruitment() ||
                 admittingQueuedFusion && CanAdmitQueuedFusion() ||
                 admittingQueuedSummonResponse && CanAdmitQueuedSummonResponse() ||
-                admittingQueuedAttackResponse && CanAdmitQueuedAttackResponse()) &&
+                admittingQueuedAttackResponse && CanAdmitQueuedAttackResponse() ||
+                CanAdmitCardChoice()) &&
                 (PendingEndDiscards == 0 || admittingQueuedEndDiscard && CanAdmitQueuedEndDiscard()));
 
     /// <summary>
@@ -379,6 +380,16 @@ public sealed partial class DemoDuel
 
         public CommandResult Execute(DuelCommand command, IActionCommandSink followups)
         {
+            var result = ExecuteCommand(command, followups);
+            // Events raised by this command open the native "activate a card?" window.
+            duel.OfferRaisedEvents(followups);
+            return result;
+        }
+
+        private CommandResult ExecuteCommand(DuelCommand command, IActionCommandSink followups)
+        {
+            if (command is ResolveCardChoiceCommand cardChoice)
+                return duel.ResolveCardChoice(cardChoice, followups);
             if (command is PrepareFusionSummonCommand prepareFusion)
                 return PrepareFusionSummon(prepareFusion, followups);
             if (command is FinishFusionSummonCommand finishFusion)
@@ -602,7 +613,7 @@ public sealed partial class DemoDuel
                 case DamageCommand damage:
                     duel.ChangeLife(damage.Side, -damage.Amount, damage.DeferDuelResult);
                     if (damage.Amount > 0 && !damage.DeferDuelResult)
-                        duel.OfferEventResponses(new(DuelEventKind.DamageTaken, damage.Side, damage.Amount, ByBattle: false), followups);
+                        duel.RaiseEvent(new(DuelEventKind.DamageTaken, damage.Side, damage.Amount, ByBattle: false));
                     if (flipBanish is { } paid && paid.Removed.Count == paid.Required &&
                         damage.Side == 1 - paid.Owner && damage.Amount == FlipBanishBurnRules.BurnDamage)
                         paid.DamageApplied = true;

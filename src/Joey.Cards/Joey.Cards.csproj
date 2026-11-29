@@ -4,4 +4,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- The engine fills choice results (ChooseMonster.Chosen); card code only reads them. -->
+    <InternalsVisibleTo Include="Joey.Core" />
+  </ItemGroup>
 </Project>

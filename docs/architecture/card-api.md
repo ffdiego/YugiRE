@@ -56,7 +56,7 @@ toda classe com `[CardId]`. Monstro sem efeito não precisa de classe.
 | `OnSentToGraveyard` (do campo) | `SearchDeckToHand` | Sangan, Witch of the Black Forest |
 | `CanActivate` + `OnActivate` (`TrapCard`) | `Draw`, `GainLifePoints`, `SkipNextDrawPhase`, `ChangePosition`, `ChangeStats` | Jar of Greed, Gift of the Mystical Elf, Time Seal, Windstorm of Etaqua |
 | `OnOpponentAttack` (`AttackResponseTrap`) | os mesmos; o ataque continua depois | Enchanted Javelin, Mask of Weakness |
-| `RespondsTo` + `OnEvent` (`EventResponseTrap`) | os mesmos e `Damage` | Attack and Receive, Numinous Healer (`DamageTaken`) |
+| `RespondsTo` + `OnEvent` (`EventResponseTrap`) | os mesmos, `Damage`, `ChooseMonster`, `Destroy` | Attack and Receive, Numinous Healer (`DamageTaken`); Michizure (`MonsterSentToGraveyard`) |
 
 `EventResponseTrap` responde aos eventos que, no original, abrem o prompt
 "quer ativar uma Quick-play ou armadilha?" ([lista nativa](../research/native-activation-prompt-events-2026-11-28.md)).
@@ -64,6 +64,33 @@ toda classe com `[CardId]`. Monstro sem efeito não precisa de classe.
 `DamageTaken`. Depois do evento, a engine pergunta ao dono de cada armadilha
 elegível; no sim, paga a carta e roda os passos. `ctx.AdditionalCopiesInGraveyard()`
 conta as outras cópias no cemitério do dono.
+
+### Escolhas
+
+`ctx.ChooseMonster(filtro, preferênciaDaCpu)` pausa o efeito até o dono
+escolher (clique no App, maior preferência na CPU). Depois do `yield return`,
+`Chosen` tem o monstro escolhido, já relido no estado atual (ou `null` se
+nenhum servia). Exemplo:
+
+```csharp
+// "You can activate this card when your monster is sent from the field to the Graveyard.
+// Destroy 1 monster on the field."
+[CardId(1301)]
+public sealed class Michizure : EventResponseTrap
+{
+    public override bool RespondsTo(EffectContext ctx, DuelEventView e) =>
+        e is { Kind: DuelEventKind.MonsterSentToGraveyard } && e.Side == ctx.Owner &&
+        ctx.Board.Monsters.Count > 0;
+
+    public override IEnumerable<EffectStep> OnEvent(EffectContext ctx, DuelEventView e)
+    {
+        var pick = ctx.ChooseMonster(_ => true,
+            monster => monster.Side == ctx.Opponent ? monster.Attack : -10000 - monster.Attack);
+        yield return pick;
+        if (pick.Chosen is { } target) yield return ctx.Destroy(target);
+    }
+}
+```
 
 `AttackResponseTrap` só é ativada quando o oponente declara um ataque. A
 carta recebe o `AttackView` (atacante e alvo, com ATK/DEF atuais); depois dos

@@ -18,6 +18,20 @@ public sealed record GainLifePoints(int Side, int Amount) : EffectStep;
 /// <summary>A player takes direct damage.</summary>
 public sealed record Damage(int Side, int Amount) : EffectStep;
 
+/// <summary>
+/// The chooser picks one monster on the field matching <see cref="Filter"/>. The
+/// duel pauses until the player (or CPU, by <see cref="CpuPreference"/>, highest
+/// first) answers; then <see cref="Chosen"/> holds the pick. Null when nothing matched.
+/// </summary>
+public sealed record ChooseMonster(int Chooser, Func<FieldMonster, bool> Filter, Func<FieldMonster, int> CpuPreference)
+    : EffectStep
+{
+    public FieldMonster? Chosen { get; internal set; }
+}
+
+/// <summary>Destroy a monster on the field (it goes to its owner's Graveyard).</summary>
+public sealed record Destroy(FieldMonster Monster) : EffectStep;
+
 /// <summary>A player skips the Draw Phase of their next turn.</summary>
 public sealed record SkipNextDrawPhase(int Side) : EffectStep;
 

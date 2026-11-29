@@ -11,6 +11,11 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public EffectStep Draw(int side, int count = 1) => new Draw(side, count);
     public EffectStep GainLifePoints(int side, int amount) => new GainLifePoints(side, amount);
     public EffectStep Damage(int side, int amount) => new Damage(side, amount);
+    public EffectStep Destroy(FieldMonster monster) => new Destroy(monster);
+
+    /// <summary>Let this card's owner pick a monster; <paramref name="cpuPrefers"/> ranks options for the CPU.</summary>
+    public ChooseMonster ChooseMonster(Func<FieldMonster, bool> filter, Func<FieldMonster, int> cpuPrefers) =>
+        new(Owner, filter, cpuPrefers);
 
     /// <summary>Copies of this card in the owner's Graveyard other than this one (it is paid before its steps).</summary>
     public int AdditionalCopiesInGraveyard() =>

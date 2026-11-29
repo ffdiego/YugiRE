@@ -198,13 +198,16 @@ public sealed partial class DemoDuel
             attackTrapSpent = false;
             if (followups is not IActionBatchSink queue)
                 return new(CommandOutcome.Rejected, "Attack response requires a batch.");
-            var commands = new List<DuelCommand>();
+            ActionContinuationStep Continue() =>
+                new([new ContinueAttackCommand(payment.Attacker, payment.AttackerTarget!.Value, payment.DefenderTarget)]);
             if (spent && !duel.GameOver &&
                 duel.TryResolveCardTarget(command.Source with { Zone = DuelZone.Graveyard }, out _, out var card) &&
                 CardRegistry.For(card.Id) is AttackResponseTrap trap)
-                commands.AddRange(duel.PlanSteps(trap.OnOpponentAttack(duel.ActivationContext(card, command.Side), attack)));
-            commands.Add(new ContinueAttackCommand(payment.Attacker, payment.AttackerTarget!.Value, payment.DefenderTarget));
-            queue.EnqueueBatch(commands);
+            {
+                var steps = trap.OnOpponentAttack(duel.ActivationContext(card, command.Side), attack).GetEnumerator();
+                queue.ScheduleContinuation(effect => duel.RunSteps(card, steps, Continue));
+            }
+            else queue.ScheduleContinuation(effect => Continue());
             return new(CommandOutcome.Applied);
         }
 

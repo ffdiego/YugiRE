@@ -58,55 +58,72 @@ public sealed partial class DemoDuel
             // Effects run only once the card has really been paid for.
             if (GameOver || !TryResolveCardTarget(command.Source with { Zone = DuelZone.Graveyard }, out _, out var spent))
                 return new([]);
-            var steps = CardRegistry.For(spent.Id).OnActivate(ActivationContext(spent, command.Side));
-            return new(PlanSteps(steps));
+            return RunSteps(spent, CardRegistry.For(spent.Id).OnActivate(ActivationContext(spent, command.Side)).GetEnumerator());
         });
         return new(CommandOutcome.Applied);
     }
 
-    /// <summary>Translate card steps into queued commands, one per visible event.</summary>
-    internal IReadOnlyList<DuelCommand> PlanSteps(IEnumerable<EffectStep> steps)
+    /// <summary>
+    /// Run a card's steps as queued commands, one visible event per command. A
+    /// choice pauses the effect (the enumerator keeps its place) until it is
+    /// answered; a destruction runs on its own so its linked cards follow it.
+    /// <paramref name="after"/> continues once the whole effect is done.
+    /// </summary>
+    internal ActionContinuationStep RunSteps(Card source, IEnumerator<EffectStep> steps,
+        Func<ActionContinuationStep>? after = null)
     {
-        var plan = new CommandPlan();
         var commands = new List<DuelCommand>();
-        foreach (var step in steps)
+        ActionContinuation? Resume() => resumed => RunSteps(source, steps, after);
+        while (!GameOver && steps.MoveNext())
         {
-            switch (step)
+            switch (steps.Current)
             {
-                case Joey.Cards.Draw draw:
-                    plan.Draw(draw.Side, draw.Count);
-                    break;
-                case GainLifePoints gain:
-                    plan.ChangeLifePoints(gain.Side, gain.Amount);
-                    break;
-                case Joey.Cards.Damage damage:
-                    plan.ChangeLifePoints(damage.Side, -damage.Amount);
-                    break;
-                case SkipNextDrawPhase skip:
-                    commands.AddRange(plan.Commands);
-                    plan = new CommandPlan();
-                    commands.Add(new SkipNextDrawPhaseCommand(skip.Side));
-                    break;
-                case ChangeStats stats:
-                    commands.AddRange(plan.Commands);
-                    plan = new CommandPlan();
-                    if (TryCaptureCardTarget(stats.Monster.Side, DuelZone.Monster, stats.Monster.Slot, out var statTarget))
-                        commands.Add(new ApplyStatChangeCommand(stats.Monster.Side, statTarget, stats.Attack, stats.Defense,
-                            stats.UntilEndOfTurn));
-                    break;
-                case Joey.Cards.ChangePosition change:
-                    commands.AddRange(plan.Commands);
-                    plan = new CommandPlan();
-                    if (TryCaptureCardTarget(change.Monster.Side, DuelZone.Monster, change.Monster.Slot, out var target))
-                        commands.Add(new ChangePositionByFlipCommand(change.Monster.Side, target, !change.Monster.InDefensePosition,
-                            FromPositionSpell: true));
-                    break;
+                case ChooseMonster choose:
+                    var options = ChoiceOptions(choose);
+                    if (options.Count == 0) { choose.Chosen = null; continue; }
+                    return new(commands, opened => OpenCardChoice(source, choose, options, steps, after));
+                case Joey.Cards.Destroy destroy:
+                    if (!TryCaptureCardTarget(destroy.Monster.Side, DuelZone.Monster, destroy.Monster.Slot, out var doomed))
+                        continue;
+                    if (commands.Count > 0) return new(commands, flushed =>
+                        new([new DestroyCommand(doomed.Side, doomed)], Resume()));
+                    return new([new DestroyCommand(doomed.Side, doomed)], Resume());
                 default:
-                    throw new NotSupportedException($"Effect step {step.GetType().Name} is not supported on activation yet.");
+                    commands.AddRange(PlanStep(steps.Current));
+                    break;
             }
         }
-        commands.AddRange(plan.Commands);
-        return commands;
+        return new(commands, after is null ? null : finished => after());
+    }
+
+    private IReadOnlyList<DuelCommand> PlanStep(EffectStep step)
+    {
+        var plan = new CommandPlan();
+        switch (step)
+        {
+            case Joey.Cards.Draw draw:
+                plan.Draw(draw.Side, draw.Count);
+                return plan.Commands;
+            case GainLifePoints gain:
+                plan.ChangeLifePoints(gain.Side, gain.Amount);
+                return plan.Commands;
+            case Joey.Cards.Damage damage:
+                plan.ChangeLifePoints(damage.Side, -damage.Amount);
+                return plan.Commands;
+            case SkipNextDrawPhase skip:
+                return [new SkipNextDrawPhaseCommand(skip.Side)];
+            case ChangeStats stats:
+                return TryCaptureCardTarget(stats.Monster.Side, DuelZone.Monster, stats.Monster.Slot, out var statTarget)
+                    ? [new ApplyStatChangeCommand(stats.Monster.Side, statTarget, stats.Attack, stats.Defense, stats.UntilEndOfTurn)]
+                    : [];
+            case Joey.Cards.ChangePosition change:
+                return TryCaptureCardTarget(change.Monster.Side, DuelZone.Monster, change.Monster.Slot, out var target)
+                    ? [new ChangePositionByFlipCommand(change.Monster.Side, target, !change.Monster.InDefensePosition,
+                        FromPositionSpell: true)]
+                    : [];
+            default:
+                throw new NotSupportedException($"Effect step {step.GetType().Name} is not supported yet.");
+        }
     }
 
     // The Set Trap currently paying for an event response; SpendSetActivation accepts it.
@@ -154,7 +171,8 @@ public sealed partial class DemoDuel
                 if (GameOver || !TryResolveCardTarget(next with { Zone = DuelZone.Graveyard }, out _, out var spent) ||
                     CardRegistry.For(spent.Id) is not EventResponseTrap trap)
                     return AskNextResponder(e, asked);
-                return new(PlanSteps(trap.OnEvent(ActivationContext(spent, next.Side), e)), resolved => AskNextResponder(e, asked));
+                return RunSteps(spent, trap.OnEvent(ActivationContext(spent, next.Side), e).GetEnumerator(),
+                    () => AskNextResponder(e, asked));
             });
         }, request);
     }

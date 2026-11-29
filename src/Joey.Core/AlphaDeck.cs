@@ -6,7 +6,7 @@ public static class AlphaDeck
     private static readonly (ushort Id, int Copies)[] Pool =
     [
         (77, 2), (25, 2), (40, 1), (378, 1), (90, 1), // Axe Raider, Battle Ox, Celtic Guardian, La Jinn, Mystic Horseman
-        (439, 1), (1, 2), (73, 1), (1050, 1), // 7 Colored Fish, Mystical Elf, Giant Soldier, Neo
+        (439, 1), (1, 1), (73, 1), (1050, 1), // 7 Colored Fish, Mystical Elf, Giant Soldier, Neo
         (491, 1), (421, 1),                   // Hoshiningen, Jinzo #7
         (500, 1), (590, 1), (427, 2), (101, 1), // FLIP: Bug, Jar, Faith, Mask
         (FlipEffectRules.FourStarredLadybugOfDoom, 1), (FlipEffectRules.Skelengel, 1),
@@ -18,7 +18,8 @@ public static class AlphaDeck
         (300, 1), (1002, 2), (1056, 1),        // Sword, Trap Hole, Mirror Force
         (1447, 1), (1092, 1), (1090, 1), (1177, 1), // A10 card classes: Jar of Greed, Gift of the Mystical Elf, Time Seal, Windstorm of Etaqua
         (1098, 1), (1415, 1),                      // A10 attack responses: Enchanted Javelin, Mask of Weakness
-        (1304, 1), (1140, 1)                       // A10 damage responses: Attack and Receive, Numinous Healer
+        (1304, 1), (1140, 1),                      // A10 damage responses: Attack and Receive, Numinous Healer
+        (1301, 1)                                  // A10 choice: Michizure
     ];
 
     public static IReadOnlyList<Card> Create(IReadOnlyList<Card> catalog)
