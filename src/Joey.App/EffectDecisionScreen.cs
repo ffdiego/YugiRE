@@ -49,11 +49,42 @@ static partial class Game
     static string DecisionText(PendingEffectDecision request) => request.Kind switch
     {
         EffectDecisionKind.OptionalEffect => $"Activate the effect of @2{request.Source.Name}@0?", // 0xFA
-        EffectDecisionKind.ActivateCard =>
-            "Do you wish to @3activate@0 a @2Quick-play Spell@0 or @2Trap@0 card?", // 0xCC
+        EffectDecisionKind.ActivateCard => ActivationPromptText(request.Prompt, request.Owner),
         _ => $"Do you wish to pay @3{request.LifePointCost}LP@0 to Special-Summon @2{request.Source.Name}@0 " +
              "in your next @2Standby Phase@0?" // 0x48
     };
+
+    /// <summary>
+    /// 00597B50: the latest event's line, a line break and dlg 0x10D. Wording is
+    /// relative to the asked player (the human; the CPU is never shown a window).
+    /// Observed by the maintainer: Mirror Force against an attack shows
+    /// "Your opponent has declared battle." + "Activate the effect of a card?".
+    /// </summary>
+    static string ActivationPromptText(ActivationPrompt? prompt, int asked)
+    {
+        const string Activate = "Activate the effect of a card?"; // dlg 0x10D
+        if (prompt is not { } p) return Activate;
+        bool self = p.Actor == asked;
+        string line = p.Event switch
+        {
+            ActivationPromptEvent.Summoned => self ? "You succeeded in @3summoning@0 a monster." // 0xFC
+                : "Your opponent succeeded in @3summoning@0 a monster.",                         // 0xFD
+            ActivationPromptEvent.FlipSummoned => self ? "You succeeded in @3flip summoning@0 a monster." // 0xFE
+                : "Your opponent succeeded in @3flip summoning@0 a monster.",                             // 0xFF
+            ActivationPromptEvent.SpecialSummoned => self ? "You succeeded in @3special summoning@0 a monster." // 0x100
+                : "Your opponent succeeded in @3special summoning@0 a monster.",                                 // 0x101
+            ActivationPromptEvent.MonsterSet => self ? "You @3Set@0 a monster." : "Your opponent @3Set@0 a monster.", // 0xAF/0xB0
+            ActivationPromptEvent.PositionChanged => "Monster's positioning has been changed.",                     // 0xB2
+            ActivationPromptEvent.BattleDeclared => self ? "You have declared battle." : "Your opponent has declared battle.", // 0xB6/0xB7
+            ActivationPromptEvent.BattleDamage => self ? "You have suffered damage as a result of battle."           // 0xB9
+                : "You have delivered damage to your opponent as a result of battle.",                              // 0xBA
+            ActivationPromptEvent.Damage => self ? "You have received damage." : "You have damaged your opponent.", // 0xBD/0xBE
+            ActivationPromptEvent.SentToGraveyard => "The card(s) has/have been sent to the Graveyard.",             // 0x10C
+            ActivationPromptEvent.TurnEnding => "Your opponent is about to end his turn.",                          // 0xFB
+            _ => "Your opponent's Battle Phase will soon end.",                                                     // 0x110
+        };
+        return line + "\n" + Activate;
+    }
 
     static bool LoadDialogResources()
     {
@@ -97,7 +128,7 @@ static partial class Game
         if (request is { Kind: EffectDecisionKind.ActivateCard, Choices: { Count: > 0 } choices } &&
             ActivationChoiceSlots(choices) is { } slots)
         {
-            RunResponseWindow(id, null, slots,
+            RunResponseWindow(id, DecisionText(request), slots,
                 index =>
                 {
                     if (index is not int i)

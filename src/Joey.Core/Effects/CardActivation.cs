@@ -389,9 +389,11 @@ public sealed partial class DemoDuel
 
     private CommandResult OfferPhaseTraps(OfferPhaseTrapsCommand command, IActionCommandSink followups)
     {
+        var prompt = new ActivationPrompt(command.Then is EndTurnCommand
+            ? ActivationPromptEvent.TurnEnding : ActivationPromptEvent.BattlePhaseEnding, ActivePlayer);
         followups.ScheduleContinuation(start => AskEach(() => PlainTrapOffers(command.Side),
             (card, side) => CardRegistry.For(card.Id).OnActivate(ActivationContext(card, side)),
-            () => new([command.Then]), []));
+            () => new([command.Then]), [], prompt));
         return new(CommandOutcome.Applied);
     }
 
@@ -402,7 +404,7 @@ public sealed partial class DemoDuel
             : new ContinueAttackCommand(command.Side, command.Attacker, command.Defender);
         followups.ScheduleContinuation(start => AskEach(() => PlainTrapOffers(command.Side),
             (card, side) => CardRegistry.For(card.Id).OnActivate(ActivationContext(card, side)),
-            () => new([Proceed()]), []));
+            () => new([Proceed()]), [], new(ActivationPromptEvent.BattleDeclared, command.Side)));
         return new(CommandOutcome.Applied);
     }
 
@@ -420,8 +422,17 @@ public sealed partial class DemoDuel
     {
         if (GameOver || !EventResponders(e).Any()) return;
         followups.ScheduleContinuation(start => AskEach(() => EventResponders(e),
-            (card, side) => EventSteps(card, side, e), null, []));
+            (card, side) => EventSteps(card, side, e), null, [], PromptFor(e)));
     }
+
+    private static ActivationPrompt PromptFor(DuelEventView e) => new(e.Kind switch
+    {
+        DuelEventKind.DamageTaken => e.ByBattle ? ActivationPromptEvent.BattleDamage : ActivationPromptEvent.Damage,
+        DuelEventKind.MonsterSentToGraveyard => ActivationPromptEvent.SentToGraveyard,
+        DuelEventKind.MonsterSummoned => e.SpecialSummon ? ActivationPromptEvent.SpecialSummoned : ActivationPromptEvent.Summoned,
+        DuelEventKind.MonsterSet => ActivationPromptEvent.MonsterSet,
+        _ => ActivationPromptEvent.PositionChanged,
+    }, e.Side);
 
     /// <summary>
     /// The native window asks each player once ("activate a card?") with all of
@@ -430,9 +441,10 @@ public sealed partial class DemoDuel
     /// candidates. <paramref name="after"/> continues once nobody is left to ask.
     /// </summary>
     private ActionContinuationStep AskEach(Func<IEnumerable<CardTarget>> candidates,
-        Func<Card, int, IEnumerable<EffectStep>> steps, Func<ActionContinuationStep>? after, HashSet<CardTarget> asked)
+        Func<Card, int, IEnumerable<EffectStep>> steps, Func<ActionContinuationStep>? after, HashSet<CardTarget> asked,
+        ActivationPrompt? prompt)
     {
-        ActionContinuationStep Next() => AskEach(candidates, steps, after, asked);
+        ActionContinuationStep Next() => AskEach(candidates, steps, after, asked, prompt);
         var open = GameOver ? [] : candidates().Where(target => !asked.Contains(target)).ToList();
         if (open.Count == 0) return after?.Invoke() ?? new([]);
         int side = open[0].Side;
@@ -443,7 +455,7 @@ public sealed partial class DemoDuel
             return Next();
         }
         var request = new PendingEffectDecision(++nextEffectDecisionId, side, first,
-            EffectDecisionKind.ActivateCard, 0, Turn, choices.AsReadOnly());
+            EffectDecisionKind.ActivateCard, 0, Turn, choices.AsReadOnly(), prompt);
         return new([], answer =>
         {
             if (answer != EffectDecisionAnswer.Accept || Actions.DecisionChoice is not { } next)

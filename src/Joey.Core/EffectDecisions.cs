@@ -15,7 +15,21 @@ public enum EffectPromptMode { Ask, Automatic, Off }
 /// </param>
 public sealed record PendingEffectDecision(
     long Id, int Owner, Card Source, EffectDecisionKind Kind, int LifePointCost, int CreatedTurn,
-    IReadOnlyList<CardTarget>? Choices = null);
+    IReadOnlyList<CardTarget>? Choices = null, ActivationPrompt? Prompt = null);
+
+/// <summary>
+/// The event behind a native "activate a card?" question. 00597B50 turns the
+/// latest registered event into the first line (e.g. "Your opponent has
+/// declared battle."), followed by dlg 0x10D. Presentation picks the text.
+/// </summary>
+public enum ActivationPromptEvent
+{
+    Summoned, FlipSummoned, SpecialSummoned, MonsterSet, PositionChanged,
+    BattleDeclared, BattleDamage, Damage, SentToGraveyard, TurnEnding, BattlePhaseEnding
+}
+
+/// <param name="Actor">The player who caused the event (for damage: the damaged player).</param>
+public sealed record ActivationPrompt(ActivationPromptEvent Event, int Actor);
 
 /// <summary>A promise to try to revive this exact Card occurrence, not any card with its ID.</summary>
 public sealed record PendingDelayedRevival(long DecisionId, int Owner, Card Source, int DueTurn);

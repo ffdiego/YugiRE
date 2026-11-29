@@ -981,6 +981,14 @@ opção. O "no" passa todas as opções daquele jogador. O caso relatado era o
 Gift of the Mystical Elf, ativado direto pelo "yes". O teste no `--alpha`
 usou duas cópias baixadas e a invocação de Axe Raider pela CPU: "yes", hover
 na segunda cópia com o balão, clique, só ela ativa e o LP vai a 8300.
+*Texto da pergunta (29/11/2026):* o mantenedor conferiu no original, com
+Mirror Force contra um ataque, o texto *"Your opponent has declared battle.
+Activate the effect of a card?"*. Isso confirma o caminho do `00597B50`: a
+mensagem do evento mais recente, `<BR>` e dlg 0x10D. O 0xCC saiu das três
+janelas. O Core passa `ActivationPrompt` (evento + quem o causou) na decisão,
+e o App escolhe a frase pela tabela do `00597B50`: 0xFC–0x101 para as
+invocações, 0xAF/0xB0, 0xB2, 0xB6/0xB7, 0xB9/0xBA, 0xBD/0xBE, 0x10C, 0xFB e
+0x110. Flip Summon pelo caminho A10 ainda chega como invocação comum.
 Pendente: depois de uma ativação, a pergunta volta para as cartas restantes.
 No original o seguinte é o encadeamento (dlg 0x07/0x08, "Chain another
 card?"), ainda não investigado.

@@ -3,13 +3,13 @@ using Raylib_cs;
 
 static partial class Game
 {
-    // Native flow (0040BE00): the event message + <BR> + dlg 0xCC in the type-1
-    // yes/no window. "yes" leaves the field free: nothing is highlighted or
-    // focused, and the player clicks the Set card itself (no list). A right
-    // click there asks again, the window dropping in anew (observed by the
-    // maintainer in the original). The Core still owns which traps are legal.
-    // Which request type the native prompt passes, and the exact event chosen
-    // for an attack declaration, are inferences pending a human-duel capture.
+    // Native flow (00597E90): the event message + <BR> + dlg 0x10D in the type-1
+    // yes/no window, only when the gate 00597A00 finds an activatable card.
+    // "yes" leaves the field free: nothing is highlighted or focused, and the
+    // player clicks the Set card itself (no list). A right click there asks
+    // again, the window dropping in anew. Both observed by the maintainer in
+    // the original, as was the attack text with Mirror Force. The Core still
+    // owns which traps are legal.
     sealed record ResponseTrapChoice(object Response, IReadOnlyList<(int Owner, int Zone)> Options,
         Action<int?> Commit);
 
@@ -25,10 +25,8 @@ static partial class Game
         }
         var options = response.EligibleTraps;
         int responder = options.Count > 0 ? options[0].Owner : ViewPlayer;
-        bool own = response.Summon.Player == responder;
-        string summoned = response.Summon.Kind == DemoSummonKind.Flip
-            ? own ? "You @3Flip Summoned@0 a monster." : "Your opponent @3Flip Summoned@0 a monster." // 0xAB/0xAC
-            : own ? "You @3Summoned@0 a monster." : "Your opponent @3Summoned@0 a monster.";           // 0xA9/0xAA
+        string summoned = ActivationPromptText(new(response.Summon.Kind == DemoSummonKind.Flip
+            ? ActivationPromptEvent.FlipSummoned : ActivationPromptEvent.Summoned, response.Summon.Player), responder);
         RunResponseWindow(response, summoned, options.Select(o => (o.Owner, o.Zone)).ToList(),
             index => CommitSummonResponse(response, index is int i ? options[i] : null),
             () => duel.PendingSummonResponse == response);
@@ -44,9 +42,8 @@ static partial class Game
         }
         var options = response.EligibleTraps;
         int responder = options.Count > 0 ? options[0].Owner : ViewPlayer;
-        string declared = response.Attack.AttackingPlayer == responder
-            ? "You have declared battle."            // 0xB6
-            : "Your opponent has declared battle.";  // 0xB7
+        string declared = ActivationPromptText(
+            new(ActivationPromptEvent.BattleDeclared, response.Attack.AttackingPlayer), responder);
         RunResponseWindow(response, declared, options.Select(o => (o.Owner, o.Zone)).ToList(),
             index =>
             {
@@ -56,8 +53,8 @@ static partial class Game
             () => duel.PendingAttackResponse == response);
     }
 
-    /// <param name="eventText">The event line above dlg 0xCC, or null when the request has none.</param>
-    static void RunResponseWindow(object response, string? eventText,
+    /// <param name="text">The full question: the event line and dlg 0x10D.</param>
+    static void RunResponseWindow(object response, string text,
         IReadOnlyList<(int Owner, int Zone)> options, Action<int?> commit, Func<bool> isCurrent)
     {
         if (responseTrapChoice is { } choice && Equals(choice.Response, response))
@@ -66,9 +63,7 @@ static partial class Game
             return;
         }
         responseTrapChoice = null;
-        const string ActivatePrompt = "Do you wish to @3activate@0 a @2Quick-play Spell@0 or @2Trap@0 card?"; // dlg 0xCC
-        ShowYesNoDialog(response,
-            eventText is null ? ActivatePrompt : eventText + "\n" + ActivatePrompt,
+        ShowYesNoDialog(response, text,
             isCurrent,
             yes =>
             {

@@ -61,10 +61,11 @@ devolve 0
   gate achar carta.
 - Uma ação composta pergunta **uma vez no fim do lote**, com a lista de
   eventos acumulada. O texto usa o evento mais recente.
-- **Texto:** este caminho usa dlg 0x10D (*"Activate the effect of a card?"*),
-  não o 0xCC. O 0xCC vem do caminho por opcode `0xA0–0xA2` (`0040BE00`), cujos
-  produtores continuam desconhecidos. Qual dos dois aparece em cada situação
-  de um duelo humano depende de captura.
+- **Texto:** este caminho usa dlg 0x10D (*"Activate the effect of a card?"*).
+  O mantenedor confirmou no original, com Mirror Force contra um ataque:
+  *"Your opponent has declared battle. Activate the effect of a card?"*. O 0xCC
+  pertence ao caminho por opcode `0xA0–0xA2` (`0040BE00`), cujos produtores
+  continuam desconhecidos.
 - **Correntes:** depois de uma ativação, a janela é rearmada e o gate roda de
   novo sobre a nova situação, agora a ativação. O jogo pergunta *"Chain
   another card?"* (dlg 0x07/0x08) só se houver carta que responda a essa
