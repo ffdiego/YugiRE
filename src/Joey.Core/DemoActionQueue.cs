@@ -390,6 +390,8 @@ public sealed partial class DemoDuel
         {
             if (command is ResolveCardChoiceCommand cardChoice)
                 return duel.ResolveCardChoice(cardChoice, followups);
+            if (command is ResolveZoneChoiceCommand zoneChoice)
+                return duel.ResolveZoneChoice(zoneChoice, followups);
             if (command is PrepareFusionSummonCommand prepareFusion)
                 return PrepareFusionSummon(prepareFusion, followups);
             if (command is FinishFusionSummonCommand finishFusion)

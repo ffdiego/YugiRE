@@ -2,7 +2,8 @@ namespace Joey.Core;
 
 /// <summary>Position in the source zone (not the DAT catalog index) identifies each copy.</summary>
 public enum CardSelectionSource { Deck, Graveyard, Hand }
-public enum CardSelectionDestination { Hand, Field, Graveyard, Deck }
+/// <summary>Effect: the picks go back to the card class that asked (A10), which then moves them.</summary>
+public enum CardSelectionDestination { Hand, Field, Graveyard, Deck, Effect }
 public enum CardSelectionFilter { CardEffect, Spell, Trap, MonsterAttackAtMost1500, MonsterDefenseAtMost1500, MonsterAttributeAttackAtMost1500, SameNameMonster, AnyMonster, RitualSpell, RitualMonster, Polymerization, AnyCard }
 public enum CardSelectionPosition { FaceUpAttack, FaceDownDefense }
 public sealed record CardSelectionCandidate(int SourceIndex, Card Card);
@@ -13,7 +14,7 @@ public sealed record PendingCardSelection(
     int MinSelections, int MaxSelections, ushort EffectResourceId, byte? RequiredAttributeCode = null,
     ushort? RequiredResourceId = null, bool MaySelectFaceDownDefense = false,
     CardSelectionPosition SummonPosition = CardSelectionPosition.FaceUpAttack, int? HandSourceSide = null,
-    Func<Card, bool>? Predicate = null)
+    Func<Card, bool>? Predicate = null, Func<Card, int>? CpuPreference = null)
 {
     public int SourceSide => HandSourceSide ?? Owner;
 

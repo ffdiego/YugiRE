@@ -121,6 +121,45 @@ internal static class CardActivationChecks
         CheckNormalTrapOnEvent(check);
         CheckNormalTrapOnAttack(check);
         CheckPhaseChangeOffers(check);
+        CheckZoneChoices(check);
+    }
+
+    // Deck/Graveyard picks through the shared selection window, resumed by the card class.
+    private static void CheckZoneChoices(Action<bool, string> check)
+    {
+        const ushort backup = 1147, lair = 1532;
+        // Catalog kinds: 1, 40, 73 are Normal; 427 is Effect.
+        Card[] graveyard = [Monster(1, 800), Monster(40, 1400), Monster(73, 1300), Monster(427, 300), Monster(25, 1700)];
+        DemoDuel Fixture(ushort trap, Card?[] enemy) => DemoDuel.FromPartialObservation(0, [], Slots(), enemy, 8000,
+            side0Graveyard: graveyard, checkpoint: new DuelCheckpoint(3, DemoPhase.Main, Side0SetSpells: Slots(Trap(trap))));
+
+        var soldier = Fixture(backup, Slots());
+        check(soldier.TryQueueActivation(0, fromSet: true, out _, ActionOrigin.Test), "A10 zone choice: Graveyard pick activates");
+        Drain(soldier.Actions);
+        var request = soldier.PendingCardSelection;
+        check(request is { Destination: CardSelectionDestination.Effect, MinSelections: 1, MaxSelections: 3 } &&
+              request.EligibleCards.Select(c => c.Card.Id).Order().SequenceEqual(new ushort[] { 1, 40, 73 }),
+            "A10 zone choice: only cards passing the card's filter are listed");
+        check(request is not null && soldier.UsesZoneChoice(request) &&
+              soldier.TrySubmitZoneChoice(request, [request.EligibleCards[0].SourceIndex, request.EligibleCards[2].SourceIndex], out _, ActionOrigin.Test),
+            "A10 zone choice: picks are admitted");
+        Drain(soldier.Actions);
+        check(soldier.PendingCardSelection is null && soldier.Hand.Count == 2 && soldier.Graveyard(0).Count == 4,
+            "A10 zone choice: the effect resumes and moves the picks to hand");
+
+        var skull = Fixture(lair, Slots(Monster(41, 1800)));
+        check(skull.TryQueueActivation(0, fromSet: true, out _, ActionOrigin.Test), "A10 zone choice: two-step effect activates");
+        Drain(skull.Actions);
+        check(skull.PendingCardChoice is { } target && skull.TrySubmitCardChoice(target, target.Options[0].Target, out _, ActionOrigin.Test),
+            "A10 zone choice: the monster is chosen first");
+        Drain(skull.Actions);
+        var cost = skull.PendingCardSelection;
+        check(cost is { MinSelections: 4, MaxSelections: 4 } &&
+              skull.TrySubmitZoneChoice(cost, cost.EligibleCards.Take(4).Select(c => c.SourceIndex).ToArray(), out _, ActionOrigin.Test),
+            "A10 zone choice: exactly as many Graveyard cards as the Level are chosen");
+        Drain(skull.Actions);
+        check(skull.Monsters[1, 0] is null && skull.Banished(0).Count == 4 && skull.Graveyard(0).Count == 2,
+            "A10 zone choice: chosen cards are banished, then the monster is destroyed");
     }
 
     // dlg 0xFB / 0x110: before the opponent ends their turn or Battle Phase, the other player is asked.

@@ -5,7 +5,7 @@ public static class AlphaDeck
 {
     private static readonly (ushort Id, int Copies)[] Pool =
     [
-        (77, 1), (25, 2), (40, 1), (378, 1), (90, 1), // Axe Raider, Battle Ox, Celtic Guardian, La Jinn, Mystic Horseman
+        (77, 1), (25, 1), (40, 1), (90, 1),   // Axe Raider, Battle Ox, Celtic Guardian, Mystic Horseman
         (439, 1), (1, 1), (73, 1), (1050, 1), // 7 Colored Fish, Mystical Elf, Giant Soldier, Neo
         (1123, 1), (421, 1),                  // Mystic Tomato (A10 BattleRecruiter), Jinzo #7
         (500, 1), (590, 1), (427, 1), (101, 1), // FLIP: Bug, Jar, Faith, Mask
@@ -20,7 +20,8 @@ public static class AlphaDeck
         (1304, 1), (1140, 1),                      // A10 damage responses: Attack and Receive, Numinous Healer
         (1301, 1),                                 // A10 choice: Michizure
         (1325, 1), (969, 1),                       // A10 Set/summon events: Shadow of Eyes, Chain Destruction
-        (1150, 1), (650, 1)                        // A10 main-phase choices: Ceasefire, Kunai with Chain
+        (1150, 1), (650, 1),                       // A10 main-phase choices: Ceasefire, Kunai with Chain
+        (1147, 1), (1532, 1)                       // A10 Graveyard choices: Backup Soldier, Skull Lair
     ];
 
     public static IReadOnlyList<Card> Create(IReadOnlyList<Card> catalog)

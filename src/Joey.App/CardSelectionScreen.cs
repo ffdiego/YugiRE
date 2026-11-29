@@ -63,23 +63,37 @@ static partial class Game
 
         bool queuedHandSelection = queuedDuel is not null && duel.UsesQueuedHandSelection(request);
         bool queuedFieldSelection = queuedDuel is not null && duel.UsesQueuedFieldSelection(request);
-        if (!queuedHandSelection && !queuedFieldSelection)
+        // A card-class selection (A10) collects picks like the field selection; the effect moves them.
+        bool zoneChoice = queuedDuel is not null && duel.UsesZoneChoice(request);
+        bool multiPick = queuedFieldSelection || zoneChoice;
+        if (!queuedHandSelection && !multiPick)
         {
             message = "Legacy card selection is unsupported.";
             return;
         }
-        int SelectedCount() => queuedFieldSelection ? queuedFieldPicks.Count : 0;
+        int SelectedCount() => multiPick ? queuedFieldPicks.Count : 0;
         int visibleSlots = cardSelectionList?.Window.VisibleCount ?? CardSelectionPageSize;
         for (int slot = 0; slot < visibleSlots; slot++)
         {
             int index = cardSelectionList?.Window.CardIndexAtSlot(slot) ?? cardSelectionPage * CardSelectionPageSize + slot;
             if (index < 0 || index >= request.EligibleCards.Count) break;
             var option = request.EligibleCards[index];
-            bool chosen = queuedFieldSelection ? queuedFieldPicks.Any(p => p.Index == option.SourceIndex)
-                : false;
+            bool chosen = multiPick && queuedFieldPicks.Any(p => p.Index == option.SourceIndex);
             if (cardSelectionList is { } list ? DrawNativeSelectionCard(list, option.Card, slot, chosen)
                 : DrawSelectionCard(option.Card, slot, chosen))
             {
+                if (zoneChoice)
+                {
+                    if (chosen) return;
+                    queuedFieldPicks.Add((option.SourceIndex, default));
+                    if (queuedFieldPicks.Count == request.MaxSelections)
+                    {
+                        if (SubmitZonePicks(request)) ClearDuelSelection();
+                        else queuedFieldPicks.RemoveAt(queuedFieldPicks.Count - 1);
+                    }
+                    else message = $"Selected {queuedFieldPicks.Count}/{request.MaxSelections}.";
+                    return;
+                }
                 if (queuedFieldSelection)
                 {
                     if (chosen || !duel.TryCaptureQueuedFieldSelection(request, option.SourceIndex, out var target))
@@ -115,9 +129,9 @@ static partial class Game
         {
             Label($"Selected: {SelectedCount()}/{request.MaxSelections}",
                 449, 500, 13, Gold);
-            if (Button("Done", 608, 493, 110, 30, SelectedCount() > 0))
+            if (Button("Done", 608, 493, 110, 30, SelectedCount() > 0 && SelectedCount() >= request.MinSelections))
             {
-                if (queuedFieldSelection && SubmitQueuedFieldPicks(request))
+                if (zoneChoice ? SubmitZonePicks(request) : queuedFieldSelection && SubmitQueuedFieldPicks(request))
                 {
                     cardSelectionPage = 0;
                     ClearDuelSelection();
@@ -132,7 +146,7 @@ static partial class Game
         {
             bool skipped = queuedHandSelection
                 ? duel.TrySubmitQueuedHandSelection(request, null, out message)
-                : queuedFieldSelection && SubmitQueuedFieldPicks(request);
+                : zoneChoice ? SubmitZonePicks(request) : queuedFieldSelection && SubmitQueuedFieldPicks(request);
             if (skipped)
             {
                 cardSelectionPage = 0;
@@ -150,6 +164,13 @@ static partial class Game
         Label($"{cardSelectionPage + 1}/{lastPage + 1}", 474, 537, 17, Gold);
         if (Button("Next >", 614, 531, 105, 30, cardSelectionPage < lastPage))
             cardSelectionPage++;
+    }
+
+    static bool SubmitZonePicks(PendingCardSelection request)
+    {
+        if (!duel.TrySubmitZoneChoice(request, queuedFieldPicks.Select(p => p.Index).ToArray(), out message)) return false;
+        queuedFieldPicks.Clear();
+        return true;
     }
 
     static bool SubmitQueuedFieldPicks(PendingCardSelection request)

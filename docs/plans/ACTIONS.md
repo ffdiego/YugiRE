@@ -788,3 +788,20 @@ Validação: `CardActivationChecks` (perguntado antes do fim do turno e da Battl
 Phase do oponente; efeito antes da troca); suíte ativa 51641 checks, 0 falhas;
 `scripts/alpha_smoke.sh 1 60`: 60/60.
 
+### A10.12 — Escolha genérica no deck e no cemitério (29/11/2026)
+
+Passo `ChooseFromZone` (mín./máx., preferência da CPU) e passos `AddToHand` e
+`Banish` sobre `ZoneCard`. A escolha abre a janela de seleção existente com
+destino `Effect`; o App reaproveita cliques múltiplos, Done e Skip e envia por
+`TrySubmitZoneChoice` (`ResolveZoneChoiceCommand`), que retoma o efeito da carta.
+Antes de uma escolha por índice, comandos já planejados são executados para não
+deslocar a zona. Backup Soldier e Skull Lair (Done) entraram no Alpha no lugar
+de um Battle Ox e do La Jinn.
+
+Validação: `CardActivationChecks` (filtro da lista, picks à mão, duas escolhas
+com banimento e destruição); suíte ativa 51649 checks, 0 falhas;
+`scripts/alpha_smoke.sh 1 60`: 60/60, 1028 ataques; log temporário: 27 escolhas
+do Backup Soldier e 63 do Skull Lair pela CPU. Próximo: migrar Spear Cretin,
+recrutador de mesmo nome e buscador de ritual para esse passo e retirar as
+filas auxiliares do C12.
+

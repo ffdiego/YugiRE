@@ -158,6 +158,15 @@ public sealed class CpuDuelController
             }
             return Idle(CpuStepStatus.Blocked, "Unsupported Spell/Trap selection.");
         }
+        if (duel.PendingCardSelection is { } zoneSelection && duel.UsesZoneChoice(zoneSelection))
+        {
+            var picks = zoneSelection.EligibleCards
+                .OrderByDescending(option => zoneSelection.CpuPreference?.Invoke(option.Card) ?? 0)
+                .ThenBy(option => option.SourceIndex)
+                .Take(zoneSelection.MaxSelections).Select(option => option.SourceIndex).ToArray();
+            return Act(CpuAction.Selection, (out string m) =>
+                duel.TrySubmitZoneChoice(zoneSelection, picks, out m, ActionOrigin.Cpu));
+        }
         if (duel.PendingCardSelection is { } selection)
         {
             var candidate = selection.EligibleCards

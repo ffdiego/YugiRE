@@ -3266,6 +3266,46 @@
         "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Offered only when activatable: after events in the opponent's turn, at the opponent's attack declaration, and at its owner's own attack declaration (maintainer observation of the original; see native-activation-prompt-events). Also offered before the opponent ends their turn or Battle Phase (dlg 0xFB/0x110). No chains. Card class in Joey.Cards (A10); no native comparison.",
         "Each part is chosen whenever a monster qualifies (not skippable); the +500 ATK lasts while the monster stays on the field (text gives no duration)."
       ]
+    },
+    {
+      "id": "trap.graveyard-normal-monsters-to-hand",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "With 5+ monsters in your Graveyard: up to 3 Normal Monsters with ATK 1500 or less from Graveyard to hand"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1147
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/BackupSoldier.cs",
+        "src/Joey.Core/Effects/ZoneChoice.cs"
+      ],
+      "limitations": [
+        "Offered only when activatable: after events in the opponent's turn, at the opponent's attack declaration, and at its owner's own attack declaration (maintainer observation of the original; see native-activation-prompt-events). Also offered before the opponent ends their turn or Battle Phase (dlg 0xFB/0x110). No chains.",
+        "\"except monsters with effects\" read as Normal Monsters (versioned subtype); no native comparison."
+      ]
+    },
+    {
+      "id": "trap.banish-level-destroy",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "Banish N cards from your Graveyard; destroy a face-up monster of Level N"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1532
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/SkullLair.cs",
+        "src/Joey.Core/Effects/ZoneChoice.cs"
+      ],
+      "limitations": [
+        "Offered only when activatable: after events in the opponent's turn, at the opponent's attack declaration, and at its owner's own attack declaration (maintainer observation of the original; see native-activation-prompt-events). Also offered before the opponent ends their turn or Battle Phase (dlg 0xFB/0x110). No chains.",
+        "The target monster is chosen before the cards to banish (same outcome); no native comparison."
+      ]
     }
   ]
 }

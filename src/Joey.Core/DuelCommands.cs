@@ -593,6 +593,11 @@ internal static class DuelCommandValidation
             case RevealFaceUpAttackCommand reveal:
                 Target(reveal.Target, reveal.Side, DuelZone.Monster);
                 break;
+            case ResolveZoneChoiceCommand zoneChoice:
+                foreach (var target in zoneChoice.Targets)
+                    if (target.Zone is not (DuelZone.Graveyard or DuelZone.Deck))
+                        throw new ArgumentException("Zone choice targets must be in a Deck or Graveyard.");
+                break;
             case ResolveCardChoiceCommand choice:
                 Target(choice.Target, choice.Target.Side, DuelZone.Monster);
                 break;

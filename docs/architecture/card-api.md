@@ -66,6 +66,13 @@ elegível; no sim, paga a carta e roda os passos. `ctx.AdditionalCopiesInGraveya
 conta as outras cópias no cemitério do dono. `CardInfo` também traz
 `Attribute` e `Kind` (Normal, Effect, Fusion, Ritual), com `IsEffectMonster`.
 
+### Escolher no deck ou no cemitério
+
+`ctx.ChooseFromGraveyard(filtro, min, max, preferênciaDaCpu)` abre a janela de
+seleção compartilhada. Depois do `yield return`, `Chosen` tem as `ZoneCard`
+escolhidas (vazio se havia menos que `min` candidatas). Use `ctx.AddToHand(carta)`
+ou `ctx.Banish(carta)` sobre elas. Exemplos: `BackupSoldier.cs`, `SkullLair.cs`.
+
 ### Escolhas
 
 `ctx.ChooseMonster(filtro, preferênciaDaCpu)` pausa o efeito até o dono

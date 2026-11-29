@@ -32,6 +32,26 @@ public sealed record ChooseMonster(int Chooser, Func<FieldMonster, bool> Filter,
     public FieldMonster? Chosen { get; internal set; }
 }
 
+/// <summary>A card in a Deck or Graveyard, as card code sees it.</summary>
+public sealed record ZoneCard(int Side, CardZone Zone, int Index, CardInfo Card);
+
+/// <summary>
+/// The chooser picks between <see cref="Min"/> and <see cref="Max"/> matching cards from a
+/// player's Deck or Graveyard, in the shared selection window. The duel pauses until the
+/// answer; then <see cref="Chosen"/> holds the picks (empty when fewer than Min matched).
+/// </summary>
+public sealed record ChooseFromZone(int Chooser, int Side, CardZone Zone, Func<CardInfo, bool> Filter,
+    int Min, int Max, Func<CardInfo, int> CpuPreference) : EffectStep
+{
+    public IReadOnlyList<ZoneCard> Chosen { get; internal set; } = [];
+}
+
+/// <summary>Move a card from a Deck or Graveyard to its owner's hand.</summary>
+public sealed record AddToHand(ZoneCard Card) : EffectStep;
+
+/// <summary>Remove a card from play (banish) from a Deck, hand or Graveyard.</summary>
+public sealed record Banish(ZoneCard Card) : EffectStep;
+
 /// <summary>Destroy a monster on the field (it goes to its owner's Graveyard).</summary>
 public sealed record Destroy(FieldMonster Monster) : EffectStep;
 

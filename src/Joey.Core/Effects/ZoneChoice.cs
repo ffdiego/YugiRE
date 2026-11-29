@@ -1,0 +1,93 @@
+using Joey.Cards;
+
+namespace Joey.Core;
+
+/// <summary>The chooser's picks for a card-effect selection from a Deck or Graveyard.</summary>
+internal sealed record ResolveZoneChoiceCommand(int Side, IReadOnlyList<CardTarget> Targets) : DuelCommand(Side);
+
+public sealed partial class DemoDuel
+{
+    // Where the paused effect resumes once the Deck/Graveyard selection is answered.
+    private (Card Source, ChooseFromZone Step, IEnumerator<EffectStep> Steps, Func<ActionContinuationStep>? After)? zoneChoiceResume;
+
+    private static DuelZone ToDuelZone(CardZone zone) => zone switch
+    {
+        CardZone.Graveyard => DuelZone.Graveyard,
+        CardZone.Deck => DuelZone.Deck,
+        _ => throw new NotSupportedException($"Choosing from {zone} is not supported yet."),
+    };
+
+    private IReadOnlyList<Card> ZoneCards(int side, CardZone zone) =>
+        zone == CardZone.Graveyard ? graves[side] : decks[side].ToArray();
+
+    /// <summary>A selection opened by a card class; its answer resumes that card's effect.</summary>
+    public bool UsesZoneChoice(PendingCardSelection request) =>
+        ReferenceEquals(PendingCardSelection, request) && request.Destination == CardSelectionDestination.Effect;
+
+    // Opens the shared selection window, or returns null when the step resolves without asking.
+    private ActionContinuationStep? OpenZoneChoice(Card source, ChooseFromZone choose, IEnumerator<EffectStep> steps,
+        Func<ActionContinuationStep>? after)
+    {
+        var cards = ZoneCards(choose.Side, choose.Zone);
+        var options = cards.Select((card, index) => new CardSelectionCandidate(index, card))
+            .Where(option => choose.Filter(CardEffects.Info(option.Card))).ToArray();
+        if (options.Length < Math.Max(1, choose.Min))
+        {
+            choose.Chosen = [];
+            return null;
+        }
+        PendingCardSelection = new(choose.Chooser,
+            choose.Zone == CardZone.Graveyard ? CardSelectionSource.Graveyard : CardSelectionSource.Deck,
+            CardSelectionDestination.Effect, CardSelectionFilter.CardEffect, options,
+            choose.Min, Math.Min(choose.Max, options.Length), source.Id,
+            HandSourceSide: choose.Side, Predicate: card => choose.Filter(CardEffects.Info(card)),
+            CpuPreference: card => choose.CpuPreference(CardEffects.Info(card)));
+        zoneChoiceResume = (source, choose, steps, after);
+        return new([]);
+    }
+
+    /// <summary>Answer a card-effect selection with source indices from its eligible cards.</summary>
+    public bool TrySubmitZoneChoice(PendingCardSelection request, IReadOnlyList<int> sourceIndices, out string message,
+        ActionOrigin origin = ActionOrigin.Player)
+    {
+        message = "Choose the required number of distinct listed cards.";
+        if (!UsesZoneChoice(request) || primitiveActionQueue is not { IsBusy: false } queue ||
+            sourceIndices.Count < request.MinSelections || sourceIndices.Count > request.MaxSelections ||
+            sourceIndices.Distinct().Count() != sourceIndices.Count ||
+            zoneChoiceResume is not { } resume)
+            return false;
+        var targets = new List<CardTarget>();
+        foreach (int index in sourceIndices)
+        {
+            if (!request.EligibleCards.Any(option => option.SourceIndex == index) ||
+                !TryCaptureCardTarget(resume.Step.Side, ToDuelZone(resume.Step.Zone), index, out var target))
+                return false;
+            targets.Add(target);
+        }
+        admittingCardChoice = true;
+        try { queue.Enqueue(new ResolveZoneChoiceCommand(request.Owner, targets), origin); }
+        finally { admittingCardChoice = false; }
+        message = "Selection admitted.";
+        return true;
+    }
+
+    private CommandResult ResolveZoneChoice(ResolveZoneChoiceCommand command, IActionCommandSink followups)
+    {
+        if (PendingCardSelection is not { Destination: CardSelectionDestination.Effect } || zoneChoiceResume is not { } resume)
+            return new(CommandOutcome.Rejected, "No matching card-effect selection.");
+        var chosen = new List<ZoneCard>();
+        foreach (var target in command.Targets)
+            if (TryResolveCardTarget(target, out int index, out var card))
+                chosen.Add(new(resume.Step.Side, resume.Step.Zone, index, CardEffects.Info(card)));
+        PendingCardSelection = null;
+        zoneChoiceResume = null;
+        resume.Step.Chosen = chosen;
+        followups.ScheduleContinuation(answer => RunSteps(resume.Source, resume.Steps, resume.After));
+        return new(CommandOutcome.Applied);
+    }
+
+    private IReadOnlyList<DuelCommand> PlanZoneCardStep(ZoneCard card, bool banish) =>
+        TryCaptureCardTarget(card.Side, ToDuelZone(card.Zone), card.Index, out var target)
+            ? [banish ? new BanishCommand(card.Side, target) : new MoveToHandCommand(card.Side, target)]
+            : [];
+}

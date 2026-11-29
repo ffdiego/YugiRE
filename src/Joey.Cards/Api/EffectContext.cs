@@ -17,6 +17,13 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public EffectStep RevealFaceUp(FieldMonster monster) => new RevealFaceUp(monster);
     public EffectStep DestroyInHandAndDeck(int side, Func<CardInfo, bool> filter) => new DestroyInHandAndDeck(side, filter);
 
+    /// <summary>Let this card's owner pick cards from their own Graveyard.</summary>
+    public ChooseFromZone ChooseFromGraveyard(Func<CardInfo, bool> filter, int min, int max, Func<CardInfo, int> cpuPrefers) =>
+        new(Owner, Owner, CardZone.Graveyard, filter, min, max, cpuPrefers);
+
+    public EffectStep AddToHand(ZoneCard card) => new AddToHand(card);
+    public EffectStep Banish(ZoneCard card) => new Banish(card);
+
     /// <summary>Let this card's owner pick a monster; <paramref name="cpuPrefers"/> ranks options for the CPU.</summary>
     public ChooseMonster ChooseMonster(Func<FieldMonster, bool> filter, Func<FieldMonster, int> cpuPrefers) =>
         new(Owner, filter, cpuPrefers);

@@ -59,7 +59,8 @@ public sealed partial class DemoDuel
         return new([]);
     }
 
-    internal bool CanAdmitCardChoice() => PendingCardChoice is not null && admittingCardChoice;
+    internal bool CanAdmitCardChoice() => admittingCardChoice &&
+        (PendingCardChoice is not null || PendingCardSelection is { Destination: CardSelectionDestination.Effect });
 
     /// <summary>Answer the pending choice with one of its options.</summary>
     public bool TrySubmitCardChoice(PendingCardChoice choice, CardTarget target, out string message,

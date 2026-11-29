@@ -91,6 +91,15 @@ public sealed partial class DemoDuel
         {
             switch (steps.Current)
             {
+                case ChooseFromZone fromZone:
+                    // Index-based picks: earlier commands must not shift the zone first.
+                    if (commands.Count > 0)
+                    {
+                        var pending = commands;
+                        return new(pending, flushed => OpenZoneChoice(source, fromZone, steps, after) ?? RunSteps(source, steps, after));
+                    }
+                    if (OpenZoneChoice(source, fromZone, steps, after) is { } opened) return opened;
+                    continue;
                 case ChooseMonster choose:
                     var options = ChoiceOptions(choose);
                     if (options.Count == 0) { choose.Chosen = null; continue; }
@@ -135,6 +144,10 @@ public sealed partial class DemoDuel
             case RevealFaceUp inPlace:
                 return TryCaptureCardTarget(inPlace.Monster.Side, DuelZone.Monster, inPlace.Monster.Slot, out var faceDown)
                     ? [new RevealFaceUpAttackCommand(inPlace.Monster.Side, faceDown, ToAttack: false)] : [];
+            case AddToHand toHand:
+                return PlanZoneCardStep(toHand.Card, banish: false);
+            case Joey.Cards.Banish banish:
+                return PlanZoneCardStep(banish.Card, banish: true);
             case DestroyInHandAndDeck wipe:
                 return PlanHandAndDeckDestruction(wipe);
             case Joey.Cards.ChangePosition change:
