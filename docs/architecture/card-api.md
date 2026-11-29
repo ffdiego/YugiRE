@@ -54,9 +54,36 @@ toda classe com `[CardId]`. Monstro sem efeito não precisa de classe.
 | Gancho | Passos suportados | Cartas |
 | --- | --- | --- |
 | `OnSentToGraveyard` (do campo) | `SearchDeckToHand` | Sangan, Witch of the Black Forest |
+| `CanActivate` + `OnActivate` (`TrapCard`) | `Draw`, `GainLifePoints`, `SkipNextDrawPhase`, `ChangePosition` | Jar of Greed, Gift of the Mystical Elf, Time Seal, Windstorm of Etaqua |
+
+`TrapCard` é uma Armadilha Normal: setada, ativada depois, vai para o
+cemitério e então os passos rodam. No sandbox, a ativação é na Main Phase
+do dono, num turno posterior ao Set. `ctx.Board` dá uma visão só de leitura
+dos monstros em campo e do tamanho dos decks para a carta decidir.
+
+Exemplo de armadilha:
+
+```csharp
+// "Change the battle positions of all face-up monsters on your opponent's side of the field."
+[CardId(1177)]
+public sealed class WindstormOfEtaqua : TrapCard
+{
+    public override bool CanActivate(EffectContext ctx) => FaceUpOpponents(ctx).Any();
+
+    public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
+    {
+        foreach (var monster in FaceUpOpponents(ctx))
+            yield return ctx.ChangePosition(monster);
+    }
+
+    private static IEnumerable<FieldMonster> FaceUpOpponents(EffectContext ctx) =>
+        ctx.Board.MonstersOf(ctx.Opponent).Where(monster => !monster.FaceDown);
+}
+```
 
 Próximos ganchos e passos entram junto com as famílias que os usarem
-(`OnFlip`, `OnSummon`, `OnActivate`; `Draw`, `Destroy`, `ApplyModifier`…).
+(`OnFlip`, `OnSummon`, respostas a ataque/invocação; `Destroy`, `Damage`,
+`ApplyModifier`, escolhas com pausa…).
 
 ## Validar
 

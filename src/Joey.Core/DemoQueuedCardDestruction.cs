@@ -29,7 +29,7 @@ public sealed partial class DemoDuel
             cardDestructionDiscards = null;
             int opponent = 1 - side;
             int opponentAvailable = duel.DeckCount(opponent);
-            var context = new EffectContext();
+            var context = new CommandPlan();
             context.Draw(side, discarded[side]);
             context.Draw(opponent, Math.Min(discarded[opponent], opponentAvailable));
             resolvingCardDestructionDraws = true;

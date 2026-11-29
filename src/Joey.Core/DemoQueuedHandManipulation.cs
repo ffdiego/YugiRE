@@ -100,7 +100,7 @@ public sealed partial class DemoDuel
                 HandManipulationEffects.For(card.Id) is not { } effect)
                 return new(CommandOutcome.Rejected,"Hand spell no longer legal.");
             handManipulation = new(command.Source,card.Id,effect);
-            var context = new EffectContext();
+            var context = new CommandPlan();
             // Existing sandbox LP primitive, with cost eligibility checked before admission.
             context.ChangeLifePoints(command.Side,-effect.LifeCost);
             context.SendToGraveyard(command.Source);
@@ -124,7 +124,7 @@ public sealed partial class DemoDuel
                 batch.InitialEffectsIssued = true;
                 if (batch.Effect.DrawCount > 0)
                 {
-                    var context = new EffectContext();
+                    var context = new CommandPlan();
                     context.Draw(batch.Source.Side,batch.Effect.DrawCount);
                     queue.EnqueueBatch(context.Commands);
                     queue.ScheduleContinuation(_ => new([command]));

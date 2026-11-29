@@ -8,3 +8,15 @@ public abstract record EffectStep;
 
 /// <summary>The owner moves one matching card from their Deck to their hand, then shuffles.</summary>
 public sealed record SearchDeckToHand(Func<CardInfo, bool> Filter) : EffectStep;
+
+/// <summary>A player draws cards, one command per card.</summary>
+public sealed record Draw(int Side, int Count) : EffectStep;
+
+/// <summary>A player gains Life Points.</summary>
+public sealed record GainLifePoints(int Side, int Amount) : EffectStep;
+
+/// <summary>A player skips the Draw Phase of their next turn.</summary>
+public sealed record SkipNextDrawPhase(int Side) : EffectStep;
+
+/// <summary>Switch a face-up monster between Attack and Defense Position.</summary>
+public sealed record ChangePosition(FieldMonster Monster) : EffectStep;

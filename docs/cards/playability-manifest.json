@@ -2525,12 +2525,11 @@
         1092
       ],
       "evidence": [
-        "src/Joey.Cards/Data/CountedAndContinuousEffects.cs",
-        "src/Joey.Core/DemoQueuedLifePointSpells.cs",
-        "src/Joey.Core/DemoActionQueue.cs"
+        "src/Joey.Cards/Cards/Traps/GiftOfTheMysticalElf.cs",
+        "src/Joey.Core/Effects/CardActivation.cs"
       ],
       "limitations": [
-        "Own later Main Phase Set activation only. Includes face-down monsters. General Trap timing/chain responses pending; no parity claim."
+        "Sandbox timing: activated from Set in the owner's Main Phase on a later turn; no activation in the opponent's turn, responses or chains yet. Card class in Joey.Cards (A10); no native comparison."
       ]
     },
     {
@@ -2545,13 +2544,11 @@
         1447
       ],
       "evidence": [
-        "src/Joey.Cards/Data/CountedAndContinuousEffects.cs",
-        "src/Joey.Core/DrawSpellRules.cs",
-        "src/Joey.Core/DemoQueuedDrawSpells.cs",
-        "src/Joey.Core/DemoActionQueue.cs"
+        "src/Joey.Cards/Cards/Traps/JarOfGreed.cs",
+        "src/Joey.Core/Effects/CardActivation.cs"
       ],
       "limitations": [
-        "Own later Main Phase Set activation only; existing draw availability guard and typed movement. General Trap timing and chains pending."
+        "Sandbox timing: activated from Set in the owner's Main Phase on a later turn; no activation in the opponent's turn, responses or chains yet. Card class in Joey.Cards (A10); no native comparison."
       ]
     },
     {
@@ -3046,6 +3043,44 @@
       ],
       "limitations": [
         "Main Phase and existing sandbox effect model; no chain response or stacking of independent control effects."
+      ]
+    },
+    {
+      "id": "trap.skip-opponent-draw",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "Opponent skips the Draw Phase of their next turn"
+      ],
+      "status": "Partial",
+      "resourceIds": [
+        1090
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/TimeSeal.cs",
+        "src/Joey.Core/Effects/CardActivation.cs"
+      ],
+      "limitations": [
+        "Sandbox timing: activated from Set in the owner's Main Phase on a later turn; no activation in the opponent's turn, responses or chains yet. Card class in Joey.Cards (A10); no native comparison."
+      ]
+    },
+    {
+      "id": "trap.switch-opponent-positions",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "Switch the battle position of every face-up opposing monster"
+      ],
+      "status": "Partial",
+      "resourceIds": [
+        1177
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/WindstormOfEtaqua.cs",
+        "src/Joey.Core/Effects/CardActivation.cs"
+      ],
+      "limitations": [
+        "Sandbox timing: activated from Set in the owner's Main Phase on a later turn; no activation in the opponent's turn, responses or chains yet. Card class in Joey.Cards (A10); no native comparison."
       ]
     }
   ]

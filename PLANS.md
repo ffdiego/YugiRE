@@ -70,7 +70,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [ ] **A06 — Quebrar `DemoDuel` em motor + fila.** Status: `Parcial`. Batalha por lista de bloqueio (todas as cartas atacam); Ladybug em batalha pela fila. Próximo: rota de batalha dos 7 FLIPs restantes e efeitos após dano (Drill Bug, Kycoo); coordenar C12. [Detalhes](docs/plans/ACTIONS.md#a06)
 - [ ] **A07 — Turno e fases como comandos/estágios da fila.** Status: `Parcial`. Completar turno/fases na fila e correlacionar dispatcher, bits de fase e rótulos. [Detalhes](docs/plans/ACTIONS.md#a07)
 - [ ] **A08 — Extrair `Joey.Cards` e definir `EffectContext`.** Status: `Parcial`. Modifiers genéricos por instância (ataque, ATK/DEF, trava de posição, retorno de controle); cartas como dados em Joey.Cards. Próximo: seguir C12 e converter famílias por ID em tabelas de propriedades. [Detalhes](docs/plans/ACTIONS.md#a08)
-- [ ] **A10 — API de cartas por classes e passos genéricos.** Status: `Em andamento`. Piloto: buscadores ao ir para o cemitério (Sangan, Witch of the Black Forest). [Detalhes](docs/plans/ACTIONS.md#a10)
+- [ ] **A10 — API de cartas por classes e passos genéricos.** Status: `Em andamento`. Buscadores (Sangan, Witch) e quatro armadilhas normais como classes; guia em card-api.md. [Detalhes](docs/plans/ACTIONS.md#a10)
 - [ ] **A09 — Laboratório diferencial de duelos.** Status: `Parcial`. Trace C# registra cálculo de batalha por ocorrência. Comparar atributos nativos e C# em pares explícitos e validar um duelo real equivalente. O original roda no Linux via Proton (mantenedor, 28/11/2026); adaptar o roteiro de captura antes de exigir Windows. [Detalhes](docs/plans/ACTIONS.md#a09)
 
 ## Trilha CARDS
@@ -82,7 +82,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [ ] **C03 — Monstros de efeito restantes (193 Effect).** Status: `Parcial`. Priorizar gatilhos independentes com comandos disponíveis. Dano de batalha depende de A06/A07. [Detalhes](docs/plans/CARDS.md#c03)
 - [ ] **C04 — Equipamentos `P025`.** Status: `Parcial`. Migrar fluxos legados de mão dos equipamentos P025 (C12); demais efeitos depois. [Detalhes](docs/plans/CARDS.md#c04)
 - [ ] **C05 — Curas/danos adicionais em tabelas de efeitos.** Status: `Parcial`. Ampliar efeitos independentes de LP pela triagem C18; dano por armadilha e FLIP depende do gatilho na fila. [Detalhes](docs/plans/CARDS.md#c05)
-- [ ] **C06 — Demais armadilhas e janelas de resposta/correntes.** Status: `Pronto`. Migrar armadilhas existentes em C12; novas respostas/correntes depois. [Detalhes](docs/plans/CARDS.md#c06)
+- [ ] **C06 — Demais armadilhas e janelas de resposta/correntes.** Status: `Em andamento`. Armadilhas normais por classe (A10.2): Jar of Greed, Gift, Time Seal, Windstorm. Próximo: janela de resposta no turno do oponente e passos com escolha. [Detalhes](docs/plans/CARDS.md#c06)
 - [ ] **C07 — Gatilhos de cemitério/batalha e refinamento de FLIP.** Status: `Parcial`. Integrar gatilhos já implementados à fila em C12; novos efeitos depois. [Detalhes](docs/plans/CARDS.md#c07)
 - [ ] **C08 — Ampliar Morphing Jar #2.** Status: `Pronto`. Fusion/Extra Deck, tokens, controle e seleção >5; depois de C12. [Detalhes](docs/plans/CARDS.md#c08)
 - [ ] **C09 — Rituais (`P269`).** Status: `Parcial`. Revisar restrições, interações e efeito próprio de Relinquished após o gate C12.1. Produtores UI/CPU de Ritual já feitos pertencem a C09, não ao C12. [Detalhes](docs/plans/CARDS.md#c09)

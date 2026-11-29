@@ -2,7 +2,7 @@ namespace Joey.Core;
 
 /// <summary>Collects the command plan for one effect in emission order.
 /// The caller submits the plan to the action queue or returns it from a continuation.</summary>
-internal sealed class EffectContext
+internal sealed class CommandPlan
 {
     private readonly List<DuelCommand> commands = [];
 

@@ -625,3 +625,21 @@ Validação: suíte ativa 51606 checks, 0 falhas (busca do Sangan exercitada em
 (o deck do Alpha não contém as duas cartas). Próximo: fechar C12 e iniciar
 armadilhas (C06) com ganchos `OnActivate` e passos `Destroy`/`ApplyModifier`.
 
+### A10.2 — Armadilhas normais por classe (28/11/2026)
+
+Ganchos `CanActivate`/`OnActivate`, base `TrapCard`, `BoardView` somente
+leitura no contexto e passos `Draw`, `GainLifePoints`, `SkipNextDrawPhase`,
+`ChangePosition`. No Core, `ActivateCardCommand` paga a carta (`SendToGraveyard`)
+e só depois traduz os passos em comandos (`CommandPlan`, ex-`EffectContext`
+do Core, renomeado para não colidir com a API). Jar of Greed e Gift of the
+Mystical Elf saíram dos caminhos de magia com ID; Time Seal e Windstorm of
+Etaqua são novas. App e CPU usam o produtor de magia fixa existente. As
+quatro entraram no deck do Alpha no lugar de quatro cópias de monstros
+normais. Manifesto: as quatro Partial (tempo restrito à própria Main Phase).
+
+Validação: `CardActivationChecks` (infraestrutura: turno do Set, pagamento
+antes do efeito, um caso por passo); suíte ativa 51612 checks, 0 falhas;
+`scripts/alpha_smoke.sh 1 60`: 60/60, 1322 ataques (deck mudou), 259
+ativações por classe em 58 duelos. Próximo: respostas no turno do oponente
+(janela de resposta genérica) e passos `Destroy`/`Damage` com escolha.
+

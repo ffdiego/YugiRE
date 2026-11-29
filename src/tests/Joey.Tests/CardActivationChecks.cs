@@ -1,0 +1,71 @@
+using Joey.Core;
+
+// Engine checks for class-based card activation (A10): timing, payment before
+// effect, and one representative per effect step. Not per-card rule tests.
+internal static class CardActivationChecks
+{
+    private const ushort Draw = 1447, Life = 1092, SkipDraw = 1090, Positions = 1177;
+
+    private static Card Trap(ushort id) => new(id, id, $"Trap {id}", "", 21u << 20);
+    private static Card Monster(ushort id) => new(id, id, $"Monster {id}", "", (1u << 20) | (4u << 25) | (100u << 9));
+    private static Card?[] Slots(params Card?[] cards) => [.. cards, .. new Card?[5 - cards.Length]];
+
+    private static void Drain(ActionQueue queue)
+    {
+        for (int tick = 0; tick < 100 && queue.IsBusy; tick++) queue.Tick();
+        if (queue.IsBusy) throw new InvalidOperationException("Activation fixture queue did not drain.");
+    }
+
+    // P1 Sets the trap, both players pass a turn, P1 may then activate it.
+    private static DemoDuel SetAndWait(ushort trap, Card?[] own, Card?[] enemy, out bool sameTurnRefused)
+    {
+        var duel = DemoDuel.FromPartialObservation(0, [Trap(trap)], own, enemy, 8000,
+            side0Deck: [Monster(30), Monster(31)], side1Deck: [Monster(32), Monster(33)]);
+        if (!TurnFixture.SetFromHand(duel, 0, out _)) throw new InvalidOperationException("Set failed.");
+        sameTurnRefused = !duel.TryQueueActivation(0, fromSet: true, out _, ActionOrigin.Test);
+        TurnFixture.Advance(duel);
+        TurnFixture.Advance(duel);
+        return duel;
+    }
+
+    private static DuelCommand[] Activate(DemoDuel duel, Action<bool, string> check, string name)
+    {
+        int baseline = duel.Actions.Trace.Count;
+        check(duel.CanQueueFixedSpellActivation(DuelZone.SpellTrap, 0) &&
+              duel.TryQueueActivation(0, fromSet: true, out _, ActionOrigin.Test), $"A10 {name}: Set trap activates on a later turn");
+        Drain(duel.Actions);
+        return duel.Actions.Trace.Skip(baseline).Where(entry => entry.Stage == ActionTraceStage.Executed)
+            .Select(entry => entry.Entry.Command).ToArray();
+    }
+
+    public static void Run(Action<bool, string> check)
+    {
+        var draw = SetAndWait(Draw, Slots(), Slots(), out bool refused);
+        int hand = draw.Hand.Count;
+        var drawCommands = Activate(draw, check, "draw");
+        check(refused && drawCommands.Select(c => c.GetType()).SequenceEqual(
+                [typeof(ActivateCardCommand), typeof(SendToGraveyardCommand), typeof(DrawCommand)]) &&
+              draw.Hand.Count == hand + 1 && draw.Graveyard(0).Single().Id == Draw,
+            "A10 draw: refused on its Set turn; paid to the Graveyard before drawing");
+
+        var life = SetAndWait(Life, Slots(Monster(24)), Slots(Monster(25), Monster(26)), out _);
+        Activate(life, check, "life");
+        check(life.Life[0] == 8000 + 900, "A10 life: 300 LP for each monster on the field");
+
+        var positions = SetAndWait(Positions, Slots(), Slots(Monster(25), Monster(26), Monster(27)), out _);
+        positions.MonsterFaceDown[1, 2] = positions.DefensePosition[1, 2] = true;
+        positions.DefensePosition[1, 1] = true;
+        Activate(positions, check, "positions");
+        check(positions.DefensePosition[1, 0] && !positions.DefensePosition[1, 1] &&
+              positions.MonsterFaceDown[1, 2] && positions.DefensePosition[1, 2],
+            "A10 positions: every face-up opposing monster switches; face-down stays");
+
+        var skip = SetAndWait(SkipDraw, Slots(), Slots(), out _);
+        Activate(skip, check, "skip draw");
+        TurnFixture.Advance(skip);
+        int opponentHand = skip.HandFor(1).Count;
+        skip.TryQueueTurnDraw(out _, ActionOrigin.Test);
+        Drain(skip.Actions);
+        check(skip.HandFor(1).Count == opponentHand, "A10 skip draw: the opponent's next Draw Phase draws nothing");
+    }
+}

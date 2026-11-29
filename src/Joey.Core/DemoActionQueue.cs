@@ -111,7 +111,7 @@ public sealed partial class DemoDuel
     }
 
     /// <summary>Existing fixed-effect executors; no target or cost selection at admission.</summary>
-    public static bool SupportsQueuedFixedSpell(Card card) => FieldSpellRules.Supports(card.Id) ||
+    public static bool SupportsQueuedFixedSpell(Card card) => HasCardActivation(card) || FieldSpellRules.Supports(card.Id) ||
         SupportsQueuedContinuousSpell(card) || card.ClassCode == 21 &&
         (DrawSpellRules.SupportsQueued(card) || LifePointSpellRules.SupportsQueued(card)) ||
         card.ClassCode == 22 &&
@@ -129,6 +129,7 @@ public sealed partial class DemoDuel
             !TryCaptureCardTarget(ActivePlayer, sourceZone, index, out var source) ||
             !TryResolveCardTarget(source, out _, out var card) || !SupportsQueuedFixedSpell(card))
             return false;
+        if (HasCardActivation(card)) return CanActivateCard(source);
         if (FieldSpellRules.Supports(card.Id)) return TryPlanFieldActivation(source, out _);
         if (SupportsQueuedContinuousSpell(card)) return CanActivateContinuousSpell(source, out _);
         if (IsRevivalSpell(card)) return CanResolveRevivalSpell(source);
@@ -156,6 +157,7 @@ public sealed partial class DemoDuel
         if (!TryCaptureCardTarget(ActivePlayer, zone, index, out var source) ||
             !TryResolveCardTarget(source, out _, out var card))
             return false;
+        if (HasCardActivation(card)) return TryQueueCardActivation(source, out message, origin);
         if (SupportsQueuedContinuousSpell(card)) return TryQueueContinuousSpell(source,out message,origin);
         if (FieldSpellRules.Supports(card.Id))
             return TryQueueFieldSpellActivation(zone,index,out message,origin);
@@ -669,6 +671,10 @@ public sealed partial class DemoDuel
                     return MovePosition(position.Target, false, position.Defense, followups);
                 case ChangePositionByFlipCommand flipPosition:
                     return ApplyFlipPositionChange(flipPosition);
+                case ActivateCardCommand activateCard:
+                    return duel.ActivateCard(activateCard, followups);
+                case SkipNextDrawPhaseCommand skipDraw:
+                    return duel.SkipNextDrawPhase(skipDraw);
                 case ApplyCardModifierCommand modifier:
                     return duel.ApplyCardModifier(modifier);
                 case ResolvePositionCommand resolve:
@@ -969,7 +975,7 @@ public sealed partial class DemoDuel
                 // No other admitted action can run between these draws.
                 if (duel.DeckCount(activate.Side) < effect.Cards)
                     throw new InvalidOperationException("Reserved draw spell deck changed during activation.");
-                var context = new EffectContext();
+                var context = new CommandPlan();
                 context.Draw(activate.Side, effect.Cards);
                 context.ChangeLifePoints(1 - activate.Side, effect.OpponentLifeGain);
                 foreach (var next in context.Commands) reservedMandatoryDrawEffects.Enqueue(next);
@@ -986,7 +992,7 @@ public sealed partial class DemoDuel
                 return new(CommandOutcome.Skipped, "LP spell occurrence gone.");
             if (!duel.CanResolveQueuedLifePointSpell(activate.Source, out var change))
                 return new(CommandOutcome.Rejected, "LP spell no longer legal.");
-            var context = new EffectContext();
+            var context = new CommandPlan();
             context.SendToGraveyard(activate.Source);
             if (change.JointDamage)
             {
@@ -1015,9 +1021,7 @@ public sealed partial class DemoDuel
                 SpellTrapTargetRules.SupportsQueued(card.Id) || TargetedMonsterSpellRules.Supports(card) || IsRevivalSpell(card) ||
                 handManipulation?.Source == target && IsHandManipulationSpell(card) || card.Id == FinalDestiny ||
                 ritualSummon?.Spell == target && RitualSearchRules.IsRitualSpell(card));
-            bool ownMainTrap = card.ClassCode == 21 &&
-                (LifePointSpellRules.SupportsQueued(card) || DrawSpellRules.SupportsQueued(card)) &&
-                duel.CanActivateOwnMainTrap(target, slot);
+            bool ownMainTrap = HasCardActivation(card) && duel.CanActivateOwnMainTrap(target, slot);
             bool temporaryModifier = temporaryStatActivation?.Source == target &&
                 TemporaryStatRules.For(card.Id)?.ClassCode == card.ClassCode;
             bool reservedTrapWipe = wipe is { } responseWipe &&
@@ -1045,7 +1049,7 @@ public sealed partial class DemoDuel
             if (!duel.TryPlanTargetedSpellTrap(activate.Source, activate.Target, out var spell, out var targets))
                 return new(CommandOutcome.Rejected, "Targeted Spell/Trap no longer legal.");
 
-            var context = new EffectContext();
+            var context = new CommandPlan();
             context.SendToGraveyard(activate.Source);
             if (SpellTrapTargetRules.ReturnsToHand(spell.Id))
             {
@@ -1075,7 +1079,7 @@ public sealed partial class DemoDuel
             if (!duel.TryPlanSpellTrapWipe(source, out var spell, out var targets))
                 return new(CommandOutcome.Rejected, "Spell/Trap wipe no longer legal.");
 
-            var context = new EffectContext();
+            var context = new CommandPlan();
             context.SendToGraveyard(source);
             if (SpellTrapWipeRules.ReturnsToHand(spell.Id))
                 queue.EnqueueBatch([.. context.Commands, .. targets.Select(t => (DuelCommand)new ReturnToHandCommand(t.Side, t))]);
@@ -1109,7 +1113,7 @@ public sealed partial class DemoDuel
             DemoSummonEvent? summon = null, DemoAttackDeclaration? attack = null)
         {
             var targets = new List<CardTarget>();
-            var context = new EffectContext();
+            var context = new CommandPlan();
             context.SendToGraveyard(source);
             var plans = new Dictionary<CardTarget, DuelCommand[]>();
             foreach (var item in snapshot)

@@ -18,10 +18,7 @@ public sealed partial class DemoDuel
     }
 
     internal LifePointSpellChange? ResolveQueuedLifePoints(ushort id, int side) =>
-        id == Joey.Cards.CountedAndContinuousEffects.GiftOfTheMysticalElf
-            ? new LifePointSpellChange(Joey.Cards.CountedAndContinuousEffects.GiftLifeGain(
-                CountOccupiedMonsters(side), CountOccupiedMonsters(1 - side)), 0)
-            : LifePointSpellRules.ResolveQueued(id, side);
+        LifePointSpellRules.ResolveQueued(id, side);
 
     private bool CanResolveQueuedLifePointSpell(CardTarget source, out LifePointSpellChange change)
     {

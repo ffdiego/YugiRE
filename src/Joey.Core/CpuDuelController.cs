@@ -249,6 +249,7 @@ public sealed class CpuDuelController
                               candidate is { ClassCode: 22, Id: Joey.Cards.DiceSpellEffects.GracefulDice } ||
                               duel.ShouldPlayAttackRestrictionSpell(Player, candidate) ||
                               candidate is { ClassCode: 21, Id: Joey.Cards.CountedAndContinuousEffects.DestinyBoard } ||
+                              DemoDuel.HasCardActivation(candidate) ||
                               ShouldClearSpellTraps(duel, candidate.Id,
                                   excludedSlot: zone == DuelZone.SpellTrap ? i : -1) ||
                               DrawSpellRules.QueuedEffect(candidate) is { } draw && duel.DeckCount(Player) > draw.Cards ||

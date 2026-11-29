@@ -571,6 +571,11 @@ internal static class DuelCommandValidation
             case ChangePositionByFlipCommand forcedPosition:
                 Target(forcedPosition.Target, forcedPosition.Side, DuelZone.Monster);
                 break;
+            case ActivateCardCommand activateCard:
+                Target(activateCard.Source, activateCard.Side, DuelZone.SpellTrap);
+                break;
+            case SkipNextDrawPhaseCommand:
+                break;
             default:
                 throw new ArgumentException("Unknown command or invalid arguments.", nameof(command));
         }
