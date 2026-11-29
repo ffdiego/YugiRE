@@ -97,16 +97,16 @@ public sealed partial class DemoDuel
         // A negated attack, or one whose combatants are gone, closes the window.
         IEnumerable<CardTarget> Offers() => attackNegated || DescribeQueuedAttack(command.Attacker, command.Defender) is null
             ? [] : PlainTrapOffers(command.Side).Concat(DefenderAttackOffers(command.Side));
-        // The attack as it stands when a card is activated, before the card is paid:
-        // a cost leaving the field must not change the values the effect reads.
-        AttackView? atActivation = null;
-        void Snapshot() => atActivation = DescribeQueuedAttack(command.Attacker, command.Defender) is { } attack
-            ? DescribeAttack(attack) : null;
+        // The attack as it stands when each card is activated, before it is paid:
+        // a cost leaving the field must not change the values its effect reads.
+        var atActivation = new Dictionary<Card, AttackView?>(ReferenceEqualityComparer.Instance);
+        void Snapshot(Card card) => atActivation[card] =
+            DescribeQueuedAttack(command.Attacker, command.Defender) is { } attack ? DescribeAttack(attack) : null;
         IEnumerable<EffectStep> Steps(Card card, int side)
         {
             var ctx = ActivationContext(card, side);
             if (CardRegistry.For(card.Id) is not AttackResponseTrap response) return CardRegistry.For(card.Id).OnActivate(ctx);
-            return atActivation is { } attack ? response.OnOpponentAttack(ctx, attack) : [];
+            return atActivation.GetValueOrDefault(card) is { } attack ? response.OnOpponentAttack(ctx, attack) : [];
         }
         ActionContinuationStep Resolve()
         {

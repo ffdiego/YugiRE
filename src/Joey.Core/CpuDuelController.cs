@@ -58,7 +58,10 @@ public sealed class CpuDuelController
     private delegate bool Operation(out string message);
 
     // A CPU-owned queue decision must not wait for a human preference or click.
+    // It answers the opponent's activations but does not chain onto its own.
     public static EffectDecisionAnswer DecideOptionalEffect(DemoDuel duel, PendingEffectDecision request) =>
+        request.Prompt is { Event: ActivationPromptEvent.ChainLink, Actor: var linked } && linked == request.Owner
+            ? EffectDecisionAnswer.Decline :
         request.Kind is EffectDecisionKind.ActivateCard or EffectDecisionKind.PayLifePointsForRevival or
             EffectDecisionKind.OptionalEffect
             ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline;

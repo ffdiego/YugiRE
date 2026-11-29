@@ -64,6 +64,11 @@ static partial class Game
     {
         const string Activate = "Activate the effect of a card?"; // dlg 0x10D
         if (prompt is not { } p) return Activate;
+        // 005BAAB0: a chain question names the card just activated, one sentence.
+        if (p is { Event: ActivationPromptEvent.ChainLink, ChainedTo: { } linked })
+            return linked.ClassCode < 21
+                ? $"@2{linked.Name}@0's effect is activated. @3Chain@0 another card?" // dlg 7
+                : $"@2{linked.Name}@0 is activated. @3Chain@0 another card?";          // dlg 8
         bool self = p.Actor == asked;
         string line = p.Event switch
         {

@@ -426,12 +426,14 @@ public sealed partial class DemoDuel
     /// <summary>
     /// The native window asks each player once ("activate a card?") with all of
     /// that player's candidates; on yes the player picks one (the decision's
-    /// choice), which is paid and run. Declining passes all of that player's
-    /// candidates. <paramref name="after"/> continues once nobody is left to ask.
+    /// choice), which is paid and starts a chain. Declining passes all of that
+    /// player's candidates. <paramref name="after"/> continues once the chain has
+    /// resolved, or once nobody activated anything.
+    /// <paramref name="onActivate"/> sees each picked card before it is paid.
     /// </summary>
     private ActionContinuationStep AskEach(Func<IEnumerable<CardTarget>> candidates,
         Func<Card, int, IEnumerable<EffectStep>> steps, Func<ActionContinuationStep>? after, HashSet<CardTarget> asked,
-        ActivationPrompt? prompt, Action? onActivate = null)
+        ActivationPrompt? prompt, Action<Card>? onActivate = null)
     {
         ActionContinuationStep Next() => AskEach(candidates, steps, after, asked, prompt, onActivate);
         var open = GameOver ? [] : candidates().Where(target => !asked.Contains(target)).ToList();
@@ -452,17 +454,60 @@ public sealed partial class DemoDuel
                 asked.UnionWith(choices);
                 return Next();
             }
-            asked.Add(next);
-            onActivate?.Invoke();
-            respondingCard = next;
-            return new([new RevealResponseActivationCommand(next.Side, next), new SendToGraveyardCommand(next.Side, next)], paid =>
-            {
-                respondingCard = null;
-                if (GameOver || !TryResolveCardTarget(next with { Zone = DuelZone.Graveyard }, out _, out var spent))
-                    return Next();
-                return RunSteps(spent, steps(spent, next.Side).GetEnumerator(), Next);
-            });
+            var chain = new Chain(candidates, steps, after, onActivate);
+            return chain.Activate(this, next);
         }, request);
+    }
+
+    /// <summary>
+    /// A chain (005BAFD0/005BAAB0): after each new link the opponent of its
+    /// controller is asked "&lt;card&gt; is activated. Chain another card?" (dlg 8; dlg 7
+    /// "&lt;card&gt;'s effect is activated" for a monster), then the controller. When
+    /// both decline, or at 15 links, the links resolve last first. The gate
+    /// (0057EF90) tests each card against the window's pending events, so the
+    /// window's own candidates may chain. The event list is cleared when the
+    /// chain ends, so nobody is asked again afterwards.
+    /// </summary>
+    private sealed class Chain(Func<IEnumerable<CardTarget>> candidates,
+        Func<Card, int, IEnumerable<EffectStep>> steps, Func<ActionContinuationStep>? after, Action<Card>? onActivate)
+    {
+        private const int MaxLinks = 15;
+        private readonly List<(Card Card, int Side)> links = [];
+
+        public ActionContinuationStep Activate(DemoDuel duel, CardTarget picked)
+        {
+            if (duel.TryResolveCardTarget(picked, out _, out var card)) onActivate?.Invoke(card);
+            duel.respondingCard = picked;
+            return new([new RevealResponseActivationCommand(picked.Side, picked), new SendToGraveyardCommand(picked.Side, picked)], paid =>
+            {
+                duel.respondingCard = null;
+                if (!duel.GameOver && duel.TryResolveCardTarget(picked with { Zone = DuelZone.Graveyard }, out _, out var spent))
+                    links.Add((spent, picked.Side));
+                return links.Count == 0 ? after?.Invoke() ?? new([]) : Ask(duel, opponent: true);
+            });
+        }
+
+        private ActionContinuationStep Ask(DemoDuel duel, bool opponent)
+        {
+            var (last, controller) = links[^1];
+            int side = opponent ? 1 - controller : controller;
+            ActionContinuationStep Pass() => opponent ? Ask(duel, opponent: false) : Resolve(duel, links.Count - 1);
+            var choices = duel.GameOver || links.Count >= MaxLinks ? [] : candidates()
+                .Where(target => target.Side == side && duel.TryResolveCardTarget(target, out _, out _)).ToList();
+            if (choices.Count == 0 || !duel.TryResolveCardTarget(choices[0], out _, out var first)) return Pass();
+            var request = new PendingEffectDecision(++duel.nextEffectDecisionId, side, first,
+                EffectDecisionKind.ActivateCard, 0, duel.Turn, choices.AsReadOnly(),
+                new(ActivationPromptEvent.ChainLink, controller, last));
+            return new([], answer => answer == EffectDecisionAnswer.Accept && duel.Actions.DecisionChoice is { } next
+                ? Activate(duel, next) : Pass(), request);
+        }
+
+        private ActionContinuationStep Resolve(DemoDuel duel, int index)
+        {
+            if (index < 0 || duel.GameOver) return after?.Invoke() ?? new([]);
+            var (card, side) = links[index];
+            return duel.RunSteps(card, steps(card, side).GetEnumerator(), () => Resolve(duel, index - 1));
+        }
     }
 
     internal AttackView DescribeAttack(DemoAttackDeclaration attack) =>

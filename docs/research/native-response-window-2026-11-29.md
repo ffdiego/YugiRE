@@ -72,6 +72,37 @@ devolve 0
   ativação. Hoje o YugiRE volta a perguntar pelas cartas restantes do mesmo
   evento.
 
+## Corrente: `005BAFD0` e `005BAAB0` (29/11/2026)
+
+- **Pergunta:** `005BAAB0(elo, lado)` monta o texto com `005BDF40`, usando o
+  nome da carta do elo (`00402290`):
+  - dlg 7 *"@2%s@0's effect is activated. @3Chain@0 another card?"* quando o
+    tipo da carta (`004025D0`) é < 0x15, isto é, monstro;
+  - dlg 8 *"@2%s@0 is activated. @3Chain@0 another card?"* para magia ou
+    armadilha.
+
+  A janela é do tipo 1, `005BF9A0(1,0)`. A CPU decide por `005B3B90`.
+- **Ordem**, nos estados 0xB–0xE de `005BAFD0`:
+  - 0xB: o gate `0057EF90(elo, 1 − controlador)` vê se o oponente do
+    controlador do último elo tem carta; se tem, 0xC pergunta a ele.
+  - 0xD: o mesmo gate para o próprio controlador; se tem, 0xE pergunta.
+  - Um elo novo volta ao estado 1, e o ciclo recomeça a partir dele. Se os
+    dois recusam, ou se há mais de 15 elos, a corrente fecha
+    (`DAT_00A55C88 = 1`), e a lista de eventos é limpa
+    (`DAT_00A55C94 &= 0xFFFF00FF`).
+- **Gate** `0057EF90`: as 10 zonas do lado, mais a mão se o lado for o
+  jogador da vez. A carta face-up passa por `0057E490`, a Set por
+  `0057E650`. Com eventos pendentes, cada carta é testada contra cada evento
+  (`0057E880`/`0057EAC0`). Sem eventos, é testada contra o elo. Assim uma
+  carta que responde à invocação (o Torrential sobre o Trap Hole) pode
+  encadear.
+- **YugiRE** (C06): `Chain` em `CardActivation.cs` segue essa ordem. Os
+  candidatos são os da própria janela (os eventos pendentes), e a resolução
+  vai do último elo para o primeiro.
+- **Divergência registrada:** o YugiRE paga a carta (manda ao cemitério) ao
+  ativar. No original ela fica no campo até resolver, com o número do elo
+  (V23).
+
 ## Pendências
 
 - Mapear o tipo de tempo (`descr >> 6 & 0x3F`) para os eventos do YugiRE,

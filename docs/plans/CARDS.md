@@ -465,6 +465,25 @@ de ação.
   ("Chain another card?"). Hoje a mesma pergunta pode voltar para as cartas
   que ainda não foram perguntadas.
 - Smoke: 60/60 duelos, 1077 ataques.
+
+*Corrente (29/11/2026):*
+- O assembly foi lido em `005BAFD0`/`005BAAB0`/`0057EF90`; ver a [pesquisa](../research/native-response-window-2026-11-29.md).
+- Ativar uma carta numa janela abre uma corrente. Depois de cada elo, o
+  oponente do controlador é perguntado primeiro, com "X is activated. Chain
+  another card?" (dlg 8, ou dlg 7 para efeito de monstro). Em seguida vem o
+  próprio controlador.
+- Quando os dois recusam, ou com 15 elos, os elos resolvem do último para o
+  primeiro, e a janela fecha sem perguntar de novo.
+- Pode encadear quem responde aos eventos pendentes da janela. Assim, o
+  Torrential Tribute encadeia sobre o Trap Hole, e ao resolver primeiro deixa
+  o Trap Hole sem alvo.
+- Cada elo lê o ataque no momento da sua ativação.
+- A CPU não encadeia sobre a própria ativação, só sobre a do oponente.
+- Teste de infraestrutura em `CardActivationChecks`; o App mostra a pergunta.
+- Divergências: a carta vai ao cemitério ao ativar, não ao resolver, e os
+  números de elo (V23) ainda não aparecem. Magias rápidas na mão e efeitos de
+  monstro não entram como elos.
+- Smoke: 60/60 duelos, 1023 ataques.
 ## C07 — Gatilhos de cemitério/batalha e refinamento de FLIP
 
 <a id="c07"></a>

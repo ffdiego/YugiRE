@@ -25,11 +25,14 @@ public sealed record PendingEffectDecision(
 public enum ActivationPromptEvent
 {
     Summoned, FlipSummoned, SpecialSummoned, MonsterSet, PositionChanged,
-    BattleDeclared, BattleDamage, Damage, SentToGraveyard, TurnEnding, BattlePhaseEnding
+    BattleDeclared, BattleDamage, Damage, SentToGraveyard, TurnEnding, BattlePhaseEnding,
+    /// <summary>"&lt;card&gt; is activated. Chain another card?" (dlg 8, or 7 for a monster's effect).</summary>
+    ChainLink
 }
 
 /// <param name="Actor">The player who caused the event (for damage: the damaged player).</param>
-public sealed record ActivationPrompt(ActivationPromptEvent Event, int Actor);
+/// <param name="ChainedTo">For <see cref="ActivationPromptEvent.ChainLink"/>: the card just activated.</param>
+public sealed record ActivationPrompt(ActivationPromptEvent Event, int Actor, Card? ChainedTo = null);
 
 /// <summary>A promise to try to revive this exact Card occurrence, not any card with its ID.</summary>
 public sealed record PendingDelayedRevival(long DecisionId, int Owner, Card Source, int DueTurn);

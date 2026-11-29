@@ -62,6 +62,14 @@ internal static class QueuedDirectAttackChecks
             check(duel.Life.SequenceEqual([8000, 8000]) && duel.Spells[responder, 0] == trap,
                 "The presentation gate precedes spend and damage");
             gate.Release = true;
+            if (!pass)
+            {
+                AttackWindowFixture.RunToQuestion(queue);
+                check(AttackWindowFixture.Question(queue) is { Owner: var chainer, Choices.Count: 1,
+                        Prompt: { Event: ActivationPromptEvent.ChainLink, ChainedTo: { } linked } } && chainer == responder &&
+                    linked == trap && AttackWindowFixture.Pass(queue),
+                    "The other copy is offered as a chain to the first; declining resolves the chain");
+            }
             Drain(queue);
             var calculations = ActionTraceProjection.ReadExecuted(queue.Trace)
                 .Where(row => row.BattleCalculation is not null).ToArray();
