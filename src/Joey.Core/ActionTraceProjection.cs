@@ -65,7 +65,7 @@ public static class ActionTraceProjection
         // Keep attacker routing visible but unmapped pending dynamic evidence.
         // P164 has a callback at GY arrival; the ordinary 7C variant is
         // not established for its native routing yet.
-        if(finish && (role!=1 || CardSelectionRules.BattleRecruitAttribute(a.ResourceId) is not null)) return null;
+        if(finish && (role!=1 || Joey.Cards.CardRegistry.For(a.ResourceId) is Joey.Cards.BattleRecruiter)) return null;
         return [(ushort)((target.Side<<15)|(finish?0x7c:0x3c)),(ushort)a.Slot,
             (ushort)(finish?0:role),(ushort)(finish?1:0)];
     }

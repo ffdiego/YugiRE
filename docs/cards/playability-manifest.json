@@ -1165,6 +1165,7 @@
         1123
       ],
       "evidence": [
+        "src/Joey.Cards/Cards/Monsters/BattleRecruiter.cs",
         "src/Joey.Core/CardSelectionRules.cs",
         "src/Joey.Core/Demo.cs",
         "src/tests/Joey.Tests/BattleRecruiterChecks.cs",

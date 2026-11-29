@@ -989,8 +989,7 @@ public sealed partial class DemoDuel
             choices.Any(index => index < 0 || index >= deck.Length ||
                 !pending.EligibleCards.Any(option => option.SourceIndex == index &&
                     ReferenceEquals(option.Card, deck[index])) ||
-                !CardSelectionRules.IsEligible(deck[index], pending.Filter,
-                    pending.RequiredAttributeCode, pending.RequiredResourceId)))
+                !pending.Accepts(deck[index])))
             return false;
 
         var chosen = choices.Select(index => deck[index]).ToArray();
@@ -1129,8 +1128,8 @@ public sealed partial class DemoDuel
             }
 
             var cardSearch = CardEffects.DeckSearchOnLeavingField(source, owner, destroyedByBattle);
-            byte? attribute = destroyedByBattle
-                ? CardSelectionRules.BattleRecruitAttribute(source.Id) : null;
+            var recruit = destroyedByBattle ? CardEffects.DeckRecruitOnBattleLoss(source, owner) : null;
+            byte? attribute = null;
             bool sameName = destroyedByBattle &&
                 CardSelectionRules.BattleSameNameRecruiter(source.Id);
             CardSelectionFilter filter;
@@ -1146,9 +1145,10 @@ public sealed partial class DemoDuel
                 destination = CardSelectionDestination.Hand;
                 minimum = 1;
             }
-            else if (attribute is not null && empty > 0)
+            else if (recruit is not null && empty > 0)
             {
-                filter = CardSelectionFilter.MonsterAttributeAttackAtMost1500;
+                filter = CardSelectionFilter.CardEffect;
+                predicate = CardEffects.Predicate(recruit);
                 destination = CardSelectionDestination.Field;
                 minimum = 0;
             }
@@ -1240,7 +1240,7 @@ public sealed partial class DemoDuel
             ChangeLife(lifeChange.Side, lifeChange.Delta);
 
         if (CardEffects.DeckSearchOnLeavingField(removed, owner, destroyedByBattle) is not null ||
-            destroyedByBattle && (CardSelectionRules.BattleRecruitAttribute(removed.Id) is not null ||
+            destroyedByBattle && (CardEffects.DeckRecruitOnBattleLoss(removed, owner) is not null ||
                                   CardSelectionRules.BattleSameNameRecruiter(removed.Id)))
             queuedDeckSearches.Enqueue((owner, removed, destroyedByBattle, false, false));
 

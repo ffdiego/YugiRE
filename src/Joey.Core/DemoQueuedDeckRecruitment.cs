@@ -14,11 +14,10 @@ public sealed partial class DemoDuel
         PendingEffectDecision is null &&
         PendingFusionSummon is null && !deferringFieldRemovalTriggers && PendingEndDiscards == 0;
 
+    // A card-class Deck recruit (A10), e.g. the BattleRecruiter family.
     private static bool IsElementalRecruitment(PendingCardSelection pending) =>
-        pending is { MaxSelections: 1, Filter: CardSelectionFilter.MonsterAttributeAttackAtMost1500,
-            SummonPosition: CardSelectionPosition.FaceUpAttack } &&
-        CardSelectionRules.BattleRecruitAttribute(pending.EffectResourceId) is byte attribute &&
-        pending.RequiredAttributeCode == attribute;
+        pending is { MaxSelections: 1, FromCardEffect: true, Source: CardSelectionSource.Deck,
+            Destination: CardSelectionDestination.Field, SummonPosition: CardSelectionPosition.FaceUpAttack };
 
     private static bool IsSameNameRecruitment(PendingCardSelection pending) =>
         pending.Filter == CardSelectionFilter.SameNameMonster &&
@@ -46,7 +45,7 @@ public sealed partial class DemoDuel
         {
             var card = deck[i];
             if (request.EligibleCards.Any(c => ReferenceEquals(c.Card, card)) &&
-                CardSelectionRules.IsEligible(card, request.Filter, request.RequiredAttributeCode, request.RequiredResourceId) &&
+                request.Accepts(card) &&
                 TryCaptureCardTarget(request.Owner, DuelZone.Deck, i, out var target))
                 result.Add(new(target, i, card));
         }
@@ -77,7 +76,7 @@ public sealed partial class DemoDuel
             target.Value.Side == request.Owner && target.Value.Zone == DuelZone.Deck &&
             TryResolveCardTarget(target.Value, out _, out var card) &&
             request.EligibleCards.Any(c => ReferenceEquals(c.Card, card)) &&
-            CardSelectionRules.IsEligible(card, request.Filter, request.RequiredAttributeCode, request.RequiredResourceId);
+            request.Accepts(card);
     }
 
     /// <summary>Reserve zero, one or two same-name copies. Multiple selections
@@ -119,7 +118,7 @@ public sealed partial class DemoDuel
             if (target.Side != request.Owner || target.Zone != DuelZone.Deck ||
                 !TryResolveCardTarget(target, out _, out var card) ||
                 !request.EligibleCards.Any(c => ReferenceEquals(c.Card, card)) ||
-                !CardSelectionRules.IsEligible(card, request.Filter, request.RequiredAttributeCode, request.RequiredResourceId))
+                !request.Accepts(card))
                 return false;
             result.Add(new SpecialSummonCommand(request.Owner, target, slots[i],
                 request.SummonPosition == CardSelectionPosition.FaceDownDefense));

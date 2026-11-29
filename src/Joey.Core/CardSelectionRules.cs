@@ -38,21 +38,6 @@ public static class CardSelectionRules
     };
 
 
-    /// <summary>
-    /// Six P164 recruiters share callback 0x0058AC10. Attribute codes use
-    /// DAT Properties >> 29: LIGHT=1, DARK=2, WATER=3, FIRE=4,
-    /// EARTH=5, WIND=6 (also used by FieldSpellRules).
-    /// </summary>
-    public static byte? BattleRecruitAttribute(ushort resourceId) => resourceId switch
-    {
-        1123 => 2, // Mystic Tomato, DARK
-        1108 => 5, // Giant Rat, EARTH
-        1117 => 1, // Shining Angel, LIGHT
-        1110 => 4, // UFO Turtle, FIRE
-        1119 => 3, // Mother Grizzly, WATER
-        1120 => 6, // Flying Kamakiri #1, WIND
-        _ => null
-    };
 
     public const ushort NimbleMomonga = 1115;
     public const ushort GiantGerm = 1114;

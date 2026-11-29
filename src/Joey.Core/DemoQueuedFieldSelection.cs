@@ -22,7 +22,7 @@ public sealed partial class DemoDuel
         if (option is null || !TryCaptureCardTarget(request.Owner, zone, sourceIndex, out var captured) ||
             !TryResolveCardTarget(captured, out int index, out var card) ||
             index != sourceIndex || !ReferenceEquals(card, option.Card) ||
-            !CardSelectionRules.IsEligible(card, request.Filter, request.RequiredAttributeCode, request.RequiredResourceId))
+            !request.Accepts(card))
             return false;
         target = captured;
         return true;

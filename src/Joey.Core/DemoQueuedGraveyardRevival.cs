@@ -40,7 +40,7 @@ public sealed partial class DemoDuel
         {
             Card card = graves[side][i];
             if (request.EligibleCards.Any(c => ReferenceEquals(c.Card, card)) &&
-                CardSelectionRules.IsEligible(card, request.Filter) &&
+                request.Accepts(card) &&
                 (!IsRevivalSpellRequest(request) || IsRevivalSpellMonster(card)) &&
                 TryCaptureCardTarget(side, DuelZone.Graveyard, i, out var target))
                 result.Add(new(target, i, card));
@@ -72,7 +72,7 @@ public sealed partial class DemoDuel
             slot is < 0 or >= 5 || Monsters[request.Owner,slot] is not null ||
             !TryResolveCardTarget(target, out _, out var card) ||
             !request.EligibleCards.Any(c => ReferenceEquals(c.Card, card)) ||
-            !CardSelectionRules.IsEligible(card, request.Filter) ||
+            !request.Accepts(card) ||
             IsRevivalSpellRequest(request) && (faceDownDefense || !IsRevivalSpellMonster(card)))
             return false;
         movement = new SpecialSummonCommand(request.Owner, target, slot, faceDownDefense);

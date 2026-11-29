@@ -29,7 +29,7 @@ public sealed partial class DemoDuel
         {
             Card card = graves[owner][i];
             if (!request.EligibleCards.Any(c => ReferenceEquals(c.Card, card)) ||
-                !CardSelectionRules.IsEligible(card, request.Filter) ||
+                !request.Accepts(card) ||
                 !TryCaptureCardTarget(owner, DuelZone.Graveyard, i, out var target)) continue;
             result.Add(new(target, i, card));
         }
@@ -64,7 +64,7 @@ public sealed partial class DemoDuel
             selected.Zone != DuelZone.Graveyard ||
             !TryResolveCardTarget(selected, out _, out var card) ||
             !request.EligibleCards.Any(c => ReferenceEquals(c.Card, card)) ||
-            !CardSelectionRules.IsEligible(card, request.Filter))
+            !request.Accepts(card))
             return false;
         movement = new MoveToHandCommand(request.Owner, selected);
         return true;

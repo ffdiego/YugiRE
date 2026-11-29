@@ -116,6 +116,28 @@ internal static class CardActivationChecks
 
         CheckChoice(check);
         CheckSummonEvents(check);
+        CheckBattleRecruit(check);
+    }
+
+    // A card-class OnSentToGraveyard recruit opens the shared Deck → Field selection.
+    private static void CheckBattleRecruit(Action<bool, string> check)
+    {
+        const ushort recruiter = 1123; // BattleRecruiter(Dark)
+        Card Dark(ushort id, int attack) => new(id, id, $"Dark {id}", "", (2u << 29) | (1u << 20) | (4u << 25) | ((uint)attack / 10 << 9));
+        var duel = DemoDuel.FromPartialObservation(1, [], Slots(Dark(recruiter, 800)), Slots(Monster(40, 1000)), 8000,
+            side0Deck: [Monster(50, 1000), Dark(51, 1600), Dark(52, 1200)],
+            checkpoint: new DuelCheckpoint(2, DemoPhase.Battle));
+        duel.TryQueueAttack(0, 0, out _, ActionOrigin.Test);
+        Drain(duel.Actions);
+        var request = duel.PendingCardSelection;
+        check(request is { FromCardEffect: true, Owner: 0 } && request.EligibleCards.Select(c => c.Card.Id).SequenceEqual(new ushort[] { 52 }),
+            "A10 recruit: battle loss opens the Deck selection with only the card's eligible monsters");
+        check(request is not null && duel.TryCaptureQueuedFieldSelection(request, request.EligibleCards[0].SourceIndex, out var pick) &&
+              duel.TrySubmitQueuedFieldSelection(request, [pick], false, out _, ActionOrigin.Test),
+            "A10 recruit: the shared field-selection producer admits the pick");
+        Drain(duel.Actions);
+        check(Enumerable.Range(0, 5).Any(slot => duel.Monsters[0, slot]?.Id == 52) && duel.DeckCount(0) == 2,
+            "A10 recruit: the chosen monster is Special Summoned from the Deck");
     }
 
     // P2 places a monster from hand in Main Phase; P1 holds a Trap Set on an earlier turn.

@@ -9,6 +9,9 @@ public abstract record EffectStep;
 /// <summary>The owner moves one matching card from their Deck to their hand, then shuffles.</summary>
 public sealed record SearchDeckToHand(Func<CardInfo, bool> Filter) : EffectStep;
 
+/// <summary>The owner may Special Summon one matching monster from their Deck in face-up Attack Position.</summary>
+public sealed record RecruitFromDeck(Func<CardInfo, bool> Filter) : EffectStep;
+
 /// <summary>A player draws cards, one command per card.</summary>
 public sealed record Draw(int Side, int Count) : EffectStep;
 

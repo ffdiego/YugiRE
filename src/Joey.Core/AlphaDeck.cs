@@ -7,7 +7,7 @@ public static class AlphaDeck
     [
         (77, 1), (25, 2), (40, 1), (378, 1), (90, 1), // Axe Raider, Battle Ox, Celtic Guardian, La Jinn, Mystic Horseman
         (439, 1), (1, 1), (73, 1), (1050, 1), // 7 Colored Fish, Mystical Elf, Giant Soldier, Neo
-        (491, 1), (421, 1),                   // Hoshiningen, Jinzo #7
+        (1123, 1), (421, 1),                  // Mystic Tomato (A10 BattleRecruiter), Jinzo #7
         (500, 1), (590, 1), (427, 2), (101, 1), // FLIP: Bug, Jar, Faith, Mask
         (FlipEffectRules.FourStarredLadybugOfDoom, 1), (FlipEffectRules.Skelengel, 1),
         (Joey.Cards.DiceSpellEffects.GracefulDice, 1),

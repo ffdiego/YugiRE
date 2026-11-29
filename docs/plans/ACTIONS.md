@@ -719,3 +719,20 @@ ataque; cópias vão ao cemitério e a invocada fica); suíte ativa 51625 checks
 0 falhas; `scripts/alpha_smoke.sh 1 60`: 60/60, 1159 ataques; log temporário em
 20 seeds: 20 Shadow of Eyes, 25 Chain Destruction, além das demais respostas.
 
+### A10.7 — Recrutadores de batalha como classes (28/11/2026)
+
+`CardInfo.Attribute` (`CardAttribute`), passo `RecruitFromDeck` e base
+`BattleRecruiter(atributo)` com seis classes de uma linha (Mystic Tomato, Giant
+Rat, Shining Angel, UFO Turtle, Mother Grizzly, Flying Kamakiri #1). Removido o
+`switch` por ID `CardSelectionRules.BattleRecruitAttribute`; a seleção Deck → campo
+recebe o predicado da carta pelo mesmo produtor de UI/CPU. Todas as revalidações
+de seleção usam `PendingCardSelection.Accepts` (igual ao filtro antigo quando o
+pedido não vem de classe). A fumaça pegou uma revalidação esquecida no produtor
+de seleção de campo (17 duelos travados); o caso `A10 recruit` em
+`CardActivationChecks` cobre esse caminho no CI. Mystic Tomato entrou no Alpha no
+lugar de Hoshiningen.
+
+Validação: suíte ativa 51628 checks, 0 falhas; `scripts/alpha_smoke.sh 1 60`:
+60/60. As filas auxiliares continuam: esta fatia trocou a origem das regras
+(classe em vez de ID), não a coreografia das retomadas.
+

@@ -36,7 +36,7 @@ public sealed partial class DemoDuel
     private PendingCardSelection? queuedBattleRemovalSelectionRequest;
 
     private static bool HasBattleRemovalDeckSelection(Card card) => card.IsMonster &&
-        (CardSelectionRules.BattleRecruitAttribute(card.Id) is not null ||
+        (CardEffects.DeckRecruitOnBattleLoss(card) is not null ||
             CardSelectionRules.BattleSameNameRecruiter(card.Id) ||
             CardEffects.DeckSearchOnLeavingField(card) is not null);
 

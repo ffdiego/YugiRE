@@ -8,6 +8,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public int Opponent => 1 - Owner;
 
     public EffectStep SearchDeckToHand(Func<CardInfo, bool> filter) => new SearchDeckToHand(filter);
+    public EffectStep RecruitFromDeck(Func<CardInfo, bool> filter) => new RecruitFromDeck(filter);
     public EffectStep Draw(int side, int count = 1) => new Draw(side, count);
     public EffectStep GainLifePoints(int side, int amount) => new GainLifePoints(side, amount);
     public EffectStep Damage(int side, int amount) => new Damage(side, amount);
