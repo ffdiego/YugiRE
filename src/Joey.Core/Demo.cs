@@ -1319,7 +1319,7 @@ public sealed partial class DemoDuel
                 return;
             }
 
-            var searchFilter = CardSelectionRules.OnFieldToGraveyardFilter(source.Id);
+            var cardSearch = CardEffects.DeckSearchOnLeavingField(source, owner, destroyedByBattle);
             byte? attribute = destroyedByBattle
                 ? CardSelectionRules.BattleRecruitAttribute(source.Id) : null;
             bool sameName = destroyedByBattle &&
@@ -1329,9 +1329,11 @@ public sealed partial class DemoDuel
             int minimum;
             ushort? requiredId = null;
             CardSelectionPosition summonPosition = CardSelectionPosition.FaceUpAttack;
-            if (searchFilter is not null)
+            Func<Card, bool>? predicate = null;
+            if (cardSearch is not null)
             {
-                filter = searchFilter.Value;
+                filter = CardSelectionFilter.CardEffect;
+                predicate = CardEffects.Predicate(cardSearch);
                 destination = CardSelectionDestination.Hand;
                 minimum = 1;
             }
@@ -1352,15 +1354,17 @@ public sealed partial class DemoDuel
             }
             else continue;
 
-            var eligible = CardSelectionRules.Candidates(decks[owner].ToArray(),
-                filter, attribute, requiredId);
+            var deck = decks[owner].ToArray();
+            IReadOnlyList<CardSelectionCandidate> eligible = predicate is null
+                ? CardSelectionRules.Candidates(deck, filter, attribute, requiredId)
+                : deck.Select((card, index) => new CardSelectionCandidate(index, card)).Where(c => predicate(c.Card)).ToArray();
             if (eligible.Count == 0) continue;
             int maximum = sameName ? Math.Min(2, Math.Min(empty, eligible.Count)) : 1;
             if (maximum == 0) continue;
             selectedBatchIndices.Clear();
             PendingCardSelection = new(owner, CardSelectionSource.Deck, destination,
                 filter, eligible, minimum, maximum, source.Id, attribute,
-                RequiredResourceId: requiredId, SummonPosition: summonPosition);
+                RequiredResourceId: requiredId, SummonPosition: summonPosition, Predicate: predicate);
             return;
         }
     }
@@ -1457,7 +1461,7 @@ public sealed partial class DemoDuel
         if (destroyedByBattle && CardSelectionRules.BattleSameNameLifeChange(removed.Id, p) is { } lifeChange)
             ChangeLife(lifeChange.Side, lifeChange.Delta);
 
-        if (CardSelectionRules.OnFieldToGraveyardFilter(removed.Id) is not null ||
+        if (CardEffects.DeckSearchOnLeavingField(removed, owner, destroyedByBattle) is not null ||
             destroyedByBattle && (CardSelectionRules.BattleRecruitAttribute(removed.Id) is not null ||
                                   CardSelectionRules.BattleSameNameRecruiter(removed.Id)))
             queuedDeckSearches.Enqueue((owner, removed, destroyedByBattle, false, false));

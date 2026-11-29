@@ -38,7 +38,7 @@ public sealed partial class DemoDuel
     private static bool HasBattleRemovalDeckSelection(Card card) => card.IsMonster &&
         (CardSelectionRules.BattleRecruitAttribute(card.Id) is not null ||
             CardSelectionRules.BattleSameNameRecruiter(card.Id) ||
-            CardSelectionRules.OnFieldToGraveyardFilter(card.Id) is not null);
+            CardEffects.DeckSearchOnLeavingField(card) is not null);
 
     // Battle denylist (A06): every tracked monster attacks, is attacked and stands
     // by; an unimplemented battle effect simply does not occur. Only a face-down
@@ -545,7 +545,7 @@ public sealed partial class DemoDuel
         queuedBattleRemovalSelectionRequest = PendingCardSelection is { } next &&
             (IsElementalRecruitment(next) || IsSpearCretinRevival(next) ||
                 CardSelectionRules.BattleSameNameRecruiter(next.EffectResourceId) && IsSameNameRecruitment(next) ||
-                UsesQueuedHandSelection(next) && CardSelectionRules.OnFieldToGraveyardFilter(next.EffectResourceId) is not null)
+                UsesQueuedHandSelection(next) && next.FromCardEffect)
             ? next : null;
     }
 

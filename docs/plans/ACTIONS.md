@@ -596,3 +596,32 @@ infraestrutura cobrem identidade/slot, gate imediato/atrasado, direto,
 alvo revelado e oculto, resposta e cancelamento. CI pendente; falta
 comparador de atributos com pareamento explícito e primeiro cenário real.
 [Contrato](../architecture/duel-differential-policy.md#observações-c-no-cálculo-de-batalha).
+
+<a id="a10"></a>
+
+## A10 — API de cartas por classes e passos genéricos
+
+Decisão do mantenedor (28/11/2026): deve ser simples criar uma carta nova,
+inclusive pelo próprio mantenedor, sem acrescentar casos em `if` por toda a
+engine. Cada carta com efeito é uma classe em `Joey.Cards/Cards/<Tipo>/`
+marcada com `[CardId]`; ganchos virtuais devolvem `EffectStep`s genéricos
+(sequência lida como o texto do DAT) que o Core executa como comandos da
+fila. Carta sem efeito usa a classe base. Escolhas do jogador pausam no
+passo e retomam depois (sem estados `Pending*` novos). Família repetida vira
+base com parâmetro. Guia: [card-api.md](../architecture/card-api.md).
+
+### A10.1 — Piloto: buscadores ao ir para o cemitério (28/11/2026)
+
+`Joey.Cards` organizado em `Api/`, `Cards/Monsters/` e `Data/`. API mínima:
+`CardBehavior`/`MonsterCard`/`EffectMonster`, `EffectContext`, `EffectStep`
+(`SearchDeckToHand`), `CardInfo` e `CardRegistry` por `[CardId]`. Sangan e
+Witch of the Black Forest viraram classes; `CardSelectionRules.OnFieldToGraveyardFilter`
+(switch por ID) foi removido. A seleção pendente recebe o predicado da carta
+(`PendingCardSelection.Predicate`/`Accepts`, filtro `CardEffect`) e segue pelo
+mesmo produtor de UI/CPU. Passo não suportado falha explicitamente.
+
+Validação: suíte ativa 51606 checks, 0 falhas (busca do Sangan exercitada em
+`ActionQueueRemovalChecks`); `scripts/alpha_smoke.sh 1 60`: 60/60, 1479 ataques
+(o deck do Alpha não contém as duas cartas). Próximo: fechar C12 e iniciar
+armadilhas (C06) com ganchos `OnActivate` e passos `Destroy`/`ApplyModifier`.
+

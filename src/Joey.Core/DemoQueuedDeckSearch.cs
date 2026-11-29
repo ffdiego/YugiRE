@@ -10,7 +10,7 @@ public sealed partial class DemoDuel
         !GameOver &&
         PendingCardSelection is { Source: CardSelectionSource.Deck,
             Destination: CardSelectionDestination.Hand, MaxSelections: 1 } pending &&
-        ((pending.MinSelections == 1 && CardSelectionRules.OnFieldToGraveyardFilter(pending.EffectResourceId) == pending.Filter) ||
+        ((pending.MinSelections == 1 && pending.FromCardEffect) ||
          (pending.MinSelections == 0 && RitualSearchRules.OnNormalOrFlipSummon(pending.EffectResourceId) == pending.Filter) ||
          (pending.MinSelections == 1 && DeckSearchSpellRules.Filter(pending.EffectResourceId) == pending.Filter)) &&
         PendingFlipTarget is null && PendingFlipSpellTrapTargets is null &&
@@ -30,7 +30,7 @@ public sealed partial class DemoDuel
         {
             var card = deck[i];
             if (!request.EligibleCards.Any(c => ReferenceEquals(c.Card, card)) ||
-                !CardSelectionRules.IsEligible(card, request.Filter) ||
+                !request.Accepts(card) ||
                 !TryCaptureCardTarget(request.Owner, DuelZone.Deck, i, out var target))
                 continue;
             result.Add(new(target, i, card));
@@ -59,6 +59,6 @@ public sealed partial class DemoDuel
         return chosen.Side == request.Owner && chosen.Zone == DuelZone.Deck &&
             TryResolveCardTarget(chosen, out _, out var card) &&
             request.EligibleCards.Any(c => ReferenceEquals(c.Card, card)) &&
-            CardSelectionRules.IsEligible(card, request.Filter);
+            request.Accepts(card);
     }
 }

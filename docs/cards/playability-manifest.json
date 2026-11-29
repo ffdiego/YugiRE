@@ -28,7 +28,7 @@
         "src/Joey.Core/MonsterAuraRules.cs",
         "src/tests/Joey.Tests/MonsterBattleRuleChecks.cs",
         "docs/research/card-static-sweep/10-efeitos-sem-registro.jsonl",
-        "src/Joey.Cards/CountedAndContinuousEffects.cs",
+        "src/Joey.Cards/Data/CountedAndContinuousEffects.cs",
         "src/Joey.Core/DemoQueuedTargetedAttack.cs"
       ],
       "limitations": [
@@ -1278,7 +1278,7 @@
         "src/Joey.Core/Demo.cs",
         "src/tests/Joey.Tests/RoyalCommandSuppressionChecks.cs",
         "docs/cards/royal-command.md",
-        "src/Joey.Cards/CountedAndContinuousEffects.cs",
+        "src/Joey.Cards/Data/CountedAndContinuousEffects.cs",
         "src/Joey.Core/DemoQueuedPersistentSpells.cs"
       ],
       "limitations": [
@@ -1707,7 +1707,7 @@
       ],
       "evidence": [
         "src/Joey.Core/DemoCardModifiers.cs",
-        "src/Joey.Cards/TargetModifierEffects.cs",
+        "src/Joey.Cards/Data/TargetModifierEffects.cs",
         "src/tests/Joey.Tests/QueuedAttackRestrictionMonsterChecks.cs",
         "docs/research/card-static-sweep/02-zonas-e-modificadores.jsonl"
       ],
@@ -1729,7 +1729,7 @@
       ],
       "evidence": [
         "src/Joey.Core/DemoCardModifiers.cs",
-        "src/Joey.Cards/TargetModifierEffects.cs",
+        "src/Joey.Cards/Data/TargetModifierEffects.cs",
         "src/tests/Joey.Tests/QueuedAttackRestrictionMonsterChecks.cs",
         "docs/research/card-static-sweep/02-zonas-e-modificadores.jsonl"
       ],
@@ -2460,7 +2460,7 @@
         "Queued activation, deterministic duel RNG and temporary ATK/DEF bonus for face-up monsters on the caster's side"
       ],
       "evidence": [
-        "src/Joey.Cards/DiceSpellEffects.cs",
+        "src/Joey.Cards/Data/DiceSpellEffects.cs",
         "src/Joey.Core/DemoQueuedGracefulDice.cs",
         "docs/research/native-coin-dice-break-contract-2026-11-23.md"
       ],
@@ -2525,7 +2525,7 @@
         1092
       ],
       "evidence": [
-        "src/Joey.Cards/CountedAndContinuousEffects.cs",
+        "src/Joey.Cards/Data/CountedAndContinuousEffects.cs",
         "src/Joey.Core/DemoQueuedLifePointSpells.cs",
         "src/Joey.Core/DemoActionQueue.cs"
       ],
@@ -2545,7 +2545,7 @@
         1447
       ],
       "evidence": [
-        "src/Joey.Cards/CountedAndContinuousEffects.cs",
+        "src/Joey.Cards/Data/CountedAndContinuousEffects.cs",
         "src/Joey.Core/DrawSpellRules.cs",
         "src/Joey.Core/DemoQueuedDrawSpells.cs",
         "src/Joey.Core/DemoActionQueue.cs"
@@ -2566,7 +2566,7 @@
         1323
       ],
       "evidence": [
-        "src/Joey.Cards/CountedAndContinuousEffects.cs",
+        "src/Joey.Cards/Data/CountedAndContinuousEffects.cs",
         "src/Joey.Core/DemoQueuedPersistentSpells.cs",
         "src/Joey.Core/DemoQueuedAttackResponse.cs"
       ],
@@ -2587,7 +2587,7 @@
         1528
       ],
       "evidence": [
-        "src/Joey.Cards/CountedAndContinuousEffects.cs",
+        "src/Joey.Cards/Data/CountedAndContinuousEffects.cs",
         "src/Joey.Core/DestinyBoardRules.cs",
         "src/Joey.Core/DemoQueuedEndTurn.cs",
         "src/Joey.Core/DemoQueuedPersistentSpells.cs"
@@ -2632,7 +2632,7 @@
         303
       ],
       "evidence": [
-        "src/Joey.Cards/EquipmentEffects.cs",
+        "src/Joey.Cards/Data/EquipmentEffects.cs",
         "src/Joey.Core/EquipmentRules.cs",
         "src/Joey.Core/DemoQueuedEquipment.cs",
         "src/Joey.Core/Demo.cs"
@@ -2655,7 +2655,7 @@
         310
       ],
       "evidence": [
-        "src/Joey.Cards/EquipmentEffects.cs",
+        "src/Joey.Cards/Data/EquipmentEffects.cs",
         "src/Joey.Core/EquipmentRules.cs",
         "src/Joey.Core/DemoQueuedEquipment.cs",
         "src/Joey.Core/Demo.cs"
@@ -2678,7 +2678,7 @@
         312
       ],
       "evidence": [
-        "src/Joey.Cards/EquipmentEffects.cs",
+        "src/Joey.Cards/Data/EquipmentEffects.cs",
         "src/Joey.Core/EquipmentRules.cs",
         "src/Joey.Core/DemoQueuedEquipment.cs",
         "src/Joey.Core/Demo.cs"
@@ -2701,7 +2701,7 @@
         313
       ],
       "evidence": [
-        "src/Joey.Cards/EquipmentEffects.cs",
+        "src/Joey.Cards/Data/EquipmentEffects.cs",
         "src/Joey.Core/EquipmentRules.cs",
         "src/Joey.Core/DemoQueuedEquipment.cs",
         "src/Joey.Core/Demo.cs"
@@ -2724,7 +2724,7 @@
         320
       ],
       "evidence": [
-        "src/Joey.Cards/EquipmentEffects.cs",
+        "src/Joey.Cards/Data/EquipmentEffects.cs",
         "src/Joey.Core/EquipmentRules.cs",
         "src/Joey.Core/DemoQueuedEquipment.cs",
         "src/Joey.Core/Demo.cs"
@@ -2747,7 +2747,7 @@
         1042
       ],
       "evidence": [
-        "src/Joey.Cards/EquipmentEffects.cs",
+        "src/Joey.Cards/Data/EquipmentEffects.cs",
         "src/Joey.Core/EquipmentRules.cs",
         "src/Joey.Core/DemoQueuedEquipment.cs",
         "src/Joey.Core/Demo.cs"
@@ -2770,7 +2770,7 @@
         1058
       ],
       "evidence": [
-        "src/Joey.Cards/EquipmentEffects.cs",
+        "src/Joey.Cards/Data/EquipmentEffects.cs",
         "src/Joey.Core/EquipmentRules.cs",
         "src/Joey.Core/DemoQueuedEquipment.cs",
         "src/Joey.Core/Demo.cs"
@@ -2793,7 +2793,7 @@
         1182
       ],
       "evidence": [
-        "src/Joey.Cards/EquipmentEffects.cs",
+        "src/Joey.Cards/Data/EquipmentEffects.cs",
         "src/Joey.Core/EquipmentRules.cs",
         "src/Joey.Core/DemoQueuedEquipment.cs",
         "src/Joey.Core/Demo.cs"
@@ -2816,7 +2816,7 @@
         1420
       ],
       "evidence": [
-        "src/Joey.Cards/EquipmentEffects.cs",
+        "src/Joey.Cards/Data/EquipmentEffects.cs",
         "src/Joey.Core/EquipmentRules.cs",
         "src/Joey.Core/DemoQueuedEquipment.cs",
         "src/Joey.Core/Demo.cs"
@@ -2839,7 +2839,7 @@
         1422
       ],
       "evidence": [
-        "src/Joey.Cards/EquipmentEffects.cs",
+        "src/Joey.Cards/Data/EquipmentEffects.cs",
         "src/Joey.Core/EquipmentRules.cs",
         "src/Joey.Core/DemoQueuedEquipment.cs",
         "src/Joey.Core/Demo.cs"
@@ -2860,7 +2860,7 @@
         "Opponent face-up defense → face-up attack"
       ],
       "evidence": [
-        "src/Joey.Cards/PositionAndRemovalEffects.cs",
+        "src/Joey.Cards/Data/PositionAndRemovalEffects.cs",
         "src/Joey.Core/DemoQueuedTargetedMonsterSpells.cs",
         "src/Joey.Core/DemoActionQueue.cs",
         "src/Joey.Core/DuelCommands.cs",
@@ -2883,7 +2883,7 @@
         "Forced change does not consume manual position change; Dream Clown trigger opens existing selection"
       ],
       "evidence": [
-        "src/Joey.Cards/PositionAndRemovalEffects.cs",
+        "src/Joey.Cards/Data/PositionAndRemovalEffects.cs",
         "src/Joey.Core/DemoQueuedTargetedMonsterSpells.cs",
         "src/Joey.Core/DemoActionQueue.cs",
         "src/Joey.Core/DuelCommands.cs",
@@ -2905,7 +2905,7 @@
         "Destroy selected face-up Spell including FIELD via existing linked removal"
       ],
       "evidence": [
-        "src/Joey.Cards/PositionAndRemovalEffects.cs",
+        "src/Joey.Cards/Data/PositionAndRemovalEffects.cs",
         "src/Joey.Core/SpellTrapTargetRules.cs",
         "src/Joey.Core/DemoQueuedTargetedSpellTrap.cs",
         "src/Joey.Core/DemoActionQueue.cs"
@@ -2926,7 +2926,7 @@
         "Activate from hand/Set, spend spell, choose tracked own normal monster in Graveyard, Special Summon face-up ATK"
       ],
       "evidence": [
-        "src/Joey.Cards/RevivalSpellEffects.cs",
+        "src/Joey.Cards/Data/RevivalSpellEffects.cs",
         "src/Joey.Core/DemoQueuedRevivalSpells.cs",
         "src/Joey.Core/DemoActionQueue.cs",
         "src/Joey.Core/DemoQueuedGraveyardRevival.cs",
@@ -2949,7 +2949,7 @@
         "Shared queued Hand → Graveyard/Deck selection, tracked occurrence and chooser distinct from affected side"
       ],
       "evidence": [
-        "src/Joey.Cards/HandManipulationEffects.cs",
+        "src/Joey.Cards/Data/HandManipulationEffects.cs",
         "src/Joey.Core/DemoQueuedHandManipulation.cs",
         "src/Joey.Core/DemoActionQueue.cs",
         "src/Joey.Core/DemoQueuedHandSelection.cs",
@@ -2972,7 +2972,7 @@
         "Shared queued Hand → Graveyard/Deck selection, tracked occurrence and chooser distinct from affected side"
       ],
       "evidence": [
-        "src/Joey.Cards/HandManipulationEffects.cs",
+        "src/Joey.Cards/Data/HandManipulationEffects.cs",
         "src/Joey.Core/DemoQueuedHandManipulation.cs",
         "src/Joey.Core/DemoActionQueue.cs",
         "src/Joey.Core/DemoQueuedHandSelection.cs",
@@ -2995,7 +2995,7 @@
         "Shared queued Hand → Graveyard/Deck selection, tracked occurrence and chooser distinct from affected side"
       ],
       "evidence": [
-        "src/Joey.Cards/HandManipulationEffects.cs",
+        "src/Joey.Cards/Data/HandManipulationEffects.cs",
         "src/Joey.Core/DemoQueuedHandManipulation.cs",
         "src/Joey.Core/DemoActionQueue.cs",
         "src/Joey.Core/DemoQueuedHandSelection.cs",
@@ -3018,7 +3018,7 @@
         "Shared queued Hand → Graveyard/Deck selection, tracked occurrence and chooser distinct from affected side"
       ],
       "evidence": [
-        "src/Joey.Cards/HandManipulationEffects.cs",
+        "src/Joey.Cards/Data/HandManipulationEffects.cs",
         "src/Joey.Core/DemoQueuedHandManipulation.cs",
         "src/Joey.Core/DemoActionQueue.cs",
         "src/Joey.Core/DemoQueuedHandSelection.cs",
@@ -3040,7 +3040,7 @@
         1027
       ],
       "evidence": [
-        "src/Joey.Cards/ControlEffects.cs",
+        "src/Joey.Cards/Data/ControlEffects.cs",
         "src/Joey.Core/DemoMonsterControl.cs",
         "docs/research/native-card-transfer-and-battle-handoff.md"
       ],

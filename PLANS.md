@@ -6,7 +6,7 @@
 
 ## Foco atual
 
-**A08/C12 — Joey.Cards e fila única, imediatamente.** Extrair efeitos por fatias, tornar a fila tipada o único caminho em App/CPU/Lab e retirar flag, fallback e resolvedores legados. Não bloquear novas cartas no C12: implementar pelo DAT apenas na fila. Priorizar remoção do legado e laboratório diferencial A09. Quatro trilhas, agente único, maior ganho provável.
+**A10 — API de cartas simples (decisão 28/11/2026).** Criar uma carta nova deve ser escrever uma classe pequena em `Joey.Cards/Cards/`, lida como o texto do DAT, sem `if` por ID na engine. Ganchos virtuais (`OnSentToGraveyard`, `OnFlip`, `OnSummon`, `OnActivate`…) devolvem passos genéricos (`SearchDeckToHand`, `Draw`, `Destroy`, `ApplyModifier`…) que o Core executa pela fila. Cartas sem efeito usam a classe base. Migrar cada família ao tocá-la; depois fechar C12 (auditoria `Pending*`, manifesto) e seguir para armadilhas (C06) nesse formato. VISUALS (≈90% fiel) é preservado; regras são corrigidas depois por duelos com o executável real (A09). Validação do dia a dia: build, `scripts/alpha_smoke.sh` e testes de infraestrutura; testes de regra por carta saem da suíte ativa conforme a família migra.
 
 <a id="trilhas-de-trabalho-como-despachar-um-agente"></a>
 
@@ -70,6 +70,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [ ] **A06 — Quebrar `DemoDuel` em motor + fila.** Status: `Parcial`. Batalha por lista de bloqueio (todas as cartas atacam); Ladybug em batalha pela fila. Próximo: rota de batalha dos 7 FLIPs restantes e efeitos após dano (Drill Bug, Kycoo); coordenar C12. [Detalhes](docs/plans/ACTIONS.md#a06)
 - [ ] **A07 — Turno e fases como comandos/estágios da fila.** Status: `Parcial`. Completar turno/fases na fila e correlacionar dispatcher, bits de fase e rótulos. [Detalhes](docs/plans/ACTIONS.md#a07)
 - [ ] **A08 — Extrair `Joey.Cards` e definir `EffectContext`.** Status: `Parcial`. Modifiers genéricos por instância (ataque, ATK/DEF, trava de posição, retorno de controle); cartas como dados em Joey.Cards. Próximo: seguir C12 e converter famílias por ID em tabelas de propriedades. [Detalhes](docs/plans/ACTIONS.md#a08)
+- [ ] **A10 — API de cartas por classes e passos genéricos.** Status: `Em andamento`. Piloto: buscadores ao ir para o cemitério (Sangan, Witch of the Black Forest). [Detalhes](docs/plans/ACTIONS.md#a10)
 - [ ] **A09 — Laboratório diferencial de duelos.** Status: `Parcial`. Trace C# registra cálculo de batalha por ocorrência. Comparar atributos nativos e C# em pares explícitos e validar um duelo real equivalente. [Detalhes](docs/plans/ACTIONS.md#a09)
 
 ## Trilha CARDS

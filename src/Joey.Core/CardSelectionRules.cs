@@ -3,7 +3,7 @@ namespace Joey.Core;
 /// <summary>Position in the source zone (not the DAT catalog index) identifies each copy.</summary>
 public enum CardSelectionSource { Deck, Graveyard, Hand }
 public enum CardSelectionDestination { Hand, Field, Graveyard, Deck }
-public enum CardSelectionFilter { Spell, Trap, MonsterAttackAtMost1500, MonsterDefenseAtMost1500, MonsterAttributeAttackAtMost1500, SameNameMonster, AnyMonster, RitualSpell, RitualMonster, Polymerization, AnyCard }
+public enum CardSelectionFilter { CardEffect, Spell, Trap, MonsterAttackAtMost1500, MonsterDefenseAtMost1500, MonsterAttributeAttackAtMost1500, SameNameMonster, AnyMonster, RitualSpell, RitualMonster, Polymerization, AnyCard }
 public enum CardSelectionPosition { FaceUpAttack, FaceDownDefense }
 public sealed record CardSelectionCandidate(int SourceIndex, Card Card);
 
@@ -12,9 +12,16 @@ public sealed record PendingCardSelection(
     CardSelectionFilter Filter, IReadOnlyList<CardSelectionCandidate> EligibleCards,
     int MinSelections, int MaxSelections, ushort EffectResourceId, byte? RequiredAttributeCode = null,
     ushort? RequiredResourceId = null, bool MaySelectFaceDownDefense = false,
-    CardSelectionPosition SummonPosition = CardSelectionPosition.FaceUpAttack, int? HandSourceSide = null)
+    CardSelectionPosition SummonPosition = CardSelectionPosition.FaceUpAttack, int? HandSourceSide = null,
+    Func<Card, bool>? Predicate = null)
 {
     public int SourceSide => HandSourceSide ?? Owner;
+
+    /// <summary>A selection whose eligibility comes from a card class (A10).</summary>
+    public bool FromCardEffect => Filter == CardSelectionFilter.CardEffect;
+
+    public bool Accepts(Card card) => Predicate?.Invoke(card) ??
+        CardSelectionRules.IsEligible(card, Filter, RequiredAttributeCode, RequiredResourceId);
 }
 
 /// <summary>
@@ -30,12 +37,6 @@ public static class CardSelectionRules
         _ => null
     };
 
-    public static CardSelectionFilter? OnFieldToGraveyardFilter(ushort resourceId) => resourceId switch
-    {
-        47 => CardSelectionFilter.MonsterAttackAtMost1500, // Sangan, callback P006
-        573 => CardSelectionFilter.MonsterDefenseAtMost1500, // Witch of the Black Forest, P006
-        _ => null
-    };
 
     /// <summary>
     /// Six P164 recruiters share callback 0x0058AC10. Attribute codes use
