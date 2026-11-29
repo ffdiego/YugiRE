@@ -119,6 +119,20 @@ internal static class CardActivationChecks
         CheckBattleRecruit(check);
         CheckMainPhaseChoices(check);
         CheckNormalTrapOnEvent(check);
+        CheckNormalTrapOnAttack(check);
+    }
+
+    private static void CheckNormalTrapOnAttack(Action<bool, string> check)
+    {
+        var duel = AttackFixture(Positions, Slots());
+        duel.TryQueueAttack(0, -1, out _, ActionOrigin.Test);
+        Drain(duel.Actions);
+        check(duel.PendingAttackResponse is { } response && response.EligibleTraps.Single().Trap.Id == Positions &&
+              duel.TryQueueAttackResponse(response, response.EligibleTraps[0], out _, ActionOrigin.Test),
+            "A10 Normal Trap on attack: offered in the attack response window");
+        Drain(duel.Actions);
+        check(duel.DefensePosition[1, 0] && duel.Life[0] == 8000 && duel.Graveyard(0).Single().Id == Positions,
+            "A10 Normal Trap on attack: its steps run, then the attack is re-planned (stopped here)");
     }
 
     private static void CheckNormalTrapOnEvent(Action<bool, string> check)

@@ -48,6 +48,25 @@ Mensagens relacionadas: 0x07/0x08 *"… is activated. Chain another card?"*,
 0xCD/0xCE (escolher carta para ativar/encadear), 0x107 *"Missed your chance!
 Cannot activate effect."*
 
+## Os eventos são entradas da fila nativa (29/11/2026)
+
+`FUN_005B9170(opcode, a, b, c)` acrescenta uma entrada de 8 bytes à fila em
+`DAT_00A550A8` (até 0x100 entradas; 88 chamadores). `FUN_005B9470` é o
+despachante: `switch` sobre `DAT_00A550A0 & 0xFFF` (entrada ativa). Exemplos de
+produtores de eventos do prompt, com o lado no bit 15 do opcode:
+
+| Produtor | Opcode | Evento |
+| --- | --- | --- |
+| `FUN_00576170` | 0xAE | Special Summon do oponente |
+| `FUN_005749B0` | 0xB2 | Posição mudou |
+| `FUN_005797E0` | 0xC6 | Compra |
+| `FUN_00583510` | 0xB1 | Alvo do ataque |
+| `FUN_004797E0` (via `FUN_00566420`) | 0xCB / 0xC9 | Monstro ao cemitério / descarte |
+
+Logo, o prompt acontece quando a entrada do evento é executada na fila, depois
+das ações que a enfileiraram. É o mesmo modelo do C# (evento registrado pelo
+estado e oferecido depois do comando).
+
 ## O que não está demonstrado
 
 - Quem preenche `DAT_00A550A4` e com que prioridade/ordem (rota em `FUN_005B9470`).
@@ -57,9 +76,19 @@ Cannot activate effect."*
 Próxima coleta útil: Frida no original sob Proton com hook em `FUN_0040BE00`
 registrando o ID do evento a cada prompt durante um duelo comum.
 
-## Uso no C#
+## Uso no C# e hipóteses em aberto
 
 Contrato para a janela de resposta genérica (C06/A10): eventos tipados
 equivalentes a esta lista; cada armadilha declara a quais eventos responde.
-A janela abre apenas quando há carta elegível (hipótese conservadora até a
-coleta dinâmica).
+
+Hipóteses do C#, **não** demonstradas no assembly:
+
+1. Armadilhas normais são oferecidas só ao jogador que não está no turno.
+2. Ordem de pergunta: lado 0 antes do lado 1, slots em ordem crescente.
+3. A janela abre apenas quando há carta elegível.
+4. Na declaração de ataque, a janela de ataque existente também oferece
+   armadilhas normais elegíveis.
+
+Coleta que fecha as quatro: Frida no original sob Proton com hook em
+`FUN_005B9170` (opcode, lado) e em `FUN_0040BE00` (evento e lado de cada
+prompt), em um duelo comum com armadilhas setadas dos dois lados.

@@ -56,7 +56,8 @@
         "src/Joey.Core/DirectAttackRules.cs",
         "src/tests/Joey.Tests/MonsterBattleRuleChecks.cs",
         "docs/research/card-static-sweep/10-efeitos-sem-registro.jsonl"
-      ]
+      ],
+      "limitations": []
     },
     {
       "id": "monster.fusion-direct-attack",
@@ -251,7 +252,8 @@
       "evidence": [
         "src/Joey.Core/LifePointSpellRules.cs",
         "archive/card-tests/LifePointSpellChecks.cs"
-      ]
+      ],
+      "limitations": []
     },
     {
       "id": "lp.heal",
@@ -271,7 +273,8 @@
       "evidence": [
         "src/Joey.Core/LifePointSpellRules.cs",
         "archive/card-tests/LifePointSpellChecks.cs"
-      ]
+      ],
+      "limitations": []
     },
     {
       "id": "spell.fixed-self-draw",
@@ -623,7 +626,8 @@
         "src/tests/Joey.Tests/AttributeFieldSpellChecks.cs",
         "src/Joey.Core/DemoQueuedPersistentSpells.cs",
         "docs/cards/c12-queued-persistent-spells.md"
-      ]
+      ],
+      "limitations": []
     },
     {
       "id": "field.position",
@@ -642,7 +646,8 @@
         "src/tests/Joey.Tests/TypeFieldSpellChecks.cs",
         "src/Joey.Core/DemoQueuedPersistentSpells.cs",
         "docs/cards/c12-queued-persistent-spells.md"
-      ]
+      ],
+      "limitations": []
     },
     {
       "id": "equipment",
@@ -687,7 +692,8 @@
         "src/tests/Joey.Tests/InfiniteCardsTests.cs",
         "src/Joey.Core/DemoQueuedPersistentSpells.cs",
         "docs/cards/c12-queued-persistent-spells.md"
-      ]
+      ],
+      "limitations": []
     },
     {
       "id": "monster.normal",
@@ -2384,7 +2390,8 @@
         "src/Joey.Core/DemoQueuedRitualSummon.cs",
         "src/tests/Joey.Tests/QueuedRitualSummonChecks.cs",
         "docs/cards/c09-queued-ritual-summon.md"
-      ]
+      ],
+      "limitations": []
     },
     {
       "id": "monster.queued-ritual-summon",
@@ -2407,7 +2414,8 @@
         "src/Joey.Core/DemoQueuedRitualSummon.cs",
         "src/tests/Joey.Tests/QueuedRitualSummonChecks.cs",
         "docs/cards/c09-queued-ritual-summon.md"
-      ]
+      ],
+      "limitations": []
     },
     {
       "id": "monster.relinquished-ritual",
@@ -2425,7 +2433,8 @@
         "src/Joey.Core/DemoQueuedRitualSummon.cs",
         "src/tests/Joey.Tests/QueuedRitualSummonChecks.cs",
         "docs/cards/c09-queued-ritual-summon.md"
-      ]
+      ],
+      "limitations": []
     },
     {
       "id": "trap.temporary-stats-p123",
@@ -2530,7 +2539,7 @@
         "src/Joey.Core/Effects/CardActivation.cs"
       ],
       "limitations": [
-        "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Not offered at attack declaration; no chains. Card class in Joey.Cards (A10); no native comparison."
+        "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Also offered at the opponent's attack declaration. Who is asked and in which order are C# hypotheses (see native-activation-prompt-events); no chains. Card class in Joey.Cards (A10); no native comparison."
       ]
     },
     {
@@ -2549,7 +2558,7 @@
         "src/Joey.Core/Effects/CardActivation.cs"
       ],
       "limitations": [
-        "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Not offered at attack declaration; no chains. Card class in Joey.Cards (A10); no native comparison."
+        "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Also offered at the opponent's attack declaration. Who is asked and in which order are C# hypotheses (see native-activation-prompt-events); no chains. Card class in Joey.Cards (A10); no native comparison."
       ]
     },
     {
@@ -3062,7 +3071,7 @@
         "src/Joey.Core/Effects/CardActivation.cs"
       ],
       "limitations": [
-        "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Not offered at attack declaration; no chains. Card class in Joey.Cards (A10); no native comparison."
+        "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Also offered at the opponent's attack declaration. Who is asked and in which order are C# hypotheses (see native-activation-prompt-events); no chains. Card class in Joey.Cards (A10); no native comparison."
       ]
     },
     {
@@ -3081,7 +3090,7 @@
         "src/Joey.Core/Effects/CardActivation.cs"
       ],
       "limitations": [
-        "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Not offered at attack declaration; no chains. Card class in Joey.Cards (A10); no native comparison."
+        "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Also offered at the opponent's attack declaration. Who is asked and in which order are C# hypotheses (see native-activation-prompt-events); no chains. Card class in Joey.Cards (A10); no native comparison."
       ]
     },
     {
@@ -3234,7 +3243,7 @@
         "src/Joey.Core/Effects/CardActivation.cs"
       ],
       "limitations": [
-        "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Not offered at attack declaration; no chains. Card class in Joey.Cards (A10); no native comparison.",
+        "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Also offered at the opponent's attack declaration. Who is asked and in which order are C# hypotheses (see native-activation-prompt-events); no chains. Card class in Joey.Cards (A10); no native comparison.",
         "Effect Monster means the versioned subtype Effect (monster-subtypes.json)."
       ]
     },
@@ -3254,7 +3263,7 @@
         "src/Joey.Core/Effects/CardChoice.cs"
       ],
       "limitations": [
-        "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Not offered at attack declaration; no chains. Card class in Joey.Cards (A10); no native comparison.",
+        "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Also offered at the opponent's attack declaration. Who is asked and in which order are C# hypotheses (see native-activation-prompt-events); no chains. Card class in Joey.Cards (A10); no native comparison.",
         "Each part is chosen whenever a monster qualifies (not skippable); the +500 ATK lasts while the monster stays on the field (text gives no duration)."
       ]
     }

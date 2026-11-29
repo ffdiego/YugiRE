@@ -43,9 +43,12 @@ public sealed partial class DemoDuel
         ReferenceEquals(Monsters[link.TargetPlayer, link.TargetZone], link.TargetCard) &&
         TryCaptureCardTarget(link.TargetPlayer, DuelZone.Monster, link.TargetZone, out _);
 
+    // Native attack Traps, attack-response classes, and plain Normal Trap classes
+    // whose own condition holds (response classes seal CanActivate to false).
     private bool IsQueuedAttackResponseTrap(int side, int slot) =>
         Spells[side, slot] is { ClassCode: 21 } trap &&
-        (AttackTrapRules.Supports(trap.Id) || CardRegistry.For(trap.Id) is AttackResponseTrap) &&
+        (AttackTrapRules.Supports(trap.Id) || CardRegistry.For(trap.Id) is AttackResponseTrap ||
+         CardRegistry.For(trap.Id) is TrapCard plain && plain.CanActivate(ActivationContext(trap, side))) &&
         SpellFaceDown[side, slot] && spellSetTurn[side, slot] < Turn;
 
     private bool HasQueuedAttackResponseTrap(int attacker) =>
@@ -153,7 +156,7 @@ public sealed partial class DemoDuel
                     if (targets.Count == 0 || !TryReserveMonsterWipe(source, trap.Id, targets, queue, attack: attack))
                         return new(CommandOutcome.Rejected, "Mirror Force targets or links are no longer tracked.");
                 }
-                else if (CardRegistry.For(trap.Id) is AttackResponseTrap)
+                else if (CardRegistry.For(trap.Id) is TrapCard)
                 {
                     attackTrapPayment = new(source, trap.Id, pending.Attacker.Side, 0,
                         duel.DescribeAttack(pending.Request.Attack), pending.Attacker, pending.Defender);
@@ -201,10 +204,11 @@ public sealed partial class DemoDuel
             ActionContinuationStep Continue() =>
                 new([new ContinueAttackCommand(payment.Attacker, payment.AttackerTarget!.Value, payment.DefenderTarget)]);
             if (spent && !duel.GameOver &&
-                duel.TryResolveCardTarget(command.Source with { Zone = DuelZone.Graveyard }, out _, out var card) &&
-                CardRegistry.For(card.Id) is AttackResponseTrap trap)
+                duel.TryResolveCardTarget(command.Source with { Zone = DuelZone.Graveyard }, out _, out var card))
             {
-                var steps = trap.OnOpponentAttack(duel.ActivationContext(card, command.Side), attack).GetEnumerator();
+                var ctx = duel.ActivationContext(card, command.Side);
+                var steps = (CardRegistry.For(card.Id) is AttackResponseTrap response
+                    ? response.OnOpponentAttack(ctx, attack) : CardRegistry.For(card.Id).OnActivate(ctx)).GetEnumerator();
                 queue.ScheduleContinuation(effect => duel.RunSteps(card, steps, Continue));
             }
             else queue.ScheduleContinuation(effect => Continue());

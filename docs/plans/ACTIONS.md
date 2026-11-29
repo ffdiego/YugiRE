@@ -763,3 +763,15 @@ armadilhas de classe ativadas no turno do oponente. Limitações: sem oferta na
 declaração de ataque nem correntes; quem é perguntado primeiro não foi
 comparado com o original.
 
+### A10.10 — Armadilhas normais na declaração de ataque (29/11/2026)
+
+A janela de ataque lista também `TrapCard` comuns cujo `CanActivate` vale; no
+sim pagam, rodam `OnActivate` e o ataque é replanejado (pode parar, como com o
+Windstorm). CPU prefere armadilhas que param o ataque, depois respostas de
+ataque, depois as demais. Evidência estática nova: eventos do prompt são
+entradas da fila nativa (`FUN_005B9170`); hipóteses de quem é perguntado,
+ordem e supressão listadas em [native-activation-prompt-events](../research/native-activation-prompt-events-2026-11-28.md).
+
+Validação: `CardActivationChecks` (oferecida na janela de ataque; passos e
+replanejamento); suíte ativa 51636 checks, 0 falhas; `scripts/alpha_smoke.sh 1 60`: 60/60.
+

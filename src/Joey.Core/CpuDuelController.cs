@@ -119,7 +119,11 @@ public sealed class CpuDuelController
         }
         if (duel.PendingAttackResponse is { } attack)
         {
-            var trap = attack.EligibleTraps.FirstOrDefault(t => t.Owner == Player);
+            // Prefer what stops the attack, then attack responses, then other Traps.
+            var trap = attack.EligibleTraps.Where(t => t.Owner == Player)
+                .OrderBy(t => AttackTrapRules.Supports(t.Trap.Id) ? 0 :
+                    Joey.Cards.CardRegistry.For(t.Trap.Id) is Joey.Cards.AttackResponseTrap ? 1 : 2)
+                .FirstOrDefault();
             return Act(CpuAction.Response, (out string m) =>
                 duel.TryQueueAttackResponse(attack, trap, out m, ActionOrigin.Cpu));
         }
