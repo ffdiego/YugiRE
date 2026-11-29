@@ -72,7 +72,6 @@ public sealed partial class DemoDuel
     public MonsterWipeResult? LastMonsterWipe { get; private set; }
     // Keep Graveyard choices behind a complete board wipe or Fusion transaction.
     private bool deferringFieldRemovalTriggers;
-    private bool resolvingSummon;
     private readonly int[,] spellSetTurn = new int[2, 5];
     public DemoSummonResponse? PendingSummonResponse { get; private set; }
     public DemoSummonTrapResult? LastSummonTrap { get; private set; }
@@ -91,11 +90,9 @@ public sealed partial class DemoDuel
     // Normal/Flip Summon triggers. Preserve provenance: battle and Graveyard
     // events must not be interpreted as a Summon, or vice versa.
     private readonly List<int> selectedBatchIndices = [];
-    private readonly Queue<PendingEffectDecision> queuedEffectDecisions = new();
     private readonly List<PendingDelayedRevival> delayedRevivals = [];
     private readonly List<EffectDecisionResolution> effectDecisionHistory = [];
     private long nextEffectDecisionId;
-    public PendingEffectDecision? PendingEffectDecision { get; private set; }
     public IReadOnlyList<PendingDelayedRevival> PendingDelayedRevivals => delayedRevivals.AsReadOnly();
     public IReadOnlyList<EffectDecisionResolution> EffectDecisionHistory => effectDecisionHistory.AsReadOnly();
     public record Equipment(Card Card, int Owner, int SourceZone, int TargetPlayer, int TargetZone, Card TargetCard);
@@ -124,7 +121,7 @@ public sealed partial class DemoDuel
     public bool FlipEffectsNegated => FlipEffectSuppressionRules.RoyalCommandEffective(
         Monsters, MonsterFaceDown, Spells, SpellFaceDown);
 
-    private enum PendingFlipChoice { MonsterTarget, CardSelection, SpellTrapTargets, OptionalDraw }
+    private enum PendingFlipChoice { MonsterTarget, CardSelection, SpellTrapTargets }
 
     /// <summary>
     /// Cancel an already queued FLIP when Royal Command becomes effective
@@ -160,15 +157,8 @@ public sealed partial class DemoDuel
                 PendingFlipSpellTrapTargets = null;
                 flipSpellTrapSelections.Clear();
                 break;
-            case PendingFlipChoice.OptionalDraw
-                when PendingEffectDecision is { Kind: EffectDecisionKind.DrawOneOnFlip } choice:
-                effectName = choice.Source.Name;
-                PendingEffectDecision = null;
-                break;
         }
         if (effectName is null) return false;
-        BeginNextEffectDecision();
-        BeginNextQueuedDeckSearch();
         message = $"{effectName} FLIP effect negated by Royal Command; no effect applied.";
         return true;
     }
@@ -183,8 +173,7 @@ public sealed partial class DemoDuel
     private bool LegacyActionsBlocked => GameOver || PendingFlipTarget is not null || PendingCardChoice is not null ||
         PendingFlipSpellTrapTargets is not null ||
         PendingCardSelection is not null || PendingSummonResponse is not null ||
-        PendingAttackResponse is not null || PendingEffectDecision is not null ||
-        PendingFusionSummon is not null || deferringFieldRemovalTriggers;
+        PendingAttackResponse is not null || PendingFusionSummon is not null || deferringFieldRemovalTriggers;
     private bool equipmentContextResolved = true; // Closed sandbox: static properties, no generic blockers.
     public IReadOnlyList<Card> Hand => hands[ActivePlayer];
     public IReadOnlyList<Card> HandFor(int player) => player is 0 or 1
@@ -508,19 +497,13 @@ public sealed partial class DemoDuel
     {
         if (!faceDown)
         {
-            // Normal Summon response takes precedence over the optional P165
-            // search; the latter remains queued even if Trap Hole destroys
-            // its source immediately after the successful Summon.
             var summonedMonster = Monsters[player, zone]!;
-            resolvingSummon = true;
-            resolvingSummon = false;
             BeginSummonResponse(new(player, zone, summonedMonster, DemoSummonKind.Normal));
             if (PendingSummonResponse is not null)
                 message += " Summon response: choose a set Trap or Pass.";
             else if (PendingCardSelection is not null)
                 message += " Resolve the pending card search.";
         }
-        else BeginNextQueuedDeckSearch();
     }
     public bool CanDraw => !ActionsBlocked && AllowsTurnDraw;
     private bool AllowsTurnDraw => Phase == DemoPhase.Main && !battlePhaseEndedThisTurn && !drawn;
@@ -808,12 +791,7 @@ public sealed partial class DemoDuel
         {
             RaiseMonsterEvent(DuelEventKind.MonsterSummoned, owner, zone);
             if (resolveFlip) OpenFlipChoice(owner, zone, monster, out message);
-            // This route is a real Flip Summon, unlike an attack reveal or
-            // RevealMonsterByEffect. P165 searches must only use this path.
-            resolvingSummon = true;
-            resolvingSummon = false;
             BeginSummonResponse(new(owner, zone, monster, DemoSummonKind.Flip));
-            BeginNextEffectDecision();
             if (PendingSummonResponse is not null)
                 message = $"{monster.Name} Flip Summoned: choose a set Trap or Pass.";
             else if (PendingCardSelection is not null)
@@ -1001,7 +979,6 @@ public sealed partial class DemoDuel
 
         PendingCardSelection = null;
         selectedBatchIndices.Clear();
-        BeginNextQueuedDeckSearch();
         message = $"P{owner + 1} Special Summoned {chosen.Length} copies; Main Deck shuffled once.";
         if (PendingCardSelection is not null) message += " Another card selection is pending.";
         return true;
@@ -1031,7 +1008,6 @@ public sealed partial class DemoDuel
         if (selectedBatchIndices.Count != 0) return false;
         PendingCardSelection = null;
         selectedBatchIndices.Clear();
-        BeginNextQueuedDeckSearch();
         message = pending.Destination == CardSelectionDestination.Hand
             ? $"P{pending.Owner + 1} declined optional card search; deck unchanged."
             : $"P{pending.Owner + 1} declined optional Special Summon; deck unchanged.";
@@ -1048,7 +1024,6 @@ public sealed partial class DemoDuel
     {
         if (GameOver || !ReferenceEquals(Monsters[summon.Player, summon.Zone], summon.Monster))
         {
-            BeginNextQueuedDeckSearch();
             return;
         }
         var choices = new List<DemoSummonTrapOption>();
@@ -1064,21 +1039,10 @@ public sealed partial class DemoDuel
         }
         if (choices.Count > 0)
             PendingSummonResponse = new(summon, choices.AsReadOnly());
-        else
-            BeginNextQueuedDeckSearch();
     }
 
 
 
-    // Opens the next legacy optional decision (Revival Jam, blocked Skelengel draw) once nothing else is pending.
-    private void BeginNextQueuedDeckSearch()
-    {
-        if (PendingCardSelection is not null || PendingFlipTarget is not null ||
-            PendingFlipSpellTrapTargets is not null || PendingSummonResponse is not null || PendingAttackResponse is not null ||
-            resolvingSummon || GameOver)
-            return;
-        BeginNextEffectDecision();
-    }
 
 
     /// <summary>Finish Penguin Soldier with zero or one selected target.</summary>
@@ -1139,21 +1103,6 @@ public sealed partial class DemoDuel
             ChangeLife(p, -ImmortalThunderRules.GraveyardLifeLoss);
 
 
-        if (destroyedByBattle && removed.Id == RevivalJamRules.ResourceId &&
-            !GameOver && RevivalJamRules.MayPay(Life[owner]))
-        {
-            // Joey's exact optional-prompt routing (human vs demo/AI) is
-            // still under native investigation. This is sandbox policy.
-            queuedEffectDecisions.Enqueue(new(++nextEffectDecisionId, owner, removed,
-                EffectDecisionKind.PayLifePointsForRevival,
-                RevivalJamRules.LifePointCost, Turn));
-        }
-
-        if (!deferringFieldRemovalTriggers)
-        {
-            BeginNextEffectDecision();
-            BeginNextQueuedDeckSearch();
-        }
         if (isTribute)
             MonsterTributed?.Invoke(new(p, z, removed, faceDown, defense)
                 { Cause = removalCause ?? RemovalCause.Tribute });
@@ -1209,16 +1158,6 @@ public sealed partial class DemoDuel
         // ExecuteQueuedTurnDraw, not the turn increment itself.
     }
 
-    private void BeginNextEffectDecision()
-    {
-        if (PendingEffectDecision is not null || PendingCardSelection is not null ||
-            PendingFlipTarget is not null || PendingFlipSpellTrapTargets is not null ||
-            PendingSummonResponse is not null ||
-            PendingAttackResponse is not null || GameOver)
-            return;
-        if (queuedEffectDecisions.TryDequeue(out var request))
-            PendingEffectDecision = request;
-    }
 
 
 }

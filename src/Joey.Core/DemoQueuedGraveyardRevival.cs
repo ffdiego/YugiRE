@@ -11,7 +11,6 @@ public sealed partial class DemoDuel
         PendingCardSelection is { } request && (IsRevivalSpellRequest(request) && request.Owner == ActivePlayer && Phase == DemoPhase.Main) &&
         PendingFlipTarget is null && PendingFlipSpellTrapTargets is null &&
         PendingSummonResponse is null && PendingAttackResponse is null &&
-        PendingEffectDecision is null &&
         PendingFusionSummon is null && !deferringFieldRemovalTriggers && PendingEndDiscards == 0;
 
     /// <summary>Original request excludes the exact triggering Spear Cretin

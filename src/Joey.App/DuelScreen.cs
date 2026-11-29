@@ -722,7 +722,7 @@ static partial class Game
         AdvanceConsoleLab();
         var pendingOwner = CpuDuelController.PendingOwner(duel);
         var fusion = duel.PendingFusionSummon;
-        bool selectingCard = queuedDuel?.PendingDecision is not null || duel.PendingEffectDecision is not null || duel.PendingCardSelection is not null ||
+        bool selectingCard = queuedDuel?.PendingDecision is not null || duel.PendingCardSelection is not null ||
             duel.PendingFlipSpellTrapTargets is not null || fusion is not null ||
             duel.PendingSummonResponse is not null || duel.PendingAttackResponse is not null;
         bool showingMotion = MotionBusy || PhaseBusy || queuedDuel?.IsBusy == true;

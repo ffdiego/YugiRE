@@ -447,6 +447,16 @@ Exodia, Relinquished, Destiny Board, Scapegoat e condições especiais.
 
 O histórico abaixo registra os gates e estados vigentes em cada entrega, inclusive os requisitos anteriores de paridade; não deve ser interpretado como bloqueio adicional ao gate reduzido. #177 incorporou os persistentes de #150, #179 integrou Polymerization/Fusion Gate. Manter esses resultados e os testes existentes.
 
+### C12 — Encerramento: sem segunda fila de regras (29/11/2026)
+
+As filas auxiliares `queuedDeckSearches` e `queuedEffectDecisions` foram apagadas
+(ACTIONS A10.13–A10.15): gatilhos de cemitério, recrutadores, Spear Cretin,
+buscadores de ritual e Revival Jam são classes em `Joey.Cards` executadas pela
+fila de ações. Critério de fechamento atendido; build, suíte ativa (51659) e
+fumaça 60/60 verdes. Caminhos restantes (não paralelos, mas por catálogo de ID):
+famílias FLIP, magias de busca, resposta à invocação (Trap Hole), rituais e
+fusões; migram para classes em A10.
+
 ### C12 — Descarte obrigatório somente por comando (28/11/2026)
 
 Removido `DemoDuel.DiscardForEndTurn`, que movimentava cartas, emitia

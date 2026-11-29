@@ -510,8 +510,6 @@ public sealed partial class DemoDuel
         return new(CommandOutcome.Applied) { BattleRemoval=new(r.Target,card.Id,slot,command.Role) };
     }
 
-    private void ContinueQueuedGraveyardOrDeckSelection() => BeginNextQueuedDeckSearch();
-
     private CommandResult FinishQueuedBattleRemoval(FinishBattleRemovalCommand command,IActionCommandSink followups)
     {
         var r=queuedBattleRemoved[command.Role];

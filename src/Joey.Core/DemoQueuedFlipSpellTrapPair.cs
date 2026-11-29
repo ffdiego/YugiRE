@@ -74,7 +74,6 @@ public sealed partial class DemoDuel
         FlipSpellTrapSelectionRules.Effect(pending.Source.Id) == pending.Operation &&
         PendingFlipTarget is null && PendingCardSelection is null &&
         PendingSummonResponse is null && PendingAttackResponse is null &&
-        PendingEffectDecision is null &&
         PendingFusionSummon is null && !deferringFieldRemovalTriggers && PendingEndDiscards == 0;
 
     public IReadOnlyList<QueuedSpellTrapCandidate> QueuedFlipSpellTrapCandidates(PendingFlipSpellTrapTargets request)

@@ -271,7 +271,6 @@ public sealed partial class DemoDuel
             ritualSummon = null;
             ritualSpellSpent = false;
             paidTributes.Clear();
-            duel.BeginNextQueuedDeckSearch();
             return new(CommandOutcome.Applied);
         }
     }

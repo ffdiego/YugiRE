@@ -75,6 +75,18 @@ public sealed record DestroyInHandAndDeck(int Side, Func<CardInfo, bool> Filter)
 /// <summary>A player skips the Draw Phase of their next turn.</summary>
 public sealed record SkipNextDrawPhase(int Side) : EffectStep;
 
+/// <summary>
+/// Ask <paramref name="Side"/> whether to pay <paramref name="Amount"/> Life Points (pauses).
+/// Not offered when the payment would leave them at 0 or less; see <see cref="Accepted"/>.
+/// </summary>
+public sealed record OfferToPayLifePoints(int Side, int Amount) : EffectStep
+{
+    public bool Accepted { get; internal set; }
+}
+
+/// <summary>Special Summon this card from the Graveyard in face-up Defense at its owner's next Standby Phase.</summary>
+public sealed record ReviveAtNextStandby(int Side) : EffectStep;
+
 /// <summary>Change a monster's ATK/DEF, until the end of the turn or while it stays on the field.</summary>
 public sealed record ChangeStats(FieldMonster Monster, int Attack, int Defense, bool UntilEndOfTurn) : EffectStep;
 

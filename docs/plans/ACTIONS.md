@@ -841,3 +841,17 @@ reescrito; caso novo de gatilho de invocação); `scripts/alpha_smoke.sh 1 60`:
 60/60, 1028 ataques. Resta `queuedEffectDecisions` (Revival Jam e compra do
 Skelengel com a fila bloqueada).
 
+### A10.15 — Revival Jam como classe; fila de decisões apagada; C12 fecha (29/11/2026)
+
+Passos `OfferToPayLifePoints` (pausa com decisão da fila; não oferecido se o
+pagamento zera os LP; aceitar paga) e `ReviveAtNextStandby` (agenda a revivência
+do Standby existente). Revival Jam (1405) virou classe; a CPU aceita o pagamento.
+O pedido antigo era enfileirado sem respondedor (a CPU ficava bloqueada) e foi
+apagado com `queuedEffectDecisions`, `PendingEffectDecision`, `BeginNextEffectDecision`
+e o abridor `BeginNextQueuedDeckSearch` com todas as chamadas. Skelengel sempre
+usa a decisão de compra da fila (o ramo "fila bloqueada" foi removido).
+
+Validação: suíte ativa 51659 checks, 0 falhas (caso novo: pagar agenda a
+revivência, recusar não paga); `scripts/alpha_smoke.sh 1 60`: 60/60, 1028 ataques.
+Limitação: a trava "não muda de posição no turno da revivência" não está modelada.
+

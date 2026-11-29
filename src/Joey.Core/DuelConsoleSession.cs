@@ -544,7 +544,7 @@ public sealed partial class DuelConsoleSession
         var rows = new List<string> {
             $"turn={duel.Turn} active={duel.ActivePlayer} phase={duel.Phase} main2={duel.IsMainPhase2} winner={duel.Winner?.ToString() ?? "-"} draw={duel.IsDraw}",
             $"queue busy={Queue.IsBusy} pending={Queue.PendingCount} active={Queue.Active?.Sequence.ToString() ?? "-"} decision={Queue.PendingDecision?.Id.ToString() ?? "-"} fault={Queue.Fault is not null}",
-            $"legacy choice: card={duel.PendingCardSelection is not null} flip={duel.PendingFlipTarget is not null} flipSpell={duel.PendingFlipSpellTrapTargets is not null} summon={duel.PendingSummonResponse is not null} attack={duel.PendingAttackResponse is not null} effect={duel.PendingEffectDecision is not null} fusion={duel.PendingFusionSummon is not null} endDiscards={duel.PendingEndDiscards}"
+            $"legacy choice: card={duel.PendingCardSelection is not null} flip={duel.PendingFlipTarget is not null} flipSpell={duel.PendingFlipSpellTrapTargets is not null} summon={duel.PendingSummonResponse is not null} attack={duel.PendingAttackResponse is not null} fusion={duel.PendingFusionSummon is not null} endDiscards={duel.PendingEndDiscards}"
         };
         string CardKey(int side, DuelZone zone, int index, Card? card) => card is null ? "-" :
             $"{card.Id}/{card.Index}#" + (duel.TryCaptureCardTarget(side, zone, index, out var target) ? target.Occurrence.Value.ToString(CultureInfo.InvariantCulture) : "?");

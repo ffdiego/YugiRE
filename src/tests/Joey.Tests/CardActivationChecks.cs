@@ -123,6 +123,34 @@ internal static class CardActivationChecks
         CheckPhaseChangeOffers(check);
         CheckZoneChoices(check);
         CheckSummonTrigger(check);
+        CheckLifePointOffer(check);
+    }
+
+    // OfferToPayLifePoints + ReviveAtNextStandby (A10): Revival Jam destroyed by battle.
+    private static void CheckLifePointOffer(Action<bool, string> check)
+    {
+        foreach (bool accept in new[] { true, false })
+        {
+            var duel = DemoDuel.FromPartialObservation(0, [], Slots(Monster(40, 2000)), Slots(Monster(1405, 500)), 8000,
+                side0Deck: [Monster(30)], side1Deck: [Monster(31), Monster(32)],
+                checkpoint: new DuelCheckpoint(3, DemoPhase.Battle));
+            check(duel.TryQueueAttack(0, 0, out _, ActionOrigin.Test), "A10 LP offer: attack admitted");
+            int asked = 0;
+            for (int tick = 0; tick < 200 && duel.Actions.IsBusy; tick++)
+            {
+                if (duel.Actions.PendingDecision is { Kind: EffectDecisionKind.PayLifePointsForRevival, Owner: 1 } offer)
+                {
+                    asked++;
+                    duel.Actions.SubmitDecision(offer.Id, accept ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline);
+                }
+                else if (duel.Actions.PendingDecision is { } other)
+                    duel.Actions.SubmitDecision(other.Id, EffectDecisionAnswer.Decline);
+                duel.Actions.Tick();
+            }
+            check(asked == 1 && duel.Life[1] == 8000 - 1500 - (accept ? 1000 : 0) &&
+                  duel.PendingDelayedRevivals.Count == (accept ? 1 : 0) && duel.PendingDelayedRevivals.All(r => r.Owner == 1),
+                $"A10 LP offer: {(accept ? "paying schedules the Standby revival" : "declining pays nothing")}");
+        }
     }
 
     // OnSummoned (A10): a Normal Summon runs the card's own optional Deck search.

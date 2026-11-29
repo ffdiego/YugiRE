@@ -12,7 +12,7 @@ public sealed partial class DemoDuel
         owner == ActivePlayer && PendingEndDiscards == 0 &&
         PendingFlipTarget is null && PendingFlipSpellTrapTargets is null &&
         PendingCardSelection is null && PendingSummonResponse is null &&
-        PendingAttackResponse is null && PendingEffectDecision is null &&
+        PendingAttackResponse is null &&
         !deferringFieldRemovalTriggers;
 
     public bool TryQueueFusionSummon(PendingFusionSummon request, int deckIndex,
@@ -207,7 +207,6 @@ public sealed partial class DemoDuel
             if (fusionBatch is not { } batch || batch.Plan.Side != finish.Side || batch.Remaining.Count != 0)
                 return new(CommandOutcome.Rejected, "No completed Fusion batch to finalize.");
             fusionBatch = null;
-            duel.BeginNextQueuedDeckSearch();
             return new(CommandOutcome.Applied);
         }
     }

@@ -11,7 +11,6 @@ public sealed partial class DemoDuel
         IsSameNameRecruitment(pending) &&
         PendingFlipTarget is null && PendingFlipSpellTrapTargets is null &&
         PendingSummonResponse is null && PendingAttackResponse is null &&
-        PendingEffectDecision is null &&
         PendingFusionSummon is null && !deferringFieldRemovalTriggers && PendingEndDiscards == 0;
 
     private static bool IsSameNameRecruitment(PendingCardSelection pending) =>

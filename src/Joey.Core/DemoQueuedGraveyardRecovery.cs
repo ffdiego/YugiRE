@@ -13,7 +13,6 @@ public sealed partial class DemoDuel
         CardSelectionRules.FlipGraveyardFilter(pending.EffectResourceId) == pending.Filter &&
         PendingFlipTarget is null && PendingFlipSpellTrapTargets is null &&
         PendingSummonResponse is null && PendingAttackResponse is null &&
-        PendingEffectDecision is null &&
         PendingFusionSummon is null && !deferringFieldRemovalTriggers && PendingEndDiscards == 0;
 
     /// <summary>Only offers the original request's eligible physical copies,

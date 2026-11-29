@@ -7,6 +7,7 @@ internal sealed record ActivateCardCommand(int Side, CardTarget Source) : DuelCo
 
 /// <summary>The given player skips the Draw Phase of their next turn.</summary>
 internal sealed record SkipNextDrawPhaseCommand(int Side) : DuelCommand(Side);
+internal sealed record ScheduleStandbyRevivalCommand(int Side, CardTarget Source) : DuelCommand(Side);
 
 /// <summary>
 /// Before a phase change, ask the other player about their activatable Normal Traps
@@ -112,6 +113,23 @@ public sealed partial class DemoDuel
                     if (slot < 0 || !TryCaptureCardTarget(owner, ToDuelZone(summon.Card.Zone), summon.Card.Index, out var recruit))
                         continue;
                     return new([new SpecialSummonCommand(owner, recruit, slot, FaceDownDefense: summon.FaceDownDefense)], Resume());
+                case OfferToPayLifePoints offer:
+                    if (Life[offer.Side] <= offer.Amount) { offer.Accepted = false; continue; }
+                    var ask = new PendingEffectDecision(++nextEffectDecisionId, offer.Side, source,
+                        EffectDecisionKind.PayLifePointsForRevival, offer.Amount, Turn);
+                    return new(commands, flushed => new([], answer =>
+                    {
+                        offer.Accepted = answer == EffectDecisionAnswer.Accept && Life[offer.Side] > offer.Amount;
+                        if (!offer.Accepted) return RunSteps(source, steps, after);
+                        var plan = new CommandPlan();
+                        plan.ChangeLifePoints(offer.Side, -offer.Amount);
+                        return new(plan.Commands, Resume());
+                    }, ask));
+                case ReviveAtNextStandby revive:
+                    int graveIndex = graves[revive.Side].FindIndex(card => ReferenceEquals(card, source));
+                    if (graveIndex >= 0 && TryCaptureCardTarget(revive.Side, DuelZone.Graveyard, graveIndex, out var jam))
+                        commands.Add(new ScheduleStandbyRevivalCommand(revive.Side, jam));
+                    break;
                 case Joey.Cards.Destroy destroy:
                     if (!TryCaptureCardTarget(destroy.Monster.Side, DuelZone.Monster, destroy.Monster.Slot, out var doomed))
                         continue;
@@ -329,6 +347,15 @@ public sealed partial class DemoDuel
         MonsterFaceDown[command.Side, slot] = false;
         MonsterWasFlipped[command.Side, slot] = true;
         MonsterPositionChanged?.Invoke(new(command.Side, slot, monster, true, defense, false, defense));
+        return new(CommandOutcome.Applied);
+    }
+
+    private CommandResult ScheduleStandbyRevival(ScheduleStandbyRevivalCommand command)
+    {
+        if (!TryResolveCardTarget(command.Source, out _, out var card))
+            return new(CommandOutcome.Skipped, "The card is no longer in the Graveyard.");
+        // Due at the owner's next turn; FindDueStandbyRevival also requires the owner to be active.
+        delayedRevivals.Add(new(++nextEffectDecisionId, command.Side, card, Turn + 1));
         return new(CommandOutcome.Applied);
     }
 

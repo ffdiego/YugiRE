@@ -84,8 +84,7 @@ public sealed partial class DemoDuel
         private void FinishQueuedManualPosition(DemoMonsterPositionChange change, bool resolveFlip, out string message)
         {
             duel.FinishManualPosition(change, resolveFlip, out message);
-            if (!change.FlipSummoned || duel.PendingSummonResponse is not { Summon.Kind: DemoSummonKind.Flip } response ||
-                duel.PendingEffectDecision is not null) return;
+            if (!change.FlipSummoned || duel.PendingSummonResponse is not { Summon.Kind: DemoSummonKind.Flip } response) return;
 
             if (duel.PendingFlipTarget is { } monster)
             {
@@ -176,7 +175,6 @@ public sealed partial class DemoDuel
                 duel.resumedSummonMonsterFlip = targets;
                 duel.PendingFlipTarget = targets.Request;
             }
-            duel.BeginNextQueuedDeckSearch();
         }
 
         private CommandResult ResolveSummonResponse(ResolveSummonResponseCommand command, IActionCommandSink followups)

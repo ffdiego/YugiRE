@@ -29,6 +29,9 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public EffectStep SpecialSummon(ZoneCard card, bool faceDownDefense = false) => new SpecialSummon(card, faceDownDefense);
     public EffectStep ShuffleDeck(int side) => new ShuffleDeck(side);
 
+    public OfferToPayLifePoints OfferToPayLifePoints(int amount) => new(Owner, amount);
+    public ReviveAtNextStandby ReviveAtNextStandby() => new(Owner);
+
     /// <summary>Free Monster Zones on this card's owner's side.</summary>
     public int FreeMonsterZones => FreeMonsterZonesOf(Owner);
     public int FreeMonsterZonesOf(int side) => 5 - Board.MonstersOf(side).Count();

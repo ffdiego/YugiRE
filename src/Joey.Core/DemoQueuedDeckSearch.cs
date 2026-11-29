@@ -13,7 +13,6 @@ public sealed partial class DemoDuel
         pending.MinSelections == 1 && DeckSearchSpellRules.Filter(pending.EffectResourceId) == pending.Filter &&
         PendingFlipTarget is null && PendingFlipSpellTrapTargets is null &&
         PendingSummonResponse is null && PendingAttackResponse is null &&
-        PendingEffectDecision is null &&
         PendingFusionSummon is null && !deferringFieldRemovalTriggers && PendingEndDiscards == 0;
 
     /// <summary>Authorized search view of the original request. Never reveal

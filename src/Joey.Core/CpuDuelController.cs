@@ -51,7 +51,7 @@ public sealed class CpuDuelController
 
     /// <summary>Who owns the current blocking choice; null means ordinary turn play.</summary>
     public static int? PendingOwner(DemoDuel duel) =>
-        duel.PendingCardChoice?.Owner ?? duel.PendingEffectDecision?.Owner ?? duel.PendingCardSelection?.Owner ??
+        duel.PendingCardChoice?.Owner ?? duel.PendingCardSelection?.Owner ??
         duel.PendingFlipSpellTrapTargets?.Owner ??
         duel.PendingFlipTarget?.Owner ?? duel.PendingFusionSummon?.Owner ??
         (duel.PendingSummonResponse is { } summon ? summon.EligibleTraps[0].Owner :
@@ -62,7 +62,7 @@ public sealed class CpuDuelController
     // A CPU-owned queue decision must not wait for a human preference or click.
     public static EffectDecisionAnswer DecideOptionalEffect(DemoDuel duel, PendingEffectDecision request) =>
         request.Kind == EffectDecisionKind.DrawOneOnFlip && duel.DeckCount(request.Owner) > 0 ||
-        request.Kind == EffectDecisionKind.ActivateCard
+        request.Kind is EffectDecisionKind.ActivateCard or EffectDecisionKind.PayLifePointsForRevival
             ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline;
 
     // Historical source compatibility only: false cannot select an executor.
@@ -107,8 +107,6 @@ public sealed class CpuDuelController
                 }, card, source, target, handIndex, additionalSpentHandIndices, fieldOwner);
         }
 
-        if (duel.PendingEffectDecision is not null)
-            return Idle(CpuStepStatus.Blocked, "Legacy effect decision is unsupported.");
         if (duel.PendingSummonResponse is { } summon)
         {
             var trap = summon.EligibleTraps.FirstOrDefault(t => t.Owner == Player &&

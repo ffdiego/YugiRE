@@ -400,7 +400,7 @@ internal static class CpuDuelChecks
             DrainPosition();
             check(!d.MonsterFaceDown[side,0] && !d.DefensePosition[side,0] &&
                 !d.CanChangePosition(0) && d.Hand.Count == (optional ? 2 : 1) &&
-                queue.PendingDecision is null && d.PendingEffectDecision is null,
+                queue.PendingDecision is null,
                 "C12 CPU position: flip and optional draw finish without human prompt");
         }
 

@@ -575,6 +575,9 @@ internal static class DuelCommandValidation
                 break;
             case SkipNextDrawPhaseCommand:
                 break;
+            case ScheduleStandbyRevivalCommand standbyRevival:
+                Target(standbyRevival.Source, standbyRevival.Side, DuelZone.Graveyard);
+                break;
             case OfferPhaseTrapsCommand phaseOffer:
                 Validate(phaseOffer.Then);
                 break;

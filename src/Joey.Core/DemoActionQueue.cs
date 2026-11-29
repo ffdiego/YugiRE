@@ -477,10 +477,7 @@ public sealed partial class DemoDuel
             if (command is FinishFieldRemovalCommand)
                 return FinishRemoval(followups);
             if (command is FinishSummonFlipDrawCommand)
-            {
-                duel.BeginNextQueuedDeckSearch();
                 return new(CommandOutcome.Applied);
-            }
             if (command is ResolveFinalDestinyCommand finalDestinyResolve)
                 return ResolveFinalDestiny(finalDestinyResolve,followups);
             if (command is ResolveTargetedMonsterSpellCommand resolveDiscardSpell)
@@ -688,6 +685,8 @@ public sealed partial class DemoDuel
                     return ApplyFlipPositionChange(flipPosition);
                 case ActivateCardCommand activateCard:
                     return duel.ActivateCard(activateCard, followups);
+                case ScheduleStandbyRevivalCommand standbyRevival:
+                    return duel.ScheduleStandbyRevival(standbyRevival);
                 case SkipNextDrawPhaseCommand skipDraw:
                     return duel.SkipNextDrawPhase(skipDraw);
                 case OfferPhaseTrapsCommand phaseOffer:
@@ -1390,8 +1389,6 @@ public sealed partial class DemoDuel
                 FinishQueuedManualPosition(change, resolveFlip: false, out var message);
                 if (duel.PendingSummonResponse is { } response && duel.UsesQueuedSummonResponse(response))
                     flipDrawAfterSummonResponse = request;
-                else if (duel.LegacyActionsBlocked)
-                    duel.queuedEffectDecisions.Enqueue(request);
                 else
                     ScheduleManualFlipDraw(request, followups);
                 return new(CommandOutcome.Applied, message);
@@ -2110,7 +2107,6 @@ public sealed partial class DemoDuel
             reservedDeckSearchOwner = null;
             reservedDeckSearch.Clear();
             deckSearchMoved = false;
-            duel.ContinueQueuedGraveyardOrDeckSelection();
             return new(CommandOutcome.Applied);
         }
 
@@ -2171,7 +2167,6 @@ public sealed partial class DemoDuel
             if (!resolvingGraveyardRecovery)
                 return new(CommandOutcome.Rejected, "No recovery to finalize.");
             resolvingGraveyardRecovery = false;
-            duel.ContinueQueuedGraveyardOrDeckSelection();
             return new(CommandOutcome.Applied);
         }
 
@@ -2415,8 +2410,6 @@ public sealed partial class DemoDuel
             // No search or optional prompt opens between the destruction commands.
             if (summonResponse)
                 ContinueAfterSummonResponse(followups);
-            else
-                duel.BeginNextQueuedDeckSearch();
             return new(CommandOutcome.Applied);
         }
     }
