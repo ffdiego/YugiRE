@@ -136,9 +136,12 @@ internal static class QueuedEndTurnChecks
                 side == 0 ? own : enemy, side == 1 ? own : enemy, 8000, equipmentContextResolved: true);
             duel.DefensePosition[side, 1] = true;
             duel.MonsterFaceDown[side, 2] = duel.DefensePosition[side, 2] = true;
-            check(duel.Equip(5, side, 0, out _), "End Phase return fixture attaches Beast Fangs");
             var gate = new ReturnGate();
             var queue = duel.CreatePrimitiveActionQueue(gate);
+            check(duel.TryQueueEquipment(DuelZone.Hand, 5, side, 0, out _, ActionOrigin.Test),
+                "End Phase return fixture admits Beast Fangs");
+            for (int tick = 0; tick < 50 && queue.IsBusy; tick++) queue.Tick();
+            check(!queue.IsBusy && duel.EquipmentCards.Count == 1, "End Phase return fixture attaches Beast Fangs");
             check(duel.TryCaptureCardTarget(side, DuelZone.Monster, 0, out var first) &&
                 duel.TryQueueEndTurn(out _), "The Wicked Worm Beast uses the common queued end turn");
             queue.Tick();

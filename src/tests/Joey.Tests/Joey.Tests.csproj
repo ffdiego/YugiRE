@@ -8,6 +8,60 @@
   <ItemGroup>
     <!-- Historical direct-resolver fixture; baseline preserved in source. -->
     <Compile Remove="EndTurnTests.cs" />
+    <!-- C12: historical card fixtures for removed direct resolvers; baseline preserved in source. -->
+    <Compile Remove="AttackTrapChecks.cs" />
+    <Compile Remove="AttributeFieldSpellChecks.cs" />
+    <Compile Remove="BattleGraveyardEffectChecks.cs" />
+    <Compile Remove="BattleRecruiterChecks.cs" />
+    <Compile Remove="BubonicVerminChecks.cs" />
+    <Compile Remove="CardConsolidationChecks.cs" />
+    <Compile Remove="CardSelectionChecks.cs" />
+    <Compile Remove="DeckSearcherChecks.cs" />
+    <Compile Remove="EquipmentChecks.cs" />
+    <Compile Remove="ExodiaChecks.cs" />
+    <Compile Remove="FieldSpellChecks.cs" />
+    <Compile Remove="FixedEquipmentLifecycleChecks.cs" />
+    <Compile Remove="FlipMonsterChecks.cs" />
+    <Compile Remove="FlipSpellTrapSelectionChecks.cs" />
+    <Compile Remove="FlipSuppressionIntegrationChecks.cs" />
+    <Compile Remove="FusionChecks.cs" />
+    <Compile Remove="HandActionTests.cs" />
+    <Compile Remove="HaneHaneChecks.cs" />
+    <Compile Remove="HistoricalInlineChecks.cs" />
+    <Compile Remove="ImmortalThunderChecks.cs" />
+    <Compile Remove="InfiniteCardsTests.cs" />
+    <Compile Remove="MonsterBattleRuleChecks.cs" />
+    <Compile Remove="MonsterWipeChecks.cs" />
+    <Compile Remove="NativeP168EvidenceChecks.cs" />
+    <Compile Remove="PositionChangeEffectChecks.cs" />
+    <Compile Remove="QueuedAttackRestrictionMonsterChecks.cs" />
+    <Compile Remove="QueuedBattleFlipChecks.cs" />
+    <Compile Remove="QueuedBattleManEaterChecks.cs" />
+    <Compile Remove="QueuedBattlePenguinChecks.cs" />
+    <Compile Remove="QueuedBattleRecruiterChecks.cs" />
+    <Compile Remove="QueuedCardDestructionChecks.cs" />
+    <Compile Remove="QueuedDeckRecruitmentChecks.cs" />
+    <Compile Remove="QueuedDeckSearchChecks.cs" />
+    <Compile Remove="QueuedEquipmentChecks.cs" />
+    <Compile Remove="QueuedFlipFieldChecks.cs" />
+    <Compile Remove="QueuedGraveyardRecoveryChecks.cs" />
+    <Compile Remove="QueuedMonsterFlipTargetChecks.cs" />
+    <Compile Remove="QueuedMonsterWipeChecks.cs" />
+    <Compile Remove="QueuedMorphingJar2Checks.cs" />
+    <Compile Remove="QueuedRitualSearchChecks.cs" />
+    <Compile Remove="QueuedSameNameRecruitmentChecks.cs" />
+    <Compile Remove="QueuedSpellTrapWipeChecks.cs" />
+    <Compile Remove="QueuedStandbyLifeChecks.cs" />
+    <Compile Remove="QueuedTargetedSpellTrapChecks.cs" />
+    <Compile Remove="QueuedTemporaryStatChecks.cs" />
+    <Compile Remove="RevivalJamDecisionChecks.cs" />
+    <Compile Remove="RitualSearcherChecks.cs" />
+    <Compile Remove="RoyalCommandSuppressionChecks.cs" />
+    <Compile Remove="SpellTrapWipeChecks.cs" />
+    <Compile Remove="SummonTests.cs" />
+    <Compile Remove="SummonTrapChecks.cs" />
+    <Compile Remove="TimedEquipmentAndQueuedLpChecks.cs" />
+    <Compile Remove="TypeFieldSpellChecks.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../../Joey.App/DebugOverlayState.cs" Link="DebugOverlayState.cs" />

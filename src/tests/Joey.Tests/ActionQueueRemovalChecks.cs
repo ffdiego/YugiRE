@@ -31,7 +31,7 @@ internal static class ActionQueueRemovalChecks
                 caster == 0 ? Slots(normal) : Slots(normal, sangan, normal),
                 caster == 1 ? Slots(normal) : Slots(normal, sangan, normal), 8000,
                 side0Deck: [normal], side1Deck: [normal]);
-            (DemoDuel Duel, ActionQueue Queue, List<DemoMonsterDestruction> Events) RunPilot(bool delayed)
+            (DemoDuel Duel, ActionTraceEntry[] WipeTrace, List<DemoMonsterDestruction> Events) RunPilot(bool delayed)
             {
                 var duel = State();
                 duel.MonsterFaceDown[opponent, 2] = true;
@@ -41,9 +41,8 @@ internal static class ActionQueueRemovalChecks
                 var queue = duel.CreatePrimitiveActionQueue(delayed ? gate : null);
                 bool admitted = duel.TryQueueRaigekiFromHand(1, out _);
                 check(admitted && duel.Hand.Count == 2 && duel.Graveyard(caster).Count == 0 &&
-                    duel.Monsters[opponent, 0] is not null && !duel.Play(0, out _) &&
-                    !duel.TryQueueRaigekiFromHand(0, out _),
-                    $"A02 Raigeki P{caster}: admission is nonmutating and legacy input blocked");
+                    duel.Monsters[opponent, 0] is not null && !duel.TryQueueRaigekiFromHand(0, out _),
+                    $"A02 Raigeki P{caster}: admission is nonmutating and blocks further admission");
                 bool capturedFirst = duel.TryCaptureCardTarget(caster, DuelZone.Hand, 0, out var first);
                 bool capturedSecond = duel.TryCaptureCardTarget(caster, DuelZone.Hand, 1, out var second);
                 bool capturedLeft = duel.TryCaptureCardTarget(opponent, DuelZone.Monster, 0, out var left);
@@ -79,14 +78,17 @@ internal static class ActionQueueRemovalChecks
                     duel.LastMonsterWipe is { TotalDestroyed: 3, DestroyedFaceDown: 1 } &&
                     duel.PendingCardSelection is { EffectResourceId: 47 } choice && choice.Owner == opponent,
                     $"A02 P{caster}: real wipe preserves own field, then exposes Sangan search");
-                check(duel.ResolveCardSelection(duel.PendingCardSelection!.EligibleCards.Single().SourceIndex, out _) &&
-                    duel.HandFor(opponent).Single() == normal,
-                    $"A02 P{caster}: legacy choice bridge still resolves");
-                return (duel, queue, events);
+                var wipeTrace = queue.Trace.ToArray();
+                var sanganRequest = duel.PendingCardSelection!;
+                check(duel.TrySubmitQueuedHandSelection(sanganRequest, sanganRequest.EligibleCards.Single().SourceIndex,
+                        out _, ActionOrigin.Test), $"A02 P{caster}: Sangan search admitted through the queue");
+                Drain(queue);
+                check(duel.HandFor(opponent).Single() == normal, $"A02 P{caster}: Sangan search resolves");
+                return (duel, wipeTrace, events);
             }
             var immediate = RunPilot(false);
             var delayed = RunPilot(true);
-            check(immediate.Queue.Trace.SequenceEqual(delayed.Queue.Trace) &&
+            check(immediate.WipeTrace.SequenceEqual(delayed.WipeTrace) &&
                 immediate.Events.SequenceEqual(delayed.Events) &&
                 immediate.Duel.Graveyard(opponent).SequenceEqual(delayed.Duel.Graveyard(opponent)),
                 $"A02 P{caster}: equal trace, events and graveyard with immediate/delayed gates");

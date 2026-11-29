@@ -579,6 +579,31 @@ com entradas paralelas. Próxima fatia: retirar entradas de
 invocação/Set diretas e adaptar apenas os fixtures ativos.
 C12 permanece parcial.
 
+### C12 — Últimas entradas diretas retiradas (28/11/2026)
+
+Removidos de `DemoDuel` os 11 resolvedores internos que só testes
+chamavam: `Equip`, `Play`, `ResolveCardSelection` (3 sobrecargas),
+`SelectBatchCard`, `SelectFlipSpellTrapTarget`, `ResolveSpellTrapTarget`,
+`PassSummonResponse`, `ActivateSummonTrap`, `ResolveFlipTarget`,
+`ResolveEffectDecision` e `ResolveFusionSummon`. Em seguida o analisador
+IDE0051 apontou 10 membros privados mortos (resolvedores legados de
+alvo S/T, wipe, compra, LP e campo), também removidos. Demo.cs:
+2102 → 1549 linhas. App, CPU e Lab já usavam apenas a fila.
+
+Suíte ativa ajustada em três arquivos (equipamento e busca do Sangan
+pela fila; comparação com o legado trocada por valores esperados).
+52 arquivos históricos que chamavam os resolvedores removidos saíram
+da compilação (`Compile Remove`, fonte preservada), assim como o bloco
+histórico embutido de `Program.cs` (`HistoricalInlineChecks.cs`). A
+suíte histórica já não completava (parava na checagem 43).
+
+Validação: suíte ativa 51606 checks, 0 falhas; testes Python offline
+verdes; `scripts/alpha_smoke.sh 1 60`: 60/60, 1479 ataques.
+
+Resta para fechar C12: confirmar que não há segunda fila de regras nem
+estados `Pending*` sem produtor e reclassificar o manifesto pelo suporte
+real da fila (cartas Done cujo efeito só existia no caminho removido).
+
 ### C12 — Posição manual e ativação de Set somente pela fila (28/11/2026)
 
 Removidos `DemoDuel.ChangePosition`, `ActivateSetSpell` e

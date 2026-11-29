@@ -27,22 +27,26 @@ internal static class ActionQueueLinkedChecks
         var sword = new Card(300, 300, "Legendary Sword", "", 22u << 20);
         foreach (int life in new[] { 8000, 4000 })
         {
-            DemoDuel State()
+            // Configure the gate before the queued equip; it holds only destruction.
+            (DemoDuel Duel, ActionQueue Queue) State(IPresentationGate? gate)
             {
                 var d = DemoDuel.FromPartialObservation(0, [sword, raigeki], Slots(),
                     Slots(normal, immortal, normal), 8000, equipmentContextResolved: true);
                 d.MonsterWasFlipped[1, 1] = true;
                 d.Life[1] = life;
-                if (!d.Equip(0, 1, 0, out _)) throw new Exception("Equip fixture failed.");
-                return d;
+                var q = d.ConfigureActionQueue(gate);
+                if (!d.TryQueueEquipment(DuelZone.Hand, 0, 1, 0, out _, ActionOrigin.Test))
+                    throw new Exception("Equip fixture failed.");
+                Drain(q);
+                return (d, q);
             }
-            var legacy = State();
-            check(legacy.Play(0, out _), "A02 linked legacy comparison fixture");
+            // Immortal of Thunder was flipped: leaving the field costs 5000 LP.
+            int expectedLife = Math.Max(0, life - 5000);
             (DemoDuel Duel, ActionQueue Queue) Run(bool delayed)
             {
-                var d = State();
                 var gate = new Gate();
-                var q = d.CreatePrimitiveActionQueue(delayed ? gate : null);
+                var (d, q) = State(delayed ? gate : null);
+                int setupTrace = q.Trace.Count;
                 check(d.TryQueueRaigekiFromHand(0, out _), "A02 admits Raigeki with tracked linked effects");
                 if (delayed)
                 {
@@ -60,14 +64,14 @@ internal static class ActionQueueLinkedChecks
                         "A02 equip destruction is a separate command");
                 }
                 Drain(q);
-                check(d.Life.SequenceEqual(legacy.Life) && d.Winner == legacy.Winner &&
-                    d.Graveyard(0).SequenceEqual(legacy.Graveyard(0)) &&
-                    d.Graveyard(1).SequenceEqual(legacy.Graveyard(1)) &&
-                    d.EquipmentCards.Count == 0 && d.Monsters[1, 2] is null &&
-                    d.LastMonsterWipe == legacy.LastMonsterWipe &&
-                    q.Trace.Count(t => t.Stage == ActionTraceStage.Executed && t.Entry.Command is DamageCommand) == 1 &&
-                    q.Trace.Count(t => t.Stage == ActionTraceStage.Executed && t.Entry.Command is DestroyCommand) == 4,
-                    "A02 linked wipe matches legacy including lethal LP and remaining targets");
+                var executed = q.Trace.Skip(setupTrace).Where(t => t.Stage == ActionTraceStage.Executed).ToArray();
+                check(d.Life[1] == expectedLife && d.Winner == (expectedLife == 0 ? 0 : null) &&
+                    d.Graveyard(0).Select(c => c.Id).Order().SequenceEqual(new ushort[] { sword.Id, raigeki.Id }.Order()) &&
+                    d.Graveyard(1).Count == 3 &&
+                    d.EquipmentCards.Count == 0 && Enumerable.Range(0, 5).All(z => d.Monsters[1, z] is null) &&
+                    executed.Count(t => t.Entry.Command is DamageCommand) == 1 &&
+                    executed.Count(t => t.Entry.Command is DestroyCommand) == 4,
+                    "A02 linked wipe: equip, monsters, Immortal LP loss and lethal result");
                 return (d, q);
             }
             var immediate = Run(false);
@@ -85,8 +89,8 @@ internal static class ActionQueueLinkedChecks
             for (int i = 0; i < 20 && q.PendingDecision is null; i++) q.Tick();
             var pending = q.PendingDecision ?? throw new Exception("Skelengel did not expose queue decision.");
             check(q.Tick() == ActionTickResult.WaitingForDecision && d.Hand.Count == 0 &&
-                !d.TryQueueEndTurn(out _) && !d.ResolveEffectDecision(pending.Id, answer, out _),
-                "A02 real optional draw waits on scheduler decision, no legacy bypass");
+                !d.TryQueueEndTurn(out _),
+                "A02 real optional draw waits on scheduler decision");
             bool rejected = false;
             try { q.Enqueue(new DrawCommand(0)); } catch (InvalidOperationException) { rejected = true; }
             check(rejected && !q.SubmitDecision(pending.Id + 1, answer) &&
@@ -124,8 +128,9 @@ internal static class ActionQueueLinkedChecks
         Drain(sq);
         bool blocked = false;
         try { sq.Enqueue(new DrawCommand(0)); } catch (InvalidOperationException) { blocked = true; }
-        check(blocked && search.PendingCardSelection is not null &&
-            search.ResolveCardSelection(search.PendingCardSelection.EligibleCards.Single().SourceIndex, out _),
-            "A02 legacy pending choice also blocks new queue admissions");
+        check(blocked && search.PendingCardSelection is { } searchRequest &&
+            search.TrySubmitQueuedHandSelection(searchRequest, searchRequest.EligibleCards.Single().SourceIndex,
+                out _, ActionOrigin.Test),
+            "A02 a pending choice blocks new admissions until its queued answer");
     }
 }

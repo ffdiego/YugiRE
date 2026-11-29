@@ -3,11 +3,8 @@ namespace Joey.Core;
 public sealed partial class DemoDuel
 {
     // Shared aliases for the partial-class combat eligibility checks.
-    private const ushort MarieTheFallenOne = Joey.Cards.TurnPhaseEffects.MarieTheFallenOne;
     private const ushort DarkZebra = Joey.Cards.TurnPhaseEffects.DarkZebra;
 
-    private static bool IsStandbyLifeMonster(Card card) => card.IsMonster &&
-        Joey.Cards.TurnPhaseEffects.IsStandbyLifeMonster(card.Id);
 
     private IEnumerable<DuelCommand> StandbyLifeEffects(int side)
     {

@@ -104,49 +104,6 @@ public sealed partial class DemoDuel
         selected.All(option.Materials.Contains) &&
         FusionRules.Complete(option.Recipe, option.Materials, selected, FirstFreeMonsterZone() < 0) is not null;
 
-    internal bool ResolveFusionSummon(int deckIndex, IReadOnlyList<FusionMaterial> materials, out string message,
-        bool defense = false)
-    {
-        message = "Choose separate occurrences that match the recipe.";
-        if (primitiveActionQueue?.IsBusy == true || PendingFusionSummon is not { } pending ||
-            !TryValidateFusionChoice(pending, deckIndex, materials, out var choice, out int destination, out message))
-            return false;
-        int owner = pending.Owner, source = pending.SourceIndex;
-
-        // Commit only after the source, result, materials and destination are validated.
-        // Finalize movement and placement before offering any material's Graveyard effect.
-        deferringFieldRemovalTriggers = true;
-        try
-        {
-            PendingFusionSummon = null;
-            if (pending.FromSet) ClearSpellTrapSlot(owner, source);
-            var spentHandSlots = materials.Where(material => material.Zone == FusionMaterialZone.Hand)
-                .Select(material => material.Index);
-            if (!pending.FromSet && pending.FieldOwner is null) spentHandSlots = spentHandSlots.Append(source);
-            foreach (int index in spentHandSlots.OrderDescending())
-                hands[owner].RemoveAt(index);
-            if (pending.FieldOwner is null) graves[owner].Add(pending.Spell);
-            foreach (var material in materials)
-            {
-                if (pending.FieldOwner is not null)
-                {
-                    banished[OwnerOr(material.Card, owner)].Add(material.Card);
-                    if (material.Zone == FusionMaterialZone.Field) ClearMonsterSlot(owner, material.Index);
-                }
-                else if (material.Zone == FusionMaterialZone.Hand) graves[owner].Add(material.Card);
-                else RemoveMonster(owner, material.Index, isFusionMaterial: true);
-            }
-            fusionDecks[owner].RemoveAt(deckIndex);
-            PlaceSelectedMonster(owner, destination, choice.Result, false, faceUpDefense: defense,
-                fusionMaterials: Array.AsReadOnly(materials.Select(m => m.Card).ToArray()));
-        }
-        finally { deferringFieldRemovalTriggers = false; }
-
-        BeginNextQueuedDeckSearch();
-        message = pending.FieldOwner is null ? $"Fusion Summoned {choice.Result.Name}."
-            : $"Fusion Gate: Fusion Summoned {choice.Result.Name} and banished {materials.Count} materials.";
-        return true;
-    }
 
     // Shared by the legacy comparator and the queued producer. The latter
     // additionally captures numeric occurrence IDs and plans linked removals.

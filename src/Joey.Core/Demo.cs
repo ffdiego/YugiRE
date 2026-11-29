@@ -574,73 +574,6 @@ public sealed partial class DemoDuel
         return true;
     }
 
-    internal bool Play(int index, out string message)
-    {
-        message = "Choose a supported spell. Equipment needs a compatible face-up monster.";
-        if (ActionsBlocked || Phase != DemoPhase.Main || index < 0 || index >= Hand.Count) return false;
-        if (FieldSpellRules.Supports(Hand[index].Id))
-        {
-            Card field = Hand[index];
-            // A face-up Field Spell on either side is replaced; a set card on
-            // the opponent's side remains face-down until they activate it.
-            ReplaceActiveFields();
-            if (FieldSpells[ActivePlayer] is not null) SendFieldSpellToGraveyard(ActivePlayer);
-            CommitFieldActivation(ActivePlayer, index);
-            message = $"{field.Name}: {FieldSpellRules.EffectSummary(field.Id)}";
-            return true;
-        }
-        if (FirstFreeSpellZone() < 0) { message = "Activation needs a free spell/trap zone."; return false; }
-        if (FusionRules.Supports(Hand[index]))
-            return BeginFusionSummon(Hand[index], index, fromSet: false, out message);
-        if (Hand[index].ClassCode == 22 && SpellTrapTargetRules.Supports(Hand[index].Id))
-            return BeginSpellTrapTarget(Hand[index], index, fromSet: false, out message);
-        if (Hand[index].ClassCode == 22 && SpellTrapWipeRules.Supports(Hand[index].Id))
-            return ActivateSpellTrapWipe(Hand[index], index, fromSet: false, out message);
-        if (Hand[index].ClassCode == 22 &&
-            MonsterWipeRules.Scope(Hand[index].Id) is not null)
-        {
-            Card spell = Hand[index];
-            if (MonsterWipeRules.Targets(spell.Id, ActivePlayer, Monsters,
-                MonsterFaceDown).Count == 0)
-            {
-                message = "No eligible monsters can be destroyed by this spell.";
-                return false;
-            }
-
-            // Once validated, this normal Spell is spent. Resolve the whole
-            // non-targeting wipe before opening queued monster triggers.
-            hands[ActivePlayer].RemoveAt(index);
-            graves[ActivePlayer].Add(spell);
-            LastMonsterWipe = ResolveMonsterWipe(spell.Id, ActivePlayer);
-            message = $"{spell.Name}: destroyed {LastMonsterWipe.TotalDestroyed} monster(s).";
-            return true;
-        }
-        if (Hand[index].Id == 0x593)
-        {
-            int zone = Enumerable.Range(0, 5).FirstOrDefault(z => Spells[ActivePlayer, z] == null, -1);
-            if (zone < 0) { message = "Infinite Cards needs a free spell zone."; return false; }
-            CommitContinuousSpellActivation(ActivePlayer, zone, index);
-            message = "Infinite Cards active: neither player has an end-turn hand limit.";
-            return true;
-        }
-        if (DrawSpellRules.Effect(Hand[index]) is { } draw)
-        {
-            if (!CanResolveDrawSpell(draw, out message)) return false;
-            var spell = Hand[index];
-            hands[ActivePlayer].RemoveAt(index);
-            ResolveDrawSpell(spell, draw, out message);
-            return true;
-        }
-        // Demo policy: immediate LP effect and graveyard movement, without chains.
-        // Resolve before spending the card, so unsupported spells are atomic.
-        var card = Hand[index];
-        var change = LifePointSpellRules.ResolveDemo(card.Id, ActivePlayer);
-        if (change is null) return false;
-        hands[ActivePlayer].RemoveAt(index); graves[ActivePlayer].Add(card);
-        ApplyLifePointSpell(change.Value);
-        message = $"{card.Name}: LP changed (self {change.Value.CasterDelta}, opponent {change.Value.OpponentDelta}).";
-        return true;
-    }
     internal IEnumerable<DemoSpellTrapTarget> SpellTrapTargets(ushort resourceId, int sourceZone = -1)
     {
         for (int player = 0; player < 2; player++)
@@ -653,95 +586,6 @@ public sealed partial class DemoDuel
         }
     }
 
-    /// <summary>
-    /// Select a mandatory pair of FLIP S/T targets. Picks do not mutate the
-    /// field. Final resolution rechecks both occurrences before moving either.
-    /// The same zone can be clicked again to deselect it.
-    /// </summary>
-    internal bool SelectFlipSpellTrapTarget(int player, int zone, out string message)
-    {
-        message = "No eligible FLIP Spell/Trap target is pending.";
-        if (primitiveActionQueue?.IsBusy == true) return false;
-        if (TryNegatePendingFlip(PendingFlipChoice.SpellTrapTargets, out message)) return true;
-        if (PendingFlipSpellTrapTargets is not { } pending || GameOver ||
-            player is < 0 or > 1 || zone is < 0 or > SpellTrapTargetRules.FieldZone)
-            return false;
-
-        int selectedIndex = flipSpellTrapSelections.FindIndex(x =>
-            x.Player == player && x.Zone == zone);
-        if (selectedIndex >= 0)
-        {
-            flipSpellTrapSelections.RemoveAt(selectedIndex);
-            message = $"Deselected Spell/Trap target ({flipSpellTrapSelections.Count}/2).";
-            return true;
-        }
-
-        Card? current = SpellTrapCardAt(player, zone);
-        if (current is null ||
-            !pending.EligibleTargets.Any(t => t.Player == player && t.Zone == zone &&
-                ReferenceEquals(t.Card, current)) ||
-            !FlipSpellTrapSelectionRules.IsEligible(pending.Source.Id, current,
-                IsSpellTrapFaceDown(player, zone)))
-        {
-            message = "This Spell/Trap occurrence or face state is no longer eligible.";
-            return false;
-        }
-
-        flipSpellTrapSelections.Add(new(player, zone, current));
-        if (flipSpellTrapSelections.Count < PendingFlipSpellTrapTargets.RequiredCount)
-        {
-            message = "Choose one more distinct Spell/Trap target.";
-            return true;
-        }
-
-        // Transactional validation: do not remove either card when a previous
-        // pick disappeared or was replaced before the second click.
-        bool valid = flipSpellTrapSelections.Count == PendingFlipSpellTrapTargets.RequiredCount &&
-            flipSpellTrapSelections.All(t =>
-                ReferenceEquals(SpellTrapCardAt(t.Player, t.Zone), t.Card) &&
-                FlipSpellTrapSelectionRules.IsEligible(pending.Source.Id, t.Card,
-                    IsSpellTrapFaceDown(t.Player, t.Zone)));
-        if (!valid)
-        {
-            flipSpellTrapSelections.RemoveAt(flipSpellTrapSelections.Count - 1);
-            message = "A previously selected target changed; deselect it and choose again.";
-            return false;
-        }
-
-        DemoSpellTrapTarget[] targets = flipSpellTrapSelections.ToArray();
-        bool[] activeBoardLeaves = new bool[2];
-        foreach (var t in targets)
-        {
-            if (!IsSpellTrapFaceDown(t.Player, t.Zone) &&
-                t.Card.Id == DestinyBoardRules.BoardResourceId &&
-                DestinyBoardRules.HasActiveBoard(t.Player, Spells, SpellFaceDown))
-                activeBoardLeaves[t.Player] = true;
-        }
-        PendingFlipSpellTrapTargets = null;
-        flipSpellTrapSelections.Clear();
-
-        foreach (var t in targets)
-            if (pending.Operation == FlipSpellTrapOperation.Destroy)
-                DestroySpellTrapCard(t.Player, t.Zone);
-            else ReturnSpellTrapCardToOwnerHand(t.Player, t.Zone);
-
-        // Mirror the existing MST cleanup for a face-up Destiny Board leaving.
-        // Full chained-resolution equivalence remains pending native evidence.
-        for (int side = 0; side < 2; side++)
-        {
-            if (!activeBoardLeaves[side]) continue;
-            for (int z = 0; z < 5; z++)
-                if (Spells[side, z] is Card piece &&
-                    !SpellFaceDown[side, z] && IsDestinyBoardPiece(piece))
-                    DestroySpellTrapCard(side, z);
-        }
-
-        BeginNextQueuedDeckSearch();
-        message = pending.Operation == FlipSpellTrapOperation.Destroy
-            ? $"{pending.Source.Name} FLIP: destroyed two Set Spell/Trap Cards."
-            : $"{pending.Source.Name} FLIP: returned two Spell/Trap Cards to their owners' hands.";
-        return true;
-    }
 
     /// <summary>Unlike RemoveEquipmentCore, a bounced equip does not enter Graveyard.</summary>
     private void ReturnSpellTrapCardToOwnerHand(int player, int zone)
@@ -769,18 +613,6 @@ public sealed partial class DemoDuel
     private bool IsSpellTrapFaceDown(int player, int zone) => zone == SpellTrapTargetRules.FieldZone
         ? FieldSpellFaceDown[player] : SpellFaceDown[player, zone];
 
-    private bool BeginSpellTrapTarget(Card spell, int source, bool fromSet, out string message)
-    {
-        var candidates = SpellTrapTargets(spell.Id, fromSet ? source : -1).ToArray();
-        if (candidates.Length == 0)
-        {
-            message = "No eligible Spell or Trap to target.";
-            return false;
-        }
-        PendingSpellTrapTarget = new(ActivePlayer, spell, source, fromSet, Array.AsReadOnly(candidates));
-        message = $"{spell.Name}: choose a Spell or Trap to destroy.";
-        return true;
-    }
 
     public bool CancelSpellTrapTarget(out string message)
     {
@@ -792,45 +624,6 @@ public sealed partial class DemoDuel
         return true;
     }
 
-    internal bool ResolveSpellTrapTarget(int player, int zone, out string message)
-    {
-        message = "Choose an eligible Spell or Trap still in its original zone.";
-        if (primitiveActionQueue?.IsBusy == true) return false;
-        if (GameOver || Phase != DemoPhase.Main || PendingSpellTrapTarget is not { } pending ||
-            pending.Owner != ActivePlayer || player is < 0 or > 1 ||
-            zone is < 0 or > SpellTrapTargetRules.FieldZone ||
-            SpellTrapCardAt(player, zone) is not Card target ||
-            !pending.EligibleTargets.Any(candidate => candidate.Player == player &&
-                candidate.Zone == zone && ReferenceEquals(candidate.Card, target)) ||
-            !SpellTrapTargetRules.Accepts(pending.Spell.Id, target, IsSpellTrapFaceDown(player, zone)))
-            return false;
-
-        int source = pending.SourceIndex;
-        if (pending.FromSet
-            ? !SpellFaceDown[pending.Owner, source] || !ReferenceEquals(Spells[pending.Owner, source], pending.Spell)
-            : source >= Hand.Count || !ReferenceEquals(Hand[source], pending.Spell) || FirstFreeSpellZone() < 0)
-        {
-            message = "The activating Spell is no longer available.";
-            return false;
-        }
-
-        bool clearBoard = !IsSpellTrapFaceDown(player, zone) && IsDestinyBoardPiece(target) &&
-            DestinyBoardRules.HasActiveBoard(player, Spells, SpellFaceDown);
-        PendingSpellTrapTarget = null;
-        if (pending.FromSet) ClearSpellTrapSlot(pending.Owner, source);
-        else hands[pending.Owner].RemoveAt(source);
-        graves[pending.Owner].Add(pending.Spell);
-        DestroySpellTrapCard(player, zone);
-        if (clearBoard)
-        {
-            // 00576360/00577280 remove other face-up pieces on the same side.
-            for (int slot = 0; slot < 5; slot++)
-                if (Spells[player, slot] is Card piece && !SpellFaceDown[player, slot] && IsDestinyBoardPiece(piece))
-                    DestroySpellTrapCard(player, slot);
-        }
-        message = $"{pending.Spell.Name}: destroyed a Spell or Trap.";
-        return true;
-    }
 
     private static bool IsDestinyBoardPiece(Card card) =>
         card.Id == DestinyBoardRules.BoardResourceId || DestinyBoardRules.IsMessage(card.Id);
@@ -843,36 +636,7 @@ public sealed partial class DemoDuel
             SpellTrapWipeRules.CountOnSide(caster, Spells, FieldSpells, sourceZone) > 0;
     }
 
-    private bool ActivateSpellTrapWipe(Card spell, int source, bool fromSet, out string message)
-    {
-        int caster = ActivePlayer;
-        if (!HasSpellTrapWipeTargets(spell.Id, fromSet ? source : -1))
-        {
-            message = "No eligible Spell or Trap Cards can be destroyed.";
-            return false;
-        }
 
-        if (fromSet) ClearSpellTrapSlot(caster, source);
-        else hands[caster].RemoveAt(source);
-        graves[caster].Add(spell);
-
-        int destroyed = DestroySpellTrapSide(1 - caster);
-        if (SpellTrapWipeRules.HitsOwnSide(spell.Id)) destroyed += DestroySpellTrapSide(caster);
-        message = $"{spell.Name}: destroyed {destroyed} Spell or Trap Card(s).";
-        return true;
-    }
-
-    private int DestroySpellTrapSide(int owner)
-    {
-        int count = 0;
-        for (int zone = 0; zone <= SpellTrapTargetRules.FieldZone; zone++)
-        {
-            if (SpellTrapCardAt(owner, zone) is null) continue;
-            DestroySpellTrapCard(owner, zone);
-            count++;
-        }
-        return count;
-    }
 
     private void DestroySpellTrapCard(int owner, int zone)
     {
@@ -895,30 +659,8 @@ public sealed partial class DemoDuel
         spellSetTurn[owner, zone] = 0;
     }
 
-    private bool CanResolveDrawSpell(DrawSpellEffect effect, out string message)
-    {
-        // No chain can change the Deck between activation and resolution in this sandbox.
-        message = $"This spell needs {effect.Cards} card(s) in your deck.";
-        return DeckCount(ActivePlayer) >= effect.Cards;
-    }
 
-    private void ResolveDrawSpell(Card spell, DrawSpellEffect effect, out string message)
-    {
-        int player = ActivePlayer;
-        graves[player].Add(spell);
-        for (int i = 0; i < effect.Cards; i++) DrawToHand(player);
-        if (effect.OpponentLifeGain > 0) ChangeLife(1 - player, effect.OpponentLifeGain);
-        message = $"{spell.Name}: drew {effect.Cards}." + (effect.OpponentLifeGain > 0
-            ? $" Opponent gained {effect.OpponentLifeGain} LP." : "");
-    }
 
-    private void ReplaceActiveFields()
-    {
-        // One active Field Spell globally in this 2004-style demo.
-        for (int p = 0; p < 2; p++)
-            if (FieldSpells[p] is not null && !FieldSpellFaceDown[p])
-                SendFieldSpellToGraveyard(p);
-    }
 
     private void SendFieldSpellToGraveyard(int owner)
     {
@@ -936,11 +678,6 @@ public sealed partial class DemoDuel
         return true;
     }
 
-    private void ApplyLifePointSpell(LifePointSpellChange change)
-    {
-        ChangeLife(ActivePlayer, change.CasterDelta);
-        ChangeLife(1 - ActivePlayer, change.OpponentDelta);
-    }
     private void ChangeLife(int player, int delta, bool deferDuelResult = false)
     {
         // Demo policy: LP cannot be negative; safe int ceiling for repeated healing.
@@ -1039,19 +776,6 @@ public sealed partial class DemoDuel
             Hand[index].ClassCode != 22 || Monsters[targetPlayer,targetZone] is not { IsMonster: true })
             return NativeAiResult<bool>.Supported(false);
         return EquipmentRules.Eligibility(Hand[index].Id, DemoEquipmentTarget(targetPlayer, targetZone));
-    }
-    internal bool Equip(int index, int targetPlayer, int targetZone, out string message)
-    {
-        message = "Equipment needs a compatible face-up monster and a free own spell zone.";
-        // Re-read the live target and hand at resolution, after UI selection. No mutation before validation.
-        var eligibility = EquipmentEligibility(index, targetPlayer, targetZone);
-        if (!eligibility.IsSupported) { message = string.Join("; ", eligibility.UnsupportedReasons); return false; }
-        if (!eligibility.Value) return false;
-        int sourceZone = FirstFreeSpellZone();
-        var card = Hand[index];
-        CommitEquipmentActivation(ActivePlayer, sourceZone, index, card,
-            targetPlayer, targetZone, Monsters[targetPlayer, targetZone]!);
-        message = $"{card.Name} equipped."; return true;
     }
     /// <summary>Explicit sandbox removal, not an activation, native movement rule or trigger.</summary>
     internal bool RemoveEquipment(int owner, int sourceZone) =>
@@ -1430,129 +1154,9 @@ public sealed partial class DemoDuel
             $"set {results[0].SpecialSummoned}/{results[1].SpecialSummoned} face-down.";
     }
 
-    /// <summary>
-    /// P018/P006: GY/deck to hand; P164/P168: deck to field; P169:
-    /// graveyard to field. A single card is selected by its source-zone
-    /// occurrence, never its catalog index. P168 with two copies has a
-    /// separate atomic batch path.
-    /// </summary>
-    internal bool ResolveCardSelection(int sourceIndex, out string message) =>
-        ResolveCardSelection(sourceIndex, null, false, out message);
 
-    internal bool ResolveCardSelection(int sourceIndex, int? destinationZone, out string message) =>
-        ResolveCardSelection(sourceIndex, destinationZone, false, out message);
 
-    internal bool ResolveCardSelection(int sourceIndex, int? destinationZone, bool faceDownDefense,
-        out string message)
-    {
-        message = "Choose an eligible card in the pending source zone.";
-        if (primitiveActionQueue?.IsBusy == true || HasQueuedBattleRemovalSelectionChoice || HasQueuedBattleRecoveryChoice) return false;
-        if (TryNegatePendingFlip(PendingFlipChoice.CardSelection, out message)) return true;
-        if (PendingCardSelection is not { MaxSelections: 1 } pending ||
-            pending.MinSelections is < 0 or > 1 || pending.Owner is < 0 or > 1)
-            return false;
 
-        // Queue-only search spells must resolve through their occurrence-based producer.
-        if (DeckSearchSpellRules.Filter(pending.EffectResourceId) is not null) return false;
-        int owner = pending.Owner;
-        Card[] deckSnapshot = pending.Source == CardSelectionSource.Deck
-            ? decks[owner].ToArray() : [];
-        IReadOnlyList<Card> source = pending.Source switch
-        {
-            CardSelectionSource.Deck => deckSnapshot,
-            CardSelectionSource.Graveyard => graves[owner],
-            _ => []
-        };
-        CardSelectionCandidate? option = pending.EligibleCards.FirstOrDefault(c => c.SourceIndex == sourceIndex);
-        if (option is null || sourceIndex < 0 || sourceIndex >= source.Count ||
-            !ReferenceEquals(option.Card, source[sourceIndex]) ||
-            !CardSelectionRules.IsEligible(option.Card, pending.Filter,
-                pending.RequiredAttributeCode, pending.RequiredResourceId))
-        {
-            message = "Selected card is no longer eligible at that source position.";
-            return false;
-        }
-
-        int placementZone = -1;
-        if (pending.Destination == CardSelectionDestination.Field)
-        {
-            if (faceDownDefense && !pending.MaySelectFaceDownDefense)
-                return false;
-            placementZone = destinationZone ??
-                Enumerable.Range(0, 5).FirstOrDefault(z => Monsters[owner, z] is null, -1);
-            if (placementZone is < 0 or >= 5 || Monsters[owner, placementZone] is not null)
-            {
-                message = "Select a free monster zone for this Special Summon.";
-                return false;
-            }
-        }
-        else if (pending.Destination != CardSelectionDestination.Hand ||
-                 destinationZone is not null || faceDownDefense)
-            return false;
-
-        if (pending.Source == CardSelectionSource.Graveyard)
-            graves[owner].RemoveAt(sourceIndex);
-        else
-        {
-            // No native shuffle parity is claimed for this seeded sandbox.
-            var remaining = deckSnapshot.Where((_, index) => index != sourceIndex).ToArray();
-            effectRandom.Shuffle(remaining);
-            decks[owner].Clear();
-            foreach (var card in remaining) decks[owner].Enqueue(card);
-            DeckShuffled?.Invoke(owner);
-        }
-
-        if (pending.Destination == CardSelectionDestination.Hand)
-        {
-            hands[owner].Add(option.Card);
-            CheckExodia(owner);
-        }
-        else
-        {
-            bool set = faceDownDefense ||
-                pending.SummonPosition == CardSelectionPosition.FaceDownDefense;
-            PlaceSelectedMonster(owner, placementZone, option.Card, set);
-        }
-
-        PendingCardSelection = null;
-        selectedBatchIndices.Clear();
-        BeginNextQueuedDeckSearch();
-        message = pending.Destination == CardSelectionDestination.Field
-            ? $"{option.Card.Name} Special Summoned on P{owner + 1}'s field."
-            : $"{option.Card.Name} transferred to P{owner + 1}'s hand.";
-        if (PendingCardSelection is not null) message += " Another card selection is pending.";
-        return true;
-    }
-
-    /// <summary>
-    /// P168 permits zero, one or two same-name cards from a single Deck.
-    /// Accumulate source occurrence indices; no deck or field mutation occurs
-    /// until Done (or the maximum is selected), then shuffle exactly once.
-    /// </summary>
-    internal bool SelectBatchCard(int sourceIndex, out string message)
-    {
-        message = "A multiple-card recruitment is not pending.";
-        if (primitiveActionQueue?.IsBusy == true || HasQueuedBattleRemovalSelectionChoice) return false;
-        if (TryNegatePendingFlip(PendingFlipChoice.CardSelection, out message)) return true;
-        if (PendingCardSelection is not
-            { Source: CardSelectionSource.Deck, Destination: CardSelectionDestination.Field,
-              Filter: CardSelectionFilter.SameNameMonster, MinSelections: 0, MaxSelections: > 1 } pending)
-            return false;
-        Card[] deck = decks[pending.Owner].ToArray();
-        var option = pending.EligibleCards.FirstOrDefault(x => x.SourceIndex == sourceIndex);
-        if (option is null || sourceIndex < 0 || sourceIndex >= deck.Length ||
-            !ReferenceEquals(option.Card, deck[sourceIndex]) ||
-            !CardSelectionRules.IsEligible(option.Card, pending.Filter,
-                pending.RequiredAttributeCode, pending.RequiredResourceId) ||
-            selectedBatchIndices.Contains(sourceIndex) ||
-            selectedBatchIndices.Count >= pending.MaxSelections)
-            return false;
-
-        selectedBatchIndices.Add(sourceIndex);
-        message = $"Selected {selectedBatchIndices.Count}/{pending.MaxSelections} copies.";
-        return selectedBatchIndices.Count == pending.MaxSelections
-            ? FinishOptionalCardSelection(out message) : true;
-    }
 
     /// <summary>Commit selected P168 same-name copies as a single transaction.</summary>
     internal bool FinishOptionalCardSelection(out string message)
@@ -1660,59 +1264,7 @@ public sealed partial class DemoDuel
             BeginNextQueuedDeckSearch();
     }
 
-    /// <summary>Pass the only response window, without spending either Trap.</summary>
-    internal bool PassSummonResponse(out string message)
-    {
-        message = "No summon response is awaiting a decision.";
-        if (primitiveActionQueue?.IsBusy == true) return false;
-        if (PendingSummonResponse is not { } response || UsesQueuedSummonResponse(response)) return false;
-        PendingSummonResponse = null;
-        BeginNextQueuedDeckSearch();
-        message = "Summon response passed.";
-        return true;
-    }
 
-    internal bool ActivateSummonTrap(int owner, int zone, out string message)
-    {
-        message = "Choose an eligible set Trap during a summon response.";
-        if (primitiveActionQueue?.IsBusy == true) return false;
-        if (PendingSummonResponse is not DemoSummonResponse response || UsesQueuedSummonResponse(response) ||
-            owner is < 0 or > 1 || zone is < 0 or >= 5 ||
-            Spells[owner, zone] is not Card trap || !IsEligibleSummonTrap(response, owner, zone, trap))
-            return false;
-
-        var e = response.Summon;
-        if (trap.Id == SummonTrapRules.TorrentialTribute &&
-            MonsterWipeRules.TargetsForScope(MonsterWipeScope.BothPlayers,
-                owner, Monsters, MonsterFaceDown).Count == 0)
-            return false;
-
-        // Consumed exactly once; no chain or subsequent trap activation
-        // is permitted for this response in the bounded sandbox.
-        Spells[owner, zone] = null;
-        SpellFaceDown[owner, zone] = false;
-        spellSetTurn[owner, zone] = 0;
-        graves[owner].Add(trap);
-        PendingSummonResponse = null;
-
-        int destroyed = 0;
-        if (trap.Id == SummonTrapRules.TrapHole)
-        {
-            RemoveMonster(e.Player, e.Zone);
-            destroyed = 1;
-        }
-        else
-        {
-            var wipe = ResolveMonsterWipe(trap.Id, owner, MonsterWipeScope.BothPlayers);
-            LastMonsterWipe = wipe;
-            destroyed = wipe.TotalDestroyed;
-        }
-
-        LastSummonTrap = new(trap.Id, owner, e.Player, e.Kind, destroyed);
-        BeginNextQueuedDeckSearch();
-        message = $"{trap.Name} activated in response to {e.Kind} Summon; destroyed {destroyed} monster(s).";
-        return true;
-    }
 
     private void QueueRitualSummonSearch(int owner, Card card)
     {
@@ -1813,56 +1365,6 @@ public sealed partial class DemoDuel
         }
     }
 
-    /// <summary>
-    /// Select a FLIP target. Penguin Soldier accepts 0-2 optional targets;
-    /// Hane-Hane requires exactly one if any target is eligible. A monster
-    /// already marked for battle destruction cannot be returned to hand.
-    /// </summary>
-    internal bool ResolveFlipTarget(int targetPlayer, int targetZone, out string message)
-    {
-        message = "Choose an eligible monster in either monster zone.";
-        if (primitiveActionQueue?.IsBusy == true || HasQueuedBattleTargetChoice ||
-            PendingFlipTarget is { Effect: DemoFlipEffect.ChangeFaceUpPosition or DemoFlipEffect.PreventMonsterAttack } ||
-            PendingFlipTarget is { Trigger: DemoMonsterEffectTrigger.PositionChange } position &&
-                UsesQueuedMonsterFlipSelection(position)) return false;
-        if (TryNegatePendingFlip(PendingFlipChoice.MonsterTarget, out message)) return true;
-        if (PendingFlipTarget is not DemoFlipTarget pending ||
-            targetPlayer is < 0 or > 1 || targetZone is < 0 or >= 5 ||
-            Monsters[targetPlayer, targetZone] is not Card target) return false;
-
-        if (pending.Effect == DemoFlipEffect.DestroyOpponentMonster && targetPlayer == pending.Owner)
-        {
-            message = "Select an opposing monster for this position-triggered effect.";
-            return false;
-        }
-        if (pending.Effect is DemoFlipEffect.ReturnUpToTwo or DemoFlipEffect.ReturnOne)
-        {
-            if (IsMarkedForBattleDestruction(targetPlayer, targetZone))
-            {
-                message = "Battle-destroyed monsters cannot return to hand.";
-                return false;
-            }
-            if (flipSelections.Any(x => x.Player == targetPlayer && x.Zone == targetZone))
-            {
-                message = "Choose distinct targets.";
-                return false;
-            }
-            flipSelections.Add(new(targetPlayer, targetZone, target));
-            if (pending.Effect == DemoFlipEffect.ReturnOne)
-                return CompleteReturnTargets(out message);
-            message = $"{pending.SourceCard.Name}: selected {flipSelections.Count}/2 target(s). Choose another or Done.";
-            if (flipSelections.Count == 2)
-                return FinishFlipTargets(out message);
-            return true;
-        }
-
-        PendingFlipTarget = null;
-        RemoveMonster(targetPlayer, targetZone);
-        message = pending.Trigger == DemoMonsterEffectTrigger.PositionChange
-            ? $"{pending.SourceCard.Name}: destroyed {target.Name} after changing position."
-            : $"{pending.SourceCard.Name} FLIP: destroyed {target.Name}.";
-        return true;
-    }
 
     /// <summary>Finish Penguin Soldier with zero or one selected target.</summary>
     internal bool FinishFlipTargets(out string message)
@@ -2043,60 +1545,5 @@ public sealed partial class DemoDuel
             PendingEffectDecision = request;
     }
 
-    /// <summary>
-    /// Consumes one optional cost request by stable ID; no UI dependency and no
-    /// mutation on a stale request or invalid payment.
-    /// </summary>
-    internal bool ResolveEffectDecision(long id, EffectDecisionAnswer answer, out string message)
-    {
-        message = "No matching optional effect decision is pending.";
-        if (primitiveActionQueue?.IsBusy == true) return false;
-        if (PendingEffectDecision is not { } request || request.Id != id ||
-            !Enum.IsDefined(answer) || GameOver) return false;
-        if (TryNegatePendingFlip(PendingFlipChoice.OptionalDraw, out message)) return true;
-        if (request.Kind == EffectDecisionKind.DrawOneOnFlip)
-            return ResolveFlipDrawDecision(request, answer, out message);
-        if (answer == EffectDecisionAnswer.Accept &&
-            (!RevivalJamRules.MayPay(Life[request.Owner]) ||
-             !graves[request.Owner].Any(c => ReferenceEquals(c, request.Source))))
-        {
-            message = "Cannot pay: the source left the graveyard or LP are insufficient.";
-            return false;
-        }
 
-        int before = Life[request.Owner];
-        PendingEffectDecision = null;
-        if (answer == EffectDecisionAnswer.Accept)
-        {
-            ChangeLife(request.Owner, -request.LifePointCost);
-            int dueTurn = Turn + (ActivePlayer == request.Owner ? 2 : 1);
-            delayedRevivals.Add(new(request.Id, request.Owner, request.Source, dueTurn));
-        }
-        effectDecisionHistory.Add(new(request.Id, request.Owner, request.Kind,
-            answer, Turn, before, Life[request.Owner]));
-        message = answer == EffectDecisionAnswer.Accept
-            ? $"P{request.Owner + 1} paid {request.LifePointCost} LP; Revival Jam scheduled."
-            : $"P{request.Owner + 1} declined Revival Jam's optional cost.";
-        BeginNextEffectDecision();
-        BeginNextQueuedDeckSearch();
-        return true;
-    }
-
-    private bool ResolveFlipDrawDecision(PendingEffectDecision request, EffectDecisionAnswer answer, out string message)
-    {
-        bool draw = answer == EffectDecisionAnswer.Accept;
-        if (draw && decks[request.Owner].Count == 0)
-        {
-            message = "The deck is empty.";
-            return false;
-        }
-        PendingEffectDecision = null;
-        int life = Life[request.Owner];
-        effectDecisionHistory.Add(new(request.Id, request.Owner, request.Kind, answer, Turn, life, life));
-        if (draw) DrawToHand(request.Owner);
-        message = draw ? $"P{request.Owner + 1} drew one card with {request.Source.Name}." :
-            $"P{request.Owner + 1} declined the draw from {request.Source.Name}.";
-        BeginNextQueuedDeckSearch();
-        return true;
-    }
 }
