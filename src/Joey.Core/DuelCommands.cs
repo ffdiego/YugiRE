@@ -189,6 +189,8 @@ internal sealed record FinishNormalPlacementCommand(int Side, CardTarget Target,
 internal sealed record OpenAttackResponseCommand(int Side, CardTarget Attacker, CardTarget? Defender, ActionOrigin DeclarationOrigin) : DuelCommand(Side);
 internal sealed record ResolveAttackResponseCommand(int Side, DemoAttackResponse Request, CardTarget? Source) : DuelCommand(Side);
 internal sealed record ResolveSpentAttackTrapCommand(int Side, CardTarget Source) : DuelCommand(Side);
+internal sealed record ContinueAttackCommand(int Side, CardTarget Attacker, CardTarget? Defender) : DuelCommand(Side);
+internal sealed record ApplyStatChangeCommand(int Side, CardTarget Target, int Attack, int Defense, bool UntilEndOfTurn) : DuelCommand(Side);
 internal sealed record ResolveSummonResponseCommand(int Side, DemoSummonResponse Request, CardTarget? Source) : DuelCommand(Side);
 internal sealed record FinishSummonFlipDrawCommand(int Side) : DuelCommand(Side);
 internal sealed record ResolvePositionCommand(int Side, CardTarget Target, bool WasFaceDown, bool WasInDefense) : DuelCommand(Side);
@@ -228,6 +230,12 @@ internal static class DuelCommandValidation
                 break;
             case ResolveSpentAttackTrapCommand response:
                 Target(response.Source, response.Side, DuelZone.SpellTrap);
+                break;
+            case ContinueAttackCommand continued:
+                Target(continued.Attacker, continued.Side, DuelZone.Monster);
+                break;
+            case ApplyStatChangeCommand stat:
+                Target(stat.Target, stat.Target.Side, DuelZone.Monster);
                 break;
             case ResolveSummonResponseCommand response when response.Request is not null:
                 if (response.Source is { } trapSource) Target(trapSource, response.Side, DuelZone.SpellTrap);

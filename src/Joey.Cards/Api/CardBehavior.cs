@@ -30,3 +30,15 @@ public abstract class TrapCard : CardBehavior
 {
     public override bool CanActivate(EffectContext ctx) => true;
 }
+
+/// <summary>
+/// A Trap that is activated only in response to an opponent's attack
+/// declaration. After its steps, the attack continues and battle is calculated
+/// with the values current at that point.
+/// </summary>
+public abstract class AttackResponseTrap : TrapCard
+{
+    public sealed override bool CanActivate(EffectContext ctx) => false;
+
+    public abstract IEnumerable<EffectStep> OnOpponentAttack(EffectContext ctx, AttackView attack);
+}

@@ -1,3 +1,4 @@
+using Joey.Cards;
 namespace Joey.Core;
 
 public sealed partial class DemoDuel
@@ -43,7 +44,8 @@ public sealed partial class DemoDuel
         TryCaptureCardTarget(link.TargetPlayer, DuelZone.Monster, link.TargetZone, out _);
 
     private bool IsQueuedAttackResponseTrap(int side, int slot) =>
-        Spells[side, slot] is { ClassCode: 21 } trap && AttackTrapRules.Supports(trap.Id) &&
+        Spells[side, slot] is { ClassCode: 21 } trap &&
+        (AttackTrapRules.Supports(trap.Id) || CardRegistry.For(trap.Id) is AttackResponseTrap) &&
         SpellFaceDown[side, slot] && spellSetTurn[side, slot] < Turn;
 
     private bool HasQueuedAttackResponseTrap(int attacker) =>
@@ -110,7 +112,9 @@ public sealed partial class DemoDuel
 
     private sealed partial class PrimitiveActionExecutor
     {
-        private sealed record AttackTrapPayment(CardTarget Source, ushort ResourceId, int Attacker, int Damage);
+        // Response is set for a card-class trap: the attack continues after its steps.
+        private sealed record AttackTrapPayment(CardTarget Source, ushort ResourceId, int Attacker, int Damage,
+            AttackView? Response = null, CardTarget? AttackerTarget = null, CardTarget? DefenderTarget = null);
 
         private AttackTrapPayment? attackTrapPayment;
         private bool attackTrapSpent;
@@ -149,6 +153,14 @@ public sealed partial class DemoDuel
                     if (targets.Count == 0 || !TryReserveMonsterWipe(source, trap.Id, targets, queue, attack: attack))
                         return new(CommandOutcome.Rejected, "Mirror Force targets or links are no longer tracked.");
                 }
+                else if (CardRegistry.For(trap.Id) is AttackResponseTrap)
+                {
+                    attackTrapPayment = new(source, trap.Id, pending.Attacker.Side, 0,
+                        duel.DescribeAttack(pending.Request.Attack), pending.Attacker, pending.Defender);
+                    attackTrapSpent = false;
+                    queue.EnqueueBatch([new SendToGraveyardCommand(command.Side, source),
+                        new ResolveSpentAttackTrapCommand(command.Side, source)]);
+                }
                 else
                 {
                     attackTrapPayment = new(source, trap.Id, pending.Attacker.Side,
@@ -178,11 +190,52 @@ public sealed partial class DemoDuel
                 new(CommandOutcome.Skipped, "Declared combatant is no longer available.");
         }
 
+        // A card-class response does not negate: its steps run, then the attack continues.
+        private CommandResult ResolveSpentResponseTrap(ResolveSpentAttackTrapCommand command, AttackTrapPayment payment,
+            AttackView attack, IActionCommandSink followups)
+        {
+            bool spent = attackTrapSpent;
+            attackTrapSpent = false;
+            if (followups is not IActionBatchSink queue)
+                return new(CommandOutcome.Rejected, "Attack response requires a batch.");
+            var commands = new List<DuelCommand>();
+            if (spent && !duel.GameOver &&
+                duel.TryResolveCardTarget(command.Source with { Zone = DuelZone.Graveyard }, out _, out var card) &&
+                CardRegistry.For(card.Id) is AttackResponseTrap trap)
+                commands.AddRange(duel.PlanSteps(trap.OnOpponentAttack(duel.ActivationContext(card, command.Side), attack)));
+            commands.Add(new ContinueAttackCommand(payment.Attacker, payment.AttackerTarget!.Value, payment.DefenderTarget));
+            queue.EnqueueBatch(commands);
+            return new(CommandOutcome.Applied);
+        }
+
+        /// <summary>Resolve a declared attack after a response that did not negate it.</summary>
+        private CommandResult ContinueAttack(ContinueAttackCommand command, IActionCommandSink followups)
+        {
+            if (followups is not IActionBatchSink { PendingCount: 0 } queue)
+                return new(CommandOutcome.Rejected, "Attack continuation requires an isolated action.");
+            if (duel.GameOver) return new(CommandOutcome.Skipped, "Duel already ended.");
+            if (command.Defender is { } target)
+            {
+                if (!duel.TryPlanTargetedAttack(command.Attacker, target, out var a, out var b, out _, declared: true))
+                    return new(CommandOutcome.Skipped, "Declared combatant is no longer available.");
+                return new(CommandOutcome.Applied) { BattleCalculation = duel.EnqueueTargetedBattleResolution(a, b, queue) };
+            }
+            if (!duel.TryPlanQueuedDirectAttack(command.Attacker, out int slot, out var source, out int damage,
+                    out _, out var stats, declared: true))
+                return new(CommandOutcome.Skipped, "Declared attacker is no longer available.");
+            var calculation = new BattleCalculationObservation(duel.CaptureBattleActor(command.Attacker, slot, source, stats),
+                null, null, damage);
+            EnqueueDirectBattleDamage(source, command.Attacker.Side, damage, queue);
+            return new(CommandOutcome.Applied) { BattleCalculation = calculation };
+        }
+
         private CommandResult ResolveSpentAttackTrap(ResolveSpentAttackTrapCommand command, IActionCommandSink followups)
         {
             if (attackTrapPayment is not { } payment || payment.Source != command.Source)
                 return new(CommandOutcome.Rejected, "No matching reserved attack Trap.");
             attackTrapPayment = null;
+            if (payment.Response is { } attack)
+                return ResolveSpentResponseTrap(command, payment, attack, followups);
             if (!attackTrapSpent) return new(CommandOutcome.Skipped, "Attack Trap was not spent.");
             attackTrapSpent = false;
             bool endsBattle = payment.ResourceId == AttackTrapRules.NegateAttack;

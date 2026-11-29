@@ -3082,6 +3082,44 @@
       "limitations": [
         "Sandbox timing: activated from Set in the owner's Main Phase on a later turn; no activation in the opponent's turn, responses or chains yet. Card class in Joey.Cards (A10); no native comparison."
       ]
+    },
+    {
+      "id": "trap.attack-response-gain-life",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "On opponent's attack: gain LP equal to the attacker's ATK; attack continues"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1098
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/EnchantedJavelin.cs",
+        "src/Joey.Core/DemoQueuedAttackResponse.cs"
+      ],
+      "limitations": [
+        "Responds to the opponent's attack declaration through the queued attack response window; the attack then continues with current values. No chains or responses to the response. Card class in Joey.Cards (A10); no native comparison."
+      ]
+    },
+    {
+      "id": "trap.attack-response-weaken-attacker",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "On opponent's attack: attacker loses 700 ATK this turn; attack continues"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1415
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/MaskOfWeakness.cs",
+        "src/Joey.Core/DemoQueuedAttackResponse.cs"
+      ],
+      "limitations": [
+        "Responds to the opponent's attack declaration through the queued attack response window; the attack then continues with current values. No chains or responses to the response. Card class in Joey.Cards (A10); no native comparison."
+      ]
     }
   ]
 }

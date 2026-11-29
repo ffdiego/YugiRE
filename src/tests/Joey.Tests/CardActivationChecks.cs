@@ -5,9 +5,11 @@ using Joey.Core;
 internal static class CardActivationChecks
 {
     private const ushort Draw = 1447, Life = 1092, SkipDraw = 1090, Positions = 1177;
+    private const ushort GainOnAttack = 1098, WeakenAttacker = 1415; // AttackResponseTrap classes
 
     private static Card Trap(ushort id) => new(id, id, $"Trap {id}", "", 21u << 20);
-    private static Card Monster(ushort id) => new(id, id, $"Monster {id}", "", (1u << 20) | (4u << 25) | (100u << 9));
+    private static Card Monster(ushort id, int attack = 1000) =>
+        new(id, id, $"Monster {id}", "", (1u << 20) | (4u << 25) | ((uint)attack / 10 << 9));
     private static Card?[] Slots(params Card?[] cards) => [.. cards, .. new Card?[5 - cards.Length]];
 
     private static void Drain(ActionQueue queue)
@@ -67,5 +69,43 @@ internal static class CardActivationChecks
         skip.TryQueueTurnDraw(out _, ActionOrigin.Test);
         Drain(skip.Actions);
         check(skip.HandFor(1).Count == opponentHand, "A10 skip draw: the opponent's next Draw Phase draws nothing");
+
+        CheckAttackResponses(check);
+    }
+
+    // P2 attacks in Battle Phase; P1 holds a Trap Set on an earlier turn.
+    private static DemoDuel AttackFixture(ushort trap, Card?[] defenders) =>
+        DemoDuel.FromPartialObservation(1, [], defenders, Slots(Monster(40, 1000)), 8000,
+            checkpoint: new DuelCheckpoint(2, DemoPhase.Battle, Side0SetSpells: Slots(Trap(trap))));
+
+    private static ActionTraceEntry[] Respond(DemoDuel duel, int target, bool activate)
+    {
+        int baseline = duel.Actions.Trace.Count;
+        duel.TryQueueAttack(0, target, out _, ActionOrigin.Test);
+        Drain(duel.Actions);
+        if (duel.PendingAttackResponse is not { } response) return [];
+        duel.TryQueueAttackResponse(response, activate ? response.EligibleTraps.Single() : null, out _, ActionOrigin.Test);
+        Drain(duel.Actions);
+        return duel.Actions.Trace.Skip(baseline).Where(entry => entry.Stage == ActionTraceStage.Executed).ToArray();
+    }
+
+    private static void CheckAttackResponses(Action<bool, string> check)
+    {
+        var javelin = AttackFixture(GainOnAttack, Slots());
+        var trace = Respond(javelin, -1, activate: true);
+        var types = trace.Select(entry => entry.Entry.Command.GetType()).ToList();
+        check(javelin.Life[0] == 8000 && javelin.Graveyard(0).Single().Id == GainOnAttack &&
+              types.IndexOf(typeof(HealCommand)) is >= 0 and var heal && heal < types.IndexOf(typeof(DamageCommand)),
+            "A10 attack response: steps run after payment, then the direct attack continues");
+
+        var mask = AttackFixture(WeakenAttacker, Slots(Monster(41, 500)));
+        Respond(mask, 0, activate: true);
+        check(mask.Monsters[1, 0] is null && mask.Monsters[0, 0] is not null && mask.Life[1] == 8000 - 200,
+            "A10 attack response: battle uses the ATK changed by the response");
+
+        var passed = AttackFixture(WeakenAttacker, Slots());
+        Respond(passed, -1, activate: false);
+        check(passed.Life[0] == 7000 && passed.Spells[0, 0] is not null,
+            "A10 attack response: passing keeps the Trap Set and the attack resolves normally");
     }
 }

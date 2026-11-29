@@ -18,5 +18,8 @@ public sealed record GainLifePoints(int Side, int Amount) : EffectStep;
 /// <summary>A player skips the Draw Phase of their next turn.</summary>
 public sealed record SkipNextDrawPhase(int Side) : EffectStep;
 
+/// <summary>Change a monster's ATK/DEF, until the end of the turn or while it stays on the field.</summary>
+public sealed record ChangeStats(FieldMonster Monster, int Attack, int Defense, bool UntilEndOfTurn) : EffectStep;
+
 /// <summary>Switch a face-up monster between Attack and Defense Position.</summary>
 public sealed record ChangePosition(FieldMonster Monster) : EffectStep;

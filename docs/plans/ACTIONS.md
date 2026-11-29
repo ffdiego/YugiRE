@@ -643,3 +643,19 @@ antes do efeito, um caso por passo); suíte ativa 51612 checks, 0 falhas;
 ativações por classe em 58 duelos. Próximo: respostas no turno do oponente
 (janela de resposta genérica) e passos `Destroy`/`Damage` com escolha.
 
+### A10.3 — Respostas a ataque por classe (28/11/2026)
+
+Base `AttackResponseTrap` (só em resposta à declaração de ataque do oponente),
+`AttackView` com ATK/DEF atuais, `FieldMonster` com valores efetivos e passo
+`ChangeStats` (`ApplyStatChangeCommand` → `StatModifier`). A janela de ataque
+existente passa a listar armadilhas de classe; a resposta reaproveita o
+pagamento das armadilhas de ataque e, em vez de anular, roda os passos e
+emite `ContinueAttackCommand`, que replaneja e resolve o combate com os
+valores do momento. Enchanted Javelin e Mask of Weakness (Done) entraram no
+Alpha no lugar de Hinotama e Sparks.
+
+Validação: `CardActivationChecks` (resposta após pagamento e ataque direto
+continua; combate usa o ATK reduzido; passar mantém a armadilha setada);
+suíte ativa 51615 checks, 0 falhas; `scripts/alpha_smoke.sh 1 60`: 60/60,
+1456 ataques. Próximo: respostas a invocação e a dano, e passos com escolha.
+

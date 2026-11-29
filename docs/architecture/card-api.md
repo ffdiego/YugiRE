@@ -54,7 +54,24 @@ toda classe com `[CardId]`. Monstro sem efeito não precisa de classe.
 | Gancho | Passos suportados | Cartas |
 | --- | --- | --- |
 | `OnSentToGraveyard` (do campo) | `SearchDeckToHand` | Sangan, Witch of the Black Forest |
-| `CanActivate` + `OnActivate` (`TrapCard`) | `Draw`, `GainLifePoints`, `SkipNextDrawPhase`, `ChangePosition` | Jar of Greed, Gift of the Mystical Elf, Time Seal, Windstorm of Etaqua |
+| `CanActivate` + `OnActivate` (`TrapCard`) | `Draw`, `GainLifePoints`, `SkipNextDrawPhase`, `ChangePosition`, `ChangeStats` | Jar of Greed, Gift of the Mystical Elf, Time Seal, Windstorm of Etaqua |
+| `OnOpponentAttack` (`AttackResponseTrap`) | os mesmos; o ataque continua depois | Enchanted Javelin, Mask of Weakness |
+
+`AttackResponseTrap` só é ativada quando o oponente declara um ataque. A
+carta recebe o `AttackView` (atacante e alvo, com ATK/DEF atuais); depois dos
+passos, o combate é recalculado com os valores do momento. Exemplo:
+
+```csharp
+// "When your opponent's monster attacks, increase your Life Points by the attacking monster's ATK points."
+[CardId(1098)]
+public sealed class EnchantedJavelin : AttackResponseTrap
+{
+    public override IEnumerable<EffectStep> OnOpponentAttack(EffectContext ctx, AttackView attack)
+    {
+        if (attack.Attacker.Attack > 0) yield return ctx.GainLifePoints(ctx.Owner, attack.Attacker.Attack);
+    }
+}
+```
 
 `TrapCard` é uma Armadilha Normal: setada, ativada depois, vai para o
 cemitério e então os passos rodam. No sandbox, a ativação é na Main Phase

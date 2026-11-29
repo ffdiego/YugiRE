@@ -19,11 +19,15 @@ public sealed partial class DemoDuel
         for (int side = 0; side < 2; side++)
         for (int slot = 0; slot < 5; slot++)
             if (Monsters[side, slot] is Card monster)
-                monsters.Add(new(side, slot, CardEffects.Info(monster), MonsterFaceDown[side, slot], DefensePosition[side, slot]));
+                monsters.Add(Monster(side, slot, monster));
         return new(monsters, [decks[0].Count, decks[1].Count]);
     }
 
-    private Joey.Cards.EffectContext ActivationContext(Card card, int owner) =>
+    private FieldMonster Monster(int side, int slot, Card monster) =>
+        new(side, slot, CardEffects.Info(monster), MonsterFaceDown[side, slot], DefensePosition[side, slot],
+            AttackValue(side, slot), DefenseValue(side, slot));
+
+    internal Joey.Cards.EffectContext ActivationContext(Card card, int owner) =>
         new(CardEffects.Info(card), owner, CardZone.Field, DestroyedByBattle: false) { Board = Board() };
 
     private bool CanActivateCard(CardTarget source) =>
@@ -60,7 +64,7 @@ public sealed partial class DemoDuel
     }
 
     /// <summary>Translate card steps into queued commands, one per visible event.</summary>
-    private IReadOnlyList<DuelCommand> PlanSteps(IEnumerable<EffectStep> steps)
+    internal IReadOnlyList<DuelCommand> PlanSteps(IEnumerable<EffectStep> steps)
     {
         var plan = new CommandPlan();
         var commands = new List<DuelCommand>();
@@ -79,11 +83,18 @@ public sealed partial class DemoDuel
                     plan = new CommandPlan();
                     commands.Add(new SkipNextDrawPhaseCommand(skip.Side));
                     break;
+                case ChangeStats stats:
+                    commands.AddRange(plan.Commands);
+                    plan = new CommandPlan();
+                    if (TryCaptureCardTarget(stats.Monster.Side, DuelZone.Monster, stats.Monster.Slot, out var statTarget))
+                        commands.Add(new ApplyStatChangeCommand(stats.Monster.Side, statTarget, stats.Attack, stats.Defense,
+                            stats.UntilEndOfTurn));
+                    break;
                 case Joey.Cards.ChangePosition change:
                     commands.AddRange(plan.Commands);
                     plan = new CommandPlan();
                     if (TryCaptureCardTarget(change.Monster.Side, DuelZone.Monster, change.Monster.Slot, out var target))
-                        commands.Add(new ChangePositionByFlipCommand(change.Monster.Side, target, !change.Monster.Defense,
+                        commands.Add(new ChangePositionByFlipCommand(change.Monster.Side, target, !change.Monster.InDefensePosition,
                             FromPositionSpell: true));
                     break;
                 default:
@@ -92,6 +103,18 @@ public sealed partial class DemoDuel
         }
         commands.AddRange(plan.Commands);
         return commands;
+    }
+
+    internal AttackView DescribeAttack(DemoAttackDeclaration attack) =>
+        new(Monster(attack.AttackingPlayer, attack.AttackerZone, attack.Attacker),
+            attack.Defender is { } defender ? Monster(1 - attack.AttackingPlayer, attack.TargetZone, defender) : null);
+
+    private CommandResult ApplyStatChange(ApplyStatChangeCommand command)
+    {
+        if (!TryResolveCardTarget(command.Target, out _, out var monster))
+            return new(CommandOutcome.Skipped, "The monster is no longer on the field.");
+        AddStat(monster, command.Attack, command.Defense, command.UntilEndOfTurn);
+        return new(CommandOutcome.Applied);
     }
 
     private CommandResult SkipNextDrawPhase(SkipNextDrawPhaseCommand command)

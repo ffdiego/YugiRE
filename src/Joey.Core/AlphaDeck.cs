@@ -10,14 +10,15 @@ public static class AlphaDeck
         (491, 1), (421, 1),                   // Hoshiningen, Jinzo #7
         (500, 1), (590, 1), (427, 2), (101, 1), // FLIP: Bug, Jar, Faith, Mask
         (FlipEffectRules.FourStarredLadybugOfDoom, 1), (FlipEffectRules.Skelengel, 1),
-        (343, 1), (342, 1), (338, 1), (341, 1), // LP: Hinotama, Sparks, Red Medicine, Dian Keto
+        (338, 1), (341, 1),                   // LP: Red Medicine, Dian Keto
         (Joey.Cards.DiceSpellEffects.GracefulDice, 1),
         (FusionRules.Polymerization, 1), (FusionRules.FusionGate, 1),
         (SpellTrapWipeRules.HarpiesFeatherDuster, 1),
         (SpellTrapTargetRules.MysticalSpaceTyphoon, 1),
         (DrawSpellRules.PotOfGreed, 1), (DrawSpellRules.UpstartGoblin, 1),
         (300, 1), (1002, 2), (1056, 1),        // Sword, Trap Hole, Mirror Force
-        (1447, 1), (1092, 1), (1090, 1), (1177, 1) // A10 card classes: Jar of Greed, Gift of the Mystical Elf, Time Seal, Windstorm of Etaqua
+        (1447, 1), (1092, 1), (1090, 1), (1177, 1), // A10 card classes: Jar of Greed, Gift of the Mystical Elf, Time Seal, Windstorm of Etaqua
+        (1098, 1), (1415, 1)                       // A10 attack responses: Enchanted Javelin, Mask of Weakness
     ];
 
     public static IReadOnlyList<Card> Create(IReadOnlyList<Card> catalog)

@@ -432,6 +432,10 @@ public sealed partial class DemoDuel
                 return FinishBattleDamageDraw(finishBattleDraw);
             if (command is ResolveSpentAttackTrapCommand spentAttackTrap)
                 return ResolveSpentAttackTrap(spentAttackTrap, followups);
+            if (command is ContinueAttackCommand continueAttack)
+                return ContinueAttack(continueAttack, followups);
+            if (command is ApplyStatChangeCommand cardStatChange)
+                return duel.ApplyStatChange(cardStatChange);
             if (command is ResolveSummonResponseCommand summonResponse)
                 return ResolveSummonResponse(summonResponse, followups);
             if (command is OpenBattleFlipDrawCommand openBattleFlip)
