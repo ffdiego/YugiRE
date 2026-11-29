@@ -409,6 +409,18 @@ Evidência nativa (28/11/2026): lista dos 35 eventos que abrem o prompt de ativa
 
 As cinco já feitas reaproveitam janelas de Summon/ataque. Faltam as outras, Special Summon como gatilho e correntes/respostas, **sem fingir que uma fila simples cobre todos os casos**.
 
+
+*Investigação nativa da janela de resposta (29/11/2026):* pedida pelo
+mantenedor. O original registra eventos (`00598590`) durante as ações e,
+ao fim do lote, só abre a pergunta se o gate `00597A00` achar ao menos uma
+carta ativável (zonas dos dois lados e mão do lado indicado, com
+`0057E160` + `005976F0` pelo tipo de tempo). Depois de uma ativação, a janela
+é rearmada, e é daí que vem o "Chain another card?". O texto desse caminho é
+o dlg 0x10D, *"Activate the effect of a card?"*. Detalhes e pendências em
+[native-response-window](../research/native-response-window-2026-11-29.md).
+Próximo: unificar a janela do Core como "evento registrado → gate → uma
+pergunta → escolha → rearmar para corrente", no lugar das janelas por tipo
+de ação.
 ## C07 — Gatilhos de cemitério/batalha e refinamento de FLIP
 
 <a id="c07"></a>
