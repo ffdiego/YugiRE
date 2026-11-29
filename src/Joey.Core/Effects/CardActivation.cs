@@ -35,12 +35,29 @@ public sealed partial class DemoDuel
             if (Monsters[side, slot] is Card monster)
                 monsters.Add(Monster(side, slot, monster));
         IReadOnlyList<CardInfo>[] graveyards = [graves[0].Select(CardEffects.Info).ToArray(), graves[1].Select(CardEffects.Info).ToArray()];
-        return new(monsters, [decks[0].Count, decks[1].Count], graveyards);
+        var spellTraps = new List<FieldSpellTrap>();
+        for (int side = 0; side < 2; side++)
+        {
+            for (int slot = 0; slot < 5; slot++)
+                if (Spells[side, slot] is Card spell)
+                    spellTraps.Add(new(side, slot, CardEffects.Info(spell), SpellFaceDown[side, slot]));
+            if (FieldSpells[side] is Card field)
+                spellTraps.Add(new(side, 5, CardEffects.Info(field), FieldSpellFaceDown[side], IsFieldSpell: true));
+        }
+        return new(monsters, [decks[0].Count, decks[1].Count], graveyards)
+        {
+            SpellTraps = spellTraps, LifePoints = [Life[0], Life[1]], HandCounts = [hands[0].Count, hands[1].Count],
+        };
     }
 
     private FieldMonster Monster(int side, int slot, Card monster) =>
         new(side, slot, CardEffects.Info(monster), MonsterFaceDown[side, slot], DefensePosition[side, slot],
             AttackValue(side, slot), DefenseValue(side, slot));
+
+    /// <summary>Context of a monster's own effect while it is on the field (FLIP, summon).</summary>
+    internal Joey.Cards.EffectContext FieldContext(Card card, int side, int slot) =>
+        new(CardEffects.Info(card), side, CardZone.Field, DestroyedByBattle: false)
+            { Board = Board(), SelfOnField = Monster(side, slot, card) };
 
     internal Joey.Cards.EffectContext ActivationContext(Card card, int owner) =>
         new(CardEffects.Info(card), owner, CardZone.Field, DestroyedByBattle: false) { Board = Board() };
@@ -120,11 +137,24 @@ public sealed partial class DemoDuel
                     return new(commands, flushed => new([], answer =>
                     {
                         offer.Accepted = answer == EffectDecisionAnswer.Accept && Life[offer.Side] > offer.Amount;
+                        int before = Life[offer.Side];
+                        effectDecisionHistory.Add(new(ask.Id, offer.Side, ask.Kind, answer ?? EffectDecisionAnswer.Decline,
+                            Turn, before, offer.Accepted ? before - offer.Amount : before));
                         if (!offer.Accepted) return RunSteps(source, steps, after);
                         var plan = new CommandPlan();
                         plan.ChangeLifePoints(offer.Side, -offer.Amount);
                         return new(plan.Commands, Resume());
                     }, ask));
+                case Confirm confirm:
+                    var question = new PendingEffectDecision(++nextEffectDecisionId, confirm.Side, source,
+                        EffectDecisionKind.OptionalEffect, 0, Turn);
+                    return new(commands, flushed => new([], answer =>
+                    {
+                        confirm.Accepted = answer == EffectDecisionAnswer.Accept;
+                        effectDecisionHistory.Add(new(question.Id, confirm.Side, question.Kind,
+                            answer ?? EffectDecisionAnswer.Decline, Turn, Life[confirm.Side], Life[confirm.Side]));
+                        return RunSteps(source, steps, after);
+                    }, question));
                 case ReviveAtNextStandby revive:
                     int graveIndex = graves[revive.Side].FindIndex(card => ReferenceEquals(card, source));
                     if (graveIndex >= 0 && TryCaptureCardTarget(revive.Side, DuelZone.Graveyard, graveIndex, out var jam))
@@ -164,6 +194,12 @@ public sealed partial class DemoDuel
             case Joey.Cards.Damage damage:
                 plan.ChangeLifePoints(damage.Side, -damage.Amount);
                 return plan.Commands;
+            case LoseLifePoints loss:
+                plan.ChangeLifePoints(loss.Side, -loss.Amount);
+                return plan.Commands;
+            case ReturnToHand bounce:
+                return TryCaptureCardTarget(bounce.Monster.Side, DuelZone.Monster, bounce.Monster.Slot, out var bounced)
+                    ? [new ReturnToHandCommand(bounce.Monster.Side, bounced)] : [];
             case SkipNextDrawPhase skip:
                 return [new SkipNextDrawPhaseCommand(skip.Side)];
             case ChangeStats stats:

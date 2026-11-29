@@ -8,6 +8,14 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     /// <summary>For a monster leaving the field: it had been flipped face-up before.</summary>
     public bool WasFlipped { get; init; }
 
+    /// <summary>This card on the field (FLIP and summon effects), when it is there.</summary>
+    public FieldMonster? SelfOnField { get; init; }
+
+    /// <summary>Ask this card's owner whether to apply an optional ("you can") effect.</summary>
+    public Confirm Confirm() => new(Owner);
+    public ReturnToHand ReturnToHand(FieldMonster monster) => new(monster);
+    public LoseLifePoints LoseLifePoints(int amount) => new(Owner, amount);
+
     public int Opponent => 1 - Owner;
 
     public EffectStep Draw(int side, int count = 1) => new Draw(side, count);

@@ -246,7 +246,7 @@ public sealed partial class DuelConsoleSession
             : PendingAttackTrapResponse is not null ? operation is ("choices" or "respond-attack")
             : PendingHandSelection is not null ? operation is ("choices" or "select-hand")
             : HasPendingEndDiscard ? operation == "discard-end"
-            : duel.PendingFlipTarget is not null ? operation is ("choices" or "select-flip")
+            : duel.PendingCardChoice is not null || duel.PendingFlipTarget is not null ? operation is ("choices" or "select-flip")
             : duel.PendingFlipSpellTrapTargets is not null ? operation is ("choices" or "select-st-pair")
             : PendingFieldSelection is { Source: CardSelectionSource.Deck } ? operation is ("choices" or "select-recruit")
             : PendingFieldSelection is { Source: CardSelectionSource.Graveyard } && operation is ("choices" or "select-revive");

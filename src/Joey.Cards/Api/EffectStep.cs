@@ -87,6 +87,18 @@ public sealed record OfferToPayLifePoints(int Side, int Amount) : EffectStep
 /// <summary>Special Summon this card from the Graveyard in face-up Defense at its owner's next Standby Phase.</summary>
 public sealed record ReviveAtNextStandby(int Side) : EffectStep;
 
+/// <summary>Ask <paramref name="Side"/> "Activate the effect of [card]?" (pauses); see <see cref="Accepted"/>.</summary>
+public sealed record Confirm(int Side) : EffectStep
+{
+    public bool Accepted { get; internal set; }
+}
+
+/// <summary>Return a monster on the field to its owner's hand.</summary>
+public sealed record ReturnToHand(FieldMonster Monster) : EffectStep;
+
+/// <summary>Lose Life Points (a cost or a penalty, not damage).</summary>
+public sealed record LoseLifePoints(int Side, int Amount) : EffectStep;
+
 /// <summary>Change a monster's ATK/DEF, until the end of the turn or while it stays on the field.</summary>
 public sealed record ChangeStats(FieldMonster Monster, int Attack, int Defense, bool UntilEndOfTurn) : EffectStep;
 

@@ -158,7 +158,7 @@ static partial class Game
                     ? CpuDuelController.DecideOptionalEffect(duel, request)
                     : skipActivation ? EffectDecisionAnswer.Decline
                     : EffectDecisionPolicies.Choose(optionalEffectPrompts, request,
-                        effect => effect.Kind == EffectDecisionKind.DrawOneOnFlip
+                        effect => effect.Kind is EffectDecisionKind.DrawOneOnFlip or EffectDecisionKind.OptionalEffect
                             ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline);
                 if (answer is { } choice) queue.SubmitDecision(request.Id, choice);
             }

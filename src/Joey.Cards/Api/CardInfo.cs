@@ -18,4 +18,7 @@ public sealed record CardInfo(ushort Id, string Name, bool IsMonster, int Attack
 
     /// <summary>A monster that may be Special Summoned (not a FLIP-only-summon card).</summary>
     public bool CanBeSpecialSummoned { get; init; }
+
+    public bool IsSpell { get; init; }
+    public bool IsTrap { get; init; }
 }

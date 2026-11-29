@@ -42,27 +42,18 @@ public static class FlipEffectRules
     public const ushort BiteShoes = 1330;
     public const ushort DarkEyesIllusionist = 729;
 
+    // Legacy dispatch; card classes (Joey.Cards FlipMonster) take precedence and are not listed.
     public static DemoFlipEffect Effect(ushort resourceId) => resourceId switch
     {
-        ManEaterBug => DemoFlipEffect.DestroyMonster,
         MorphingJar => DemoFlipEffect.ReplaceHands,
         PenguinSoldier => DemoFlipEffect.ReturnUpToTwo,
-        HaneHane => DemoFlipEffect.ReturnOne,
         MorphingJar2 => DemoFlipEffect.ShuffleAndExcavate,
-        MagicianOfFaith or MaskOfDarkness => DemoFlipEffect.RecoverFromGraveyard,
         NeedleWorm => DemoFlipEffect.MillOpponentDeck,
         HirosShadowScout => DemoFlipEffect.DrawAndDiscardOpponentSpells,
-        FourStarredLadybugOfDoom => DemoFlipEffect.DestroyOpponentFaceUpLevelFour,
-        Skelengel => DemoFlipEffect.OptionalDrawOne,
-        PrincessOfTsurugi => DemoFlipEffect.DamagePerOpposingSpellTrap,
         Greenkappa => DemoFlipEffect.DestroyTwoSetSpellTraps,
         TornadoBird => DemoFlipEffect.ReturnTwoSpellTraps,
         LadyAssailantOfFlames => DemoFlipEffect.BanishThreeDeckBurn800,
         FireSorcerer => DemoFlipEffect.BanishTwoRandomHandBurn800,
-        ImmortalOfThunder => DemoFlipEffect.Gain3000LifePoints,
-        BubonicVermin => DemoFlipEffect.RecruitSameNameFaceDown,
-        SlateWarrior => DemoFlipEffect.RaiseSelfStats,
-        BiteShoes => DemoFlipEffect.ChangeFaceUpPosition,
         DarkEyesIllusionist => DemoFlipEffect.PreventMonsterAttack,
         _ => DemoFlipEffect.None
     };

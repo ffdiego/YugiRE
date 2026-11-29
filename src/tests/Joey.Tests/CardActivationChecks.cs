@@ -124,6 +124,24 @@ internal static class CardActivationChecks
         CheckZoneChoices(check);
         CheckSummonTrigger(check);
         CheckLifePointOffer(check);
+        CheckBattleFlip(check);
+    }
+
+    // OnFlip by attack (A10): damage first, then the FLIP choice, then the battle removal finishes.
+    private static void CheckBattleFlip(Action<bool, string> check)
+    {
+        var duel = DemoDuel.FromPartialObservation(0, [], Slots(Monster(40, 1500)), Slots(Monster(500, 450)), 8000,
+            side0Deck: [Monster(30)], side1Deck: [Monster(31)], checkpoint: new DuelCheckpoint(3, DemoPhase.Battle));
+        duel.MonsterFaceDown[1, 0] = duel.DefensePosition[1, 0] = true;
+        check(duel.TryQueueAttack(0, 0, out _, ActionOrigin.Test), "A10 battle FLIP: attack admitted");
+        Drain(duel.Actions);
+        check(duel.PendingCardChoice is { Owner: 1 } choice && choice.Options.Any(o => o.Monster.Side == 0) &&
+              duel.TrySubmitCardChoice(choice, 0, 0, out _, ActionOrigin.Test),
+            "A10 battle FLIP: the attacked Man-Eater Bug's owner chooses after damage");
+        Drain(duel.Actions);
+        check(duel.Monsters[0, 0] is null && duel.Monsters[1, 0] is null &&
+              duel.Graveyard(0).Any(c => c.Id == 40) && duel.Graveyard(1).Any(c => c.Id == 500),
+            "A10 battle FLIP: the attacker is destroyed by the effect and the defender by battle");
     }
 
     // OfferToPayLifePoints + ReviveAtNextStandby (A10): Revival Jam destroyed by battle.

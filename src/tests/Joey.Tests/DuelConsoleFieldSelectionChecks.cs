@@ -54,25 +54,24 @@ internal static class DuelConsoleFieldSelectionChecks
                 side1Deck:owner==1?[vermin,Monster(24),vermin]:null);
             d.MonsterFaceDown[owner,0]=d.DefensePosition[owner,0]=true;
             var console=new DuelConsoleSession(d);
+            // Card-class FLIP (A10): the optional same-name pick is a Deck zone choice (select-hand).
             check(Run(console,"flip 0","damage 200 1").Status==DuelScriptStatus.WaitingForDecision &&
-                console.PendingChoicePrompt.Contains("select-recruit") && !Complete(console),"A06 field recruitment pauses script");
+                console.PendingChoicePrompt.Contains("select-hand") && !Complete(console),"A06 field recruitment pauses script");
             var choices=console.Execute("choices");
             int before=console.Queue.Trace.Count;
-            check(choices.Success && choices.Message.Contains($"Side {owner} Deck") &&
+            check(choices.Success && choices.Message.Contains($"side {owner} Deck") &&
                 choices.Message.Contains("2: 1307") && !choices.Message.Contains("1: 24") &&
                 !console.Execute("damage 200 1").Success &&
-                !console.Execute("select-revive 0 4 attack").Success &&
-                !console.Execute("select-recruit 1 4").Success &&
-                !console.Execute("select-recruit 2 0").Success &&
-                !console.Execute("select-recruit batch 0 2").Success &&
-                console.Queue.Trace.Count==before,"A06 field choice is read-only and rejects wrong zone/copy/slot");
+                !console.Execute("select-hand 1").Success &&
+                !console.Execute("select-hand 0 2").Success &&
+                console.Queue.Trace.Count==before,"A06 field choice is read-only and rejects wrong copy/count");
             check(d.TryCaptureCardTarget(owner,DuelZone.Deck,2,out var picked),"A06 track recruit");
-            check(Run(console,decline?"select-recruit decline":"select-recruit 2 4","state").Status==DuelScriptStatus.Completed &&
+            check(Run(console,decline?"select-hand decline":"select-hand 2","state").Status==DuelScriptStatus.Completed &&
                 Complete(console) && d.DeckCount(owner)==(decline?3:2) &&
                 console.Queue.Trace.Count(t=>t.Stage==ActionTraceStage.Executed && t.Entry.Command is ShuffleDeckCommand)==(decline?0:1),
                 "A06 field decline or summon then shuffle");
-            if(!decline) check(d.TryCaptureCardTarget(owner,DuelZone.Monster,4,out var placed) &&
-                placed.Occurrence==picked.Occurrence && d.MonsterFaceDown[owner,4] && d.DefensePosition[owner,4],
+            if(!decline) check(d.TryCaptureCardTarget(owner,DuelZone.Monster,1,out var placed) &&
+                placed.Occurrence==picked.Occurrence && d.MonsterFaceDown[owner,1] && d.DefensePosition[owner,1],
                 "A06 Bubonic preserves selected copy and set position");
         }
 

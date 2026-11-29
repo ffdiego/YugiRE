@@ -42,7 +42,7 @@ public sealed partial class DemoDuel
         FlipEffectRules.Supports(card.Id) && !IsBattleFlipPilot(card);
 
     private static bool IsBattleFlipPilot(Card card) => card.IsMonster &&
-        (card.Id is FlipEffectRules.Skelengel or FlipEffectRules.PenguinSoldier or FlipEffectRules.ManEaterBug
+        (CardRegistry.For(card.Id) is FlipMonster || card.Id is FlipEffectRules.Skelengel or FlipEffectRules.PenguinSoldier or FlipEffectRules.ManEaterBug
             or FlipEffectRules.HaneHane or FlipEffectRules.PrincessOfTsurugi
             or FlipEffectRules.MagicianOfFaith or FlipEffectRules.MaskOfDarkness or FlipEffectRules.SlateWarrior
             or FlipEffectRules.BiteShoes or FlipEffectRules.DarkEyesIllusionist
@@ -196,6 +196,7 @@ public sealed partial class DemoDuel
             var defender = reserved.Defender.Target;
             queue.Enqueue(reserved.Defender.Card.Id switch
             {
+                var id when CardRegistry.For(id) is FlipMonster => new RunBattleFlipCommand(defender.Side, defender),
                 FlipEffectRules.Skelengel => new OpenBattleFlipDrawCommand(defender.Side, defender),
                 FlipEffectRules.PrincessOfTsurugi => new ResolveBattleFlipDamageCommand(defender.Side, defender),
                 FlipEffectRules.FourStarredLadybugOfDoom => new ResolveBattleLadybugFlipCommand(defender.Side, defender),
@@ -212,6 +213,24 @@ public sealed partial class DemoDuel
             calculation = QueuePlainBattleOutcome(reserved.Attacker,reserved.Defender,queue);
         }
         return new(CommandOutcome.Applied) { BattleCalculation = calculation };
+    }
+
+    // The attacked FLIP monster's effect, after damage; then the battle removal finishes.
+    private CommandResult RunBattleFlip(RunBattleFlipCommand command, IActionCommandSink followups)
+    {
+        if (queuedBattleReveal is not { FlipCalculated: true, FlipOpened: false } reserved ||
+            reserved.Defender.Target != command.Defender || CardRegistry.For(reserved.Defender.Card.Id) is not FlipMonster flipper)
+            return new(CommandOutcome.Rejected, "No matching calculated battle FLIP.");
+        reserved.FlipOpened = true;
+        var finish = new FinishBattleFlipCommand(command.Side, command.Defender);
+        if (GameOver || FlipEffectsNegated || !TryResolveCardTarget(command.Defender, out int slot, out var card))
+        {
+            followups.Enqueue(finish);
+            return new(CommandOutcome.Applied);
+        }
+        var steps = flipper.OnFlip(FieldContext(card, command.Side, slot)).GetEnumerator();
+        followups.ScheduleContinuation(_ => RunSteps(card, steps, () => new([finish])));
+        return new(CommandOutcome.Applied);
     }
 
     private void EnqueueOpposingSpellTrapDamage(int side, IActionCommandSink followups)
@@ -336,7 +355,8 @@ public sealed partial class DemoDuel
         if (queuedBattleReveal is not { FlipCalculated:true, FlipOpened:true } reserved ||
             reserved.Defender.Target!=command.Defender || followups is not IActionBatchSink { PendingCount:0 } queue)
             return new(CommandOutcome.Rejected,"No matching opened battle FLIP.");
-        if (!(BattleTargetEffect(reserved.Defender.Card) is not null ||
+        bool cardClass = CardRegistry.For(reserved.Defender.Card.Id) is FlipMonster;
+        if (!cardClass && !(BattleTargetEffect(reserved.Defender.Card) is not null ||
               reserved.Defender.Card.Id == FlipEffectRules.FourStarredLadybugOfDoom
             ? ValidateFinishedBattleEffectMoves(reserved)
             : ValidateBattleReveal(reserved,faceDown:false,allowEnded:true)))
@@ -345,6 +365,9 @@ public sealed partial class DemoDuel
         // by effect. Do not emit a second removal or a battle trigger.
         if (reserved.ExpectedEffectMoves.TryGetValue(reserved.Defender.Target,out var destination) &&
             destination==DuelZone.Graveyard)
+            queuedBattleRemoved[1]=null;
+        // A card-class FLIP may have moved the marked defender itself (e.g. back to the hand).
+        if (cardClass && queuedBattleRemoved[1] is { } moved && !ReferenceEquals(Monsters[moved.Target.Side, moved.Slot], moved.Card))
             queuedBattleRemoved[1]=null;
         queuedBattleReveal=null;
         if (queuedBattleRemoved[1] is { } marked)

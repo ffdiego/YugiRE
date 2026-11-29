@@ -43,6 +43,7 @@ internal sealed record ResolveBattleFlipDamageCommand(int Side, CardTarget Defen
 internal sealed record ResolveBattleLadybugFlipCommand(int Side, CardTarget Defender) : DuelCommand(Side);
 internal sealed record OpenBattleFlipTargetsCommand(int Side, CardTarget Defender) : DuelCommand(Side);
 internal sealed record FinishBattleFlipCommand(int Side, CardTarget Defender) : DuelCommand(Side);
+internal sealed record RunBattleFlipCommand(int Side, CardTarget Defender) : DuelCommand(Side);
 internal sealed record SnapshotBattleRemovalCommand(int Side, CardTarget Target, int Role) : DuelCommand(Side), ICardRemovalCommand
 {
     public RemovalCause Cause => RemovalCause.BattleDestruction;
@@ -290,6 +291,9 @@ internal static class DuelCommandValidation
                 break;
             case OpenBattleFlipTargetsCommand openBattleTargets:
                 Target(openBattleTargets.Defender,openBattleTargets.Side,DuelZone.Monster);
+                break;
+            case RunBattleFlipCommand runBattleFlip:
+                Target(runBattleFlip.Defender, runBattleFlip.Side, DuelZone.Monster);
                 break;
             case FinishBattleFlipCommand finishBattleFlip:
                 Target(finishBattleFlip.Defender,finishBattleFlip.Side,DuelZone.Monster);

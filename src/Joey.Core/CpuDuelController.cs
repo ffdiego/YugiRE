@@ -1,3 +1,4 @@
+using Joey.Cards;
 namespace Joey.Core;
 
 public enum CpuStepStatus { Acted, WaitingForOpponent, GameOver, Blocked }
@@ -62,7 +63,8 @@ public sealed class CpuDuelController
     // A CPU-owned queue decision must not wait for a human preference or click.
     public static EffectDecisionAnswer DecideOptionalEffect(DemoDuel duel, PendingEffectDecision request) =>
         request.Kind == EffectDecisionKind.DrawOneOnFlip && duel.DeckCount(request.Owner) > 0 ||
-        request.Kind is EffectDecisionKind.ActivateCard or EffectDecisionKind.PayLifePointsForRevival
+        request.Kind is EffectDecisionKind.ActivateCard or EffectDecisionKind.PayLifePointsForRevival or
+            EffectDecisionKind.OptionalEffect
             ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline;
 
     // Historical source compatibility only: false cannot select an executor.
@@ -355,7 +357,7 @@ public sealed class CpuDuelController
                 var card = duel.Hand[summonIndex];
                 int[] tributes = Enumerable.Range(0, 5).Where(z => duel.Monsters[Player, z] is not null)
                     .OrderBy(z => duel.AttackValue(Player, z)).ThenBy(z => z).Take(DemoDuel.NormalTributes(card)).ToArray();
-                bool set = FlipEffectRules.Supports(card.Id) ||
+                bool set = HasFlip(card) ||
                     NormalSummonRules.DestroysAfterNormalSummon(card) ||
                     card.Attack < MaxVisibleEnemyAttack(duel) && card.Defense > card.Attack;
                 int destination = duel.FirstFreeMonsterZone(tributes);
@@ -458,7 +460,7 @@ public sealed class CpuDuelController
     }
 
     private static int CardValue(Card c) => c.IsMonster ? Math.Max(c.Attack, c.Defense) +
-        (FlipEffectRules.Supports(c.Id) ? 800 : 0) : DrawSpellRules.Effect(c) is { Cards: 2 } ? 2400 : LifePointSpellRules.Supports(c.Id) ? 1800 :
+        (HasFlip(c) ? 800 : 0) : DrawSpellRules.Effect(c) is { Cards: 2 } ? 2400 : LifePointSpellRules.Supports(c.Id) ? 1800 :
         AttackTrapRules.Supports(c.Id) || SummonTrapRules.Supports(c.Id) ? 2000 : 100;
     private static int KnownPower(DemoDuel d, int p, int z) => d.MonsterFaceDown[p, z] ? 1200 :
         d.DefensePosition[p, z] ? d.DefenseValue(p, z) : d.AttackValue(p, z);
@@ -467,25 +469,17 @@ public sealed class CpuDuelController
     private int MaxVisibleEnemyAttack(DemoDuel d) => Enumerable.Range(0, 5)
         .Where(z => d.Monsters[1 - Player, z] is not null)
         .Select(z => d.MonsterFaceDown[1 - Player, z] ? 1200 : d.AttackValue(1 - Player, z)).DefaultIfEmpty(0).Max();
-    private bool FlipUseful(DemoDuel d, Card c) => c.Id switch
+    private static bool HasFlip(Card c) => FlipEffectRules.Supports(c.Id) || CardRegistry.For(c.Id) is FlipMonster;
+
+    private bool FlipUseful(DemoDuel d, Card c) => CardRegistry.For(c.Id) is FlipMonster flip
+        ? flip.CpuWantsToFlip(d.ActivationContext(c, Player)) : c.Id switch
     {
-        FlipEffectRules.ManEaterBug or FlipEffectRules.PenguinSoldier or FlipEffectRules.HaneHane =>
+        FlipEffectRules.PenguinSoldier =>
             Enumerable.Range(0, 5).Any(z => d.Monsters[1 - Player, z] is not null),
-        FlipEffectRules.MagicianOfFaith => d.Graveyard(Player).Any(c => c.ClassCode == 22),
-        FlipEffectRules.MaskOfDarkness => d.Graveyard(Player).Any(c => c.ClassCode == 21),
         FlipEffectRules.MorphingJar => d.HandFor(Player).Count < 3 && d.DeckCount(Player) >= 5,
         FlipEffectRules.NeedleWorm or FlipEffectRules.HirosShadowScout => true,
-        FlipEffectRules.FourStarredLadybugOfDoom =>
-            MonsterWipeRules.LevelFourOpponentTargets(Player, d.Monsters, d.MonsterFaceDown).Count > 0,
-        FlipEffectRules.Skelengel => d.DeckCount(Player) > 0,
-        FlipEffectRules.PrincessOfTsurugi => !d.FlipEffectsNegated &&
-            SpellTrapWipeRules.CountOnSide(1 - Player, d.Spells, d.FieldSpells) > 0,
-        FlipEffectRules.BubonicVermin =>
-            Enumerable.Range(0, 5).Any(z => d.Monsters[Player, z] is null) &&
-            d.DeckSnapshot(Player).Any(candidate => candidate.IsMonster && candidate.Id == c.Id),
         FlipEffectRules.LadyAssailantOfFlames => d.DeckCount(Player) >= 3,
         FlipEffectRules.FireSorcerer => d.HandFor(Player).Count >= 2,
-        FlipEffectRules.ImmortalOfThunder => d.Life[Player] <= 5000,
         FlipEffectRules.Greenkappa or FlipEffectRules.TornadoBird =>
             FlipSpellTrapSelectionRules.Candidates(c.Id, d.Spells,
                 d.SpellFaceDown, d.FieldSpells, d.FieldSpellFaceDown).Count >= 2,

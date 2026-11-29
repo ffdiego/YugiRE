@@ -12,5 +12,7 @@ internal static class CardEffects
             IsRitualSpell = RitualSearchRules.IsRitualSpell(card),
             IsRitualMonster = RitualSearchRules.IsRitualMonster(card),
             CanBeSpecialSummoned = card.IsMonster && !NormalSummonRules.IsFlipOnlySummon(card),
+            IsSpell = card.ClassCode == 22,
+            IsTrap = card.ClassCode == 21,
         };
 }

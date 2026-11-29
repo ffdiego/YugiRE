@@ -37,41 +37,34 @@ internal static class DuelConsoleFlipSelectionChecks
 
     public static void Run(Action<bool,string> check)
     {
+        // Card-class FLIPs (A10): Man-Eater Bug destroys, Hane-Hane returns to the hand.
         foreach (int side in new[]{0,1})
-        foreach (ushort id in new ushort[]{500,540,601})
+        foreach (ushort id in new ushort[]{500,540})
         {
             int enemy=1-side;
             var own=Slots(Monster(id),Monster(24));
             var foe=Slots(Monster(25));
             var d=DemoDuel.FromPartialObservation(side,[],side==0?own:foe,side==1?own:foe,8000);
             d.MonsterFaceDown[side,0]=d.DefensePosition[side,0]=true;
-            var gate=new Gate();
-            var console=new DuelConsoleSession(d,gate);
+            var console=new DuelConsoleSession(d,new Gate());
             var waiting=Run(console,"flip 0","damage 200 1");
             check(waiting.Status==DuelScriptStatus.WaitingForDecision && waiting.Message.Contains("select-flip") &&
                 d.Life[1]==8000 && console.HasPendingChoice,"A06 FLIP pauses before unrelated input");
             using (var trace=JsonDocument.Parse(console.Execute("trace").Message))
                 check(!trace.RootElement.GetProperty("complete").GetBoolean(),"A06 unanswered FLIP trace incomplete");
             int count=console.Queue.Trace.Count;
-            check(console.Execute("choices").Success &&
+            check(console.Execute("choices").Message.Contains($"{enemy} 0: 25") &&
                 !console.Execute("damage 200 1").Success &&
-                !console.Execute($"select-flip {enemy} 0 {enemy} 0").Success &&
                 !console.Execute("select-flip 2 0").Success &&
+                !console.Execute("select-flip decline").Success &&
                 console.Queue.Trace.Count==count,"A06 read-only candidates and rejected inputs");
-            if (id!=601) check(!console.Execute("select-flip decline").Success,"Mandatory FLIP cannot decline");
             check(d.TryCaptureCardTarget(enemy,DuelZone.Monster,0,out var target),"Track FLIP target");
-            string answer=id==601?$"select-flip {enemy} 0 {side} 1":$"select-flip {enemy} 0";
-            check(console.Execute(answer).Enqueued && d.Monsters[enemy,0] is not null,"A06 admission does not mutate");
-            console.Queue.Tick();
-            gate.Release=false;
-            console.Queue.Tick();
-            check(console.Queue.IsBusy && d.Monsters[enemy,0] is null &&
-                d.Monsters[side,1] is not null,"A06 first movement gates the next");
-            gate.Release=true; Drain(console.Queue);
-            check(!console.HasPendingChoice && (id==601)==(d.Monsters[side,1] is null) &&
+            check(console.Execute($"select-flip {enemy} 0").Enqueued && d.Monsters[enemy,0] is not null,"A06 admission does not mutate");
+            Drain(console.Queue);
+            check(!console.HasPendingChoice && d.Monsters[side,1] is not null &&
                 d.TryCaptureCardTarget(enemy,id==500?DuelZone.Graveyard:DuelZone.Hand,0,out var moved) &&
                 moved.Occurrence==target.Occurrence,"A06 FLIP preserves physical identity and destination");
-            check(Run(console,"state").Status==DuelScriptStatus.Completed,"A06 script resumes");
+            check(Run(console,"damage 200 1","state").Status==DuelScriptStatus.Completed && d.Life[1]==7800,"A06 script resumes");
         }
 
         var optional=DemoDuel.FromPartialObservation(0,[],Slots(Monster(601)),Slots(Monster(24)),8000);

@@ -27,6 +27,18 @@ public abstract class EffectMonster : MonsterCard
 }
 
 /// <summary>
+/// A monster with a "FLIP:" effect. <see cref="OnFlip"/> runs when it is flipped face-up
+/// by a Flip Summon (after the summon response window) or by being attacked (after damage).
+/// </summary>
+public abstract class FlipMonster : EffectMonster
+{
+    public abstract IEnumerable<EffectStep> OnFlip(EffectContext ctx);
+
+    /// <summary>CPU hint: is flipping this card worth it now? (ctx.Self is in hand or Set.)</summary>
+    public virtual bool CpuWantsToFlip(EffectContext ctx) => true;
+}
+
+/// <summary>
 /// A Normal Trap: Set first, then activated; it goes to the Graveyard and its
 /// steps run. Sandbox timing: the owner's Main Phase, from a later turn than the Set.
 /// </summary>

@@ -1099,8 +1099,6 @@ public sealed partial class DemoDuel
         // description conditions this on the same card having been flipped.
         // Never apply it to a normal face-up summon, an unflipped Set card,
         // bounce to hand, or Fusion Gate's banishment.
-        if (!queueLinkedConsequences && ImmortalThunderRules.LosesLifeOnFieldToGraveyard(removed.Id, previouslyFlipped))
-            ChangeLife(p, -ImmortalThunderRules.GraveyardLifeLoss);
 
 
         if (isTribute)

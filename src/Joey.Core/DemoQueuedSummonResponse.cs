@@ -65,6 +65,7 @@ public sealed partial class DemoDuel
     private sealed partial class PrimitiveActionExecutor
     {
         private PendingEffectDecision? flipDrawAfterSummonResponse;
+        private (Card Card, IEnumerator<Joey.Cards.EffectStep> Steps)? flipStepsAfterSummonResponse;
         private PendingCardSelection? cardSelectionAfterSummonResponse;
         private (PendingFlipSpellTrapTargets Request, CardTarget Source)? pairAfterSummonResponse;
         private (DemoFlipTarget Request, CardTarget Source)? monsterFlipAfterSummonResponse;
@@ -135,6 +136,13 @@ public sealed partial class DemoDuel
 
         private void ContinueAfterSummonResponse(IActionCommandSink followups)
         {
+            if (flipStepsAfterSummonResponse is { } flip)
+            {
+                flipStepsAfterSummonResponse = null;
+                if (!duel.GameOver && !duel.FlipEffectsNegated)
+                    followups.ScheduleContinuation(_ => duel.RunSteps(flip.Card, flip.Steps));
+                return;
+            }
             var draw = flipDrawAfterSummonResponse;
             var selection = cardSelectionAfterSummonResponse;
             var pair = pairAfterSummonResponse;

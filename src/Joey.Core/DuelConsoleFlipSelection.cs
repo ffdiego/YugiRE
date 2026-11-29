@@ -5,7 +5,7 @@ namespace Joey.Core;
 public sealed partial class DuelConsoleSession
 {
     private bool HasPendingFlipSelection =>
-        duel.PendingFlipTarget is not null || duel.PendingFlipSpellTrapTargets is not null;
+        duel.PendingCardChoice is not null || duel.PendingFlipTarget is not null || duel.PendingFlipSpellTrapTargets is not null;
 
     public string PendingChoicePrompt => Queue.PendingDecision is { } decision
         ? $"Decision {decision.Id} requires explicit answer."
@@ -13,6 +13,7 @@ public sealed partial class DuelConsoleSession
         : PendingAttackTrapResponse is not null ? "Pending attack response requires respond-attack."
         : HasPendingEndDiscard ? "End Phase requires discard-end INDEX."
         : PendingHandSelection is not null ? "Pending hand selection requires select-hand."
+        : duel.PendingCardChoice is not null ? "Pending card effect choice requires select-flip SIDE SLOT."
         : duel.PendingFlipTarget is { Trigger: DemoMonsterEffectTrigger.PositionChange }
             ? "Pending monster position effect requires select-flip."
         : duel.PendingFlipTarget is not null ? "Pending monster FLIP requires select-flip."
@@ -24,6 +25,10 @@ public sealed partial class DuelConsoleSession
     private DuelConsoleResult ReadFlipChoices()
     {
         if (Queue.IsBusy) return new(false, "Wait for the current command.");
+        // A card class's ChooseMonster step (A10).
+        if (duel.PendingCardChoice is { } choice)
+            return new(true, string.Join("\n", new[] { $"Side {choice.Owner} chooses for {choice.Source.Name}; select-flip SIDE SLOT:" }
+                .Concat(choice.Options.Select(o => $"{o.Monster.Side} {o.Monster.Slot}: {(o.Monster.FaceDown ? "hidden" : o.Monster.Card.Id.ToString())}"))));
         if (duel.PendingFlipTarget is { } monster)
         {
             var candidates = duel.QueuedMonsterFlipCandidates();
@@ -44,6 +49,13 @@ public sealed partial class DuelConsoleSession
 
     private DuelConsoleResult SelectMonsterFlip(string[] words)
     {
+        if (duel.PendingCardChoice is { } choice)
+        {
+            if (words.Length != 3 || !Side(words[1], out int chosenSide) || !Slot(words[2], out int chosenSlot))
+                return new(false, "Expected select-flip SIDE SLOT.");
+            bool admitted = duel.TrySubmitCardChoice(choice, chosenSide, chosenSlot, out string choiceMessage, ActionOrigin.Console);
+            return new(admitted, choiceMessage, admitted);
+        }
         if (duel.PendingFlipTarget is not { } request ||
             !duel.TryGetQueuedFlipSource(request, out var source))
             return new(false, "No tracked pending monster FLIP.");

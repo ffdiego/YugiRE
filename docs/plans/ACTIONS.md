@@ -855,3 +855,26 @@ Validação: suíte ativa 51659 checks, 0 falhas (caso novo: pagar agenda a
 revivência, recusar não paga); `scripts/alpha_smoke.sh 1 60`: 60/60, 1028 ataques.
 Limitação: a trava "não muda de posição no turno da revivência" não está modelada.
 
+### A10.16 — Gancho `OnFlip`: 11 FLIPs como classes (29/11/2026)
+
+Base `FlipMonster` (`OnFlip` + dica `CpuWantsToFlip`). Caminho único: na Flip
+Summon, a janela de resposta à invocação vem primeiro e depois os passos; no
+ataque, `RunBattleFlipCommand` roda os passos depois do dano e só então a
+remoção de batalha termina (o defensor movido pelo próprio efeito não é removido
+de novo). Passos novos: `Confirm` (decisão "Activate the effect of %s?", dlg
+0xFA, tipo `OptionalEffect`), `ReturnToHand`, `LoseLifePoints`; `BoardView`
+ganhou Spell/Traps, LP e tamanho das mãos; `CardInfo.IsSpell/IsTrap`. O console
+responde escolhas de monstro por `select-flip SIDE SLOT`.
+
+Classes: Man-Eater Bug, Hane-Hane, Bite Shoes, 4-Starred Ladybug of Doom,
+Magician of Faith, Mask of Darkness (`GraveyardRecoverer`), Skelengel, Princess
+of Tsurugi, Slate Warrior (o −500 de quem o destrói continua no Core),
+The Immortal of Thunder (incluindo a perda de 5000 LP no cemitério) e Bubonic
+Vermin. Saíram do despacho por ID, da heurística da CPU e da perda de LP do Core.
+
+Validação: suíte ativa 51635 checks (testes de console de FLIP reescritos para o
+comportamento observável; retirado o caso que injetava Royal Command no meio da
+resolução; caso novo de FLIP por ataque); `scripts/alpha_smoke.sh 1 60`: 60/60,
+1043 ataques. Os ramos antigos desses IDs ficaram inalcançáveis e saem na fatia
+seguinte, junto com os 10 FLIPs restantes.
+

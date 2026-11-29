@@ -281,8 +281,6 @@ public sealed partial class DemoDuel
                 return false;
             result.Add(new DestroyCommand(e.Owner, target) { Cause = RemovalCause.LinkedCleanup });
         }
-        if (toGraveyard && ImmortalThunderRules.LosesLifeOnFieldToGraveyard(card.Id, MonsterWasFlipped[player, slot]))
-            result.Add(new DamageCommand(player, ImmortalThunderRules.GraveyardLifeLoss));
         links = result.ToArray();
         return true;
     }
@@ -463,6 +461,8 @@ public sealed partial class DemoDuel
                 return ResolveBattleLadybugFlip(ladybugFlip, followups);
             if (command is OpenBattleFlipTargetsCommand openBattleTargets)
                 return duel.OpenQueuedBattleFlipTargets(openBattleTargets, followups);
+            if (command is RunBattleFlipCommand runBattleFlip)
+                return duel.RunBattleFlip(runBattleFlip, followups);
             if (command is FinishBattleFlipCommand finishBattleFlip)
                 return duel.FinishQueuedBattleFlip(finishBattleFlip, followups);
             // An exact battle reservation may still need cleanup after lethal damage or Exodia.
@@ -1379,6 +1379,17 @@ public sealed partial class DemoDuel
             {
                 FinishQueuedManualPosition(change, resolveFlip: true, out var message);
                 return new(CommandOutcome.Applied, message);
+            }
+            if (CardRegistry.For(card.Id) is FlipMonster flipper)
+            {
+                // The summon response window (e.g. Trap Hole) comes first, then the FLIP effect.
+                var steps = flipper.OnFlip(duel.FieldContext(card, side, slot)).GetEnumerator();
+                FinishQueuedManualPosition(change, resolveFlip: false, out var flipMessage);
+                if (duel.PendingSummonResponse is { } waiting && duel.UsesQueuedSummonResponse(waiting))
+                    flipStepsAfterSummonResponse = (card, steps);
+                else
+                    followups.ScheduleContinuation(_ => duel.RunSteps(card, steps));
+                return new(CommandOutcome.Applied, flipMessage);
             }
             if (!duel.CanQueueFlip(card))
                 return new(CommandOutcome.Rejected, "Unmigrated FLIP effect.");
