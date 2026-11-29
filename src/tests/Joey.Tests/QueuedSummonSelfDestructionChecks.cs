@@ -80,7 +80,7 @@ internal static class QueuedSummonSelfDestructionChecks
             }
         }
 
-        var trapHole = new Card(0, SummonTrapRules.TrapHole, "Trap Hole", "", 21u << 20);
+        var trapHole = new Card(0, 1002, "Trap Hole", "", 21u << 20);
         foreach (bool useTrap in new[] { false, true })
         {
             var duel = DemoDuel.FromPartialObservation(0, [trapHole], Slots(), Slots(), 8000, side1Deck: [nuvia]);

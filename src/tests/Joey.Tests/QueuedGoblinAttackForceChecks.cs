@@ -77,7 +77,7 @@ internal static class QueuedGoblinAttackForceChecks
             defense >= 0 && commands.IndexOf(nameof(ReturnToHandCommand)) > defense,
             "End Turn from Battle Phase resolves Goblin before the Wicked Worm Beast End Phase return");
 
-        ushort id = AttackTrapRules.NegateAttack;
+        ushort id = 960; // Negate Attack
         var trap = new Card(id, id, "Negate Attack", "", 21u << 20);
         var negated = DemoDuel.FromPartialObservation(0, [trap], Slots(), Slots(goblin), 8000);
         var negateQueue = negated.CreatePrimitiveActionQueue();
@@ -85,9 +85,8 @@ internal static class QueuedGoblinAttackForceChecks
         Drain(negateQueue);
         EndTurn(negated, negateQueue);
         check(negated.BeginBattle(out _) && negated.TryQueueDirectAttack(0, out _), "Goblin opens a response window");
-        Drain(negateQueue);
-        var response = negated.PendingAttackResponse ?? throw new InvalidOperationException("No pending Negate Attack.");
-        check(negated.TryQueueAttackResponse(response, response.EligibleTraps.Single(), out _),
+        AttackWindowFixture.RunToQuestion(negateQueue);
+        check(AttackWindowFixture.ActivateOnly(negateQueue),
             "Negate Attack ends Battle Phase using the same queue");
         Drain(negateQueue);
         check(negated.Phase == DemoPhase.Main && negated.DefensePosition[1, 0] && negated.Life[0] == 8000,

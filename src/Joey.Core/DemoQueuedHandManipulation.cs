@@ -48,7 +48,6 @@ public sealed partial class DemoDuel
     private bool CanAdmitHandManipulationAnswer() =>
         !GameOver && Phase == DemoPhase.Main &&
         PendingCardSelection is { } request && IsHandManipulationRequest(request) &&
-        PendingAttackResponse is null &&
         PendingFusionSummon is null && !deferringFieldRemovalTriggers && PendingEndDiscards == 0;
 
     private bool TryGetHandManipulationTarget(PendingCardSelection request, int index, out CardTarget target)

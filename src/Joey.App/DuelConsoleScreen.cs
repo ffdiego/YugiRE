@@ -209,7 +209,7 @@ static partial class Game
     static bool CheckQueuedSummonResponse()
     {
         var monster = new Card(24, 24, "Summon fixture", "", (3u << 20) | (4u << 25) | (140u << 9));
-        var trap = new Card(120, SummonTrapRules.TrapHole, "Trap Hole", "", 21u << 20);
+        var trap = new Card(120, 1002, "Trap Hole", "", 21u << 20);
         var elapsed = TimeSpan.FromMilliseconds(17);
 
         foreach (DuelLookAndFeel style in new DuelLookAndFeel[] { new(), new InstantLookAndFeel() })

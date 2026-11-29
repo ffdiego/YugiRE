@@ -39,17 +39,16 @@ internal static class HistoricalTurnDrawFixture
     {
         RequireHistoricalCombat();
         message = "No queued attack response.";
-        return duel.PendingAttackResponse is { } request &&
-            DrainCombat(duel, duel.TryQueueAttackResponse(request, null, out message, ActionOrigin.Test));
+        return DrainCombat(duel, AttackWindowFixture.Pass(duel.Actions));
     }
 
     internal static bool ActivateAttackTrap(this DemoDuel duel, int owner, int zone, out string message)
     {
         RequireHistoricalCombat();
         message = "No matching queued attack Trap.";
-        return duel.PendingAttackResponse is { } request &&
-            request.EligibleTraps.FirstOrDefault(option => option.Owner == owner && option.Zone == zone) is { } selected &&
-            DrainCombat(duel, duel.TryQueueAttackResponse(request, selected, out message, ActionOrigin.Test));
+        return duel.TryCaptureCardTarget(owner, DuelZone.SpellTrap, zone, out var selected) &&
+            AttackWindowFixture.Question(duel.Actions) is { } question &&
+            DrainCombat(duel, duel.Actions.SubmitDecision(question.Id, EffectDecisionAnswer.Accept, selected));
     }
 
     private static void RequireHistoricalCombat()

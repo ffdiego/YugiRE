@@ -53,8 +53,7 @@ public sealed class CpuDuelController
     /// <summary>Who owns the current blocking choice; null means ordinary turn play.</summary>
     public static int? PendingOwner(DemoDuel duel) =>
         duel.PendingCardChoice?.Owner ?? duel.PendingCardSelection?.Owner ??
-        duel.PendingFusionSummon?.Owner ??
-        (duel.PendingAttackResponse is { } attack ? attack.EligibleTraps[0].Owner : null);
+        duel.PendingFusionSummon?.Owner;
 
     private delegate bool Operation(out string message);
 
@@ -105,16 +104,6 @@ public sealed class CpuDuelController
                 }, card, source, target, handIndex, additionalSpentHandIndices, fieldOwner);
         }
 
-        if (duel.PendingAttackResponse is { } attack)
-        {
-            // Prefer what stops the attack, then attack responses, then other Traps.
-            var trap = attack.EligibleTraps.Where(t => t.Owner == Player)
-                .OrderBy(t => AttackTrapRules.Supports(t.Trap.Id) ? 0 :
-                    Joey.Cards.CardRegistry.For(t.Trap.Id) is Joey.Cards.AttackResponseTrap ? 1 : 2)
-                .FirstOrDefault();
-            return Act(CpuAction.Response, (out string m) =>
-                duel.TryQueueAttackResponse(attack, trap, out m, ActionOrigin.Cpu));
-        }
         if (duel.PendingCardChoice is { } cardChoice)
         {
             // An optional choice is declined when no option is worth it (preference <= 0).
@@ -354,7 +343,7 @@ public sealed class CpuDuelController
                 }
             }
             int trapIndex = Enumerable.Range(0, duel.Hand.Count).FirstOrDefault(i =>
-                (SummonTrapRules.Supports(duel.Hand[i].Id) || AttackTrapRules.Supports(duel.Hand[i].Id) ||
+                (IsResponseTrap(duel.Hand[i]) ||
                  duel.Hand[i].ClassCode == 21 && DemoDuel.SupportsQueuedFixedSpell(duel.Hand[i])) && duel.CanSetFromHand(i), -1);
             if (trapIndex >= 0)
                 return Act(CpuAction.Set, (out string m) => duel.TryQueueSpellTrapSet(trapIndex, out m, ActionOrigin.Cpu), duel.Hand[trapIndex], target: duel.FirstFreeSpellZone(), handIndex: trapIndex);
@@ -408,7 +397,10 @@ public sealed class CpuDuelController
 
     private static int CardValue(Card c) => c.IsMonster ? Math.Max(c.Attack, c.Defense) +
         (HasFlip(c) ? 800 : 0) : DrawSpellRules.Effect(c) is { Cards: 2 } ? 2400 : LifePointSpellRules.Supports(c.Id) ? 1800 :
-        AttackTrapRules.Supports(c.Id) || SummonTrapRules.Supports(c.Id) ? 2000 : 100;
+        IsResponseTrap(c) ? 2000 : 100;
+    // Traps that answer an attack or a summon are worth Setting early.
+    private static bool IsResponseTrap(Card c) => c.ClassCode == 21 &&
+        Joey.Cards.CardRegistry.For(c.Id) is Joey.Cards.AttackResponseTrap or Joey.Cards.EventResponseTrap;
     private static int KnownPower(DemoDuel d, int p, int z) => d.MonsterFaceDown[p, z] ? 1200 :
         d.DefensePosition[p, z] ? d.DefenseValue(p, z) : d.AttackValue(p, z);
     private static int BoardPower(DemoDuel d, int p) => Enumerable.Range(0, 5)

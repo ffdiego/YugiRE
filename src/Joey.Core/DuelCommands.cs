@@ -171,10 +171,6 @@ internal sealed record TributeCommand(int Side, CardTarget Target) : DuelCommand
     public RemovalCause Cause { get; internal init; } = RemovalCause.Tribute;
 }
 internal sealed record FinishNormalPlacementCommand(int Side, CardTarget Target, bool FaceDown) : DuelCommand(Side);
-internal sealed record OpenAttackResponseCommand(int Side, CardTarget Attacker, CardTarget? Defender, ActionOrigin DeclarationOrigin) : DuelCommand(Side);
-internal sealed record ResolveAttackResponseCommand(int Side, DemoAttackResponse Request, CardTarget? Source) : DuelCommand(Side);
-internal sealed record ResolveSpentAttackTrapCommand(int Side, CardTarget Source) : DuelCommand(Side);
-internal sealed record ContinueAttackCommand(int Side, CardTarget Attacker, CardTarget? Defender) : DuelCommand(Side);
 internal sealed record ApplyStatChangeCommand(int Side, CardTarget Target, int Attack, int Defense, bool UntilEndOfTurn) : DuelCommand(Side);
 /// <summary>
 /// The Set card a player picked in an "activate a card?" window turns face-up as
@@ -204,16 +200,12 @@ internal static class DuelCommandValidation
             case FinishBattleDamageDrawCommand finishDraw when IsValidBattleDamageDraw(finishDraw.Intent, finishDraw.Side) &&
                 finishDraw.Drawn >= 0 && finishDraw.Drawn <= finishDraw.Intent.MaximumCount:
                 break;
-            case OpenAttackResponseCommand response:
+            case OfferAttackResponsesCommand response:
                 Target(response.Attacker, response.Side, DuelZone.Monster);
                 if (response.Defender is { } attackDefender)
                     Target(attackDefender, 1 - response.Side, DuelZone.Monster);
                 break;
-            case ResolveAttackResponseCommand response when response.Request is not null:
-                if (response.Source is { } attackTrap) Target(attackTrap, response.Side, DuelZone.SpellTrap);
-                break;
-            case ResolveSpentAttackTrapCommand response:
-                Target(response.Source, response.Side, DuelZone.SpellTrap);
+            case NegateAttackCommand:
                 break;
             case ContinueAttackCommand continued:
                 Target(continued.Attacker, continued.Side, DuelZone.Monster);
@@ -503,9 +495,6 @@ internal static class DuelCommandValidation
                 break;
             case OfferPhaseTrapsCommand phaseOffer:
                 Validate(phaseOffer.Then);
-                break;
-            case OfferAttackerTrapsCommand offer:
-                Target(offer.Attacker, offer.Side, DuelZone.Monster);
                 break;
             case RevealFaceUpAttackCommand reveal:
                 Target(reveal.Target, reveal.Side, DuelZone.Monster);

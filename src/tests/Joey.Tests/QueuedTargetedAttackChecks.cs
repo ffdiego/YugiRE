@@ -12,13 +12,14 @@ internal static class QueuedTargetedAttackChecks
     private static Card?[] Slots(Card c,int slot) {var s=new Card?[5];s[slot]=c;return s;}
     private static void CheckResponseBeforeHiddenDefender(Action<bool, string> check)
     {
-        ushort[] choices = [0, AttackTrapRules.MagicCylinder, AttackTrapRules.NegateAttack, AttackTrapRules.MirrorForce];
+        const ushort MagicCylinder = 1214, NegateAttack = 960, MirrorForce = 1056;
+        ushort[] choices = [0, MagicCylinder, NegateAttack, MirrorForce];
         foreach (int side in new[] { 0, 1 })
         foreach (ushort answer in choices)
         {
             bool pass = answer == 0;
             int responder = 1 - side;
-            ushort id = pass ? AttackTrapRules.MagicCylinder : answer;
+            ushort id = pass ? MagicCylinder : answer;
             var trap = new Card(id, id, "Attack response", "", 21u << 20);
             var setSpell = new Card(1010, 1010, "Pot of Greed", "", 22u << 20);
             var attacker = Monster(24, 1400, 1000);
@@ -40,26 +41,27 @@ internal static class QueuedTargetedAttackChecks
                 "Targeted attack defers the sword cue while a response is eligible");
             queue.Tick();
             check(queue.Active?.Command is DeclareTargetedAttackCommand &&
-                duel.PendingAttackResponse is null && duel.MonsterFaceDown[responder, 3],
+                AttackWindowFixture.Question(queue) is null && duel.MonsterFaceDown[responder, 3],
                 "The targeted response waits at the declaration gate");
             gate.Release = true;
-            DrainResponseQueue(queue);
-            check(duel.PendingAttackResponse is { } pending && !pending.Attack.DirectAttack &&
-                pending.Attack.TargetZone == 3 && pending.EligibleTraps.Count == 1 &&
+            AttackWindowFixture.RunToQuestion(queue);
+            check(AttackWindowFixture.Question(queue) is { Owner: var asked, Choices.Count: 1,
+                    Prompt: { Event: ActivationPromptEvent.BattleDeclared } } question && asked == responder &&
                 duel.MonsterFaceDown[responder, 3] &&
                 duel.Life.SequenceEqual([8000, 8000]) &&
-                console.Execute(pass ? "respond-attack pass" : $"respond-attack {responder} 0").Enqueued,
+                console.Execute(pass ? $"decision {question.Id} decline" : $"decision {question.Id} accept {responder} 0").Success,
                 "Responding to a targeted attack leaves the original defender hidden");
-            var preview = duel.DescribeActionPresentation(queue.Trace.Last().Entry.Command);
+
+            gate.Release = false;
+            for (int tick = 0; tick < 5 && queue.Active is null; tick++) queue.Tick();
+            var preview = queue.Active is { } shown ? duel.DescribeActionPresentation(shown.Command) : null;
             check(pass
                     ? preview is { Kind: ActionPresentationKind.TargetedAttack, DestinationSlot: 3,
                         DeclarationOrigin: ActionOrigin.Player }
                     : preview is { Kind: ActionPresentationKind.Activate },
                 "A pass uses the declared target and original input origin for the sword cue");
 
-            gate.Release = false;
-            queue.Tick();
-            check(duel.PendingAttackResponse is null && duel.MonsterFaceDown[responder, 3] &&
+            check(duel.MonsterFaceDown[responder, 3] &&
                 duel.Spells[responder, 0] == trap && duel.Life.SequenceEqual([8000, 8000]),
                 "Response presentation precedes reveal, spend and damage");
             gate.Release = true;
@@ -74,14 +76,13 @@ internal static class QueuedTargetedAttackChecks
                 : calculations.Length == 0, "A09 records the actual post-reveal calculation, not cancelled attacks");
             check(!console.HasPendingChoice && duel.Spells[responder, 1] == setSpell &&
                 duel.SpellFaceDown[responder, 1] && duel.Life[responder] == 8000 &&
-                duel.Life[side] == (answer == AttackTrapRules.MagicCylinder ? 6600 : 8000) &&
-                duel.Phase == (answer == AttackTrapRules.NegateAttack ? DemoPhase.Main : DemoPhase.Battle) &&
-                (pass ? duel.LastAttackTrap is null && duel.Spells[responder, 0] == trap &&
+                duel.Life[side] == (answer == MagicCylinder ? 6600 : 8000) &&
+                duel.Phase == (answer == NegateAttack ? DemoPhase.Main : DemoPhase.Battle) &&
+                (pass ? duel.Spells[responder, 0] == trap &&
                     duel.Graveyard(responder).SequenceEqual([defender]) && duel.Monsters[responder, 3] is null
-                    : duel.LastAttackTrap?.TrapResourceId == answer &&
-                    duel.Graveyard(responder).SequenceEqual([trap]) && duel.Monsters[responder, 3] == defender &&
+                    : duel.Graveyard(responder).SequenceEqual([trap]) && duel.Monsters[responder, 3] == defender &&
                     duel.MonsterFaceDown[responder, 3]) &&
-                (answer == AttackTrapRules.MirrorForce
+                (answer == MirrorForce
                     ? duel.Graveyard(side).SequenceEqual([attacker]) && duel.Monsters[side, 2] is null
                     : duel.Monsters[side, 2] == attacker),
                 "Targeted pass reveals and resolves combat, while each Trap stops it before reveal");

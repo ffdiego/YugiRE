@@ -45,7 +45,7 @@ internal static class QueuedHayabusaChecks
         check(duel.TryQueueDirectAttack(0, out _), "The renewed quota includes the second attack");
         Drain(queue);
 
-        ushort id = AttackTrapRules.MagicCylinder;
+        ushort id = 1214; // Magic Cylinder
         var cylinder = new Card(id, id, "Magic Cylinder", "", 21u << 20);
         var response = DemoDuel.FromPartialObservation(0, [cylinder], Slots(), Slots(knight), 8000);
         var responseQueue = response.CreatePrimitiveActionQueue();
@@ -55,9 +55,8 @@ internal static class QueuedHayabusaChecks
         Drain(responseQueue);
         check(response.BeginBattle(out _) && response.TryQueueDirectAttack(0, out _),
             "Hayabusa declares first attack into a response window");
-        Drain(responseQueue);
-        var pending = response.PendingAttackResponse ?? throw new InvalidOperationException("Missing attack response.");
-        check(response.TryQueueAttackResponse(pending, pending.EligibleTraps.Single(), out _),
+        AttackWindowFixture.RunToQuestion(responseQueue);
+        check(AttackWindowFixture.ActivateOnly(responseQueue),
             "Magic Cylinder negates Hayabusa's first attack through the queue");
         Drain(responseQueue);
         check(response.Life.SequenceEqual([8000, 6600]) && response.TryQueueDirectAttack(0, out _),

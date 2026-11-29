@@ -15,6 +15,7 @@
     <Compile Remove="MorphingJar2Checks.cs" />
     <Compile Remove="QueuedGraveyardRevivalChecks.cs" />
     <Compile Remove="AttackTrapChecks.cs" />
+    <Compile Remove="AttackNegationTrapChecks.cs" />
     <Compile Remove="AttributeFieldSpellChecks.cs" />
     <Compile Remove="BattleGraveyardEffectChecks.cs" />
     <Compile Remove="BattleRecruiterChecks.cs" />

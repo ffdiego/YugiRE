@@ -440,6 +440,31 @@ de ação.
   Torrential, que antes só ativava se o campo do oponente fosse mais forte.
   Isso é uma regressão de IA, a tratar em AI.
 - A smoke subiu de 1039 para 1090 ataques, 60/60 duelos.
+
+*Unificação, etapa 2 (29/11/2026):*
+- Mirror Force (1056), Magic Cylinder (1214) e Negate Attack (960) viraram
+  `AttackResponseTrap`. O passo novo `NegateCurrentAttack` (opcionalmente com
+  o fim da Battle Phase) vale para qualquer carta.
+- A janela antiga de ataque foi apagada: `PendingAttackResponse`,
+  `TryQueueAttackResponse`, `respond-attack`, `AttackTrapRules`,
+  `SummonTrapRules` e os resultados `LastAttackTrap`/`LastSummonTrap`.
+- A declaração abre `OfferAttackResponsesCommand`: uma pergunta por jogador.
+  Primeiro vêm as armadilhas normais do atacante, depois as do defensor
+  (classes de resposta a ataque e armadilhas normais ativáveis). O texto é
+  0xB6 + 0x10D, conferido no App com o Mirror Force.
+- O ataque resolve por `ContinueAttackCommand`, a não ser que uma carta o
+  tenha negado ou que o atacante tenha saído do campo. Quando o defensor
+  podia responder, a animação do ataque só aparece nesse momento, como antes.
+- O efeito lê o ataque no instante da ativação, antes do pagamento. Assim o
+  Magic Cylinder usa o ATK com o Mage Power contando a própria armadilha
+  ainda no campo (2400, não 1900).
+- O teste por carta `AttackNegationTrapChecks` saiu da compilação. Os testes
+  de ataque direto e com alvo agora respondem pela decisão da fila
+  (`AttackWindowFixture`).
+- Pendente (etapa 4): ao ativar uma carta, a janela não reabre para corrente
+  ("Chain another card?"). Hoje a mesma pergunta pode voltar para as cartas
+  que ainda não foram perguntadas.
+- Smoke: 60/60 duelos, 1077 ataques.
 ## C07 — Gatilhos de cemitério/batalha e refinamento de FLIP
 
 <a id="c07"></a>

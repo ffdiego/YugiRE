@@ -73,9 +73,9 @@ resposta após a declaração. O passe retoma o mesmo ataque. A ativação gasta
 Set. Magic Cylinder emite um comando separado de dano contra o atacante.
 Negate Attack emite um comando de saída da Battle Phase, sem aplicar dano. O cenário exige um
 atacante, aliados adicionais restritos aos normais 24 e 1351, zona FIELD
-vazia e somente cópias elegíveis dessas armadilhas ou Mirror Force nos demais slots. Console: `respond-attack pass` ou
-`respond-attack SIDE SLOT`, com posições base zero e `choices` para
-consultar a janela. Outros cenários preservam o resolvedor legado.
+vazia e somente cópias elegíveis dessas armadilhas ou Mirror Force nos demais slots. Console (histórico): `respond-attack`, removido em
+29/11/2026. Hoje a resposta é a decisão genérica da fila, `decision ID
+accept SIDE SLOT|decline`; ver C06 em `docs/plans/CARDS.md`.
 
 O piloto de combate com alvo usa a mesma janela. Passe continua contra
 a ocorrência declarada e só então revela um defensor oculto. Qualquer

@@ -364,7 +364,6 @@ static partial class Game
         int? owner = CpuDuelController.PendingOwner(duel);
         if ((owner ?? duel.ActivePlayer) != cpu.Player) return;
         int handCount = duel.HandFor(cpu.Player).Count;
-        var pendingAttack = duel.PendingAttackResponse?.Attack;
         // Legacy CPU combat resolves immediately. Capture hidden
         // targets before it can flip/destroy them; only the matching attack
         // uses its snapshot, all other CPU actions discard these references.
@@ -383,16 +382,11 @@ static partial class Game
         cpuDelay = presentation.Style.Duration(step.Action == CpuAction.Attack ? DuelPresentationCue.Battle : DuelPresentationCue.CardMove);
         message = "CPU: " + (step.Action == CpuAction.BeginBattle ? "Battle phase." : step.Message);
         ClearDuelSelection();
-        if (step.Action == CpuAction.Attack && queuedDuel?.IsBusy != true && duel.PendingAttackResponse is null &&
+        if (step.Action == CpuAction.Attack && queuedDuel?.IsBusy != true &&
             step.SourceZone is int attackerZone && step.TargetZone is int targetZone)
             BeginAttackCue(step.Player, attackerZone, targetZone,
                 targetZone is >= 0 and < NativeDuelLayout.MonsterSlots
                     ? hiddenBeforeStep[1 - step.Player, targetZone] : null);
-        else if (step.Action == CpuAction.Response && queuedDuel?.IsBusy != true &&
-                 step.Card is null && pendingAttack is { } continued)
-            BeginAttackCue(continued.AttackingPlayer, continued.AttackerZone, continued.TargetZone,
-                continued.TargetZone is >= 0 and < NativeDuelLayout.MonsterSlots
-                    ? hiddenBeforeStep[1 - continued.AttackingPlayer, continued.TargetZone] : null);
         // Queued activations are presented once by AppActionPresentationGate.
         // The CPU step only admitted the command; its hand has not moved yet.
         if (step.Action is CpuAction.Spell or CpuAction.Equip or CpuAction.Set or CpuAction.Summon or CpuAction.Position &&

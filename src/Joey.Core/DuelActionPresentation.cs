@@ -20,20 +20,21 @@ public sealed partial class DemoDuel
         int slot;
         switch (command)
         {
-            case DeclareDirectAttackCommand attack when HasQueuedAttackResponseTrap(attack.Side):
-            case DeclareTargetedAttackCommand attackWithTarget when HasQueuedAttackResponseTrap(attackWithTarget.Side):
+            // With a possible defender response the attack is shown when it resolves.
+            case DeclareDirectAttackCommand attack when HasDefenderAttackOffers(attack.Side):
+            case DeclareTargetedAttackCommand attackWithTarget when HasDefenderAttackOffers(attackWithTarget.Side):
                 return null;
-            case ResolveAttackResponseCommand { Source: null } response:
-                if (queuedAttackResponse is not { } pending || !UsesQueuedAttackResponse(response.Request) ||
-                    DescribeQueuedAttack(pending.Attacker, pending.Defender) is not { } continued) return null;
-                return new(continued.DirectAttack ? ActionPresentationKind.DirectAttack : ActionPresentationKind.TargetedAttack,
-                    continued.Attacker, pending.Attacker, continued.AttackerZone, DuelZone.Monster, continued.TargetZone)
+            case ContinueAttackCommand { PresentAs: { } declaredBy } continued:
+            {
+                if (!TryResolveCardTarget(continued.Attacker, out int from, out var striker)) return null;
+                int to = -1;
+                if (continued.Defender is { } struck && !TryResolveCardTarget(struck, out to, out _)) return null;
+                return new(continued.Defender is null ? ActionPresentationKind.DirectAttack : ActionPresentationKind.TargetedAttack,
+                    striker, continued.Attacker, from, DuelZone.Monster, to)
                 {
-                    DeclarationOrigin = pending.DeclarationOrigin
+                    DeclarationOrigin = declaredBy
                 };
-            case ResolveAttackResponseCommand { Source: { } attackTrap }:
-                target = attackTrap; kind = ActionPresentationKind.Activate;
-                destination = DuelZone.SpellTrap; slot = -1; break;
+            }
             case DeclareDirectAttackCommand attack:
                 if (!TryResolveCardTarget(attack.Attacker, out int attackerSlot, out var attacker))
                     return null;

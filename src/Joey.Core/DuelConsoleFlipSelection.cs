@@ -8,7 +8,6 @@ public sealed partial class DuelConsoleSession
 
     public string PendingChoicePrompt => Queue.PendingDecision is { } decision
         ? $"Decision {decision.Id} requires explicit answer."
-        : PendingAttackTrapResponse is not null ? "Pending attack response requires respond-attack."
         : HasPendingEndDiscard ? "End Phase requires discard-end INDEX."
         : PendingHandSelection is not null ? "Pending hand selection requires select-hand."
         : duel.PendingCardChoice is not null ? "Pending card effect choice requires select-flip SIDE SLOT."

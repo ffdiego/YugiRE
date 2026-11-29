@@ -15,27 +15,6 @@ static partial class Game
 
     static ResponseTrapChoice? responseTrapChoice;
 
-    static void DrawAttackResponseOverlay()
-    {
-        if (duel.PendingAttackResponse is not DemoAttackResponse response) return;
-        if (!LoadDialogResources())
-        {
-            DrawLegacyAttackResponse(response);
-            return;
-        }
-        var options = response.EligibleTraps;
-        int responder = options.Count > 0 ? options[0].Owner : ViewPlayer;
-        string declared = ActivationPromptText(
-            new(ActivationPromptEvent.BattleDeclared, response.Attack.AttackingPlayer), responder);
-        RunResponseWindow(response, declared, options.Select(o => (o.Owner, o.Zone)).ToList(),
-            index =>
-            {
-                if (duel.TryQueueAttackResponse(response, index is int i ? options[i] : null, out message))
-                    ClearDuelSelection();
-            },
-            () => duel.PendingAttackResponse == response);
-    }
-
     /// <param name="text">The full question: the event line and dlg 0x10D.</param>
     static void RunResponseWindow(object response, string text,
         IReadOnlyList<(int Owner, int Zone)> options, Action<int?> commit, Func<bool> isCurrent)

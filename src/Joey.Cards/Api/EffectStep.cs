@@ -153,3 +153,6 @@ public sealed record ChangeStats(FieldMonster Monster, int Attack, int Defense, 
 
 /// <summary>Switch a face-up monster between Attack and Defense Position.</summary>
 public sealed record ChangePosition(FieldMonster Monster) : EffectStep;
+
+/// <summary>Negate the attack being declared (it does not resolve); optionally end the Battle Phase.</summary>
+public sealed record NegateCurrentAttack(bool EndBattlePhase = false) : EffectStep;

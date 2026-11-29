@@ -9,7 +9,6 @@ public sealed partial class DemoDuel
     private bool CanAdmitQueuedGraveyardRevival() =>
         !GameOver &&
         PendingCardSelection is { } request && (IsRevivalSpellRequest(request) && request.Owner == ActivePlayer && Phase == DemoPhase.Main) &&
-        PendingAttackResponse is null &&
         PendingFusionSummon is null && !deferringFieldRemovalTriggers && PendingEndDiscards == 0;
 
     /// <summary>Original request excludes the exact triggering Spear Cretin

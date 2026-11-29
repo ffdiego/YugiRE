@@ -70,7 +70,6 @@ DeckTests.Run(Check, Reject);
 NormalSummonCinematicChecks.Run(Check);
 if (historicalCards) NormalMonsterPlayabilityChecks.Run(Check);
 if (historicalCards) GraveyardBanishSummonChecks.Run(Check);
-if (historicalCards) AttackNegationTrapChecks.Run(Check);
 if (historicalCards) BattleDamageEffectRuleChecks.Run(Check);
 if (historicalCards) QueuedBattleCalculationChecks.Run(Check);
 if (historicalCards) QueuedHayabusaChecks.Run(Check);

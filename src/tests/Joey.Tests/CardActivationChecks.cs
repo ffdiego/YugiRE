@@ -320,9 +320,9 @@ internal static class CardActivationChecks
     {
         var duel = AttackFixture(Positions, Slots());
         duel.TryQueueAttack(0, -1, out _, ActionOrigin.Test);
-        Drain(duel.Actions);
-        check(duel.PendingAttackResponse is { } response && response.EligibleTraps.Single().Trap.Id == Positions &&
-              duel.TryQueueAttackResponse(response, response.EligibleTraps[0], out _, ActionOrigin.Test),
+        AttackWindowFixture.RunToQuestion(duel.Actions);
+        check(AttackWindowFixture.Question(duel.Actions) is { Source.Id: Positions, Prompt.Event: ActivationPromptEvent.BattleDeclared } &&
+              AttackWindowFixture.ActivateOnly(duel.Actions),
             "A10 Normal Trap on attack: offered in the attack response window");
         Drain(duel.Actions);
         check(duel.DefensePosition[1, 0] && duel.Life[0] == 8000 && duel.Graveyard(0).Single().Id == Positions,
@@ -454,9 +454,9 @@ internal static class CardActivationChecks
     {
         int baseline = duel.Actions.Trace.Count;
         duel.TryQueueAttack(0, target, out _, ActionOrigin.Test);
-        Drain(duel.Actions);
-        if (duel.PendingAttackResponse is not { } response) return [];
-        duel.TryQueueAttackResponse(response, activate ? response.EligibleTraps.Single() : null, out _, ActionOrigin.Test);
+        AttackWindowFixture.RunToQuestion(duel.Actions);
+        if (AttackWindowFixture.Question(duel.Actions) is null) return [];
+        if (activate) AttackWindowFixture.ActivateOnly(duel.Actions); else AttackWindowFixture.Pass(duel.Actions);
         Drain(duel.Actions);
         return duel.Actions.Trace.Skip(baseline).Where(entry => entry.Stage == ActionTraceStage.Executed).ToArray();
     }

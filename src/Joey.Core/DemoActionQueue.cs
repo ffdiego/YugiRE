@@ -42,7 +42,6 @@ public sealed partial class DemoDuel
                 admittingHandManipulationAnswer && CanAdmitHandManipulationAnswer() ||
                 admittingQueuedDeckSearch && CanAdmitQueuedDeckSearch() ||
                 admittingQueuedFusion && CanAdmitQueuedFusion() ||
-                admittingQueuedAttackResponse && CanAdmitQueuedAttackResponse() ||
                 CanAdmitCardChoice()) &&
                 (PendingEndDiscards == 0 || admittingQueuedEndDiscard && CanAdmitQueuedEndDiscard()));
 
@@ -278,8 +277,6 @@ public sealed partial class DemoDuel
             public CardTarget Source { get; } = source;
             public bool SourceSpent { get; set; }
             public bool MonsterWipe { get; } = monsterWipe;
-            public DemoSummonEvent? Summon { get; init; }
-            public DemoAttackDeclaration? Attack { get; init; }
             public CardTarget? PrimaryTarget { get; init; }
             public bool PrimaryDestroyed { get; set; }
             public bool PrimaryReturned { get; set; }
@@ -357,18 +354,12 @@ public sealed partial class DemoDuel
                 return ResolveGraveyardRevival(revival, followups);
             if (command is FinishGraveyardRecoveryCommand)
                 return FinishGraveyardRecovery();
-            if (command is OpenAttackResponseCommand openAttackResponse)
-                return duel.OpenAttackResponse(openAttackResponse);
-            if (command is ResolveAttackResponseCommand attackResponse)
-                return ResolveAttackResponse(attackResponse, followups);
             if (command is ResolveBattleDamageDrawCommand battleDraw)
                 return ResolveBattleDamageDraw(battleDraw, followups);
             if (command is ResolveBattleDamageDiscardCommand battleDiscard)
                 return ResolveBattleDamageDiscard(battleDiscard, followups);
             if (command is FinishBattleDamageDrawCommand finishBattleDraw)
                 return FinishBattleDamageDraw(finishBattleDraw);
-            if (command is ResolveSpentAttackTrapCommand spentAttackTrap)
-                return ResolveSpentAttackTrap(spentAttackTrap, followups);
             if (command is ContinueAttackCommand continueAttack)
                 return ContinueAttack(continueAttack, followups);
             if (command is ApplyStatChangeCommand cardStatChange)
@@ -597,8 +588,10 @@ public sealed partial class DemoDuel
                     return duel.SkipNextDrawPhase(skipDraw);
                 case OfferPhaseTrapsCommand phaseOffer:
                     return duel.OfferPhaseTraps(phaseOffer, followups);
-                case OfferAttackerTrapsCommand offer:
-                    return duel.OfferAttackerTraps(offer, followups);
+                case OfferAttackResponsesCommand offer:
+                    return duel.OfferAttackResponses(offer, followups);
+                case NegateAttackCommand negate:
+                    return duel.NegateAttack(negate, followups);
                 case RevealFaceUpAttackCommand reveal:
                     return duel.RevealFaceUpAttack(reveal);
                 case ResolvePositionCommand resolve:
@@ -672,8 +665,6 @@ public sealed partial class DemoDuel
             if (searchSpellSource == target) searchSpellSourceSpent = result.Outcome == CommandOutcome.Applied;
             if (targetedMonsterSpell is { } paidSpell && paidSpell.Source == target)
                 targetedMonsterSpellSpent = result.Outcome == CommandOutcome.Applied;
-            if (attackTrapPayment?.Source == target)
-                attackTrapSpent = result.Outcome == CommandOutcome.Applied;
             if (wipe is { } current && current.Source == target)
                 current.SourceSpent = result.Outcome == CommandOutcome.Applied;
             return result;
@@ -948,13 +939,8 @@ public sealed partial class DemoDuel
                 duel.IsRespondingCard(target);
             bool temporaryModifier = temporaryStatActivation?.Source == target &&
                 TemporaryStatRules.For(card.Id)?.ClassCode == card.ClassCode;
-            bool reservedTrapWipe = wipe is { } responseWipe &&
-                (responseWipe.Summon is not null || responseWipe.Attack is not null) &&
-                responseWipe.Source == target && responseWipe.ResourceId == card.Id &&
-                card.ClassCode == 21 && duel.spellSetTurn[target.Side, slot] < duel.Turn;
-            bool attackTrap = attackTrapPayment?.Source == target && duel.IsQueuedAttackResponseTrap(target.Side, slot);
             bool gracefulDice = gracefulDiceSource == target && IsGracefulDice(card);
-            if (!(fixedSpell || ownMainTrap || temporaryModifier || reservedTrapWipe || attackTrap || gracefulDice) || !duel.SpellFaceDown[target.Side, slot] ||
+            if (!(fixedSpell || ownMainTrap || temporaryModifier || gracefulDice) || !duel.SpellFaceDown[target.Side, slot] ||
                 duel.equipment.Any(e => e.Owner == target.Side && e.SourceZone == slot))
                 return new(CommandOutcome.Rejected, "Only supported unlinked Set activations are migrated here.");
             duel.ClearSpellTrapSlot(target.Side, slot);
@@ -1033,8 +1019,7 @@ public sealed partial class DemoDuel
         }
 
         private bool TryReserveMonsterWipe(CardTarget source, ushort resourceId,
-            IReadOnlyList<MonsterWipeTarget> snapshot, IActionBatchSink queue,
-            DemoSummonEvent? summon = null, DemoAttackDeclaration? attack = null)
+            IReadOnlyList<MonsterWipeTarget> snapshot, IActionBatchSink queue)
         {
             var targets = new List<CardTarget>();
             var context = new CommandPlan();
@@ -1054,7 +1039,7 @@ public sealed partial class DemoDuel
             // movement happens in this activation producer.
             queue.EnqueueBatch(context.Commands);
             foreach (var pair in plans) plannedLinks.Add(pair.Key, pair.Value);
-            wipe = new(source.Side, resourceId, source, targets) { Summon = summon, Attack = attack };
+            wipe = new(source.Side, resourceId, source, targets);
             ScheduleFinish(source.Side, queue);
             return true;
         }
@@ -1687,15 +1672,9 @@ public sealed partial class DemoDuel
             {
                 if (current.SourceSpent)
                 {
-                    if (current.MonsterWipe && current.ResourceId != SummonTrapRules.TrapHole)
+                    if (current.MonsterWipe)
                         duel.LastMonsterWipe = new(current.ResourceId, current.Caster,
                             current.Counts[0], current.Counts[1], current.FaceDown);
-                    if (current.Summon is { } summon)
-                        duel.LastSummonTrap = new(current.ResourceId, current.Caster, summon.Player,
-                            summon.Kind, current.Counts[0] + current.Counts[1]);
-                    if (current.Attack is { } attack)
-                        duel.LastAttackTrap = new(current.ResourceId, current.Caster, attack.AttackingPlayer,
-                            current.Counts[0] + current.Counts[1], AttackContinued: false);
                 }
                 wipe = null;
             }

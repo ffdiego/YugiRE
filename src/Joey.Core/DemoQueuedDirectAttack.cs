@@ -75,19 +75,9 @@ public sealed partial class DemoDuel
             !TryPlanQueuedDirectAttack(attack.Attacker,out int slot,out var card,out int damage,out _,out var stats))
             return new(CommandOutcome.Rejected,"Direct attack no longer satisfies pilot restrictions.");
         RecordBattleAttack(attack.Side, slot, card);
-        if (HasAttackerTrapOffers(attack.Side))
-        {
-            followups.Enqueue(new OfferAttackerTrapsCommand(attack.Side, attack.Attacker, null));
-            return new(CommandOutcome.Applied, "Direct attack declared; the attacker may activate a Trap.")
+        if (TryOpenAttackWindow(attack.Side, attack.Attacker, null, followups))
+            return new(CommandOutcome.Applied, "Direct attack declared; response window follows.")
                 { DirectAttack = new(attack.Attacker, card.Id, slot, damage) };
-        }
-        if (HasQueuedAttackResponseTrap(attack.Side))
-        {
-            followups.Enqueue(new OpenAttackResponseCommand(attack.Side, attack.Attacker, null,
-                primitiveActionQueue?.Active?.Origin ?? ActionOrigin.Effect));
-            // This response window has no archived native opcode projection.
-            return new(CommandOutcome.Applied, "Direct attack declared; response follows.");
-        }
         // Declaration owns the gate. Only the subsequent command changes LP.
         EnqueueDirectBattleDamage(card, attack.Side, damage, queue);
         return new(CommandOutcome.Applied)

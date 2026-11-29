@@ -72,9 +72,6 @@ public sealed partial class DemoDuel
     // Keep Graveyard choices behind a complete board wipe or Fusion transaction.
     private bool deferringFieldRemovalTriggers;
     private readonly int[,] spellSetTurn = new int[2, 5];
-    public DemoSummonTrapResult? LastSummonTrap { get; private set; }
-    public DemoAttackResponse? PendingAttackResponse { get; private set; }
-    public DemoAttackTrapResult? LastAttackTrap { get; private set; }
     // Negate Attack ends the current Battle Phase; Main after Battle is
     // allowed but a second Battle Phase in the same turn is not.
     private bool battlePhaseEndedThisTurn;
@@ -119,7 +116,7 @@ public sealed partial class DemoDuel
     private bool ActionsBlocked => LegacyActionsBlocked || primitiveActionQueue.IsBusy;
     private bool LegacyActionsBlocked => GameOver || PendingCardChoice is not null ||
         PendingCardSelection is not null ||
-        PendingAttackResponse is not null || PendingFusionSummon is not null || deferringFieldRemovalTriggers;
+        PendingFusionSummon is not null || deferringFieldRemovalTriggers;
     private bool equipmentContextResolved = true; // Closed sandbox: static properties, no generic blockers.
     public IReadOnlyList<Card> Hand => hands[ActivePlayer];
     public IReadOnlyList<Card> HandFor(int player) => player is 0 or 1

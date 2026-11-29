@@ -1,0 +1,154 @@
+using Joey.Cards;
+namespace Joey.Core;
+
+/// <summary>
+/// After an attack is declared the native window asks "Your opponent has declared
+/// battle. Activate the effect of a card?" (dlg 0xB6/0xB7 + 0x10D). Both players'
+/// activatable Set cards are offered through the generic question; the attack then
+/// resolves unless a card negated it.
+/// </summary>
+internal sealed record OfferAttackResponsesCommand(int Side, CardTarget Attacker, CardTarget? Defender,
+    ActionOrigin? PresentAs) : DuelCommand(Side);
+
+/// <summary>Resolve a declared attack after its response window. <see cref="PresentAs"/>
+/// shows the attack here when its declaration was not shown (the defender could respond).</summary>
+internal sealed record ContinueAttackCommand(int Side, CardTarget Attacker, CardTarget? Defender,
+    ActionOrigin? PresentAs = null) : DuelCommand(Side);
+
+/// <summary>The attack in the current window does not resolve; optionally the Battle Phase ends.</summary>
+internal sealed record NegateAttackCommand(int Side, bool EndBattlePhase) : DuelCommand(Side);
+
+public sealed partial class DemoDuel
+{
+    // Set by a NegateAttack step while an attack's response window is open.
+    private bool attackNegated;
+
+    // AttackValue/DefenseValue already include the active field contribution.
+    // Queue consistency only, not a card allowlist: every field card is a
+    // tracked occurrence and every equipment link is a tracked queued equip.
+    private bool IsConsistentBattleField()
+    {
+        if (!equipment.All(IsTrackedBattleEquipment)) return false;
+        for (int side = 0; side < 2; side++)
+        {
+            if (FieldSpells[side] is not null && !TryCaptureCardTarget(side, DuelZone.FieldSpell, 0, out _)) return false;
+            for (int slot = 0; slot < 5; slot++)
+                if (Spells[side, slot] is not null && !TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out _) ||
+                    Monsters[side, slot] is not null && !TryCaptureCardTarget(side, DuelZone.Monster, slot, out _))
+                    return false;
+        }
+        return true;
+    }
+
+    private bool IsTrackedBattleEquipment(Equipment link) =>
+        link.Card.ClassCode == 22 && EquipmentRules.SupportsQueued(link.Card.Id) &&
+        ReferenceEquals(Spells[link.Owner, link.SourceZone], link.Card) &&
+        !SpellFaceDown[link.Owner, link.SourceZone] &&
+        TryCaptureCardTarget(link.Owner, DuelZone.SpellTrap, link.SourceZone, out _) &&
+        ReferenceEquals(Monsters[link.TargetPlayer, link.TargetZone], link.TargetCard) &&
+        TryCaptureCardTarget(link.TargetPlayer, DuelZone.Monster, link.TargetZone, out _);
+
+    // The defender's Set Traps offered at an attack: attack-response classes and
+    // plain Normal Traps whose own condition holds.
+    private IEnumerable<CardTarget> DefenderAttackOffers(int attacker)
+    {
+        if (AreTrapsSuppressed) yield break;
+        int side = 1 - attacker;
+        for (int slot = 0; slot < 5; slot++)
+            if (Spells[side, slot] is { ClassCode: 21 } card && SpellFaceDown[side, slot] && spellSetTurn[side, slot] < Turn &&
+                CardRegistry.For(card.Id) switch
+                {
+                    AttackResponseTrap => true,
+                    EventResponseTrap => false,
+                    TrapCard plain => plain.CanActivate(ActivationContext(card, side)),
+                    _ => false,
+                } &&
+                TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var target))
+                yield return target;
+    }
+
+    /// <summary>The defender could respond, so the attack is shown when it resolves.</summary>
+    private bool HasDefenderAttackOffers(int attacker) => DefenderAttackOffers(attacker).Any();
+
+    private bool HasAttackOffers(int attacker) => HasAttackerTrapOffers(attacker) || HasDefenderAttackOffers(attacker);
+
+    private DemoAttackDeclaration? DescribeQueuedAttack(CardTarget attacker, CardTarget? defender)
+    {
+        if (defender is { } target)
+            return TryPlanTargetedAttack(attacker, target, out var a, out var b, out _, declared: true)
+                ? new(attacker.Side, a.Slot, a.Card, b.Slot, b.Card) : null;
+        return TryPlanQueuedDirectAttack(attacker, out int slot, out var card, out _, out _, declared: true)
+            ? new(attacker.Side, slot, card, -1, null) : null;
+    }
+
+    /// <summary>Open the window right after a declaration, when anybody has a card to offer.</summary>
+    private bool TryOpenAttackWindow(int side, CardTarget attacker, CardTarget? defender, IActionCommandSink followups)
+    {
+        if (!HasAttackOffers(side)) return false;
+        ActionOrigin? presentAs = HasDefenderAttackOffers(side)
+            ? primitiveActionQueue?.Active?.Origin ?? ActionOrigin.Effect : null;
+        followups.Enqueue(new OfferAttackResponsesCommand(side, attacker, defender, presentAs));
+        return true;
+    }
+
+    private CommandResult OfferAttackResponses(OfferAttackResponsesCommand command, IActionCommandSink followups)
+    {
+        attackNegated = false;
+        // A negated attack, or one whose combatants are gone, closes the window.
+        IEnumerable<CardTarget> Offers() => attackNegated || DescribeQueuedAttack(command.Attacker, command.Defender) is null
+            ? [] : PlainTrapOffers(command.Side).Concat(DefenderAttackOffers(command.Side));
+        // The attack as it stands when a card is activated, before the card is paid:
+        // a cost leaving the field must not change the values the effect reads.
+        AttackView? atActivation = null;
+        void Snapshot() => atActivation = DescribeQueuedAttack(command.Attacker, command.Defender) is { } attack
+            ? DescribeAttack(attack) : null;
+        IEnumerable<EffectStep> Steps(Card card, int side)
+        {
+            var ctx = ActivationContext(card, side);
+            if (CardRegistry.For(card.Id) is not AttackResponseTrap response) return CardRegistry.For(card.Id).OnActivate(ctx);
+            return atActivation is { } attack ? response.OnOpponentAttack(ctx, attack) : [];
+        }
+        ActionContinuationStep Resolve()
+        {
+            bool negated = attackNegated;
+            attackNegated = false;
+            return negated ? new([]) :
+                new([new ContinueAttackCommand(command.Side, command.Attacker, command.Defender, command.PresentAs)]);
+        }
+        followups.ScheduleContinuation(start => AskEach(Offers, Steps, Resolve, [],
+            new(ActivationPromptEvent.BattleDeclared, command.Side), Snapshot));
+        return new(CommandOutcome.Applied);
+    }
+
+    private CommandResult NegateAttack(NegateAttackCommand command, IActionCommandSink followups)
+    {
+        attackNegated = true;
+        if (command.EndBattlePhase && !GameOver && Phase == DemoPhase.Battle)
+            followups.Enqueue(new ChangeBattlePhaseCommand(ActivePlayer, Turn, EnterBattle: false));
+        return new(CommandOutcome.Applied);
+    }
+
+    private sealed partial class PrimitiveActionExecutor
+    {
+        /// <summary>Resolve a declared attack after a response that did not negate it.</summary>
+        private CommandResult ContinueAttack(ContinueAttackCommand command, IActionCommandSink followups)
+        {
+            if (followups is not IActionBatchSink { PendingCount: 0 } queue)
+                return new(CommandOutcome.Rejected, "Attack continuation requires an isolated action.");
+            if (duel.GameOver) return new(CommandOutcome.Skipped, "Duel already ended.");
+            if (command.Defender is { } target)
+            {
+                if (!duel.TryPlanTargetedAttack(command.Attacker, target, out var a, out var b, out _, declared: true))
+                    return new(CommandOutcome.Skipped, "Declared combatant is no longer available.");
+                return new(CommandOutcome.Applied) { BattleCalculation = duel.EnqueueTargetedBattleResolution(a, b, queue) };
+            }
+            if (!duel.TryPlanQueuedDirectAttack(command.Attacker, out int slot, out var source, out int damage,
+                    out _, out var stats, declared: true))
+                return new(CommandOutcome.Skipped, "Declared attacker is no longer available.");
+            var calculation = new BattleCalculationObservation(duel.CaptureBattleActor(command.Attacker, slot, source, stats),
+                null, null, damage);
+            EnqueueDirectBattleDamage(source, command.Attacker.Side, damage, queue);
+            return new(CommandOutcome.Applied) { BattleCalculation = calculation };
+        }
+    }
+}

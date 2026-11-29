@@ -530,6 +530,7 @@
         "Destroy all opponent face-up Attack Position monsters, not only the attacker",
         "Response to direct attacks and attacks into face-down defenders",
         "Pass resumes the same declared attack without reopening the response window",
+        "Offered by the generic attack window (A10 AttackResponseTrap); the player picks the Set card",
         "Card-effect destruction queues field-to-Graveyard triggers, not battle-only recruiters"
       ],
       "status": "Done",
@@ -537,11 +538,10 @@
         1056
       ],
       "evidence": [
-        "src/Joey.Core/AttackTrapRules.cs",
-        "src/Joey.Core/MonsterWipeRules.cs",
-        "src/Joey.Core/Demo.cs",
-        "src/Joey.App/AttackResponseScreen.cs",
-        "src/tests/Joey.Tests/AttackTrapChecks.cs",
+        "src/Joey.Cards/Cards/Traps/MirrorForce.cs",
+        "src/Joey.Core/DemoAttackWindow.cs",
+        "src/Joey.App/ResponseWindowScreen.cs",
+        "src/tests/Joey.Tests/QueuedTargetedAttackChecks.cs",
         "docs/cards/p201-mirror-force-attack-response-sandbox.md"
       ],
       "limitations": [
@@ -558,7 +558,7 @@
         "Negate Attack: negate declared attack and end current Battle Phase",
         "Both activate as previously Set Traps in attack declaration response window",
         "Other attackers may attack after Magic Cylinder but not after Negate Attack",
-        "Only one Trap choice or Pass in bounded sandbox window"
+        "One question per player in the generic attack window; a negated attack closes it"
       ],
       "status": "Done",
       "resourceIds": [
@@ -566,9 +566,10 @@
         1214
       ],
       "evidence": [
-        "src/Joey.Core/AttackTrapRules.cs",
-        "src/Joey.Core/Demo.cs",
-        "src/tests/Joey.Tests/AttackNegationTrapChecks.cs",
+        "src/Joey.Cards/Cards/Traps/MagicCylinder.cs",
+        "src/Joey.Cards/Cards/Traps/NegateAttack.cs",
+        "src/Joey.Core/DemoAttackWindow.cs",
+        "src/tests/Joey.Tests/QueuedDirectAttackChecks.cs",
         "docs/cards/p200-p192-attack-traps-sandbox.md",
         "docs/research/native-attack-response-pilot.md"
       ],

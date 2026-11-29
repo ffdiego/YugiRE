@@ -11,7 +11,6 @@ public sealed partial class DemoDuel
         !GameOver && Phase == DemoPhase.Main && PendingFusionSummon is { Owner: var owner } &&
         owner == ActivePlayer && PendingEndDiscards == 0 &&
         PendingCardSelection is null &&
-        PendingAttackResponse is null &&
         !deferringFieldRemovalTriggers;
 
     public bool TryQueueFusionSummon(PendingFusionSummon request, int deckIndex,
