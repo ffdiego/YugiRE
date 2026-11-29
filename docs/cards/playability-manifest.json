@@ -1706,7 +1706,8 @@
         "Prevent the exact target from declaring attacks while Dark-Eyes Illusionist remains on the field"
       ],
       "evidence": [
-        "src/Joey.Core/DemoQueuedMonsterAttackRestrictions.cs",
+        "src/Joey.Core/DemoCardModifiers.cs",
+        "src/Joey.Cards/TargetModifierEffects.cs",
         "src/tests/Joey.Tests/QueuedAttackRestrictionMonsterChecks.cs",
         "docs/research/card-static-sweep/02-zonas-e-modificadores.jsonl"
       ],
@@ -1727,7 +1728,8 @@
         "Prevent the exact target from declaring attacks while Invitation remains on the field face-up"
       ],
       "evidence": [
-        "src/Joey.Core/DemoQueuedMonsterAttackRestrictions.cs",
+        "src/Joey.Core/DemoCardModifiers.cs",
+        "src/Joey.Cards/TargetModifierEffects.cs",
         "src/tests/Joey.Tests/QueuedAttackRestrictionMonsterChecks.cs",
         "docs/research/card-static-sweep/02-zonas-e-modificadores.jsonl"
       ],
