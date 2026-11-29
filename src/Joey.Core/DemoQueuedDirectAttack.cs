@@ -55,7 +55,7 @@ public sealed partial class DemoDuel
         if (source.Zone!=DuelZone.Monster || side!=ActivePlayer || Phase!=DemoPhase.Battle ||
             GameOver || !AllowsQueuedAttackUse(side, slot, card, declared) ||
             MonsterFaceDown[side,slot] || DefensePosition[side,slot] ||
-            !card.IsMonster || AttackRestrictedByContinuousSpells(side, card) || HasActiveModifier(card, CardModifierKind.CannotAttack) ||
+            !card.IsMonster || AttackRestrictedByContinuousSpells(side, card) || CannotAttack(card) ||
             !DirectAttackAllowed(side,card))
             return false;
         unsupported = !SupportsQueuedDirectAttack(side, slot, card);

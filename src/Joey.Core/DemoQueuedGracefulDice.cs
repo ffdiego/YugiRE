@@ -73,8 +73,7 @@ public sealed partial class DemoDuel
             int bonus = DiceSpellEffects.GracefulDiceBonus(face);
             foreach (var monster in duel.GracefulDiceMonsters(roll.Side))
             {
-                var prior = duel.temporaryStats.GetValueOrDefault(monster);
-                duel.temporaryStats[monster] = new(prior.Attack + bonus, prior.Defense + bonus);
+                duel.AddStat(monster, bonus, bonus, untilEndOfTurn: true);
             }
             duel.DiceRolled?.Invoke(new(roll.Side, roll.Region, face));
             return new(CommandOutcome.Applied, $"Graceful Dice rolled {face}.");

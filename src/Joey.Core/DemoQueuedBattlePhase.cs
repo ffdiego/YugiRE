@@ -3,7 +3,6 @@ namespace Joey.Core;
 public sealed partial class DemoDuel
 {
     private const ushort GoblinAttackForce = Joey.Cards.TurnPhaseEffects.GoblinAttackForce;
-    private readonly Dictionary<Card, int> positionLockedThroughTurn = new(ReferenceEqualityComparer.Instance);
 
     public bool TryQueueBattlePhaseChange(bool enterBattle, out string message, ActionOrigin origin = ActionOrigin.Player)
     {
@@ -49,7 +48,7 @@ public sealed partial class DemoDuel
         !MonsterFaceDown[side, slot] && HasDeclaredAttack(side, slot);
 
     private bool IsManualPositionLocked(int side, int slot, Card card) =>
-        changedPosition[side, slot] || positionLockedThroughTurn.GetValueOrDefault(card) >= Turn;
+        changedPosition[side, slot] || IsPositionLocked(card);
 
     private CommandResult ExecuteGoblinAttackForceDefense(GoblinAttackForceDefenseCommand command)
     {
@@ -57,7 +56,7 @@ public sealed partial class DemoDuel
             !TryResolveCardTarget(command.Source, out int slot, out var card) || !IsGoblinForcedDefenseSource(command.Side, slot))
             return new(CommandOutcome.Skipped, "Goblin Attack Force is no longer eligible.");
 
-        positionLockedThroughTurn[card] = Turn + Joey.Cards.TurnPhaseEffects.GoblinPositionLockTurnOffset;
+        SetModifier(card, new PositionLockModifier(Turn + Joey.Cards.TurnPhaseEffects.GoblinPositionLockTurnOffset));
         if (!DefensePosition[command.Side, slot])
             CommitManualPosition(command.Side, slot);
         else

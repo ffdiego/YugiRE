@@ -5,9 +5,6 @@ public sealed record MonsterControlTransfer(Card Card, CardOccurrenceId Occurren
 
 public sealed partial class DemoDuel
 {
-    private readonly Dictionary<Card, (int Controller, int RestoreSide, int Turn)> controlReturns =
-        new(ReferenceEqualityComparer.Instance);
-
     public event Action<MonsterControlTransfer>? MonsterControlTransferred;
 
     private int FreeControlSlot(int side)
@@ -43,10 +40,11 @@ public sealed partial class DemoDuel
             if (ReferenceEquals(equipment[i].TargetCard, card))
                 equipment[i] = equipment[i] with { TargetPlayer = to, TargetZone = destination };
 
+        // Modifiers follow the instance across controllers; only the return is replaced.
         if (command.ReturnTurn is int expires)
-            controlReturns[card] = (to, from, expires);
+            SetModifier(card, new ControlReturnModifier(to, from, expires));
         else
-            controlReturns.Remove(card);
+            RemoveModifiers(modifier => modifier is ControlReturnModifier, card);
 
         MonsterControlTransferred?.Invoke(new(card, source.Occurrence, OwnerOr(card, from),
             from, slot, to, destination, hidden, defense));
@@ -58,7 +56,7 @@ public sealed partial class DemoDuel
         for (int controller = 0; controller < 2; controller++)
         for (int slot = 0; slot < 5; slot++)
             if (Monsters[controller, slot] is Card card &&
-                controlReturns.TryGetValue(card, out var pending) &&
+                Modifier<ControlReturnModifier>(card) is { } pending &&
                 pending.Controller == controller && pending.Turn == turn &&
                 TryCaptureCardTarget(controller, DuelZone.Monster, slot, out var target))
                 return new(endingPlayer, target, turn);

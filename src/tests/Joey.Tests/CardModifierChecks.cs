@@ -41,7 +41,7 @@ internal static class CardModifierChecks
 
         queue.Enqueue(new ApplyCardModifierCommand(1, source, firstTarget));
         Drain(queue);
-        check(duel.Modifiers(first) is [{ Kind: CardModifierKind.CannotAttack } applied] &&
+        check(duel.Modifiers(first) is [CannotAttackModifier applied] &&
               ReferenceEquals(applied.Source, duel.Monsters[1, 0]) && !duel.CanAttack(1),
             "Modifiers: CannotAttack is stored on the target instance and blocks its attack");
 
@@ -80,5 +80,32 @@ internal static class CardModifierChecks
         faceUpQueue.Enqueue(new DestroyCommand(1, faceUpTarget));
         Drain(faceUpQueue);
         check(faceUp.Modifiers(bound).Count == 0, "Modifiers: a target leaving the field drops its own modifiers");
+
+        CheckStatsAndPositionLock(check);
+    }
+
+    private static void CheckStatsAndPositionLock(Action<bool, string> check)
+    {
+        var duel = DemoDuel.FromPartialObservation(0, [], Slots(Monster(24, 1000)), Slots(Monster(25, 1000)), 8000,
+            side1Deck: [Monster(26)], side0Deck: [Monster(27)]);
+        Card own = duel.Monsters[0, 0]!;
+        duel.AddStat(own, 300, 300, untilEndOfTurn: true);
+        duel.AddStat(own, 100, 0, untilEndOfTurn: false);
+        check(duel.AttackValue(0, 0) == 1400 && duel.Modifiers(own).Count == 2,
+            "Modifiers: temporary and persistent stat changes add up");
+        TurnFixture.Advance(duel);
+        check(duel.AttackValue(0, 0) == 1100 && duel.Modifiers(own) is [StatModifier { UntilEndOfTurn: false }],
+            "Modifiers: end of turn expires only the temporary change");
+
+        Card nextActive = duel.Monsters[1, 0]!; // side 1 is active after the first turn advance
+        check(duel.CanChangePosition(0), "Modifiers: position change allowed before a lock");
+        duel.SetModifier(nextActive, new PositionLockModifier(duel.Turn));
+        duel.SetModifier(nextActive, new PositionLockModifier(duel.Turn + 1));
+        check(!duel.CanChangePosition(0) && duel.Modifiers(nextActive) is [PositionLockModifier { ThroughTurn: var through }] &&
+              through == duel.Turn + 1, "Modifiers: a position lock blocks the change and a new lock replaces it");
+        TurnFixture.Advance(duel);
+        TurnFixture.Advance(duel);
+        check(duel.CanChangePosition(0) && duel.Modifiers(nextActive).Count == 1,
+            "Modifiers: an expired lock no longer applies");
     }
 }

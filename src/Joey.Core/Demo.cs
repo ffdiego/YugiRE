@@ -537,7 +537,7 @@ public sealed partial class DemoDuel
         (!HasDeclaredAttack(ActivePlayer, zone) ||
             AllowsQueuedAttackUse(ActivePlayer, zone, attacker, declared: false)) &&
         (attacker.Id != ZombyraTheDark || CountOccupiedMonsters(1 - ActivePlayer) > 0) &&
-        !AttackRestrictedByContinuousSpells(ActivePlayer, attacker) && !HasActiveModifier(attacker, CardModifierKind.CannotAttack);
+        !AttackRestrictedByContinuousSpells(ActivePlayer, attacker) && !CannotAttack(attacker);
     public bool CanAttackDirectly(int zone) => CanAttack(zone) &&
         DirectAttackAllowed(ActivePlayer, Monsters[ActivePlayer, zone]!);
 
@@ -1016,10 +1016,9 @@ public sealed partial class DemoDuel
             !MonsterFaceDown[1-p,slot] && !IsMarkedForBattleDestruction(1-p,slot));
         sum = new(sum.Attack + ElementalBattleAttributeRules.AttackDelta(
             monster.Id, p, ActivePlayer, Phase == DemoPhase.Battle, opposingSouls), sum.Defense);
-        var temporary = temporaryStats.GetValueOrDefault(monster);
-        var persistent = persistentMonsterStats.GetValueOrDefault(monster);
-        sum = new(sum.Attack + temporary.Attack + battleBonus.Attack + persistent.Attack,
-            sum.Defense + temporary.Defense + battleBonus.Defense + persistent.Defense);
+        var modified = StatDelta(monster);
+        sum = new(sum.Attack + modified.Attack + battleBonus.Attack,
+            sum.Defense + modified.Defense + battleBonus.Defense);
         // Accumulate all contributions and clamp once. Other native stages are absent.
         return NativeAiAttributes.ApplyResolvedTail(stats, sum, 0, 0);
     }
@@ -2003,10 +2002,6 @@ public sealed partial class DemoDuel
     {
         if (Monsters[player, zone] is Card departing)
         {
-            controlReturns.Remove(departing);
-            temporaryStats.Remove(departing);
-            persistentMonsterStats.Remove(departing);
-            positionLockedThroughTurn.Remove(departing);
             ClearModifiers(departing);
         }
         ResetMonsterSlot(player, zone);
@@ -2028,7 +2023,7 @@ public sealed partial class DemoDuel
     private void AdvanceTurn()
     {
         ExpireDrawPhaseSkipOnTurnExit();
-        temporaryStats.Clear();
+        ExpireTurnModifiers();
         Turn++; Phase = DemoPhase.Main; summoned = drawn = false;
         battlePhaseEndedThisTurn = false;
         firstBattleAttacker = null;

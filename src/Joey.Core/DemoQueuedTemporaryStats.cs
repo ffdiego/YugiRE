@@ -17,7 +17,6 @@ internal static class TemporaryStatRules
 
 public sealed partial class DemoDuel
 {
-    private readonly Dictionary<Card, NativeAiAttributeDelta> temporaryStats = new(ReferenceEqualityComparer.Instance);
 
     public bool TryQueueTemporaryStatModifier(CardTarget source, CardTarget target, out string message,
         ActionOrigin origin = ActionOrigin.Player)
@@ -113,9 +112,7 @@ public sealed partial class DemoDuel
                 !duel.TryResolveTemporaryStatTarget(resolve.Target, temporaryStatModifier.ClassCode, out var target))
                 return new(CommandOutcome.Skipped, "Temporary modifier source was not spent or target changed.");
 
-            var prior = duel.temporaryStats.GetValueOrDefault(target);
-            duel.temporaryStats[target] = new(
-                prior.Attack + temporaryStatModifier.Attack, prior.Defense + temporaryStatModifier.Defense);
+            duel.AddStat(target, temporaryStatModifier.Attack, temporaryStatModifier.Defense, untilEndOfTurn: true);
             return new(CommandOutcome.Applied);
         }
     }

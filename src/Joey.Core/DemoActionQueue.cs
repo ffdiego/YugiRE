@@ -2238,7 +2238,7 @@ public sealed partial class DemoDuel
             if (!duel.queuedEndTurn || duel.Phase != DemoPhase.End ||
                 command.Side != duel.ActivePlayer || command.ExpectedTurn != duel.Turn ||
                 !duel.TryResolveCardTarget(command.Source, out _, out var card) ||
-                !duel.controlReturns.TryGetValue(card, out var pending) ||
+                duel.Modifier<ControlReturnModifier>(card) is not { } pending ||
                 pending.Controller != command.Source.Side || pending.Turn != command.ExpectedTurn)
                 return new(CommandOutcome.Skipped, "No matching End Phase control return.");
 

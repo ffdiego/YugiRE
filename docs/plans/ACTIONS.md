@@ -474,6 +474,15 @@ necessário): 60/60 duelos, 1479 ataques, igual ao estado anterior.
 Próximo: migrar para modifiers a trava de posição, o retorno de
 controle e os bônus temporários/persistentes de ATK/DEF.
 
+Segunda fatia (28/11/2026): `CardModifier` virou tipo base com um subtipo
+por mecânica (`CannotAttackModifier`, `StatModifier`, `PositionLockModifier`,
+`ControlReturnModifier`). Retirados `temporaryStats`, `persistentMonsterStats`,
+`positionLockedThroughTurn` e `controlReturns`; a saída de campo limpa tudo
+em `ClearModifiers` e a virada de turno expira só `StatModifier` temporário.
+Modifiers acompanham a instância na troca de controle. Validação: suíte
+ativa 51602 checks, 0 falhas (CardModifierChecks com estatísticas e trava);
+`scripts/alpha_smoke.sh 1 60`: 60/60, 1479 ataques, sem mudança.
+
 ## A09 — Comparar combate em condição equivalente e apresentar o trace no App
 
 <a id="a09"></a>

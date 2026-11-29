@@ -23,7 +23,6 @@ public sealed partial class DemoDuel
     private readonly BattleReservation?[] queuedBattleRemoved = new BattleReservation?[2];
     private readonly HashSet<CardTarget> queuedBattleEquipmentRemovals = [];
     private readonly Queue<DuelCommand> queuedBattlePostRemovalEffects = new();
-    private readonly Dictionary<Card, NativeAiAttributeDelta> persistentMonsterStats = new(ReferenceEqualityComparer.Instance);
     private sealed record BattleRevealReservation(BattleReservation Attacker, BattleReservation Defender, int Turn)
     {
         public bool FlipCalculated { get; set; }
@@ -107,7 +106,7 @@ public sealed partial class DemoDuel
             !TryResolveCardTarget(attacker,out int s,out var ac) ||
             !TryResolveCardTarget(defender,out int t,out var bc) ||
             !AllowsQueuedAttackUse(p, s, ac, declared) || MonsterFaceDown[p,s] || DefensePosition[p,s] ||
-            AttackRestrictedByContinuousSpells(p, ac) || HasActiveModifier(ac, CardModifierKind.CannotAttack))
+            AttackRestrictedByContinuousSpells(p, ac) || CannotAttack(ac))
             return false;
         unsupported = (MonsterFaceDown[e,t] && !DefensePosition[e,t]) ||
             MonsterFaceDown[e,t] && HasFlipWithoutBattleRoute(bc) ||
@@ -489,11 +488,8 @@ public sealed partial class DemoDuel
         return new(-loss - additionalAttackLoss, -loss);
     }
 
-    private void AdjustPersistentMonsterStats(Card card, NativeAiAttributeDelta delta)
-    {
-        var prior = persistentMonsterStats.GetValueOrDefault(card);
-        persistentMonsterStats[card] = new(prior.Attack + delta.Attack, prior.Defense + delta.Defense);
-    }
+    private void AdjustPersistentMonsterStats(Card card, NativeAiAttributeDelta delta) =>
+        AddStat(card, delta.Attack, delta.Defense, untilEndOfTurn: false);
 
     private CommandResult ApplyBattleDestructionStatChange(ApplyBattleDestructionStatChangeCommand command)
     {
