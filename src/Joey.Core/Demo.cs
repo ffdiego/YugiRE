@@ -501,6 +501,7 @@ public sealed partial class DemoDuel
         MonsterFaceDown[player, zone] = faceDown;
         MonsterWasFlipped[player, zone] = false;
         MonsterNormalSummoned?.Invoke(new(player, zone, Monsters[player, zone]!, faceDown));
+        RaiseMonsterEvent(faceDown ? DuelEventKind.MonsterSet : DuelEventKind.MonsterSummoned, player, zone);
         // Native placement 0x00568610 sets the same turn lock read by 0x0056B5A0.
         changedPosition[player, zone] = true;
     }
@@ -808,6 +809,7 @@ public sealed partial class DemoDuel
         message = "";
         if (change.FlipSummoned)
         {
+            RaiseMonsterEvent(DuelEventKind.MonsterSummoned, owner, zone);
             if (resolveFlip) OpenFlipChoice(owner, zone, monster, out message);
             // This route is a real Flip Summon, unlike an attack reveal or
             // RevealMonsterByEffect. P165 searches must only use this path.
@@ -1020,6 +1022,7 @@ public sealed partial class DemoDuel
         changedPosition[owner, zone] = true;
         attackDeclarations[owner, zone] = 0;
         MonsterSpecialSummoned?.Invoke(new(owner, zone, card, faceDownDefense, faceUpDefense) { FusionMaterials = fusionMaterials });
+        RaiseMonsterEvent(DuelEventKind.MonsterSummoned, owner, zone, specialSummon: true);
     }
 
     internal bool SkipOptionalCardSelection(out string message)
@@ -1222,7 +1225,8 @@ public sealed partial class DemoDuel
         bool previouslyFlipped = MonsterWasFlipped[p, z];
         int owner = OwnerOr(removed, p);
         graves[owner].Add(removed);
-        RaiseEvent(new(DuelEventKind.MonsterSentToGraveyard, owner, 0, destroyedByBattle, CardEffects.Info(removed)));
+        RaiseEvent(new(DuelEventKind.MonsterSentToGraveyard, owner)
+            { ByBattle = destroyedByBattle, Card = CardEffects.Info(removed) });
         ClearMonsterSlot(p, z, removeEquipment: !queueLinkedConsequences);
 
         // A separate sent-from-field-to-Graveyard effect. The legacy P065

@@ -8,6 +8,9 @@ internal sealed record ActivateCardCommand(int Side, CardTarget Source) : DuelCo
 /// <summary>The given player skips the Draw Phase of their next turn.</summary>
 internal sealed record SkipNextDrawPhaseCommand(int Side) : DuelCommand(Side);
 
+/// <summary>Turn a face-down monster face-up in Attack Position without its FLIP effect.</summary>
+internal sealed record RevealFaceUpAttackCommand(int Side, CardTarget Target) : DuelCommand(Side);
+
 public sealed partial class DemoDuel
 {
     /// <summary>A Set Trap whose effect is written as a card class.</summary>
@@ -116,6 +119,11 @@ public sealed partial class DemoDuel
                 return TryCaptureCardTarget(stats.Monster.Side, DuelZone.Monster, stats.Monster.Slot, out var statTarget)
                     ? [new ApplyStatChangeCommand(stats.Monster.Side, statTarget, stats.Attack, stats.Defense, stats.UntilEndOfTurn)]
                     : [];
+            case FlipFaceUpAttack reveal:
+                return TryCaptureCardTarget(reveal.Monster.Side, DuelZone.Monster, reveal.Monster.Slot, out var hidden)
+                    ? [new RevealFaceUpAttackCommand(reveal.Monster.Side, hidden)] : [];
+            case DestroyInHandAndDeck wipe:
+                return PlanHandAndDeckDestruction(wipe);
             case Joey.Cards.ChangePosition change:
                 return TryCaptureCardTarget(change.Monster.Side, DuelZone.Monster, change.Monster.Slot, out var target)
                     ? [new ChangePositionByFlipCommand(change.Monster.Side, target, !change.Monster.InDefensePosition,
@@ -186,6 +194,32 @@ public sealed partial class DemoDuel
         if (!TryResolveCardTarget(command.Target, out _, out var monster))
             return new(CommandOutcome.Skipped, "The monster is no longer on the field.");
         AddStat(monster, command.Attack, command.Defense, command.UntilEndOfTurn);
+        return new(CommandOutcome.Applied);
+    }
+
+    private IReadOnlyList<DuelCommand> PlanHandAndDeckDestruction(DestroyInHandAndDeck wipe)
+    {
+        var commands = new List<DuelCommand>();
+        // Highest index first: sending a card never shifts the ones still to send.
+        void Add(DuelZone zone, IReadOnlyList<Card> cards)
+        {
+            for (int index = cards.Count - 1; index >= 0; index--)
+                if (wipe.Filter(CardEffects.Info(cards[index])) &&
+                    TryCaptureCardTarget(wipe.Side, zone, index, out var target))
+                    commands.Add(new SendToGraveyardCommand(wipe.Side, target));
+        }
+        Add(DuelZone.Hand, hands[wipe.Side]);
+        Add(DuelZone.Deck, decks[wipe.Side].ToArray());
+        commands.Add(new ShuffleDeckCommand(wipe.Side));
+        return commands;
+    }
+
+    private CommandResult RevealFaceUpAttack(RevealFaceUpAttackCommand command)
+    {
+        if (!TryResolveCardTarget(command.Target, out int slot, out _) ||
+            !MonsterFaceDown[command.Side, slot] || !DefensePosition[command.Side, slot])
+            return new(CommandOutcome.Skipped, "The monster is no longer face-down in Defense Position.");
+        CommitManualPosition(command.Side, slot, countsAsManualChange: false);
         return new(CommandOutcome.Applied);
     }
 

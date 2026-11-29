@@ -557,7 +557,7 @@ public sealed partial class DemoDuel
         // Preserve the Card reference for effects triggered by its arrival.
         int owner = OwnerOr(r.Card, command.Side);
         graves[owner].Add(r.Card);
-        RaiseEvent(new(DuelEventKind.MonsterSentToGraveyard, owner, 0, ByBattle: true, CardEffects.Info(r.Card)));
+        RaiseEvent(new(DuelEventKind.MonsterSentToGraveyard, owner) { ByBattle = true, Card = CardEffects.Info(r.Card) });
         queuedBattleRemoved[command.Role]=null;
         if (!GameOver)
         {

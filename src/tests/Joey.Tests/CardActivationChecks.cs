@@ -8,6 +8,7 @@ internal static class CardActivationChecks
     private const ushort GainOnAttack = 1098, WeakenAttacker = 1415; // AttackResponseTrap classes
     private const ushort BurnOnDamage = 1304, HealOnDamage = 1140;    // EventResponseTrap classes (DamageTaken)
     private const ushort DestroyOnLoss = 1301;                        // EventResponseTrap with a choice (monster to GY)
+    private const ushort RevealOnSet = 1325, WipeCopiesOnSummon = 969; // EventResponseTrap on Set / summon
 
     private static Card Trap(ushort id) => new(id, id, $"Trap {id}", "", 21u << 20);
     private static Card Monster(ushort id, int attack = 1000) =>
@@ -114,6 +115,29 @@ internal static class CardActivationChecks
         check(burn.Life[1] == 8000 - 700 - 300, "A10 event response: additional copies in the Graveyard add to the effect");
 
         CheckChoice(check);
+        CheckSummonEvents(check);
+    }
+
+    // P2 places a monster from hand in Main Phase; P1 holds a Trap Set on an earlier turn.
+    private static DemoDuel PlacementFixture(ushort trap, Card[] hand, Card[]? deck = null) =>
+        DemoDuel.FromPartialObservation(1, hand, Slots(), Slots(), 8000, side1Deck: deck,
+            checkpoint: new DuelCheckpoint(2, DemoPhase.Main, Side0SetSpells: Slots(Trap(trap))));
+
+    private static void CheckSummonEvents(Action<bool, string> check)
+    {
+        var set = PlacementFixture(RevealOnSet, [Monster(42)]);
+        check(set.TryQueueNormalPlacement(0, 0, faceDown: true, out _, origin: ActionOrigin.Test) &&
+              RunAnswering(set, EffectDecisionAnswer.Accept) == 1, "A10 Set event: the opponent's Set asks the Trap owner");
+        check(!set.MonsterFaceDown[1, 0] && !set.DefensePosition[1, 0] && set.Graveyard(0).Single().Id == RevealOnSet,
+            "A10 Set event: the Set monster turns face-up in Attack Position");
+
+        var copy = Monster(43, 1500);
+        var summon = PlacementFixture(WipeCopiesOnSummon, [copy, copy, Monster(44)], deck: [copy, Monster(45), copy]);
+        check(summon.TryQueueNormalPlacement(0, 0, faceDown: false, out _, origin: ActionOrigin.Test) &&
+              RunAnswering(summon, EffectDecisionAnswer.Accept) == 1, "A10 summon event: the opponent's summon asks the Trap owner");
+        check(summon.Monsters[1, 0]?.Id == 43 && summon.HandFor(1).Single().Id == 44 && summon.DeckCount(1) == 1 &&
+              summon.Graveyard(1).Count(card => card.Id == 43) == 3,
+            "A10 summon event: same-name copies in hand and Deck go to the Graveyard; the summoned one stays");
     }
 
     // P1's monster is destroyed in battle; its Set Trap responds and its owner picks the monster to destroy.

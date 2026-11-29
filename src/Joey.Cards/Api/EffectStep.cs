@@ -32,6 +32,12 @@ public sealed record ChooseMonster(int Chooser, Func<FieldMonster, bool> Filter,
 /// <summary>Destroy a monster on the field (it goes to its owner's Graveyard).</summary>
 public sealed record Destroy(FieldMonster Monster) : EffectStep;
 
+/// <summary>Turn a face-down monster face-up in Attack Position; its FLIP effect is not activated.</summary>
+public sealed record FlipFaceUpAttack(FieldMonster Monster) : EffectStep;
+
+/// <summary>Send every matching card in a player's hand and Deck to the Graveyard, then shuffle that Deck.</summary>
+public sealed record DestroyInHandAndDeck(int Side, Func<CardInfo, bool> Filter) : EffectStep;
+
 /// <summary>A player skips the Draw Phase of their next turn.</summary>
 public sealed record SkipNextDrawPhase(int Side) : EffectStep;
 

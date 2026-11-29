@@ -56,7 +56,7 @@ toda classe com `[CardId]`. Monstro sem efeito não precisa de classe.
 | `OnSentToGraveyard` (do campo) | `SearchDeckToHand` | Sangan, Witch of the Black Forest |
 | `CanActivate` + `OnActivate` (`TrapCard`) | `Draw`, `GainLifePoints`, `SkipNextDrawPhase`, `ChangePosition`, `ChangeStats` | Jar of Greed, Gift of the Mystical Elf, Time Seal, Windstorm of Etaqua |
 | `OnOpponentAttack` (`AttackResponseTrap`) | os mesmos; o ataque continua depois | Enchanted Javelin, Mask of Weakness |
-| `RespondsTo` + `OnEvent` (`EventResponseTrap`) | os mesmos, `Damage`, `ChooseMonster`, `Destroy` | Attack and Receive, Numinous Healer (`DamageTaken`); Michizure (`MonsterSentToGraveyard`) |
+| `RespondsTo` + `OnEvent` (`EventResponseTrap`) | os mesmos, `Damage`, `ChooseMonster`, `Destroy` | Attack and Receive, Numinous Healer (`DamageTaken`); Michizure (`MonsterSentToGraveyard`); Shadow of Eyes (`MonsterSet`, `FlipFaceUpAttack`); Chain Destruction (`MonsterSummoned`, `DestroyInHandAndDeck`) |
 
 `EventResponseTrap` responde aos eventos que, no original, abrem o prompt
 "quer ativar uma Quick-play ou armadilha?" ([lista nativa](../research/native-activation-prompt-events-2026-11-28.md)).

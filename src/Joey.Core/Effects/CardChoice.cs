@@ -26,6 +26,13 @@ public sealed partial class DemoDuel
 
     private void RaiseEvent(DuelEventView e) => raisedEvents.Add(e);
 
+    private void RaiseMonsterEvent(DuelEventKind kind, int side, int slot, bool specialSummon = false)
+    {
+        if (Monsters[side, slot] is not Card monster) return;
+        var view = Monster(side, slot, monster);
+        RaiseEvent(new(kind, side) { Card = view.Card, Monster = view, SpecialSummon = specialSummon });
+    }
+
     internal void OfferRaisedEvents(IActionCommandSink followups)
     {
         if (raisedEvents.Count == 0) return;

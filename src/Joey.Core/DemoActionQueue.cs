@@ -613,7 +613,7 @@ public sealed partial class DemoDuel
                 case DamageCommand damage:
                     duel.ChangeLife(damage.Side, -damage.Amount, damage.DeferDuelResult);
                     if (damage.Amount > 0 && !damage.DeferDuelResult)
-                        duel.RaiseEvent(new(DuelEventKind.DamageTaken, damage.Side, damage.Amount, ByBattle: false));
+                        duel.RaiseEvent(new(DuelEventKind.DamageTaken, damage.Side) { Amount = damage.Amount });
                     if (flipBanish is { } paid && paid.Removed.Count == paid.Required &&
                         damage.Side == 1 - paid.Owner && damage.Amount == FlipBanishBurnRules.BurnDamage)
                         paid.DamageApplied = true;
@@ -692,6 +692,8 @@ public sealed partial class DemoDuel
                     return duel.ActivateCard(activateCard, followups);
                 case SkipNextDrawPhaseCommand skipDraw:
                     return duel.SkipNextDrawPhase(skipDraw);
+                case RevealFaceUpAttackCommand reveal:
+                    return duel.RevealFaceUpAttack(reveal);
                 case ApplyCardModifierCommand modifier:
                     return duel.ApplyCardModifier(modifier);
                 case ResolvePositionCommand resolve:
@@ -1883,11 +1885,19 @@ public sealed partial class DemoDuel
 
         private CommandResult SendDeckCardToGraveyard(CardTarget target)
         {
-            // This primitive deliberately sends only the top occurrence.
-            // Arbitrary Deck search-to-GY remains a separate producer.
+            // Mill and Jar #2 reservations send only the top occurrence. Outside
+            // them, a card effect may send any tracked Deck occurrence (A10).
             if (!duel.TryCaptureCardTarget(target.Side, DuelZone.Deck, 0, out var top) || top != target)
             {
                 if (jar2 is not null) throw new InvalidOperationException("Reserved Jar #2 excavation occurrence changed.");
+                if (flipDeckFlow is null && duel.TryResolveCardTarget(target, out int index, out var card))
+                {
+                    var remaining = duel.decks[target.Side].Where((_, i) => i != index).ToArray();
+                    duel.decks[target.Side].Clear();
+                    foreach (var kept in remaining) duel.decks[target.Side].Enqueue(kept);
+                    duel.graves[target.Side].Add(card);
+                    return new(CommandOutcome.Applied);
+                }
                 return new(CommandOutcome.Skipped, "Expected deck top occurrence gone.");
             }
             if (flipDeckFlow is { IsMill: true } mill &&

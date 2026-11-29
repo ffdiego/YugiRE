@@ -584,6 +584,9 @@ internal static class DuelCommandValidation
                 break;
             case SkipNextDrawPhaseCommand:
                 break;
+            case RevealFaceUpAttackCommand reveal:
+                Target(reveal.Target, reveal.Side, DuelZone.Monster);
+                break;
             case ResolveCardChoiceCommand choice:
                 Target(choice.Target, choice.Target.Side, DuelZone.Monster);
                 break;

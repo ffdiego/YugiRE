@@ -3178,6 +3178,44 @@
       "limitations": [
         "Event-response window after a monster is sent from the field to the Graveyard (native prompt event 0xCB), by battle, effect or Tribute. The owner chooses through the queued card choice. No chains. Card class in Joey.Cards (A10); no native comparison."
       ]
+    },
+    {
+      "id": "trap.set-event-reveal",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "When the opponent Sets a monster: it becomes face-up Attack Position without its FLIP effect"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1325
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/ShadowOfEyes.cs",
+        "src/Joey.Core/Effects/CardActivation.cs"
+      ],
+      "limitations": [
+        "Event-response window after a monster Set (native prompt event 0xAF/0xB0). No chains. Card class in Joey.Cards (A10); no native comparison."
+      ]
+    },
+    {
+      "id": "trap.summon-event-wipe-copies",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "When a monster with ATK 2000 or less is summoned: same-name cards in the summoner's hand and Deck go to the Graveyard; Deck shuffled"
+      ],
+      "status": "Partial",
+      "resourceIds": [
+        969
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/ChainDestruction.cs",
+        "src/Joey.Core/Effects/CardActivation.cs"
+      ],
+      "limitations": [
+        "Offered only for the opponent's Normal, Flip or Special Summons; the text also allows your own. Event-response window (native prompt events 0xA9-0xAE). No chains; no native comparison."
+      ]
     }
   ]
 }

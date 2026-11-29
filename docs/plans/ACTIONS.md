@@ -698,3 +698,24 @@ admitida, retomada destrói o escolhido); suíte ativa 51621 checks, 0 falhas;
 23 respostas da Michizure, 23 escolhas. Próximo: absorver `queuedDeckSearches`
 e `queuedEffectDecisions` pelos passos com pausa; eventos de invocação.
 
+### A10.6 — Eventos de invocação e Set (28/11/2026)
+
+Eventos `MonsterSummoned` (Normal, Flip e Special; 0xA9–0xAE) e `MonsterSet`
+(0xAF/0xB0), registrados nos pontos de conclusão já existentes. `DuelEventView`
+passou a usar propriedades nomeadas (`Amount`, `ByBattle`, `SpecialSummon`,
+`Card`, `Monster`). Passos `FlipFaceUpAttack` (`RevealFaceUpAttackCommand`, sem
+FLIP) e `DestroyInHandAndDeck` (envios do maior índice para o menor e
+embaralhamento); o envio Deck → cemitério aceita qualquer ocorrência fora das
+reservas de moer e de Jar #2. Shadow of Eyes (Done) e Chain Destruction
+(Partial: só invocações do oponente) entraram no Alpha no lugar de Upstart
+Goblin e um Axe Raider.
+
+Decisão: `queuedDeckSearches`/`queuedEffectDecisions` serão esvaziadas ao migrar
+cada monstro com efeito ao ir para o cemitério para classes (política de migrar
+ao tocar), em vez de uma refatoração única dos 16 pontos de retomada.
+
+Validação: `CardActivationChecks` (Set e invocação perguntam; revelação em
+ataque; cópias vão ao cemitério e a invocada fica); suíte ativa 51625 checks,
+0 falhas; `scripts/alpha_smoke.sh 1 60`: 60/60, 1159 ataques; log temporário em
+20 seeds: 20 Shadow of Eyes, 25 Chain Destruction, além das demais respostas.
+

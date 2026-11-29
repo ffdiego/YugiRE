@@ -13,8 +13,25 @@ public enum DuelEventKind
 
     /// <summary>A monster on the field was sent to its owner's Graveyard (0xCB).</summary>
     MonsterSentToGraveyard,
+
+    /// <summary>A monster was Normal, Flip or Special Summoned (0xA9-0xAE).</summary>
+    MonsterSummoned,
+
+    /// <summary>A monster was Set face-down (0xAF/0xB0).</summary>
+    MonsterSet,
 }
 
-/// <summary>An event as card code sees it. <see cref="Side"/> is the player it happened to
-/// (for a monster, its owner); <see cref="Card"/> is the card involved, if any.</summary>
-public sealed record DuelEventView(DuelEventKind Kind, int Side, int Amount, bool ByBattle, CardInfo? Card = null);
+/// <summary>
+/// An event as card code sees it. <see cref="Side"/> is the player it happened to
+/// (the damaged player, the monster's owner, or the summoning player).
+/// </summary>
+public sealed record DuelEventView(DuelEventKind Kind, int Side)
+{
+    public int Amount { get; init; }
+    public bool ByBattle { get; init; }
+    public bool SpecialSummon { get; init; }
+    /// <summary>The card involved, when there is one.</summary>
+    public CardInfo? Card { get; init; }
+    /// <summary>The monster on the field, for summon and Set events.</summary>
+    public FieldMonster? Monster { get; init; }
+}
