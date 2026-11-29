@@ -151,8 +151,12 @@ static partial class Game
             // Only one scheduler passage per frame; the Core never reads time.
             if (labSession is null && !ConsoleCapturesInput && queue.PendingDecision is { } request)
             {
+                // Original UI: holding the right mouse button skips the activation prompt (answers no).
+                bool skipActivation = request.Kind == EffectDecisionKind.ActivateCard &&
+                    !ConsoleCapturesInput && Raylib.IsMouseButtonDown(MouseButton.Right);
                 EffectDecisionAnswer? answer = alphaCpu is { } cpu && request.Owner == cpu.Player
                     ? CpuDuelController.DecideOptionalEffect(duel, request)
+                    : skipActivation ? EffectDecisionAnswer.Decline
                     : EffectDecisionPolicies.Choose(optionalEffectPrompts, request,
                         effect => effect.Kind == EffectDecisionKind.DrawOneOnFlip
                             ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline);

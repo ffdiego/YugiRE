@@ -33,6 +33,12 @@ static partial class Game
               draw ? "Draw one card?" : $"Pay {request.LifePointCost} LP to revive at your next Standby Phase?",
             258, 224, 14);
         if (!draw && !activate) Label($"LP: {duel.Life[request.Owner]}", 258, 259, 15);
+        // Original UI: a right click answers no to the activation prompt.
+        if (activate && PointerPressed(MouseButton.Right))
+        {
+            if (ResolvePresentedDecision(request.Id, EffectDecisionAnswer.Decline)) ClearDuelSelection();
+            return;
+        }
         if (Button(activate ? "Activate" : draw ? "Draw" : "Pay LP", 258, 332, 205, 40))
         {
             if (ResolvePresentedDecision(request.Id, EffectDecisionAnswer.Accept))

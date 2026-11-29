@@ -148,8 +148,8 @@ internal static class CardActivationChecks
         var ownTurn = DemoDuel.FromPartialObservation(0, [Monster(42)], Slots(), Slots(), 8000,
             side0Deck: [Monster(30)], checkpoint: new DuelCheckpoint(3, DemoPhase.Main, Side0SetSpells: Slots(Trap(Draw))));
         check(ownTurn.TryQueueNormalPlacement(0, 0, faceDown: false, out _, origin: ActionOrigin.Test) &&
-              RunAnswering(ownTurn, EffectDecisionAnswer.Accept) == 0 && ownTurn.Spells[0, 0] is not null,
-            "A10 Normal Trap on event: not offered for its owner's own actions");
+              RunAnswering(ownTurn, EffectDecisionAnswer.Decline) == 1 && ownTurn.Spells[0, 0] is not null,
+            "A10 Normal Trap on event: also offered after its owner's own actions; declining keeps it Set");
     }
 
     private static void CheckMainPhaseChoices(Action<bool, string> check)

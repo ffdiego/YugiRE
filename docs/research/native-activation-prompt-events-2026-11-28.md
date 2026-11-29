@@ -85,18 +85,41 @@ prompt é a interface do jogador humano e não roda entre duas CPUs.
 Próxima coleta útil: Frida no original sob Proton com hook em `FUN_0040BE00`
 registrando o ID do evento a cada prompt durante um duelo comum.
 
+## Observação do mantenedor no original (29/11/2026)
+
+Comportamento observado jogando o Joey original (não é evidência de assembly):
+
+- O prompt só aparece quando o jogador tem uma carta setada que pode ser
+  ativada naquele momento.
+- Aparece nos turnos dos dois jogadores, inclusive depois das próprias ações.
+- Na declaração de ataque oferece qualquer armadilha ativável; as que têm
+  condição (ex.: Negate Attack, "quando o oponente declarar um ataque") só
+  quando ela vale.
+- Também aparece em outros estágios, como a troca de fase (não está na lista
+  0xA9–0xCB; investigar).
+- Não há opção para desligar. O botão direito responde "não"; segurar o
+  botão direito pula o prompt sem mostrá-lo. Com o prompt aberto, o clique
+  direito provavelmente anima o botão "Não" como se fosse pressionado
+  (a confirmar).
+- Só o jogador humano é perguntado (coerente com a coleta 1: o construtor não
+  roda na demonstração CPU × CPU).
+
 ## Uso no C# e hipóteses em aberto
 
 Contrato para a janela de resposta genérica (C06/A10): eventos tipados
 equivalentes a esta lista; cada armadilha declara a quais eventos responde.
 
-Hipóteses do C#, **não** demonstradas no assembly:
+Situação das hipóteses do C# após a observação do mantenedor:
 
-1. Armadilhas normais são oferecidas só ao jogador que não está no turno.
-2. Ordem de pergunta: lado 0 antes do lado 1, slots em ordem crescente.
-3. A janela abre apenas quando há carta elegível.
-4. Na declaração de ataque, a janela de ataque existente também oferece
-   armadilhas normais elegíveis.
+1. ~~Armadilhas normais só ao jogador que não está no turno~~: **corrigida**;
+   são oferecidas nos dois turnos.
+2. Ordem entre os lados: irrelevante para o humano (só ele é perguntado); a
+   CPU decide pela própria política.
+3. A janela abre apenas quando há carta elegível: **confirmada** por observação.
+4. Na declaração de ataque, qualquer armadilha ativável: **confirmada** por observação.
+
+Ainda sem demonstração: prompt na troca de fase; produtores das entradas
+0xA0–0xA2 (buffer secundário drenado por `FUN_005BC580`).
 
 Coleta que fecha as quatro: Frida no original sob Proton com hook em
 `FUN_005B9170` (opcode, lado) e em `FUN_0040BE00` (evento e lado de cada

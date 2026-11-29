@@ -154,13 +154,13 @@ public sealed partial class DemoDuel
     }
 
     // Event-response Traps answer their own events. A plain Normal Trap is also
-    // offered at any event, but only to the player whose turn it is not: in
-    // their own turn it is activated directly from the field.
+    // offered at any event whenever it can be activated, in either player's turn
+    // (maintainer observation of the original, 29/11/2026).
     private bool OffersOnEvent(Card card, int side, DuelEventView e) => CardRegistry.For(card.Id) switch
     {
         EventResponseTrap trap => trap.RespondsTo(ActivationContext(card, side), e),
         AttackResponseTrap => false,
-        TrapCard trap => side != ActivePlayer && trap.CanActivate(ActivationContext(card, side)),
+        TrapCard trap => trap.CanActivate(ActivationContext(card, side)),
         _ => false,
     };
 

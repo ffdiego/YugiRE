@@ -923,3 +923,17 @@ os comandos do efeito. Destruição, descarte e tributo têm rotas
 próprias. A transferência e o retorno de controle agora produzem snapshots do Core e
 reutilizam as poses de viagem. O renderer oculta o monstro estático no
 destino durante o movimento. A comparação pareada continua pendente.
+
+<a id="v33"></a>
+
+## V33 — Prompt nativo de ativação (sim/não)
+
+O App mostra a pergunta de ativação (C06/A10) num painel provisório. No
+original é a caixa de diálogo de sim/não do despachante de UI (`FUN_005BF9C0`,
+tipo 1; ver [P002](../research/p002-native-decision-dispatch-2026-11-21.md)) com
+o texto do evento + dlg 0xCC. Observação do mantenedor: o botão direito
+responde "não" e segurá-lo pula o prompt (já implementado como entrada); com o
+prompt aberto, o clique direito parece animar o botão "Não" (a confirmar).
+Próximo: confirmar a animação e investigar a geometria/sprites da caixa pelo
+assembly antes de desenhar.
+
