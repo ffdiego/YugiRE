@@ -1408,9 +1408,14 @@ V39.1 (30/11/2026): estado nativo e pergunta no App.
   cliques por XTest com a entrada do console liberada só na captura):
   janela, sim → ataque direto; não → alvo e ataque ao monstro.
 
-Pendente:
-- A CPU sempre ataca direto com esses monstros no original; a decisão da
-  CPU no sandbox ainda compara forças.
+V39.2 (30/11/2026): no ramo da CPU do estado 0, quando `0056BFD0` aceita,
+`005A1580` vai direto ao estado 4 com o bit 4 (direto), sem passar pela
+escolha de alvo `005B1320` (estado 2). O `CpuDuelController` já tenta o
+ataque direto antes de qualquer alvo sempre que `CanAttackDirectly` aceita
+(inclui `AttacksDirectlyPast`) e o ATK é positivo. Diferença possível só
+com ATK 0, que depende de `005B05A0` escolher esse atacante; não alterado.
+
+Pendente: comparação lado a lado com o original.
 - Comparação quadro a quadro com o original.
 
 ## V40 — Pilha de cartas banidas
