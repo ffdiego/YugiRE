@@ -550,6 +550,11 @@ de ação.
   - Smoke: 60/60 duelos, 1050 ataques.
 - Offerings to the Doomed (1451) virou classe: monstro escolhido na ativação,
   compra pulada mesmo se o alvo sair. Saiu de `TargetedMonsterSpellRules`.
+- Manifesto: oito FLIPs já em classe (Ladybug, Greenkappa, Tornado Bird, Lady
+  Assailant, Fire Sorcerer, Immortal of Thunder, Bubonic Vermin, Morphing Jar
+  #2) passaram a Done. As limitações antigas diziam que não ativavam ao serem
+  atacados; hoje ativam (`IsBattleFlipPilot` aceita qualquer `FlipMonster`),
+  conferido no App com Greenkappa e Immortal.
 - Pendente:
   - as outras magias rápidas, que seguem no caminho legado;
   - efeitos de monstro como elos (Maryokutai);

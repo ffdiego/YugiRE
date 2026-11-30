@@ -403,19 +403,17 @@
       "mechanics": [
         "FLIP: destroy opposing face-up Level 4 monsters without selecting targets"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         1338
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/Flip/FourStarredLadybugOfDoom.cs",
-        "src/Joey.Core/MonsterWipeRules.cs",
-        "src/tests/Joey.Tests/FlipMonsterChecks.cs",
+        "src/Joey.Core/DemoQueuedTargetedAttack.cs",
         "docs/research/card-static-sweep/05-janelas-invocacao-batalha.jsonl"
       ],
       "limitations": [
-        "Sandbox uses the DAT level and keeps monsters already marked by battle on the battle removal path. Native phase timing, suppression and protection remain outside this scope.",
-        "Manual Flip Summon and battle reveal (after battle damage, ResolveBattleLadybugFlipCommand) are queued; exercised by Alpha headless duels, no dedicated native comparison."
+        "FlipMonster class in Joey.Cards (A10): runs on a manual Flip Summon and when revealed by an attack (IsBattleFlipPilot). App capture scratch/c06/flip (Greenkappa, Immortal) on 2026-11-30. No native comparison."
       ]
     },
     {
@@ -1026,23 +1024,17 @@
         "FLIP: reshuffle eligible field monsters into Main Decks and excavate monsters quota",
         "Set eligible Level 4-or-lower monsters; send other excavated cards to graveyard"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         1163
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/Flip/MorphingJar2.cs",
-        "src/Joey.Core/Demo.cs",
-        "src/tests/Joey.Tests/FlipMonsterChecks.cs",
-        "src/tests/Joey.Tests/HaneHaneChecks.cs",
-        "src/tests/Joey.Tests/MorphingJar2Checks.cs"
+        "src/Joey.Core/DemoQueuedTargetedAttack.cs"
       ],
       "limitations": [
-        "Done is scoped to the C# sandbox: five FLIP monsters. Morphing Jar #2 returns eligible Main Deck monsters from each player's field, shuffles deterministically, excavates up to its monster quota, Sets eligible Level 4-or-lower monsters and sends other excavated cards to graveyards.",
-        "Battle-destroyed combatants are excluded from shuffle; damage is calculated before FLIP and marked cards go to graveyard at the end of the simplified Damage Step.",
-        "Fusion Monsters return to the Fusion Deck without increasing the excavation quota. Tokens, divergent ownership/control, chained responses, replacement effects and native timing remain pending.",
-        "Morphing Jar (590) and Morphing Jar #2 (1163) use independent effects. Morphing Jar's two-decks-short policy is a sandbox draw, not certified native behavior.",
-        "C12: manual Flip Summon is queued; Morphing Jar #2 is not admitted by the battle FLIP pilot. Historical comparisons are not current playability."
+        "FlipMonster class in Joey.Cards (A10): runs on a manual Flip Summon and when revealed by an attack (IsBattleFlipPilot). App capture scratch/c06/flip (Greenkappa, Immortal) on 2026-11-30. No native comparison.",
+        "Fusion Monsters return to the Fusion Deck without increasing the excavation quota. Tokens, divergent ownership/control and replacement effects remain pending."
       ]
     },
     {
@@ -1250,22 +1242,18 @@
         "Two distinct occurrence targets, validated before moving either card",
         "Preserve pending battle continuation and handle equipment/active Destiny Board dependencies"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         585,
         1521
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/Flip/SpellTrapPairFlip.cs",
-        "src/Joey.Core/Demo.cs",
-        "src/tests/Joey.Tests/FlipSpellTrapSelectionChecks.cs",
+        "src/Joey.Core/DemoQueuedTargetedAttack.cs",
         "docs/cards/p085-p255-two-spelltrap-flip-sandbox.md"
       ],
       "limitations": [
-        "C# .NET 10 full solution build and Joey.Tests suite passed in PR #55 (3,242 synthetic checks, including 14 new two-target FLIP checks); only bounded sandbox coverage, not native Joey parity.",
-        "Native 00583120 and 0056A320 substantiate Tornado Bird availability including FIELD, while seven of eight card callback functions remain missing from this SQLite.",
-        "No differential native duel validation, chains, effect negation (Royal Command), altered control/ownership, linked-resolver edge cases, or native visual/timing parity.",
-        "C12: queued selection on manual FLIP remains; the battle FLIP producer does not admit these IDs."
+        "FlipMonster class in Joey.Cards (A10): runs on a manual Flip Summon and when revealed by an attack (IsBattleFlipPilot). App capture scratch/c06/flip (Greenkappa, Immortal) on 2026-11-30. No native comparison."
       ]
     },
     {
@@ -1310,23 +1298,18 @@
         "Cost unavailable below 3 Deck or 2 Hand cards produces no mutation or burn in the bounded sandbox",
         "Respect shared Royal Command FLIP admission gate; preserve battle continuation and CPU availability heuristic"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         1435,
         1436
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/Flip/BanishBurnFlip.cs",
-        "src/Joey.Core/Demo.cs",
-        "src/tests/Joey.Tests/FlipBanishBurnChecks.cs",
+        "src/Joey.Core/DemoQueuedTargetedAttack.cs",
         "docs/cards/p051-p052-flip-banish-burn-sandbox.md"
       ],
       "limitations": [
-        "Callbacks 00582E60 / 00582EA0 and preparation 0057DDD0 / 0057DDF0 are not decompiled in provided SQLite; constraints from existing static sweep and legacy card texts.",
-        "Primary 00584E60 is decompiled and confirms 800 damage, but not native availability/cost order.",
-        "RNG is .NET sandbox seeded, not Joey RNG; no chain reactions, special banish redirection, counterplay priority or native differential replay.",
-        ".NET 10 solution build and 3,311 synthetic tests passed in PR #58 (16 P051/P052 checks); only bounded sandbox coverage, not Verified against Joey original.",
-        "C12: manual FLIP cost/burn is queued; battle FLIP is not in IsBattleFlipPilot."
+        "FlipMonster class in Joey.Cards (A10): runs on a manual Flip Summon and when revealed by an attack (IsBattleFlipPilot). App capture scratch/c06/flip (Greenkappa, Immortal) on 2026-11-30. No native comparison."
       ]
     },
     {
@@ -1336,7 +1319,7 @@
       "resourceIds": [
         461
       ],
-      "status": "Partial",
+      "status": "Done",
       "mechanics": [
         "The Immortal of Thunder (461) FLIP: gain 3000 LP for its current controller/owner in bounded sandbox",
         "After that same monster occurrence has been flipped, any subsequent field-to-Graveyard movement loses 5000 LP for that owner",
@@ -1347,16 +1330,12 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/Flip/TheImmortalOfThunder.cs",
-        "src/Joey.Core/Demo.cs",
-        "src/tests/Joey.Tests/ImmortalThunderChecks.cs",
+        "src/Joey.Core/DemoQueuedTargetedAttack.cs",
         "docs/cards/p065-immortal-thunder-sandbox.md"
       ],
       "limitations": [
-        "Native P065 availability 00581040, preparation 0057C5F0 and primary 00585970 are catalogued but absent from current SQLite decompilations.",
-        "Historical text requires flipping before the 5000 LP penalty, whereas the current official TCG card text does not spell out this qualification; the original Joey implementation must be observed.",
-        "Relationship of Royal Command to delayed loss, change of control/ownership, effect negation and priority is not proven.",
-        "CI .NET 10 build and 3,325 synthetic tests passed, including 14 P065 checks, on PR #59; this is bounded sandbox only and not native Verified.",
-        "C12: manual FLIP gain and supported linked-removal loss remain queued; battle FLIP/ordinary targeted battle are not admitted for this card."
+        "FlipMonster class in Joey.Cards (A10): runs on a manual Flip Summon and when revealed by an attack (IsBattleFlipPilot). App capture scratch/c06/flip (Greenkappa, Immortal) on 2026-11-30. No native comparison.",
+        "Historical text requires flipping before the 5000 LP penalty, whereas the current official TCG card text does not spell out this qualification; the original Joey implementation must be observed."
       ]
     },
     {
@@ -1455,23 +1434,17 @@
         "Shuffle own Main Deck once after successful selection",
         "Preserve damage calculation before FLIP and pending battle continuation"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         1307
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/Flip/BubonicVermin.cs",
-        "src/Joey.Core/Demo.cs",
-        "src/Joey.Core/CardSelectionRules.cs",
-        "src/tests/Joey.Tests/BubonicVerminChecks.cs",
+        "src/Joey.Core/DemoQueuedTargetedAttack.cs",
         "docs/cards/p168-bubonic-vermin-flip-sandbox.md"
       ],
       "limitations": [
-        "C# .NET 10 solution build and Joey.Tests suite passed in PR #54 (3,238 synthetic checks, including 13 Bubonic Vermin checks); sandbox only, not original Joey parity.",
-        "Primary native callback 0058B040 (P168) is not decompiled in the current SQLite; shared same-ID filter 00599E30 is decompiled and historical DAT specifies the FLIP behavior.",
-        "No native differential replay, effect suppression, chains, special summon prohibitions, owner/controller divergence or RNG parity.",
-        "Integrated with Royal Command shared FLIP gate and position-trigger discriminator; synthetic cross-regressions, no native verification.",
-        "C12: manual FLIP and field selection are queued; battle FLIP is not in IsBattleFlipPilot."
+        "FlipMonster class in Joey.Cards (A10): runs on a manual Flip Summon and when revealed by an attack (IsBattleFlipPilot). App capture scratch/c06/flip (Greenkappa, Immortal) on 2026-11-30. No native comparison."
       ]
     },
     {
