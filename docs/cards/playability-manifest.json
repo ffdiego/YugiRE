@@ -3683,6 +3683,25 @@
       "limitations": [
         "Card class with the generic SkipNextStandbyPhase step: no Standby effect (costs, revivals, card hooks) resolves in that turn; the skip expires if the turn ends without its draw. The native skipped-phase presentation was not investigated. App capture scratch/c06/lawbook on 2026-11-30 (Messenger of Peace does not charge); no native comparison."
       ]
+    },
+    {
+      "id": "spell.continuous.vengeful-bog-spirit",
+      "kind": "Spell",
+      "subtype": "Continuous",
+      "mechanics": [
+        "Monsters cannot attack in the turn they were Normal, Flip or Special Summoned"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1552
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/AttackRestrictions.cs",
+        "src/Joey.Core/Demo.cs"
+      ],
+      "limitations": [
+        "Card class on PreventsAttack with the generic summon turn (FieldMonster.SummonedTurn / SummonedThisTurn); a Set monster flipped by an attack or effect is not summoned. App capture scratch/c06/bog on 2026-11-30; no native comparison."
+      ]
     }
   ]
 }

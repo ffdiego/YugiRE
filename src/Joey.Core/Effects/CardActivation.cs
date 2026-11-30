@@ -62,14 +62,18 @@ public sealed partial class DemoDuel
         return new(monsters, [decks[0].Count, decks[1].Count], graveyards)
         {
             SpellTraps = spellTraps, LifePoints = [Life[0], Life[1]], HandCounts = [hands[0].Count, hands[1].Count],
-            ActivePlayer = ActivePlayer,
+            ActivePlayer = ActivePlayer, Turn = Turn,
             Banished = [banished[0].Select(CardEffects.Info).ToArray(), banished[1].Select(CardEffects.Info).ToArray()],
         };
     }
 
     private FieldMonster Monster(int side, int slot, Card monster) =>
         new(side, slot, CardEffects.Info(monster), MonsterFaceDown[side, slot], DefensePosition[side, slot],
-            AttackValue(side, slot), DefenseValue(side, slot));
+            AttackValue(side, slot), DefenseValue(side, slot))
+        {
+            SummonedTurn = MonsterSummonTurn[side, slot],
+            SummonedThisTurn = MonsterSummonTurn[side, slot] == Turn,
+        };
 
     /// <summary>Context of a monster's own effect while it is on the field (FLIP, summon).</summary>
     internal Joey.Cards.EffectContext FieldContext(Card card, int side, int slot) =>

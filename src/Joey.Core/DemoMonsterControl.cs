@@ -32,6 +32,7 @@ public sealed partial class DemoDuel
         bool hidden = MonsterFaceDown[to, destination] = MonsterFaceDown[from, slot];
         bool defense = DefensePosition[to, destination] = DefensePosition[from, slot];
         MonsterWasFlipped[to, destination] = MonsterWasFlipped[from, slot];
+        MonsterSummonTurn[to, destination] = MonsterSummonTurn[from, slot];
         changedPosition[to, destination] = changedPosition[from, slot];
         attackDeclarations[to, destination] = attackDeclarations[from, slot];
         ResetMonsterSlot(from, slot);

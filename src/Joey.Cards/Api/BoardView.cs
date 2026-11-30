@@ -1,7 +1,14 @@
 namespace Joey.Cards;
 
 /// <summary>A monster on the field, as card code sees it. Attack/Defense are current values.</summary>
-public sealed record FieldMonster(int Side, int Slot, CardInfo Card, bool FaceDown, bool InDefensePosition, int Attack, int Defense);
+public sealed record FieldMonster(int Side, int Slot, CardInfo Card, bool FaceDown, bool InDefensePosition, int Attack, int Defense)
+{
+    /// <summary>The turn it was Normal, Flip or Special Summoned (0: Set and never summoned, or placed by the lab).</summary>
+    public int SummonedTurn { get; init; }
+
+    /// <summary>It was summoned (Normal, Flip or Special) in the current turn.</summary>
+    public bool SummonedThisTurn { get; init; }
+}
 
 /// <summary>An attack being declared: the attacker and its target (null for a direct attack).</summary>
 /// <summary>A card in a Spell/Trap Zone (Slot 0-4) or the Field Spell Zone (<see cref="IsFieldSpell"/>).</summary>
@@ -27,6 +34,9 @@ public sealed record BoardView(IReadOnlyList<FieldMonster> Monsters, IReadOnlyLi
     public IReadOnlyList<int> LifePoints { get; init; } = [0, 0];
     public IReadOnlyList<int> HandCounts { get; init; } = [0, 0];
     public int ActivePlayer { get; init; }
+
+    /// <summary>The current turn number (the first turn is 1).</summary>
+    public int Turn { get; init; }
 
     /// <summary>Cards removed from play, per owner.</summary>
     public IReadOnlyList<IReadOnlyList<CardInfo>> Banished { get; init; } = [[], []];

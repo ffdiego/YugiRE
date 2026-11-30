@@ -49,3 +49,17 @@ public sealed class MessengerOfPeace : SpellCard
         ctx.Board.MonstersOf(side).Where(monster => !monster.FaceDown).Select(monster => monster.Attack)
             .DefaultIfEmpty(0).Max();
 }
+
+// "All monsters on the field cannot attack in the same turn that they are summoned (includes Flip
+// Summon and Special Summon)."
+[CardId(1552)]
+public sealed class VengefulBogSpirit : SpellCard
+{
+    public override bool CanActivate(EffectContext ctx) => true;
+
+    // The CPU plays it while the opponent has fewer monsters ready to attack than it does.
+    public override bool CpuWantsToActivate(EffectContext ctx) =>
+        ctx.Board.MonstersOf(ctx.Opponent).Count() < ctx.Board.MonstersOf(ctx.Owner).Count();
+
+    public override bool PreventsAttack(EffectContext ctx, FieldMonster attacker) => attacker.SummonedThisTurn;
+}

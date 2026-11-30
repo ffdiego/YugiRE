@@ -31,6 +31,7 @@ public sealed partial class DemoDuel
                 MonsterFaceDown[side, slot] = faceDown;
                 DefensePosition[side, slot] = defense;
                 MonsterWasFlipped[side, slot] = false;
+                MonsterSummonTurn[side, slot] = 0;
                 changedPosition[side, slot] = false;
                 attackDeclarations[side, slot] = 0;
                 break;

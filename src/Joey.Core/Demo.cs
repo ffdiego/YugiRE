@@ -98,6 +98,8 @@ public sealed partial class DemoDuel
     /// <summary>Whether the current occupant has previously been flipped face-up.
     /// Cleared whenever an occupant leaves or a new monster is placed.</summary>
     public bool[,] MonsterWasFlipped { get; } = new bool[2, 5];
+    /// <summary>Turn in which each monster was Normal, Flip or Special Summoned; 0 if it was not.</summary>
+    public int[,] MonsterSummonTurn { get; } = new int[2, 5];
     public IReadOnlyList<int> SelectedBatchIndices => selectedBatchIndices.AsReadOnly();
     public bool[,] SpellFaceDown { get; } = new bool[2, 5];
     private bool summoned, drawn;
@@ -430,6 +432,7 @@ public sealed partial class DemoDuel
         DefensePosition[player, zone] = faceDown;
         MonsterFaceDown[player, zone] = faceDown;
         MonsterWasFlipped[player, zone] = false;
+        MonsterSummonTurn[player, zone] = faceDown ? 0 : Turn;
         MonsterNormalSummoned?.Invoke(new(player, zone, Monsters[player, zone]!, faceDown));
         RaiseMonsterEvent(faceDown ? DuelEventKind.MonsterSet : DuelEventKind.MonsterSummoned, player, zone);
         // Native placement 0x00568610 sets the same turn lock read by 0x0056B5A0.
@@ -724,6 +727,7 @@ public sealed partial class DemoDuel
         message = "";
         if (change.FlipSummoned)
         {
+            MonsterSummonTurn[owner, zone] = Turn;
             RaiseMonsterEvent(DuelEventKind.MonsterSummoned, owner, zone, flipSummon: true);
             if (PendingCardSelection is not null)
                 message = $"{monster.Name} Flip Summoned: resolve its pending effect.";
@@ -778,6 +782,7 @@ public sealed partial class DemoDuel
         MonsterWasFlipped[owner, zone] = false;
         changedPosition[owner, zone] = true;
         attackDeclarations[owner, zone] = 0;
+        MonsterSummonTurn[owner, zone] = Turn;
         MonsterSpecialSummoned?.Invoke(new(owner, zone, card, faceDownDefense, faceUpDefense) { FusionMaterials = fusionMaterials });
         RaiseMonsterEvent(DuelEventKind.MonsterSummoned, owner, zone, specialSummon: true);
     }
@@ -851,6 +856,7 @@ public sealed partial class DemoDuel
         Monsters[player, zone] = null;
         DefensePosition[player, zone] = MonsterFaceDown[player, zone] = false;
         MonsterWasFlipped[player, zone] = false;
+        MonsterSummonTurn[player, zone] = 0;
         changedPosition[player, zone] = false;
         attackDeclarations[player, zone] = 0;
     }
