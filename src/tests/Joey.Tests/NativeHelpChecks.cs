@@ -26,6 +26,18 @@ internal static class NativeHelpChecks
         catch (InvalidDataException) { rejected = true; }
         check(rejected, "V29: reject wrong tribute asset at manifest position");
 
+        string[] all = [.. Enumerable.Range(1, 24).Select(i => $@"j\duel\help\help{i:00}_e.yga")];
+        var resolved = NativeHelpResources.ResolveAll(manifest, all);
+        check(resolved.Length == 24 && resolved[(int)NativeHelpKey.ActivationConditionsNotMet] == all[4] &&
+              resolved[(int)NativeHelpKey.NotEnoughLifePoints] == all[23],
+            "V29: every help key resolves its own manifest row (key 4 = help05)");
+        check(NativeHelpResources.ResolveAll(manifest, all.Take(16))[20] is null,
+            "V29: a message missing from the DAT stays unbound, never another image");
+        rejected = false;
+        try { NativeHelpResources.ResolveAll(manifest.Replace("help05_?", "help06_?"), all); }
+        catch (InvalidDataException) { rejected = true; }
+        check(rejected, "V29: reject a manifest whose rows are out of order");
+
         var help = new NativeHelpTimeline();
         var local = new NativeHelpTarget((ushort)((3 << 6) | (5 << 1)));
         var opponent = new NativeHelpTarget((ushort)(local.Word | 1));

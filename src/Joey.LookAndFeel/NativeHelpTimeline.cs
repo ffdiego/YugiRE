@@ -69,10 +69,41 @@ public sealed class NativeHelpTimeline
 }
 
 
-/// <summary>V29 live help resources resolved by verified manifest positions.
-/// Other messages remain unbound.</summary>
+/// <summary>The 24 native help messages: key N is row N of duel/help/help.txt (helpNN+1_?.yga).
+/// Names follow the manifest's Shift-JIS comments and the English images.</summary>
+public enum NativeHelpKey
+{
+    TributeRequired = 0,             // help01 手モ：生贄が必要
+    SetThisTurn = 1,                 // help02 罠速魔：セットターンは発動できない
+    NormalSummonUsed = 2,            // help03 手モ：通常召喚済み
+    PositionAlreadyChanged = 3,      // help04 モ：表示形式決定済み
+    ActivationConditionsNotMet = 4,  // help05 全：発動不可 ("Activation conditions have not been met.")
+    NormalSpellInBattlePhase = 5,    // help06 魔(Bt)：バトルフェイズに通常魔法は無理
+    SummonInBattlePhase = 6,         // help07 手モ(Bt)：バトルフェイズ中は召喚無理
+    PositionChangeInBattlePhase = 7, // help08 守モ(Bt)：バトルフェイズ中は形式変更無理
+    AlreadyAttacked = 8,             // help09 攻モ(Bt)：攻撃済み
+    InvalidTarget = 9,               // help10 全：対象に出来ません
+    NoEquipTarget = 10,              // help11 全：装備対象がいない
+    MonsterZoneFull = 11,            // help12 手モ：モンスターいっぱい
+    SpellTrapZoneFull = 12,          // help13 魔罠：マジックゾーンいっぱい
+    SpecialSummonImpossible = 13,    // help14 手モ：特殊召喚無理
+    FusionMaterialsMissing = 14,     // help15 融：融合素材が揃ってない
+    TrapSetInBattlePhase = 15,       // help16 手罠(Bt)：バトルフェイズ中は罠はセット無理
+    Prohibited = 16,                 // help17 禁止令によって禁止されています
+    SummonBlockedByEffect = 17,      // help18 効果によって召喚できません
+    PositionBlockedByEffect = 18,    // help19 効果によって表示形式を変更できません
+    AttackBlockedByEffect = 19,      // help20 効果によって攻撃できません
+    ActivationBlockedByEffect = 20,  // help21 効果によって発動できません
+    DamageStepOnly = 21,             // help22 ダメージステップでは特定のカードしか発動できません
+    NotActivationTiming = 22,        // help23 発動できるタイミングではありません
+    NotEnoughLifePoints = 23,        // help24 発動に必要なライフポイントが足りません
+}
+
+/// <summary>V29 live help resources resolved by verified manifest positions.</summary>
 public static class NativeHelpResources
 {
+    public const int Count = 24;
+    public const int Height = 38;
     public const string Manifest = @"j\duel\help\help.txt";
     public const int TributeRequiredKey = 0;
     public const int TributeRequiredWidth = 179;
@@ -87,13 +118,36 @@ public static class NativeHelpResources
     public static string ResolveTributeRequired(string manifest, IEnumerable<string> available) =>
         Resolve(manifest, available, TributeRequiredKey, "help01_?.yga");
 
-    private static string Resolve(string manifest, IEnumerable<string> available, int key, string expected)
+    /// <summary>Every key's English resource; null where the DAT lacks it. Each row must
+    /// be helpNN_?.yga in order, so a key never lands on another message.</summary>
+    public static string?[] ResolveAll(string manifest, IEnumerable<string> available)
+    {
+        var rows = Rows(manifest);
+        var names = available.ToArray();
+        var resolved = new string?[Count];
+        for (int key = 0; key < Count; key++)
+        {
+            if (!rows[key].Equals($"help{key + 1:00}_?.yga", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("Unexpected native help manifest.");
+            var name = @"j\duel\help\" + rows[key].Replace('?', 'e');
+            resolved[key] = names.FirstOrDefault(entry => entry.Equals(name, StringComparison.OrdinalIgnoreCase));
+        }
+        return resolved;
+    }
+
+    private static string[] Rows(string manifest)
     {
         var rows = manifest.Split('\n')
             .Select(line => line.Split("//", 2)[0].Trim())
             .Where(line => line.Length != 0).ToArray();
-        if (rows.Length != 24 ||
-            !rows[key].Equals(expected, StringComparison.OrdinalIgnoreCase))
+        if (rows.Length != Count) throw new InvalidDataException("Unexpected native help manifest.");
+        return rows;
+    }
+
+    private static string Resolve(string manifest, IEnumerable<string> available, int key, string expected)
+    {
+        var rows = Rows(manifest);
+        if (!rows[key].Equals(expected, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("Unexpected native help manifest.");
         var name = @"j\duel\help\" + rows[key].Replace('?', 'e');
         return available.FirstOrDefault(entry => entry.Equals(name, StringComparison.OrdinalIgnoreCase))

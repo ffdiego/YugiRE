@@ -6,65 +6,97 @@ using System.Text;
 
 static partial class Game
 {
-    static string? liveHelpResource, liveTributeHelpResource;
-    static CardTarget? liveTributeHelp;
+    static string?[] helpResources = new string?[NativeHelpResources.Count];
+    // The last rejected click: its message and the occurrence it concerns.
+    static (NativeHelpKey Key, CardTarget Target)? liveHelpRequest;
     static NativeHelpTimeline liveHelp = new();
 
     static void ConfigureLiveHelp(Archive archive)
     {
-        liveHelpResource = null;
-        liveTributeHelpResource = null;
+        helpResources = new string?[NativeHelpResources.Count];
         try
         {
             var manifest = Encoding.Latin1.GetString(archive.Read(NativeHelpResources.Manifest));
-            var available = archive.Entries.Select(entry => entry.Name).ToArray();
-            liveHelpResource = ResolveHelpResource(() => NativeHelpResources.ResolveInvalidTarget(manifest, available));
-            liveTributeHelpResource = ResolveHelpResource(() => NativeHelpResources.ResolveTributeRequired(manifest, available));
+            helpResources = NativeHelpResources.ResolveAll(manifest, archive.Entries.Select(entry => entry.Name));
+            for (int key = 0; key < helpResources.Length; key++)
+                if (helpResources[key] is null) Console.Error.WriteLine($"[help] missing message {key}");
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or KeyNotFoundException)
         {
             Console.Error.WriteLine("[help] " + ex.Message);
-        }
-    }
-
-    static string? ResolveHelpResource(Func<string> resolve)
-    {
-        try { return resolve(); }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or KeyNotFoundException)
-        {
-            Console.Error.WriteLine("[help] " + ex.Message);
-            return null;
         }
     }
 
     static void ResetLiveHelp()
     {
         liveHelp = new();
-        liveTributeHelp = null;
+        liveHelpRequest = null;
     }
 
-    // Native key 0 was observed on a click, not mere hover (V29.3).
-    // Bind the rejected attempt to the occurrence rather than the slot.
-    static void RequestTributeHelp(int index)
+    static NativeHelpKey? HelpKey(RefusalReason reason) => reason switch
     {
-        if (liveTributeHelpResource is not null && duel.HasInsufficientNormalSummonTributes(index) &&
-            duel.TryCaptureCardTarget(ViewPlayer, DuelZone.Hand, index, out var target))
-            liveTributeHelp = target;
+        RefusalReason.TributeRequired => NativeHelpKey.TributeRequired,
+        RefusalReason.SetThisTurn => NativeHelpKey.SetThisTurn,
+        RefusalReason.NormalSummonUsed => NativeHelpKey.NormalSummonUsed,
+        RefusalReason.PositionAlreadyChanged => NativeHelpKey.PositionAlreadyChanged,
+        RefusalReason.ActivationConditionsNotMet => NativeHelpKey.ActivationConditionsNotMet,
+        RefusalReason.NormalSpellInBattlePhase => NativeHelpKey.NormalSpellInBattlePhase,
+        RefusalReason.SummonInBattlePhase => NativeHelpKey.SummonInBattlePhase,
+        RefusalReason.PositionChangeInBattlePhase => NativeHelpKey.PositionChangeInBattlePhase,
+        RefusalReason.AlreadyAttacked => NativeHelpKey.AlreadyAttacked,
+        RefusalReason.MonsterZoneFull => NativeHelpKey.MonsterZoneFull,
+        RefusalReason.SpellTrapZoneFull => NativeHelpKey.SpellTrapZoneFull,
+        RefusalReason.PositionBlockedByEffect => NativeHelpKey.PositionBlockedByEffect,
+        RefusalReason.AttackBlockedByEffect => NativeHelpKey.AttackBlockedByEffect,
+        RefusalReason.ActivationBlockedByEffect => NativeHelpKey.ActivationBlockedByEffect,
+        RefusalReason.NotActivationTiming => NativeHelpKey.NotActivationTiming,
+        RefusalReason.NotEnoughLifePoints => NativeHelpKey.NotEnoughLifePoints,
+        _ => null,
+    };
+
+    // Native key 0 was observed on a click, not mere hover (V29.5); every message here is
+    // requested the same way: a click that admits no action records the occurrence.
+    static void RequestHelp(DuelZone zone, int index)
+    {
+        if (!duel.TryCaptureCardTarget(ViewPlayer, zone, index, out var target) ||
+            HelpKey(duel.Refusal(target, out _)) is not { } key || helpResources[(int)key] is null) return;
+        liveHelpRequest = (key, target);
     }
 
-    static (NativeHelpTarget Target, CardPoint Center)? TributeHelpFocus(bool allowHelp, bool handHovered)
+    // A click that started nothing: no command, choice or selection followed it.
+    static bool ClickStartedNothing() =>
+        queuedDuel?.IsBusy != true && fissureSelection is null && queuedSpellTrapSelection is null &&
+        queuedEquipChoice is null && ritualBoardChoice is null && duel.PendingCardChoice is null &&
+        duel.PendingFusionSummon is null;
+
+    // The request stays while the pointer is on the same occurrence and the reason persists.
+    static (NativeHelpTarget Target, CardPoint Center, NativeHelpKey Key)? RequestedHelpFocus(bool allowHelp, bool handHovered)
     {
-        if (!allowHelp || !handHovered || hoverHand < 0 || liveTributeHelp is not { } requested ||
-            !duel.HasInsufficientNormalSummonTributes(hoverHand) ||
-            !duel.TryCaptureCardTarget(ViewPlayer, DuelZone.Hand, hoverHand, out var current) ||
-            requested != current)
+        if (!allowHelp || liveHelpRequest is not { } request) return null;
+        var target = request.Target;
+        (NativeHelpTarget, CardPoint, NativeHelpKey)? focus = null;
+        if (target.Zone == DuelZone.Hand)
         {
-            liveTributeHelp = null;
+            if (handHovered && hoverHand >= 0 &&
+                duel.TryCaptureCardTarget(ViewPlayer, DuelZone.Hand, hoverHand, out var current) && current == target)
+                // Region 11 and slot in bits 6..13; identity excludes high flags.
+                focus = (new NativeHelpTarget((ushort)((hoverHand << 6) | (11 << 1) | ViewPlayer)),
+                    DuelCardLayout.FrameCenter(ToCardBounds(HandBounds(hoverHand))), request.Key);
+        }
+        else if (!handHovered && duel.Refusal(target, out int slot) is var _ && slot >= 0)
+        {
+            bool spell = target.Zone == DuelZone.SpellTrap;
+            if (Hit(ZoneBounds(target.Side, slot, spell)))
+                focus = (new NativeHelpTarget((ushort)(((spell ? slot + 5 : slot) << 1) | target.Side)),
+                    DuelCardLayout.Center(spell ? DuelCardZone.Spell : DuelCardZone.Monster, target.Side == ViewPlayer, slot),
+                    request.Key);
+        }
+        if (focus is null || HelpKey(duel.Refusal(target, out _)) != request.Key)
+        {
+            liveHelpRequest = null;
             return null;
         }
-        // Region 11 and slot in bits 6..13; identity excludes high flags.
-        var target = new NativeHelpTarget((ushort)((hoverHand << 6) | (11 << 1) | ViewPlayer));
-        return (target, DuelCardLayout.FrameCenter(ToCardBounds(HandBounds(hoverHand))));
+        return focus;
     }
 
     // Only an occupied field card rejected by an existing target selector
@@ -114,11 +146,10 @@ static partial class Game
 
     static void DrawLiveHelp(int updates, bool allowHelp, bool handHovered)
     {
-        var tribute = TributeHelpFocus(allowHelp, handHovered);
-        var invalid = allowHelp && !handHovered ? InvalidHelpFocus() : null;
-        var focus = tribute ?? invalid;
-        int key = tribute.HasValue ? NativeHelpResources.TributeRequiredKey :
-            invalid.HasValue ? NativeHelpResources.InvalidTargetKey : -1;
+        var requested = RequestedHelpFocus(allowHelp, handHovered);
+        var invalid = requested is null && allowHelp && !handHovered ? InvalidHelpFocus() : null;
+        (NativeHelpTarget Target, CardPoint Center)? focus = requested is { } r ? (r.Target, r.Center) : invalid;
+        int key = requested is { } shown ? (int)shown.Key : invalid.HasValue ? (int)NativeHelpKey.InvalidTarget : -1;
         // The App selector supplies the equivalent selection/focus facts.
         // Native virtual +2C / group 6 parity has not been established.
         if (!presentation.Style.PlayAnimations) updates = 6;
@@ -131,14 +162,11 @@ static partial class Game
         if (focus is not { } current || !liveHelp.Visible || liveHelp.MessageKey != key ||
             liveHelp.Target.Identity != current.Target.Identity) return;
 
-        bool isTribute = key == NativeHelpResources.TributeRequiredKey;
-        string? resource = isTribute ? liveTributeHelpResource : liveHelpResource;
-        if (resource is null) return;
+        if (helpResources[key] is not { } resource) return;
         try
         {
             var texture = graphics.Texture(resource);
-            if (texture.Width != (isTribute ? NativeHelpResources.TributeRequiredWidth : NativeHelpResources.InvalidTargetWidth) ||
-                texture.Height != (isTribute ? NativeHelpResources.TributeRequiredHeight : NativeHelpResources.InvalidTargetHeight))
+            if (texture.Height != NativeHelpResources.Height)
                 throw new InvalidDataException("Unexpected contextual help dimensions.");
             int miniHeight = graphics.Texture(DatGraphics.MiniCardBack).Height;
             // HandPresentation projects the native 290px large card at half size.
@@ -154,10 +182,9 @@ static partial class Game
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or KeyNotFoundException or OverflowException)
         {
-            if (isTribute) liveTributeHelpResource = null;
-            else liveHelpResource = null;
+            helpResources[key] = null;
             ResetLiveHelp();
-            Console.Error.WriteLine("[help] disabled unsupported bank: " + ex.Message);
+            Console.Error.WriteLine("[help] disabled unsupported message: " + ex.Message);
         }
     }
 }

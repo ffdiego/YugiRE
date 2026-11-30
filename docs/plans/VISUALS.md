@@ -745,6 +745,17 @@ assembly/DAT. A captura dessa chave no original fica no roteiro
 Draw 0045E4A0 passa a Partial.
 [Comparação](../research/native-layerfont-help-2026-11-24.md#v296--validação-do-cliente-e-comparação).
 
+V29.6 (30/11/2026): todas as mensagens. `NativeHelpResources.ResolveAll` resolve as 24 chaves,
+exigindo que a linha N do manifesto seja `helpNN+1_?.yga`. `NativeHelpKey` nomeia cada chave pelo
+comentário Shift-JIS do manifesto (decodificado em cp932) e pela imagem inglesa; a chave 4 é
+`help05_e.yga`, "Activation conditions have not been met.". O Core expõe motivos de recusa
+(`DemoDuel.Refusal`, `RefusalReason`) a partir do mesmo estado das regras; o App só mapeia motivo →
+chave. Um clique que não inicia nada (mão sem ação, carta setada sem comando nem seleção, monstro
+próprio sem mudança de posição ou ataque) guarda a ocorrência; o aviso fica enquanto o ponteiro está
+nela e o motivo persiste. A altura (38) é validada para todas; a largura varia por mensagem.
+Conferido no App (scratch/help, entrada liberada só na captura): chaves 1, 2 e 4. Pendentes: produtores
+de 10, 13, 14, 15, 16 e 21; ordem nativa entre motivos (inferida); captura nativa.
+
 ## V30 — Vija / Destiny Board (004584C0)
 
 <a id="v30"></a>

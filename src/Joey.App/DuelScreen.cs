@@ -391,7 +391,7 @@ static partial class Game
         if (PointerPressed(MouseButton.Left))
         {
             if (HandActionEnabled(hoverHand)) UseHandAction(hoverHand);
-            else RequestTributeHelp(hoverHand);
+            else RequestHelp(DuelZone.Hand, hoverHand);
         }
         return true;
     }
@@ -613,6 +613,7 @@ static partial class Game
                                 AskDirectAttack(zone);
                         }
                         else if (!own && monster is not null) CommitHumanAttack(zone);
+                        else if (own && monster is not null) RequestHelp(DuelZone.Monster, zone);
                     }
                     else if (own && monster != null && UsesMonsterEffect(zone))
                     {
@@ -621,7 +622,7 @@ static partial class Game
                     }
                     else if (own && monster != null)
                     {
-                        duel.TryQueueChangePosition(zone, out message);
+                        if (!duel.TryQueueChangePosition(zone, out message)) RequestHelp(DuelZone.Monster, zone);
                         monsterPositionRequest = -1;
                     }
                 }
@@ -639,6 +640,7 @@ static partial class Game
                         TryQueuedFixedSpell(DuelZone.SpellTrap, zone, out message);
                     else
                         duel.TryBeginQueuedFusionSelection(DuelZone.SpellTrap, zone, out message);
+                    if (ClickStartedNothing()) RequestHelp(DuelZone.SpellTrap, zone);
                 }
             }
         }
