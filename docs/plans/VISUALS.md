@@ -1031,6 +1031,22 @@ Inferido/pendente: o sprite de cada metade da virada (`0041F2E0` com argumento 0
 não foi decodificado; usamos o verso enquanto a face passa de 0x80); a revelação do defensor em batalha
 não emite `MonsterPositionChanged` e segue instantânea; sem pareamento quadro a quadro com o original.
 
+## V44 — Janela nativa de cara ou coroa (tipo 7)
+
+<a id="v44"></a>
+
+Evidência estática (30/11/2026, docs/evidence/c06-time-wizard.txt, v-coin-dialog.txt): o resolvedor de
+Time Wizard `005835F0` (estado 0x80) mostra dlg 0x38 e chama `005BF9A0(7, 0)` para o humano; a CPU
+sorteia a chamada (`005BDDB0(2)`). O despacho de UI (p002-ui-dispatch.txt) cria o tipo 7 com
+`004409F0`: objeto de 0x17C bytes, vtable final `005DAE18`, lê `data\J\duel\effect\coin.txt` (o banco
+de moedas) e ajusta a altura com `00488140(max(largura, 200), altura + 0x32)`. Os rótulos "Heads" e
+"Tails" existem no DAT (dlg 0x12C/0x12D). No estado 0x7F a moeda E0 recebe bits = (resultado == 0) e
+highlight = (chamada == 0).
+
+Provisório: a decisão `CoinCall` é apresentada na caixa sim/não da V33 com o texto
+"Coin-toss Selection: Heads?" (sim chama cara). Pendente: Update/Draw da vtable `005DAE18`, qual botão é
+o valor 0 (inferido: cara) e comparação com o original.
+
 ## V33 — Prompt nativo de ativação (sim/não)
 
 O App mostra a pergunta de ativação (C06/A10) num painel provisório. No

@@ -533,6 +533,8 @@ public sealed partial class DemoDuel
                     return new(CommandOutcome.Applied);
                 case RollDieCommand die:
                     return duel.RollEffectDie(die);
+                case TossCoinCommand coin:
+                    return duel.TossEffectCoin(coin);
                 case ActivateTemporaryStatCommand temporaryStat:
                     return ActivateTemporaryStat(temporaryStat, followups);
                 case ResolveTemporaryStatCommand temporaryStatResult:

@@ -137,6 +137,9 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public bool CanSpecialSummon => !Board.SummonsLocked[Owner];
     public EffectStep SkipNextStandbyPhase(int side) => new SkipNextStandbyPhase(side);
     public RollDie RollDie() => new(Owner);
+
+    /// <summary>This card's owner calls a coin toss; see <see cref="CallCoinToss.CalledRight"/>.</summary>
+    public CallCoinToss CallCoinToss() => new(Owner);
     public EffectStep ChangePosition(FieldMonster monster) => new ChangePosition(monster);
     public EffectStep TakeControlUntilEndOfTurn(FieldMonster monster) => new TakeControlUntilEndOfTurn(monster, Owner);
     public EffectStep GiveControl(FieldMonster monster, int side) => new GiveControl(monster, side);

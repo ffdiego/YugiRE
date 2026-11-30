@@ -189,6 +189,16 @@ public sealed record RollDie(int Side) : EffectStep
 }
 
 /// <summary>
+/// <paramref name="Side"/> calls Heads or Tails (pauses; native dlg 0x38), then one coin is tossed
+/// over the source's zone (native coin bank 0xE0). After it lands, <see cref="CalledRight"/> holds
+/// whether the call was right.
+/// </summary>
+public sealed record CallCoinToss(int Side) : EffectStep
+{
+    public bool CalledRight { get; internal set; }
+}
+
+/// <summary>
 /// Ask <paramref name="Side"/> whether to pay <paramref name="Amount"/> Life Points (pauses).
 /// Not offered when the payment would leave them at 0 or less; see <see cref="Accepted"/>.
 /// </summary>

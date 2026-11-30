@@ -21,6 +21,8 @@ internal sealed record SkipNextStandbyPhaseCommand(int Side) : DuelCommand(Side)
 internal sealed record CardsDrawnCommand(int Side, int Count) : DuelCommand(Side);
 /// <summary>Roll the die of a card effect; the region is the source's S/T zone + 5 (native 0058CAF1 → 005B9170).</summary>
 internal sealed record RollDieCommand(int Side, int Region, RollDie Step) : DuelCommand(Side);
+/// <summary>Heads is call 0 (the first button, dlg 0x12C).</summary>
+internal sealed record TossCoinCommand(int Side, int Region, int Call, CallCoinToss Step) : DuelCommand(Side);
 internal sealed record ScheduleEndPhaseDestructionCommand(int Side, CardTarget Target) : DuelCommand(Side);
 internal sealed record EndPhaseDestroyCommand(int Side, CardTarget Target, int ExpectedTurn) : DuelCommand(Side);
 internal sealed record EndPhaseTokenCommand(int Side, CardTarget Source, int ExpectedTurn) : DuelCommand(Side);
@@ -265,6 +267,17 @@ public sealed partial class DemoDuel
                     var dieCommand = new RollDieCommand(roll.Side, DieRegion(source), roll);
                     if (commands.Count > 0) return new(commands, flushed => new([dieCommand], Resume()));
                     return new([dieCommand], Resume());
+                case CallCoinToss coin:
+                    var call = new PendingEffectDecision(++nextEffectDecisionId, coin.Side, source,
+                        EffectDecisionKind.CoinCall, 0, Turn);
+                    return new(commands, flushed => new([], answer =>
+                    {
+                        var called = answer ?? EffectDecisionAnswer.Accept;
+                        effectDecisionHistory.Add(new(call.Id, coin.Side, call.Kind, called, Turn, Life[coin.Side], Life[coin.Side]));
+                        // The coin only lands: later steps run after it (one visible change per command).
+                        return new([new TossCoinCommand(coin.Side, CoinRegion(source),
+                            called == EffectDecisionAnswer.Accept ? 0 : 1, coin)], Resume());
+                    }, call));
                 case ChooseMonster choose:
                     var options = ChoiceOptions(choose);
                     if (options.Count == 0) { choose.Chosen = null; continue; }
@@ -411,6 +424,28 @@ public sealed partial class DemoDuel
         for (int slot = 0; slot < 5; slot++)
             if (ReferenceEquals(Spells[side, slot], card)) return slot + 5;
         throw new InvalidOperationException("A die is rolled only by a card in a Spell & Trap zone.");
+    }
+
+    // A coin lands over the source's field zone: Monster Zones 0-4, Spell & Trap Zones 5-9.
+    private int CoinRegion(Card card)
+    {
+        for (int side = 0; side < 2; side++)
+        for (int slot = 0; slot < 5; slot++)
+        {
+            if (ReferenceEquals(Monsters[side, slot], card)) return slot;
+            if (ReferenceEquals(Spells[side, slot], card)) return slot + 5;
+        }
+        throw new InvalidOperationException("A coin is tossed only by a card on the field.");
+    }
+
+    // Native 005835F0 state 0x7F: result = random(2), right when it equals the call; coin bank E0 with
+    // count 1, bits = (result == 0), highlight = (call == 0).
+    internal CommandResult TossEffectCoin(TossCoinCommand command)
+    {
+        int result = effectRandom.Next(2);
+        command.Step.CalledRight = result == command.Call;
+        CoinTossed?.Invoke(new(command.Side, command.Region, 1, result == 0 ? 1u : 0u, command.Call == 0 ? 1 : 0));
+        return new(CommandOutcome.Applied, $"Coin {(result == 0 ? "heads" : "tails")}, called {(command.Call == 0 ? "heads" : "tails")}.");
     }
 
     internal CommandResult RollEffectDie(RollDieCommand command)

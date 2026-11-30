@@ -751,6 +751,11 @@ de ação.
   recebe `BattlePhaseEndDestructionModifier`, destruído ao sair da Battle Phase (antes do Goblin Attack
   Force; também quando o turno termina na Battle Phase). A CPU passa a usar as duas. Roteiro
   scratch/c06-reborn/sword.txt.
+- Time Wizard (30/11/2026): passo genérico `CallCoinToss` (decisão `CoinCall`, Aceitar = Cara; comando
+  `TossCoinCommand` lança a moeda nativa E0 sobre a zona da fonte: count 1, bits = resultado 0,
+  highlight = chamada 0, como 005835F0 estado 0x7F). Acerto destrói os monstros do oponente; erro
+  destrói os próprios e causa metade da soma do ATK. A chamada humana usa o sim/não provisório até a V44.
+  Roteiro scratch/c06-reborn/wizard.txt.
 - Custo de ataque: a execução da declaração não reconfere o custo já pago (antes, pagar o último
   outro monstro ou deixar PV abaixo do custo rejeitava o ataque).
 - Banir do campo: `Destroy`/`DestroySpellTrap` com `Banish` (sem evento de cemitério) e

@@ -378,6 +378,8 @@ internal static class DuelCommandValidation
                 break;
             case RollDieCommand die when die.Region is >= 5 and <= 9:
                 break;
+            case TossCoinCommand coin when coin.Region is >= 0 and <= 9 && coin.Call is 0 or 1:
+                break;
             case ActivateTemporaryStatCommand modifier when modifier.ExpectedTurn > 0:
                 Target(modifier.Source, modifier.Side, DuelZone.Hand, DuelZone.SpellTrap);
                 Target(modifier.Target, modifier.Target.Side, DuelZone.Monster);

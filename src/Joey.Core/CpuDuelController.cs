@@ -66,6 +66,7 @@ public sealed class CpuDuelController
         card.Defense > card.Attack;
 
     // A CPU-owned queue decision must not wait for a human preference or click.
+    // A coin call is Heads (native CPU calls at random: 005835F0 state 0x80).
     // It answers the opponent's activations but does not chain onto its own.
     public static EffectDecisionAnswer DecideOptionalEffect(DemoDuel duel, PendingEffectDecision request) =>
         request.Kind == EffectDecisionKind.SummonPosition
@@ -73,7 +74,7 @@ public sealed class CpuDuelController
         request.Prompt is { Event: ActivationPromptEvent.ChainLink, Actor: var linked } && linked == request.Owner
             ? EffectDecisionAnswer.Decline :
         request.Kind is EffectDecisionKind.ActivateCard or EffectDecisionKind.PayLifePointsForRevival or
-            EffectDecisionKind.OptionalEffect
+            EffectDecisionKind.OptionalEffect or EffectDecisionKind.CoinCall
             ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline;
 
     /// <summary>

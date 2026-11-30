@@ -179,6 +179,27 @@
       ]
     },
     {
+      "id": "monster.effect.time-wizard",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Ignition, once per turn in its controller's Main Phase while the opponent has a monster: call a coin toss (CallCoinToss)",
+        "Right call: every opposing monster is destroyed; wrong call: every own monster is destroyed and its controller takes half their total ATK as damage"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        15
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/TimeWizard.cs",
+        "src/Joey.Core/Effects/CardActivation.cs",
+        "docs/evidence/c06-time-wizard.txt"
+      ],
+      "limitations": [
+        "Native 0057F240/005835F0. The human calls through a provisional yes/no prompt (Heads = yes) until the native coin-call window (type 7, V44) is ported; the CPU always calls Heads (native: random). Heads as call 0 is inferred. The Dark Sage follow-up (state 0x78) is not modelled. Lab script scratch/c06-reborn/wizard.txt on 2026-11-30; no native comparison."
+      ]
+    },
+    {
       "id": "monster.fusion-material-substitute",
       "kind": "Monster",
       "subtype": "Effect",

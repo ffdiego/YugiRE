@@ -1,0 +1,191 @@
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+TRANSIENT FUNCTION 005835f0
+TRANSIENT FUNCTION 0057f240
+FUNCTION FUN_005835f0 @005835f0
+ CALLER 005ed0ac null
+
+int FUN_005835f0(int param_1)
+
+{
+  ushort uVar1;
+  undefined2 uVar2;
+  uint uVar3;
+  int iVar4;
+  int iVar5;
+  undefined4 uVar6;
+  uint uVar7;
+  ushort *puVar8;
+  undefined2 extraout_var;
+  undefined2 extraout_var_00;
+  undefined2 extraout_var_01;
+  int iVar9;
+  int iVar10;
+  undefined1 auStack_200 [256];
+  undefined1 auStack_100 [256];
+  
+  if ((*(byte *)(param_1 + 4) & 4) != 0) {
+switchD_00583629_caseD_62:
+    return 0;
+  }
+  uVar2 = (undefined2)(DAT_00a55c88._2_1_ - 0x5f >> 0x10);
+  switch(DAT_00a55c88._2_1_) {
+  case 0x5f:
+    puVar8 = (ushort *)FUN_0040cab0();
+    uVar2 = FUN_004022e0(*puVar8 & 0xfff);
+    iVar4 = FUN_00576050(*(byte *)(param_1 + 2) & 1,uVar2);
+    if (iVar4 != 0) {
+      FUN_005b9170(CONCAT22(extraout_var,*(ushort *)(param_1 + 2)) << 0xf | 0x1f,uVar2,
+                   *(undefined1 *)(&DAT_00a55d68 + (*(ushort *)(param_1 + 2) & 1) * 0x6a2),0);
+      FUN_005b9170(CONCAT22(extraout_var_00,*(short *)(param_1 + 2) << 0xf) | 0x60,0,0,0);
+    }
+    break;
+  case 0x60:
+    FUN_0040c940(*(byte *)(param_1 + 2) & 1,6,0x4b2,0);
+    return 0x5f;
+  case 0x61:
+    iVar4 = FUN_00599e30(*(byte *)(param_1 + 2) & 1,0x4b2,0);
+    if (0 < iVar4) {
+      FUN_005bf800(0x3c);
+      return 0x60;
+    }
+    break;
+  default:
+    goto switchD_00583629_caseD_62;
+  case 99:
+    iVar4 = FUN_0040cac0();
+    if (iVar4 == 1) {
+      uVar6 = FUN_0040cab0();
+      uVar6 = FUN_0056d100(*(byte *)(param_1 + 2) & 1,uVar6);
+      uVar6 = FUN_0040cab0(1,1,0xb,uVar6);
+      FUN_005adb10(*(byte *)(param_1 + 2) & 1,uVar6);
+      return 0x61;
+    }
+    iVar4 = FUN_0040cac0();
+    if (iVar4 == 2) {
+      uVar6 = FUN_0040cab0(1,1,0xd,*(byte *)(param_1 + 2) & 1);
+      FUN_005adb10(*(byte *)(param_1 + 2) & 1,uVar6);
+    }
+    return 0x61;
+  case 100:
+    FUN_0040c940(*(byte *)(param_1 + 2) & 1,6,0xf,0);
+    return 99;
+  case 0x6d:
+    iVar4 = FUN_005aa440(0xf000f0);
+    uVar3 = DAT_00a55044;
+    if (iVar4 != 0) {
+      iVar4 = DAT_00a5504c + DAT_00a55048;
+      uVar7 = DAT_00a55044 & 1;
+      uVar1 = *(ushort *)(&DAT_00a55d74 + uVar7 * 0x351 + iVar4 * 0x24);
+      iVar9 = FUN_0056a140(*(byte *)(param_1 + 2) & 1,DAT_00a55044,iVar4);
+      if ((iVar9 != 0) &&
+         ((uVar3 == (*(byte *)(param_1 + 2) & 1) ||
+          (((&DAT_00a55d7a)[iVar4 * 0x90 + uVar7 * 0xd44] & 2) != 0)))) {
+        uVar6 = FUN_00402460(0x22);
+        iVar9 = FUN_005674e0(uVar1 & 0xfff,uVar6);
+        if ((iVar9 != 0) && (iVar9 = FUN_005aa480(), iVar9 != 0)) {
+          FUN_00577b30(uVar3,iVar4);
+          return 100;
+        }
+      }
+    }
+    return (-(uint)((DAT_00a54e54 & 0x102) != 0) & 10) + 0x6d;
+  case 0x77:
+    if (DAT_00a558b4 != 0) {
+      uVar6 = FUN_00402460(0x22);
+      uVar6 = FUN_00402290(uVar6);
+      FUN_005bdf40(auStack_200,0x13,uVar6);
+      FUN_005bf800(auStack_200);
+      return 0x6d;
+    }
+    break;
+  case 0x78:
+    if (((DAT_00a54e5c >> 1 & 3) >> (*(byte *)(param_1 + 2) & 1) & 1) == 0) {
+      uVar6 = FUN_00402460(0x22);
+      uVar6 = FUN_00402290(uVar6);
+      FUN_005bdf40(auStack_100,0x39,uVar6);
+      uVar6 = FUN_00402460(0x4b2);
+      uVar6 = FUN_00402290(uVar6);
+      FUN_005bdf40(auStack_200,auStack_100,uVar6);
+      FUN_005bf800(auStack_200);
+      FUN_005bf9a0(1,0);
+      return 0x77;
+    }
+    DAT_00a558b4 = 0;
+    return CONCAT22(uVar2,0x77);
+  case 0x7f:
+    uVar3 = FUN_005bddb0(2);
+    FUN_005b9170(CONCAT22((short)(uVar3 >> 0x10),*(undefined2 *)(param_1 + 2)) << 0xf | 0xe0,
+                 CONCAT22(extraout_var_01,DAT_00a558b4),uVar3,
+                 (byte)*(undefined2 *)(param_1 + 2) >> 1 & 0x1f);
+    if (uVar3 == DAT_00a558b4) {
+      FUN_00576940(param_1,0x1f << ((*(byte *)(param_1 + 2) & 1) * -0x10 + 0x10 & 0x1f));
+      iVar4 = FUN_0056a000(*(byte *)(param_1 + 2) & 1);
+      if (((((0 < iVar4) && (iVar4 = FUN_00599e30(*(byte *)(param_1 + 2) & 1,0xf,0), 0 < iVar4)) &&
+           (iVar4 = FUN_00570b40(*(byte *)(param_1 + 2) & 1), iVar4 != 0)) &&
+          (iVar4 = FUN_005699c0(0x58a), iVar4 == 0)) &&
+         (((iVar4 = FUN_005699a0(*(byte *)(param_1 + 2) & 1,0x22), iVar4 != 0 ||
+           (iVar4 = FUN_005699a0(*(byte *)(param_1 + 2) & 1,0x4ba), iVar4 != 0)) ||
+          (iVar4 = FUN_005699a0(*(byte *)(param_1 + 2) & 1,0x7f2), iVar4 != 0)))) {
+        return 0x78;
+      }
+    }
+    else {
+      iVar9 = 0;
+      iVar4 = 0;
+      iVar10 = 0;
+      do {
+        uVar3 = *(byte *)(param_1 + 2) & 1;
+        if ((*(uint *)((int)&DAT_00a55d74 + uVar3 * 0xd44 + iVar10) & 0xfff) != 0) {
+          iVar5 = FUN_0056f690(uVar3,iVar4);
+          iVar9 = iVar9 + iVar5;
+        }
+        iVar10 = iVar10 + 0x90;
+        iVar4 = iVar4 + 1;
+      } while (iVar10 < 0x2d0);
+      FUN_00576940(param_1,0x1f << ((*(byte *)(param_1 + 2) & 1) << 4));
+      uVar6 = FUN_005be070(iVar9);
+      FUN_005784e0(*(byte *)(param_1 + 2) & 1,uVar6);
+    }
+    return 10;
+  case 0x80:
+    FUN_005b9170(CONCAT22(uVar2,*(undefined2 *)(param_1 + 2)) << 0xf | 0x94,
+                 (byte)*(undefined2 *)(param_1 + 2) >> 1 & 0x1f,0,0);
+    if (((DAT_00a54e5c >> 1 & 3) >> (*(byte *)(param_1 + 2) & 1) & 1) == 0) {
+      FUN_005bf800(0x38);
+      FUN_005bf9a0(7,0);
+      return 0x7f;
+    }
+    DAT_00a558b4 = FUN_005bddb0(2);
+    return 0x7f;
+  }
+  return 10;
+}
+
+
+FUNCTION FUN_0057f240 @0057f240
+ CALLER 005ed0b4 null
+
+undefined4 FUN_0057f240(int param_1,undefined4 param_2,int param_3)
+
+{
+  uint *puVar1;
+  uint uVar2;
+  int iVar3;
+  
+  if ((param_3 == 0) &&
+     (uVar2 = *(ushort *)(param_1 + 2) & 1,
+     ((&DAT_00a55d7b)[uVar2 * 0xd44 + (*(ushort *)(param_1 + 2) >> 1 & 0x1f) * 0x90] & 2) != 0)) {
+    iVar3 = 0;
+    puVar1 = &DAT_00a55d74 + (-uVar2 - 1 & 1) * 0x351;
+    do {
+      if ((*puVar1 & 0xfff) != 0) {
+        return 1;
+      }
+      iVar3 = iVar3 + 1;
+      puVar1 = puVar1 + 0x24;
+    } while (iVar3 < 5);
+  }
+  return 0;
+}
+
+
