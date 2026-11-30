@@ -33,6 +33,19 @@ public sealed partial class DemoDuel
         FieldRuleSources().Any(source => source.Behavior.FieldRules.Any(effect =>
             effect.Rule == rule && Affects(effect, source.Owner, side)) && SourceInEffect(source));
 
+    /// <summary>
+    /// The face-up monster in <paramref name="side"/>'s zone cannot be chosen by a targeted card that
+    /// checks the shield (native 0056C510: face-up, in a Monster Card Zone, of the shielded Type).
+    /// </summary>
+    internal bool TargetShielded(int side, int zone)
+    {
+        if (side is < 0 or > 1 || zone is < 0 or >= 5 || Monsters[side, zone] is not { } monster || MonsterFaceDown[side, zone])
+            return false;
+        return FieldRuleSources().Where(SourceInEffect).Any(source => source.Behavior.FieldRules.Any(effect =>
+            effect.Rule == FieldRule.ShieldTypeFromTargeting && Affects(effect, source.Owner, side) &&
+            effect.MonsterType == monster.ClassCode));
+    }
+
     /// <summary>Traps cannot be activated by <paramref name="side"/>.</summary>
     internal bool TrapsCannotBeActivated(int side) => FieldRuleActive(FieldRule.CannotActivateTraps, side);
 

@@ -27,3 +27,15 @@ public sealed class RoyalCommand : TrapCard
 {
     public override IReadOnlyList<FieldRuleEffect> FieldRules { get; } = [new(FieldRule.NegateFlipEffects)];
 }
+
+// "All Dragon-Type monsters cannot be targeted by Spell Cards, Trap Cards, or other effects that
+// specifically designate a target." The original applies it only where 0056C510 is called: the Equip
+// Spells' candidate filter, Blast Juggler and De-Fusion (a face-up "Lord of D." on either field, 005699C0).
+[CardId(740)]
+public sealed class LordOfD : EffectMonster
+{
+    private const int Dragon = 1;
+
+    public override IReadOnlyList<FieldRuleEffect> FieldRules { get; } =
+        [new(FieldRule.ShieldTypeFromTargeting) { MonsterType = Dragon }];
+}

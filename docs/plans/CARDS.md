@@ -722,6 +722,10 @@ de ação.
 - Chimera the Flying Mythical Beast (30/11/2026): `DuelEventView.Destroyed`/`EffectContext.Destroyed`
   (destruição em batalha ou por efeito, não Tributo/material); revive Gazelle ou Berfomet pela janela
   V42. Roteiro scratch/lock/chimera.txt.
+- Lord of D. (30/11/2026): regra de campo genérica `ShieldTypeFromTargeting` (com `MonsterType`). No
+  original a proteção (0056C510) só é consultada pelo filtro de alvo das Equip Spells (0057A470), por
+  Blast Juggler e por De-Fusion; outros alvos (Change of Heart etc.) ignoram Lord of D. O sandbox aplica
+  ao guard genérico das equipagens. Roteiro scratch/lock/lordofd.txt.
 - Custo de ataque: a execução da declaração não reconfere o custo já pago (antes, pagar o último
   outro monstro ou deixar PV abaixo do custo rejeitava o ataque).
 - Banir do campo: `Destroy`/`DestroySpellTrap` com `Banish` (sem evento de cemitério) e

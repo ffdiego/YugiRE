@@ -701,7 +701,7 @@ public sealed partial class DemoDuel
         return new(player, zone, card?.Index ?? 0, card?.Id ?? 0, !MonsterFaceDown[player, zone],
             equipmentContextResolved ? (byte)(card?.ClassCode ?? 0) : null,
             equipmentContextResolved ? (byte)((card?.Properties ?? 0) >> 29) : null,
-            equipmentContextResolved ? true : null);
+            equipmentContextResolved ? !TargetShielded(player, zone) : null);
     }
     public NativeAiResult<bool> EquipmentEligibility(int index, int targetPlayer, int targetZone)
     {

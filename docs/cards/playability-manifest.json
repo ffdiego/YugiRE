@@ -4025,6 +4025,25 @@
       ]
     },
     {
+      "id": "monster.effect.lord-of-d",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "While face-up, face-up Dragons on either field cannot be chosen by Equip Spells (field rule ShieldTypeFromTargeting)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        740
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/FieldRuleCards.cs",
+        "src/Joey.Core/DemoFieldRules.cs"
+      ],
+      "limitations": [
+        "Native 0056C510 (face-up monster in a Monster Card Zone, current Type Dragon, a face-up Lord of D. 0x2E4 via 005699C0) is called only by the Equip Spells' candidate filter 0057A470, Blast Juggler 0057A630 and De-Fusion 0057C3B0; the original does not protect Dragons from other targeted cards, and neither does the sandbox. Blast Juggler and De-Fusion are not implemented yet. Lab script scratch/lock/lordofd.txt on 2026-11-30; no native comparison."
+      ]
+    },
+    {
       "id": "spell.summon.flute-of-summoning-dragon",
       "kind": "Spell",
       "subtype": "Normal",
