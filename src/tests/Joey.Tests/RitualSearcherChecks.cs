@@ -1,6 +1,6 @@
 using Joey.Core;
 
-internal static class RitualSearcherChecks
+internal static class SummonSearcherChecks
 {
     private static Card Monster(ushort id, int index, int atk = 800, int def = 900,
         int level = 4) =>

@@ -3296,6 +3296,42 @@
         "Offered only when activatable: after events in the opponent's turn, at the opponent's attack declaration, and at its owner's own attack declaration (maintainer observation of the original; see native-activation-prompt-events). Also offered before the opponent ends their turn or Battle Phase (dlg 0xFB/0x110). No chains.",
         "The target monster is chosen before the cards to banish (same outcome); no native comparison."
       ]
+    },
+    {
+      "id": "monster.summon.search-named-card",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "On Normal/Tribute Summon (not Special), may add 1 \"Gazelle the King of Mythical Beasts\" from the Deck to the hand, then shuffle"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1240
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/SummonSearcher.cs"
+      ],
+      "limitations": [
+        "SummonSearcher base shared with Sonic Bird and Senju (A10). App capture scratch/c06/riry on 2026-11-30. No native comparison."
+      ]
+    },
+    {
+      "id": "spell.riryoku-attack-transfer",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "mechanics": [
+        "Pick 2 different face-up monsters on activation; halve the first one's ATK and add that amount to the second"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1181
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/Riryoku.cs"
+      ],
+      "limitations": [
+        "The DAT text gives no duration; the change lasts until the end of the turn (era ruling). The halved amount uses the ATK at activation. App capture scratch/c06/riry on 2026-11-30. No native comparison."
+      ]
     }
   ]
 }

@@ -555,6 +555,8 @@ de ação.
   #2) passaram a Done. As limitações antigas diziam que não ativavam ao serem
   atacados; hoje ativam (`IsBattleFlipPilot` aceita qualquer `FlipMonster`),
   conferido no App com Greenkappa e Immortal.
+- Novas classes: Berfomet (1240, base `SummonSearcher`, antes `RitualSearcher`)
+  e Riryoku (1181, dois alvos na ativação). Conferidas no App.
 - Pendente:
   - as outras magias rápidas, que seguem no caminho legado;
   - efeitos de monstro como elos (Maryokutai);
