@@ -1,0 +1,52 @@
+namespace Joey.LookAndFeel;
+
+/// <summary>
+/// Pile thickness of the pile Draw 0043C980 (Deck, Graveyard and the third pile).
+/// The step is min((n - 1) / 4, 10) (0043C870 keeps the same value). With d = 10 - step,
+/// the pile draws from duel/card/deck.txt: deck_shadow.bmp at alpha 0x80, then the
+/// side band of deck.bmp (120x82: the left half for piles right of x = 400, the right
+/// half for piles left of it), then the top card with its centre shifted by the step.
+/// Every rectangle below was logged under Proton at 0043CBAD/0043CC0C/0043CCAA/0043CD0B
+/// (probe 85) for counts 1 and 35-42 on both sides.
+/// </summary>
+public static class NativePileStack
+{
+    public const string Manifest = @"j\duel\card\deck.txt";
+    public const string Side = @"j\duel\card\deck.bmp";
+    public const string Shadow = @"j\duel\card\deck_shadow.bmp";
+    public const int MaxStep = 10;
+    public const int ShadowAlpha = 0x80;
+    public const int CardWidth = 50;
+    public const int CardHeight = 72;
+    // 0043CAFB picks the blits by left edge > 0x190; 0043CD2C shifts the top card
+    // right when its centre is >= 0x190, left otherwise.
+    public const int SplitX = 0x190;
+
+    public static int Step(int count) => count <= 0 ? 0 : count < 40 ? (count - 1) / 4 : MaxStep;
+
+    /// <summary>The blits under the top card, in native order, and the top card centre.</summary>
+    public static NativePileStackFrame Compose(CardPoint center, int count)
+    {
+        if (count <= 0) throw new ArgumentOutOfRangeException(nameof(count));
+        int step = Step(count), d = MaxStep - step;
+        int left = center.X - CardWidth / 2, top = center.Y - CardHeight / 2;
+        var topCenter = new CardPoint(center.X >= SplitX ? center.X + step : center.X - step, center.Y - step);
+        if (left <= SplitX)
+            return new(
+                new(new(0, 0, 60 - d, 82 - d), new(left, top)),
+                new(new(60, 0, 60 - d, 82 - d), new(left - MaxStep + d, top - MaxStep + d)),
+                topCenter);
+        return new(
+            new(new(0, 62 + d, 60 - d, 20 - 2 * d), new(left, top + 62 + d)),
+            new(new(d, 0, 60 - d, 82 - d), new(left, top - MaxStep + d)),
+            topCenter);
+    }
+}
+
+/// <summary>One source crop and its destination top-left; an empty crop draws nothing.</summary>
+public readonly record struct NativePileBlit(CardBounds Source, CardPoint Destination)
+{
+    public bool IsEmpty => Source.Width <= 0 || Source.Height <= 0;
+}
+
+public readonly record struct NativePileStackFrame(NativePileBlit Shadow, NativePileBlit Side, CardPoint TopCenter);

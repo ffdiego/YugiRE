@@ -1120,11 +1120,31 @@ Implementado:
 - O glifo "1" do App é idêntico pixel a pixel ao do original na mesma
   âncora (`scratch/v33/pile`).
 
+V36.2 (29/11/2026): altura da pilha.
+- Degrau = min((n − 1) / 4, 10), o mesmo valor que `0043C870` guarda.
+- Com d = 10 − degrau, o Draw usa `duel/card/deck.txt`:
+  1. `deck_shadow.bmp` com alpha 0x80;
+  2. a faixa lateral de `deck.bmp` (120×82): metade esquerda para pilhas à
+     direita de x = 400, metade direita para as da esquerda (`0043CAFB`
+     compara a borda esquerda com 0x190);
+  3. a carta do topo, com o centro deslocado em (±degrau, −degrau); o sinal
+     de X vem de `0043CD2C` (centro ≥ 0x190 desloca para a direita);
+  4. a contagem, ancorada no centro sem deslocamento.
+- A sonda 85 (`scripts/regression/85-wine-pile-stack-blits.gdb`) registrou
+  os retângulos de cada blit para as contagens 1 e 35–42 nos dois lados.
+  `NativePileStack` reproduz todos.
+- As pilhas do adversário são desenhadas giradas 180°, e o cemitério mostra
+  a carta do topo virada para cima, como no original.
+- Comparação com o quadro nativo no deck do adversário (mesmo degrau 8):
+  geometria igual, desvio máximo de 23 níveis por canal e 92% dos pixels
+  idênticos depois de quantizar para RGB565 (`scratch/v33/stack2`).
+
 Pendente:
-- A altura da pilha: `0043C870` calcula um degrau min((n − 1) / 4, 10)
-  para as regiões 12–14, e o original desenha as bordas empilhadas. O App
-  ainda desenha uma carta só.
+- Os 8% restantes, provavelmente o arredondamento da mistura da sombra
+  na superfície de 16 bits.
 - O fade de entrada (modo 6), que escala a contagem exibida.
+- O destino das viagens de compra e de ida ao cemitério ainda é o centro
+  sem deslocamento; a carta pode saltar até 10 px ao pousar.
 
 Status: `Parcial`.
 

@@ -234,6 +234,23 @@ internal static class LookAndFeelChecks
               NativePileCount.Passes(new(760, 460), 0, 66, 8).Length == 0,
             "V36 pile counts: right edge at centre X + 7, top at the card's bottom edge, 7 px advance, none when empty");
 
+        // 0043C980 pile stack, rectangles logged by probe 85.
+        var farFull = NativePileStack.Compose(new(290, 140), 42);
+        var farNine = NativePileStack.Compose(new(290, 140), 39);
+        var nearEight = NativePileStack.Compose(new(760, 460), 36);
+        var nearOne = NativePileStack.Compose(new(760, 366), 1);
+        check(NativePileStack.Step(1) == 0 && NativePileStack.Step(36) == 8 && NativePileStack.Step(39) == 9 &&
+              NativePileStack.Step(40) == 10 &&
+              farFull.Shadow == new NativePileBlit(new(0, 0, 60, 82), new(265, 104)) &&
+              farFull.Side == new NativePileBlit(new(60, 0, 60, 82), new(255, 94)) &&
+              farNine.Side == new NativePileBlit(new(60, 0, 59, 81), new(256, 95)) &&
+              farFull.TopCenter == new CardPoint(280, 130) &&
+              nearEight.Shadow == new NativePileBlit(new(0, 64, 58, 16), new(735, 488)) &&
+              nearEight.Side == new NativePileBlit(new(2, 0, 58, 80), new(735, 416)) &&
+              nearEight.TopCenter == new CardPoint(768, 452) &&
+              nearOne.Shadow.IsEmpty && nearOne.Side == new NativePileBlit(new(10, 0, 50, 72), new(735, 330)),
+            "V36 pile stack: native step, shadow and side crops, and the shifted top card");
+
         // Native 004194D0 and number.txt: one 11-column default atlas,
         // two 10-column modified atlases; the slash is glyph index 10.
         string fieldManifest = "duel_fontm.bmp 11\n" +

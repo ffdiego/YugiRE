@@ -347,27 +347,43 @@ static partial class Game
         for (int player = 0; player < 2; player++)
         {
             bool near = player == ViewPlayer;
-            DrawPile(NativeDuelLayout.GraveBounds(near), VisibleGraveCount(player), "GRAVE");
-            DrawPile(NativeDuelLayout.DeckBounds(near), VisibleDeckCount(player), "DECK");
+            int graves = VisibleGraveCount(player);
+            DrawPile(NativeDuelLayout.GraveBounds(near), graves, "GRAVE", near,
+                graves > 0 ? duel.Graveyard(player)[graves - 1] : null);
+            DrawPile(NativeDuelLayout.DeckBounds(near), VisibleDeckCount(player), "DECK", near, null);
         }
     }
 
-    static void DrawPile(CardBounds bounds, int count, string label)
+    static void DrawPile(CardBounds bounds, int count, string label, bool near, Card? faceUpTop)
     {
         if (duelDebug)
         {
             Raylib.DrawRectangleLinesEx(ToRectangle(bounds), 1, Color.Gray);
             Label(label, bounds.X + 2, bounds.Y - 12, 10, Color.Gray);
         }
-        // 0043C980: an empty pile draws nothing; otherwise the count follows the pile.
+        // 0043C980: an empty pile draws nothing; otherwise shadow, side band, the
+        // shifted top card, then the count from the unshifted centre.
         if (count <= 0) return;
-        DrawCardBack(bounds.X, bounds.Y, bounds.Width, bounds.Height);
-        var font = graphics.CornerKeyedBitmapTexture(NativePileCount.FontResource);
         var center = new CardPoint(bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2);
+        var stack = NativePileStack.Compose(center, count);
+        if (!stack.Shadow.IsEmpty)
+            DrawPileBlit(graphics.CornerKeyedBitmapTexture(NativePileStack.Shadow), stack.Shadow,
+                new Color(255, 255, 255, NativePileStack.ShadowAlpha));
+        if (!stack.Side.IsEmpty)
+            DrawPileBlit(graphics.CornerKeyedBitmapTexture(NativePileStack.Side), stack.Side, Color.White);
+        // The far side's piles are turned 180 degrees like its other cards.
+        var top = DuelCardLayout.BoardPortrait(stack.TopCenter);
+        if (faceUpTop is null) DrawCardBack(top.X, top.Y, top.Width, top.Height, degrees: near ? 0 : 180);
+        else DrawArtwork(faceUpTop, top.X, top.Y, top.Width, top.Height, degrees: near ? 0 : 180);
+        var font = graphics.CornerKeyedBitmapTexture(NativePileCount.FontResource);
         foreach (var pass in NativePileCount.Passes(center, count, font.Width, font.Height))
             Raylib.DrawTextureRec(font, ToRectangle(pass.Source),
                 new System.Numerics.Vector2(pass.Destination.X, pass.Destination.Y), Color.White);
     }
+
+    static void DrawPileBlit(Texture2D texture, NativePileBlit blit, Color tint) =>
+        Raylib.DrawTextureRec(texture, ToRectangle(blit.Source),
+            new System.Numerics.Vector2(blit.Destination.X, blit.Destination.Y), tint);
 
     static bool IncomingTransferInFlight(int player, int index, Card card) =>
         CanPlayCardEffects &&
