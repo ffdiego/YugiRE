@@ -3561,6 +3561,24 @@
       "limitations": [
         "Card class with OnStandbyPhaseInGraveyard and a yes/no question (optional effect). App capture scratch/c06/serpent on 2026-11-30; no native comparison."
       ]
+    },
+    {
+      "id": "monster.standby.unfriendly-amazon",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "In each of your Standby Phases, Tribute another monster you control, or this card is destroyed"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1431
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/TheUnfriendlyAmazon.cs"
+      ],
+      "limitations": [
+        "Card class on OnStandbyPhase. The Tribute is mandatory when possible. App capture scratch/c06/amazon on 2026-11-30; no native comparison."
+      ]
     }
   ]
 }
