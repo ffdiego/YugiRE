@@ -174,26 +174,6 @@ public sealed class CpuDuelController
                         selection, candidate?.SourceIndex, out m, ActionOrigin.Cpu), candidate?.Card);
                 return Idle(CpuStepStatus.Blocked, "Mandatory queued hand selection has no candidate.");
             }
-            if (duel.UsesQueuedFieldSelection(selection))
-            {
-                int free = Enumerable.Range(0, 5).Count(z => duel.Monsters[Player, z] is null);
-                var choices = selection.EligibleCards.OrderByDescending(c => CardValue(c.Card))
-                    .ThenBy(c => c.SourceIndex).Take(Math.Min(free, selection.MaxSelections)).ToArray();
-                var targets = new List<CardTarget>();
-                foreach (var choice in choices)
-                {
-                    if (!duel.TryCaptureQueuedFieldSelection(selection, choice.SourceIndex, out var target))
-                        return Idle(CpuStepStatus.Blocked, "Queued field selection occurrence changed.");
-                    targets.Add(target);
-                }
-                bool set = selection.MaySelectFaceDownDefense && choices.Length == 1 &&
-                    choices[0].Card.Defense > choices[0].Card.Attack;
-                bool faceUpDefense = duel.SelectionAsksPosition(selection) && choices.Length == 1 &&
-                    PrefersDefense(duel, Player, choices[0].Card);
-                return Act(CpuAction.Selection, (out string m) => duel.TrySubmitQueuedFieldSelection(
-                    selection, targets, set, out m, ActionOrigin.Cpu, faceUpDefense: faceUpDefense),
-                    choices.FirstOrDefault()?.Card);
-            }
             return Idle(CpuStepStatus.Blocked, "Unsupported card selection.");
         }
         bool DrawTurnCard(out string pending) => duel.TryQueueTurnDraw(out pending, ActionOrigin.Cpu);
@@ -237,7 +217,6 @@ public sealed class CpuDuelController
                         bool useLpSpell = lp is { } change && (duel.Life[Player] > -change.CasterDelta ||
                             change.JointDamage && duel.Life[1 - Player] <= -change.OpponentDelta);
                         if (!(useLpSpell ||
-                              candidate is { ClassCode: 22, Id: Joey.Cards.RevivalSpellEffects.MonsterReborn } ||
                               candidate.ClassCode == 22 && Joey.Cards.HandManipulationEffects.For(candidate.Id) is not null ||
                               duel.ShouldPlayAttackRestrictionSpell(Player, candidate) ||
                               candidate is { ClassCode: 21, Id: Joey.Cards.CountedAndContinuousEffects.DestinyBoard } ||

@@ -90,6 +90,10 @@ public sealed record ChooseFromZone(int Chooser, int Side, CardZone Zone, Func<C
     /// <summary>Only Graveyard cards destroyed in battle during this turn are offered.</summary>
     public bool OnlyDestroyedInBattleThisTurn { get; init; }
 
+    /// <summary>Both Graveyards in one list: <see cref="Side"/>'s first, then the other (Monster Reborn,
+    /// native 00599E30 case 0x3F0). Each pick's <see cref="ZoneCard.Side"/> says where it lies.</summary>
+    public bool BothSides { get; init; }
+
     /// <summary>The chooser also picks face-up Attack or face-down Defense; see <see cref="FaceDownDefense"/>.</summary>
     public bool OffersFaceDownDefense { get; init; }
     public bool FaceDownDefense { get; internal set; }

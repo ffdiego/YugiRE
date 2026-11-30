@@ -72,6 +72,10 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public ChooseFromZone ChooseFromGraveyard(Func<CardInfo, bool> filter, int min, int max, Func<CardInfo, int> cpuPrefers) =>
         new(Owner, Owner, CardZone.Graveyard, filter, min, max, cpuPrefers);
 
+    /// <summary>Let this card's owner pick cards from both Graveyards, their own listed first.</summary>
+    public ChooseFromZone ChooseFromBothGraveyards(Func<CardInfo, bool> filter, int min, int max, Func<CardInfo, int> cpuPrefers) =>
+        new(Owner, Owner, CardZone.Graveyard, filter, min, max, cpuPrefers) { BothSides = true };
+
     /// <summary>Let this card's owner pick cards from their own Deck.</summary>
     public ChooseFromZone ChooseFromDeck(Func<CardInfo, bool> filter, int min, int max, Func<CardInfo, int> cpuPrefers) =>
         new(Owner, Owner, CardZone.Deck, filter, min, max, cpuPrefers);
@@ -79,9 +83,10 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public EffectStep SpecialSummon(ZoneCard card, bool faceDownDefense = false) => new SpecialSummon(card, faceDownDefense);
 
     /// <summary>Special Summon in face-up Attack or Defense chosen by the summoning player (native 005ADB10);
-    /// with <paramref name="defenseFaceDown"/> the Defense option is face-down.</summary>
-    public EffectStep SpecialSummonAskingPosition(ZoneCard card, bool defenseFaceDown = false) =>
-        new SpecialSummon(card) { AsksPosition = true, DefenseFaceDown = defenseFaceDown };
+    /// with <paramref name="defenseFaceDown"/> the Defense option is face-down; <paramref name="toSide"/>
+    /// is the field it lands on (default: the side it is taken from).</summary>
+    public EffectStep SpecialSummonAskingPosition(ZoneCard card, bool defenseFaceDown = false, int? toSide = null) =>
+        new SpecialSummon(card) { AsksPosition = true, DefenseFaceDown = defenseFaceDown, ToSide = toSide };
 
     /// <summary>Special Summon face-up to a given field, in Attack or Defense Position.</summary>
     public EffectStep SpecialSummonTo(ZoneCard card, int side, bool defense) =>

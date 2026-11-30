@@ -738,6 +738,12 @@ de ação.
   e contexto de `OnLeftField` com `LinkedMonster`/`Destroyed`. O vínculo existente destrói a carta quando
   o monstro sai; a classe destrói o monstro quando a carta sai (Burial só se destruída). Roteiros
   scratch/lock/burial.txt e haunted.txt.
+- Monster Reborn como classe (30/11/2026): `ChooseFromBothGraveyards` (`ChooseFromZone.BothSides`,
+  uma lista com o próprio cemitério primeiro e depois o do oponente, como 00599E30 caso 0x3F0) e
+  `SpecialSummonAskingPosition(toSide:)`; o alvo é escolhido na ativação (preparação 00593530) e o
+  primário 005886C0 invoca no campo de quem ativou pela janela V42. O monstro guarda o dono e volta ao
+  cemitério dele. Removido o produtor legado (seletor Graveyard→Field, `select-revive` do console e
+  comandos de revival). Evidência docs/evidence/c06-monster-reborn*.txt; roteiro scratch/c06-reborn/script.txt.
 - Custo de ataque: a execução da declaração não reconfere o custo já pago (antes, pagar o último
   outro monstro ou deixar PV abaixo do custo rejeitava o ataque).
 - Banir do campo: `Destroy`/`DestroySpellTrap` com `Banish` (sem evento de cemitério) e

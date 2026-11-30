@@ -149,8 +149,6 @@ internal sealed record PrepareGraveyardBanishSummonCommand(int Side, CardTarget 
 internal sealed record FinishGraveyardBanishSummonCommand(int Side) : DuelCommand(Side);
 internal sealed record ResolveDeckSearchCommand(int Side, PendingCardSelection Request, CardTarget? Target) : DuelCommand(Side);
 internal sealed record FinishDeckSearchCommand(int Side) : DuelCommand(Side);
-internal sealed record ResolveGraveyardRevivalCommand(int Side, PendingCardSelection Request, CardTarget Target, int Slot, bool FaceDownDefense, bool FaceUpDefense = false) : DuelCommand(Side);
-internal sealed record FinishGraveyardRecoveryCommand(int Side) : DuelCommand(Side);
 internal sealed record ActivateTemporaryStatCommand(int Side, CardTarget Source, CardTarget Target,
     int ExpectedTurn) : DuelCommand(Side);
 internal sealed record ResolveTemporaryStatCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
@@ -159,8 +157,6 @@ internal sealed record ActivateHandManipulationSpellCommand(int Side, CardTarget
 internal sealed record AdvanceHandManipulationCommand(int Side, CardTarget Source) : DuelCommand(Side);
 internal sealed record ResolveHandManipulationCommand(int Side, PendingCardSelection Request, CardTarget Target) : DuelCommand(Side);
 internal sealed record ActivateDeckSearchSpellCommand(int Side, CardTarget Source) : DuelCommand(Side);
-internal sealed record ActivateGraveyardRevivalSpellCommand(int Side, CardTarget Source) : DuelCommand(Side);
-internal sealed record OpenGraveyardRevivalSpellCommand(int Side, CardTarget Source) : DuelCommand(Side);
 internal sealed record OpenDeckSearchSpellCommand(int Side, CardTarget Source, ushort ResourceId) : DuelCommand(Side);
 internal sealed record ActivateLifePointSpellCommand(int Side, CardTarget Source) : DuelCommand(Side);
 internal sealed record ActivateTargetedSpellTrapCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
@@ -328,7 +324,6 @@ internal static class DuelCommandValidation
             case ShuffleDeckCommand:
             case FinishDeckSearchCommand:
             case FinishGraveyardBanishSummonCommand:
-            case FinishGraveyardRecoveryCommand:
             case FinishFusionSummonCommand:
             case FinishRitualSummonCommand:
                 break;
@@ -368,9 +363,6 @@ internal static class DuelCommandValidation
             case ResolveDeckSearchCommand search when search.Request is not null && search.Request.Owner == search.Side:
                 if (search.Target is { } searchPick) Target(searchPick, search.Side, DuelZone.Deck);
                 break;
-            case ResolveGraveyardRevivalCommand revive when revive.Request is not null && revive.Request.Owner == revive.Side && revive.Slot is >= 0 and < 5:
-                Target(revive.Target, revive.Side, DuelZone.Graveyard);
-                break;
             case ReturnToDeckCommand returnDeck:
                 Target(returnDeck.Target, returnDeck.Side, DuelZone.Monster, DuelZone.Hand);
                 break;
@@ -406,12 +398,6 @@ internal static class DuelCommandValidation
                 break;
             case ActivateDrawSpellCommand drawSpell:
                 Target(drawSpell.Source, drawSpell.Side, DuelZone.Hand, DuelZone.SpellTrap);
-                break;
-            case ActivateGraveyardRevivalSpellCommand revivalSpell:
-                Target(revivalSpell.Source, revivalSpell.Side, DuelZone.Hand, DuelZone.SpellTrap);
-                break;
-            case OpenGraveyardRevivalSpellCommand openRevival:
-                Target(openRevival.Source, openRevival.Side, DuelZone.Hand, DuelZone.SpellTrap);
                 break;
             case ActivateDeckSearchSpellCommand searchSpell:
                 Target(searchSpell.Source, searchSpell.Side, DuelZone.Hand, DuelZone.SpellTrap);

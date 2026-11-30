@@ -2889,22 +2889,22 @@
       "id": "spell.monster-reborn",
       "kind": "Spell",
       "subtype": "Normal",
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         1008
       ],
       "mechanics": [
-        "Activate from hand/Set, spend spell, choose tracked own normal monster in Graveyard, Special Summon face-up ATK"
+        "Target on activation: 1 monster from either Graveyard (own listed first), Special Summoned to the activating player's field in face-up Attack or Defense chosen in the position window",
+        "The monster keeps its owner: leaving the field sends it to its owner's Graveyard"
       ],
       "evidence": [
-        "src/Joey.Cards/Data/RevivalSpellEffects.cs",
-        "src/Joey.Core/DemoQueuedRevivalSpells.cs",
-        "src/Joey.Core/DemoActionQueue.cs",
-        "src/Joey.Core/DemoQueuedGraveyardRevival.cs",
-        "src/Joey.Core/DemoQueuedFieldSelection.cs"
+        "src/Joey.Cards/Cards/Spells/MonsterReborn.cs",
+        "src/Joey.Core/Effects/ZoneChoice.cs",
+        "docs/evidence/c06-monster-reborn.txt",
+        "docs/evidence/c06-monster-reborn-2.txt"
       ],
       "limitations": [
-        "Opposing Graveyard requires ownership/control tracking; non-normal revival legality and face-up DEF choice remain pending. Selection opens after spend as a bounded no-chain sandbox flow, not native timing evidence."
+        "Native 00580710 (availability), 00593530 (target), 005886C0 (005ADB10 summon), candidate list 00599E30 case 0x3F0. Candidates use the generic CanBeSpecialSummoned check (native 00568BD0 per entry not decoded). The CPU activates it with a 1000+ ATK candidate (heuristic, not native AI). Lab script scratch/c06-reborn/script.txt on 2026-11-30; no native comparison."
       ]
     },
     {

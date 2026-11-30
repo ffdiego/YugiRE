@@ -11,7 +11,6 @@ public sealed partial class DuelConsoleSession
         : HasPendingEndDiscard ? "End Phase requires discard-end INDEX."
         : PendingHandSelection is not null ? "Pending hand selection requires select-hand."
         : duel.PendingCardChoice is not null ? "Pending card effect choice requires select-flip SIDE SLOT."
-        : PendingFieldSelection is { Source: CardSelectionSource.Graveyard } ? "Pending revival requires select-revive."
         : "No pending choice.";
 
     private DuelConsoleResult ReadFlipChoices()

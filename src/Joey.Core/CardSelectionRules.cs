@@ -6,7 +6,13 @@ public enum CardSelectionSource { Deck, Graveyard, Hand }
 public enum CardSelectionDestination { Hand, Field, Graveyard, Deck, Effect }
 public enum CardSelectionFilter { CardEffect, Spell, Trap, MonsterAttackAtMost1500, MonsterDefenseAtMost1500, MonsterAttributeAttackAtMost1500, SameNameMonster, AnyMonster, RitualSpell, RitualMonster, Polymerization, AnyCard }
 public enum CardSelectionPosition { FaceUpAttack, FaceDownDefense }
-public sealed record CardSelectionCandidate(int SourceIndex, Card Card);
+public sealed record CardSelectionCandidate(int SourceIndex, Card Card)
+{
+    /// <summary>For a list spanning both sides: where the card lies, and its index there
+    /// (<see cref="SourceIndex"/> then only identifies the option).</summary>
+    public int? Side { get; init; }
+    public int? ZoneIndex { get; init; }
+}
 
 public sealed record PendingCardSelection(
     int Owner, CardSelectionSource Source, CardSelectionDestination Destination,

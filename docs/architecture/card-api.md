@@ -99,8 +99,9 @@ conta as outras cópias no cemitério do dono. `CardInfo` também traz
 ### Escolher no deck ou no cemitério
 
 `ctx.ChooseFromGraveyard(filtro, min, max, preferênciaDaCpu)` (ou
-`ChooseFromGraveyardOf(lado, ...)`/`ChooseFromDeck(...)`) abre a janela de
-seleção compartilhada. Depois do `yield return`, `Chosen` tem as `ZoneCard`
+`ChooseFromGraveyardOf(lado, ...)`/`ChooseFromBothGraveyards(...)`/`ChooseFromDeck(...)`) abre a janela de
+seleção compartilhada (nos dois cemitérios, o próprio vem primeiro e `ZoneCard.Side` diz de qual
+veio; ver `MonsterReborn.cs`). Depois do `yield return`, `Chosen` tem as `ZoneCard`
 escolhidas (vazio se havia menos que `min` candidatas). Use `ctx.AddToHand(carta)`
 ou `ctx.Banish(carta)` sobre elas. Com `with { ExcludeSource = true, OffersFaceDownDefense = true }`
 a carta não oferece a si mesma e deixa o jogador escolher defesa face para baixo

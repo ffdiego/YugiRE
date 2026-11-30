@@ -8,14 +8,14 @@ public sealed record DuelConsoleResult(bool Success, string Message, bool Enqueu
 /// The host must opt in and drive Queue.Tick; parsing never mutates duel state.</summary>
 public sealed partial class DuelConsoleSession
 {
-    public const string Help = "coin SIDE REGION COUNT BITS HIGHLIGHT | dice SIDE REGION INDEX | draw N [side] | damage N [side] | heal N [side] | destroy side slot | spawn ID side zone [slot [attack|defense|set]] | give NAME|ID | give-to SIDE NAME|ID | reset-summon | move side zone index dest [slot [attack|defense|set]] | move-id ID side zone index dest [slot [attack|defense|set]] | summon INDEX SLOT [tribute...] | summon-banish HAND SLOT attack|defense GRAVE [GRAVE [GRAVE]] | set INDEX [SLOT [tribute...]] | flip SLOT | position SLOT attack|defense | activate hand|set INDEX [SIDE field|SIDE spell SLOT|SIDE monster SLOT] | activate field | equip hand|set INDEX SIDE SLOT | ritual hand|set SPELL MONSTER SLOT attack|defense (hand|field INDEX)... | battle begin|end | turn draw|end | discard-end INDEX | attack SLOT direct|TARGET_SLOT | discard SIDE INDEX | send SIDE INDEX | state | diff | trace | decision ID accept [SIDE SLOT]|decline | choices | select-hand INDEX|decline | select-flip SIDE SLOT|SIDE st SLOT|SIDE field|decline | select-revive INDEX SLOT attack|set | help";
+    public const string Help = "coin SIDE REGION COUNT BITS HIGHLIGHT | dice SIDE REGION INDEX | draw N [side] | damage N [side] | heal N [side] | destroy side slot | spawn ID side zone [slot [attack|defense|set]] | give NAME|ID | give-to SIDE NAME|ID | reset-summon | move side zone index dest [slot [attack|defense|set]] | move-id ID side zone index dest [slot [attack|defense|set]] | summon INDEX SLOT [tribute...] | summon-banish HAND SLOT attack|defense GRAVE [GRAVE [GRAVE]] | set INDEX [SLOT [tribute...]] | flip SLOT | position SLOT attack|defense | activate hand|set INDEX [SIDE field|SIDE spell SLOT|SIDE monster SLOT] | activate field | equip hand|set INDEX SIDE SLOT | ritual hand|set SPELL MONSTER SLOT attack|defense (hand|field INDEX)... | battle begin|end | turn draw|end | discard-end INDEX | attack SLOT direct|TARGET_SLOT | discard SIDE INDEX | send SIDE INDEX | state | diff | trace | decision ID accept [SIDE SLOT]|decline | choices | select-hand INDEX|decline | select-flip SIDE SLOT|SIDE st SLOT|SIDE field|decline | help";
     private readonly DemoDuel duel;
     private readonly Dictionary<ushort, Card> catalog;
     private string[]? baseline;
     public ActionQueue Queue { get; }
     public bool HasPendingEndDiscard => duel.HasQueuedEndDiscard;
     public bool HasPendingChoice => Queue.PendingDecision is not null ||
-        PendingHandSelection is not null || HasPendingEndDiscard || HasPendingFlipSelection || PendingFieldSelection is not null;
+        PendingHandSelection is not null || HasPendingEndDiscard || HasPendingFlipSelection;
 
     public bool AllowsPendingEndDiscardInput(string line)
     {
@@ -75,7 +75,7 @@ public sealed partial class DuelConsoleSession
         {
             if (Queue.PendingDecision is { Choices: { Count: > 0 } choices })
                 return new(true, string.Join("\n", choices.Select(DescribeChoice).Append("decline")));
-            return HasPendingFlipSelection ? ReadFlipChoices() : PendingFieldSelection is not null ? ReadFieldChoices() : ReadHandChoices();
+            return HasPendingFlipSelection ? ReadFlipChoices() : ReadHandChoices();
         }
         if (op == "decision" && words.Length is 3 or 5 or 6)
         {
@@ -106,7 +106,6 @@ public sealed partial class DuelConsoleSession
         if (HasPendingChoice && !AllowsPendingChoiceInput(line)) return new(false, PendingChoicePrompt);
         if (op == "select-hand") return SelectHandCard(words);
         if (op == "select-flip") return SelectMonsterFlip(words);
-        if (op == "select-revive") return SelectRevival(words);
         // Legal inputs use the same producer methods as normal play, with
         // the source labelled Console only for tracing, not for rule bypass.
         if (op == "summon-banish") return ExecuteBanishSummon(words);
@@ -245,8 +244,7 @@ public sealed partial class DuelConsoleSession
             ? operation is ("decision" or "choices")
             : PendingHandSelection is not null ? operation is ("choices" or "select-hand")
             : HasPendingEndDiscard ? operation == "discard-end"
-            : duel.PendingCardChoice is not null ? operation is ("choices" or "select-flip")
-            : PendingFieldSelection is { Source: CardSelectionSource.Graveyard } && operation is ("choices" or "select-revive");
+            : duel.PendingCardChoice is not null && operation is ("choices" or "select-flip");
     }
 
     private DuelConsoleResult ExecuteBanishSummon(string[] words)

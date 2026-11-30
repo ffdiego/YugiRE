@@ -34,9 +34,20 @@ public sealed partial class DemoDuel
     private ActionContinuationStep? OpenZoneChoice(Card source, ChooseFromZone choose, IEnumerator<EffectStep> steps,
         Func<ActionContinuationStep>? after)
     {
-        var cards = ZoneCards(choose.Side, choose.Zone);
-        var options = cards.Select((card, index) => new CardSelectionCandidate(index, card))
-            .Where(option => ZoneChoiceAllows(choose, source, option.Card)).ToArray();
+        CardSelectionCandidate[] options;
+        if (choose.BothSides)
+        {
+            // One list: the chooser's side first, then the other; SourceIndex counts through both.
+            var own = ZoneCards(choose.Side, choose.Zone);
+            var other = ZoneCards(1 - choose.Side, choose.Zone);
+            options = own.Select((card, index) => new CardSelectionCandidate(index, card) { Side = choose.Side, ZoneIndex = index })
+                .Concat(other.Select((card, index) => new CardSelectionCandidate(own.Count + index, card)
+                    { Side = 1 - choose.Side, ZoneIndex = index }))
+                .Where(option => ZoneChoiceAllows(choose, source, option.Card)).ToArray();
+        }
+        else
+            options = ZoneCards(choose.Side, choose.Zone).Select((card, index) => new CardSelectionCandidate(index, card))
+                .Where(option => ZoneChoiceAllows(choose, source, option.Card)).ToArray();
         if (options.Length < Math.Max(1, choose.Min))
         {
             choose.Chosen = [];
@@ -71,8 +82,9 @@ public sealed partial class DemoDuel
         var targets = new List<CardTarget>();
         foreach (int index in sourceIndices)
         {
-            if (!request.EligibleCards.Any(option => option.SourceIndex == index) ||
-                !TryCaptureCardTarget(resume.Step.Side, ToDuelZone(resume.Step.Zone), index, out var target))
+            if (request.EligibleCards.FirstOrDefault(option => option.SourceIndex == index) is not { } option ||
+                !TryCaptureCardTarget(option.Side ?? resume.Step.Side, ToDuelZone(resume.Step.Zone),
+                    option.ZoneIndex ?? index, out var target))
                 return false;
             targets.Add(target);
         }
@@ -92,7 +104,7 @@ public sealed partial class DemoDuel
         foreach (var target in command.Targets)
             if (TryResolveCardTarget(target, out int index, out var card))
             {
-                var pick = new ZoneCard(resume.Step.Side, resume.Step.Zone, index, CardEffects.Info(card));
+                var pick = new ZoneCard(target.Side, resume.Step.Zone, index, CardEffects.Info(card));
                 zoneCardOccurrences.AddOrUpdate(pick, new(target));
                 chosen.Add(pick);
             }

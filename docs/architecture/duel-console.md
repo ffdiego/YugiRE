@@ -119,7 +119,6 @@ inspecionar ambas as zonas; não é uma interface de jogador em rede.
   para pedidos multi-cópia (Nimble Momonga/Giant Germ), slots livres à
   esquerda conforme o produtor existente. `batch 2` seleciona só uma.
 - `select-recruit decline`: recusa opcional, sem shuffle.
-- `select-revive 2 4 set`: GY índice 2 para slot 4 em defesa oculta.
   `attack` escolhe ataque aberto. Spear Cretin exige resposta; o produtor
   exclui a ocorrência que disparou o efeito e permite outra cópia.
 

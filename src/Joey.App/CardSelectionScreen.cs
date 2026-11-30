@@ -62,10 +62,9 @@ static partial class Game
             : "Select one card (mandatory).", 250, 151, 13);
 
         bool queuedHandSelection = queuedDuel is not null && duel.UsesQueuedHandSelection(request);
-        bool queuedFieldSelection = queuedDuel is not null && duel.UsesQueuedFieldSelection(request);
         // A card-class selection (A10) collects picks like the field selection; the effect moves them.
         bool zoneChoice = queuedDuel is not null && duel.UsesZoneChoice(request);
-        bool multiPick = queuedFieldSelection || zoneChoice;
+        bool multiPick = zoneChoice;
         if (!queuedHandSelection && !multiPick)
         {
             message = "Legacy card selection is unsupported.";
@@ -94,37 +93,6 @@ static partial class Game
                     else message = $"Selected {queuedFieldPicks.Count}/{request.MaxSelections}.";
                     return;
                 }
-                if (queuedFieldSelection)
-                {
-                    if (chosen || !duel.TryCaptureQueuedFieldSelection(request, option.SourceIndex, out var target))
-                    {
-                        message = "Choose a distinct current occurrence.";
-                        return;
-                    }
-                    queuedFieldPicks.Add((option.SourceIndex, target));
-                    // Monster Reborn (005886C0 → 005ADB10) asks the position: window 0xF7.
-                    if (queuedFieldPicks.Count == request.MaxSelections && duel.SelectionAsksPosition(request) &&
-                        LoadDialogResources())
-                    {
-                        var picked = queuedFieldPicks.Select(p => p.Target).ToArray();
-                        queuedFieldPicks.Clear();
-                        ShowPositionDialog(("revival", request), option.Card, defenseFaceDown: false,
-                            () => ReferenceEquals(duel.PendingCardSelection, request),
-                            defense =>
-                            {
-                                if (duel.TrySubmitQueuedFieldSelection(request, picked, false, out message,
-                                        faceUpDefense: defense)) ClearDuelSelection();
-                            });
-                        return;
-                    }
-                    if (queuedFieldPicks.Count == request.MaxSelections)
-                    {
-                        if (SubmitQueuedFieldPicks(request)) ClearDuelSelection();
-                        else queuedFieldPicks.RemoveAt(queuedFieldPicks.Count - 1);
-                    }
-                    else message = $"Selected {queuedFieldPicks.Count}/{request.MaxSelections} copies.";
-                    return;
-                }
                 bool resolved = duel.TrySubmitQueuedHandSelection(request, option.SourceIndex, out message);
                 if (resolved && !ReferenceEquals(request, duel.PendingCardSelection))
                 {
@@ -146,7 +114,7 @@ static partial class Game
                 449, 500, 13, Gold);
             if (Button("Done", 608, 493, 110, 30, SelectedCount() > 0 && SelectedCount() >= request.MinSelections))
             {
-                if (zoneChoice ? SubmitZonePicks(request) : queuedFieldSelection && SubmitQueuedFieldPicks(request))
+                if (zoneChoice && SubmitZonePicks(request))
                 {
                     cardSelectionPage = 0;
                     ClearDuelSelection();
@@ -161,7 +129,7 @@ static partial class Game
         {
             bool skipped = queuedHandSelection
                 ? duel.TrySubmitQueuedHandSelection(request, null, out message)
-                : zoneChoice ? SubmitZonePicks(request) : queuedFieldSelection && SubmitQueuedFieldPicks(request);
+                : zoneChoice && SubmitZonePicks(request);
             if (skipped)
             {
                 cardSelectionPage = 0;
@@ -185,14 +153,6 @@ static partial class Game
     {
         if (!duel.TrySubmitZoneChoice(request, queuedFieldPicks.Select(p => p.Index).ToArray(), out message,
                 faceDownDefense: request.MaySelectFaceDownDefense && selectionFaceDownDefense)) return false;
-        queuedFieldPicks.Clear();
-        return true;
-    }
-
-    static bool SubmitQueuedFieldPicks(PendingCardSelection request)
-    {
-        if (!duel.TrySubmitQueuedFieldSelection(request, queuedFieldPicks.Select(p => p.Target).ToArray(),
-                request.MaySelectFaceDownDefense && selectionFaceDownDefense, out message)) return false;
         queuedFieldPicks.Clear();
         return true;
     }

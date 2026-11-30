@@ -38,7 +38,6 @@ public sealed partial class DemoDuel
     private ActionQueue BuildActionQueue() =>
         new(new PrimitiveActionExecutor(this), externalAdmission:
             () => (!LegacyActionsBlocked ||
-                admittingQueuedGraveyardRevival && CanAdmitQueuedGraveyardRevival() ||
                 admittingHandManipulationAnswer && CanAdmitHandManipulationAnswer() ||
                 admittingQueuedDeckSearch && CanAdmitQueuedDeckSearch() ||
                 admittingQueuedFusion && CanAdmitQueuedFusion() ||
@@ -113,7 +112,7 @@ public sealed partial class DemoDuel
         card.ClassCode == 22 &&
         (DrawSpellRules.SupportsQueued(card) || DeckSearchSpellRules.Filter(card.Id) is not null ||
          LifePointSpellRules.SupportsQueued(card.Id) || MonsterWipeRules.SupportsQueued(card.Id) ||
-         SpellTrapWipeRules.SupportsQueued(card.Id) || IsRevivalSpell(card) || IsHandManipulationSpell(card));
+         SpellTrapWipeRules.SupportsQueued(card.Id) || IsHandManipulationSpell(card));
 
     /// <summary>Read-only UI/CPU admission query. Reuses the same source and target
     /// validators as the producer; does not reserve, spend or enqueue a card.</summary>
@@ -128,7 +127,6 @@ public sealed partial class DemoDuel
         if (HasCardActivation(card)) return CanActivateCard(source);
         if (FieldSpellRules.Supports(card.Id)) return TryPlanFieldActivation(source, out _);
         if (SupportsQueuedContinuousSpell(card)) return CanActivateContinuousSpell(source, out _);
-        if (IsRevivalSpell(card)) return CanResolveRevivalSpell(source);
         if (IsHandManipulationSpell(card)) return CanResolveHandManipulationSpell(source);
         if (DrawSpellRules.SupportsQueued(card))
             return CanResolveQueuedDrawSpell(source, out _);
@@ -158,7 +156,6 @@ public sealed partial class DemoDuel
             return TryQueueFieldSpellActivation(zone,index,out message,origin);
         if (card.ClassCode != 22 && !(card.ClassCode == 21 &&
             (DrawSpellRules.SupportsQueued(card) || LifePointSpellRules.SupportsQueued(card)))) return false;
-        if (IsRevivalSpell(card)) return TryQueueRevivalSpell(source, out message, origin);
         if (IsHandManipulationSpell(card)) return TryQueueHandManipulationSpell(source,out message,origin);
         if (DrawSpellRules.SupportsQueued(card))
             return TryQueueDrawSpell(zone, index, out message, origin);
@@ -313,7 +310,6 @@ public sealed partial class DemoDuel
         private int banishSummonPaid;
         private readonly Dictionary<CardTarget, DuelCommand[]> plannedLinks = new();
         private bool linkedRemovalBatch;
-        private bool resolvingGraveyardRecovery;
         private readonly HashSet<CardTarget> reservedDeckSearch = [];
         private int? reservedDeckSearchOwner;
         private bool deckSearchMoved;
@@ -345,16 +341,10 @@ public sealed partial class DemoDuel
                 return ResolveDeckSearch(search, followups);
             if (command is FinishDeckSearchCommand finishSearch)
                 return FinishDeckSearch(finishSearch.Side);
-            if (command is OpenGraveyardRevivalSpellCommand openRevivalSpell)
-                return OpenRevivalSpell(openRevivalSpell);
             if (command is ResolveHandManipulationCommand handAnswer)
                 return ResolveHandManipulation(handAnswer,followups);
             if (command is AdvanceHandManipulationCommand handAdvance)
                 return AdvanceHandManipulation(handAdvance,followups);
-            if (command is ResolveGraveyardRevivalCommand revival)
-                return ResolveGraveyardRevival(revival, followups);
-            if (command is FinishGraveyardRecoveryCommand)
-                return FinishGraveyardRecovery();
             if (command is ResolveBattleDamageDrawCommand battleDraw)
                 return ResolveBattleDamageDraw(battleDraw, followups);
             if (command is ResolveBattleDamageDiscardCommand battleDiscard)
@@ -547,8 +537,6 @@ public sealed partial class DemoDuel
                     return ActivateTemporaryStat(temporaryStat, followups);
                 case ResolveTemporaryStatCommand temporaryStatResult:
                     return ResolveTemporaryStat(temporaryStatResult);
-                case ActivateGraveyardRevivalSpellCommand reviveSpell:
-                    return ActivateRevivalSpell(reviveSpell, followups);
                 case ActivateHandManipulationSpellCommand handSpell:
                     return ActivateHandManipulation(handSpell,followups);
                 case ActivateDrawSpellCommand drawSpell:
@@ -702,7 +690,6 @@ public sealed partial class DemoDuel
                 temporaryStatSourceSpent = result.Outcome == CommandOutcome.Applied;
             if (handManipulation is { } handBatch && handBatch.Source == target)
                 handBatch.SourceSpent = result.Outcome == CommandOutcome.Applied;
-            if (revivalSpellSource == target) revivalSpellSpent = result.Outcome == CommandOutcome.Applied;
             if (drawSpellSource == target) drawSpellSourceSpent = result.Outcome == CommandOutcome.Applied;
             if (searchSpellSource == target) searchSpellSourceSpent = result.Outcome == CommandOutcome.Applied;
             if (targetedMonsterSpell is { } paidSpell && paidSpell.Source == target)
@@ -973,7 +960,7 @@ public sealed partial class DemoDuel
             bool fixedSpell = card.ClassCode == 22 && (LifePointSpellRules.SupportsQueued(card.Id) ||
                 DrawSpellRules.SupportsQueued(card) || MonsterWipeRules.SupportsQueued(card.Id) ||
                 DeckSearchSpellRules.Filter(card.Id) is not null || SpellTrapWipeRules.SupportsQueued(card.Id) ||
-                SpellTrapTargetRules.SupportsQueued(card.Id) || TargetedMonsterSpellRules.Supports(card) || IsRevivalSpell(card) ||
+                SpellTrapTargetRules.SupportsQueued(card.Id) || TargetedMonsterSpellRules.Supports(card) ||
                 handManipulation?.Source == target && IsHandManipulationSpell(card) || card.Id == FinalDestiny ||
                 ritualSummon?.Spell == target && RitualSearchRules.IsRitualSpell(card));
             bool ownMainTrap = HasCardActivation(card) &&
@@ -1522,25 +1509,6 @@ public sealed partial class DemoDuel
             return new(CommandOutcome.Applied);
         }
 
-        private CommandResult ResolveGraveyardRevival(ResolveGraveyardRevivalCommand answer, IActionCommandSink followups)
-        {
-            if (resolvingGraveyardRecovery || followups is not IActionBatchSink { PendingCount: 0 } queue ||
-                !duel.TryPlanGraveyardRevival(answer.Request, answer.Target, answer.Slot, answer.FaceDownDefense, out var movement, answer.FaceUpDefense))
-                return new(CommandOutcome.Rejected, "Revival request, occurrence or destination changed.");
-            ReserveGraveyardTransfer(answer.Side, movement, queue);
-            return new(CommandOutcome.Applied);
-        }
-
-
-        private void ReserveGraveyardTransfer(int side, DuelCommand? movement, IActionBatchSink queue)
-        {
-            // Consume the request separately from moving the occurrence.
-            duel.PendingCardSelection = null;
-            duel.selectedBatchIndices.Clear();
-            resolvingGraveyardRecovery = true;
-            if (movement is not null) queue.Enqueue(movement);
-            queue.ScheduleContinuation(_ => new([new FinishGraveyardRecoveryCommand(side)]));
-        }
 
         private CommandResult MoveSelectedCardToHand(CardTarget source)
         {
@@ -1561,15 +1529,6 @@ public sealed partial class DemoDuel
             duel.CheckExodia(source.Side);
             return new(CommandOutcome.Applied);
         }
-
-        private CommandResult FinishGraveyardRecovery()
-        {
-            if (!resolvingGraveyardRecovery)
-                return new(CommandOutcome.Rejected, "No recovery to finalize.");
-            resolvingGraveyardRecovery = false;
-            return new(CommandOutcome.Applied);
-        }
-
 
         private CommandResult ApplyFlipPositionChange(ChangePositionByFlipCommand command)
         {
