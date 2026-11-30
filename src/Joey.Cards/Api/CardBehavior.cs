@@ -56,6 +56,9 @@ public abstract class EffectMonster : MonsterCard
     /// </summary>
     public virtual bool QuickEffect => false;
 
+    /// <summary>"Once per turn": the effect can be started only once per turn by this card.</summary>
+    public virtual bool OncePerTurn => false;
+
     /// <summary>This card was just summoned (Normal, Flip or Special; see <c>e.SpecialSummon</c>).</summary>
     public virtual IEnumerable<EffectStep> OnSummoned(EffectContext ctx, DuelEventView e) => [];
 

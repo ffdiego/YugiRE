@@ -3486,6 +3486,25 @@
       "limitations": [
         "Card class in Joey.Cards (A10) with the generic DestroyAtEndOfTurn step (EndPhaseDestructionModifier, resolved in the End Phase after control returns). App capture scratch/c06/limiter on 2026-11-30; no native comparison."
       ]
+    },
+    {
+      "id": "monster.ignition.karate-man",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Once per turn: add the original ATK (doubling it) until the end of the turn; destroyed in the End Phase"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1112
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/KarateMan.cs",
+        "src/Joey.Core/Effects/CardActivation.cs"
+      ],
+      "limitations": [
+        "Card class in Joey.Cards (A10): ignition with OncePerTurn (MonsterEffectUsedModifier) and DestroyAtEndOfTurn. App capture scratch/c06/karate, karate2 on 2026-11-30; no native comparison."
+      ]
     }
   ]
 }

@@ -27,6 +27,9 @@ public sealed record ControlReturnModifier(int Controller, int RestoreSide, int 
 /// <summary>The monster is destroyed in the End Phase of <see cref="Turn"/>.</summary>
 public sealed record EndPhaseDestructionModifier(int Turn) : CardModifier;
 
+/// <summary>The monster started its own effect in <see cref="Turn"/> (for "once per turn").</summary>
+public sealed record MonsterEffectUsedModifier(int Turn) : CardModifier;
+
 public sealed partial class DemoDuel
 {
     private readonly Dictionary<Card, List<CardModifier>> modifiers = new(ReferenceEqualityComparer.Instance);

@@ -608,7 +608,8 @@ de ação.
   só com passos existentes (captura `scratch/c06/misc`).
 - Passo genérico `DestroyAtEndOfTurn`: marca o monstro e a End Phase o destrói
   depois da devolução de controle. Primeiro uso: Limiter Removal (captura
-  `scratch/c06/limiter`). Karate Man ainda precisa de "uma vez por turno".
+  `scratch/c06/limiter`). `EffectMonster.OncePerTurn` limita a ignição a uma por turno (modificador na
+  instância); Karate Man usa os dois. Teste de infraestrutura "C06 once per turn".
 - Pendente:
   - as outras magias rápidas, que seguem no caminho legado;
   - efeitos de monstro como elos (Maryokutai);

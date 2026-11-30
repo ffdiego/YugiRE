@@ -143,6 +143,21 @@ internal static class CardActivationChecks
         check(archer.Monsters[0, 0]?.Id == Archer && archer.Graveyard(0).Count == 2 && archer.Life[1] == 6800 &&
               archer.Actions.Fault is null, "C06 ignition: two Tributes paid, the effect resolves, the monster stays");
 
+        // Once per turn, and a monster marked for destruction at the end of the turn.
+        var karate = DemoDuel.FromPartialObservation(0, [], Slots(Monster(1112), Monster(24)), Slots(), 8000,
+            side0Deck: [Monster(30)], side1Deck: [Monster(32)]);
+        check(karate.TryQueueMonsterEffect(0, out _, ActionOrigin.Test), "C06 once per turn: first use admitted");
+        for (int tick = 0; tick < 200 && karate.Actions.IsBusy; tick++) karate.Actions.Tick();
+        bool doubled = karate.AttackValue(0, 0) == 2000, usedUp = !karate.CanQueueMonsterEffect(0);
+        for (int round = 0; round < 5 && karate.Turn == 1; round++)
+        {
+            karate.TryQueueEndTurn(out _, ActionOrigin.Test);
+            for (int tick = 0; tick < 200 && karate.Actions.IsBusy; tick++) karate.Actions.Tick();
+        }
+        check(doubled && usedUp && karate.Turn == 2 && karate.Monsters[0, 0] is null && karate.Monsters[0, 1]?.Id == 24 &&
+              karate.Graveyard(0).Single().Id == 1112 && karate.Actions.Fault is null,
+            "C06 once per turn: the effect is refused again this turn; the marked monster is destroyed in the End Phase");
+
         // Negation: a Counter Trap answers the Spell's link (its single monster target
         // was recorded on activation); the Spell is destroyed and does not resolve.
         var counter = DemoDuel.FromPartialObservation(0, [new(Offerings, Offerings, "Quick", "", (22u << 20) | (5u << 17))],

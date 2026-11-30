@@ -94,7 +94,8 @@ public sealed partial class DemoDuel
     // the activate action (bit 8) for a face-up monster when 005A0800 allows it.
     private bool CanIgniteMonster(CardTarget source, int slot, Card card) =>
         source.Side == ActivePlayer && Phase == DemoPhase.Main && slot is >= 0 and < 5 &&
-        !MonsterFaceDown[source.Side, slot] && CardRegistry.For(card.Id) is EffectMonster;
+        !MonsterFaceDown[source.Side, slot] && CardRegistry.For(card.Id) is EffectMonster monster &&
+        !(monster.OncePerTurn && Modifier<MonsterEffectUsedModifier>(card)?.Turn == Turn);
 
     /// <summary>Whether the active player's face-up monster can start its own effect now.</summary>
     public bool CanQueueMonsterEffect(int slot) =>
@@ -154,6 +155,7 @@ public sealed partial class DemoDuel
         var revealed = RevealChainLink(command.Source);
         if (revealed.Outcome != CommandOutcome.Applied || revealedLink is not { } link) return revealed;
         revealedLink = null;
+        if (command.Source.Zone == DuelZone.Monster) SetModifier(card, new MonsterEffectUsedModifier(Turn));
         queue.ScheduleContinuation(start => new Chain(ChainableCards,
             (linked, at) => CardRegistry.For(linked.Id).OnActivate(ActivationContext(linked, at.Side, at)), null, null)
             .Begin(this, link, card));
