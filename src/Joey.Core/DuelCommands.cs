@@ -142,8 +142,6 @@ internal sealed record FinishGraveyardRecoveryCommand(int Side) : DuelCommand(Si
 internal sealed record ActivateTemporaryStatCommand(int Side, CardTarget Source, CardTarget Target,
     int ExpectedTurn) : DuelCommand(Side);
 internal sealed record ResolveTemporaryStatCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
-internal sealed record ActivateGracefulDiceCommand(int Side, CardTarget Source) : DuelCommand(Side);
-internal sealed record RollGracefulDiceCommand(int Side, CardTarget Source, int Region) : DuelCommand(Side);
 internal sealed record ActivateDrawSpellCommand(int Side, CardTarget Source) : DuelCommand(Side);
 internal sealed record ActivateHandManipulationSpellCommand(int Side, CardTarget Source) : DuelCommand(Side);
 internal sealed record AdvanceHandManipulationCommand(int Side, CardTarget Source) : DuelCommand(Side);
@@ -357,11 +355,7 @@ internal static class DuelCommandValidation
                 if (equip.Target.Side is not (0 or 1)) throw new ArgumentException("Invalid equipment target side.");
                 Target(equip.Target, equip.Target.Side, DuelZone.Monster);
                 break;
-            case ActivateGracefulDiceCommand dice:
-                Target(dice.Source, dice.Side, DuelZone.Hand, DuelZone.SpellTrap);
-                break;
-            case RollGracefulDiceCommand dice when dice.Region is >= 5 and <= 9:
-                Target(dice.Source, dice.Side, DuelZone.Hand, DuelZone.SpellTrap);
+            case RollDieCommand die when die.Region is >= 5 and <= 9:
                 break;
             case ActivateTemporaryStatCommand modifier when modifier.ExpectedTurn > 0:
                 Target(modifier.Source, modifier.Side, DuelZone.Hand, DuelZone.SpellTrap);

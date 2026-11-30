@@ -71,9 +71,6 @@ public sealed partial class DemoDuel
             case ActivateHandManipulationSpellCommand handSpell:
                 target = handSpell.Source; kind = ActionPresentationKind.Activate;
                 destination = DuelZone.SpellTrap; slot = FirstFreeSpellZone(); break;
-            case ActivateGracefulDiceCommand dice:
-                target = dice.Source; kind = ActionPresentationKind.Activate;
-                destination = DuelZone.SpellTrap; slot = FirstFreeSpellZone(); break;
             case ActivateCardCommand { Source.Zone: DuelZone.Monster } ignition:
                 target = ignition.Source; kind = ActionPresentationKind.Flip;
                 destination = DuelZone.Monster; slot = -1; break;

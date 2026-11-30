@@ -17,6 +17,8 @@ public sealed record ReleaseChainLinkCommand(int Side, CardTarget Link, int Numb
 /// <summary>The given player skips the Draw Phase of their next turn.</summary>
 internal sealed record SkipNextDrawPhaseCommand(int Side) : DuelCommand(Side);
 internal sealed record SkipNextStandbyPhaseCommand(int Side) : DuelCommand(Side);
+/// <summary>Roll the die of a card effect; the region is the source's S/T zone + 5 (native 0058CAF1 → 005B9170).</summary>
+internal sealed record RollDieCommand(int Side, int Region, RollDie Step) : DuelCommand(Side);
 internal sealed record ScheduleEndPhaseDestructionCommand(int Side, CardTarget Target) : DuelCommand(Side);
 internal sealed record EndPhaseDestroyCommand(int Side, CardTarget Target, int ExpectedTurn) : DuelCommand(Side);
 internal sealed record ScheduleStandbyRevivalCommand(int Side, CardTarget Source) : DuelCommand(Side);
@@ -219,6 +221,11 @@ public sealed partial class DemoDuel
                     }
                     if (OpenZoneChoice(source, fromZone, steps, after) is { } opened) return opened;
                     continue;
+                case RollDie roll:
+                    // The die only rolls: later steps run after it has landed (one visible change per command).
+                    var dieCommand = new RollDieCommand(roll.Side, DieRegion(source), roll);
+                    if (commands.Count > 0) return new(commands, flushed => new([dieCommand], Resume()));
+                    return new([dieCommand], Resume());
                 case ChooseMonster choose:
                     var options = ChoiceOptions(choose);
                     if (options.Count == 0) { choose.Chosen = null; continue; }
@@ -306,6 +313,23 @@ public sealed partial class DemoDuel
     {
         yield return first;
         while (rest.MoveNext()) yield return rest.Current;
+    }
+
+    // Native dice regions: S/T zones are 5-9 (0058CAF1).
+    private int DieRegion(Card card)
+    {
+        for (int side = 0; side < 2; side++)
+        for (int slot = 0; slot < 5; slot++)
+            if (ReferenceEquals(Spells[side, slot], card)) return slot + 5;
+        throw new InvalidOperationException("A die is rolled only by a card in a Spell & Trap zone.");
+    }
+
+    internal CommandResult RollEffectDie(RollDieCommand command)
+    {
+        int face = effectRandom.Next(1, 7);
+        command.Step.Face = face;
+        DiceRolled?.Invoke(new(command.Side, command.Region, face));
+        return new(CommandOutcome.Applied, $"Die rolled {face}.");
     }
 
     private CardTarget? FindOnField(Card card)

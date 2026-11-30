@@ -124,6 +124,15 @@ public sealed record SkipNextDrawPhase(int Side) : EffectStep;
 public sealed record SkipNextStandbyPhase(int Side) : EffectStep;
 
 /// <summary>
+/// Roll one six-sided die over the source's zone (the native dice bank). The die lands
+/// before any later step runs; then <see cref="Face"/> holds the result (1-6).
+/// </summary>
+public sealed record RollDie(int Side) : EffectStep
+{
+    public int Face { get; internal set; }
+}
+
+/// <summary>
 /// Ask <paramref name="Side"/> whether to pay <paramref name="Amount"/> Life Points (pauses).
 /// Not offered when the payment would leave them at 0 or less; see <see cref="Accepted"/>.
 /// </summary>

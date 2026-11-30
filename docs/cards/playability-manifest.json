@@ -2411,7 +2411,7 @@
       "id": "spell.graceful-dice",
       "kind": "Spell",
       "subtype": "QuickPlay",
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         1203
       ],
@@ -2419,12 +2419,12 @@
         "Queued activation, deterministic duel RNG and temporary ATK/DEF bonus for face-up monsters on the caster's side"
       ],
       "evidence": [
-        "src/Joey.Cards/Data/DiceSpellEffects.cs",
-        "src/Joey.Core/DemoQueuedGracefulDice.cs",
+        "src/Joey.Cards/Cards/Spells/GracefulDice.cs",
+        "src/Joey.Core/Effects/CardActivation.cs",
         "docs/research/native-coin-dice-break-contract-2026-11-23.md"
       ],
       "limitations": [
-        "Own Main Phase with an eligible face-up monster, hand or previously Set. Battle Phase, chain windows and native differential comparison remain open."
+        "Card class with the generic RollDie step (region = S/T zone + 5, native 0058CAF1). Order observed by the maintainer in Joey on 2026-11-30: the die rolls and lands with the card on the field, then it goes to the Graveyard; the App matches (scratch/c06/dice: die over the zone, ATK unchanged, then the bonus, then the Graveyard). The bonus covers the face-up monsters there on activation."
       ]
     },
     {
