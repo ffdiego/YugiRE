@@ -74,12 +74,41 @@ public sealed partial class DemoDuel
             Board = Board(), SelfInGraveyard = graves[owner].Any(paid => ReferenceEquals(paid, card)),
             SelfSpellTrap = at is { Zone: DuelZone.SpellTrap } spot && TryResolveCardTarget(spot, out int slot, out _)
                 ? new(spot.Side, slot, CardEffects.Info(card), SpellFaceDown[spot.Side, slot]) : null,
+            SelfOnField = at is { Zone: DuelZone.Monster } place && TryResolveCardTarget(place, out int zone, out var self)
+                ? Monster(place.Side, zone, self) : null,
         };
 
     private bool CanActivateCard(CardTarget source) =>
-        TryResolveCardTarget(source, out int slot, out var card) && HasCardActivation(card) &&
-        (card.ClassCode == 21 ? CanActivateOwnMainTrap(source, slot) : CanActivateOwnSpell(source, slot)) &&
+        TryResolveCardTarget(source, out int slot, out var card) &&
+        (source.Zone == DuelZone.Monster ? CanIgniteMonster(source, slot, card) :
+            HasCardActivation(card) &&
+            (card.ClassCode == 21 ? CanActivateOwnMainTrap(source, slot) : CanActivateOwnSpell(source, slot))) &&
         CardRegistry.For(card.Id).CanActivate(ActivationContext(card, source.Side, source));
+
+    // A face-up monster's own effect, in its controller's Main Phase: 005A0530 offers
+    // the activate action (bit 8) for a face-up monster when 005A0800 allows it.
+    private bool CanIgniteMonster(CardTarget source, int slot, Card card) =>
+        source.Side == ActivePlayer && Phase == DemoPhase.Main && slot is >= 0 and < 5 &&
+        !MonsterFaceDown[source.Side, slot] && CardRegistry.For(card.Id) is EffectMonster;
+
+    /// <summary>Whether the active player's face-up monster can start its own effect now.</summary>
+    public bool CanQueueMonsterEffect(int slot) =>
+        primitiveActionQueue is { IsBusy: false } && !ActionsBlocked &&
+        TryCaptureCardTarget(ActivePlayer, DuelZone.Monster, slot, out var source) && CanActivateCard(source);
+
+    /// <summary>Start the effect of the active player's face-up monster (an ignition effect).</summary>
+    public bool TryQueueMonsterEffect(int slot, out string message, ActionOrigin origin = ActionOrigin.Player)
+    {
+        message = "This monster's effect cannot be activated now.";
+        return TryCaptureCardTarget(ActivePlayer, DuelZone.Monster, slot, out var source) &&
+               TryQueueCardActivation(source, out message, origin);
+    }
+
+    /// <summary>CPU hint for the effect of its own face-up monster.</summary>
+    internal bool CpuWantsMonsterEffect(int slot) =>
+        TryCaptureCardTarget(ActivePlayer, DuelZone.Monster, slot, out var source) &&
+        TryResolveCardTarget(source, out _, out var card) &&
+        CardRegistry.For(card.Id).CpuWantsToActivate(ActivationContext(card, ActivePlayer, source));
 
     // A Normal Spell: its owner's Main Phase, from the hand (a free zone shows it) or Set.
     // A Set Quick-Play Spell only from the turn after it was Set.
@@ -238,6 +267,13 @@ public sealed partial class DemoDuel
                         commands.Add(new ApplyCannotAttackCommand(sourceTarget.Side, sourceTarget, restricted,
                             prevent.WhileSourceFaceUp ? ModifierLifetime.WhileSourceFaceUp : ModifierLifetime.WhileSourceOnField));
                     break;
+                case Joey.Cards.Tribute tribute:
+                    if (!TryCaptureCardTarget(tribute.Monster.Side, DuelZone.Monster, tribute.Monster.Slot, out var offered))
+                        continue;
+                    effectTributes.Add(offered);
+                    if (commands.Count > 0) return new(commands, flushed =>
+                        new([new TributeCommand(offered.Side, offered)], Resume()));
+                    return new([new TributeCommand(offered.Side, offered)], Resume());
                 case Joey.Cards.Destroy destroy:
                     if (!TryCaptureCardTarget(destroy.Monster.Side, DuelZone.Monster, destroy.Monster.Slot, out var doomed))
                         continue;
@@ -415,12 +451,22 @@ public sealed partial class DemoDuel
             revealedLink = placed;
             return new(CommandOutcome.Applied);
         }
+        if (source.Zone == DuelZone.Monster)
+        {
+            // A monster's effect: the monster stays where it is as the chain link.
+            chainLinks.Add(source);
+            revealedLink = source;
+            return new(CommandOutcome.Applied);
+        }
         if (source.Zone != DuelZone.SpellTrap) return new(CommandOutcome.Skipped, "The picked card is gone.");
         SpellFaceDown[source.Side, index] = false;
         chainLinks.Add(source);
         revealedLink = source;
         return new(CommandOutcome.Applied);
     }
+
+    // Monsters an effect offers as a Tribute (TributeCommand pays them).
+    private readonly HashSet<CardTarget> effectTributes = [];
 
     // The field occurrence of the last revealed link (a hand card gets a new one).
     private CardTarget? revealedLink;
@@ -675,7 +721,7 @@ public sealed partial class DemoDuel
                 return new([new ReleaseChainLinkCommand(link.Side, link, index + 1)], freed => Resolve(duel, index));
             }
             return duel.RunSteps(card, rest ?? steps(card, link).GetEnumerator(), () =>
-                !duel.GameOver && duel.TryResolveCardTarget(link, out _, out _)
+                !duel.GameOver && link.Zone != DuelZone.Monster && duel.TryResolveCardTarget(link, out _, out _)
                     ? new([new SendToGraveyardCommand(link.Side, link)], paid => Resolve(duel, index - 1))
                     : Resolve(duel, index - 1));
         }

@@ -47,6 +47,9 @@ public class MonsterCard : CardBehavior
 /// <summary>A monster whose text has an effect.</summary>
 public abstract class EffectMonster : MonsterCard
 {
+    // An effect the player starts from this face-up monster in their Main Phase
+    // (an ignition effect) uses CanActivate / OnActivate / CpuWantsToActivate.
+
     /// <summary>This card was just summoned (Normal, Flip or Special; see <c>e.SpecialSummon</c>).</summary>
     public virtual IEnumerable<EffectStep> OnSummoned(EffectContext ctx, DuelEventView e) => [];
 

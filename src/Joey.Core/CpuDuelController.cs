@@ -241,6 +241,12 @@ public sealed class CpuDuelController
                     }
                 }
             }
+            for (int slot = 0; slot < 5; slot++)
+            {
+                int zone = slot;
+                if (duel.CanQueueMonsterEffect(zone) && duel.CpuWantsMonsterEffect(zone))
+                    return Act(CpuAction.Selection, (out string m) => duel.TryQueueMonsterEffect(zone, out m, ActionOrigin.Cpu));
+            }
             if (FindTargetedMonsterSpell(duel, Player) is { } targetedSpell)
                 return Act(CpuAction.Selection, (out string m) =>
                     duel.TryQueueTargetedMonsterSpell(targetedSpell.Source, targetedSpell.Target, out m, ActionOrigin.Cpu));

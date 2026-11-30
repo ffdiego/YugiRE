@@ -35,6 +35,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public EffectStep GainLifePoints(int side, int amount) => new GainLifePoints(side, amount);
     public EffectStep Damage(int side, int amount) => new Damage(side, amount);
     public EffectStep Destroy(FieldMonster monster) => new Destroy(monster);
+    public Tribute Tribute(FieldMonster monster) => new(monster);
     public EffectStep NegateAttack(bool endBattlePhase = false) => new NegateCurrentAttack(endBattlePhase);
     public EffectStep FlipFaceUpAttack(FieldMonster monster) => new FlipFaceUpAttack(monster);
     public EffectStep RevealFaceUp(FieldMonster monster) => new RevealFaceUp(monster);

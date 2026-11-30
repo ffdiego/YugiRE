@@ -3332,6 +3332,30 @@
       "limitations": [
         "The DAT text gives no duration; the change lasts until the end of the turn (era ruling). The halved amount uses the ATK at activation. App capture scratch/c06/riry on 2026-11-30. No native comparison."
       ]
+    },
+    {
+      "id": "monster.ignition.two-tribute-cost",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Ignition from a face-up monster in its owner's Main Phase (Activate cursor; right-click switches to a position change)",
+        "Cost: Tribute 2 own monsters (this one may be one), paid on activation before the chain question",
+        "Hysteric Fairy: gain 1000 LP; Amazon Archer: 1200 damage to the opponent"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1442,
+        1432
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/TwoTributeIgnition.cs",
+        "src/Joey.Core/Effects/CardActivation.cs",
+        "src/Joey.App/DuelScreen.cs"
+      ],
+      "limitations": [
+        "005A0530 returns the activate action (bit 8) for a face-up monster when 005A0800 allows it; the right-click toggle between effect and position change is an App adapter (native priority not traced).",
+        "The text's exclusion of Tributes for summons/other effects has no effect in this sandbox. App capture scratch/c06/ign on 2026-11-30; no native comparison."
+      ]
     }
   ]
 }

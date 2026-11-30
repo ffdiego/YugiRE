@@ -566,6 +566,10 @@ static partial class Game
                 if (!blockInput && own && duel.CanAttack(zone) && attacker != zone)
                     DrawEffectStamp(DatGraphics.AttackSword, NativeAttackFrame.SwordAnchor(zone, own),
                         0, 0x10000, 0xa0);
+                // Right-click switches an own monster between its effect and a position change.
+                if (!blockInput && own && duel.Phase == DemoPhase.Main && Hit(monsterRect) &&
+                    PointerPressed(MouseButton.Right) && duel.CanQueueMonsterEffect(zone) && duel.CanChangePosition(zone))
+                    monsterPositionRequest = monsterPositionRequest == zone ? -1 : zone;
                 if (blockInput || queuedSpellTrapSelection is not null || queuedEquipChoice is not null ||
                     !PointerPressed(MouseButton.Left)) continue;
                 if (fissureSelection is { } fissure)
@@ -608,9 +612,15 @@ static partial class Game
                         }
                         else if (!own && monster is not null) CommitHumanAttack(zone);
                     }
+                    else if (own && monster != null && UsesMonsterEffect(zone))
+                    {
+                        duel.TryQueueMonsterEffect(zone, out message);
+                        monsterPositionRequest = -1;
+                    }
                     else if (own && monster != null)
                     {
                         duel.TryQueueChangePosition(zone, out message);
+                        monsterPositionRequest = -1;
                     }
                 }
                 else if (own && duel.PendingCardChoice is null && Hit(spellRect) && duel.Spells[player, zone] is Card setSpell)
@@ -631,6 +641,13 @@ static partial class Game
             }
         }
     }
+
+    // An own face-up monster offers its effect (the Activate cursor) when it can be
+    // activated, unless a right-click asked for the position change instead.
+    static int monsterPositionRequest = -1;
+
+    static bool UsesMonsterEffect(int zone) =>
+        duel.CanQueueMonsterEffect(zone) && !(monsterPositionRequest == zone && duel.CanChangePosition(zone));
 
     static bool IsSpellTrapOption(PendingCardChoice choice, int player, int zone) =>
         choice.Options.Any(option => option.SpellTrap is { } card && card.Side == player &&

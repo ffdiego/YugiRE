@@ -9,7 +9,7 @@ internal static class CardActivationChecks
     private const ushort BurnOnDamage = 1304, HealOnDamage = 1140;    // EventResponseTrap classes (DamageTaken)
     private const ushort DestroyOnLoss = 1301;                        // EventResponseTrap with a choice (monster to GY)
     private const ushort RevealOnSet = 1325, WipeCopiesOnSummon = 969; // EventResponseTrap on Set / summon
-    private const ushort QuickHeal = 1179, Typhoon = 1079;                            // EventResponseSpell (direct damage)
+    private const ushort QuickHeal = 1179, Typhoon = 1079, Archer = 1432;                            // EventResponseSpell (direct damage)
 
     private static Card Trap(ushort id) => new(id, id, $"Trap {id}", "", 21u << 20);
     private static Card Monster(ushort id, int attack = 1000) =>
@@ -127,6 +127,21 @@ internal static class CardActivationChecks
         check(targetFirst && askedAfter && typhoon.DefensePosition[0, 0] &&
               typhoon.Graveyard(1).Single().Id == Positions && typhoon.Graveyard(0).Single().Id == Typhoon,
             "C06 OnActivation: the target is picked before the chain question; a target gone by resolution is not replaced");
+
+        // Ignition: a face-up monster starts its own effect in its Main Phase; the
+        // Tribute cost is paid on activation and the monster stays on the field.
+        var archer = DemoDuel.FromPartialObservation(0, [], Slots(Monster(Archer), Monster(24), Monster(25)), Slots(), 8000,
+            side0Deck: [Monster(30)], side1Deck: [Monster(32)]);
+        check(archer.CanQueueMonsterEffect(0) && !archer.CanQueueMonsterEffect(1) &&
+              archer.TryQueueMonsterEffect(0, out _, ActionOrigin.Test), "C06 ignition: the monster effect is admitted");
+        for (int tick = 0; tick < 200 && (archer.Actions.IsBusy || archer.PendingCardChoice is not null); tick++)
+        {
+            if (archer.PendingCardChoice is { } pick)
+                archer.TrySubmitCardChoice(pick, pick.Options.First(o => o.Monster?.Slot != 0).Target, out _, ActionOrigin.Test);
+            archer.Actions.Tick();
+        }
+        check(archer.Monsters[0, 0]?.Id == Archer && archer.Graveyard(0).Count == 2 && archer.Life[1] == 6800 &&
+              archer.Actions.Fault is null, "C06 ignition: two Tributes paid, the effect resolves, the monster stays");
 
         CheckAttackResponses(check);
         CheckEventResponses(check);

@@ -567,7 +567,9 @@ public sealed partial class DemoDuel
                 case PrepareNormalPlacementCommand prepare:
                     return PreparePlacement(prepare, followups);
                 case TributeCommand tribute:
-                    return PayTribute(tribute);
+                    return duel.effectTributes.Remove(tribute.Target)
+                        ? DestroyMonster(tribute.Target, followups, RemovalCause.Tribute)
+                        : PayTribute(tribute);
                 case SummonCommand summon:
                     return PlaceMonster(summon.Source, summon.Slot, false, followups);
                 case SetCommand set when set.Destination == DuelZone.Monster:

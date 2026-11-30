@@ -82,6 +82,8 @@ toda classe com `[CardId]`. Monstro sem efeito não precisa de classe.
 | `OnSummoned` (`EffectMonster`) | `ChooseFromDeck`, `AddToHand`, `ShuffleDeck`, `ChooseMonster`, `PreventAttack` | Sonic Bird, Senju of the Thousand Hands (`SummonSearcher`), Invitation to a Dark Sleep |
 | `OnSentToGraveyard` (do campo) | `ChooseFromDeck`, `AddToHand`, `SpecialSummon`, `ShuffleDeck`, LP/dano | Sangan, Witch of the Black Forest, recrutadores por atributo, Nimble Momonga, Giant Germ |
 | `CanActivate` + `OnActivate` (`TrapCard`) | `Draw`, `GainLifePoints`, `SkipNextDrawPhase`, `ChangePosition`, `ChangeStats`, `RevealFaceUp`, `Damage`, `ChooseMonster` | Jar of Greed, Gift of the Mystical Elf, Time Seal, Windstorm of Etaqua, Ceasefire, Kunai with Chain |
+| `CanActivate` + `OnActivate` (`EffectMonster`, ignição) | os mesmos, `Tribute` (custo, `.OnActivation()`) | Hysteric Fairy, Amazon Archer (`TwoTributeIgnition`). Monstro virado para cima, Main Phase do dono (`005A0530` bit 8); vira elo e fica no campo |
+| `CanActivate` + `OnActivate` (`SpellCard`) | os mesmos, `ChooseSpellTrap`, `DestroySpellTrap` | Mystical Space Typhoon, Offerings to the Doomed, Riryoku, magias de compra e LP |
 | `OnOpponentAttack` (`AttackResponseTrap`) | os mesmos; o ataque continua depois | Enchanted Javelin, Mask of Weakness |
 | `RespondsTo` + `OnEvent` (`EventResponseTrap`) | os mesmos, `Damage`, `ChooseMonster`, `Destroy` | Attack and Receive, Numinous Healer (`DamageTaken`); Michizure (`MonsterSentToGraveyard`); Shadow of Eyes (`MonsterSet`, `FlipFaceUpAttack`); Chain Destruction (`MonsterSummoned`, `DestroyInHandAndDeck`) |
 

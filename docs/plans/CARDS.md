@@ -557,6 +557,19 @@ de ação.
   conferido no App com Greenkappa e Immortal.
 - Novas classes: Berfomet (1240, base `SummonSearcher`, antes `RitualSearcher`)
   e Riryoku (1181, dois alvos na ativação). Conferidas no App.
+- Efeitos de ignição de monstro: um monstro virado para cima ativa o próprio
+  efeito na Main Phase do dono (`005A0530` devolve a ação "ativar", bit 8).
+  - Usa os mesmos ganchos `CanActivate`/`OnActivate` das magias; vira elo de
+    corrente e fica no campo depois de resolver.
+  - Novo passo `Tribute` (custo, pago na ativação com `.OnActivation()`),
+    executado pelo `TributeCommand` com a animação de tributo.
+  - App: cursor "act" sobre o monstro; o botão direito alterna com a troca de
+    posição (adaptador; a prioridade nativa não foi rastreada). Console
+    `activate monster SLOT`; a CPU tenta os efeitos de seus monstros.
+  - Cartas: Hysteric Fairy (1442) e Amazon Archer (1432), base
+    `TwoTributeIgnition`. Conferido no App e em teste de infraestrutura.
+  - Abre caminho para Cyber-Stein, Jowgen, Karate Man, Bazoo e os monstros
+    que voltam cartas destruídas em batalha (precisam de passos novos).
 - Pendente:
   - as outras magias rápidas, que seguem no caminho legado;
   - efeitos de monstro como elos (Maryokutai);

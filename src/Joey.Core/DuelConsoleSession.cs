@@ -359,7 +359,12 @@ public sealed partial class DuelConsoleSession
 
     private DuelConsoleResult ExecuteActivation(string[] words)
     {
-        const string usage = "Expected activate hand|set INDEX [SIDE field|SIDE spell SLOT|SIDE monster SLOT] or activate field.";
+        const string usage = "Expected activate hand|set INDEX [SIDE field|SIDE spell SLOT|SIDE monster SLOT], activate monster SLOT or activate field.";
+        if (words.Length == 3 && words[1] == "monster" && Index(words[2], out int monsterSlot))
+        {
+            bool started = duel.TryQueueMonsterEffect(monsterSlot, out string effectMessage, ActionOrigin.Console);
+            return new(started, effectMessage, started);
+        }
         if(words.Length==2 && words[1]=="field")
         {
             bool admitted=duel.TryQueueFieldSpellActivation(DuelZone.FieldSpell,0,out string fieldMessage,ActionOrigin.Console);

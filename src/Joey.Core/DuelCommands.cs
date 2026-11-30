@@ -495,7 +495,7 @@ internal static class DuelCommandValidation
                 Target(forcedPosition.Target, forcedPosition.Side, DuelZone.Monster);
                 break;
             case ActivateCardCommand activateCard:
-                Target(activateCard.Source, activateCard.Side, DuelZone.SpellTrap, DuelZone.Hand);
+                Target(activateCard.Source, activateCard.Side, DuelZone.SpellTrap, DuelZone.Hand, DuelZone.Monster);
                 break;
             case SkipNextDrawPhaseCommand:
                 break;

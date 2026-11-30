@@ -65,6 +65,7 @@ static partial class Game
                 var action = duel.Phase == DemoPhase.Battle
                     ? NativeDuelCursor.FieldMonsterAttackAction(
                         own, duel.CanAttack(zone), choosingTarget)
+                    : own && !choosingTarget && UsesMonsterEffect(zone) ? NativeCursorAction.Activate
                     : NativeDuelCursor.FieldMonsterPositionAction(
                         own, duel.CanChangePosition(zone),
                         duel.MonsterFaceDown[ViewPlayer, zone],

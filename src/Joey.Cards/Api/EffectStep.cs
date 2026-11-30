@@ -99,6 +99,9 @@ public sealed record ShuffleDeck(int Side) : EffectStep;
 /// <summary>Destroy a monster on the field (it goes to its owner's Graveyard).</summary>
 public sealed record Destroy(FieldMonster Monster) : EffectStep;
 
+/// <summary>Offer a monster on the field as a Tribute for an effect (a cost: mark it OnActivation).</summary>
+public sealed record Tribute(FieldMonster Monster) : EffectStep;
+
 /// <summary>Turn a face-down monster face-up in Attack Position; its FLIP effect is not activated.</summary>
 public sealed record FlipFaceUpAttack(FieldMonster Monster) : EffectStep;
 
