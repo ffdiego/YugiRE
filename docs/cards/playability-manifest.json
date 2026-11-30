@@ -2996,12 +2996,12 @@
         1027
       ],
       "evidence": [
-        "src/Joey.Cards/Data/ControlEffects.cs",
+        "src/Joey.Cards/Cards/Spells/ChangeOfHeart.cs",
         "src/Joey.Core/DemoMonsterControl.cs",
         "docs/research/native-card-transfer-and-battle-handoff.md"
       ],
       "limitations": [
-        "Main Phase and existing sandbox effect model; no chain response or stacking of independent control effects."
+        "Card class in Joey.Cards (A10): the opposing monster (any position) is picked on activation; on resolution it moves to the first free Monster Zone and returns at the end of the turn (ControlReturnModifier). App capture scratch/c06/coh on 2026-11-30; no native comparison."
       ]
     },
     {

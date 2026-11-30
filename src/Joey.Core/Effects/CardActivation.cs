@@ -432,6 +432,10 @@ public sealed partial class DemoDuel
                     ? [new ChangePositionByFlipCommand(change.Monster.Side, target, !change.Monster.InDefensePosition,
                         FromPositionSpell: true)]
                     : [];
+            case TakeControlUntilEndOfTurn control:
+                return control.Monster.Side != control.Side &&
+                    TryCaptureCardTarget(control.Monster.Side, DuelZone.Monster, control.Monster.Slot, out var taken)
+                    ? [new TransferMonsterControlCommand(control.Side, taken, control.Side, Turn)] : [];
             default:
                 throw new NotSupportedException($"Effect step {step.GetType().Name} is not supported yet.");
         }

@@ -90,6 +90,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
         Math.Max(0, Board.GraveyardOf(Owner).Count(card => card.Id == Self.Id) - (SelfInGraveyard ? 1 : 0));
     public EffectStep SkipNextDrawPhase(int side) => new SkipNextDrawPhase(side);
     public EffectStep ChangePosition(FieldMonster monster) => new ChangePosition(monster);
+    public EffectStep TakeControlUntilEndOfTurn(FieldMonster monster) => new TakeControlUntilEndOfTurn(monster, Owner);
     public EffectStep ChangeStats(FieldMonster monster, int attack, int defense = 0, bool untilEndOfTurn = true) =>
         new ChangeStats(monster, attack, defense, untilEndOfTurn);
 }

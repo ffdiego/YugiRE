@@ -6,13 +6,11 @@ public static class TargetedMonsterSpellRules
     public const ushort ThousandKnives = 1211;
     public const ushort Fissure = 1001;
     public const ushort OfferingsToTheDoomed = 1451;
-    public static bool Supports(Card card) => card.ClassCode == 22 &&
-        // Offerings, Tribute to the Doomed, Thousand Knives and Fissure are card classes
-        // (Joey.Cards); the constants stay for decks.
-        (SupportsPosition(card) || card.Id == Joey.Cards.ControlEffects.ChangeOfHeart);
+    // Every targeted monster spell is a card class now (Joey.Cards); this legacy
+    // path admits none. The constants stay for decks.
+    public static bool Supports(Card card) => false;
 
-    public static bool UsesBoardSelection(Card card) => card.ClassCode == 22 &&
-        (card.Id is Joey.Cards.ControlEffects.ChangeOfHeart || SupportsPosition(card));
+    public static bool UsesBoardSelection(Card card) => false;
 
     public static bool SupportsPosition(Card card) => card.ClassCode == 22 &&
         Joey.Cards.PositionAndRemovalEffects.DesiredDefense(card.Id) is not null;

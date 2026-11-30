@@ -599,6 +599,9 @@ de ação.
   aceita alvo face-down: vira face-up em Ataque e ativa o FLIP na hora
   (`FlipFaceUpAttack(activateFlip: true)`, texto do DAT). Saem da rota legada e
   da escolha da CPU por ID. Captura `scratch/c06/pos` (Man-Eater Bug).
+- Change of Heart virou classe com o passo genérico `TakeControlUntilEndOfTurn`
+  (mesmo `TransferMonsterControlCommand` e devolução no fim do turno). Com isso a
+  rota legada de magias com alvo em monstro não admite mais nenhuma carta.
 - Pendente:
   - as outras magias rápidas, que seguem no caminho legado;
   - efeitos de monstro como elos (Maryokutai);
