@@ -91,6 +91,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public int AdditionalCopiesInGraveyard() =>
         Math.Max(0, Board.GraveyardOf(Owner).Count(card => card.Id == Self.Id) - (SelfInGraveyard ? 1 : 0));
     public EffectStep SkipNextDrawPhase(int side) => new SkipNextDrawPhase(side);
+    public EffectStep SkipNextStandbyPhase(int side) => new SkipNextStandbyPhase(side);
     public EffectStep ChangePosition(FieldMonster monster) => new ChangePosition(monster);
     public EffectStep TakeControlUntilEndOfTurn(FieldMonster monster) => new TakeControlUntilEndOfTurn(monster, Owner);
     public EffectStep GiveControl(FieldMonster monster, int side) => new GiveControl(monster, side);

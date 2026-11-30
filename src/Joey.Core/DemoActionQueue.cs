@@ -596,6 +596,9 @@ public sealed partial class DemoDuel
                     return duel.ScheduleStandbyRevival(standbyRevival);
                 case SkipNextDrawPhaseCommand skipDraw:
                     return duel.SkipNextDrawPhase(skipDraw);
+                case SkipNextStandbyPhaseCommand skipStandby:
+                    duel.ScheduleNextStandbyPhaseSkip(skipStandby.Side);
+                    return new(CommandOutcome.Applied);
                 case OfferPhaseTrapsCommand phaseOffer:
                     return duel.OfferPhaseTraps(phaseOffer, followups);
                 case OfferAttackResponsesCommand offer:

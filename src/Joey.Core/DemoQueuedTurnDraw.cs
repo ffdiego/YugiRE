@@ -26,7 +26,7 @@ public sealed partial class DemoDuel
         if (!TakeTurnDraw(out bool skipped))
             return new(CommandOutcome.Applied, "Empty deck: active player loses (demo policy).");
 
-        if (!GameOver)
+        if (!GameOver && !ConsumeDueStandbyPhaseSkip())
         {
             if (FindDueStandbyRevival() >= 0)
                 followups.Enqueue(new ResolveStandbyRevivalCommand(command.Side, command.ExpectedTurn));

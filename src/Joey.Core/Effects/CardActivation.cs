@@ -16,6 +16,7 @@ public sealed record ReleaseChainLinkCommand(int Side, CardTarget Link, int Numb
 
 /// <summary>The given player skips the Draw Phase of their next turn.</summary>
 internal sealed record SkipNextDrawPhaseCommand(int Side) : DuelCommand(Side);
+internal sealed record SkipNextStandbyPhaseCommand(int Side) : DuelCommand(Side);
 internal sealed record ScheduleEndPhaseDestructionCommand(int Side, CardTarget Target) : DuelCommand(Side);
 internal sealed record EndPhaseDestroyCommand(int Side, CardTarget Target, int ExpectedTurn) : DuelCommand(Side);
 internal sealed record ScheduleStandbyRevivalCommand(int Side, CardTarget Source) : DuelCommand(Side);
@@ -415,6 +416,8 @@ public sealed partial class DemoDuel
                     ? [new ReturnToHandCommand(bounce.Monster.Side, bounced)] : [];
             case SkipNextDrawPhase skip:
                 return [new SkipNextDrawPhaseCommand(skip.Side)];
+            case SkipNextStandbyPhase skipStandby:
+                return [new SkipNextStandbyPhaseCommand(skipStandby.Side)];
             case NegateActivation negate:
                 return openChain?.Negate(this, negate.Link) ?? [];
             case Joey.Cards.Discard discard:

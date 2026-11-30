@@ -857,6 +857,7 @@ public sealed partial class DemoDuel
     private void AdvanceTurn()
     {
         ExpireDrawPhaseSkipOnTurnExit();
+        ExpireStandbyPhaseSkipOnTurnExit();
         ExpireTurnModifiers();
         Turn++; Phase = DemoPhase.Main; summoned = drawn = false;
         battlePhaseEndedThisTurn = false;

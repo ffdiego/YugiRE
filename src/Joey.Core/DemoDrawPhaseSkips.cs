@@ -30,4 +30,23 @@ public sealed partial class DemoDuel
         if (skippedDrawPhaseDue[ActivePlayer] == Turn)
             skippedDrawPhaseDue[ActivePlayer] = null;
     }
+
+    // Same model for a skipped Standby Phase: its effects (costs, revivals) do not resolve.
+    private readonly int?[] skippedStandbyPhaseDue = new int?[2];
+
+    private void ScheduleNextStandbyPhaseSkip(int side) =>
+        skippedStandbyPhaseDue[side] = checked(Turn + (side == ActivePlayer ? 2 : 1));
+
+    private bool ConsumeDueStandbyPhaseSkip()
+    {
+        if (skippedStandbyPhaseDue[ActivePlayer] != Turn) return false;
+        skippedStandbyPhaseDue[ActivePlayer] = null;
+        return true;
+    }
+
+    private void ExpireStandbyPhaseSkipOnTurnExit()
+    {
+        if (skippedStandbyPhaseDue[ActivePlayer] == Turn)
+            skippedStandbyPhaseDue[ActivePlayer] = null;
+    }
 }

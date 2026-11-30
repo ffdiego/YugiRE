@@ -120,6 +120,8 @@ public sealed record DestroyInHandAndDeck(int Side, Func<CardInfo, bool> Filter)
 
 /// <summary>A player skips the Draw Phase of their next turn.</summary>
 public sealed record SkipNextDrawPhase(int Side) : EffectStep;
+/// <summary>A player skips the Standby Phase of their next turn (no Standby effects resolve).</summary>
+public sealed record SkipNextStandbyPhase(int Side) : EffectStep;
 
 /// <summary>
 /// Ask <paramref name="Side"/> whether to pay <paramref name="Amount"/> Life Points (pauses).

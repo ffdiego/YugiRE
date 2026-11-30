@@ -503,7 +503,7 @@ internal static class DuelCommandValidation
             case ActivateCardCommand activateCard:
                 Target(activateCard.Source, activateCard.Side, DuelZone.SpellTrap, DuelZone.Hand, DuelZone.Monster);
                 break;
-            case SkipNextDrawPhaseCommand:
+            case SkipNextDrawPhaseCommand or SkipNextStandbyPhaseCommand:
                 break;
             case ApplyCannotAttackCommand cannotAttack:
                 Target(cannotAttack.Source, cannotAttack.Side, DuelZone.Monster);

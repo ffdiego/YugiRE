@@ -3664,6 +3664,25 @@
       "limitations": [
         "Card class on the OnDuelEvent hook. Hypothesis: a Flip Summon counts, its own summon does not. App capture scratch/c06/puppet on 2026-11-30 (also chains Fire Princess); no native comparison."
       ]
+    },
+    {
+      "id": "trap.normal.solomons-lawbook",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "Skip the owner's next Standby Phase"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1096
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/SolomonsLawbook.cs",
+        "src/Joey.Core/DemoDrawPhaseSkips.cs"
+      ],
+      "limitations": [
+        "Card class with the generic SkipNextStandbyPhase step: no Standby effect (costs, revivals, card hooks) resolves in that turn; the skip expires if the turn ends without its draw. The native skipped-phase presentation was not investigated. App capture scratch/c06/lawbook on 2026-11-30 (Messenger of Peace does not charge); no native comparison."
+      ]
     }
   ]
 }
