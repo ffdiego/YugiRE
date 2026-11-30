@@ -649,6 +649,12 @@ de ação.
 - Magias de Campo viraram classes (`Cards/Fields`, base `FieldSpell` com `BonusFor`):
   a de campo ativa é mais uma fonte de `StatBonus`; `FieldSpellRules` virou adaptador.
   A ativação segue no caminho da zona de campo.
+- Caso de validação guardado pelo mantenedor (30/11/2026), replay `.ydr` de um duelo com
+  corrente longa: dois Card of Safe Return, Revival Jam e Time Machine de um lado,
+  Appropriate do outro. Bom para conferir velocidade de magia e ordem de resolução
+  quando essas cartas virarem classes e o importador A11 existir. O arquivo ainda não
+  está nesta máquina (o `passion/saves/replay.ydr` local é de 31/10); copiar para
+  `scratch/replays/` sem versionar.
 - Pendente:
   - as outras magias rápidas, que seguem no caminho legado;
   - efeitos de monstro como elos (Maryokutai);
