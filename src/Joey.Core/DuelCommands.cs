@@ -355,6 +355,8 @@ internal static class DuelCommandValidation
                 if (equip.Target.Side is not (0 or 1)) throw new ArgumentException("Invalid equipment target side.");
                 Target(equip.Target, equip.Target.Side, DuelZone.Monster);
                 break;
+            case CardsDrawnCommand { Count: > 0 }:
+                break;
             case RollDieCommand die when die.Region is >= 5 and <= 9:
                 break;
             case ActivateTemporaryStatCommand modifier when modifier.ExpectedTurn > 0:

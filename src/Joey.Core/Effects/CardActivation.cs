@@ -17,6 +17,8 @@ public sealed record ReleaseChainLinkCommand(int Side, CardTarget Link, int Numb
 /// <summary>The given player skips the Draw Phase of their next turn.</summary>
 internal sealed record SkipNextDrawPhaseCommand(int Side) : DuelCommand(Side);
 internal sealed record SkipNextStandbyPhaseCommand(int Side) : DuelCommand(Side);
+/// <summary>Closes a draw of one or more cards: raises a single "cards drawn" event (no visible change).</summary>
+internal sealed record CardsDrawnCommand(int Side, int Count) : DuelCommand(Side);
 /// <summary>Roll the die of a card effect; the region is the source's S/T zone + 5 (native 0058CAF1 → 005B9170).</summary>
 internal sealed record RollDieCommand(int Side, int Region, RollDie Step) : DuelCommand(Side);
 internal sealed record ScheduleEndPhaseDestructionCommand(int Side, CardTarget Target) : DuelCommand(Side);
@@ -377,7 +379,8 @@ public sealed partial class DemoDuel
                     .Select(target => new DiscardCommand(randomDiscard.Side, target))], resume);
             case DrawAndDiscard draw:
                 var drawn = decks[draw.Side].Take(draw.Count).ToArray();
-                return new([.. drawn.Select(_ => new DrawCommand(draw.Side))], afterDraw => new(
+                return new([.. drawn.Select(_ => (DuelCommand)new DrawCommand(draw.Side)),
+                    .. drawn.Length > 0 ? [new CardsDrawnCommand(draw.Side, drawn.Length)] : Array.Empty<DuelCommand>()], afterDraw => new(
                     [.. drawn.Where(card => draw.DiscardIf(CardEffects.Info(card)))
                         .Select(card => hands[draw.Side].FindIndex(held => ReferenceEquals(held, card)))
                         .Where(index => index >= 0)
@@ -606,7 +609,8 @@ public sealed partial class DemoDuel
     {
         EventResponseTrap trap => trap.RespondsTo(ActivationContext(card, side), e),
         AttackResponseTrap => false,
-        TrapCard trap => side != ActivePlayer && trap.CanActivate(ActivationContext(card, side)),
+        // A draw opens the window only for cards that answer it (Appropriate), not every Set Trap.
+        TrapCard trap => e.Kind != DuelEventKind.CardsDrawn && side != ActivePlayer && trap.CanActivate(ActivationContext(card, side)),
         _ => false,
     };
 
@@ -682,6 +686,7 @@ public sealed partial class DemoDuel
         DuelEventKind.MonsterSummoned => e.SpecialSummon ? ActivationPromptEvent.SpecialSummoned
             : e.FlipSummon ? ActivationPromptEvent.FlipSummoned : ActivationPromptEvent.Summoned,
         DuelEventKind.MonsterSet => ActivationPromptEvent.MonsterSet,
+        DuelEventKind.CardsDrawn => ActivationPromptEvent.CardsDrawn,
         _ => ActivationPromptEvent.PositionChanged,
     }, e.Side);
 

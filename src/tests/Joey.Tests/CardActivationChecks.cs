@@ -50,7 +50,7 @@ internal static class CardActivationChecks
         int hand = draw.Hand.Count;
         var drawCommands = Activate(draw, check, "draw");
         check(refused && drawCommands.Select(c => c.GetType()).SequenceEqual(
-                [typeof(ActivateCardCommand), typeof(DrawCommand), typeof(SendToGraveyardCommand)]) &&
+                [typeof(ActivateCardCommand), typeof(DrawCommand), typeof(CardsDrawnCommand), typeof(SendToGraveyardCommand)]) &&
               draw.Hand.Count == hand + 1 && draw.Graveyard(0).Single().Id == Draw,
             "A10 draw: refused on its Set turn; as a chain link it resolves, then goes to the Graveyard");
 

@@ -655,6 +655,10 @@ de ação.
   quando essas cartas virarem classes e o importador A11 existir. O arquivo ainda não
   está nesta máquina (o `passion/saves/replay.ydr` local é de 31/10); copiar para
   `scratch/replays/` sem versionar.
+- Evento `CardsDrawn` (dlg 0xC5/0xC6), um por compra (não por carta), com
+  `DuringDrawPhase`; marcado por `CardsDrawnCommand` no fim de cada compra de efeito. A
+  janela de resposta da compra só oferece cartas que respondem a ela (não toda Armadilha
+  Setada). Appropriate e Solemn Wishes.
 - Pendente:
   - as outras magias rápidas, que seguem no caminho legado;
   - efeitos de monstro como elos (Maryokutai);

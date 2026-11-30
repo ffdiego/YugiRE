@@ -25,6 +25,9 @@ public enum DuelEventKind
 
     /// <summary>A player's Life Points were increased (<see cref="DuelEventView.Amount"/>).</summary>
     LifePointsGained,
+
+    /// <summary>A player drew <see cref="DuelEventView.Amount"/> card(s) in one draw (dlg 0xC5/0xC6).</summary>
+    CardsDrawn,
 }
 
 /// <summary>
@@ -42,6 +45,8 @@ public sealed record DuelEventView(DuelEventKind Kind, int Side)
     public bool FlipSummon { get; init; }
     /// <summary>For a monster leaving the field: it had been flipped face-up before.</summary>
     public bool WasFlipped { get; init; }
+    /// <summary>For <see cref="DuelEventKind.CardsDrawn"/>: the normal draw of the Draw Phase.</summary>
+    public bool DuringDrawPhase { get; init; }
     /// <summary>The card involved, when there is one.</summary>
     public CardInfo? Card { get; init; }
     /// <summary>The monster on the field, for summon and Set events.</summary>

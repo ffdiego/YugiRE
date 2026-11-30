@@ -3780,6 +3780,42 @@
       "limitations": [
         "Card class declaring the same field rules as Jinzo (the sandbox gate already refused Trap activations under it, native 00598D70). Not switched off by another negating card. Infra tests only; no App capture or native comparison."
       ]
+    },
+    {
+      "id": "trap.event.appropriate",
+      "kind": "Trap",
+      "subtype": "Continuous",
+      "mechanics": [
+        "Activated when the opponent draws outside the Draw Phase; then draws 2 each time they do"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1141
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/DrawTraps.cs"
+      ],
+      "limitations": [
+        "Card class: answers the CardsDrawn event (dlg 0xC5/0xC6 prompt), then OnDuelEvent while face-up; one payout per draw, not per card. App capture scratch/c06/draws on 2026-11-30 (Pot of Greed, then Upstart Goblin); no native comparison."
+      ]
+    },
+    {
+      "id": "trap.event.solemn-wishes",
+      "kind": "Trap",
+      "subtype": "Continuous",
+      "mechanics": [
+        "+500 LP each time its controller draws"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1305
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/DrawTraps.cs"
+      ],
+      "limitations": [
+        "Card class on OnDuelEvent with the CardsDrawn event (the Draw Phase draw included), once per draw. App capture scratch/c06/draws on 2026-11-30 (Pot of Greed, then Upstart Goblin); no native comparison."
+      ]
     }
   ]
 }

@@ -25,6 +25,8 @@ public sealed partial class DemoDuel
 
         if (!TakeTurnDraw(out bool skipped))
             return new(CommandOutcome.Applied, "Empty deck: active player loses (demo policy).");
+        if (!skipped)
+            RaiseEvent(new(Joey.Cards.DuelEventKind.CardsDrawn, command.Side) { Amount = 1, DuringDrawPhase = true });
 
         if (!GameOver && !ConsumeDueStandbyPhaseSkip())
         {

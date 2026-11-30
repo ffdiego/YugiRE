@@ -60,7 +60,8 @@ public sealed partial class DemoDuel
             int count = Math.Min(intent.MaximumCount, duel.DeckCount(intent.AffectedSide));
             var draws = Enumerable.Range(0, count).Select(_ => new DrawCommand(intent.AffectedSide)).ToArray();
             var finish = new FinishBattleDamageDrawCommand(command.Side, intent, count);
-            queue.EnqueueBatch(draws.Cast<DuelCommand>().Append(finish));
+            queue.EnqueueBatch(draws.Cast<DuelCommand>().Append(finish)
+                .Concat(count > 0 ? [new CardsDrawnCommand(intent.AffectedSide, count)] : Array.Empty<DuelCommand>()));
             foreach (var draw in draws) reservedMandatoryDrawEffects.Enqueue(draw);
             pendingBattleDrawFinish = finish;
             return new(CommandOutcome.Applied);

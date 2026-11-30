@@ -526,6 +526,9 @@ public sealed partial class DemoDuel
                     return new(CommandOutcome.Applied);
                 case EquipCommand equip:
                     return duel.ApplyQueuedEquipment(equip);
+                case CardsDrawnCommand drawnCards:
+                    duel.RaiseEvent(new(DuelEventKind.CardsDrawn, drawnCards.Side) { Amount = drawnCards.Count });
+                    return new(CommandOutcome.Applied);
                 case RollDieCommand die:
                     return duel.RollEffectDie(die);
                 case ActivateTemporaryStatCommand temporaryStat:

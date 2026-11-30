@@ -1,0 +1,33 @@
+namespace Joey.Cards;
+
+// "You can activate this card when your opponent draws a card outside of his/her Draw Phase. After
+// activation, every time your opponent draw a card out side of his her Draw Phase, draw 2 cards from
+// your Deck."
+// The draw it answers only opens the card; the later draws (one per draw, not per card) pay out.
+[CardId(1141)]
+public sealed class Appropriate : EventResponseTrap
+{
+    public override bool RespondsTo(EffectContext ctx, DuelEventView e) => OpponentDrewOutsideDrawPhase(ctx, e);
+
+    public override IEnumerable<EffectStep> OnEvent(EffectContext ctx, DuelEventView e) => [];
+
+    public override IEnumerable<EffectStep> OnDuelEvent(EffectContext ctx, DuelEventView e)
+    {
+        if (OpponentDrewOutsideDrawPhase(ctx, e) && ctx.Board.DeckCount(ctx.Owner) > 0)
+            yield return ctx.Draw(ctx.Owner, Math.Min(2, ctx.Board.DeckCount(ctx.Owner)));
+    }
+
+    private static bool OpponentDrewOutsideDrawPhase(EffectContext ctx, DuelEventView e) =>
+        e.Kind == DuelEventKind.CardsDrawn && e.Side == ctx.Opponent && !e.DuringDrawPhase;
+}
+
+// "You gain 500 Life Points when you draw a card (or cards)."
+[CardId(1305)]
+public sealed class SolemnWishes : TrapCard
+{
+    public override IEnumerable<EffectStep> OnDuelEvent(EffectContext ctx, DuelEventView e)
+    {
+        if (e.Kind == DuelEventKind.CardsDrawn && e.Side == ctx.Owner)
+            yield return ctx.GainLifePoints(ctx.Owner, 500);
+    }
+}

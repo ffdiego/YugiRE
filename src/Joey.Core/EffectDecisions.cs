@@ -25,7 +25,7 @@ public sealed record PendingEffectDecision(
 public enum ActivationPromptEvent
 {
     Summoned, FlipSummoned, SpecialSummoned, MonsterSet, PositionChanged,
-    BattleDeclared, BattleDamage, Damage, SentToGraveyard, TurnEnding, BattlePhaseEnding,
+    BattleDeclared, BattleDamage, Damage, SentToGraveyard, TurnEnding, BattlePhaseEnding, CardsDrawn,
     /// <summary>"&lt;card&gt; is activated. Chain another card?" (dlg 8, or 7 for a monster's effect).</summary>
     ChainLink
 }

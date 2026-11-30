@@ -22,6 +22,7 @@ internal sealed class CommandPlan
         ArgumentOutOfRangeException.ThrowIfNegative(count);
         for (int i = 0; i < count; i++)
             commands.Add(new DrawCommand(side));
+        if (count > 0) commands.Add(new CardsDrawnCommand(side, count));
     }
 
     public void ChangeLifePoints(int side, int delta, bool deferDuelResult = false)
