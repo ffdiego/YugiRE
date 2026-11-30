@@ -60,7 +60,11 @@ public sealed record ChooseSpellTrap(int Chooser, Func<FieldSpellTrap, bool> Fil
 }
 
 /// <summary>Destroy / return to its owner's hand a Spell or Trap on the field.</summary>
-public sealed record DestroySpellTrap(FieldSpellTrap Card) : EffectStep;
+public sealed record DestroySpellTrap(FieldSpellTrap Card) : EffectStep
+{
+    /// <summary>The destroyed card is removed from play instead of going to the Graveyard.</summary>
+    public bool Banish { get; init; }
+}
 public sealed record ReturnSpellTrapToHand(FieldSpellTrap Card) : EffectStep;
 
 /// <summary>A card in a Deck or Graveyard, as card code sees it.</summary>
@@ -104,7 +108,14 @@ public sealed record SpecialSummon(ZoneCard Card, bool FaceDownDefense = false) 
 public sealed record ShuffleDeck(int Side) : EffectStep;
 
 /// <summary>Destroy a monster on the field (it goes to its owner's Graveyard).</summary>
-public sealed record Destroy(FieldMonster Monster) : EffectStep;
+public sealed record Destroy(FieldMonster Monster) : EffectStep
+{
+    /// <summary>The destroyed monster is removed from play instead of going to the Graveyard.</summary>
+    public bool Banish { get; init; }
+}
+
+/// <summary>Remove from play every matching card of both Decks (the opponent's first), then shuffle both.</summary>
+public sealed record BanishFromDecks(int Side, Func<CardInfo, bool> Filter) : EffectStep;
 
 /// <summary>Offer a monster on the field as a Tribute for an effect (a cost: mark it OnActivation).</summary>
 public sealed record Tribute(FieldMonster Monster) : EffectStep;

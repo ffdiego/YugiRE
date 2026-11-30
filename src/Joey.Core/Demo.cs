@@ -548,7 +548,7 @@ public sealed partial class DemoDuel
 
 
 
-    private void DestroySpellTrapCard(int owner, int zone)
+    private void DestroySpellTrapCard(int owner, int zone, bool banish = false)
     {
         if (zone == SpellTrapTargetRules.FieldZone)
         {
@@ -559,7 +559,7 @@ public sealed partial class DemoDuel
         RemoveEquipmentCore(owner, zone);
         if (Spells[owner, zone] is null) return;
         ClearSpellTrapSlot(owner, zone);
-        graves[owner].Add(card);
+        (banish ? banished : graves)[OwnerOr(card, owner)].Add(card);
     }
 
     private void ClearSpellTrapSlot(int owner, int zone)
@@ -797,19 +797,23 @@ public sealed partial class DemoDuel
 
     private void RemoveMonster(int p, int z, bool destroyedByBattle = false, bool isTribute = false,
         bool isFusionMaterial = false, bool queueLinkedConsequences = false,
-        RemovalCause? removalCause = null)
+        RemovalCause? removalCause = null, bool banish = false)
     {
         Card removed = Monsters[p, z]!;
         bool faceDown = MonsterFaceDown[p, z];
         bool defense = DefensePosition[p, z];
         bool previouslyFlipped = MonsterWasFlipped[p, z];
         int owner = OwnerOr(removed, p);
-        graves[owner].Add(removed);
-        RaiseEvent(new(DuelEventKind.MonsterSentToGraveyard, owner)
-            {
-                ByBattle = destroyedByBattle, Card = CardEffects.Info(removed), WasFlipped = MonsterWasFlipped[p, z],
-                FieldSide = p, WasInDefense = defense,
-            }, removed);
+        if (banish) banished[owner].Add(removed); // removed from play: no Graveyard event
+        else
+        {
+            graves[owner].Add(removed);
+            RaiseEvent(new(DuelEventKind.MonsterSentToGraveyard, owner)
+                {
+                    ByBattle = destroyedByBattle, Card = CardEffects.Info(removed), WasFlipped = MonsterWasFlipped[p, z],
+                    FieldSide = p, WasInDefense = defense,
+                }, removed);
+        }
         ClearMonsterSlot(p, z, removeEquipment: !queueLinkedConsequences);
 
         // A separate sent-from-field-to-Graveyard effect. The legacy P065

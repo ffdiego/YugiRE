@@ -661,9 +661,9 @@ public sealed partial class DemoDuel
                     }
                     return bounce.Target.Zone == DuelZone.Monster ? ReturnQueuedMonster(bounce.Target, followups) : ReturnQueuedSpellTrap(bounce.Target);
                 case DestroyCommand destroy when destroy.Target.Zone == DuelZone.Monster:
-                    return DestroyMonster(destroy.Target, followups, destroy.Cause);
+                    return DestroyMonster(destroy.Target, followups, destroy.Cause, destroy.Banish);
                 case DestroyCommand destroy when destroy.Target.Zone is DuelZone.SpellTrap or DuelZone.FieldSpell:
-                    return DestroyQueuedSpellTrap(destroy.Target, destroy.Cause);
+                    return DestroyQueuedSpellTrap(destroy.Target, destroy.Cause, destroy.Banish);
                 default:
                     return new(CommandOutcome.Rejected, "Command not migrated to DemoDuel.");
             }
@@ -1607,7 +1607,7 @@ public sealed partial class DemoDuel
         }
 
         private CommandResult DestroyMonster(CardTarget target, IActionCommandSink followups,
-            RemovalCause cause = RemovalCause.EffectDestruction)
+            RemovalCause cause = RemovalCause.EffectDestruction, bool banish = false)
         {
             if (!duel.TryResolveCardTarget(target, out int slot, out _))
             {
@@ -1634,7 +1634,7 @@ public sealed partial class DemoDuel
             bool hidden = duel.MonsterFaceDown[target.Side, slot];
             duel.deferringFieldRemovalTriggers = true;
             try { duel.RemoveMonster(target.Side, slot, queueLinkedConsequences: true,
-                removalCause: cause); }
+                removalCause: cause, banish: banish); }
             finally { duel.deferringFieldRemovalTriggers = false; }
             if (wipe is { } current && current.Targets.Remove(target))
             {
@@ -1646,7 +1646,7 @@ public sealed partial class DemoDuel
         }
 
         private CommandResult DestroyQueuedSpellTrap(CardTarget target,
-            RemovalCause cause = RemovalCause.LinkedCleanup)
+            RemovalCause cause = RemovalCause.LinkedCleanup, bool banish = false)
         {
             bool reserved = wipe is { MonsterWipe: false, SourceSpent: true } current &&
                 current.Targets.Contains(target);
@@ -1682,7 +1682,7 @@ public sealed partial class DemoDuel
             bool directEffect = cause == RemovalCause.EffectDestruction && (!reserved || wipe is { } removal &&
                 (removal.PrimaryTarget is null || removal.PrimaryTarget == target) &&
                 (removal.FlipPair is not { } directPair || directPair.Contains(target)));
-            duel.DestroySpellTrapCard(target.Side, removedZone);
+            duel.DestroySpellTrapCard(target.Side, removedZone, banish);
             if (directEffect)
                 duel.SpellTrapDestroyed?.Invoke(new(target.Side, removedZone, card, wasHidden));
             if (reserved)

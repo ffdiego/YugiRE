@@ -311,9 +311,9 @@ public sealed partial class DemoDuel
                 case Joey.Cards.Destroy destroy:
                     if (!TryCaptureCardTarget(destroy.Monster.Side, DuelZone.Monster, destroy.Monster.Slot, out var doomed))
                         continue;
-                    if (commands.Count > 0) return new(commands, flushed =>
-                        new([new DestroyCommand(doomed.Side, doomed)], Resume()));
-                    return new([new DestroyCommand(doomed.Side, doomed)], Resume());
+                    var destroyCommand = new DestroyCommand(doomed.Side, doomed) { Banish = destroy.Banish };
+                    if (commands.Count > 0) return new(commands, flushed => new([destroyCommand], Resume()));
+                    return new([destroyCommand], Resume());
                 default:
                     commands.AddRange(PlanStep(steps.Current));
                     break;
@@ -452,7 +452,10 @@ public sealed partial class DemoDuel
                 plan.ChangeLifePoints(loss.Side, -loss.Amount);
                 return plan.Commands;
             case DestroySpellTrap destroySpell:
-                return SpellTrapTarget(destroySpell.Card) is { } doomedSpell ? [new DestroyCommand(destroySpell.Card.Side, doomedSpell)] : [];
+                return SpellTrapTarget(destroySpell.Card) is { } doomedSpell
+                    ? [new DestroyCommand(destroySpell.Card.Side, doomedSpell) { Banish = destroySpell.Banish }] : [];
+            case BanishFromDecks fromDecks:
+                return PlanDeckBanishment(fromDecks);
             case ReturnSpellTrapToHand bounceSpell:
                 return SpellTrapTarget(bounceSpell.Card) is { } bouncedSpell ? [new ReturnToHandCommand(bounceSpell.Card.Side, bouncedSpell)] : [];
             case ReturnToHand bounce:
@@ -1054,6 +1057,22 @@ public sealed partial class DemoDuel
             return new(CommandOutcome.Skipped, "The monster is no longer on the field.");
         AddStat(monster, command.Attack, command.Defense, command.UntilEndOfTurn);
         return new(CommandOutcome.Applied);
+    }
+
+    // Native 0058C080 states 4/5 then 2/3: the opponent's Deck, the own Deck, then both shuffles.
+    private IReadOnlyList<DuelCommand> PlanDeckBanishment(BanishFromDecks step)
+    {
+        var commands = new List<DuelCommand>();
+        foreach (int side in new[] { 1 - step.Side, step.Side })
+        {
+            var deck = decks[side].ToArray();
+            for (int index = deck.Length - 1; index >= 0; index--)
+                if (step.Filter(CardEffects.Info(deck[index])) && TryCaptureCardTarget(side, DuelZone.Deck, index, out var target))
+                    commands.Add(new BanishCommand(side, target));
+        }
+        commands.Add(new ShuffleDeckCommand(1 - step.Side));
+        commands.Add(new ShuffleDeckCommand(step.Side));
+        return commands;
     }
 
     private IReadOnlyList<DuelCommand> PlanHandAndDeckDestruction(DestroyInHandAndDeck wipe)

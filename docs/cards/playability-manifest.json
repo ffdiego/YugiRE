@@ -3930,6 +3930,42 @@
       "limitations": [
         "Generic attack cost (PayAttackCostCommand): checked before the declaration only (native gate 0056B7D0: LP cost below LP; another own monster for a Tribute, 0056A290). After paying, the declaration is queued with Effect origin, so the attack aim plays again for the player. The tributed monster reaches the Graveyard when the battle flow's removals finish (existing scheduler batching). App capture scratch/c06/acost on 2026-11-30 (Panther Warrior and Dark Elf with Toll face-up); no native comparison. "
       ]
+    },
+    {
+      "id": "spell.target.nobleman-of-crossout",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "mechanics": [
+        "Destroy and banish 1 face-down monster; if FLIP, banish its copies from both Decks"
+      ],
+      "status": "Partial",
+      "resourceIds": [
+        1157
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/Noblemen.cs"
+      ],
+      "limitations": [
+        "Card class (native 0058C080): the target is picked on activation, destroyed and removed from play (Destroy/DestroySpellTrap with Banish), then same-name cards leave both Decks (opponent's first) and both are shuffled. Presentation: the existing destruction is shown; the banished pile, its arrow, sound and animation are V40 (not drawn yet). App capture scratch/c06/noble on 2026-11-30; no native comparison. The FLIP check reads the card's FLIP effect (class or DAT text), not the native table 00567620."
+      ]
+    },
+    {
+      "id": "spell.target.nobleman-of-extermination",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "mechanics": [
+        "Destroy and banish 1 face-down Spell/Trap; if a Trap, banish its copies from both Decks"
+      ],
+      "status": "Partial",
+      "resourceIds": [
+        1158
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/Noblemen.cs"
+      ],
+      "limitations": [
+        "Card class (native 0058C080): the target is picked on activation, destroyed and removed from play (Destroy/DestroySpellTrap with Banish), then same-name cards leave both Decks (opponent's first) and both are shuffled. Presentation: the existing destruction is shown; the banished pile, its arrow, sound and animation are V40 (not drawn yet). App capture scratch/c06/noble on 2026-11-30; no native comparison."
+      ]
     }
   ]
 }

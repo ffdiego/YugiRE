@@ -28,4 +28,7 @@ public sealed record CardInfo(ushort Id, string Name, bool IsMonster, int Attack
     /// 10 Insect, 15 Warrior, 18 Spellcaster...); 0 for Spells and Traps.</summary>
     public int MonsterType { get; init; }
     public bool IsTrap { get; init; }
+
+    /// <summary>A monster with a "FLIP:" effect (its class, or its DAT text).</summary>
+    public bool HasFlipEffect { get; init; }
 }

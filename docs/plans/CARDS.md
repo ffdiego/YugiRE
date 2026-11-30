@@ -665,6 +665,9 @@ de ação.
 - Custo de ataque genérico (`AttackLifePointCost`, `TributesToAttack`, gate nativo 0056B7D0):
   Panther Warrior, Dark Elf, Toll e o custo da Insect Queen. Toons (500 PV) aguardam o resto
   das regras de Toon.
+- Banir do campo: `Destroy`/`DestroySpellTrap` com `Banish` (sem evento de cemitério) e
+  `BanishFromDecks`; `CardInfo.HasFlipEffect`. Nobleman of Crossout/Extermination (Parcial:
+  pilha de banidas e animação são V40).
 - Evento `CardsDrawn` (dlg 0xC5/0xC6), um por compra (não por carta), com
   `DuringDrawPhase`; marcado por `CardsDrawnCommand` no fim de cada compra de efeito. A
   janela de resposta da compra só oferece cartas que respondem a ela (não toda Armadilha

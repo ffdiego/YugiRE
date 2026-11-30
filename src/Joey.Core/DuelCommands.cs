@@ -91,6 +91,8 @@ public sealed record DestroyCommand(int Side, CardTarget Target) : DuelCommand(S
     // Battle uses its own reserved snapshot/finish commands. Explicit
     // destruction is by effect unless it is dependent equipment cleanup.
     public RemovalCause Cause { get; internal init; } = RemovalCause.EffectDestruction;
+    /// <summary>The destroyed card is removed from play instead of going to the Graveyard.</summary>
+    public bool Banish { get; init; }
 }
 public sealed record DamageCommand(int Side, int Amount) : DuelCommand(Side)
 {

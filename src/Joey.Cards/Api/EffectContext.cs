@@ -42,6 +42,9 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public EffectStep GainLifePoints(int side, int amount) => new GainLifePoints(side, amount);
     public EffectStep Damage(int side, int amount) => new Damage(side, amount);
     public EffectStep Destroy(FieldMonster monster) => new Destroy(monster);
+    public EffectStep DestroyAndBanish(FieldMonster monster) => new Destroy(monster) { Banish = true };
+    public EffectStep DestroyAndBanish(FieldSpellTrap card) => new DestroySpellTrap(card) { Banish = true };
+    public EffectStep BanishFromDecks(Func<CardInfo, bool> filter) => new BanishFromDecks(Owner, filter);
     public Tribute Tribute(FieldMonster monster) => new(monster);
     public NegateActivation NegateActivation(ChainLinkView link) => new(link);
     public Discard Discard(ZoneCard card) => new(card);
