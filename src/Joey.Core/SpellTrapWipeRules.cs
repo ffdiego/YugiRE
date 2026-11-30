@@ -8,7 +8,8 @@ public static class SpellTrapWipeRules
 
     // Return is supported only by the queued producer. Do not route the
     // new card through the legacy destruction resolver.
-    public static bool SupportsQueued(ushort resourceId) => Supports(resourceId) || ReturnsToHand(resourceId);
+    // Harpie's Feather Duster, Heavy Storm and Giant Trunade are card classes (Joey.Cards).
+    public static bool SupportsQueued(ushort resourceId) => false;
     internal static bool ReturnsToHand(ushort resourceId) => resourceId == GiantTrunade;
     internal static bool HitsOwnSideQueued(ushort resourceId) => HitsOwnSide(resourceId) || ReturnsToHand(resourceId);
 

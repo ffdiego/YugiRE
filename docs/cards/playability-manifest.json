@@ -314,14 +314,13 @@
         1061
       ],
       "evidence": [
-        "src/Joey.Core/SpellTrapWipeRules.cs",
-        "src/Joey.Core/Demo.cs",
-        "src/tests/Joey.Tests/SpellTrapWipeChecks.cs",
+        "src/Joey.Cards/Cards/Spells/WipeSpells.cs",
+        "src/Joey.Core/Effects/CardActivation.cs",
         "docs/research/card-static-sweep/02-zonas-e-modificadores.jsonl",
         "docs/research/card-static-sweep/03-controle-e-eventos.jsonl"
       ],
       "limitations": [
-        "Sandbox activation requires another eligible card. Chains, native protection and native timing are outside scope."
+        "Card class in Joey.Cards (A10): activates as a chain link and can be answered; the cards are found on resolution and destroyed (or returned) one command at a time in field order, then the spell goes to the Graveyard (chain rule). Type eliminations read the DAT class code as the Type. App capture scratch/c06/wipe (Raigeki, Heavy Storm) on 2026-11-30; no native comparison of the destruction order."
       ]
     },
     {
@@ -386,14 +385,12 @@
         336
       ],
       "evidence": [
-        "src/Joey.Core/MonsterWipeRules.cs",
-        "src/Joey.Core/Demo.cs",
-        "src/tests/Joey.Tests/MonsterWipeChecks.cs",
+        "src/Joey.Cards/Cards/Spells/WipeSpells.cs",
+        "src/Joey.Core/Effects/CardActivation.cs",
         "docs/cards/p037-p039-monster-wipe-sandbox.md"
       ],
       "limitations": [
-        "C# sandbox only: no chain, negation, immunity or target replacement.",
-        "Exact native callback P037/P039 timing, graveyard trigger ordering and visual parity not verified."
+        "Card class in Joey.Cards (A10): activates as a chain link and can be answered; the cards are found on resolution and destroyed (or returned) one command at a time in field order, then the spell goes to the Graveyard (chain rule). Type eliminations read the DAT class code as the Type. App capture scratch/c06/wipe (Raigeki, Heavy Storm) on 2026-11-30; no native comparison of the destruction order."
       ]
     },
     {
@@ -477,14 +474,12 @@
         1037
       ],
       "evidence": [
-        "src/Joey.Core/MonsterWipeRules.cs",
-        "src/Joey.Core/Demo.cs",
-        "src/tests/Joey.Tests/MonsterWipeChecks.cs",
+        "src/Joey.Cards/Cards/Spells/WipeSpells.cs",
+        "src/Joey.Core/Effects/CardActivation.cs",
         "docs/research/card-static-sweep/01-lp-destruicao-respostas.jsonl"
       ],
       "limitations": [
-        "Uses the DAT type in the sandbox. Dynamic type changes, native protection and chains are outside scope.",
-        "Sandbox activation requires at least one eligible monster. Native activation with an empty destruction mask remains unverified."
+        "Card class in Joey.Cards (A10): activates as a chain link and can be answered; the cards are found on resolution and destroyed (or returned) one command at a time in field order, then the spell goes to the Graveyard (chain rule). Type eliminations read the DAT class code as the Type. App capture scratch/c06/wipe (Raigeki, Heavy Storm) on 2026-11-30; no native comparison of the destruction order."
       ]
     },
     {
@@ -2209,15 +2204,12 @@
         "Return each occurrence to its side's hand using existing unlink and return executor, never destruction"
       ],
       "evidence": [
-        "src/Joey.Core/SpellTrapWipeRules.cs",
-        "src/Joey.Core/DemoQueuedSpellTrapWipes.cs",
-        "src/Joey.Core/DemoActionQueue.cs",
-        "src/tests/Joey.Tests/QueuedSpellTrapWipeChecks.cs",
+        "src/Joey.Cards/Cards/Spells/WipeSpells.cs",
+        "src/Joey.Core/Effects/CardActivation.cs",
         "docs/cards/c02-giant-trunade.md"
       ],
       "limitations": [
-        "Done in bounded headless C# scope after CI; full ownership/control, unmodeled continuous effects, chains and UI/CPU pending.",
-        "Native candidate 0057B530 recovered; primary 00589E60 absent in v2. No native differential validation."
+        "Card class in Joey.Cards (A10): activates as a chain link and can be answered; the cards are found on resolution and destroyed (or returned) one command at a time in field order, then the spell goes to the Graveyard (chain rule). Type eliminations read the DAT class code as the Type. App capture scratch/c06/wipe (Raigeki, Heavy Storm) on 2026-11-30; no native comparison of the destruction order."
       ]
     },
     {

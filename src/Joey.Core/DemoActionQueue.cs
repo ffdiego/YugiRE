@@ -84,7 +84,7 @@ public sealed partial class DemoDuel
         targets = [];
         if (ActivePlayer != source.Side || Phase != DemoPhase.Main ||
             !TryResolveCardTarget(source, out int index, out spell) || spell.ClassCode != 22 ||
-            !MonsterWipeRules.SupportsQueued(spell.Id))
+            !MonsterWipeRules.SupportsLegacyPilot(spell.Id))
             return false;
         if (source.Zone == DuelZone.Hand)
         {

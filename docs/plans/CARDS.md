@@ -587,6 +587,14 @@ de ação.
 - Tribute to the Doomed (1023), Thousand Knives (1211) e Fissure (1001)
   viraram classes e saíram de `TargetedMonsterSpellRules`; o teste de CPU do
   Fissure pela rota antiga foi retirado.
+- Magias de destruição em massa viraram classes (`WipeSpells.cs`): Dark Hole,
+  Raigeki, as sete eliminações por Tipo (`CardInfo.MonsterType` = código de
+  classe do DAT), Harpie's Feather Duster, Heavy Storm e Giant Trunade.
+  - Saíram das rotas legadas; o piloto A02 do Raigeki
+    (`TryQueueRaigekiFromHand`) continua para o teste de fila.
+  - A CPU avalia a carta sabendo de onde ela vem (`CpuWantsToActivate` com
+    origem), para o Heavy Storm Set não se contar como alvo.
+  - Smoke: 60/60, 1057 ataques.
 - Pendente:
   - as outras magias rápidas, que seguem no caminho legado;
   - efeitos de monstro como elos (Maryokutai);

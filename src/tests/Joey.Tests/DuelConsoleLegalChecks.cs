@@ -60,9 +60,10 @@ internal static class DuelConsoleLegalChecks
                 check(d.Life[side] == 9000 && d.Life[1-side] == 9000 &&
                     d.Hand.Count == 5, "A04.3 draw and LP spell results");
                 Execute("activate hand 0"); // Dark Hole
-                check(d.LastMonsterWipe is { EffectResourceId:335, TotalDestroyed:3 } &&
+                // Dark Hole is a card class (C06): one destruction per monster, then the spell.
+                check(d.Graveyard(side).Any(card => card.Id == 335) &&
                       Enumerable.Range(0,5).All(z => d.Monsters[0,z] is null && d.Monsters[1,z] is null),
-                      "A04.3 Dark Hole uses shared wipe path");
+                      "A04.3 Dark Hole destroys every monster");
                 Execute($"discard {side} 0");
                 Execute($"send {side} 0");
                 check(d.Hand.Count == 2 && session.Queue.Trace.Any(t => t.Entry.Origin == ActionOrigin.Console &&

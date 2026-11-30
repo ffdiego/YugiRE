@@ -23,7 +23,12 @@ public static class MonsterWipeRules
 
     // Eternal Rest needs live equipment links; never admit it through the
     // legacy type-only resolver (Scope/Targets).
-    public static bool SupportsQueued(ushort resourceId) =>
+    // Dark Hole, Raigeki and the Type eliminations are card classes (Joey.Cards); the
+    // scope table stays for other callers (Final Destiny, Mirror Force snapshots).
+    public static bool SupportsQueued(ushort resourceId) => resourceId == EternalRest;
+
+    // The A02 queue pilot (TryQueueRaigekiFromHand) still exercises the reserved wipe.
+    internal static bool SupportsLegacyPilot(ushort resourceId) =>
         resourceId == EternalRest || Scope(resourceId) is not null;
 
     public static MonsterWipeScope? Scope(ushort resourceId) => resourceId switch

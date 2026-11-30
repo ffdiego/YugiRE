@@ -19,6 +19,7 @@ internal static class CardEffects
             CanBeSpecialSummoned = card.IsMonster && !NormalSummonRules.IsFlipOnlySummon(card),
             RequiresSpecialSummon = card.IsMonster && NormalSummonRules.RequiresSpecialSummon(card),
             IsSpell = card.ClassCode == 22,
+            MonsterType = card.IsMonster ? card.ClassCode : 0,
             IsTrap = card.ClassCode == 21,
         };
 }

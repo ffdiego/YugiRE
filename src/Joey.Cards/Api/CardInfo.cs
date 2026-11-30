@@ -23,5 +23,9 @@ public sealed record CardInfo(ushort Id, string Name, bool IsMonster, int Attack
     public bool RequiresSpecialSummon { get; init; }
 
     public bool IsSpell { get; init; }
+
+    /// <summary>A monster's Type as the DAT class code (3 Fiend, 6 Rock, 7 Machine, 8 Fish,
+    /// 10 Insect, 15 Warrior, 18 Spellcaster...); 0 for Spells and Traps.</summary>
+    public int MonsterType { get; init; }
     public bool IsTrap { get; init; }
 }

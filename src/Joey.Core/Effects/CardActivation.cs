@@ -124,6 +124,11 @@ public sealed partial class DemoDuel
     internal bool CpuWantsToActivate(Card card, int owner) =>
         HasCardActivation(card) && CardRegistry.For(card.Id).CpuWantsToActivate(ActivationContext(card, owner));
 
+    /// <summary>CPU hint for the card at a hand index or Set zone (it knows where it is).</summary>
+    internal bool CpuWantsToActivate(Card card, int owner, DuelZone zone, int index) =>
+        HasCardActivation(card) && TryCaptureCardTarget(owner, zone, index, out var source) &&
+        CardRegistry.For(card.Id).CpuWantsToActivate(ActivationContext(card, owner, source));
+
     private bool TryQueueCardActivation(CardTarget source, out string message, ActionOrigin origin)
     {
         message = "This card cannot be activated now.";
