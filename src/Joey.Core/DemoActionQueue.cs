@@ -589,6 +589,8 @@ public sealed partial class DemoDuel
                     return ApplyFlipPositionChange(flipPosition);
                 case ActivateCardCommand activateCard:
                     return duel.ActivateCard(activateCard, followups);
+                case PayAttackCostCommand attackCost:
+                    return duel.PayAttackCost(attackCost, followups);
                 case ApplyHalvedAttackCommand halvedAttack:
                     return duel.ApplyHalvedAttack(halvedAttack);
                 case ApplyCannotAttackCommand cannotAttack:

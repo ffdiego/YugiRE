@@ -3740,7 +3740,7 @@
         "src/Joey.Cards/Cards/Monsters/InsectQueen.cs"
       ],
       "limitations": [
-        "Only the ATK bonus (StatBonus hook; App capture scratch/c06/queen on 2026-11-30). Missing: the Tribute cost to attack (it attacks freely for now) and the Insect Monster Token after destroying a monster."
+        "ATK +200 per face-up Insect (both sides) through StatBonus; Tribute to attack through the generic attack cost. The Insect Monster Token after destroying a monster is not implemented."
       ]
     },
     {
@@ -3872,6 +3872,63 @@
       ],
       "limitations": [
         "Native 0058D860 links each new opponent attacker once (0056DC10/005747E0); 0056DD30 halves ATK once per link after every other change (ApplyResolvedTail). The link lasts while Mirror Wall is face-up on the field. Hypotheses: activation in answer to an attack also links that attacker; the Standby payment is made whenever LP exceed 2000 (no prompt). App capture scratch/c06/mirror on 2026-11-30; no native comparison."
+      ]
+    },
+    {
+      "id": "monster.attack-cost.tribute",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Tribute 1 own monster to attack"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        744
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/AttackCosts.cs",
+        "src/Joey.Core/DemoAttackCosts.cs"
+      ],
+      "limitations": [
+        "Generic attack cost (PayAttackCostCommand): checked before the declaration only (native gate 0056B7D0: LP cost below LP; another own monster for a Tribute, 0056A290). After paying, the declaration is queued with Effect origin, so the attack aim plays again for the player. The tributed monster reaches the Graveyard when the battle flow's removals finish (existing scheduler batching). App capture scratch/c06/acost on 2026-11-30 (Panther Warrior and Dark Elf with Toll face-up); no native comparison. "
+      ]
+    },
+    {
+      "id": "monster.attack-cost.life-points",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Pay 1000 LP to attack"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        550
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/AttackCosts.cs",
+        "src/Joey.Core/DemoAttackCosts.cs"
+      ],
+      "limitations": [
+        "Generic attack cost (PayAttackCostCommand): checked before the declaration only (native gate 0056B7D0: LP cost below LP; another own monster for a Tribute, 0056A290). After paying, the declaration is queued with Effect origin, so the attack aim plays again for the player. The tributed monster reaches the Graveyard when the battle flow's removals finish (existing scheduler batching). App capture scratch/c06/acost on 2026-11-30 (Panther Warrior and Dark Elf with Toll face-up); no native comparison. "
+      ]
+    },
+    {
+      "id": "spell.continuous.toll",
+      "kind": "Spell",
+      "subtype": "Continuous",
+      "mechanics": [
+        "Every attacker pays 500 LP"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1066
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/AttackCosts.cs",
+        "src/Joey.Core/DemoAttackCosts.cs"
+      ],
+      "limitations": [
+        "Generic attack cost (PayAttackCostCommand): checked before the declaration only (native gate 0056B7D0: LP cost below LP; another own monster for a Tribute, 0056A290). After paying, the declaration is queued with Effect origin, so the attack aim plays again for the player. The tributed monster reaches the Graveyard when the battle flow's removals finish (existing scheduler batching). App capture scratch/c06/acost on 2026-11-30 (Panther Warrior and Dark Elf with Toll face-up); no native comparison. "
       ]
     }
   ]

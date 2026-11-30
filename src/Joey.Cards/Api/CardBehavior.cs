@@ -34,6 +34,19 @@ public abstract class CardBehavior
     /// </summary>
     public virtual bool HalvesOpponentAttackers => false;
 
+    /// <summary>
+    /// Life Points paid to declare an attack: a monster's for its own attacks (Dark Elf), a face-up
+    /// Spell/Trap's for every attacker (Toll). A monster attacks only while the total is below its
+    /// controller's LP (native gate 0056B7D0).
+    /// </summary>
+    public virtual int AttackLifePointCost(EffectContext ctx, FieldMonster attacker) => 0;
+
+    /// <summary>
+    /// This monster attacks only after its controller Tributes another of their monsters
+    /// (Insect Queen, Panther Warrior; native gate 0056B7D0/0056A290).
+    /// </summary>
+    public virtual bool TributesToAttack => false;
+
     /// <summary>An event happened while this card is face-up on the field (a mandatory continuous trigger).</summary>
     public virtual IEnumerable<EffectStep> OnDuelEvent(EffectContext ctx, DuelEventView e) => [];
 

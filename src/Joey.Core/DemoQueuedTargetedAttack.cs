@@ -64,7 +64,8 @@ public sealed partial class DemoDuel
             unsupported &= !HasDeclaredAttack(ActivePlayer, attackerSlot);
             return false;
         }
-        queue.Enqueue(new DeclareTargetedAttackCommand(ActivePlayer,attacker,defender),origin);
+        queue.Enqueue(WithAttackCost(ActivePlayer, attackerSlot, Monsters[ActivePlayer, attackerSlot]!, attacker,
+            new DeclareTargetedAttackCommand(ActivePlayer,attacker,defender)),origin);
         message="Targeted attack admitted.";
         return true;
     }
@@ -80,7 +81,7 @@ public sealed partial class DemoDuel
             !TryResolveCardTarget(attacker,out int s,out var ac) ||
             !TryResolveCardTarget(defender,out int t,out var bc) ||
             !AllowsQueuedAttackUse(p, s, ac, declared) || MonsterFaceDown[p,s] || DefensePosition[p,s] ||
-            AttackRestrictedByContinuousSpells(p, ac) || CannotAttack(ac))
+            AttackRestrictedByContinuousSpells(p, ac) || CannotAttack(ac) || !declared && !CanPayAttackCost(p, s, ac))
             return false;
         unsupported = (MonsterFaceDown[e,t] && !DefensePosition[e,t]) ||
             !IsSupportedBattleField(p,s,t);

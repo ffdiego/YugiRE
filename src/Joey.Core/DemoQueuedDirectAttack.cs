@@ -35,7 +35,8 @@ public sealed partial class DemoDuel
             unsupported &= !HasDeclaredAttack(ActivePlayer, slot);
             return false;
         }
-        queue.Enqueue(new DeclareDirectAttackCommand(ActivePlayer,target),origin);
+        queue.Enqueue(WithAttackCost(ActivePlayer, slot, Monsters[ActivePlayer, slot]!, target,
+            new DeclareDirectAttackCommand(ActivePlayer,target)),origin);
         message = "Direct attack admitted.";
         return true;
     }
@@ -56,6 +57,7 @@ public sealed partial class DemoDuel
             GameOver || !AllowsQueuedAttackUse(side, slot, card, declared) ||
             MonsterFaceDown[side,slot] || DefensePosition[side,slot] ||
             !card.IsMonster || AttackRestrictedByContinuousSpells(side, card) || CannotAttack(card) ||
+            !declared && !CanPayAttackCost(side, slot, card) ||
             !DirectAttackAllowed(side,card))
             return false;
         unsupported = !SupportsQueuedDirectAttack(side, slot, card);

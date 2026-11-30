@@ -662,6 +662,9 @@ de ação.
 - Vínculo de ATK pela metade (`HalveAttack`, `HalvedAttackModifier`): metade nativa por
   vínculo vivo no fim do cálculo (0056DD30); cartas com `HalvesOpponentAttackers` vinculam
   cada atacante do oponente na declaração (0058D860). Mirror Wall.
+- Custo de ataque genérico (`AttackLifePointCost`, `TributesToAttack`, gate nativo 0056B7D0):
+  Panther Warrior, Dark Elf, Toll e o custo da Insect Queen. Toons (500 PV) aguardam o resto
+  das regras de Toon.
 - Evento `CardsDrawn` (dlg 0xC5/0xC6), um por compra (não por carta), com
   `DuringDrawPhase`; marcado por `CardsDrawnCommand` no fim de cada compra de efeito. A
   janela de resposta da compra só oferece cartas que respondem a ela (não toda Armadilha

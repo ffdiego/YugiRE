@@ -459,7 +459,8 @@ public sealed partial class DemoDuel
         (!HasDeclaredAttack(ActivePlayer, zone) ||
             AllowsQueuedAttackUse(ActivePlayer, zone, attacker, declared: false)) &&
         (!CardEffects.Behavior(attacker).CannotAttackDirectly || CountOccupiedMonsters(1 - ActivePlayer) > 0) &&
-        !AttackRestrictedByContinuousSpells(ActivePlayer, attacker) && !CannotAttack(attacker);
+        !AttackRestrictedByContinuousSpells(ActivePlayer, attacker) && !CannotAttack(attacker) &&
+        CanPayAttackCost(ActivePlayer, zone, attacker);
     public bool CanAttackDirectly(int zone) => CanAttack(zone) &&
         DirectAttackAllowed(ActivePlayer, Monsters[ActivePlayer, zone]!);
 

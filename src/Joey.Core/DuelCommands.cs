@@ -505,6 +505,10 @@ internal static class DuelCommandValidation
                 break;
             case SkipNextDrawPhaseCommand or SkipNextStandbyPhaseCommand:
                 break;
+            case PayAttackCostCommand attackCost when attackCost.Declaration.Side == attackCost.Side &&
+                attackCost.Declaration is DeclareDirectAttackCommand or DeclareTargetedAttackCommand:
+                Target(attackCost.Attacker, attackCost.Side, DuelZone.Monster);
+                break;
             case ApplyHalvedAttackCommand halvedAttack:
                 Target(halvedAttack.Source, halvedAttack.Side, DuelZone.SpellTrap, DuelZone.Monster);
                 Target(halvedAttack.Target, halvedAttack.Target.Side, DuelZone.Monster);
