@@ -4175,6 +4175,24 @@
       "limitations": [
         "Field rule CannotTribute: blocks Tribute Summon Tributes (UI/CPU/console), effect Tributes (cards check ctx.CanTribute; the Tribute step is skipped), Ritual materials and Tribute attack costs. Lab scripts scratch/lock/mask.txt and mask2.txt; no native comparison."
       ]
+    },
+    {
+      "id": "monster.flip.bombardment-beetle",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "FLIP: flip 1 opponent face-down Defense monster face-up; destroy it if it is an Effect Monster (no FLIP)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1337
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/Flip/BombardmentBeetle.cs"
+      ],
+      "limitations": [
+        "Card class: an Effect Monster is revealed without its FLIP effect and destroyed; a non-Effect monster stays face-down (the brief look is not shown). Lab script scratch/lock/beetle.txt on 2026-11-30; no native comparison."
+      ]
     }
   ]
 }
