@@ -27,7 +27,8 @@ internal sealed record ApplyCannotAttackCommand(int Side, CardTarget Source, Car
 internal sealed record OfferPhaseTrapsCommand(int Side, DuelCommand Then) : DuelCommand(Side);
 
 /// <summary>Turn a face-down monster face-up without its FLIP effect, in Attack Position or in place.</summary>
-internal sealed record RevealFaceUpAttackCommand(int Side, CardTarget Target, bool ToAttack = true) : DuelCommand(Side);
+internal sealed record RevealFaceUpAttackCommand(int Side, CardTarget Target, bool ToAttack = true,
+    bool ActivateFlip = false) : DuelCommand(Side);
 
 public sealed partial class DemoDuel
 {
@@ -414,7 +415,7 @@ public sealed partial class DemoDuel
                     : [];
             case FlipFaceUpAttack reveal:
                 return TryCaptureCardTarget(reveal.Monster.Side, DuelZone.Monster, reveal.Monster.Slot, out var hidden)
-                    ? [new RevealFaceUpAttackCommand(reveal.Monster.Side, hidden)] : [];
+                    ? [new RevealFaceUpAttackCommand(reveal.Monster.Side, hidden, ActivateFlip: reveal.ActivateFlip)] : [];
             case RevealFaceUp inPlace:
                 return TryCaptureCardTarget(inPlace.Monster.Side, DuelZone.Monster, inPlace.Monster.Slot, out var faceDown)
                     ? [new RevealFaceUpAttackCommand(inPlace.Monster.Side, faceDown, ToAttack: false)] : [];
@@ -860,7 +861,7 @@ public sealed partial class DemoDuel
         return commands;
     }
 
-    private CommandResult RevealFaceUpAttack(RevealFaceUpAttackCommand command)
+    internal CommandResult RevealFaceUpAttack(RevealFaceUpAttackCommand command, IActionCommandSink followups)
     {
         if (!TryResolveCardTarget(command.Target, out int slot, out var monster) ||
             !MonsterFaceDown[command.Side, slot] || command.ToAttack && !DefensePosition[command.Side, slot])
@@ -868,6 +869,12 @@ public sealed partial class DemoDuel
         if (command.ToAttack)
         {
             CommitManualPosition(command.Side, slot, countsAsManualChange: false);
+            // Stop Defense: the flipped monster's FLIP effect is activated immediately.
+            if (command.ActivateFlip && !FlipEffectsNegated && CardRegistry.For(monster.Id) is FlipMonster flipper)
+            {
+                var steps = flipper.OnFlip(FieldContext(monster, command.Side, slot)).GetEnumerator();
+                followups.ScheduleContinuation(_ => RunSteps(monster, steps));
+            }
             return new(CommandOutcome.Applied);
         }
         // Face-up in place: same reveal presentation as a position change, position kept.

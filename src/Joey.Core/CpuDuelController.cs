@@ -41,9 +41,7 @@ public sealed class CpuDuelController
                 // Deterministic CPU tie choice. The selected occurrence still
                 // passes the same legality checks as a player's choice.
                 if (duel.QueuedTargetedMonsterSpellCandidates(source)
-                    .FirstOrDefault(c => card.Id is TargetedMonsterSpellRules.Fissure or Joey.Cards.ControlEffects.ChangeOfHeart ||
-                        card.Id == 1043 && duel.AttackValue(c.Target.Side,c.Zone) > duel.DefenseValue(c.Target.Side,c.Zone) ||
-                        card.Id == 319 && duel.AttackValue(c.Target.Side,c.Zone) < duel.DefenseValue(c.Target.Side,c.Zone)) is { } choice)
+                    .FirstOrDefault() is { } choice)
                     return (source, choice.Target);
             }
         }

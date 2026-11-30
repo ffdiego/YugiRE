@@ -7,10 +7,7 @@ public static class PositionAndRemovalEffects
     public const ushort BlockAttack = 1043;
     public const ushort DeSpell = 1009;
 
-    public static bool? DesiredDefense(ushort id) => id switch
-    {
-        StopDefense => false,
-        BlockAttack => true,
-        _ => null
-    };
+    // Stop Defense and Block Attack are card classes (Cards/Spells/PositionSpells.cs);
+    // the legacy targeted-spell path no longer offers them.
+    public static bool? DesiredDefense(ushort id) => null;
 }

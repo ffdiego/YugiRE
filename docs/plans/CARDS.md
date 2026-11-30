@@ -595,6 +595,10 @@ de ação.
   - A CPU avalia a carta sabendo de onde ela vem (`CpuWantsToActivate` com
     origem), para o Heavy Storm Set não se contar como alvo.
   - Smoke: 60/60, 1057 ataques.
+- Stop Defense e Block Attack viraram classes (`PositionSpells.cs`). Stop Defense
+  aceita alvo face-down: vira face-up em Ataque e ativa o FLIP na hora
+  (`FlipFaceUpAttack(activateFlip: true)`, texto do DAT). Saem da rota legada e
+  da escolha da CPU por ID. Captura `scratch/c06/pos` (Man-Eater Bug).
 - Pendente:
   - as outras magias rápidas, que seguem no caminho legado;
   - efeitos de monstro como elos (Maryokutai);

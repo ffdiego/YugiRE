@@ -47,7 +47,8 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public ChooseFromZone ChooseFromHandOf(int side, Func<CardInfo, bool> filter, int min, int max,
         Func<CardInfo, int> cpuPrefers) => new(side, side, CardZone.Hand, filter, min, max, cpuPrefers);
     public EffectStep NegateAttack(bool endBattlePhase = false) => new NegateCurrentAttack(endBattlePhase);
-    public EffectStep FlipFaceUpAttack(FieldMonster monster) => new FlipFaceUpAttack(monster);
+    public EffectStep FlipFaceUpAttack(FieldMonster monster, bool activateFlip = false) =>
+        new FlipFaceUpAttack(monster, activateFlip);
     public EffectStep RevealFaceUp(FieldMonster monster) => new RevealFaceUp(monster);
     public EffectStep DestroyInHandAndDeck(int side, Func<CardInfo, bool> filter) => new DestroyInHandAndDeck(side, filter);
 

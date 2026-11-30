@@ -599,7 +599,7 @@ public sealed partial class DemoDuel
                 case ShowChainLinksCommand or ReleaseChainLinkCommand:
                     return new(CommandOutcome.Applied);
                 case RevealFaceUpAttackCommand reveal:
-                    return duel.RevealFaceUpAttack(reveal);
+                    return duel.RevealFaceUpAttack(reveal, followups);
                 case ResolvePositionCommand resolve:
                     return ResolvePosition(resolve, followups);
                 case SendToGraveyardCommand send when send.Target.Zone == DuelZone.Deck:

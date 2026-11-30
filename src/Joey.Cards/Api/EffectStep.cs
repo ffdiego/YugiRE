@@ -108,8 +108,9 @@ public sealed record NegateActivation(ChainLinkView Link) : EffectStep;
 /// <summary>Discard a card from the hand to the Graveyard.</summary>
 public sealed record Discard(ZoneCard Card) : EffectStep;
 
-/// <summary>Turn a face-down monster face-up in Attack Position; its FLIP effect is not activated.</summary>
-public sealed record FlipFaceUpAttack(FieldMonster Monster) : EffectStep;
+/// <summary>Turn a face-down monster face-up in Attack Position; its FLIP effect is activated
+/// immediately only when <paramref name="ActivateFlip"/> is set.</summary>
+public sealed record FlipFaceUpAttack(FieldMonster Monster, bool ActivateFlip = false) : EffectStep;
 
 /// <summary>Turn a face-down monster face-up in its current position; its FLIP effect is not activated.</summary>
 public sealed record RevealFaceUp(FieldMonster Monster) : EffectStep;

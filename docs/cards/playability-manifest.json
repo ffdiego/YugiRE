@@ -2814,7 +2814,7 @@
       "id": "spell.position.stop-defense",
       "kind": "Spell",
       "subtype": "Normal",
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         319
       ],
@@ -2822,14 +2822,11 @@
         "Opponent face-up defense → face-up attack"
       ],
       "evidence": [
-        "src/Joey.Cards/Data/PositionAndRemovalEffects.cs",
-        "src/Joey.Core/DemoQueuedTargetedMonsterSpells.cs",
-        "src/Joey.Core/DemoActionQueue.cs",
-        "src/Joey.Core/DuelCommands.cs",
-        "src/Joey.App/DuelScreen.cs"
+        "src/Joey.Cards/Cards/Spells/PositionSpells.cs",
+        "src/Joey.Core/Effects/CardActivation.cs"
       ],
       "limitations": [
-        "All hidden targets excluded until effect reveal/FLIP continuation exists, without leaking hidden identity."
+        "Card class in Joey.Cards (A10): the opponent monster is picked on activation (chain link), position changes on resolution if it still applies. A face-down target flips face-up in Attack Position and its FLIP effect is activated immediately (FlipFaceUpAttack activateFlip). App capture scratch/c06/pos (Stop Defense on face-down Man-Eater Bug, Block Attack) on 2026-11-30; no native comparison."
       ]
     },
     {
@@ -2845,14 +2842,11 @@
         "Forced change does not consume manual position change; Dream Clown trigger opens existing selection"
       ],
       "evidence": [
-        "src/Joey.Cards/Data/PositionAndRemovalEffects.cs",
-        "src/Joey.Core/DemoQueuedTargetedMonsterSpells.cs",
-        "src/Joey.Core/DemoActionQueue.cs",
-        "src/Joey.Core/DuelCommands.cs",
-        "src/Joey.App/DuelScreen.cs"
+        "src/Joey.Cards/Cards/Spells/PositionSpells.cs",
+        "src/Joey.Core/Effects/CardActivation.cs"
       ],
       "limitations": [
-        "No chains or native differential validation."
+        "Card class in Joey.Cards (A10): the opponent monster is picked on activation (chain link), position changes on resolution if it still applies. App capture scratch/c06/pos (Stop Defense on face-down Man-Eater Bug, Block Attack) on 2026-11-30; no native comparison."
       ]
     },
     {
