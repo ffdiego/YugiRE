@@ -46,7 +46,7 @@ public static class DuelConsoleRunner
             else
             {
                 using var archive = new Archive(args[1]);
-                catalog = Catalog.Load(archive).ToArray();
+                catalog = CardArtwork.WithoutPlaceholders(archive, Catalog.Load(archive)).ToArray();
                 // Start from an empty ongoing duel, not invented catalogue cards.
                 duel = DuelConsoleSession.EmptyLabDuel();
             }

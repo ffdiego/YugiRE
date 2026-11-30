@@ -93,6 +93,18 @@ public sealed class CardArtwork
         return @"mini\" + largeResource[@"card\".Length..];
     }
 
+    /// <summary>The card pool: the catalogue without the leftovers that the DAT ships with a token's
+    /// picture as a placeholder (card\token_sl.bmp, the Slime Token's) although they are not tokens,
+    /// such as Horn Imp. None of them is in a booster pack of the original.</summary>
+    public static List<Card> WithoutPlaceholders(Archive archive, IReadOnlyList<Card> cards)
+    {
+        var art = Load(archive, cards);
+        static bool IsToken(Card card) => card.Name.Contains("Token", StringComparison.OrdinalIgnoreCase);
+        var tokenArt = cards.Where(IsToken).Select(art.For).OfType<string>()
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return [.. cards.Where(card => IsToken(card) || art.For(card) is not { } name || !tokenArt.Contains(name))];
+    }
+
     public static CardArtwork Load(Archive archive, IReadOnlyCollection<Card> cards)
     {
         var result = new CardArtwork();

@@ -81,7 +81,7 @@ static partial class Game
             ConfigureChainReview(args, archive);
             ConfigureTurnNotice(archive);
             ValidatePlacementBank(archive);
-            cards = Catalog.Load(archive);
+            cards = CardArtwork.WithoutPlaceholders(archive, Catalog.Load(archive));
             graphics.LoadArtwork(cards);
             ConfigureCardStatusReview(args, archive);
             ConfigureFusionReview(args, archive);
