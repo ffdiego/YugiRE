@@ -3,7 +3,7 @@ namespace Joey.LookAndFeel;
 public enum DuelSoundCue
 {
     Start, TurnChange, BattlePhase, CardMove, Activation, Attack,
-    Destruction, Tribute, SpecialSummon, Damage, Heal, FusionStart, FusionResult, DiceBounce, CardOpen
+    Destruction, Tribute, SpecialSummon, Damage, Heal, FusionStart, FusionResult, DiceBounce, CardOpen, Exclusion
 }
 
 /// <summary>Original DAT filenames with provisional semantic associations,
@@ -29,6 +29,9 @@ public static class DuelSoundAssets
         DuelSoundCue.FusionStart=>"fusion1.wav",
         DuelSoundCue.FusionResult=>"fusion2.wav",
         DuelSoundCue.DiceBounce=>"dice.wav",
+        // Native descriptor 0x10000024: entry 0x24 of the 16-byte sound table that
+        // precedes 005EFD88 (cursor.wav is 0x00; 0x0E reborn, 0x25 Joey_01 agree).
+        DuelSoundCue.Exclusion=>"ignore.wav",
         _=>throw new ArgumentOutOfRangeException(nameof(cue))
     });
 

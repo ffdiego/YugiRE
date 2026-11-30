@@ -3938,7 +3938,7 @@
       "mechanics": [
         "Destroy and banish 1 face-down monster; if FLIP, banish its copies from both Decks"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         1157
       ],
@@ -3946,7 +3946,7 @@
         "src/Joey.Cards/Cards/Spells/Noblemen.cs"
       ],
       "limitations": [
-        "Card class (native 0058C080): the target is picked on activation, destroyed and removed from play (Destroy/DestroySpellTrap with Banish), then same-name cards leave both Decks (opponent's first) and both are shuffled. Presentation: the existing destruction is shown; the banished pile, its arrow, sound and animation are V40 (not drawn yet). App capture scratch/c06/noble on 2026-11-30; no native comparison. The FLIP check reads the card's FLIP effect (class or DAT text), not the native table 00567620."
+        "Card class (native 0058C080): the target is picked on activation, destroyed and removed from play (Destroy/DestroySpellTrap with Banish), then same-name cards leave both Decks (opponent's first) and both are shuffled. Presentation: the existing destruction, then the native exclusion animation and sound (ignore.wav) into the banished pile (V40), which can be browsed. App capture scratch/c06/noble on 2026-11-30; no native comparison. The FLIP check reads the card's FLIP effect (class or DAT text), not the native table 00567620."
       ]
     },
     {
@@ -3956,7 +3956,7 @@
       "mechanics": [
         "Destroy and banish 1 face-down Spell/Trap; if a Trap, banish its copies from both Decks"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         1158
       ],
@@ -3964,7 +3964,7 @@
         "src/Joey.Cards/Cards/Spells/Noblemen.cs"
       ],
       "limitations": [
-        "Card class (native 0058C080): the target is picked on activation, destroyed and removed from play (Destroy/DestroySpellTrap with Banish), then same-name cards leave both Decks (opponent's first) and both are shuffled. Presentation: the existing destruction is shown; the banished pile, its arrow, sound and animation are V40 (not drawn yet). App capture scratch/c06/noble on 2026-11-30; no native comparison."
+        "Card class (native 0058C080): the target is picked on activation, destroyed and removed from play (Destroy/DestroySpellTrap with Banish), then same-name cards leave both Decks (opponent's first) and both are shuffled. Presentation: the existing destruction, then the native exclusion animation and sound (ignore.wav) into the banished pile (V40), which can be browsed. App capture scratch/c06/noble on 2026-11-30; no native comparison."
       ]
     }
   ]

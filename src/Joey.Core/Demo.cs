@@ -560,6 +560,7 @@ public sealed partial class DemoDuel
         if (Spells[owner, zone] is null) return;
         ClearSpellTrapSlot(owner, zone);
         (banish ? banished : graves)[OwnerOr(card, owner)].Add(card);
+        if (banish) CardBanished?.Invoke(new(OwnerOr(card, owner), DuelZone.SpellTrap, card));
     }
 
     private void ClearSpellTrapSlot(int owner, int zone)
@@ -804,7 +805,11 @@ public sealed partial class DemoDuel
         bool defense = DefensePosition[p, z];
         bool previouslyFlipped = MonsterWasFlipped[p, z];
         int owner = OwnerOr(removed, p);
-        if (banish) banished[owner].Add(removed); // removed from play: no Graveyard event
+        if (banish)
+        {
+            banished[owner].Add(removed); // removed from play: no Graveyard event
+            CardBanished?.Invoke(new(owner, DuelZone.Monster, removed));
+        }
         else
         {
             graves[owner].Add(removed);

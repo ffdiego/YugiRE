@@ -369,7 +369,43 @@ static partial class Game
             if (cardEffects.Current?.Kind is ShuffleDeck shuffle && shuffle.Player == player)
                 deck = NativePileStack.ShuffleCount(deck, cardEffects.ElapsedUpdates);
             DrawPile(NativeDuelLayout.DeckBounds(near), deck, "DECK", near, null);
+            DrawBanishedPile(player, near);
         }
+    }
+
+    // V40: per side, the count last seen and the updates since a card arrived (0043D4B0).
+    static readonly int[] banishedSeen = new int[2];
+    static readonly int[] banishedBlinkUpdates = [int.MaxValue / 2, int.MaxValue / 2];
+    static readonly PresentationTickClock[] banishedClocks = [new(), new()];
+
+    static Rectangle BanishedPileBounds(bool near)
+    {
+        var texture = graphics.Texture(NativeBanishedPile.Sprite(near, false));
+        var topLeft = NativeBanishedPile.TopLeft(near);
+        return new(topLeft.X, topLeft.Y, texture.Width, texture.Height);
+    }
+
+    static void DrawBanishedPile(int player, bool near)
+    {
+        int count = duel.Banished(player).Count;
+        if (count > banishedSeen[player])
+        {
+            banishedBlinkUpdates[player] = 0;
+            banishedClocks[player].Reset();
+        }
+        banishedSeen[player] = count;
+        if (banishedBlinkUpdates[player] < int.MaxValue / 2)
+            banishedBlinkUpdates[player] += banishedClocks[player].Advance(
+                TimeSpan.FromSeconds(Raylib.GetFrameTime()), presentation.Style);
+        if (count <= 0) return;
+        bool hovered = Hit(BanishedPileBounds(near));
+        bool second = NativeBanishedPile.SecondFrame(NativeBanishedPile.BlinkCounter(banishedBlinkUpdates[player]), hovered);
+        var topLeft = NativeBanishedPile.TopLeft(near);
+        Raylib.DrawTexture(graphics.Texture(NativeBanishedPile.Sprite(near, second)), topLeft.X, topLeft.Y, Color.White);
+        var font = graphics.CornerKeyedBitmapTexture(NativePileCount.FontResource);
+        foreach (var pass in NativeBanishedPile.CountPasses(near, count, font.Width, font.Height))
+            Raylib.DrawTextureRec(font, ToRectangle(pass.Source),
+                new System.Numerics.Vector2(pass.Destination.X, pass.Destination.Y), Color.White);
     }
 
     static void DrawPile(CardBounds bounds, int count, string label, bool near, Card? faceUpTop)

@@ -1429,3 +1429,23 @@ do Deck e do cemitério. Faltam a seta, a lista em modo consulta (como a do
 cemitério, V37), o som e banir a partir do campo (Nobleman of Crossout e
 Nobleman of Extermination). Próximo: achar no assembly o sprite da seta, o
 handler do clique e o som, antes de desenhar.
+
+Concluído (30/11/2026), `NativeBanishedPile` + `DrawBanishedPile`:
+- Draw 0043D670 (vtable da pilha 0F): nada com a pilha vazia ([obj+0xB8]); sprite
+  `duel/card/deck.txt` #3/#4 (`jyogai_ji1/2.yga`, lado próximo) ou #5/#6 (`jyogai_ai1/2.yga`),
+  centro de 0045C280 região 0F menos o parâmetro x*1000+y (034013 / 039013); contagem por
+  00480690 com a fonte `number.txt` #0, centrada em (x, y-1).
+- O segundo quadro aparece com o mouse sobre a pilha (005F2FDC/005F2FE0) ou no piscar:
+  0043D4B0 (chegada) põe modo 1 e contador 0x100; 0043D630 desconta 8 por update; abaixo de
+  0x80 alterna a cada 16 unidades.
+- Clique: lista em modo 4 (`excludelist1/2.txt`), consulta igual à do cemitério (V37).
+- Som: o construtor da exclusão pede 0x10000024. A tabela de sons (16 bytes por entrada:
+  nome, 0, 1, volume) começa em `cursor.wav` = 0x00; 0x0D magic_active, 0x0E reborn, 0x20
+  fusion1, 0x22 uija, 0x25 Joey_01 e 0x57 Joey_51 conferem com os IDs já usados, logo
+  0x24 = `ignore.wav`.
+- Banir do campo (`RemoveMonster`/`DestroySpellTrapCard` com banish) agora emite
+  `CardBanished`. Captura: scratch/v40/pile, scratch/v40/click.
+- Achado lateral: 0x08 (`BreakConstruct`) é `card_normal_brake.wav`; o cue `Destruction`
+  do App usa `card_attacked_brake.wav` (0x07). Conferir qual destruição usa cada um.
+- Pendente: o título "Your/Opponent Removed Cards:" (dlg 0x3F0/0x3F1) não é desenhado, como
+  na lista do cemitério; comparação com captura nativa.

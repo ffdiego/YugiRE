@@ -10,7 +10,7 @@ static partial class Game
     // every card of that Graveyard in storage order. A card click does nothing
     // in this mode (0043AD90 needs mode >= 6); right click or cancel closes it
     // (0043B043 -> 0043E0A0). Hovering a card focuses it.
-    sealed record GraveyardBrowse(int Owner, Card[] Cards, SelectionListView View);
+    sealed record GraveyardBrowse(int Owner, Card[] Cards, SelectionListView View, bool Banished = false);
 
     static GraveyardBrowse? graveyardBrowse;
 
@@ -28,13 +28,25 @@ static partial class Game
             graveyardBrowse = new(player, cards, view);
             return true;
         }
+        // V40: the removed-from-play pile (region 0F) opens the excludelist window (mode 4).
+        for (int player = 0; player < 2; player++)
+        {
+            var banished = duel.Banished(player).ToArray();
+            if (banished.Length == 0 || !Hit(BanishedPileBounds(player == ViewPlayer))) continue;
+            if (CreateSelectionList(4, player, banished) is not { } view) return false;
+            graveyardBrowse = new(player, banished, view, Banished: true);
+            return true;
+        }
         return false;
     }
+
+    static int BrowsedCount(GraveyardBrowse browse) =>
+        browse.Banished ? duel.Banished(browse.Owner).Count : VisibleGraveCount(browse.Owner);
 
     static void DrawGraveyardBrowse(bool canStayOpen)
     {
         if (graveyardBrowse is not { } browse) return;
-        if (!canStayOpen || VisibleGraveCount(browse.Owner) != browse.Cards.Length ||
+        if (!canStayOpen || BrowsedCount(browse) != browse.Cards.Length ||
             PointerPressed(MouseButton.Right) || Raylib.IsKeyPressed(KeyboardKey.Escape))
         {
             graveyardBrowse = null;

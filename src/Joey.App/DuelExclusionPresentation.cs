@@ -59,6 +59,8 @@ static partial class Game
             if(liveExclusions.Count==0)exclusionClock.Reset();
             visual.NextDraw();
             liveExclusions.Add(visual);
+            // The constructor requests NativeExclusionTimeline.ConstructorSound (ignore.wav).
+            PlayDuelSound(DuelSoundCue.Exclusion);
         }
         catch(Exception ex) when(ex is IOException or InvalidDataException or KeyNotFoundException or OverflowException)
         {
