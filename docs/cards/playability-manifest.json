@@ -3853,6 +3853,26 @@
       "limitations": [
         "Card class answering MonsterSentToGraveyard (ByBattle) with the event's FieldSide and WasInDefense; returns face-up. Hypothesis: the latest copy of that monster in its owner's Graveyard. App capture scratch/c06/tm on 2026-11-30, chained with Card of Safe Return's draw; no native comparison."
       ]
+    },
+    {
+      "id": "trap.attack.mirror-wall",
+      "kind": "Trap",
+      "subtype": "Continuous",
+      "mechanics": [
+        "Halves the ATK of each opponent monster that attacks, while it stays face-up",
+        "2000 LP each own Standby Phase or destroyed"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1099
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/MirrorWall.cs",
+        "src/Joey.Core/DemoCardModifiers.cs"
+      ],
+      "limitations": [
+        "Native 0058D860 links each new opponent attacker once (0056DC10/005747E0); 0056DD30 halves ATK once per link after every other change (ApplyResolvedTail). The link lasts while Mirror Wall is face-up on the field. Hypotheses: activation in answer to an attack also links that attacker; the Standby payment is made whenever LP exceed 2000 (no prompt). App capture scratch/c06/mirror on 2026-11-30; no native comparison."
+      ]
     }
   ]
 }

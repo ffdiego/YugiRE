@@ -195,6 +195,12 @@ public sealed record ExcavateUntilMonsters(int Side, int Monsters, Func<CardInfo
 /// <summary>The target cannot attack while the source stays on the field (or face-up).</summary>
 public sealed record PreventAttack(FieldMonster Target, bool WhileSourceFaceUp) : EffectStep;
 
+/// <summary>
+/// Link the monster to the source card: its ATK is halved, after every other change, while
+/// the source stays face-up on the field (native link type 6 counted by 0056D740/0056DD30).
+/// </summary>
+public sealed record HalveAttack(FieldMonster Target) : EffectStep;
+
 /// <summary>Damage to both players at once; the duel result is checked after both (a draw if both reach 0).</summary>
 public sealed record SimultaneousDamage(int FirstSide, int FirstAmount, int SecondSide, int SecondAmount) : EffectStep;
 

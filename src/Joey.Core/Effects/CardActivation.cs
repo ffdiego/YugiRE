@@ -24,6 +24,7 @@ internal sealed record RollDieCommand(int Side, int Region, RollDie Step) : Duel
 internal sealed record ScheduleEndPhaseDestructionCommand(int Side, CardTarget Target) : DuelCommand(Side);
 internal sealed record EndPhaseDestroyCommand(int Side, CardTarget Target, int ExpectedTurn) : DuelCommand(Side);
 internal sealed record ScheduleStandbyRevivalCommand(int Side, CardTarget Source) : DuelCommand(Side);
+internal sealed record ApplyHalvedAttackCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
 internal sealed record ApplyCannotAttackCommand(int Side, CardTarget Source, CardTarget Target, ModifierLifetime Lifetime) : DuelCommand(Side);
 
 /// <summary>
@@ -291,9 +292,14 @@ public sealed partial class DemoDuel
                     continue;
                 case PreventAttack prevent:
                     if (TryCaptureCardTarget(prevent.Target.Side, DuelZone.Monster, prevent.Target.Slot, out var restricted) &&
-                        FindOnField(source) is { } sourceTarget)
+                        FindOnField(source) is { Zone: DuelZone.Monster } sourceTarget)
                         commands.Add(new ApplyCannotAttackCommand(sourceTarget.Side, sourceTarget, restricted,
                             prevent.WhileSourceFaceUp ? ModifierLifetime.WhileSourceFaceUp : ModifierLifetime.WhileSourceOnField));
+                    break;
+                case HalveAttack halve:
+                    if (TryCaptureCardTarget(halve.Target.Side, DuelZone.Monster, halve.Target.Slot, out var halved) &&
+                        FindOnField(source) is { } halving)
+                        commands.Add(new ApplyHalvedAttackCommand(halving.Side, halving, halved));
                     break;
                 case Joey.Cards.Tribute tribute:
                     if (!TryCaptureCardTarget(tribute.Monster.Side, DuelZone.Monster, tribute.Monster.Slot, out var offered))
@@ -345,8 +351,12 @@ public sealed partial class DemoDuel
     {
         for (int side = 0; side < 2; side++)
         for (int slot = 0; slot < 5; slot++)
+        {
             if (ReferenceEquals(Monsters[side, slot], card) && TryCaptureCardTarget(side, DuelZone.Monster, slot, out var target))
                 return target;
+            if (ReferenceEquals(Spells[side, slot], card) && TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var spell))
+                return spell;
+        }
         return null;
     }
 

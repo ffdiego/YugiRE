@@ -505,6 +505,10 @@ internal static class DuelCommandValidation
                 break;
             case SkipNextDrawPhaseCommand or SkipNextStandbyPhaseCommand:
                 break;
+            case ApplyHalvedAttackCommand halvedAttack:
+                Target(halvedAttack.Source, halvedAttack.Side, DuelZone.SpellTrap, DuelZone.Monster);
+                Target(halvedAttack.Target, halvedAttack.Target.Side, DuelZone.Monster);
+                break;
             case ApplyCannotAttackCommand cannotAttack:
                 Target(cannotAttack.Source, cannotAttack.Side, DuelZone.Monster);
                 Target(cannotAttack.Target, cannotAttack.Target.Side, DuelZone.Monster);

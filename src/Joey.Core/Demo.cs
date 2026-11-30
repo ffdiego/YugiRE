@@ -563,6 +563,8 @@ public sealed partial class DemoDuel
 
     private void ClearSpellTrapSlot(int owner, int zone)
     {
+        // Links it made end with it, also if the same card comes back later.
+        if (Spells[owner, zone] is Card leaving) RemoveModifiers(modifier => ReferenceEquals(modifier.Source, leaving));
         Spells[owner, zone] = null;
         SpellFaceDown[owner, zone] = false;
         spellSetTurn[owner, zone] = 0;
@@ -662,7 +664,7 @@ public sealed partial class DemoDuel
         sum = new(sum.Attack + modified.Attack + battleBonus.Attack,
             sum.Defense + modified.Defense + battleBonus.Defense);
         // Accumulate all contributions and clamp once. Other native stages are absent.
-        return NativeAiAttributes.ApplyResolvedTail(stats, sum, 0, 0);
+        return NativeAiAttributes.ApplyResolvedTail(stats, sum, 0, AttackHalvings(monster));
     }
     private EquipmentTargetContext DemoEquipmentTarget(int player, int zone)
     {

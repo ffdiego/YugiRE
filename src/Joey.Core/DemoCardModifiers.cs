@@ -15,6 +15,12 @@ public sealed record CannotAttackModifier(Card From, ModifierLifetime Lifetime) 
     public override Card? Source => From;
 }
 
+/// <summary>A link from <see cref="From"/>: ATK halved while it is face-up on the field (Mirror Wall).</summary>
+public sealed record HalvedAttackModifier(Card From) : CardModifier
+{
+    public override Card? Source => From;
+}
+
 /// <summary>ATK/DEF change, either until the end of the turn or while on the field.</summary>
 public sealed record StatModifier(int Attack, int Defense, bool UntilEndOfTurn) : CardModifier;
 
@@ -88,6 +94,50 @@ public sealed partial class DemoDuel
         foreach (var (target, list) in modifiers.ToArray())
             if ((only is null || ReferenceEquals(target, only)) && list.RemoveAll(match) > 0 && list.Count == 0)
                 modifiers.Remove(target);
+    }
+
+    // 0056DD30: one native half per live link; a Trap source counts only while Traps work.
+    private int AttackHalvings(Card card) =>
+        Modifiers(card).OfType<HalvedAttackModifier>().Count(link => FaceUpSpellTrapSide(link.From) is int side &&
+            !(link.From.ClassCode == 21 && TrapEffectsNegated(side)));
+
+    private int? FaceUpSpellTrapSide(Card card)
+    {
+        for (int side = 0; side < 2; side++)
+        for (int slot = 0; slot < 5; slot++)
+            if (ReferenceEquals(Spells[side, slot], card)) return SpellFaceDown[side, slot] ? null : side;
+        return null;
+    }
+
+    // One link per source and monster (0056DC10 is checked before 005747E0 adds it).
+    private bool LinkHalvedAttack(Card source, Card target)
+    {
+        if (Modifiers(target).OfType<HalvedAttackModifier>().Any(link => ReferenceEquals(link.From, source))) return false;
+        AddModifier(target, new HalvedAttackModifier(source));
+        return true;
+    }
+
+    private CommandResult ApplyHalvedAttack(ApplyHalvedAttackCommand command)
+    {
+        if (!TryResolveCardTarget(command.Source, out _, out var source) ||
+            !TryResolveCardTarget(command.Target, out _, out var target))
+            return new(CommandOutcome.Skipped, "The link source or target is gone.");
+        LinkHalvedAttack(source, target);
+        return new(CommandOutcome.Applied);
+    }
+
+    // 0058D860: a face-up card that halves opponent attackers links each new attacker.
+    // True when a new link changed the attacker's ATK (the battle plan is then recomputed).
+    private bool LinkAttackerToHalvingCards(int attackerSide, int attackerSlot)
+    {
+        if (Monsters[attackerSide, attackerSlot] is not Card attacker) return false;
+        int side = 1 - attackerSide;
+        bool linked = false;
+        for (int slot = 0; slot < 5; slot++)
+            if (Spells[side, slot] is Card card && !SpellFaceDown[side, slot] &&
+                CardRegistry.For(card.Id).HalvesOpponentAttackers)
+                linked |= LinkHalvedAttack(card, attacker);
+        return linked;
     }
 
     private CommandResult ApplyCannotAttack(ApplyCannotAttackCommand command)

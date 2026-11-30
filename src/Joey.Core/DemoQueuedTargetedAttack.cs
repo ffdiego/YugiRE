@@ -97,6 +97,8 @@ public sealed partial class DemoDuel
         if(followups is not IActionBatchSink { PendingCount:0 } queue ||
             !TryPlanTargetedAttack(command.Attacker,command.Defender,out var a,out var b,out _))
             return new(CommandOutcome.Rejected,"Targeted battle no longer satisfies pilot restrictions.");
+        if (LinkAttackerToHalvingCards(a.Target.Side, a.Slot))
+            TryPlanTargetedAttack(command.Attacker,command.Defender,out a,out b,out _);
 
         RecordBattleAttack(a.Target.Side, a.Slot, a.Card);
         if (TryOpenAttackWindow(command.Side, command.Attacker, command.Defender, queue))

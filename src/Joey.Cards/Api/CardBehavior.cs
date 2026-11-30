@@ -28,6 +28,12 @@ public abstract class CardBehavior
     /// <paramref name="attacker"/> cannot attack.</summary>
     public virtual bool PreventsAttack(EffectContext ctx, FieldMonster attacker) => false;
 
+    /// <summary>
+    /// While this card is face-up on the field, each opponent's monster that declares an attack
+    /// is linked to it as by <see cref="HalveAttack"/> (Mirror Wall, native 0058D860).
+    /// </summary>
+    public virtual bool HalvesOpponentAttackers => false;
+
     /// <summary>An event happened while this card is face-up on the field (a mandatory continuous trigger).</summary>
     public virtual IEnumerable<EffectStep> OnDuelEvent(EffectContext ctx, DuelEventView e) => [];
 

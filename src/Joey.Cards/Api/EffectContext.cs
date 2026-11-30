@@ -34,6 +34,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public ReturnHandCardToDeck ReturnHandCardToDeck(ZoneCard card) => new(card);
     public ReturnToDeck ReturnToDeck(FieldMonster monster) => new(monster);
     public PreventAttack PreventAttack(FieldMonster target, bool whileSourceFaceUp = false) => new(target, whileSourceFaceUp);
+    public HalveAttack HalveAttack(FieldMonster target) => new(target);
 
     public int Opponent => 1 - Owner;
 

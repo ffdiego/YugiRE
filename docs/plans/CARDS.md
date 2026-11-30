@@ -659,6 +659,9 @@ de ação.
   [chain-replay-2026-11-30](../research/chain-replay-2026-11-30.md): resultado e ordem
   iguais no YugiRE. Gatilhos de cartas face-up que disparam juntos formam uma corrente
   (LIFO) quando a corrente aberta termina; uma carta que ouviu dois eventos vira dois elos.
+- Vínculo de ATK pela metade (`HalveAttack`, `HalvedAttackModifier`): metade nativa por
+  vínculo vivo no fim do cálculo (0056DD30); cartas com `HalvesOpponentAttackers` vinculam
+  cada atacante do oponente na declaração (0058D860). Mirror Wall.
 - Evento `CardsDrawn` (dlg 0xC5/0xC6), um por compra (não por carta), com
   `DuringDrawPhase`; marcado por `CardsDrawnCommand` no fim de cada compra de efeito. A
   janela de resposta da compra só oferece cartas que respondem a ela (não toda Armadilha

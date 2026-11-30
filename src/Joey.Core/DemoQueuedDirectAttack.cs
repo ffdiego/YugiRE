@@ -74,6 +74,8 @@ public sealed partial class DemoDuel
         if (followups is not IActionBatchSink { PendingCount: 0 } queue ||
             !TryPlanQueuedDirectAttack(attack.Attacker,out int slot,out var card,out int damage,out _,out var stats))
             return new(CommandOutcome.Rejected,"Direct attack no longer satisfies pilot restrictions.");
+        if (LinkAttackerToHalvingCards(attack.Side, slot))
+            TryPlanQueuedDirectAttack(attack.Attacker,out slot,out card,out damage,out _,out stats);
         RecordBattleAttack(attack.Side, slot, card);
         if (TryOpenAttackWindow(attack.Side, attack.Attacker, null, followups))
             return new(CommandOutcome.Applied, "Direct attack declared; response window follows.")
