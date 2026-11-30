@@ -88,6 +88,7 @@ public record Card(int Index, ushort Id, string Name, string Description, uint P
     // 4 Continuous, 5 Quick-Play, 6 Ritual, 0 Normal.
     public int SpellSubtype => ClassCode is 21 or 22 ? (int)((Properties >> 17) & 7) : 0;
     public bool IsQuickPlay => ClassCode == 22 && SpellSubtype == 5;
+    public bool IsContinuous => ClassCode is 21 or 22 && SpellSubtype == 4;
 
     /// <summary>
     /// Spell Speed (0057E0C0): Counter Traps 3, other Traps and Quick-Play Spells 2,

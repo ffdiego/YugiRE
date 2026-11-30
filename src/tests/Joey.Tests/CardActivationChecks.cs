@@ -158,6 +158,33 @@ internal static class CardActivationChecks
               karate.Graveyard(0).Single().Id == 1112 && karate.Actions.Fault is null,
             "C06 once per turn: the effect is refused again this turn; the marked monster is destroyed in the End Phase");
 
+        // A Continuous Trap stays face-up after it resolves; Skull Lair may use its effect again.
+        var lairCard = new Card(1532, 1532, "Skull Lair", "", (21u << 20) | (4u << 17));
+        var lair = DemoDuel.FromPartialObservation(0, [], Slots(), Slots(Monster(24), Monster(25)), 8000,
+            side0Graveyard: [.. Enumerable.Range(0, 8).Select(_ => Monster(30))], side0Deck: [Monster(30)], side1Deck: [Monster(32)],
+            checkpoint: new DuelCheckpoint(3, DemoPhase.Main, Side0SetSpells: Slots(lairCard)));
+        void RunLair()
+        {
+            for (int tick = 0; tick < 400 && (lair.Actions.IsBusy || lair.PendingCardChoice is not null ||
+                     lair.PendingCardSelection is not null); tick++)
+            {
+                if (lair.PendingCardChoice is { } pick)
+                    lair.TrySubmitCardChoice(pick, pick.Options.First().Target, out _, ActionOrigin.Test);
+                else if (lair.PendingCardSelection is { } cost && lair.UsesZoneChoice(cost))
+                    lair.TrySubmitZoneChoice(cost, [.. cost.EligibleCards.Take(cost.MinSelections).Select(c => c.SourceIndex)],
+                        out _, ActionOrigin.Test);
+                lair.Actions.Tick();
+            }
+        }
+        check(lair.TryQueueActivation(0, fromSet: true, out _, ActionOrigin.Test), "C06 continuous: Skull Lair activates from Set");
+        RunLair();
+        bool stays = lair.Spells[0, 0]?.Id == 1532 && !lair.SpellFaceDown[0, 0] && lair.Monsters[1, 0] is null;
+        check(stays && lair.TryQueueActivation(0, fromSet: true, out _, ActionOrigin.Test),
+            "C06 continuous: it stays face-up and its effect can be used again");
+        RunLair();
+        check(lair.Monsters[1, 1] is null && lair.Spells[0, 0]?.Id == 1532 && lair.Graveyard(0).Count == 0 && lair.Banished(0).Count == 8 &&
+              lair.Actions.Fault is null, "C06 continuous: the second use resolves; the Trap is still on the field");
+
         // Negation: a Counter Trap answers the Spell's link (its single monster target
         // was recorded on activation); the Spell is destroyed and does not resolve.
         var counter = DemoDuel.FromPartialObservation(0, [new(Offerings, Offerings, "Quick", "", (22u << 20) | (5u << 17))],

@@ -610,6 +610,11 @@ de ação.
   depois da devolução de controle. Primeiro uso: Limiter Removal (captura
   `scratch/c06/limiter`). `EffectMonster.OncePerTurn` limita a ignição a uma por turno (modificador na
   instância); Karate Man usa os dois. Teste de infraestrutura "C06 once per turn".
+- Cartas contínuas: Magia/Armadilha Contínua (subtipo 4 do DAT) fica face-up depois
+  de resolver. Gancho `OnStandbyPhase` para cartas face-up no campo, em qualquer
+  Standby Phase (lado ativo primeiro). `BoardView.Banished`. `TrapCard.ActivatesAgainWhileFaceUp`
+  permite reusar o efeito (Skull Lair). Novas: Minor Goblin Official e Graverobber's
+  Retribution. Smoke: 60/60, 961 ataques (Skull Lair reutilizável na Alpha).
 - Pendente:
   - as outras magias rápidas, que seguem no caminho legado;
   - efeitos de monstro como elos (Maryokutai);

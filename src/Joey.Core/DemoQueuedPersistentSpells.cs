@@ -21,8 +21,15 @@ public sealed partial class DemoDuel
     private bool CanActivateOwnMainTrap(CardTarget source, int slot) =>
         source.Side == ActivePlayer && Phase == DemoPhase.Main &&
         source.Zone == DuelZone.SpellTrap && slot is >= 0 and < 5 &&
-        SpellFaceDown[source.Side, slot] && spellSetTurn[source.Side, slot] < Turn &&
+        (SpellFaceDown[source.Side, slot] && spellSetTurn[source.Side, slot] < Turn || ActivatesAgain(source.Side, slot)) &&
         !AreTrapsSuppressed;
+
+    // A face-up Continuous Trap with a class that may use its effect again (not while it is a link).
+    private bool ActivatesAgain(int side, int slot) =>
+        Spells[side, slot] is { ClassCode: 21, IsContinuous: true } card && !SpellFaceDown[side, slot] &&
+        CardRegistry.For(card.Id) is Joey.Cards.TrapCard { ActivatesAgainWhileFaceUp: true } &&
+        !chainLinks.Any(link => link.Zone == DuelZone.SpellTrap && link.Side == side &&
+            TryResolveCardTarget(link, out int at, out _) && at == slot);
 
     private bool HasEffectiveContinuousTrap(ushort id) => !AreTrapsSuppressed &&
         Enumerable.Range(0, 2).Any(side => Enumerable.Range(0, 5).Any(slot =>

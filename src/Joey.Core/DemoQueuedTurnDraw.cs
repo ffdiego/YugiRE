@@ -49,6 +49,8 @@ public sealed partial class DemoDuel
             if (StandbyLifeEffects(command.Side).Any() ||
                 Enumerable.Range(0, 5).Any(slot => Monsters[command.Side, slot]?.Id == DarkZebra))
                 followups.ScheduleContinuation(_ => new(GameOver ? [] : PlanStandbyEffects(command.Side, command.ExpectedTurn)));
+            if (StandbyCards(command.Side) is { Count: > 0 } standby)
+                followups.ScheduleContinuation(_ => RunStandbyEffects(new(standby)));
         }
         return new(CommandOutcome.Applied, skipped ? "Draw Phase skipped." : "");
     }

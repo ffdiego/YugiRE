@@ -17,6 +17,12 @@ public abstract class CardBehavior
 
     /// <summary>CPU hint: is activating this card worth it now? (Only asked when <see cref="CanActivate"/>.)</summary>
     public virtual bool CpuWantsToActivate(EffectContext ctx) => true;
+
+    /// <summary>
+    /// A Standby Phase begins (either player's: see <c>ctx.Board.ActivePlayer</c>) while this card
+    /// is face-up on the field. A Continuous Spell/Trap (DAT subtype) stays face-up after it resolves.
+    /// </summary>
+    public virtual IEnumerable<EffectStep> OnStandbyPhase(EffectContext ctx) => [];
 }
 
 /// <summary>
@@ -88,6 +94,9 @@ public abstract class FlipMonster : EffectMonster
 public abstract class TrapCard : CardBehavior
 {
     public override bool CanActivate(EffectContext ctx) => true;
+
+    /// <summary>A Continuous Trap whose effect may be activated again while it stays face-up.</summary>
+    public virtual bool ActivatesAgainWhileFaceUp => false;
 }
 
 /// <summary>

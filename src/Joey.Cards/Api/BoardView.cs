@@ -28,6 +28,10 @@ public sealed record BoardView(IReadOnlyList<FieldMonster> Monsters, IReadOnlyLi
     public IReadOnlyList<int> HandCounts { get; init; } = [0, 0];
     public int ActivePlayer { get; init; }
 
+    /// <summary>Cards removed from play, per owner.</summary>
+    public IReadOnlyList<IReadOnlyList<CardInfo>> Banished { get; init; } = [[], []];
+    public IReadOnlyList<CardInfo> BanishedOf(int side) => Banished[side];
+
     public IEnumerable<FieldSpellTrap> SpellTrapsOf(int side) => SpellTraps.Where(card => card.Side == side);
     public int HandCount(int side) => HandCounts[side];
 

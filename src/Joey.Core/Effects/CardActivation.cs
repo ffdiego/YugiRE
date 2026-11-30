@@ -60,6 +60,7 @@ public sealed partial class DemoDuel
         {
             SpellTraps = spellTraps, LifePoints = [Life[0], Life[1]], HandCounts = [hands[0].Count, hands[1].Count],
             ActivePlayer = ActivePlayer,
+            Banished = [banished[0].Select(CardEffects.Info).ToArray(), banished[1].Select(CardEffects.Info).ToArray()],
         };
     }
 
@@ -575,8 +576,8 @@ public sealed partial class DemoDuel
     private IEnumerable<CardTarget> PlainTrapOffers(int side)
     {
         for (int slot = 0; slot < 5; slot++)
-            if (Spells[side, slot] is { ClassCode: 21 } card && !AreTrapsSuppressed && SpellFaceDown[side, slot] &&
-                spellSetTurn[side, slot] < Turn &&
+            if (Spells[side, slot] is { ClassCode: 21 } card && !AreTrapsSuppressed &&
+                (SpellFaceDown[side, slot] && spellSetTurn[side, slot] < Turn || ActivatesAgain(side, slot)) &&
                 CardRegistry.For(card.Id) is TrapCard trap and not (EventResponseTrap or AttackResponseTrap) &&
                 TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var target) &&
                 trap.CanActivate(ActivationContext(card, side, target)))
@@ -808,7 +809,8 @@ public sealed partial class DemoDuel
             var effect = negated.Contains(index) ? Enumerable.Empty<EffectStep>().GetEnumerator()
                 : rest ?? steps(card, link).GetEnumerator();
             return duel.RunSteps(card, effect, () =>
-                !duel.GameOver && link.Zone != DuelZone.Monster && duel.TryResolveCardTarget(link, out _, out _)
+                !duel.GameOver && link.Zone != DuelZone.Monster && !card.IsContinuous &&
+                duel.TryResolveCardTarget(link, out _, out _)
                     ? new([new SendToGraveyardCommand(link.Side, link)], paid => Resolve(duel, index - 1))
                     : Resolve(duel, index - 1));
         }
@@ -850,6 +852,43 @@ public sealed partial class DemoDuel
     internal AttackView DescribeAttack(DemoAttackDeclaration attack) =>
         new(Monster(attack.AttackingPlayer, attack.AttackerZone, attack.Attacker),
             attack.Defender is { } defender ? Monster(1 - attack.AttackingPlayer, attack.TargetZone, defender) : null);
+
+    // Face-up cards whose class acts in a Standby Phase, active player's side first.
+    private List<(Card Card, CardTarget At)> StandbyCards(int active)
+    {
+        var found = new List<(Card, CardTarget)>();
+        foreach (int side in new[] { active, 1 - active })
+        {
+            for (int slot = 0; slot < 5; slot++)
+                if (Monsters[side, slot] is Card monster && !MonsterFaceDown[side, slot] && ActsInStandby(monster) &&
+                    TryCaptureCardTarget(side, DuelZone.Monster, slot, out var at))
+                    found.Add((monster, at));
+            for (int slot = 0; slot < 5; slot++)
+                if (Spells[side, slot] is Card spell && !SpellFaceDown[side, slot] && ActsInStandby(spell) &&
+                    TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var at))
+                    found.Add((spell, at));
+        }
+        return found;
+    }
+
+    private static bool ActsInStandby(Card card) =>
+        CardRegistry.For(card.Id).GetType().GetMethod(nameof(CardBehavior.OnStandbyPhase))!.DeclaringType !=
+        typeof(CardBehavior);
+
+    // One card at a time; a card that left the field or turned face-down meanwhile is skipped.
+    internal ActionContinuationStep RunStandbyEffects(Queue<(Card Card, CardTarget At)> pending)
+    {
+        while (pending.Count > 0 && !GameOver)
+        {
+            var (card, at) = pending.Dequeue();
+            if (!TryResolveCardTarget(at, out int slot, out _) ||
+                (at.Zone == DuelZone.Monster ? MonsterFaceDown[at.Side, slot] : SpellFaceDown[at.Side, slot]))
+                continue;
+            var steps = CardRegistry.For(card.Id).OnStandbyPhase(ActivationContext(card, at.Side, at)).GetEnumerator();
+            return RunSteps(card, steps, () => RunStandbyEffects(pending));
+        }
+        return new([]);
+    }
 
     internal CommandResult ScheduleEndPhaseDestruction(ScheduleEndPhaseDestructionCommand command)
     {

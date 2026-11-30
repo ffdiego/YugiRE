@@ -3272,7 +3272,8 @@
       ],
       "limitations": [
         "Offered only when activatable: after events in the opponent's turn, at the opponent's attack declaration, and at its owner's own attack declaration (maintainer observation of the original; see native-activation-prompt-events). Also offered before the opponent ends their turn or Battle Phase (dlg 0xFB/0x110). No chains.",
-        "The target monster is chosen before the cards to banish (same outcome); no native comparison."
+        "The target monster is chosen before the cards to banish (same outcome); no native comparison.",
+        "Continuous Trap (DAT subtype 4): stays face-up after it resolves and its effect can be activated again (ActivatesAgainWhileFaceUp); infra test \"C06 continuous\" on 2026-11-30."
       ]
     },
     {
@@ -3504,6 +3505,43 @@
       ],
       "limitations": [
         "Card class in Joey.Cards (A10): ignition with OncePerTurn (MonsterEffectUsedModifier) and DestroyAtEndOfTurn. App capture scratch/c06/karate, karate2 on 2026-11-30; no native comparison."
+      ]
+    },
+    {
+      "id": "trap.continuous.minor-goblin-official",
+      "kind": "Trap",
+      "subtype": "Continuous",
+      "mechanics": [
+        "Activate when the opponent has 3000 LP or less; 500 damage in each of the opponent's Standby Phases"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1302
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/StandbyDamageTraps.cs",
+        "src/Joey.Core/DemoQueuedTurnDraw.cs"
+      ],
+      "limitations": [
+        "Card class with the generic OnStandbyPhase hook (face-up field cards, active player's side first). App capture scratch/c06/goblin on 2026-11-30 (stays face-up, 500 only in the opponent's Standby); no native comparison."
+      ]
+    },
+    {
+      "id": "trap.continuous.graverobbers-retribution",
+      "kind": "Trap",
+      "subtype": "Continuous",
+      "mechanics": [
+        "In each of your Standby Phases, 100 damage per opponent monster removed from play"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1533
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/StandbyDamageTraps.cs"
+      ],
+      "limitations": [
+        "Card class with OnStandbyPhase and BoardView.Banished. Covered by the same hook as Minor Goblin Official; no dedicated capture, no native comparison."
       ]
     }
   ]
