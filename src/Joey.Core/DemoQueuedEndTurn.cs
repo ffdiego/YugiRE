@@ -95,8 +95,23 @@ public sealed partial class DemoDuel
             if (IsEndPhaseReturnMonster(command.Side, slot) &&
                 TryCaptureCardTarget(command.Side, DuelZone.Monster, slot, out var target))
                 queuedEndReturns.Enqueue(target);
-        ContinueQueuedEndTurn(followups);
+        // Face-up cards with an End Phase effect (Garuda) act first, one at a time.
+        if (PhaseEffectCards(command.Side, endPhase: true) is { Count: > 0 } endCards)
+        {
+            int side = command.Side, turn = command.ExpectedTurn;
+            followups.ScheduleContinuation(_ => RunStandbyEffects(new(endCards), endPhase: true,
+                done: () => new([new ContinueEndPhaseCommand(side, turn)])));
+        }
+        else ContinueQueuedEndTurn(followups);
         return new(CommandOutcome.Applied, "End Phase.");
+    }
+
+    private CommandResult ContinueEndPhase(ContinueEndPhaseCommand command, IActionCommandSink followups)
+    {
+        if (!queuedEndTurn || Phase != DemoPhase.End || command.Side != ActivePlayer || command.ExpectedTurn != Turn)
+            return new(CommandOutcome.Skipped, "The End Phase is over.");
+        ContinueQueuedEndTurn(followups);
+        return new(CommandOutcome.Applied);
     }
 
     private bool IsEndPhaseReturnMonster(int side, int slot) =>

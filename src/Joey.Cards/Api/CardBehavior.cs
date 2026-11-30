@@ -24,6 +24,12 @@ public abstract class CardBehavior
     /// </summary>
     public virtual IEnumerable<EffectStep> OnStandbyPhase(EffectContext ctx) => [];
 
+    /// <summary>
+    /// An End Phase begins (either player's: see <c>ctx.Board.ActivePlayer</c>) while this card is
+    /// face-up on the field; it acts before the rest of the turn end.
+    /// </summary>
+    public virtual IEnumerable<EffectStep> OnEndPhase(EffectContext ctx) => [];
+
     /// <summary>While this card is face-up on the field (a Trap only while Traps are not negated),
     /// <paramref name="attacker"/> cannot attack.</summary>
     public virtual bool PreventsAttack(EffectContext ctx, FieldMonster attacker) => false;

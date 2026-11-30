@@ -578,7 +578,7 @@ public sealed partial class DemoDuel
             case Joey.Cards.ChangePosition change:
                 return TryCaptureCardTarget(change.Monster.Side, DuelZone.Monster, change.Monster.Slot, out var target)
                     ? [new ChangePositionByFlipCommand(change.Monster.Side, target, !change.Monster.InDefensePosition,
-                        FromPositionSpell: true)]
+                        FromPositionSpell: true) { LocksForTurn = change.LocksForTurn }]
                     : [];
             case TakeControlUntilEndOfTurn control:
                 return control.Monster.Side != control.Side &&
@@ -1027,8 +1027,11 @@ public sealed partial class DemoDuel
             attack.Defender is { } defender ? Monster(1 - attack.AttackingPlayer, attack.TargetZone, defender) : null);
 
     // Face-up cards whose class acts in a Standby Phase, active player's side first.
-    private List<(Card Card, CardTarget At)> StandbyCards(int active)
+    private List<(Card Card, CardTarget At)> StandbyCards(int active) => PhaseEffectCards(active, endPhase: false);
+
+    private List<(Card Card, CardTarget At)> PhaseEffectCards(int active, bool endPhase)
     {
+        bool ActsInStandby(Card card) => Overrides(card, endPhase ? nameof(CardBehavior.OnEndPhase) : nameof(CardBehavior.OnStandbyPhase));
         var found = new List<(Card, CardTarget)>();
         foreach (int side in new[] { active, 1 - active })
         {
@@ -1041,14 +1044,13 @@ public sealed partial class DemoDuel
                     TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var at))
                     found.Add((spell, at));
         }
-        for (int index = 0; index < graves[active].Count; index++)
+        for (int index = 0; index < graves[active].Count && !endPhase; index++)
             if (Overrides(graves[active][index], nameof(CardBehavior.OnStandbyPhaseInGraveyard)) &&
                 TryCaptureCardTarget(active, DuelZone.Graveyard, index, out var at))
                 found.Add((graves[active][index], at));
         return found;
     }
 
-    private static bool ActsInStandby(Card card) => Overrides(card, nameof(CardBehavior.OnStandbyPhase));
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<(Type, string), bool> overrides = new();
 
@@ -1098,7 +1100,8 @@ public sealed partial class DemoDuel
     }
 
     // One card at a time; a card that left the field or turned face-down meanwhile is skipped.
-    internal ActionContinuationStep RunStandbyEffects(Queue<(Card Card, CardTarget At)> pending)
+    internal ActionContinuationStep RunStandbyEffects(Queue<(Card Card, CardTarget At)> pending, bool endPhase = false,
+        Func<ActionContinuationStep>? done = null)
     {
         while (pending.Count > 0 && !GameOver)
         {
@@ -1110,10 +1113,10 @@ public sealed partial class DemoDuel
             var context = ActivationContext(card, at.Side, at);
             var steps = (at.Zone == DuelZone.Graveyard
                 ? behavior.OnStandbyPhaseInGraveyard(context, new(at.Side, CardZone.Graveyard, slot, CardEffects.Info(card)))
-                : behavior.OnStandbyPhase(context)).GetEnumerator();
-            return RunSteps(card, steps, () => RunStandbyEffects(pending));
+                : endPhase ? behavior.OnEndPhase(context) : behavior.OnStandbyPhase(context)).GetEnumerator();
+            return RunSteps(card, steps, () => RunStandbyEffects(pending, endPhase, done));
         }
-        return new([]);
+        return done?.Invoke() ?? new([]);
     }
 
     internal CommandResult ScheduleEndPhaseDestruction(ScheduleEndPhaseDestructionCommand command)

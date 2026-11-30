@@ -502,6 +502,8 @@ public sealed partial class DemoDuel
                     return duel.ExecuteQueuedEndMessage(endMessage, followups);
                 case AdvanceTurnCommand advanceTurn:
                     return duel.ExecuteQueuedTurnAdvance(advanceTurn);
+                case ContinueEndPhaseCommand continueEnd:
+                    return duel.ContinueEndPhase(continueEnd, followups);
                 case TurnDrawCommand turnDraw:
                     return duel.ExecuteQueuedTurnDraw(turnDraw, followups);
                 case ResolveStandbyRevivalCommand standby:
@@ -1578,6 +1580,7 @@ public sealed partial class DemoDuel
             var change = duel.CommitManualPosition(command.Side, slot, countsAsManualChange: false);
             if (command.FromPositionSpell)
                 duel.FinishManualPosition(change, out _);
+            if (command.LocksForTurn) duel.changedPosition[command.Side, slot] = true;
             return new(CommandOutcome.Applied);
         }
 

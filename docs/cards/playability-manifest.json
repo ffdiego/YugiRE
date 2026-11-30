@@ -1548,7 +1548,7 @@
         "Queue-backed inherent Special Summon from hand by banishing exactly two (1515) or one (1516–1519) eligible monsters from own Graveyard; match source attribute",
         "Revalidate distinct occurrences, cost and free slot; separate BanishCommand per cost and SpecialSummonCommand only after full payment"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         1517,
         1519
@@ -1560,12 +1560,13 @@
         "src/Joey.Core/DemoActionQueue.cs",
         "src/tests/Joey.Tests/QueuedGraveyardBanishSummonChecks.cs",
         "docs/cards/c16-queued-graveyard-banish-summon.md",
+        "src/Joey.Cards/Cards/Monsters/ElementalSpirits.cs",
         "src/Joey.Core/ElementalPositionRules.cs",
         "src/tests/Joey.Tests/ElementalPositionRuleChecks.cs",
         "docs/cards/c16-elemental-position-opportunities.md"
       ],
       "limitations": [
-        "Aqua Spirit Standby and Garuda End Phase position effects: pure text-based intent only, no phase/selection/executor integration yet; native callback 005907D0 missing. Spirit Elimination and native differential validation pending."
+        "Position effects as card classes (src/Joey.Cards/Cards/Monsters/ElementalSpirits.cs): Aqua Spirit at the opponent's Standby Phase (the monster keeps the position for the turn), Garuda at the opponent's End Phase (new OnEndPhase hook), optional choice of a face-up opposing monster; native primary 005907D0, candidates 0057B1F0 (respects the Lord of D. shield). ElementalPositionRules is the older text contract, kept for its checks. Lab scripts scratch/lock/aqua.txt and garuda.txt on 2026-11-30; Spirit Elimination and native comparison pending."
       ]
     },
     {

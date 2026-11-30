@@ -67,6 +67,8 @@ public sealed record EndTurnDiscardCommand(int Side, int ExpectedTurn, CardTarge
 }
 internal sealed record PlaceEndPhaseMessageCommand(int Side, int ExpectedTurn, CardTarget Source, int Slot) : DuelCommand(Side);
 internal sealed record AdvanceTurnCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
+/// <summary>The End Phase effects of face-up cards have run: continue ending the turn.</summary>
+internal sealed record ContinueEndPhaseCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
 public sealed record TurnDrawCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
 internal sealed record ResolveStandbyRevivalCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
 internal sealed record StandbyDefenseCommand(int Side, int ExpectedTurn, CardTarget Source) : DuelCommand(Side);
@@ -107,7 +109,11 @@ public sealed record HealCommand(int Side, int Amount) : DuelCommand(Side);
 public sealed record FlipCommand(int Side, CardTarget Target) : DuelCommand(Side);
 public sealed record ChangePositionCommand(int Side, CardTarget Target, bool Defense) : DuelCommand(Side);
 internal sealed record ChangePositionByFlipCommand(int Side, CardTarget Target, bool Defense,
-    bool FromPositionSpell = false) : DuelCommand(Side);
+    bool FromPositionSpell = false) : DuelCommand(Side)
+{
+    /// <summary>The monster keeps this position for the rest of the turn (Aqua Spirit).</summary>
+    public bool LocksForTurn { get; init; }
+}
 public sealed record SpecialSummonCommand(int Side, CardTarget Source, int Slot, bool FaceDownDefense = false, bool FaceUpDefense = false) : DuelCommand(Side)
 {
     /// <summary>Planned by a card class's effect step: the effect itself authorises a summon from the hand.</summary>
@@ -307,6 +313,7 @@ internal static class DuelCommandValidation
             case FinishBattlePhaseCommand { ExpectedTurn: > 0 }:
             case EndTurnCommand { ExpectedTurn: > 0 }:
             case AdvanceTurnCommand { ExpectedTurn: > 0 }:
+            case ContinueEndPhaseCommand { ExpectedTurn: > 0 }:
             case TurnDrawCommand { ExpectedTurn: > 0 }:
             case ResolveStandbyRevivalCommand { ExpectedTurn: > 0 }:
             case DrawCommand:

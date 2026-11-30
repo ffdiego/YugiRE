@@ -259,7 +259,11 @@ public sealed record LoseLifePoints(int Side, int Amount) : EffectStep;
 public sealed record ChangeStats(FieldMonster Monster, int Attack, int Defense, bool UntilEndOfTurn) : EffectStep;
 
 /// <summary>Switch a face-up monster between Attack and Defense Position.</summary>
-public sealed record ChangePosition(FieldMonster Monster) : EffectStep;
+public sealed record ChangePosition(FieldMonster Monster) : EffectStep
+{
+    /// <summary>The monster must keep this position for the rest of the turn.</summary>
+    public bool LocksForTurn { get; init; }
+}
 
 /// <summary>Move a monster to the first free Monster Zone of <paramref name="Side"/>; it returns
 /// to its previous controller at the end of this turn.</summary>

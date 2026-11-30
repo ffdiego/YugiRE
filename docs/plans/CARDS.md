@@ -730,6 +730,9 @@ de ação.
   `IgnoresShield`) e recusa a ativação quando o primeiro alvo obrigatório não tem candidato. Pendentes:
   armadilhas de resposta a evento sobre monstro blindado e caminhos legados do Core. Lição: conferir
   chamadas com varredura do binário, não só com `refs`. Roteiros scratch/lock/lordofd.txt e coh.txt.
+- Aqua Spirit e Garuda the Wind Spirit (30/11/2026): gancho `OnEndPhase` (cartas face-up agem no
+  início da End Phase, depois `ContinueEndPhaseCommand` segue o fim de turno) e `ChangePosition.LocksForTurn`.
+  Primário nativo 005907D0. Roteiros scratch/lock/aqua.txt e garuda.txt.
 - Premature Burial e Call of the Haunted (30/11/2026): passo `EquipSelf` (comando
   `LinkEquipmentCommand`, entrada de equipamento `LinkOnly` sem bônus), saída `SpecialSummon.Summoned`
   e contexto de `OnLeftField` com `LinkedMonster`/`Destroyed`. O vínculo existente destrói a carta quando
