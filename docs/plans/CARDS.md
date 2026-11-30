@@ -631,6 +631,8 @@ de ação.
   `LifePointsGained` (sem janela de resposta de Armadilha, por falta de evidência
   nativa). Primeira carta: Fire Princess. Solemn Wishes fica pendente: o evento de
   compra precisaria agrupar compras de várias cartas.
+- Mais classes simples: Mysterious Puppeteer (`OnDuelEvent`), Toon World, Burning Land,
+  Deal of Phantom e Solomon's Lawbook (passo genérico `SkipNextStandbyPhase`).
 - Pendente:
   - as outras magias rápidas, que seguem no caminho legado;
   - efeitos de monstro como elos (Maryokutai);
