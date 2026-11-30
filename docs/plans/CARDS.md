@@ -722,10 +722,14 @@ de ação.
 - Chimera the Flying Mythical Beast (30/11/2026): `DuelEventView.Destroyed`/`EffectContext.Destroyed`
   (destruição em batalha ou por efeito, não Tributo/material); revive Gazelle ou Berfomet pela janela
   V42. Roteiro scratch/lock/chimera.txt.
-- Lord of D. (30/11/2026): regra de campo genérica `ShieldTypeFromTargeting` (com `MonsterType`). No
-  original a proteção (0056C510) só é consultada pelo filtro de alvo das Equip Spells (0057A470), por
-  Blast Juggler e por De-Fusion; outros alvos (Change of Heart etc.) ignoram Lord of D. O sandbox aplica
-  ao guard genérico das equipagens. Roteiro scratch/lock/lordofd.txt.
+- Lord of D. (30/11/2026): regra de campo genérica `ShieldTypeFromTargeting` (com `MonsterType`).
+  Correção no mesmo dia: a tabela `refs` do SQLite listava só 4 chamadas a 0056C510; a varredura rel32 do
+  executável acha 39 (filtros de candidatos das Equip Spells e da maioria das cartas com alvo,
+  disponibilidade de Trap Hole/Negate Attack/Magic Cylinder etc., primário de ritual). O sandbox agora
+  marca `FieldMonster.Shielded`, exclui monstros blindados de `ChooseMonster` (exceto custos de Tributo,
+  `IgnoresShield`) e recusa a ativação quando o primeiro alvo obrigatório não tem candidato. Pendentes:
+  armadilhas de resposta a evento sobre monstro blindado e caminhos legados do Core. Lição: conferir
+  chamadas com varredura do binário, não só com `refs`. Roteiros scratch/lock/lordofd.txt e coh.txt.
 - Premature Burial e Call of the Haunted (30/11/2026): passo `EquipSelf` (comando
   `LinkEquipmentCommand`, entrada de equipamento `LinkOnly` sem bônus), saída `SpecialSummon.Summoned`
   e contexto de `OnLeftField` com `LinkedMonster`/`Destroyed`. O vínculo existente destrói a carta quando

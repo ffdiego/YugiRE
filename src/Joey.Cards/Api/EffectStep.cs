@@ -49,6 +49,10 @@ public sealed record ChooseMonster(int Chooser, Func<FieldMonster, bool> Filter,
 
     /// <summary>The chooser may pick nothing ("you can", "up to").</summary>
     public bool Optional { get; init; }
+
+    /// <summary>A cost (Tribute) rather than a target: shielded monsters (<see cref="FieldMonster.Shielded"/>)
+    /// may be chosen. The native candidate filters of targeted cards call 0056C510; Tribute costs do not.</summary>
+    public bool IgnoresShield { get; init; }
 }
 
 /// <summary>Let <paramref name="Chooser"/> pick one Spell/Trap on the field (pauses); see <see cref="Chosen"/>.</summary>

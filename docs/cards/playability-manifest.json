@@ -4029,7 +4029,7 @@
       "kind": "Monster",
       "subtype": "Effect",
       "mechanics": [
-        "While face-up, face-up Dragons on either field cannot be chosen by Equip Spells (field rule ShieldTypeFromTargeting)"
+        "While face-up, face-up Dragons on either field cannot be chosen by Equip Spells or by card-effect monster choices (field rule ShieldTypeFromTargeting, FieldMonster.Shielded); a card whose first mandatory target has no candidate cannot be activated"
       ],
       "status": "Done",
       "resourceIds": [
@@ -4040,7 +4040,7 @@
         "src/Joey.Core/DemoFieldRules.cs"
       ],
       "limitations": [
-        "Native 0056C510 (face-up monster in a Monster Card Zone, current Type Dragon, a face-up Lord of D. 0x2E4 via 005699C0) is called only by the Equip Spells' candidate filter 0057A470, Blast Juggler 0057A630 and De-Fusion 0057C3B0; the original does not protect Dragons from other targeted cards, and neither does the sandbox. Blast Juggler and De-Fusion are not implemented yet. Lab script scratch/lock/lordofd.txt on 2026-11-30; no native comparison."
+        "Native 0056C510 (face-up monster in a Monster Card Zone, current Type Dragon, a face-up Lord of D. 0x2E4 via 005699C0) is called 39 times (rel32 scan of joey_pc.exe; the SQLite refs list only 4): Equip Spell candidates 0057A470, most targeted cards' candidate filters, availability checks of event-response Traps (Trap Hole, Negate Attack, Magic Cylinder, Chain Destruction…) and the ritual primary 005999D0. The sandbox covers equips and card-class ChooseMonster targets (Tribute costs excepted); event-response Traps on a shielded attacker/summoned monster and Core legacy paths (ritual Tributes, Tribute to the Doomed) do not check it yet. Lab scripts scratch/lock/lordofd.txt and coh.txt on 2026-11-30; no native comparison."
       ]
     },
     {

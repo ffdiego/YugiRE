@@ -11,11 +11,11 @@ public abstract class TwoTributeIgnition : EffectMonster
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
     {
         // The CPU offers its weakest monsters.
-        var first = ctx.ChooseMonster(monster => monster.Side == ctx.Owner, monster => -monster.Attack).OnActivation();
+        var first = (ctx.ChooseMonster(monster => monster.Side == ctx.Owner, monster => -monster.Attack) with { IgnoresShield = true }).OnActivation();
         yield return first;
         if (first.Chosen is not { } one) yield break;
-        var second = ctx.ChooseMonster(monster => monster.Side == ctx.Owner && monster.Slot != one.Slot,
-            monster => -monster.Attack).OnActivation();
+        var second = (ctx.ChooseMonster(monster => monster.Side == ctx.Owner && monster.Slot != one.Slot,
+            monster => -monster.Attack) with { IgnoresShield = true }).OnActivation();
         yield return second;
         if (second.Chosen is not { } two) yield break;
         yield return ctx.Tribute(one).OnActivation();

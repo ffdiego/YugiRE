@@ -8,6 +8,10 @@ public sealed record FieldMonster(int Side, int Slot, CardInfo Card, bool FaceDo
 
     /// <summary>It was summoned (Normal, Flip or Special) in the current turn.</summary>
     public bool SummonedThisTurn { get; init; }
+
+    /// <summary>A field rule shields it from targeted cards (Lord of D. on a face-up Dragon, native 0056C510).
+    /// Effect choices (<see cref="ChooseMonster"/>) leave it out unless they are costs.</summary>
+    public bool Shielded { get; init; }
 }
 
 /// <summary>

@@ -29,8 +29,8 @@ public sealed class RoyalCommand : TrapCard
 }
 
 // "All Dragon-Type monsters cannot be targeted by Spell Cards, Trap Cards, or other effects that
-// specifically designate a target." The original applies it only where 0056C510 is called: the Equip
-// Spells' candidate filter, Blast Juggler and De-Fusion (a face-up "Lord of D." on either field, 005699C0).
+// specifically designate a target." A face-up "Lord of D." on either field (005699C0) shields face-up
+// Dragons in the candidate filters that call 0056C510 (Equip Spells and most targeted cards).
 [CardId(740)]
 public sealed class LordOfD : EffectMonster
 {

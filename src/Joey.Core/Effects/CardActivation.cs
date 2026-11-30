@@ -89,6 +89,7 @@ public sealed partial class DemoDuel
         new(side, slot, CardEffects.Info(monster), MonsterFaceDown[side, slot], DefensePosition[side, slot],
             AttackValue(side, slot), DefenseValue(side, slot))
         {
+            Shielded = TargetShielded(side, slot),
             SummonedTurn = MonsterSummonTurn[side, slot],
             SummonedThisTurn = MonsterSummonTurn[side, slot] == Turn,
         };
@@ -114,7 +115,23 @@ public sealed partial class DemoDuel
         (source.Zone == DuelZone.Monster ? CanIgniteMonster(source, slot, card) :
             HasCardActivation(card) &&
             (card.ClassCode == 21 ? CanActivateOwnMainTrap(source, slot) : CanActivateOwnSpell(source, slot))) &&
-        CardRegistry.For(card.Id).CanActivate(ActivationContext(card, source.Side, source));
+        CardRegistry.For(card.Id).CanActivate(ActivationContext(card, source.Side, source)) &&
+        FirstTargetAvailable(card, ActivationContext(card, source.Side, source));
+
+    /// <summary>
+    /// The native availability checks build the target list (the candidate callbacks): a card whose first
+    /// activation-time monster choice is mandatory but has no candidate (all shielded, e.g. by Lord of D.)
+    /// cannot be activated. Steps are pure, so peeking at the leading ones changes nothing.
+    /// </summary>
+    private bool FirstTargetAvailable(Card card, Joey.Cards.EffectContext ctx)
+    {
+        foreach (var step in CardRegistry.For(card.Id).OnActivate(ctx))
+        {
+            if (!step.AtActivation) return true;
+            if (step is ChooseMonster choose) return choose.Optional || ChoiceOptions(choose).Count > 0;
+        }
+        return true;
+    }
 
     // A face-up monster's own effect, in its controller's Main Phase: 005A0530 offers
     // the activate action (bit 8) for a face-up monster when 005A0800 allows it.

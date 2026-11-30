@@ -14,9 +14,10 @@ public enum FieldRule
     CannotSummon,
     /// <summary>No monster can be offered as a Tribute (summons, costs and effects).</summary>
     CannotTribute,
-    /// <summary>Face-up monsters of <see cref="FieldRuleEffect.MonsterType"/> cannot be chosen by the
-    /// targeted cards that check this shield. In the original only the Equip Spells' common candidate
-    /// filter (0057A470), Blast Juggler (0057A630) and De-Fusion (0057C3B0) call it (0056C510).</summary>
+    /// <summary>Face-up monsters of <see cref="FieldRuleEffect.MonsterType"/> cannot be chosen by targeted
+    /// cards (<see cref="FieldMonster.Shielded"/>). The original checks it (0056C510) in 39 places: the
+    /// candidate filters of the Equip Spells (0057A470) and most targeted cards, several availability
+    /// checks (Trap Hole, Negate Attack, Magic Cylinder…) and the ritual primary 005999D0.</summary>
     ShieldTypeFromTargeting,
 }
 

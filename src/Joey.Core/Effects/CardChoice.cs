@@ -160,7 +160,8 @@ public sealed partial class DemoDuel
     {
         var options = new List<CardChoiceOption>();
         foreach (var monster in Board().Monsters)
-            if (!IsMarkedForBattleDestruction(monster.Side, monster.Slot) && choose.Filter(monster) &&
+            if (!IsMarkedForBattleDestruction(monster.Side, monster.Slot) && (choose.IgnoresShield || !monster.Shielded) &&
+                choose.Filter(monster) &&
                 TryCaptureCardTarget(monster.Side, DuelZone.Monster, monster.Slot, out var target))
                 options.Add(new(target, monster));
         return options;

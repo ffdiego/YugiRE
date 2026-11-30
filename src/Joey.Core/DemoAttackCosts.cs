@@ -55,7 +55,7 @@ public sealed partial class DemoDuel
             if (!tributed)
             {
                 var pick = new ChooseMonster(command.Side, monster => monster.Side == command.Side && monster.Slot != slot,
-                    monster => -monster.Attack);
+                    monster => -monster.Attack) { IgnoresShield = true };
                 yield return pick;
                 if (pick.Chosen is not { } tribute) yield break;
                 tributed = true;
