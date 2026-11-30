@@ -570,6 +570,20 @@ de ação.
     `TwoTributeIgnition`. Conferido no App e em teste de infraestrutura.
   - Abre caminho para Cyber-Stein, Jowgen, Karate Man, Bazoo e os monstros
     que voltam cartas destruídas em batalha (precisam de passos novos).
+- Respostas à ativação de magia: o contexto ganha `PreviousLink` (o elo que a
+  carta responde: card, lado, monstros escolhidos na ativação) e o passo
+  `NegateActivation` (o elo não resolve e a carta é destruída).
+  - Armadilhas de contra-ataque Set e monstros com `QuickEffect` são oferecidos
+    em toda pergunta de corrente; velocidade nativa (`0057E0C0`): contra 3,
+    Maryokutai 2.
+  - Escolha na mão para efeitos (`ChooseFromHand`) e passo `Discard`.
+  - Elos de monstro mostram o número de corrente na zona de monstro.
+  - Console: `decision ID accept SIDE monster SLOT|SIDE hand INDEX`.
+  - Cartas: Magic Jammer (1029), Riryoku Field (1531), Magic Drain (1321),
+    Maryokutai (1525). Conferido no App (Jammer x MST, Maryokutai x Offerings)
+    e em teste de infraestrutura.
+  - Limite: só magias com classe abrem corrente; as rotas legadas não podem ser
+    respondidas.
 - Pendente:
   - as outras magias rápidas, que seguem no caminho legado;
   - efeitos de monstro como elos (Maryokutai);

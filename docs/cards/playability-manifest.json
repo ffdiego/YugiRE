@@ -3356,6 +3356,48 @@
         "005A0530 returns the activate action (bit 8) for a face-up monster when 005A0800 allows it; the right-click toggle between effect and position change is an App adapter (native priority not traced).",
         "The text's exclusion of Tributes for summons/other effects has no effect in this sandbox. App capture scratch/c06/ign on 2026-11-30; no native comparison."
       ]
+    },
+    {
+      "id": "chain.spell-activation-negation",
+      "kind": "Trap",
+      "subtype": "Counter",
+      "mechanics": [
+        "Chained to a Spell Card's link (Spell Speed 3): negate its activation and destroy it; the link does not resolve",
+        "Magic Jammer: discard 1 card on activation; Riryoku Field: only a Spell that picked exactly 1 monster on activation; Magic Drain: the opponent may discard a Spell to stop it"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1029,
+        1531,
+        1321
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/SpellNegation.cs",
+        "src/Joey.Core/Effects/CardActivation.cs"
+      ],
+      "limitations": [
+        "Only Spells with a card class open a chain; legacy Spell routes (Raigeki, Pot of Greed and other families not yet migrated) cannot be answered.",
+        "Magic Drain lets the opponent decline to discard (conservative reading of 'cannot'). App capture scratch/c06/jam (Magic Jammer vs Mystical Space Typhoon) on 2026-11-30; no native comparison."
+      ]
+    },
+    {
+      "id": "monster.quick.maryokutai",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "In the opponent's turn, Tribute this face-up card when the opponent activates a Spell: negate and destroy it (Spell Speed 2, native list 0057E0C0)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1525
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/SpellNegation.cs",
+        "src/Joey.App/DuelChainPresentation.cs"
+      ],
+      "limitations": [
+        "Same Spell-route limit as the Counter Traps. App capture scratch/c06/mary (vs Offerings to the Doomed) on 2026-11-30; no native comparison."
+      ]
     }
   ]
 }
