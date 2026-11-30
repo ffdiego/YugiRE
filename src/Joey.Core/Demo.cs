@@ -805,7 +805,8 @@ public sealed partial class DemoDuel
         bool defense = DefensePosition[p, z];
         bool previouslyFlipped = MonsterWasFlipped[p, z];
         int owner = OwnerOr(removed, p);
-        if (banish)
+        if (IsToken(removed)) { } // a token leaving the field goes nowhere
+        else if (banish)
         {
             banished[owner].Add(removed); // removed from play: no Graveyard event
             CardBanished?.Invoke(new(owner, DuelZone.Monster, removed));
@@ -841,6 +842,7 @@ public sealed partial class DemoDuel
         Card card = Monsters[player, zone]!;
         ClearMonsterSlot(player, zone, removeEquipment);
         int owner = OwnerOr(card, player);
+        if (IsToken(card)) return;
         if (FusionRules.IsFusionMonster(card)) fusionDecks[owner].Add(card);
         else
         {

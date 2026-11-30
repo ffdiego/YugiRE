@@ -46,7 +46,7 @@ public sealed partial class DemoDuel
         TryPlanQueuedDirectAttack(source, out slot, out card, out damage, out unsupported, out _, declared);
 
     private bool TryPlanQueuedDirectAttack(CardTarget source,out int slot,out Card card,out int damage,
-        out bool unsupported, out NativeAiStats stats, bool declared = false)
+        out bool unsupported, out NativeAiStats stats, bool declared = false, bool checkCost = true)
     {
         stats=default;
         damage=0;
@@ -57,7 +57,7 @@ public sealed partial class DemoDuel
             GameOver || !AllowsQueuedAttackUse(side, slot, card, declared) ||
             MonsterFaceDown[side,slot] || DefensePosition[side,slot] ||
             !card.IsMonster || AttackRestrictedByContinuousSpells(side, card) || CannotAttack(card) ||
-            !declared && !CanPayAttackCost(side, slot, card) ||
+            checkCost && !declared && !CanPayAttackCost(side, slot, card) ||
             !DirectAttackAllowed(side,card))
             return false;
         unsupported = !SupportsQueuedDirectAttack(side, slot, card);
@@ -74,10 +74,11 @@ public sealed partial class DemoDuel
         if (!TryResolveCardTarget(attack.Attacker,out _,out _))
             return new(CommandOutcome.Skipped,"Declared attacker occurrence gone.");
         if (followups is not IActionBatchSink { PendingCount: 0 } queue ||
-            !TryPlanQueuedDirectAttack(attack.Attacker,out int slot,out var card,out int damage,out _,out var stats))
+            // The attack cost was checked on admission and already paid (PayAttackCost).
+            !TryPlanQueuedDirectAttack(attack.Attacker,out int slot,out var card,out int damage,out _,out var stats,checkCost:false))
             return new(CommandOutcome.Rejected,"Direct attack no longer satisfies pilot restrictions.");
         if (LinkAttackerToHalvingCards(attack.Side, slot))
-            TryPlanQueuedDirectAttack(attack.Attacker,out slot,out card,out damage,out _,out stats);
+            TryPlanQueuedDirectAttack(attack.Attacker,out slot,out card,out damage,out _,out stats,checkCost:false);
         RecordBattleAttack(attack.Side, slot, card);
         if (TryOpenAttackWindow(attack.Side, attack.Attacker, null, followups))
             return new(CommandOutcome.Applied, "Direct attack declared; response window follows.")

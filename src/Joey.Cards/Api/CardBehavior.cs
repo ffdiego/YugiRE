@@ -87,6 +87,13 @@ public class MonsterCard : CardBehavior
     /// <summary>May attack directly even though this opposing monster is on the field.</summary>
     public virtual bool AttacksDirectlyPast(FieldMonster opponentMonster) => false;
 
+    /// <summary>A token: it exists only on the field and vanishes when it leaves (DAT 1920-1923).</summary>
+    public virtual bool IsToken => false;
+
+    /// <summary>The token this monster Special Summons in the End Phase after it destroys a monster in
+    /// battle, while it stays face-up and its controller has a free zone (Insect Queen).</summary>
+    public virtual ushort? EndPhaseTokenAfterBattleWin => null;
+
     /// <summary>Lasting ATK/DEF change of the monster that destroys this card in battle.</summary>
     public virtual (int Attack, int Defense) StatChangeForDestroyer => default;
 

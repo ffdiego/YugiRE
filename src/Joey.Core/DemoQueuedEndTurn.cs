@@ -48,6 +48,7 @@ public sealed partial class DemoDuel
     {
         if (PlanControlReturn(endingPlayer, turn) is { } control) return control;
         if (PlanEndPhaseDestruction(endingPlayer, turn) is { } doomed) return doomed;
+        if (PlanEndPhaseToken(endingPlayer, turn) is { } token) return token;
         int owner = 1 - endingPlayer;
         if (FindEndPhaseMessage(endingPlayer) is { } next &&
             TryCaptureCardTarget(owner, next.Source, next.Index, out var target))

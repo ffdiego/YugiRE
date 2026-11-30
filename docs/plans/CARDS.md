@@ -665,6 +665,12 @@ de ação.
 - Custo de ataque genérico (`AttackLifePointCost`, `TributesToAttack`, gate nativo 0056B7D0):
   Panther Warrior, Dark Elf, Toll e o custo da Insect Queen. Toons (500 PV) aguardam o resto
   das regras de Toon.
+- Fichas (DAT 1920-1923, `TokenMonster.IsToken`): instância nova do catálogo (`Catalog.Find`),
+  com ocorrência própria; ao sair do campo não vão a lugar nenhum. `EndPhaseTokenAfterBattleWin`:
+  a vitória em batalha marca o monstro (5A3812/5A39B6) e o handler de End Phase 005A4AB0
+  (tabela 005DD010) invoca a ficha em Ataque, sem pergunta. Insect Queen concluída.
+- Custo de ataque: a execução da declaração não reconfere o custo já pago (antes, pagar o último
+  outro monstro ou deixar PV abaixo do custo rejeitava o ataque).
 - Banir do campo: `Destroy`/`DestroySpellTrap` com `Banish` (sem evento de cemitério) e
   `BanishFromDecks`; `CardInfo.HasFlipEffect`. Nobleman of Crossout/Extermination; banir do
   campo toca a animação e o som de exclusão e alimenta a pilha de banidas (V40).

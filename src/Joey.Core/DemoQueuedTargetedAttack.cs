@@ -71,7 +71,7 @@ public sealed partial class DemoDuel
     }
 
     private bool TryPlanTargetedAttack(CardTarget attacker,CardTarget defender,
-        out BattleReservation a,out BattleReservation b,out bool unsupported,bool declared = false)
+        out BattleReservation a,out BattleReservation b,out bool unsupported,bool declared = false,bool checkCost = true)
     {
         a=null!; b=null!;
         unsupported=false;
@@ -81,7 +81,7 @@ public sealed partial class DemoDuel
             !TryResolveCardTarget(attacker,out int s,out var ac) ||
             !TryResolveCardTarget(defender,out int t,out var bc) ||
             !AllowsQueuedAttackUse(p, s, ac, declared) || MonsterFaceDown[p,s] || DefensePosition[p,s] ||
-            AttackRestrictedByContinuousSpells(p, ac) || CannotAttack(ac) || !declared && !CanPayAttackCost(p, s, ac))
+            AttackRestrictedByContinuousSpells(p, ac) || CannotAttack(ac) || checkCost && !declared && !CanPayAttackCost(p, s, ac))
             return false;
         unsupported = (MonsterFaceDown[e,t] && !DefensePosition[e,t]) ||
             !IsSupportedBattleField(p,s,t);
@@ -96,10 +96,11 @@ public sealed partial class DemoDuel
         if(!TryResolveCardTarget(command.Attacker,out _,out _) || !TryResolveCardTarget(command.Defender,out _,out _))
             return new(CommandOutcome.Skipped,"Declared combatant gone.");
         if(followups is not IActionBatchSink { PendingCount:0 } queue ||
-            !TryPlanTargetedAttack(command.Attacker,command.Defender,out var a,out var b,out _))
+            // The attack cost was checked on admission and already paid (PayAttackCost).
+            !TryPlanTargetedAttack(command.Attacker,command.Defender,out var a,out var b,out _,checkCost:false))
             return new(CommandOutcome.Rejected,"Targeted battle no longer satisfies pilot restrictions.");
         if (LinkAttackerToHalvingCards(a.Target.Side, a.Slot))
-            TryPlanTargetedAttack(command.Attacker,command.Defender,out a,out b,out _);
+            TryPlanTargetedAttack(command.Attacker,command.Defender,out a,out b,out _,checkCost:false);
 
         RecordBattleAttack(a.Target.Side, a.Slot, a.Card);
         if (TryOpenAttackWindow(command.Side, command.Attacker, command.Defender, queue))
@@ -327,6 +328,9 @@ public sealed partial class DemoDuel
             queuedBattleEquipmentRemovals.Add(equipmentDestroy.Target);
             batch.Add(equipmentDestroy);
         }
+        // 5A3812/5A39B6: a survivor that summons a token after a battle win is marked now.
+        if (survivor is not null && CardEffects.Behavior(survivor.Card).EndPhaseTokenAfterBattleWin is { } token)
+            SetModifier(survivor.Card, new BattleWinTokenModifier(token));
         if (survivor is not null && BattleDestructionStatChange(survivor.Card, removed.Card) != default &&
             TryResolveCardTarget(survivor.Target, out _, out _))
         {

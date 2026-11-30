@@ -337,9 +337,12 @@ static partial class Game
     }
 
     static int VisibleGraveCount(int player) => Math.Max(0, duel.Graveyard(player).Count -
-        cardEffects.Pending.Count(step => step.Kind is Destruction { Monster: var monster } && (duel.OriginalOwner(monster.Card) ?? monster.Player) == player ||
+        // A token never reaches the Graveyard, so its explosion or tribute holds nothing back.
+        cardEffects.Pending.Count(step => step.Kind is Destruction { Monster: var monster } && !DemoDuel.IsToken(monster.Card) &&
+                (duel.OriginalOwner(monster.Card) ?? monster.Player) == player ||
             step.Kind is BreakDestruction broken && (duel.OriginalOwner(broken.Card) ?? broken.Target.Side) == player ||
-            step.Kind is TributePlacement { Tribute: var tribute } && (duel.OriginalOwner(tribute.Card) ?? tribute.Player) == player ||
+            step.Kind is TributePlacement { Tribute: var tribute } && !DemoDuel.IsToken(tribute.Card) &&
+                (duel.OriginalOwner(tribute.Card) ?? tribute.Player) == player ||
             step.Kind is GraveyardTravel { GraveyardSide: var destination } && destination == player ||
             step.Kind is HandTransfer { Transfer: { Player: var side, FromDeck: false } } && side == player));
 

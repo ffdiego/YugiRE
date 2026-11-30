@@ -100,6 +100,14 @@ public record Card(int Index, ushort Id, string Name, string Description, uint P
 
 public static class Catalog
 {
+    private static readonly Dictionary<ushort, Card> loaded = [];
+
+    /// <summary>A card of the last loaded catalogue, used to create tokens during a duel.</summary>
+    public static Card? Find(ushort id)
+    {
+        lock (loaded) return loaded.GetValueOrDefault(id);
+    }
+
     public static List<Card> Load(Archive archive)
     {
         var ids = archive.Read(@"bin#\card_id.bin");
@@ -117,6 +125,11 @@ public static class Catalog
             uint offset = BinaryPrimitives.ReadUInt32LittleEndian(offsets.AsSpan(i * 4));
             if (offset >= descriptions.Length) throw new InvalidDataException("Invalid description offset");
             cards.Add(new(i, id, Text(names.AsSpan(i * 64, 64)), Text(descriptions.AsSpan((int)offset)), BinaryPrimitives.ReadUInt32LittleEndian(properties.AsSpan(i * 4))));
+        }
+        lock (loaded)
+        {
+            loaded.Clear();
+            foreach (var card in cards) loaded.TryAdd(card.Id, card);
         }
         return cards;
     }

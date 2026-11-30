@@ -477,6 +477,13 @@ public sealed partial class DemoDuel
                     return duel.ScheduleEndPhaseDestruction(scheduled);
                 case EndPhaseDestroyCommand endDestroy:
                     return EndPhaseDestroy(endDestroy, followups);
+                case EndPhaseTokenCommand endToken:
+                {
+                    var result = duel.SummonEndPhaseToken(endToken);
+                    if (result.Outcome == CommandOutcome.Applied)
+                        followups.ScheduleContinuation(_ => new([duel.PlanQueuedEndResolution(endToken.Side, endToken.ExpectedTurn)]));
+                    return result;
+                }
                 case EndTurnCommand endTurn:
                     return duel.ExecuteQueuedEndTurn(endTurn, followups);
                 case FinishEndPhaseReturnCommand endReturn:

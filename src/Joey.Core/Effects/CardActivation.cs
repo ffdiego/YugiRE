@@ -23,6 +23,7 @@ internal sealed record CardsDrawnCommand(int Side, int Count) : DuelCommand(Side
 internal sealed record RollDieCommand(int Side, int Region, RollDie Step) : DuelCommand(Side);
 internal sealed record ScheduleEndPhaseDestructionCommand(int Side, CardTarget Target) : DuelCommand(Side);
 internal sealed record EndPhaseDestroyCommand(int Side, CardTarget Target, int ExpectedTurn) : DuelCommand(Side);
+internal sealed record EndPhaseTokenCommand(int Side, CardTarget Source, int ExpectedTurn) : DuelCommand(Side);
 internal sealed record ScheduleStandbyRevivalCommand(int Side, CardTarget Source) : DuelCommand(Side);
 internal sealed record ApplyHalvedAttackCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
 internal sealed record ApplyCannotAttackCommand(int Side, CardTarget Source, CardTarget Target, ModifierLifetime Lifetime) : DuelCommand(Side);
@@ -1050,6 +1051,43 @@ public sealed partial class DemoDuel
                 return new(endingPlayer, target, turn);
         return null;
     }
+
+    // 005A4AB0: the next marked face-up monster whose controller has a free zone; the turn player first.
+    private EndPhaseTokenCommand? PlanEndPhaseToken(int endingPlayer, int turn)
+    {
+        foreach (int side in new[] { endingPlayer, 1 - endingPlayer })
+        for (int slot = 0; slot < 5; slot++)
+            if (Monsters[side, slot] is Card card && !MonsterFaceDown[side, slot] &&
+                Modifier<BattleWinTokenModifier>(card) is { } mark && Catalog.Find(mark.Token) is not null &&
+                FirstFreeMonsterZone(side) >= 0 && TryCaptureCardTarget(side, DuelZone.Monster, slot, out var source))
+                return new(endingPlayer, source, turn);
+        return null;
+    }
+
+    private int FirstFreeMonsterZone(int side)
+    {
+        for (int slot = 0; slot < 5; slot++)
+            if (Monsters[side, slot] is null) return slot;
+        return -1;
+    }
+
+    // A new token instance, face-up in Attack Position (5ADA20 with position 0); the mark is cleared.
+    internal CommandResult SummonEndPhaseToken(EndPhaseTokenCommand command)
+    {
+        if (!queuedEndTurn || Phase != DemoPhase.End || command.Side != ActivePlayer || command.ExpectedTurn != Turn ||
+            !TryResolveCardTarget(command.Source, out int sourceSlot, out var source) ||
+            MonsterFaceDown[command.Source.Side, sourceSlot] ||
+            Modifier<BattleWinTokenModifier>(source) is not { } mark || Catalog.Find(mark.Token) is not { } token)
+            return new(CommandOutcome.Skipped, "No matching End Phase token.");
+        int side = command.Source.Side, slot = FirstFreeMonsterZone(side);
+        if (slot < 0) return new(CommandOutcome.Skipped, "No free Monster Card Zone for the token.");
+        RemoveModifiers(modifier => modifier is BattleWinTokenModifier, source);
+        PlaceSelectedMonster(side, slot, NewOccurrence(token, side), faceDownDefense: false);
+        return new(CommandOutcome.Applied);
+    }
+
+    /// <summary>A token exists only on the field: leaving it, it goes nowhere.</summary>
+    public static bool IsToken(Card card) => CardEffects.Behavior(card).IsToken;
 
     private CommandResult ApplyStatChange(ApplyStatChangeCommand command)
     {

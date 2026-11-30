@@ -252,6 +252,9 @@ internal static class DuelCommandValidation
             case EndPhaseDestroyCommand endDestroy when endDestroy.ExpectedTurn > 0:
                 Target(endDestroy.Target, endDestroy.Target.Side, DuelZone.Monster);
                 break;
+            case EndPhaseTokenCommand endToken when endToken.ExpectedTurn > 0:
+                Target(endToken.Source, endToken.Source.Side, DuelZone.Monster);
+                break;
             case DeclareDirectAttackCommand attack:
                 Target(attack.Attacker, attack.Side, DuelZone.Monster);
                 break;

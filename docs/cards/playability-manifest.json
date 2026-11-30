@@ -3732,7 +3732,7 @@
       "mechanics": [
         "+200 ATK per face-up Insect on the field"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         761
       ],
@@ -3740,7 +3740,7 @@
         "src/Joey.Cards/Cards/Monsters/InsectQueen.cs"
       ],
       "limitations": [
-        "ATK +200 per face-up Insect (both sides) through StatBonus; Tribute to attack through the generic attack cost. The Insect Monster Token after destroying a monster is not implemented."
+        "ATK +200 per face-up Insect (both sides) through StatBonus; Tribute to attack through the generic attack cost. Battle win marks the Queen (native 5A3812/5A39B6); End Phase handler 005A4AB0 summons an Insect Monster Token (DAT 1920, face-up Attack Position, first free zone) without asking. Tokens vanish when they leave the field. App capture scratch/c06/token on 2026-11-30; no native comparison."
       ]
     },
     {
