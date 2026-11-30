@@ -177,8 +177,8 @@ internal static class CpuDuelChecks
     {
         foreach (int side in new[] { 0, 1 })
         foreach (bool fromSet in new[] { false, true })
-        foreach (ushort id in new ushort[] { SpellTrapTargetRules.MysticalSpaceTyphoon,
-            SpellTrapTargetRules.RemoveTrap, SpellTrapTargetRules.Spiritualism })
+        // Mystical Space Typhoon is a card class now (C06); the legacy route keeps these.
+        foreach (ushort id in new ushort[] { SpellTrapTargetRules.RemoveTrap, SpellTrapTargetRules.Spiritualism })
         foreach (bool field in new[] { false, true })
         {
             if (field && id == SpellTrapTargetRules.RemoveTrap) continue;
@@ -196,15 +196,6 @@ internal static class CpuDuelChecks
             if (fromSet) check(TurnFixture.SetFromHand(duel, 0, out _), "C12 targeted S/T fixture Set");
             int baseline = queue.Trace.Count;
             var zone = fromSet ? DuelZone.SpellTrap : DuelZone.Hand;
-            if (fromSet && id == SpellTrapTargetRules.MysticalSpaceTyphoon)
-            {
-                check(duel.TryCaptureCardTarget(side, zone, 0, out var sameTurn) &&
-                    duel.QueuedSpellTrapTargetCandidates(sameTurn).Count == 0 && queue.Trace.Count == baseline,
-                    "C12 MST cannot activate on its Set turn");
-                check(TurnFixture.End(duel, out _) && TurnFixture.End(duel, out _) && DrawThroughQueue(duel),
-                    "C12 MST later-turn fixture");
-                baseline = queue.Trace.Count;
-            }
             gate.Release = false;
             check(duel.TryCaptureCardTarget(side, zone, 0, out var source),
                 "C12 tracked source occurrence");
@@ -240,7 +231,7 @@ internal static class CpuDuelChecks
         }
 
         var stale = DemoDuel.FromPartialObservation(1, [Spell(1056, 21)], Slots(), Slots(), 8000,
-            side0Deck: [Spell(SpellTrapTargetRules.MysticalSpaceTyphoon)]);
+            side0Deck: [Spell(SpellTrapTargetRules.Spiritualism)]);
         check(TurnFixture.SetFromHand(stale, 0, out _) && TurnFixture.End(stale, out _) && DrawThroughQueue(stale),
             "C12 stale S/T fixture");
         var staleQueue = stale.Actions;

@@ -206,7 +206,6 @@ DuelConsoleHandSelectionChecks.Run(Check);
 DuelConsoleLabEditChecks.Run(Check);
 DuelConsoleLegalChecks.Run(Check);
 DuelConsoleScriptChecks.Run(Check);
-DuelConsoleTargetedChecks.Run(Check);
 DuelConsoleTraceChecks.Run(Check);
 DuelConsoleFlipSelectionChecks.Run(Check);
 DuelConsoleFieldSelectionChecks.Run(Check);

@@ -70,7 +70,6 @@ internal static class DuelConsoleChecks
             "A04 attach never elevates existing queue lab authorization");
         DuelConsoleLabEditChecks.Run(check);
         DuelConsoleLegalChecks.Run(check);
-        DuelConsoleTargetedChecks.Run(check);
         DuelConsoleHandSelectionChecks.Run(check);
         DuelConsoleScriptChecks.Run(check);
         DuelConsoleTraceChecks.Run(check);

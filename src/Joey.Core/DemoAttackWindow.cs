@@ -102,9 +102,9 @@ public sealed partial class DemoDuel
         var atActivation = new Dictionary<Card, AttackView?>(ReferenceEqualityComparer.Instance);
         void Snapshot(Card card) => atActivation[card] =
             DescribeQueuedAttack(command.Attacker, command.Defender) is { } attack ? DescribeAttack(attack) : null;
-        IEnumerable<EffectStep> Steps(Card card, int side)
+        IEnumerable<EffectStep> Steps(Card card, CardTarget at)
         {
-            var ctx = ActivationContext(card, side);
+            var ctx = ActivationContext(card, at.Side, at);
             if (CardRegistry.For(card.Id) is not AttackResponseTrap response) return CardRegistry.For(card.Id).OnActivate(ctx);
             return atActivation.GetValueOrDefault(card) is { } attack ? response.OnOpponentAttack(ctx, attack) : [];
         }

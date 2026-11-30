@@ -9,7 +9,7 @@ internal static class CardActivationChecks
     private const ushort BurnOnDamage = 1304, HealOnDamage = 1140;    // EventResponseTrap classes (DamageTaken)
     private const ushort DestroyOnLoss = 1301;                        // EventResponseTrap with a choice (monster to GY)
     private const ushort RevealOnSet = 1325, WipeCopiesOnSummon = 969; // EventResponseTrap on Set / summon
-    private const ushort QuickHeal = 1179;                            // EventResponseSpell (direct damage)
+    private const ushort QuickHeal = 1179, Typhoon = 1079;                            // EventResponseSpell (direct damage)
 
     private static Card Trap(ushort id) => new(id, id, $"Trap {id}", "", 21u << 20);
     private static Card Monster(ushort id, int attack = 1000) =>
@@ -101,6 +101,32 @@ internal static class CardActivationChecks
               mainExecuted.FindIndex(command => command is DrawCommand) >
                   mainExecuted.FindIndex(command => command is ChangePositionByFlipCommand),
             "C06 main chain: the opponent chains to a Main Phase activation; the last link resolves first");
+
+        // OnActivation steps: Mystical Space Typhoon picks its target when activated,
+        // before the chain question. The opponent chains that very Trap, which resolves
+        // first and leaves; the Typhoon then finds no target and destroys nothing.
+        var typhoon = DemoDuel.FromPartialObservation(0, [new(Typhoon, Typhoon, "Quick", "", (22u << 20) | (5u << 17))],
+            Slots(Monster(24)), Slots(), 8000, side0Deck: [Monster(30)], side1Deck: [Monster(32)],
+            checkpoint: new DuelCheckpoint(3, DemoPhase.Main, Side1SetSpells: Slots(Trap(Positions))));
+        check(typhoon.TryQueueActivation(0, fromSet: false, out _, ActionOrigin.Test), "C06 OnActivation: Typhoon activates");
+        bool targetFirst = false, askedAfter = false;
+        for (int tick = 0; tick < 200 && (typhoon.Actions.IsBusy || typhoon.PendingCardChoice is not null); tick++)
+        {
+            if (typhoon.PendingCardChoice is { } pick)
+            {
+                targetFirst = !askedAfter;
+                typhoon.TrySubmitCardChoice(pick, pick.Options.Single().Target, out _, ActionOrigin.Test);
+            }
+            if (typhoon.Actions.PendingDecision is { Kind: EffectDecisionKind.ActivateCard } offer)
+            {
+                askedAfter = targetFirst;
+                typhoon.Actions.SubmitDecision(offer.Id, offer.Owner == 1 ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline);
+            }
+            typhoon.Actions.Tick();
+        }
+        check(targetFirst && askedAfter && typhoon.DefensePosition[0, 0] &&
+              typhoon.Graveyard(1).Single().Id == Positions && typhoon.Graveyard(0).Single().Id == Typhoon,
+            "C06 OnActivation: the target is picked before the chain question; a target gone by resolution is not replaced");
 
         CheckAttackResponses(check);
         CheckEventResponses(check);

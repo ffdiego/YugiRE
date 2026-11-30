@@ -68,20 +68,26 @@ public sealed partial class DemoDuel
         new(CardEffects.Info(card), side, CardZone.Field, DestroyedByBattle: false)
             { Board = Board(), SelfOnField = Monster(side, slot, card) };
 
-    internal Joey.Cards.EffectContext ActivationContext(Card card, int owner) =>
+    internal Joey.Cards.EffectContext ActivationContext(Card card, int owner, CardTarget? at = null) =>
         new(CardEffects.Info(card), owner, CardZone.Field, DestroyedByBattle: false)
-            { Board = Board(), SelfInGraveyard = graves[owner].Any(paid => ReferenceEquals(paid, card)) };
+        {
+            Board = Board(), SelfInGraveyard = graves[owner].Any(paid => ReferenceEquals(paid, card)),
+            SelfSpellTrap = at is { Zone: DuelZone.SpellTrap } spot && TryResolveCardTarget(spot, out int slot, out _)
+                ? new(spot.Side, slot, CardEffects.Info(card), SpellFaceDown[spot.Side, slot]) : null,
+        };
 
     private bool CanActivateCard(CardTarget source) =>
         TryResolveCardTarget(source, out int slot, out var card) && HasCardActivation(card) &&
         (card.ClassCode == 21 ? CanActivateOwnMainTrap(source, slot) : CanActivateOwnSpell(source, slot)) &&
-        CardRegistry.For(card.Id).CanActivate(ActivationContext(card, source.Side));
+        CardRegistry.For(card.Id).CanActivate(ActivationContext(card, source.Side, source));
 
     // A Normal Spell: its owner's Main Phase, from the hand (a free zone shows it) or Set.
+    // A Set Quick-Play Spell only from the turn after it was Set.
     private bool CanActivateOwnSpell(CardTarget source, int slot) =>
         source.Side == ActivePlayer && Phase == DemoPhase.Main &&
         (source.Zone == DuelZone.Hand && FirstFreeSpellZone() >= 0 ||
-         source.Zone == DuelZone.SpellTrap && slot is >= 0 and < 5 && SpellFaceDown[source.Side, slot]);
+         source.Zone == DuelZone.SpellTrap && slot is >= 0 and < 5 && SpellFaceDown[source.Side, slot] &&
+         !(Spells[source.Side, slot] is { IsQuickPlay: true } && spellSetTurn[source.Side, slot] >= Turn));
 
     /// <summary>CPU hint of a card class (false for cards without one).</summary>
     internal bool CpuWantsToActivate(Card card, int owner) =>
@@ -110,7 +116,7 @@ public sealed partial class DemoDuel
         if (revealed.Outcome != CommandOutcome.Applied || revealedLink is not { } link) return revealed;
         revealedLink = null;
         queue.ScheduleContinuation(start => new Chain(ChainableCards,
-            (linked, side) => CardRegistry.For(linked.Id).OnActivate(ActivationContext(linked, side)), null, null)
+            (linked, at) => CardRegistry.For(linked.Id).OnActivate(ActivationContext(linked, at.Side, at)), null, null)
             .Begin(this, link, card));
         return new(CommandOutcome.Applied);
     }
@@ -463,17 +469,34 @@ public sealed partial class DemoDuel
         _ => false,
     };
 
-    // A player's Set Normal Traps (no response class) that can be activated now.
+    // A player's Set Normal Traps (no response class) that can be activated now, and
+    // their Quick-Play Spells with a card class: Set from an earlier turn, or from the
+    // hand in their own turn with a free zone (gate 00597A00 / 0057E220).
     private IEnumerable<CardTarget> PlainTrapOffers(int side)
     {
-        if (AreTrapsSuppressed) yield break;
         for (int slot = 0; slot < 5; slot++)
-            if (Spells[side, slot] is { ClassCode: 21 } card && SpellFaceDown[side, slot] && spellSetTurn[side, slot] < Turn &&
+            if (Spells[side, slot] is { ClassCode: 21 } card && !AreTrapsSuppressed && SpellFaceDown[side, slot] &&
+                spellSetTurn[side, slot] < Turn &&
                 CardRegistry.For(card.Id) is TrapCard trap and not (EventResponseTrap or AttackResponseTrap) &&
-                trap.CanActivate(ActivationContext(card, side)) &&
-                TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var target))
+                TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var target) &&
+                trap.CanActivate(ActivationContext(card, side, target)))
+                yield return target;
+        for (int slot = 0; slot < 5; slot++)
+            if (Spells[side, slot] is { IsQuickPlay: true } card && SpellFaceDown[side, slot] &&
+                spellSetTurn[side, slot] < Turn && IsPlainQuickSpell(card) &&
+                TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var target) &&
+                CardRegistry.For(card.Id).CanActivate(ActivationContext(card, side, target)))
+                yield return target;
+        if (side != ActivePlayer || !Enumerable.Range(0, 5).Any(z => Spells[side, z] is null)) yield break;
+        for (int index = 0; index < hands[side].Count; index++)
+            if (hands[side][index] is { IsQuickPlay: true } card && IsPlainQuickSpell(card) &&
+                TryCaptureCardTarget(side, DuelZone.Hand, index, out var target) &&
+                CardRegistry.For(card.Id).CanActivate(ActivationContext(card, side, target)))
                 yield return target;
     }
+
+    private static bool IsPlainQuickSpell(Card card) =>
+        CardRegistry.For(card.Id) is SpellCard and not EventResponseSpell;
 
     internal bool HasAttackerTrapOffers(int side) => PlainTrapOffers(side).Any();
 
@@ -489,15 +512,15 @@ public sealed partial class DemoDuel
         var prompt = new ActivationPrompt(command.Then is EndTurnCommand
             ? ActivationPromptEvent.TurnEnding : ActivationPromptEvent.BattlePhaseEnding, ActivePlayer);
         followups.ScheduleContinuation(start => AskEach(() => PlainTrapOffers(command.Side),
-            (card, side) => CardRegistry.For(card.Id).OnActivate(ActivationContext(card, side)),
+            (card, at) => CardRegistry.For(card.Id).OnActivate(ActivationContext(card, at.Side, at)),
             () => new([command.Then]), [], prompt));
         return new(CommandOutcome.Applied);
     }
 
-    private IEnumerable<EffectStep> EventSteps(Card card, int side, DuelEventView e) => CardRegistry.For(card.Id) switch
+    private IEnumerable<EffectStep> EventSteps(Card card, CardTarget at, DuelEventView e) => CardRegistry.For(card.Id) switch
     {
-        IEventResponse response => response.OnEvent(ActivationContext(card, side), e),
-        CardBehavior trap => trap.OnActivate(ActivationContext(card, side)),
+        IEventResponse response => response.OnEvent(ActivationContext(card, at.Side, at), e),
+        CardBehavior trap => trap.OnActivate(ActivationContext(card, at.Side, at)),
     };
 
     /// <summary>
@@ -508,7 +531,7 @@ public sealed partial class DemoDuel
     {
         if (GameOver || !EventResponders(e).Any()) return;
         followups.ScheduleContinuation(start => AskEach(() => EventResponders(e),
-            (card, side) => EventSteps(card, side, e), null, [], PromptFor(e)));
+            (card, at) => EventSteps(card, at, e), null, [], PromptFor(e)));
     }
 
     private static ActivationPrompt PromptFor(DuelEventView e) => new(e.Kind switch
@@ -530,7 +553,7 @@ public sealed partial class DemoDuel
     /// <paramref name="onActivate"/> sees each picked card before it is paid.
     /// </summary>
     private ActionContinuationStep AskEach(Func<IEnumerable<CardTarget>> candidates,
-        Func<Card, int, IEnumerable<EffectStep>> steps, Func<ActionContinuationStep>? after, HashSet<CardTarget> asked,
+        Func<Card, CardTarget, IEnumerable<EffectStep>> steps, Func<ActionContinuationStep>? after, HashSet<CardTarget> asked,
         ActivationPrompt? prompt, Action<Card>? onActivate = null)
     {
         ActionContinuationStep Next() => AskEach(candidates, steps, after, asked, prompt, onActivate);
@@ -567,10 +590,11 @@ public sealed partial class DemoDuel
     /// chain ends, so nobody is asked again afterwards.
     /// </summary>
     private sealed class Chain(Func<IEnumerable<CardTarget>> candidates,
-        Func<Card, int, IEnumerable<EffectStep>> steps, Func<ActionContinuationStep>? after, Action<Card>? onActivate)
+        Func<Card, CardTarget, IEnumerable<EffectStep>> steps, Func<ActionContinuationStep>? after, Action<Card>? onActivate)
     {
         private const int MaxLinks = 15;
-        private readonly List<(CardTarget Target, Card Card)> links = [];
+        // Remaining: what is left to resolve of a card whose leading steps ran on activation.
+        private readonly List<(CardTarget Target, Card Card, IEnumerator<EffectStep>? Remaining)> links = [];
         private readonly HashSet<int> released = [];
 
         public ActionContinuationStep Activate(DemoDuel duel, CardTarget picked)
@@ -580,22 +604,38 @@ public sealed partial class DemoDuel
             onActivate?.Invoke(card);
             return new([new RevealResponseActivationCommand(picked.Side, picked)], revealed =>
             {
-                if (duel.revealedLink is { } link && duel.IsRespondingCard(link)) links.Add((link, card));
+                var link = duel.revealedLink;
                 duel.revealedLink = null;
+                if (link is { } placed && duel.IsRespondingCard(placed))
+                    return Link(duel, placed, card, () => Ask(duel, opponent: true));
                 return links.Count == 0 ? after?.Invoke() ?? new([]) : Ask(duel, opponent: true);
             });
         }
 
         /// <summary>Start from a card already activated as the first link (Main Phase activation).</summary>
-        public ActionContinuationStep Begin(DemoDuel duel, CardTarget link, Card card)
+        public ActionContinuationStep Begin(DemoDuel duel, CardTarget link, Card card) =>
+            Link(duel, link, card, () => Ask(duel, opponent: true));
+
+        // A new link performs its leading OnActivation steps (targets, costs) now, before
+        // the chain question; the rest waits for its resolution. A card without them is
+        // read only when it resolves, so it sees the field as it is then.
+        private ActionContinuationStep Link(DemoDuel duel, CardTarget link, Card card, Func<ActionContinuationStep> then)
         {
-            links.Add((link, card));
-            return Ask(duel, opponent: true);
+            int index = links.Count;
+            links.Add((link, card, null));
+            var effect = steps(card, link).GetEnumerator();
+            if (!effect.MoveNext() || !effect.Current.AtActivation) return then();
+            var activation = new ActivationSteps(effect);
+            return duel.RunSteps(card, activation, () =>
+            {
+                links[index] = (link, card, activation.Rest);
+                return then();
+            });
         }
 
         private ActionContinuationStep Ask(DemoDuel duel, bool opponent)
         {
-            var (lastTarget, last) = links[^1];
+            var (lastTarget, last, _) = links[^1];
             int controller = lastTarget.Side;
             int side = opponent ? 1 - controller : controller;
             ActionContinuationStep Pass() => opponent ? Ask(duel, opponent: false) : Close(duel);
@@ -624,21 +664,45 @@ public sealed partial class DemoDuel
         {
             if (index < 0 || duel.GameOver)
             {
-                foreach (var (target, _) in links) duel.chainLinks.Remove(target);
+                foreach (var (target, _, _) in links) duel.chainLinks.Remove(target);
                 return after?.Invoke() ?? new([]);
             }
-            var (link, card) = links[index];
+            var (link, card, rest) = links[index];
             if (links.Count >= 2 && !released.Contains(index))
             {
                 // 005BB720 case 1 releases the top link before resolving it.
                 released.Add(index);
                 return new([new ReleaseChainLinkCommand(link.Side, link, index + 1)], freed => Resolve(duel, index));
             }
-            return duel.RunSteps(card, steps(card, link.Side).GetEnumerator(), () =>
+            return duel.RunSteps(card, rest ?? steps(card, link).GetEnumerator(), () =>
                 !duel.GameOver && duel.TryResolveCardTarget(link, out _, out _)
                     ? new([new SendToGraveyardCommand(link.Side, link)], paid => Resolve(duel, index - 1))
                     : Resolve(duel, index - 1));
         }
+    }
+
+    /// <summary>
+    /// The leading OnActivation steps of a card (its current step included); stops at
+    /// the first other step, which <see cref="Rest"/> then yields first.
+    /// </summary>
+    private sealed class ActivationSteps(IEnumerator<EffectStep> steps) : IEnumerator<EffectStep>
+    {
+        private bool started;
+        public IEnumerator<EffectStep> Rest { get; private set; } = Enumerable.Empty<EffectStep>().GetEnumerator();
+        public EffectStep Current => steps.Current;
+        object System.Collections.IEnumerator.Current => Current;
+
+        public bool MoveNext()
+        {
+            if (!started) return started = true;
+            if (!steps.MoveNext()) return false;
+            if (steps.Current.AtActivation) return true;
+            Rest = Prepend(steps.Current, steps);
+            return false;
+        }
+
+        public void Reset() => throw new NotSupportedException();
+        public void Dispose() { }
     }
 
     internal AttackView DescribeAttack(DemoAttackDeclaration attack) =>

@@ -16,6 +16,7 @@
     <Compile Remove="QueuedGraveyardRevivalChecks.cs" />
     <Compile Remove="AttackTrapChecks.cs" />
     <Compile Remove="AttackNegationTrapChecks.cs" />
+    <Compile Remove="DuelConsoleTargetedChecks.cs" />
     <Compile Remove="AttributeFieldSpellChecks.cs" />
     <Compile Remove="BattleGraveyardEffectChecks.cs" />
     <Compile Remove="BattleRecruiterChecks.cs" />

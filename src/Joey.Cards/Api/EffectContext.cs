@@ -11,6 +11,9 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     /// <summary>This card on the field (FLIP and summon effects), when it is there.</summary>
     public FieldMonster? SelfOnField { get; init; }
 
+    /// <summary>This Spell/Trap on the field (Set, or face-up as a chain link), when it is there.</summary>
+    public FieldSpellTrap? SelfSpellTrap { get; init; }
+
     /// <summary>Ask this card's owner whether to apply an optional ("you can") effect.</summary>
     public Confirm Confirm() => new(Owner);
     public ReturnToHand ReturnToHand(FieldMonster monster) => new(monster);

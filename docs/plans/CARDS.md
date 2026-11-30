@@ -529,9 +529,27 @@ de ação.
 - CPU: `CpuDuelController.DecideActivation` aceita a oferta só por uma carta
   cujo `CpuWantsToActivate` diga sim, e escolhe essa carta (antes: sempre a
   primeira opção).
+- Alvo na ativação (mesmo dia, aprovado pelo mantenedor): o passo marcado
+  com `.OnActivation()` roda quando a carta vira elo, antes da pergunta de
+  corrente; os demais passos rodam na resolução.
+  - Só os passos marcados no início contam. Um marcador no meio da lista não
+    serve: a engine teria de avançar o código da carta antes da hora, lendo
+    alvos ainda não escolhidos ou o campo errado.
+  - Cartas sem passo marcado são lidas só na resolução, como antes.
+  - Regra de uso em [API de cartas](../architecture/card-api.md#regras).
+- Mystical Space Typhoon (1079) virou classe com alvo na ativação e saiu do
+  caminho legado (`SpellTrapTargetRules`).
+  - Magias rápidas com classe entram onde as armadilhas normais são
+    oferecidas: correntes, troca de fase e ataque. Set de turno anterior, ou da
+    mão no turno do dono.
+  - Uma magia rápida Set não ativa no mesmo turno.
+  - O MST mira, o oponente encadeia a própria armadilha e o MST não destrói
+    nada: conferido em teste de infraestrutura e no App.
+  - `DuelConsoleTargetedChecks` (MST pelo caminho legado) saiu da
+    compilação; `CpuDuelChecks` segue com Remove Trap e Spiritualism.
+  - Smoke: 60/60 duelos, 1050 ataques.
 - Pendente:
-  - MST e as outras magias rápidas, que seguem no caminho legado;
-  - alvo escolhido na ativação: hoje os passos rodam na resolução;
+  - as outras magias rápidas, que seguem no caminho legado;
   - efeitos de monstro como elos (Maryokutai);
   - nas correntes de janela de evento, só os candidatos do evento encadeiam;
     no original, armadilhas normais também podem.

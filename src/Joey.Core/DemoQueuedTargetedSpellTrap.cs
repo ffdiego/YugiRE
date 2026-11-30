@@ -51,8 +51,7 @@ public sealed partial class DemoDuel
         if (source.Zone == DuelZone.Hand) return FirstFreeSpellZone() >= 0;
         int slot = index;
         return source.Zone == DuelZone.SpellTrap && SpellFaceDown[source.Side, slot] &&
-            !equipment.Any(e => e.Owner == source.Side && e.SourceZone == slot) &&
-            (spell.Id != SpellTrapTargetRules.MysticalSpaceTyphoon || spellSetTurn[source.Side, slot] < Turn);
+            !equipment.Any(e => e.Owner == source.Side && e.SourceZone == slot);
     }
 
     private bool TryPlanTargetedSpellTrap(CardTarget source, CardTarget target,

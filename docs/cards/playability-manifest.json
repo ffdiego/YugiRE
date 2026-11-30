@@ -353,22 +353,20 @@
       "subtype": "Quick-Play",
       "mechanics": [
         "Destroy one selected Spell or Trap on either side, including a Field Spell",
-        "Activate from hand or from an earlier Set during own Main Phase"
+        "Activate from hand or from an earlier Set during own Main Phase, or as a chain link / in a response window (Set, or from the hand in its owner's turn)"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         1079
       ],
       "evidence": [
-        "src/Joey.Core/SpellTrapTargetRules.cs",
-        "src/Joey.Core/Demo.cs",
-        "src/Joey.App/DuelScreen.cs",
-        "src/tests/Joey.Tests/SpellTrapWipeChecks.cs",
+        "src/Joey.Cards/Cards/Spells/MysticalSpaceTyphoon.cs",
+        "src/Joey.Core/Effects/CardActivation.cs",
         "docs/research/card-static-sweep/01-lp-destruicao-respostas.jsonl"
       ],
       "limitations": [
-        "Quick-Play response windows outside the controller's Main Phase and chain interaction are pending.",
-        "Target choice and cancellation precede commitment in the C# sandbox."
+        "Card class in Joey.Cards (A10). The target is picked on activation (OnActivation), before the chain question; a target gone by resolution is not replaced.",
+        "No Destiny Board cascade for a standalone destruction. No native comparison."
       ]
     },
     {

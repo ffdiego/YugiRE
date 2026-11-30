@@ -4,7 +4,28 @@ namespace Joey.Cards;
 /// One action a card asks the duel to perform. Card code never changes the
 /// duel directly: the engine runs each step as queued commands, in order.
 /// </summary>
-public abstract record EffectStep;
+public abstract record EffectStep
+{
+    /// <summary>
+    /// Performed when the card is activated, before anyone may chain to it (a target,
+    /// a cost); see <see cref="EffectStepTiming.OnActivation"/>. Only the leading steps
+    /// of an activated card count; every other step is performed when its link resolves.
+    /// </summary>
+    public bool AtActivation { get; internal set; }
+}
+
+public static class EffectStepTiming
+{
+    /// <summary>
+    /// Mark a step to happen on activation, before the chain question: a target picked
+    /// on the field or in a Graveyard, or a cost. The marked steps must come first.
+    /// </summary>
+    public static T OnActivation<T>(this T step) where T : EffectStep
+    {
+        step.AtActivation = true;
+        return step;
+    }
+}
 
 
 /// <summary>A player draws cards, one command per card.</summary>

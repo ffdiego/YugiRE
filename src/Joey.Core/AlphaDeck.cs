@@ -36,7 +36,7 @@ public static class AlphaDeck
             bool supported = card.ClassCode switch
             {
                 21 => DemoDuel.HasCardActivation(card),
-                22 => LifePointSpellRules.Supports(id) || EquipmentRules.Supports(id) ||
+                22 => DemoDuel.HasCardActivation(card) || LifePointSpellRules.Supports(id) || EquipmentRules.Supports(id) ||
                     SpellTrapWipeRules.Supports(id) || SpellTrapTargetRules.Supports(id) ||
                     DrawSpellRules.Effect(card) is not null || FusionRules.Supports(card) || id == FusionRules.FusionGate ||
                     id == Joey.Cards.DiceSpellEffects.GracefulDice,

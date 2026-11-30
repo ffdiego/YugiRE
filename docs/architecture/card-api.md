@@ -48,6 +48,24 @@ toda classe com `[CardId]`. Monstro sem efeito não precisa de classe.
   como comandos da fila, com animação, um evento por vez.
 - **Escolhas pausam no passo.** Quando um passo pede escolha do jogador ou da
   CPU, a engine espera e depois continua.
+- **Ativação × resolução.** Os passos rodam quando a carta resolve (o elo da
+  corrente). Um alvo ou custo que o texto aplica ao ativar é marcado com
+  `.OnActivation()` e vem antes dos demais passos: ele roda logo na ativação,
+  antes da pergunta "Chain another card?".
+  - Usar para: alvo no campo ou no cemitério ("Destroy 1 Spell or Trap Card on
+    the field", "select 1 monster"), e custos (descartar, pagar LP, oferecer
+    tributo).
+  - Não usar para: compra, busca no deck, efeitos sobre "todos" (Windstorm,
+    Raigeki) ou sorteios, que veem o campo como ele está na resolução.
+  - Uma carta com passos de ativação lê o alvo escolhido, não o `ctx.Board`, na
+    parte da resolução: o tabuleiro do contexto é o da ativação.
+
+  ```csharp
+  var target = ctx.ChooseSpellTrap(Other, Prefer).OnActivation();
+  yield return target;                       // na ativação
+  if (target.Chosen is { } chosen)
+      yield return ctx.Destroy(chosen);      // na resolução; alvo que saiu não é trocado
+  ```
 - **Repetiu em três cartas, vira base com parâmetro** (ex.: buscadores que só
   mudam o filtro). Classe específica só para o que é realmente único.
 - **Passo que ainda não existe** precisa ser adicionado em `EffectStep` e
