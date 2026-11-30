@@ -543,6 +543,12 @@ internal static class DuelCommandValidation
             case RevealFaceUpAttackCommand reveal:
                 Target(reveal.Target, reveal.Side, DuelZone.Monster);
                 break;
+            case ShowMonsterCommand show:
+                Target(show.Target, show.Side, DuelZone.Monster);
+                break;
+            case TurnFaceDownCommand hide:
+                Target(hide.Target, hide.Side, DuelZone.Monster);
+                break;
             case ResolveZoneChoiceCommand zoneChoice:
                 foreach (var target in zoneChoice.Targets)
                     if (target.Zone is not (DuelZone.Graveyard or DuelZone.Deck or DuelZone.Hand))

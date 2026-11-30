@@ -140,6 +140,11 @@ static partial class Game
                     Math.Max(1, VisibleGraveCount(side))));
                 BeginSpellActivation(pileTop.X, pileTop.Y, category: 1);
                 break;
+            case ActionPresentationKind.Show:
+                // Native 0x75 (00407120) puts the card in the detail panel; 0xF1 then waits 0xF updates.
+                ShowPlayedCardDetail(a.Card);
+                BeginFieldShowHold();
+                break;
             case ActionPresentationKind.Flip:
                 ShowActivatedDetail(a.Card);
                 var center = NativeDuelLayout.MonsterCenter(slot, near);

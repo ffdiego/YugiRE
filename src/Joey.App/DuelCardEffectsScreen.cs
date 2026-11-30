@@ -65,7 +65,7 @@ static partial class Game
         Enumerable.Range(0, lifeDisplays.Length).Any(player =>
             lifeDisplays[player].Animating ||
             lifeDisplays[player].Displayed != NativeLifePointPresentation.ClampToNativeDisplay(duel.Life[player]));
-    static bool MotionBusy => CardMotionBusy || LifePresentationBusy;
+    static bool MotionBusy => CardMotionBusy || LifePresentationBusy || FieldPoseBusy;
 
     static void ResetCardEffects()
     {
@@ -78,6 +78,8 @@ static partial class Game
         liveAffect=new();
         liveExclusions.Clear();
         exclusionClock.Reset();
+        ResetFieldPoses();
+        duel.MonsterPositionChanged += BeginFieldPoseTransition;
         lastSignatureCandidate = null;
         lastDestinyBoardCandidate = null;
         duel.DestinyBoardCompleted += completed =>

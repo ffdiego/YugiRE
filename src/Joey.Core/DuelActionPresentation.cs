@@ -1,6 +1,6 @@
 namespace Joey.Core;
 
-public enum ActionPresentationKind { Activate, Summon, Set, Flip, DirectAttack, TargetedAttack }
+public enum ActionPresentationKind { Activate, Summon, Set, Flip, DirectAttack, TargetedAttack, Show }
 
 /// <summary>Read-only projection of the command's source BEFORE mutation.
 /// Contains domain data, not graphics coordinates or duration.</summary>
@@ -120,13 +120,16 @@ public sealed partial class DemoDuel
                 IsBattleFlipPilot(flipper):
                 target = battleFlip.Defender; kind = ActionPresentationKind.Flip;
                 destination = DuelZone.Monster; slot = -1; break;
+            case ShowMonsterCommand show:
+                target = show.Target; kind = ActionPresentationKind.Show;
+                destination = DuelZone.Monster; slot = -1; break;
             case ShowCardEffectCommand showEffect when !GameOver:
                 target = showEffect.Source; kind = ActionPresentationKind.Flip;
                 destination = showEffect.Source.Zone; slot = -1; break;
             default: return null;
         }
         if (!TryResolveCardTarget(target, out int index, out var card)) return null;
-        if (kind == ActionPresentationKind.Flip) slot = index;
+        if (kind is ActionPresentationKind.Flip or ActionPresentationKind.Show) slot = index;
         if (kind == ActionPresentationKind.Activate && target.Zone == DuelZone.SpellTrap) slot = index;
         return slot < 0 ? null : new(kind, card, target, index, destination, slot);
     }

@@ -56,6 +56,8 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public EffectStep FlipFaceUpAttack(FieldMonster monster, bool activateFlip = false) =>
         new FlipFaceUpAttack(monster, activateFlip);
     public EffectStep RevealFaceUp(FieldMonster monster) => new RevealFaceUp(monster);
+    public EffectStep ShowMonster(FieldMonster monster) => new ShowMonster(monster);
+    public EffectStep TurnFaceDown(FieldMonster monster) => new TurnFaceDown(monster);
     public EffectStep DestroyInHandAndDeck(int side, Func<CardInfo, bool> filter) => new DestroyInHandAndDeck(side, filter);
 
     /// <summary>Let this card's owner pick cards from their own Graveyard.</summary>

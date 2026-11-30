@@ -136,6 +136,12 @@ public sealed record FlipFaceUpAttack(FieldMonster Monster, bool ActivateFlip = 
 /// <summary>Turn a face-down monster face-up in its current position; its FLIP effect is not activated.</summary>
 public sealed record RevealFaceUp(FieldMonster Monster) : EffectStep;
 
+/// <summary>Hold the duel while a monster is shown to the players (native opcode 0x75 then a wait).</summary>
+public sealed record ShowMonster(FieldMonster Monster) : EffectStep;
+
+/// <summary>Turn a face-up monster face-down in its current position.</summary>
+public sealed record TurnFaceDown(FieldMonster Monster) : EffectStep;
+
 /// <summary>Send every matching card in a player's hand and Deck to the Graveyard, then shuffle that Deck.</summary>
 public sealed record DestroyInHandAndDeck(int Side, Func<CardInfo, bool> Filter) : EffectStep;
 

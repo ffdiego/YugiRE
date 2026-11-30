@@ -984,6 +984,29 @@ bit de posição por índice), largura mínima 200 e altura do texto + 100 (0048
 x = centro − 50 + 100·i, y = topo + altura/2 − 50. Falta: Update/Draw da vtable, hover/clique e
 fechamento. Até lá o humano invoca a Toon em Ataque no App.
 
+## V43 — Giro e virada de carta assentada no campo
+
+<a id="v43"></a>
+
+Evidência estática (30/11/2026, SQLite): o handler visual do opcode 0x80 (`005B9668` → `00407E60`)
+arma `0040CD70(2, …)`; `0040CF20` despacha o modo 2 a `0040CFA0`, que toca o som 6 (`0044EF40` →
+0x10000010, `card_open.wav`) e entrega o novo descritor ao objeto de carta (`0041D580` → `004189D0`,
+que zera o progresso `obj+14h`). Até `0041D0C0` liberar, a fila espera. O Update `00418B60` soma 0x20
+ao progresso até 0x100 (8 updates). Ângulo `obj+40h` (0x80 por quarto de volta): igual → destino;
+diferença 0x100 → origem + progresso; senão origem ± progresso/2 no sentido mais curto. Face `obj+48h`:
+progresso ao virar para baixo, 0x100 − progresso ao virar para cima. O Draw `00418EF0` dobra a face em
+0x80 e multiplica a largura pelo cosseno da tabela `A52EE8` (`00422A20`).
+
+Implementado: `NativeFieldPoseTransition` (LookAndFeel, checks em `NativeFieldPoseTransitionChecks`) e
+`DuelFieldPoseScreen` (App), disparados por `MonsterPositionChanged`; `MotionBusy` segura a fila durante
+o giro. O opcode 0x75 (`00407120`, carta no painel) seguido de 0xF1 (`0040BA20`, espera 0xF updates)
+virou `ShowMonsterCommand` (painel + espera de 15 updates). Captura `scratch/lock/beetleapp`: Flip
+Summon do Bombardment Beetle girando, Summoned Skull revelada, mostrada e virada de volta.
+
+Inferido/pendente: o sprite de cada metade da virada (`0041F2E0` com argumento 0 no ramo de transição
+não foi decodificado; usamos o verso enquanto a face passa de 0x80); a revelação do defensor em batalha
+não emite `MonsterPositionChanged` e segue instantânea; sem pareamento quadro a quadro com o original.
+
 ## V33 — Prompt nativo de ativação (sim/não)
 
 O App mostra a pergunta de ativação (C06/A10) num painel provisório. No

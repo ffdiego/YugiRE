@@ -522,7 +522,7 @@ static partial class Game
                 {
                     var geometry = DuelCardLayout.OnBoard(DuelCardZone.Monster, own, zone,
                         duel.DefensePosition[player, zone], duel.MonsterFaceDown[player, zone]);
-                    DrawDuelCard(monster, geometry);
+                    if (!TryDrawFieldPoseTransition(player, zone, monster)) DrawDuelCard(monster, geometry);
                     if (ritualBoardChoice is { } ritual
                         ? own && (IsRitualPick(DuelZone.Monster, zone) ||
                             Hit(monsterRect) && ritual.At(DuelZone.Monster, zone) is not null)
@@ -711,6 +711,7 @@ static partial class Game
         presentation.Advance(frameElapsed);
         int hoverUpdates = hoverClock.Advance(frameElapsed, presentation.Style);
         AdvanceBreakTails(frameElapsed);
+        AdvanceFieldPoses(frameElapsed);
         AdvanceChainIndicators(frameElapsed);
         AdvanceLiveExclusions(frameElapsed);
         bool effectsCouldAdvance = CanPlayCardEffects;

@@ -628,6 +628,11 @@ public sealed partial class DemoDuel
                     return new(CommandOutcome.Applied);
                 case RevealFaceUpAttackCommand reveal:
                     return duel.RevealFaceUpAttack(reveal, followups);
+                case ShowMonsterCommand show:
+                    return duel.TryResolveCardTarget(show.Target, out _, out _)
+                        ? new(CommandOutcome.Applied) : new(CommandOutcome.Skipped, "The monster left the field.");
+                case TurnFaceDownCommand hide:
+                    return duel.TurnFaceDown(hide);
                 case ResolvePositionCommand resolve:
                     return ResolvePosition(resolve, followups);
                 case SendToGraveyardCommand send when send.Target.Zone == DuelZone.Deck:

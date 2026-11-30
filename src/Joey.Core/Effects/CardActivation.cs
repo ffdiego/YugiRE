@@ -39,6 +39,12 @@ internal sealed record OfferPhaseTrapsCommand(int Side, DuelCommand Then) : Duel
 internal sealed record RevealFaceUpAttackCommand(int Side, CardTarget Target, bool ToAttack = true,
     bool ActivateFlip = false) : DuelCommand(Side);
 
+/// <summary>No state change: the presentation holds while the monster is shown.</summary>
+internal sealed record ShowMonsterCommand(int Side, CardTarget Target) : DuelCommand(Side);
+
+/// <summary>Turn a face-up monster face-down in its current position.</summary>
+internal sealed record TurnFaceDownCommand(int Side, CardTarget Target) : DuelCommand(Side);
+
 public sealed partial class DemoDuel
 {
     /// <summary>A Set Trap whose effect is written as a card class.</summary>
@@ -499,6 +505,12 @@ public sealed partial class DemoDuel
             case RevealFaceUp inPlace:
                 return TryCaptureCardTarget(inPlace.Monster.Side, DuelZone.Monster, inPlace.Monster.Slot, out var faceDown)
                     ? [new RevealFaceUpAttackCommand(inPlace.Monster.Side, faceDown, ToAttack: false)] : [];
+            case ShowMonster show:
+                return TryCaptureCardTarget(show.Monster.Side, DuelZone.Monster, show.Monster.Slot, out var shown)
+                    ? [new ShowMonsterCommand(show.Monster.Side, shown)] : [];
+            case TurnFaceDown hide:
+                return TryCaptureCardTarget(hide.Monster.Side, DuelZone.Monster, hide.Monster.Slot, out var faceUp)
+                    ? [new TurnFaceDownCommand(hide.Monster.Side, faceUp)] : [];
             case Joey.Cards.ShuffleDeck shuffle:
                 return [new ShuffleDeckCommand(shuffle.Side)];
             case AddToHand toHand:
@@ -1166,6 +1178,16 @@ public sealed partial class DemoDuel
         MonsterFaceDown[command.Side, slot] = false;
         MonsterWasFlipped[command.Side, slot] = true;
         MonsterPositionChanged?.Invoke(new(command.Side, slot, monster, true, defense, false, defense));
+        return new(CommandOutcome.Applied);
+    }
+
+    internal CommandResult TurnFaceDown(TurnFaceDownCommand command)
+    {
+        if (!TryResolveCardTarget(command.Target, out int slot, out var monster) || MonsterFaceDown[command.Side, slot])
+            return new(CommandOutcome.Skipped, "The monster is no longer face-up.");
+        bool defense = DefensePosition[command.Side, slot];
+        MonsterFaceDown[command.Side, slot] = true;
+        MonsterPositionChanged?.Invoke(new(command.Side, slot, monster, false, defense, true, defense));
         return new(CommandOutcome.Applied);
     }
 

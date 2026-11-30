@@ -706,6 +706,10 @@ de ação.
   Dark Magician no Deck via `BoardView.DeckHas`; 0057C5C0 paga metade dos PV na ativação, antes da
   invocação; 0058DEC0 escolhe, embaralha e trava). Toons: Ataque ou Defesa, sempre face-up
   (`PrepareNormalPlacementCommand.Defense`); a janela nativa é a V42.
+- Bombardment Beetle como no original (0058F830): vira o alvo para cima sem FLIP, mostra-o
+  (`ShowMonster`, opcodes 0x75 + espera 0xF) e destrói se for Monstro de Efeito, ou o vira de volta
+  para baixo (`TurnFaceDown`, novo passo genérico). Roteiros scratch/lock/beetle.txt e beetle2.txt;
+  giro/virada no App pela V43.
 - Custo de ataque: a execução da declaração não reconfere o custo já pago (antes, pagar o último
   outro monstro ou deixar PV abaixo do custo rejeitava o ataque).
 - Banir do campo: `Destroy`/`DestroySpellTrap` com `Banish` (sem evento de cemitério) e

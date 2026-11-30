@@ -4181,7 +4181,7 @@
       "kind": "Monster",
       "subtype": "Effect",
       "mechanics": [
-        "FLIP: flip 1 opponent face-down Defense monster face-up; destroy it if it is an Effect Monster (no FLIP)"
+        "FLIP: flip 1 opponent face-down Defense monster face-up and show it; destroy it if it is an Effect Monster (no FLIP), otherwise turn it face-down again (native 0058F830)"
       ],
       "status": "Done",
       "resourceIds": [
