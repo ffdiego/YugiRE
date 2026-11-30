@@ -9,6 +9,11 @@ public sealed class NativeActivationTimeline
 {
     public const int UpdateIncrement = 16;
     public const int ActiveUntilExclusive = 257;
+    /// <summary>
+    /// Visual opcode 72 holds the native queue for 20 updates in every activation
+    /// traced under Proton (probe 86, eight cases), three more than the 17 drawn samples.
+    /// </summary>
+    public const int QueueUpdates = 20;
 
     public int Counter { get; private set; }
     public bool Active { get; private set; } = true;
@@ -38,13 +43,13 @@ public sealed class NativeActivationTimeline
 public enum NativeActivationLayer
 {
     LowerSprite,
-    BlackScratch,
+    WhiteScratch,
     UpperSprite
 }
 
 /// <summary>
-/// A draw pass in original order. The black scratch is dynamically generated,
-/// not an image file. Rotation is in 1/512-turn units; scale is signed x16.16.
+/// A draw pass in original order. The scratch is a card-sized surface the
+/// constructor 00450260 fills with 0xFFFFFF (white), not an image file. Rotation is in 1/512-turn units; scale is signed x16.16.
 /// </summary>
 public readonly record struct NativeActivationPass(
     NativeActivationLayer Layer,
@@ -82,7 +87,7 @@ public readonly record struct NativeActivationFrame(
         return new(counter,
             new(NativeActivationLayer.LowerSprite, category * 2 + 1,
                 counter / 2, scale, mainOpacity),
-            new(NativeActivationLayer.BlackScratch, -1, 0, 65536, scratchOpacity),
+            new(NativeActivationLayer.WhiteScratch, -1, 0, 65536, scratchOpacity),
             new(NativeActivationLayer.UpperSprite, category * 2,
                 counter, scale, mainOpacity));
     }

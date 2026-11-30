@@ -1084,12 +1084,38 @@ A fila já separa as etapas em comandos distintos, nesta ordem:
 
 Falta dar a cada etapa a duração do original, sem mudar a ordem lógica.
 
-Investigar antes de alterar:
-- a apresentação nativa da ativação de armadilha (V25 `00450AD0` e o affect
-  do elo, V23);
-- o tempo até a resolução, conferido numa captura Proton com Trap Hole.
+V35.1 (29/11/2026): investigação nativa e correção.
+- A sonda 86 (`scripts/regression/86-wine-visual-queue-trace.gdb`) traçou
+  a fila visual do original: o despacho `005B9470` é chamado uma vez por
+  update até o handler liberar. Isso foi conferido pelo 0A (5 updates) e
+  pelo 0B (17).
+- Toda ativação (opcode 72, handler `00406B20`) segurou a fila por
+  20 updates nos 8 casos. O 0E que precede uma armadilha setada só liga um
+  bit da zona (`0040B560`) e dura 1 update.
+- A sonda 87 (`scripts/regression/87-wine-activation-frames.gdb`)
+  fotografou um Torrential Tribute setado:
+  1. a carta já está virada quando o 72 começa;
+  2. o brilho cresce e some sobre ela, que clareia em vez de escurecer;
+  3. a destruição só começa quando o 72 libera;
+  4. a armadilha fica no campo durante o break.
+- A causa no App: o "scratch" do brilho era um retângulo preto. O
+  construtor `00450260` cria essa superfície do tamanho da carta e a
+  preenche com 0xFFFFFF (`004AC1B0`). Com o preto, a carta escurecia
+  durante o brilho e só aparecia virada no fim, colada na destruição.
+- Correção:
+  - scratch branco, do tamanho da carta (50×72) e centrado no slot,
+    também na revisão da ativação alternativa;
+  - o estágio de brilho segura a fila por 20 updates
+    (`NativeActivationTimeline.QueueUpdates`) e desenha só as 17 amostras.
+- Conferido no App com Trap Hole (`scratch/v33/th3`): a carta vira, o
+  brilho a clareia, ela fica visível e virada e só então o monstro
+  explode.
 
-Status: `Planejado`.
+Pendente:
+- A mistura exata do scratch pelo método +0x48 (o App usa alpha linear).
+- Uma comparação quadro a quadro com o mesmo cenário nos dois lados.
+
+Status: `Parcial`.
 
 ## V36 — Contagem e altura das pilhas (0043C980)
 

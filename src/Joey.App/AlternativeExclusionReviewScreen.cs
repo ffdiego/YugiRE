@@ -137,8 +137,8 @@ static partial class Game
             {
                 DrawAltGlow(glow.Lower);
                 var b=frame.ScratchBounds;
-                // Same diagnostic compositor as existing activation renderer.
-                Raylib.DrawRectangle(b.X,b.Y,b.Width,b.Height,new Color(0,0,0,Math.Clamp(glow.Scratch.Opacity,0,255)));
+                // Same compositor as the live activation: white scratch (00450260).
+                Raylib.DrawRectangle(b.X,b.Y,b.Width,b.Height,new Color(255,255,255,Math.Clamp(glow.Scratch.Opacity,0,255)));
                 DrawAltGlow(glow.Upper);
             }
         }

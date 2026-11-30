@@ -50,7 +50,7 @@ static partial class Game
         }
         else if (revealFromField && card is not null)
             activation.Enqueue(ActivationStage.Reveal, NativePlacementTravel.DescriptorCommitUpdates);
-        activation.Enqueue(ActivationStage.Glow, ActivationEffectPlayback.MaxUpdates);
+        activation.Enqueue(ActivationStage.Glow, NativeActivationTimeline.QueueUpdates);
     }
 
     static void StopSpellActivation()
@@ -119,11 +119,16 @@ static partial class Game
         if (step.Kind != ActivationStage.Glow || activationReactionPending ||
             playerActivationReaction) return;
 
+        // The effect ends after 17 samples; 72 keeps the queue for 3 more updates.
         int counter = activation.ElapsedUpdates * NativeActivationTimeline.UpdateIncrement;
+        if (counter >= NativeActivationTimeline.ActiveUntilExclusive) return;
         var frame = NativeActivationFrame.FromCounter(counter, activationCategory, effectCosine);
         DrawActivationSprite(frame.Lower);
-        Raylib.DrawRectangle(scratch.X, scratch.Y, scratch.Width, scratch.Height,
-            new Color(0, 0, 0, Math.Clamp(frame.Scratch.Opacity, 0, 255)));
+        // 00450260 fills a card-sized scratch with 0xFFFFFF; 004505D0 draws it centred
+        // with intensity cos >> 9. Linear alpha here; the native blend is not verified.
+        var scratchCard = DuelCardLayout.BoardPortrait(DuelCardLayout.FrameCenter(scratch));
+        Raylib.DrawRectangle(scratchCard.X, scratchCard.Y, scratchCard.Width, scratchCard.Height,
+            new Color(255, 255, 255, Math.Clamp(frame.Scratch.Opacity, 0, 255)));
         DrawActivationSprite(frame.Upper);
     }
 

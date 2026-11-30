@@ -126,7 +126,7 @@ internal static class NativePresentationChecks
         var peak = activation.Sample(1, cosine);
         check(activation.Counter == 128 && activation.Active &&
               peak.Lower == new NativeActivationPass(NativeActivationLayer.LowerSprite, 3, 64, 65536, 255) &&
-              peak.Scratch == new NativeActivationPass(NativeActivationLayer.BlackScratch, -1, 0, 65536, 128) &&
+              peak.Scratch == new NativeActivationPass(NativeActivationLayer.WhiteScratch, -1, 0, 65536, 128) &&
               peak.Upper == new NativeActivationPass(NativeActivationLayer.UpperSprite, 2, 128, 65536, 255),
               "Native activation: t=128 uses original three-pass indices, scale, rotation and alpha");
         for (int i = 0; i < 8; i++) activation.AdvanceNativeUpdate();
