@@ -71,6 +71,11 @@ public abstract class CardBehavior
     public virtual (int Attack, int Defense) StatBonus(int owner, IReadOnlyList<StatTarget> monsters, StatTarget monster,
         StatTarget? self) => default;
 
+    /// <summary>An Equip Spell's battle rider: the monster that battles the equipped monster is destroyed
+    /// at the end of that Battle Phase when this is true for it (Sword of Dragon's Soul). Damage is
+    /// calculated normally.</summary>
+    public virtual bool DestroysBattleOpponentAtBattlePhaseEnd(CardInfo opponent) => false;
+
     /// <summary>Its owner's Standby Phase begins while this card is in their Graveyard (<paramref name="self"/>).</summary>
     public virtual IEnumerable<EffectStep> OnStandbyPhaseInGraveyard(EffectContext ctx, ZoneCard self) => [];
 

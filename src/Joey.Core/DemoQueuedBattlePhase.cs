@@ -23,6 +23,14 @@ public sealed partial class DemoDuel
 
         if (!command.EnterBattle)
         {
+            // Marked monsters go first, one at a time; then the phase change is tried again.
+            if (NextBattlePhaseEndDestruction() is { } doomed && TryResolveCardTarget(doomed, out _, out var card))
+            {
+                RemoveModifiers(modifier => modifier is BattlePhaseEndDestructionModifier, card);
+                followups.Enqueue(new DestroyCommand(command.Side, doomed));
+                followups.ScheduleContinuation(_ => new([command]));
+                return new(CommandOutcome.Applied, "Destroyed at the end of the Battle Phase.");
+            }
             var defenses = QueuedBattleEndDefenses(command.Side).ToArray();
             if (defenses.Length > 0)
             {
@@ -35,6 +43,19 @@ public sealed partial class DemoDuel
         ApplyBattlePhaseChange(command.EnterBattle);
         return new(CommandOutcome.Applied, command.EnterBattle ? "Battle Phase." : "Main Phase 2.");
     }
+
+    private CardTarget? NextBattlePhaseEndDestruction()
+    {
+        for (int side = 0; side < 2; side++)
+        for (int slot = 0; slot < 5; slot++)
+            if (Monsters[side, slot] is Card card && Modifier<BattlePhaseEndDestructionModifier>(card)?.Turn == Turn &&
+                TryCaptureCardTarget(side, DuelZone.Monster, slot, out var target))
+                return target;
+        return null;
+    }
+
+    private bool HasBattlePhaseEndWork(int side) =>
+        NextBattlePhaseEndDestruction() is not null || QueuedBattleEndDefenses(side).Any();
 
     private IEnumerable<GoblinAttackForceDefenseCommand> QueuedBattleEndDefenses(int side)
     {

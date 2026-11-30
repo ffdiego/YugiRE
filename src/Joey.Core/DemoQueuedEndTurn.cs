@@ -82,7 +82,7 @@ public sealed partial class DemoDuel
             command.ExpectedTurn != Turn || Phase == DemoPhase.End)
             return new(CommandOutcome.Rejected, "End Phase is no longer legal for this side and turn.");
 
-        if (Phase == DemoPhase.Battle && QueuedBattleEndDefenses(command.Side).Any())
+        if (Phase == DemoPhase.Battle && HasBattlePhaseEndWork(command.Side))
         {
             followups.Enqueue(new ChangeBattlePhaseCommand(command.Side, command.ExpectedTurn, EnterBattle: false));
             followups.ScheduleContinuation(_ => new([command]));

@@ -244,10 +244,21 @@ public sealed partial class DemoDuel
 
     private (BattleCalculationObservation Observation, int Difference) CalculateTargetedBattle(BattleReservation a, BattleReservation b)
     {
+        MarkBattlePhaseEndDestruction(a.Card, b.Card);
+        MarkBattlePhaseEndDestruction(b.Card, a.Card);
         var (attacker, defender) = TargetedBattleStats(a.Target.Side, a.Slot, b.Slot);
         int delta = attacker.Attack - (DefensePosition[b.Target.Side, b.Slot] ? defender.Defense : defender.Attack);
         return (new(CaptureBattleActor(a.Target, a.Slot, a.Card, attacker),
             CaptureBattleActor(b.Target, b.Slot, b.Card, defender), delta, null), delta);
+    }
+
+    // An equipment rider marks the monster battling the equipped one (Sword of Dragon's Soul).
+    private void MarkBattlePhaseEndDestruction(Card equipped, Card opponent)
+    {
+        foreach (var link in equipment)
+            if (ReferenceEquals(link.TargetCard, equipped) && IsTrackedBattleEquipment(link) &&
+                CardRegistry.For(link.Card.Id).DestroysBattleOpponentAtBattlePhaseEnd(CardEffects.Info(opponent)))
+                SetModifier(opponent, new BattlePhaseEndDestructionModifier(Turn));
     }
 
     private static NativeAiAttributeDelta BattleStatBonus(Card card, Card opponent, bool attacking) => card.Id switch

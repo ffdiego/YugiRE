@@ -744,6 +744,13 @@ de ação.
   primário 005886C0 invoca no campo de quem ativou pela janela V42. O monstro guarda o dono e volta ao
   cemitério dele. Removido o produtor legado (seletor Graveyard→Field, `select-revive` do console e
   comandos de revival). Evidência docs/evidence/c06-monster-reborn*.txt; roteiro scratch/c06-reborn/script.txt.
+- Mask of Brutality e Sword of Dragon's Soul (30/11/2026): classes ao lado da entrada de
+  `EquipmentEffects` (o bônus segue na tabela). Mask paga 1000 PV na Standby do dono (`OnStandbyPhase`,
+  como Mirror Wall) ou é destruída. Sword usa a propriedade genérica
+  `CardBehavior.DestroysBattleOpponentAtBattlePhaseEnd`: no cálculo de dano o oponente do monstro equipado
+  recebe `BattlePhaseEndDestructionModifier`, destruído ao sair da Battle Phase (antes do Goblin Attack
+  Force; também quando o turno termina na Battle Phase). A CPU passa a usar as duas. Roteiro
+  scratch/c06-reborn/sword.txt.
 - Custo de ataque: a execução da declaração não reconfere o custo já pago (antes, pagar o último
   outro monstro ou deixar PV abaixo do custo rejeitava o ataque).
 - Banir do campo: `Destroy`/`DestroySpellTrap` com `Banish` (sem evento de cemitério) e

@@ -19,8 +19,8 @@ public static class EquipmentEffects
         320 => new(700, 0, HasPendingRider: true), // Malevolent Nuzzler
         1042 => new(500, 500, HasPendingRider: true), // Sword of Deep-Seated
         1058 => new(-500, -500, HasPendingRider: true), // Ring of Magnetism
-        1182 => new(700, 0, RequiredType: 15, HasPendingRider: true), // Sword of Dragon's Soul
-        1420 => new(1000, -1000, HasPendingRider: true), // Mask of Brutality
+        1182 => new(700, 0, RequiredType: 15), // Sword of Dragon's Soul (rider: Cards/Spells/SwordOfDragonsSoul.cs)
+        1420 => new(1000, -1000), // Mask of Brutality (upkeep: Cards/Spells/MaskOfBrutality.cs)
         LightningBlade => new(800, 0, RequiredType: 15),
         _ => null
     };
