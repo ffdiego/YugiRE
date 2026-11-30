@@ -194,6 +194,17 @@ internal static class CardActivationChecks
         check(standby.Life[0] == 9000 && standby.Life[1] == 8000 && standby.Actions.Fault is null,
             "C06 Standby: own face-up healer and Graveyard card act; a wrong position and the opponent's card do not");
 
+        // A face-up card may forbid attacks: Messenger of Peace stops monsters with 1500 ATK or more.
+        var peace = DemoDuel.FromPartialObservation(0, [new Card(1131, 1131, "Messenger", "", (22u << 20) | (4u << 17))],
+            Slots(Monster(30, 1500), Monster(31, 1000)), Slots(), 8000, side0Deck: [Monster(30)], side1Deck: [Monster(32)],
+            checkpoint: new DuelCheckpoint(3, DemoPhase.Main, DrawTaken: true));
+        check(peace.TryQueueActivation(0, fromSet: false, out _, ActionOrigin.Test), "C06 attack restriction: Messenger activates");
+        for (int tick = 0; tick < 200 && peace.Actions.IsBusy; tick++) peace.Actions.Tick();
+        check(peace.TryQueueBattlePhaseChange(true, out _, ActionOrigin.Test), "C06 attack restriction: Battle Phase");
+        for (int tick = 0; tick < 200 && peace.Actions.IsBusy; tick++) peace.Actions.Tick();
+        check(peace.Spells[0, 0]?.Id == 1131 && !peace.SpellFaceDown[0, 0] && !peace.CanAttack(0) && peace.CanAttack(1),
+            "C06 attack restriction: the face-up card forbids only the matching attacker");
+
         // Negation: a Counter Trap answers the Spell's link (its single monster target
         // was recorded on activation); the Spell is destroyed and does not resolve.
         var counter = DemoDuel.FromPartialObservation(0, [new(Offerings, Offerings, "Quick", "", (22u << 20) | (5u << 17))],

@@ -133,7 +133,7 @@ NativeQuadScanlineChecks.Run(Check, Reject);
 NativeRotatedQuadChecks.Run(Check);
 NativeSwordAngleChecks.Run(Check);
 if (historicalCards) ActivationEffectChecks.Run(Check);
-if (historicalCards) QueuedInsectBarrierChecks.Run(Check);
+// Insect Barrier is a card class now (C06); QueuedInsectBarrierChecks is retired.
 if (historicalCards) QueuedDarkDoorChecks.Run(Check);
 if (args.Length > 0)
 {

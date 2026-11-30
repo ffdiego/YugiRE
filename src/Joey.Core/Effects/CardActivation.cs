@@ -877,7 +877,7 @@ public sealed partial class DemoDuel
 
     private static bool ActsInStandby(Card card) => Overrides(card, nameof(CardBehavior.OnStandbyPhase));
 
-    private static bool Overrides(Card card, string hook) =>
+    internal static bool Overrides(Card card, string hook) =>
         CardRegistry.For(card.Id).GetType().GetMethod(hook)!.DeclaringType != typeof(CardBehavior);
 
     // One card at a time; a card that left the field or turned face-down meanwhile is skipped.

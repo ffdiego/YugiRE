@@ -619,6 +619,10 @@ de ação.
   (pergunta opcional) e os curadores de Standby (Spirit of the Breeze, Dancing Fairy,
   Cure Mermaid, Marie the Fallen One) viraram classes; o Core deixou de listá-los por
   ID. Teste de infraestrutura "C06 Standby".
+- Gancho `PreventsAttack` para cartas face-up (Armadilha só sem negação de
+  Armadilhas). Gravity Bind e Insect Barrier saíram do caminho legado; Messenger of
+  Peace entrou (custo de Standby obrigatório). The Dark Door segue legado (conta o
+  primeiro atacante). Teste "C06 attack restriction"; capturas `scratch/c06/peaceA|B`.
 - Pendente:
   - as outras magias rápidas, que seguem no caminho legado;
   - efeitos de monstro como elos (Maryokutai);

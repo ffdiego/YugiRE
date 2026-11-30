@@ -5,13 +5,27 @@ namespace Joey.Core;
 public sealed partial class DemoDuel
 {
     private const ushort InfiniteCardsId = 0x593;
-    private const ushort InsectBarrierId = 1352;
     private const ushort TheDarkDoorId = 1538;
-    private const int InsectType = 10;
 
     private static bool SupportsQueuedContinuousSpell(Card card) =>
         card is { Id: InfiniteCardsId, ClassCode: 21 or 22 or 23 } || IsAttackRestrictionSpell(card) ||
         card.ClassCode == 21 && CountedAndContinuousEffects.IsContinuousTrap(card.Id);
+
+    // Face-up cards whose class forbids this attacker (Gravity Bind, Insect Barrier...).
+    private bool ContinuousCardsPreventAttack(int side, Card attacker)
+    {
+        int at = Enumerable.Range(0, 5).FirstOrDefault(slot => ReferenceEquals(Monsters[side, slot], attacker), -1);
+        if (at < 0) return false;
+        var view = Monster(side, at, attacker);
+        for (int owner = 0; owner < 2; owner++)
+        for (int slot = 0; slot < 5; slot++)
+            if (Spells[owner, slot] is Card card && !SpellFaceDown[owner, slot] &&
+                !(card.ClassCode == 21 && AreTrapsSuppressed) && Overrides(card, nameof(CardBehavior.PreventsAttack)) &&
+                TryCaptureCardTarget(owner, DuelZone.SpellTrap, slot, out var source) &&
+                CardRegistry.For(card.Id).PreventsAttack(ActivationContext(card, owner, source), view))
+                return true;
+        return false;
+    }
 
     private bool AreTrapsSuppressed =>
         FlipEffectSuppressionRules.JinzoFaceUp(Monsters, MonsterFaceDown) ||
@@ -36,16 +50,14 @@ public sealed partial class DemoDuel
             !SpellFaceDown[side, slot] && Spells[side, slot] is { ClassCode: 21 } trap && trap.Id == id));
 
     private static bool IsAttackRestrictionSpell(Card? card) =>
-        card is { Id: InsectBarrierId or TheDarkDoorId, ClassCode: 22 };
+        card is { Id: TheDarkDoorId, ClassCode: 22 };
 
     private bool HasFaceUpAttackRestrictionSpell(int side, ushort id) =>
         Enumerable.Range(0, 5).Any(slot => !SpellFaceDown[side, slot] &&
             Spells[side, slot] is { ClassCode: 22 } spell && spell.Id == id);
 
     private bool AttackRestrictedByContinuousSpells(int side, Card attacker) =>
-        CountedAndContinuousEffects.GravityBindPreventsAttack(attacker.Level) &&
-            HasEffectiveContinuousTrap(CountedAndContinuousEffects.GravityBind) ||
-        attacker.ClassCode == InsectType && HasFaceUpAttackRestrictionSpell(1 - side, InsectBarrierId) ||
+        ContinuousCardsPreventAttack(side, attacker) ||
         firstBattleAttacker is { } first && !ReferenceEquals(first, attacker) &&
             (HasFaceUpAttackRestrictionSpell(side, TheDarkDoorId) ||
              HasFaceUpAttackRestrictionSpell(1 - side, TheDarkDoorId));
@@ -56,8 +68,6 @@ public sealed partial class DemoDuel
         int enemy = 1 - side;
         return card.Id switch
         {
-            InsectBarrierId => Enumerable.Range(0, 5).Any(slot => !MonsterFaceDown[enemy, slot] &&
-                Monsters[enemy, slot] is { ClassCode: InsectType }),
             TheDarkDoorId => !HasFaceUpAttackRestrictionSpell(enemy, card.Id) &&
                 CountVisibleAttackers(side) <= 1 && CountVisibleAttackers(enemy) > 1,
             _ => false

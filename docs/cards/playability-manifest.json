@@ -1927,12 +1927,11 @@
         "While it stays face-up, prevent opposing Insect monsters from declaring direct or targeted attacks"
       ],
       "evidence": [
-        "src/Joey.Core/DemoQueuedPersistentSpells.cs",
-        "src/tests/Joey.Tests/QueuedInsectBarrierChecks.cs",
+        "src/Joey.Cards/Cards/AttackRestrictions.cs",
         "docs/research/card-static-sweep/04-regras-globais-e-continuacoes.jsonl"
       ],
       "limitations": [
-        "Queue-backed activation uses sandbox monster types. Type-changing effects, spell suppression and native differential validation are pending."
+        "Card class (Continuous Spell) with PreventsAttack. App capture scratch/c06/peaceB on 2026-11-30 (opponent Insect refused, other monster attacks). No native comparison."
       ]
     },
     {
@@ -2523,17 +2522,15 @@
       "mechanics": [
         "Face-up Gravity Bind prevents Level 4 or higher monsters from attacking on either side"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         1323
       ],
       "evidence": [
-        "src/Joey.Cards/Data/CountedAndContinuousEffects.cs",
-        "src/Joey.Core/DemoQueuedPersistentSpells.cs",
-        "src/Joey.Core/DemoQueuedAttackResponse.cs"
+        "src/Joey.Cards/Cards/AttackRestrictions.cs"
       ],
       "limitations": [
-        "Own later Main Phase Set activation only; live effect suppressed by Jinzo or Royal Decree. No general response windows/chains or native parity."
+        "Card class (Continuous Trap) with the generic PreventsAttack hook; stays face-up, inactive while Traps are negated. Covered by the same hook as the captured cards; no dedicated capture. No native comparison."
       ]
     },
     {
@@ -3578,6 +3575,24 @@
       ],
       "limitations": [
         "Card class on OnStandbyPhase. The Tribute is mandatory when possible. App capture scratch/c06/amazon on 2026-11-30; no native comparison."
+      ]
+    },
+    {
+      "id": "continuous.attack-restriction.1131",
+      "kind": "Spell",
+      "subtype": "Continuous",
+      "mechanics": [
+        "Face-up: some monsters cannot attack"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1131
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/AttackRestrictions.cs"
+      ],
+      "limitations": [
+        "Card class (Continuous Spell): PreventsAttack on current ATK >= 1500; in its owner's Standby it pays 100 LP (mandatory) or is destroyed when it cannot. App capture scratch/c06/peaceA and infra test \"C06 attack restriction\" on 2026-11-30. No native comparison."
       ]
     }
   ]

@@ -24,6 +24,10 @@ public abstract class CardBehavior
     /// </summary>
     public virtual IEnumerable<EffectStep> OnStandbyPhase(EffectContext ctx) => [];
 
+    /// <summary>While this card is face-up on the field (a Trap only while Traps are not negated),
+    /// <paramref name="attacker"/> cannot attack.</summary>
+    public virtual bool PreventsAttack(EffectContext ctx, FieldMonster attacker) => false;
+
     /// <summary>Its owner's Standby Phase begins while this card is in their Graveyard (<paramref name="self"/>).</summary>
     public virtual IEnumerable<EffectStep> OnStandbyPhaseInGraveyard(EffectContext ctx, ZoneCard self) => [];
 }

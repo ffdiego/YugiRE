@@ -71,6 +71,7 @@
     <Compile Remove="SummonTests.cs" />
     <Compile Remove="TimedEquipmentAndQueuedLpChecks.cs" />
     <Compile Remove="TypeFieldSpellChecks.cs" />
+    <Compile Remove="QueuedInsectBarrierChecks.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../../Joey.App/DebugOverlayState.cs" Link="DebugOverlayState.cs" />

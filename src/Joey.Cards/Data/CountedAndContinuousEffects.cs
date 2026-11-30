@@ -3,14 +3,11 @@ namespace Joey.Cards;
 /// <summary>Card-specific effects by DAT resource ID; no duel mutation.</summary>
 public static class CountedAndContinuousEffects
 {
-    public const ushort GravityBind = 1323;
     public const ushort RoyalCommand = 1530;
     public const ushort DestinyBoard = 1528;
 
     public static bool IsContinuousTrap(ushort id) =>
-        id is GravityBind or RoyalCommand or DestinyBoard;
-
-    public static bool GravityBindPreventsAttack(int level) => level >= 4;
+        id is RoyalCommand or DestinyBoard;
 }
 
 /// <summary>Pure continuous ATK contributions, one source at a time.</summary>
