@@ -633,6 +633,14 @@ de ação.
   compra precisaria agrupar compras de várias cartas.
 - Mais classes simples: Mysterious Puppeteer (`OnDuelEvent`), Toon World, Burning Land,
   Deal of Phantom e Solomon's Lawbook (passo genérico `SkipNextStandbyPhase`).
+- Turno de invocação guardado por monstro (`FieldMonster.SummonedTurn` /
+  `SummonedThisTurn`, `BoardView.Turn`): Vengeful Bog Spirit.
+- Bônus contínuo de ATK/DEF vindo da carta (`StatBonus`, sobre uma visão leve sem ATK
+  calculado), somado no cálculo nativo antes do limite; os números do campo animam
+  qualquer mudança do valor calculado. Aqua Chorus; Insect Queen parcial (falta o custo
+  de tributo para atacar e o token).
+- Graceful Dice virou classe com o passo genérico `RollDie` (dado antes do cemitério,
+  como observado no Joey).
 - Pendente:
   - as outras magias rápidas, que seguem no caminho legado;
   - efeitos de monstro como elos (Maryokutai);

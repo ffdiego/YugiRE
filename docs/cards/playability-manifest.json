@@ -3702,6 +3702,43 @@
       "limitations": [
         "Card class on PreventsAttack with the generic summon turn (FieldMonster.SummonedTurn / SummonedThisTurn); a Set monster flipped by an attack or effect is not summoned. App capture scratch/c06/bog on 2026-11-30; no native comparison."
       ]
+    },
+    {
+      "id": "trap.continuous.aqua-chorus",
+      "kind": "Trap",
+      "subtype": "Continuous",
+      "mechanics": [
+        "Face-up monsters sharing a name with another face-up monster gain 500 ATK/DEF"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1178
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/AquaChorus.cs",
+        "src/Joey.Core/Effects/CardActivation.cs"
+      ],
+      "limitations": [
+        "Card class on the generic StatBonus hook, recalculated with the ATK/DEF; the field numbers ease to the new value (native 004194D0) when it starts or ends. Hypothesis: only face-up monsters count, on both sides. App capture scratch/c06/chorus on 2026-11-30; no native comparison."
+      ]
+    },
+    {
+      "id": "monster.continuous.insect-queen",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "+200 ATK per face-up Insect on the field"
+      ],
+      "status": "Partial",
+      "resourceIds": [
+        761
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/InsectQueen.cs"
+      ],
+      "limitations": [
+        "Only the ATK bonus (StatBonus hook; App capture scratch/c06/queen on 2026-11-30). Missing: the Tribute cost to attack (it attacks freely for now) and the Insect Monster Token after destroying a monster."
+      ]
     }
   ]
 }

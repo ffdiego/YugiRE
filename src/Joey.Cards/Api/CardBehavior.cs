@@ -31,6 +31,15 @@ public abstract class CardBehavior
     /// <summary>An event happened while this card is face-up on the field (a mandatory continuous trigger).</summary>
     public virtual IEnumerable<EffectStep> OnDuelEvent(EffectContext ctx, DuelEventView e) => [];
 
+    /// <summary>
+    /// While this card is face-up on the field (owned by <paramref name="owner"/>), the ATK/DEF it adds
+    /// to the face-up <paramref name="monster"/>. <paramref name="monsters"/> lists every monster on the
+    /// field; <paramref name="self"/> is this card when it is a monster. Recalculated on demand: the bonus
+    /// ends as soon as its condition does.
+    /// </summary>
+    public virtual (int Attack, int Defense) StatBonus(int owner, IReadOnlyList<StatTarget> monsters, StatTarget monster,
+        StatTarget? self) => default;
+
     /// <summary>Its owner's Standby Phase begins while this card is in their Graveyard (<paramref name="self"/>).</summary>
     public virtual IEnumerable<EffectStep> OnStandbyPhaseInGraveyard(EffectContext ctx, ZoneCard self) => [];
 }

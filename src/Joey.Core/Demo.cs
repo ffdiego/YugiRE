@@ -662,6 +662,8 @@ public sealed partial class DemoDuel
             !MonsterFaceDown[1-p,slot] && !IsMarkedForBattleDestruction(1-p,slot));
         sum = new(sum.Attack + ElementalBattleAttributeRules.AttackDelta(
             monster.Id, p, ActivePlayer, Phase == DemoPhase.Battle, opposingSouls), sum.Defense);
+        var continuous = ContinuousStatBonus(p, z);
+        sum = new(sum.Attack + continuous.Attack, sum.Defense + continuous.Defense);
         var modified = StatDelta(monster);
         sum = new(sum.Attack + modified.Attack + battleBonus.Attack,
             sum.Defense + modified.Defense + battleBonus.Defense);

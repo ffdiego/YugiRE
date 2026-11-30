@@ -917,8 +917,45 @@ public sealed partial class DemoDuel
 
     private static bool ActsInStandby(Card card) => Overrides(card, nameof(CardBehavior.OnStandbyPhase));
 
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(Type, string), bool> overrides = new();
+
     internal static bool Overrides(Card card, string hook) =>
-        CardRegistry.For(card.Id).GetType().GetMethod(hook)!.DeclaringType != typeof(CardBehavior);
+        overrides.GetOrAdd((CardRegistry.For(card.Id).GetType(), hook),
+            key => key.Item1.GetMethod(key.Item2)!.DeclaringType != typeof(CardBehavior));
+
+    // Continuous stat bonuses of face-up cards (a Trap only while Traps are not negated).
+    private (int Attack, int Defense) ContinuousStatBonus(int side, int slot)
+    {
+        List<StatTarget>? view = null;
+        int attack = 0, defense = 0;
+        void Add(Card source, int owner, int sourceSlot)
+        {
+            if (!Overrides(source, nameof(CardBehavior.StatBonus))) return;
+            view ??= StatTargets();
+            var target = view.First(m => m.Side == side && m.Slot == slot);
+            var self = sourceSlot < 0 ? null : view.First(m => m.Side == owner && m.Slot == sourceSlot);
+            var (a, d) = CardRegistry.For(source.Id).StatBonus(owner, view, target, self);
+            attack += a; defense += d;
+        }
+        for (int owner = 0; owner < 2; owner++)
+        for (int zone = 0; zone < 5; zone++)
+        {
+            if (Monsters[owner, zone] is Card monster && !MonsterFaceDown[owner, zone]) Add(monster, owner, zone);
+            if (Spells[owner, zone] is Card spell && !SpellFaceDown[owner, zone] &&
+                !(spell.ClassCode == 21 && AreTrapsSuppressed)) Add(spell, owner, -1);
+        }
+        return (attack, defense);
+    }
+
+    private List<StatTarget> StatTargets()
+    {
+        var list = new List<StatTarget>();
+        for (int side = 0; side < 2; side++)
+        for (int slot = 0; slot < 5; slot++)
+            if (Monsters[side, slot] is Card monster)
+                list.Add(new(side, slot, CardEffects.Info(monster), MonsterFaceDown[side, slot], DefensePosition[side, slot]));
+        return list;
+    }
 
     // One card at a time; a card that left the field or turned face-down meanwhile is skipped.
     internal ActionContinuationStep RunStandbyEffects(Queue<(Card Card, CardTarget At)> pending)
