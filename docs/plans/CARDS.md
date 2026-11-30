@@ -548,6 +548,8 @@ de ação.
   - `DuelConsoleTargetedChecks` (MST pelo caminho legado) saiu da
     compilação; `CpuDuelChecks` segue com Remove Trap e Spiritualism.
   - Smoke: 60/60 duelos, 1050 ataques.
+- Offerings to the Doomed (1451) virou classe: monstro escolhido na ativação,
+  compra pulada mesmo se o alvo sair. Saiu de `TargetedMonsterSpellRules`.
 - Pendente:
   - as outras magias rápidas, que seguem no caminho legado;
   - efeitos de monstro como elos (Maryokutai);
