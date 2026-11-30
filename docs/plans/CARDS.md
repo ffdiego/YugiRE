@@ -669,6 +669,13 @@ de ação.
   com ocorrência própria; ao sair do campo não vão a lugar nenhum. `EndPhaseTokenAfterBattleWin`:
   a vitória em batalha marca o monstro (5A3812/5A39B6) e o handler de End Phase 005A4AB0
   (tabela 005DD010) invoca a ficha em Ataque, sem pergunta. Insect Queen concluída.
+- Scapegoat (1902), evidência para a próxima fatia: disponibilidade 005821A0 exige o bit 0x10 de
+  A56430[lado] limpo (posto ao fim de uma invocação, 5AD8C0/5AD905: o lado já invocou no turno),
+  4 zonas livres (0056A000) e invocação especial permitida (00570B40). O primário 0058E670 é uma
+  máquina de estados: 0x80 reconfere; 0x80..0x7D invocam uma Sheep Token (0x782) em Defesa cada
+  (5ADA20 posição 1); 0x7C põe os bits 0x14 (Normal) e 0x15 (Especial, lido por 00570AF0) pelo
+  resto do turno (00579930). Falta: trava de invocação em todos os caminhos, Quick-Play setada e
+  "não pode ser tributada para Tribute Summon".
 - Custo de ataque: a execução da declaração não reconfere o custo já pago (antes, pagar o último
   outro monstro ou deixar PV abaixo do custo rejeitava o ataque).
 - Banir do campo: `Destroy`/`DestroySpellTrap` com `Banish` (sem evento de cemitério) e
