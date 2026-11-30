@@ -38,6 +38,9 @@ internal sealed record RevealBattleDefenderCommand(int Side, CardTarget Attacker
 internal sealed record ResolveRevealedBattleCommand(int Side, CardTarget Attacker, CardTarget Defender) : DuelCommand(Side);
 internal sealed record FinishBattleFlipCommand(int Side, CardTarget Defender) : DuelCommand(Side);
 internal sealed record RunBattleFlipCommand(int Side, CardTarget Defender) : DuelCommand(Side);
+/// <summary>A face-up monster's effect begins: no state change, only its activation is shown
+/// before the effect's own commands run.</summary>
+internal sealed record ShowCardEffectCommand(int Side, CardTarget Source) : DuelCommand(Side);
 internal sealed record SnapshotBattleRemovalCommand(int Side, CardTarget Target, int Role) : DuelCommand(Side), ICardRemovalCommand
 {
     public RemovalCause Cause => RemovalCause.BattleDestruction;
@@ -260,6 +263,9 @@ internal static class DuelCommandValidation
                 break;
             case FinishBattleFlipCommand finishBattleFlip:
                 Target(finishBattleFlip.Defender,finishBattleFlip.Side,DuelZone.Monster);
+                break;
+            case ShowCardEffectCommand showEffect:
+                Target(showEffect.Source, showEffect.Side, DuelZone.Monster);
                 break;
             case SnapshotBattleRemovalCommand snapshot when snapshot.Role is 0 or 1:
                 Target(snapshot.Target,snapshot.Side,DuelZone.Monster);

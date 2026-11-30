@@ -1125,6 +1125,22 @@ brilho, e a destruição aparecia junto com o impacto do ataque.
 - Conferido no App (`scratch/v35/lbb2`): o brilho aparece sobre o Ladybug
   e só depois o monstro adversário explode.
 
+V35.3 (29/11/2026): regra geral para efeitos de monstro que começam
+sozinhos.
+- A fila já tocava um comando por vez e esperava a animação de cada um.
+  O que faltava em alguns efeitos era o passo visível de ativação.
+- Os gatilhos de invocação, de mudança para defesa e de ida ao
+  cemitério rodavam os passos direto, sem nenhum comando de início.
+- `StartMonsterEffect` passou a enfileirar `ShowCardEffectCommand`
+  (sem mudança de estado) quando o efeito faz algo e o monstro está
+  virado para cima no campo. O App mostra o brilho, e os passos do efeito
+  vêm depois.
+- Um efeito sem passos não brilha.
+- A carta que já está no cemitério (Sangan, Witch) ainda não mostra
+  brilho: falta evidência nativa de onde o original o desenha.
+- Conferido no App com Dream Clown (`scratch/v35/dc`): brilho, escolha
+  e destruição, nessa ordem.
+
 ## V36 — Contagem e altura das pilhas (0043C980)
 
 <a id="v36"></a>

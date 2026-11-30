@@ -57,7 +57,8 @@ public sealed partial class DemoDuel
                     DuelEventKind.MonsterChangedToDefense => monster.OnChangedToDefense(ctx),
                     _ => monster.OnSentToGraveyard(ctx),
                 }).GetEnumerator();
-                followups.ScheduleContinuation(start => RunSteps(card, steps));
+                int side = e.Side;
+                followups.ScheduleContinuation(start => StartMonsterEffect(card, side, steps));
             }
             OfferEventResponses(e, followups);
         }

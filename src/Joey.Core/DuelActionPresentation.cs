@@ -115,6 +115,9 @@ public sealed partial class DemoDuel
                 IsBattleFlipPilot(flipper):
                 target = battleFlip.Defender; kind = ActionPresentationKind.Flip;
                 destination = DuelZone.Monster; slot = -1; break;
+            case ShowCardEffectCommand showEffect:
+                target = showEffect.Source; kind = ActionPresentationKind.Flip;
+                destination = DuelZone.Monster; slot = -1; break;
             default: return null;
         }
         if (!TryResolveCardTarget(target, out int index, out var card)) return null;

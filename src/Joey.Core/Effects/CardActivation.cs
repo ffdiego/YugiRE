@@ -120,6 +120,22 @@ public sealed partial class DemoDuel
     /// answered; a destruction runs on its own so its linked cards follow it.
     /// <paramref name="after"/> continues once the whole effect is done.
     /// </summary>
+    /// <summary>
+    /// Run a monster effect that starts by itself (a trigger): when it does
+    /// something and its monster is face-up on the field, its activation is shown
+    /// first, so the queue plays the activation and then each of its events.
+    /// </summary>
+    internal ActionContinuationStep StartMonsterEffect(Card source, int side, IEnumerator<EffectStep> steps)
+    {
+        if (GameOver || !steps.MoveNext()) return new([]);
+        steps = Prepend(steps.Current, steps);
+        int slot = Enumerable.Range(0, 5).FirstOrDefault(z => ReferenceEquals(Monsters[side, z], source), -1);
+        if (slot < 0 || MonsterFaceDown[side, slot] ||
+            !TryCaptureCardTarget(side, DuelZone.Monster, slot, out var target))
+            return RunSteps(source, steps);
+        return new([new ShowCardEffectCommand(side, target)], shown => RunSteps(source, steps));
+    }
+
     internal ActionContinuationStep RunSteps(Card source, IEnumerator<EffectStep> steps,
         Func<ActionContinuationStep>? after = null)
     {

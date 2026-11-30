@@ -366,6 +366,8 @@ public sealed partial class DemoDuel
                 return duel.ApplyStatChange(cardStatChange);
             if (command is RevealResponseActivationCommand responseReveal)
                 return duel.RevealChainLink(responseReveal.Source);
+            if (command is ShowCardEffectCommand)
+                return new(CommandOutcome.Applied);
             if (command is RunBattleFlipCommand runBattleFlip)
                 return duel.RunBattleFlip(runBattleFlip, followups);
             if (command is FinishBattleFlipCommand finishBattleFlip)
