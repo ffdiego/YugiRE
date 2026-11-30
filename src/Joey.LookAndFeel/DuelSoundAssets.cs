@@ -49,8 +49,9 @@ public static class DuelSoundAssets
     /// <summary>
     /// Duel music by 0044C320: the opponent's Life Points minus the human player's (relative to
     /// 00A54E5C) of 3000 or more select m_furi (stream 8), -3000 or less m_yuri (7); otherwise the duel
-    /// mode 005F3294 picks m_duel1 (3), m_duel3 (1) or m_duel2. A normal duel is taken as mode 0 (the
-    /// demo/tutorial modes are 5 and 7, mode 3 has its own help): inference, not a native capture.
+    /// mode 005F3294 picks m_duel1 (3), m_duel3 (1) or m_duel2. Observed by ear in the original
+    /// (maintainer, 2026-11-30): m_duel2 is the Single Duel, m_duel3 the Match Duel (best of 3, mode 1),
+    /// m_yuri plays while winning and m_furi while losing. The App only has Single Duel, so mode 0.
     /// </summary>
     public static string DuelMusic(int playerLife, int opponentLife, int nativeMode = 0) =>
         StreamFile(NativeDuelAudioCues.DuelMusic((ushort)Math.Clamp(opponentLife, 0, ushort.MaxValue),
