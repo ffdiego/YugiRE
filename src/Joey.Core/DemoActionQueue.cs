@@ -524,7 +524,7 @@ public sealed partial class DemoDuel
                 case ActivateGracefulDiceCommand gracefulDice:
                     return ActivateGracefulDice(gracefulDice, followups);
                 case RollGracefulDiceCommand gracefulDice:
-                    return RollGracefulDice(gracefulDice);
+                    return RollGracefulDice(gracefulDice, followups);
                 case ActivateTemporaryStatCommand temporaryStat:
                     return ActivateTemporaryStat(temporaryStat, followups);
                 case ResolveTemporaryStatCommand temporaryStatResult:

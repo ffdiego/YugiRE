@@ -61,7 +61,9 @@ public sealed partial class DemoDuel
             return new(CommandOutcome.Applied);
         }
 
-        private CommandResult RollGracefulDice(RollGracefulDiceCommand roll)
+        // The roll only rolls: each bonus is its own command after it, so the dice
+        // animation holds the queue before any ATK/DEF changes on screen.
+        private CommandResult RollGracefulDice(RollGracefulDiceCommand roll, IActionCommandSink followups)
         {
             if (gracefulDiceSource != roll.Source)
                 return new(CommandOutcome.Rejected, "Graceful Dice activation is missing.");
@@ -71,10 +73,10 @@ public sealed partial class DemoDuel
 
             int face = duel.effectRandom.Next(1, 7);
             int bonus = DiceSpellEffects.GracefulDiceBonus(face);
-            foreach (var monster in duel.GracefulDiceMonsters(roll.Side))
-            {
-                duel.AddStat(monster, bonus, bonus, untilEndOfTurn: true);
-            }
+            for (int slot = 0; slot < 5; slot++)
+                if (duel.TryCaptureCardTarget(roll.Side, DuelZone.Monster, slot, out var target) &&
+                    duel.TryResolveTemporaryStatTarget(target, 22, out _))
+                    followups.Enqueue(new ApplyStatChangeCommand(roll.Side, target, bonus, bonus, UntilEndOfTurn: true));
             duel.DiceRolled?.Invoke(new(roll.Side, roll.Region, face));
             return new(CommandOutcome.Applied, $"Graceful Dice rolled {face}.");
         }

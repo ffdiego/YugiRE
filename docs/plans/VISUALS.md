@@ -1141,6 +1141,19 @@ sozinhos.
 - Conferido no App com Dream Clown (`scratch/v35/dc`): brilho, escolha
   e destruição, nessa ordem.
 
+V35.4 (29/11/2026): uma mudança observável por comando.
+- O App desenha ATK/DEF, LP e cartas a partir do estado do Core. Por
+  isso, um comando que anuncia algo (dado, brilho) e também muda o
+  estado mostra a mudança antes do anúncio terminar.
+- O Graceful Dice sorteava e somava o bônus no mesmo
+  `RollGracefulDiceCommand`, e o ATK novo aparecia com o dado ainda
+  girando.
+- Agora o comando só sorteia e anuncia. O bônus de cada monstro é um
+  `ApplyStatChangeCommand` seguinte, que a fila só solta depois da
+  animação do dado.
+- Conferido no App (`scratch/v35/gd`): o ATK fica em 1400 durante o dado
+  e muda para 1800 depois.
+
 ## V36 — Contagem e altura das pilhas (0043C980)
 
 <a id="v36"></a>
