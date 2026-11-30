@@ -47,6 +47,8 @@ public sealed record DuelEventView(DuelEventKind Kind, int Side)
     public bool WasFlipped { get; init; }
     /// <summary>For <see cref="DuelEventKind.CardsDrawn"/>: the normal draw of the Draw Phase.</summary>
     public bool DuringDrawPhase { get; init; }
+    /// <summary>For a Special Summon: the zone the monster came from (null: the Fusion Deck).</summary>
+    public CardZone? SummonedFrom { get; init; }
     /// <summary>The card involved, when there is one.</summary>
     public CardInfo? Card { get; init; }
     /// <summary>The monster on the field, for summon and Set events.</summary>

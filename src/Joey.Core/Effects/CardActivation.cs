@@ -312,6 +312,8 @@ public sealed partial class DemoDuel
                     break;
             }
         }
+        if (deferredTriggers.Count > 0 && !EffectPaused)
+            return new(commands, finished => FlushDeferredTriggers(after));
         return new(commands, after is null ? null : finished => after());
     }
 

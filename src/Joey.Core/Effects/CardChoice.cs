@@ -30,12 +30,15 @@ public sealed partial class DemoDuel
     internal void RaiseEvent(DuelEventView e, Card? card = null) => raisedEvents.Add((e, card));
 
     private void RaiseMonsterEvent(DuelEventKind kind, int side, int slot, bool specialSummon = false,
-        bool flipSummon = false)
+        bool flipSummon = false, CardZone? summonedFrom = null)
     {
         if (Monsters[side, slot] is not Card monster) return;
         var view = Monster(side, slot, monster);
         RaiseEvent(new(kind, side)
-            { Card = view.Card, Monster = view, SpecialSummon = specialSummon, FlipSummon = flipSummon }, monster);
+        {
+            Card = view.Card, Monster = view, SpecialSummon = specialSummon, FlipSummon = flipSummon,
+            SummonedFrom = summonedFrom,
+        }, monster);
     }
 
     internal void OfferRaisedEvents(IActionCommandSink followups)
@@ -64,12 +67,38 @@ public sealed partial class DemoDuel
             foreach (var (watcher, at) in EventWatchers())
             {
                 var watching = CardRegistry.For(watcher.Id).OnDuelEvent(ActivationContext(watcher, at.Side, at), e).GetEnumerator();
-                followups.ScheduleContinuation(start => TryResolveCardTarget(at, out _, out _)
-                    ? RunSteps(watcher, watching) : new([]));
+                followups.ScheduleContinuation(start => RunTrigger(watcher, at, watching));
             }
             // No native response window is known for a Life Point gain; only face-up cards hear it.
             if (e.Kind != DuelEventKind.LifePointsGained) OfferEventResponses(e, followups);
         }
+    }
+
+    // Triggers of face-up cards that found another effect paused for a choice: they run once
+    // that effect has finished, not in the middle of it.
+    private readonly List<(Card Card, CardTarget At, IEnumerator<EffectStep> Steps)> deferredTriggers = [];
+
+    private bool EffectPaused => PendingCardSelection is not null || PendingCardChoice is not null;
+
+    private ActionContinuationStep RunTrigger(Card watcher, CardTarget at, IEnumerator<EffectStep> steps,
+        Func<ActionContinuationStep>? after = null)
+    {
+        if (EffectPaused)
+        {
+            deferredTriggers.Add((watcher, at, steps));
+            return after?.Invoke() ?? new([]);
+        }
+        return TryResolveCardTarget(at, out _, out _) ? RunSteps(watcher, steps, after) : after?.Invoke() ?? new([]);
+    }
+
+    private ActionContinuationStep FlushDeferredTriggers(Func<ActionContinuationStep>? after)
+    {
+        var pending = new Queue<(Card Card, CardTarget At, IEnumerator<EffectStep> Steps)>(deferredTriggers);
+        deferredTriggers.Clear();
+        ActionContinuationStep Next() => pending.TryDequeue(out var trigger)
+            ? RunTrigger(trigger.Card, trigger.At, trigger.Steps, Next)
+            : after?.Invoke() ?? new([]);
+        return Next();
     }
 
     private List<(Card Card, CardTarget At)> EventWatchers()

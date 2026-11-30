@@ -398,7 +398,7 @@ public sealed partial class DemoDuel
         foreach (var candidate in cost)
             banished[owner].Add(candidate.Card);
         hands[owner].RemoveAt(handIndex);
-        PlaceSelectedMonster(owner, zone, expectedHandCard, false, defense);
+        PlaceSelectedMonster(owner, zone, expectedHandCard, false, defense, from: Joey.Cards.CardZone.Hand);
         message = $"{expectedHandCard.Name}: banished {cost.Count} Graveyard monsters and Special Summoned.";
         return true;
     }
@@ -770,7 +770,7 @@ public sealed partial class DemoDuel
 
 
     private void PlaceSelectedMonster(int owner, int zone, Card card, bool faceDownDefense, bool faceUpDefense = false,
-        IReadOnlyList<Card>? fusionMaterials = null)
+        IReadOnlyList<Card>? fusionMaterials = null, Joey.Cards.CardZone? from = null)
     {
         Monsters[owner, zone] = card;
         MonsterFaceDown[owner, zone] = faceDownDefense;
@@ -780,7 +780,7 @@ public sealed partial class DemoDuel
         attackDeclarations[owner, zone] = 0;
         MonsterSummonTurn[owner, zone] = Turn;
         MonsterSpecialSummoned?.Invoke(new(owner, zone, card, faceDownDefense, faceUpDefense) { FusionMaterials = fusionMaterials });
-        RaiseMonsterEvent(DuelEventKind.MonsterSummoned, owner, zone, specialSummon: true);
+        RaiseMonsterEvent(DuelEventKind.MonsterSummoned, owner, zone, specialSummon: true, summonedFrom: from);
     }
 
 

@@ -1446,7 +1446,13 @@ public sealed partial class DemoDuel
             else return new(CommandOutcome.Rejected, "Unsupported Special Summon source.");
 
             // Position is supplied by the admitted effect. No generic summon response is introduced here.
-            duel.PlaceSelectedMonster(summon.Side, summon.Slot, card, summon.FaceDownDefense, summon.FaceUpDefense);
+            duel.PlaceSelectedMonster(summon.Side, summon.Slot, card, summon.FaceDownDefense, summon.FaceUpDefense,
+                from: summon.Source.Zone switch
+                {
+                    DuelZone.Hand => Joey.Cards.CardZone.Hand,
+                    DuelZone.Graveyard => Joey.Cards.CardZone.Graveyard,
+                    _ => Joey.Cards.CardZone.Deck,
+                });
             if (reservedDeckSearch.Contains(summon.Source)) deckSearchMoved = true;
             return new(CommandOutcome.Applied);
         }

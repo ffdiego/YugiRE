@@ -3816,6 +3816,25 @@
       "limitations": [
         "Card class on OnDuelEvent with the CardsDrawn event (the Draw Phase draw included), once per draw. App capture scratch/c06/draws on 2026-11-30 (Pot of Greed, then Upstart Goblin); no native comparison."
       ]
+    },
+    {
+      "id": "spell.event.card-of-safe-return",
+      "kind": "Spell",
+      "subtype": "Continuous",
+      "mechanics": [
+        "Optional draw 1 when a monster is Special Summoned from its controller's Graveyard"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1429
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/CardOfSafeReturn.cs",
+        "src/Joey.Core/Effects/CardChoice.cs"
+      ],
+      "limitations": [
+        "Card class on OnDuelEvent with the event's SummonedFrom zone and an optional confirmation (0xFA). A trigger that finds another effect paused for a choice runs once that effect has finished. App capture scratch/c06/safe on 2026-11-30 (The Shallow Grave); no native comparison."
+      ]
     }
   ]
 }
