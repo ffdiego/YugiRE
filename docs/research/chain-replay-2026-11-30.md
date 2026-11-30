@@ -41,7 +41,13 @@ of Safe Return pergunta e compra 1, Appropriate compra 2 duas vezes.
 
 - **Igual:** o resultado (lado 1 +2 cartas, lado 0 +4), a ordem das compras e a ordem
   Revival Jam → Time Machine → Card of Safe Return → Appropriate.
-- **Diferente:** no Joey os gatilhos simultâneos (as duas Card of Safe Return; os dois
-  pagamentos de Appropriate) entram juntos numa corrente e resolvem LIFO; no YugiRE cada
-  gatilho de carta face-up pergunta e resolve antes do próximo. Para estas cartas o
-  resultado não muda; a apresentação de elos (números de corrente) sim.
+- **Corrigido no mesmo dia:** os gatilhos de cartas face-up que disparam juntos (ou
+  enquanto uma corrente está aberta ou um efeito espera escolha) formam uma corrente
+  quando ela termina; o jogador do turno liga primeiro. A pergunta opcional da Card of
+  Safe Return é feita ao entrar na corrente; recusada, a carta não vira elo. Uma carta
+  que ouviu dois eventos vira dois elos. Recaptura `scratch/c06/r13`/`r13v`: corrente de
+  2 Card of Safe Return (as duas perguntas antes das compras, LIFO), depois corrente de 2
+  Appropriate, com os marcadores CHAIN LINK.
+- **Ainda diferente / não verificado:** os dois marcadores de Appropriate se sobrepõem
+  na mesma carta; a ordem entre gatilhos dos dois jogadores num mesmo evento é hipótese
+  (regra da época), não observada no replay.

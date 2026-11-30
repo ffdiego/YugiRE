@@ -11,7 +11,7 @@ public sealed class CardOfSafeReturn : SpellCard
     {
         if (e is not { Kind: DuelEventKind.MonsterSummoned, SpecialSummon: true, SummonedFrom: CardZone.Graveyard } ||
             e.Side != ctx.Owner || ctx.Board.DeckCount(ctx.Owner) == 0) yield break;
-        var draw = ctx.Confirm();
+        var draw = ctx.Confirm().OnActivation(); // asked when it joins the chain (replay 30/11)
         yield return draw;
         if (draw.Accepted) yield return ctx.Draw(ctx.Owner);
     }

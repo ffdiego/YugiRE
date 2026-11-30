@@ -657,8 +657,8 @@ de ação.
   `scratch/replays/` sem versionar.
 - Replay de correntes do mantenedor lido em
   [chain-replay-2026-11-30](../research/chain-replay-2026-11-30.md): resultado e ordem
-  iguais no YugiRE; gatilhos simultâneos de cartas face-up ainda resolvem um a um, não
-  como corrente LIFO (próximo passo de A10).
+  iguais no YugiRE. Gatilhos de cartas face-up que disparam juntos formam uma corrente
+  (LIFO) quando a corrente aberta termina; uma carta que ouviu dois eventos vira dois elos.
 - Evento `CardsDrawn` (dlg 0xC5/0xC6), um por compra (não por carta), com
   `DuringDrawPhase`; marcado por `CardsDrawnCommand` no fim de cada compra de efeito. A
   janela de resposta da compra só oferece cartas que respondem a ela (não toda Armadilha

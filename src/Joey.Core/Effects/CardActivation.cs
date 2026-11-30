@@ -313,7 +313,7 @@ public sealed partial class DemoDuel
                     break;
             }
         }
-        if (deferredTriggers.Count > 0 && !EffectPaused)
+        if (deferredTriggers.Count > 0 && !TriggersWait)
             return new(commands, finished => FlushDeferredTriggers(after));
         return new(commands, after is null ? null : finished => after());
     }
@@ -787,6 +787,21 @@ public sealed partial class DemoDuel
             });
         }
 
+        /// <summary>
+        /// Face-up cards that trigger together become links in turn; an optional effect its
+        /// player declines on activation leaves the chain. Then the chain question is asked.
+        /// </summary>
+        public ActionContinuationStep BeginTriggers(DemoDuel duel,
+            IReadOnlyList<(CardTarget At, Card Card, Func<IEnumerable<EffectStep>> Steps)> triggers, int next = 0)
+        {
+            if (next < triggers.Count)
+            {
+                var (at, card, effect) = triggers[next];
+                return Link(duel, at, card, () => BeginTriggers(duel, triggers, next + 1), effect);
+            }
+            return links.Count == 0 ? Resolve(duel, -1) : Ask(duel, opponent: true);
+        }
+
         /// <summary>Start from a card already activated as the first link (Main Phase activation).</summary>
         public ActionContinuationStep Begin(DemoDuel duel, CardTarget link, Card card) =>
             Link(duel, link, card, () => Ask(duel, opponent: true));
@@ -794,17 +809,28 @@ public sealed partial class DemoDuel
         // A new link performs its leading OnActivation steps (targets, costs) now, before
         // the chain question; the rest waits for its resolution. A card without them is
         // read only when it resolves, so it sees the field as it is then.
-        private ActionContinuationStep Link(DemoDuel duel, CardTarget link, Card card, Func<ActionContinuationStep> then)
+        // A link's own steps (a card triggered twice answers two events); default: the chain's.
+        private readonly List<Func<IEnumerable<EffectStep>>?> linkSteps = [];
+
+        private ActionContinuationStep Link(DemoDuel duel, CardTarget link, Card card, Func<ActionContinuationStep> then,
+            Func<IEnumerable<EffectStep>>? own = null)
         {
             int index = links.Count;
             links.Add((link, card, null));
+            linkSteps.Add(own);
             // A chain opened while another resolves (an event during its effect) hands back to it.
             if (!ReferenceEquals(duel.openChain, this)) (outer, duel.openChain) = (duel.openChain, this);
-            var effect = steps(card, link).GetEnumerator();
+            var effect = (own?.Invoke() ?? steps(card, link)).GetEnumerator();
             if (!effect.MoveNext() || !effect.Current.AtActivation) return then();
             var activation = new ActivationSteps(effect);
             return duel.RunSteps(card, activation, () =>
             {
+                if (activation.Ran.OfType<Confirm>().Any(confirm => !confirm.Accepted))
+                {
+                    links.RemoveAt(index); // "use the effect?" declined: it never became a link
+                    linkSteps.RemoveAt(index);
+                    return then();
+                }
                 links[index] = (link, card, activation.Rest);
                 targets[index] = [.. activation.Ran.OfType<ChooseMonster>().Select(pick => pick.Chosen).OfType<FieldMonster>()];
                 return then();
@@ -844,7 +870,9 @@ public sealed partial class DemoDuel
             {
                 foreach (var (target, _, _) in links) duel.chainLinks.Remove(target);
                 if (ReferenceEquals(duel.openChain, this)) duel.openChain = outer;
-                return after?.Invoke() ?? new([]);
+                // Triggers that waited for this chain now form the next one.
+                return duel.deferredTriggers.Count > 0 && !duel.TriggersWait
+                    ? duel.FlushDeferredTriggers(after) : after?.Invoke() ?? new([]);
             }
             var (link, card, rest) = links[index];
             if (links.Count >= 2 && !released.Contains(index))
@@ -855,7 +883,7 @@ public sealed partial class DemoDuel
             }
             // A negated link does nothing; its card was destroyed when negated.
             var effect = negated.Contains(index) ? Enumerable.Empty<EffectStep>().GetEnumerator()
-                : rest ?? steps(card, link).GetEnumerator();
+                : rest ?? (linkSteps[index]?.Invoke() ?? steps(card, link)).GetEnumerator();
             return duel.RunSteps(card, effect, () =>
                 !duel.GameOver && link.Zone != DuelZone.Monster && !card.IsContinuous &&
                 duel.TryResolveCardTarget(link, out _, out _)
