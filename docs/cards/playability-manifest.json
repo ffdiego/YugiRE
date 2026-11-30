@@ -3413,6 +3413,60 @@
       "limitations": [
         "Card class in Joey.Cards (A10). Activation only needs a monster in the caster's Graveyard; a player without one or without a free zone skips. App capture scratch/c06/box on 2026-11-30; no native comparison."
       ]
+    },
+    {
+      "id": "spell.soul-release",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "mechanics": [
+        "Banish up to 5 cards from either Graveyard"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1024
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/SoulRelease.cs"
+      ],
+      "limitations": [
+        "Card class in Joey.Cards (A10). Picks are made on resolution: the opponent's Graveyard first (at least 1 when it has cards), then optionally the rest from your own. App capture scratch/c06/misc on 2026-11-30; no native comparison."
+      ]
+    },
+    {
+      "id": "spell.insect-imitation",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "mechanics": [
+        "Tribute 1 own monster (cost), Special Summon an Insect 1 Level higher from the Deck, shuffle"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1318
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/InsectImitation.cs"
+      ],
+      "limitations": [
+        "Card class in Joey.Cards (A10). Activation does not check the hidden Deck; with no match nothing is summoned. The CPU does not play it. App capture scratch/c06/misc on 2026-11-30; no native comparison."
+      ]
+    },
+    {
+      "id": "spell.shield-and-sword",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "mechanics": [
+        "Swap the original ATK and DEF of every face-up monster until the end of the turn"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        967
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/ShieldAndSword.cs"
+      ],
+      "limitations": [
+        "Card class in Joey.Cards (A10). Modeled as an end-of-turn change by the difference of the original values, so other modifiers stay on top; covers monsters face-up on resolution. App capture scratch/c06/misc on 2026-11-30; no native comparison."
+      ]
     }
   ]
 }
