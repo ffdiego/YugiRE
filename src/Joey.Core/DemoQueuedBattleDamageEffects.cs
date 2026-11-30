@@ -24,7 +24,7 @@ public sealed partial class DemoDuel
     private void EnqueueDirectBattleDamage(Card source, int controller, int damage, IActionBatchSink queue)
     {
         if (damage <= 0) return;
-        queue.EnqueueBatch([new DamageCommand(1 - controller, damage), .. BattleEffectAfterDamage(source, controller, damage)]);
+        queue.EnqueueBatch([new DamageCommand(1 - controller, damage) { Battle = true, DirectAttack = true }, .. BattleEffectAfterDamage(source, controller, damage)]);
     }
 
     private sealed partial class PrimitiveActionExecutor

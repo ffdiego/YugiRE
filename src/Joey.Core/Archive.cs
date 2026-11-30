@@ -84,6 +84,17 @@ public record Card(int Index, ushort Id, string Name, string Description, uint P
     public int Attack => (int)((Properties >> 9) & 511) * 10;
     public int Defense => (int)(Properties & 511) * 10;
     public int Level => (int)((Properties >> 25) & 15);
+    // 00402700: bits 17-19 of a Spell (22) or Trap (21); 1 Counter, 2 Field, 3 Equip,
+    // 4 Continuous, 5 Quick-Play, 6 Ritual, 0 Normal.
+    public int SpellSubtype => ClassCode is 21 or 22 ? (int)((Properties >> 17) & 7) : 0;
+    public bool IsQuickPlay => ClassCode == 22 && SpellSubtype == 5;
+
+    /// <summary>
+    /// Spell Speed (0057E0C0): Counter Traps 3, other Traps and Quick-Play Spells 2,
+    /// other Spells 1. Monsters are 1 here; the native speed-2 monsters (0x39, 0x172-0x174,
+    /// 0x5F5, 0x76D) have no card class yet.
+    /// </summary>
+    public int ChainSpeed => ClassCode == 21 ? SpellSubtype == 1 ? 3 : 2 : IsQuickPlay ? 2 : 1;
 }
 
 public static class Catalog

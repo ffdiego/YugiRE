@@ -9,6 +9,7 @@ internal static class CardActivationChecks
     private const ushort BurnOnDamage = 1304, HealOnDamage = 1140;    // EventResponseTrap classes (DamageTaken)
     private const ushort DestroyOnLoss = 1301;                        // EventResponseTrap with a choice (monster to GY)
     private const ushort RevealOnSet = 1325, WipeCopiesOnSummon = 969; // EventResponseTrap on Set / summon
+    private const ushort QuickHeal = 1179;                            // EventResponseSpell (direct damage)
 
     private static Card Trap(ushort id) => new(id, id, $"Trap {id}", "", 21u << 20);
     private static Card Monster(ushort id, int attack = 1000) =>
@@ -153,7 +154,7 @@ internal static class CardActivationChecks
         var heals = executed.OfType<HealCommand>().Select(heal => heal.Amount).ToList();
         int firstHeal = executed.FindIndex(command => command is HealCommand);
         int firstPaid = executed.FindIndex(command => command is SendToGraveyardCommand);
-        check(questions.Count == 2 && questions[0].Prompt?.Event == ActivationPromptEvent.Damage &&
+        check(questions.Count == 2 && questions[0].Prompt?.Event == ActivationPromptEvent.BattleDamage &&
               questions[1].Prompt is { Event: ActivationPromptEvent.ChainLink, Actor: 0, ChainedTo.Id: HealOnDamage } &&
               questions[1].Choices?.Count == 1 && bothFaceUp && firstHeal < firstPaid &&
               heals.SequenceEqual([1000, 1500]) && chained.Graveyard(0).Count == 2 && chained.Life[0] == 9500,
@@ -162,6 +163,27 @@ internal static class CardActivationChecks
               executed.OfType<ReleaseChainLinkCommand>().Select(release => release.Number).SequenceEqual([2, 1]) &&
               executed.FindIndex(command => command is ReleaseChainLinkCommand) < firstHeal,
             "V23 chain: the closed chain shows both numbers once, then releases the top link before each resolution");
+
+        // A Quick-Play Spell (data subtype 5) in the attacker's hand answers its own
+        // direct damage: it is placed face-up as the link, then paid after resolving.
+        var quick = DemoDuel.FromPartialObservation(1, [new(QuickHeal, QuickHeal, "Quick", "", (22u << 20) | (5u << 17))],
+            Slots(), Slots(Monster(40, 1000)), 8000, checkpoint: new DuelCheckpoint(2, DemoPhase.Battle));
+        quick.TryQueueAttack(0, -1, out _, ActionOrigin.Test);
+        bool placed = false;
+        int quickAsked = 0;
+        for (int tick = 0; tick < 200 && quick.Actions.IsBusy; tick++)
+        {
+            if (quick.Actions.PendingDecision is { Kind: EffectDecisionKind.ActivateCard } offer)
+            {
+                quickAsked++;
+                quick.Actions.SubmitDecision(offer.Id, EffectDecisionAnswer.Accept);
+            }
+            placed |= Enumerable.Range(0, 5).Any(z => quick.Spells[1, z]?.Id == QuickHeal && !quick.SpellFaceDown[1, z]);
+            quick.Actions.Tick();
+        }
+        check(quickAsked == 1 && placed && quick.HandFor(1).Count == 0 && quick.Graveyard(1).Single().Id == QuickHeal &&
+              quick.Life[0] == 7000 && quick.Life[1] == 9000,
+            "C06 quick-play: a hand Quick-Play answers the event as a face-up link and is paid after resolving");
 
         var declined = AttackFixture(HealOnDamage, Slots());
         declined.TryQueueAttack(0, -1, out _, ActionOrigin.Test);

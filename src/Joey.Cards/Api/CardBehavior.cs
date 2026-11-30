@@ -90,12 +90,34 @@ public abstract class AttackResponseTrap : TrapCard
     public abstract IEnumerable<EffectStep> OnOpponentAttack(EffectContext ctx, AttackView attack);
 }
 
+/// <summary>A card activated only in response to a duel event (the native "activate a card?" prompt).</summary>
+public interface IEventResponse
+{
+    bool RespondsTo(EffectContext ctx, DuelEventView e);
+
+    IEnumerable<EffectStep> OnEvent(EffectContext ctx, DuelEventView e);
+}
+
 /// <summary>
 /// A Trap activated in response to a duel event (the native "activate a card?"
 /// prompt). The engine asks its owner after the event; on yes the card is paid
 /// and its steps run.
 /// </summary>
-public abstract class EventResponseTrap : TrapCard
+public abstract class EventResponseTrap : TrapCard, IEventResponse
+{
+    public sealed override bool CanActivate(EffectContext ctx) => false;
+
+    public abstract bool RespondsTo(EffectContext ctx, DuelEventView e);
+
+    public abstract IEnumerable<EffectStep> OnEvent(EffectContext ctx, DuelEventView e);
+}
+
+/// <summary>
+/// A Quick-Play Spell (subtype 5 in the card data) activated only in response to a
+/// duel event: from the hand in its owner's turn, or Set from an earlier turn. Like
+/// a Trap, it becomes a chain link and the other player may chain to it.
+/// </summary>
+public abstract class EventResponseSpell : SpellCard, IEventResponse
 {
     public sealed override bool CanActivate(EffectContext ctx) => false;
 

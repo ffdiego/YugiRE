@@ -98,7 +98,9 @@ public sealed partial class DemoDuel
                 destination = DuelZone.SpellTrap; slot = FirstFreeSpellZone(); break;
             case RevealResponseActivationCommand reveal:
                 target = reveal.Source; kind = ActionPresentationKind.Activate;
-                destination = DuelZone.SpellTrap; slot = -1; break;
+                destination = DuelZone.SpellTrap;
+                slot = reveal.Source.Zone == DuelZone.Hand
+                    ? Enumerable.Range(0, 5).FirstOrDefault(z => Spells[reveal.Side, z] is null, -1) : -1; break;
             case SummonCommand summon:
                 target = summon.Source; kind = ActionPresentationKind.Summon;
                 destination = DuelZone.Monster; slot = summon.Slot; break;

@@ -257,9 +257,9 @@ public sealed partial class DemoDuel
         int side = attacker.Target.Side;
         int amount = Math.Min(Math.Abs(difference), ushort.MaxValue);
         if (amount == 0) return [];
-        if (difference < 0) return [new DamageCommand(side, amount) { AffectedCombatantSlot = attacker.Slot }];
+        if (difference < 0) return [new DamageCommand(side, amount) { AffectedCombatantSlot = attacker.Slot, Battle = true }];
         if (!defender.Defense)
-            return [new DamageCommand(defender.Target.Side, amount) { AffectedCombatantSlot = defender.Slot }];
+            return [new DamageCommand(defender.Target.Side, amount) { AffectedCombatantSlot = defender.Slot, Battle = true }];
 
         bool damageDefender = attacker.Card.Id == MadSwordBeast;
         bool damageAttacker = false;
@@ -273,12 +273,12 @@ public sealed partial class DemoDuel
         }
         if (damageDefender && damageAttacker)
             return [
-                new DamageCommand(1 - side, amount) { DeferDuelResult = true },
-                new DamageCommand(side, amount) { DeferDuelResult = true },
+                new DamageCommand(1 - side, amount) { DeferDuelResult = true, Battle = true },
+                new DamageCommand(side, amount) { DeferDuelResult = true, Battle = true },
                 new FinishJointDamageCommand(side)
             ];
-        if (damageDefender) return [new DamageCommand(1 - side, amount)];
-        return damageAttacker ? [new DamageCommand(side, amount)] : [];
+        if (damageDefender) return [new DamageCommand(1 - side, amount) { Battle = true }];
+        return damageAttacker ? [new DamageCommand(side, amount) { Battle = true }] : [];
     }
 
     private BattleCalculationObservation QueuePlainBattleOutcome(BattleReservation a,BattleReservation b,IActionBatchSink queue)

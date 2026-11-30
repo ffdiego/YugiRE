@@ -388,26 +388,68 @@ public sealed partial class DemoDuel
 
     internal bool IsRespondingCard(CardTarget target) => chainLinks.Contains(target);
 
-    /// <summary>The picked Set card turns face-up as a chain link; it is paid after it resolves.</summary>
+    /// <summary>
+    /// The picked Set card turns face-up as a chain link; a Quick-Play Spell from the
+    /// hand is placed face-up in its owner's first free zone. It is paid after it resolves.
+    /// </summary>
     private CommandResult RevealChainLink(CardTarget source)
     {
-        if (!TryResolveCardTarget(source, out int slot, out _) || source.Zone != DuelZone.SpellTrap)
+        revealedLink = null;
+        if (!TryResolveCardTarget(source, out int index, out _))
             return new(CommandOutcome.Skipped, "The picked card is gone.");
-        SpellFaceDown[source.Side, slot] = false;
+        if (source.Zone == DuelZone.Hand)
+        {
+            int slot = Enumerable.Range(0, 5).FirstOrDefault(z => Spells[source.Side, z] is null, -1);
+            if (slot < 0) return new(CommandOutcome.Skipped, "No free Spell & Trap Zone.");
+            CommitContinuousSpellActivation(source.Side, slot, index);
+            if (!TryCaptureCardTarget(source.Side, DuelZone.SpellTrap, slot, out var placed))
+                return new(CommandOutcome.Rejected, "The placed link has no occurrence.");
+            chainLinks.Add(placed);
+            revealedLink = placed;
+            return new(CommandOutcome.Applied);
+        }
+        if (source.Zone != DuelZone.SpellTrap) return new(CommandOutcome.Skipped, "The picked card is gone.");
+        SpellFaceDown[source.Side, index] = false;
         chainLinks.Add(source);
+        revealedLink = source;
         return new(CommandOutcome.Applied);
     }
 
+    // The field occurrence of the last revealed link (a hand card gets a new one).
+    private CardTarget? revealedLink;
+
     private IEnumerable<CardTarget> EventResponders(DuelEventView e)
     {
-        if (AreTrapsSuppressed) yield break;
         for (int side = 0; side < 2; side++)
+        {
+            for (int slot = 0; slot < 5; slot++)
+                if (Spells[side, slot] is { ClassCode: 21 } card && !AreTrapsSuppressed && SpellFaceDown[side, slot] &&
+                    spellSetTurn[side, slot] < Turn && OffersOnEvent(card, side, e) &&
+                    TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var target))
+                    yield return target;
+            foreach (var spell in QuickSpellResponders(side, e))
+                yield return spell;
+        }
+    }
+
+    // Quick-Play Spells answering the event: Set from an earlier turn, or in the hand
+    // of the player whose turn it is with a free zone (gate 00597A00 / 0057E220).
+    private IEnumerable<CardTarget> QuickSpellResponders(int side, DuelEventView e)
+    {
         for (int slot = 0; slot < 5; slot++)
-            if (Spells[side, slot] is { ClassCode: 21 } card && SpellFaceDown[side, slot] &&
-                spellSetTurn[side, slot] < Turn && OffersOnEvent(card, side, e) &&
+            if (Spells[side, slot] is { IsQuickPlay: true } card && SpellFaceDown[side, slot] &&
+                spellSetTurn[side, slot] < Turn && RespondsAsQuickSpell(card, side, e) &&
                 TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var target))
                 yield return target;
+        if (side != ActivePlayer || !Enumerable.Range(0, 5).Any(z => Spells[side, z] is null)) yield break;
+        for (int index = 0; index < hands[side].Count; index++)
+            if (hands[side][index] is { IsQuickPlay: true } card && RespondsAsQuickSpell(card, side, e) &&
+                TryCaptureCardTarget(side, DuelZone.Hand, index, out var target))
+                yield return target;
     }
+
+    private bool RespondsAsQuickSpell(Card card, int side, DuelEventView e) =>
+        CardRegistry.For(card.Id) is EventResponseSpell spell && spell.RespondsTo(ActivationContext(card, side), e);
 
     // Event-response Traps answer their own events. A plain Normal Trap is offered
     // at events in the opponent's turn; in its owner's turn only when they attack
@@ -450,7 +492,7 @@ public sealed partial class DemoDuel
 
     private IEnumerable<EffectStep> EventSteps(Card card, int side, DuelEventView e) => CardRegistry.For(card.Id) switch
     {
-        EventResponseTrap trap => trap.OnEvent(ActivationContext(card, side), e),
+        IEventResponse response => response.OnEvent(ActivationContext(card, side), e),
         CardBehavior trap => trap.OnActivate(ActivationContext(card, side)),
     };
 
@@ -534,7 +576,8 @@ public sealed partial class DemoDuel
             onActivate?.Invoke(card);
             return new([new RevealResponseActivationCommand(picked.Side, picked)], revealed =>
             {
-                if (duel.IsRespondingCard(picked)) links.Add((picked, card));
+                if (duel.revealedLink is { } link && duel.IsRespondingCard(link)) links.Add((link, card));
+                duel.revealedLink = null;
                 return links.Count == 0 ? after?.Invoke() ?? new([]) : Ask(duel, opponent: true);
             });
         }
@@ -545,8 +588,11 @@ public sealed partial class DemoDuel
             int controller = lastTarget.Side;
             int side = opponent ? 1 - controller : controller;
             ActionContinuationStep Pass() => opponent ? Ask(duel, opponent: false) : Close(duel);
+            // 0057E880: a link needs Spell Speed 2 or more and at least that of the last link.
+            int speed = Math.Max(2, last.ChainSpeed);
             var choices = duel.GameOver || links.Count >= MaxLinks ? [] : candidates()
-                .Where(target => target.Side == side && duel.TryResolveCardTarget(target, out _, out _)).ToList();
+                .Where(target => target.Side == side && duel.TryResolveCardTarget(target, out _, out var card) &&
+                    card.ChainSpeed >= speed).ToList();
             if (choices.Count == 0 || !duel.TryResolveCardTarget(choices[0], out _, out var first)) return Pass();
             var request = new PendingEffectDecision(++duel.nextEffectDecisionId, side, first,
                 EffectDecisionKind.ActivateCard, 0, duel.Turn, choices.AsReadOnly(),

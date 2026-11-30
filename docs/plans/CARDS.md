@@ -490,6 +490,40 @@ de ação.
   mão e efeitos de monstro não entram como elos. A ativação na Main Phase
   (`ActivateCardCommand`) ainda paga antes de resolver.
 - Smoke: 60/60 duelos, 1023 ataques.
+
+*Magias rápidas como elos (30/11/2026):*
+- Velocidade e subtipo vêm do DAT, sem ID na engine:
+  - `0057E0C0`: armadilha de contra-ataque 3, outras armadilhas e magias
+    rápidas 2, outras magias 1;
+  - o subtipo é `(Properties >> 17) & 7` (`00402700`): 1 contra-ataque,
+    2 campo, 3 equipamento, 4 contínua, 5 rápida, 6 ritual;
+  - expostos em `Card.SpellSubtype`, `IsQuickPlay` e `ChainSpeed`.
+- Elos: `0057E880` exige velocidade 2 ou mais e pelo menos a do último elo.
+  Hoje isso só pesa para as armadilhas de contra-ataque, que ainda não têm
+  classe.
+- Magias rápidas do Joey: MST, Offerings to the Doomed, Sebek's Blessing,
+  Multiply, Graceful Dice, De-Fusion, Limiter Removal e Scapegoat. Monstros de
+  velocidade 2 no original: 0x39, 0x172–0x174, 0x5F5 e 0x76D; só o
+  Maryokutai (0x5F5) está no conjunto do Joey, e ainda está pendente.
+- `EventResponseSpell` (API de cartas): magia rápida que responde a um evento,
+  com a mesma interface `IEventResponse` das armadilhas de evento.
+  - A janela oferece a carta Set num turno anterior, ou da mão para o jogador
+    da vez com zona livre (`0057E220`).
+  - Da mão, `RevealResponseActivationCommand` a põe face-up na primeira zona
+    livre como elo; ela vai ao cemitério depois de resolver.
+  - O outro jogador pode encadear.
+- Primeira carta: Sebek's Blessing (1179). O evento de dano agora diz se foi
+  de batalha e de ataque direto (`ByBattle`, `DirectAttack`); a pergunta usa o
+  texto de dano de batalha.
+- Captura do App: ataque direto de 1400 → pergunta → a carta sai da mão para a
+  zona com "Spell activated" e o brilho → +1400 → cemitério.
+- Pendente:
+  - ativação na Main Phase como elo: hoje `ActivateCardCommand` paga antes e
+    não abre corrente;
+  - MST e as outras magias rápidas, que seguem no caminho legado;
+  - alvo escolhido na ativação: hoje os passos rodam na resolução;
+  - efeitos de monstro como elos (Maryokutai).
+- Smoke: 60/60 duelos, 1033 ataques.
 ## C07 — Gatilhos de cemitério/batalha e refinamento de FLIP
 
 <a id="c07"></a>

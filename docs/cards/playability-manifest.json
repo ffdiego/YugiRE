@@ -3212,6 +3212,25 @@
       ]
     },
     {
+      "id": "spell.quick-play.direct-damage-heal",
+      "kind": "Spell",
+      "subtype": "Quick-Play",
+      "mechanics": [
+        "When the owner's monster inflicts direct attack damage: gain that much Life Points"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1179
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/SebeksBlessing.cs",
+        "src/Joey.Core/Effects/CardActivation.cs"
+      ],
+      "limitations": [
+        "Event-response window after direct battle damage, from the hand in the owner's turn (placed face-up as a chain link) or Set from an earlier turn. The opponent may chain. Card class in Joey.Cards (A10); no native comparison."
+      ]
+    },
+    {
       "id": "trap.summon-event-wipe-copies",
       "kind": "Trap",
       "subtype": "Normal",

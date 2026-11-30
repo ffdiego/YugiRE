@@ -96,6 +96,9 @@ public sealed record DamageCommand(int Side, int Amount) : DuelCommand(Side)
 {
     public int? AffectedCombatantSlot { get; internal init; }
     internal bool DeferDuelResult { get; init; }
+    /// <summary>Battle damage (0xB9), and whether it came from a direct attack.</summary>
+    internal bool Battle { get; init; }
+    internal bool DirectAttack { get; init; }
 }
 internal sealed record FinishJointDamageCommand(int Side) : DuelCommand(Side);
 public sealed record HealCommand(int Side, int Amount) : DuelCommand(Side);
@@ -221,7 +224,7 @@ internal static class DuelCommandValidation
                 Target(stat.Target, stat.Target.Side, DuelZone.Monster);
                 break;
             case RevealResponseActivationCommand reveal:
-                Target(reveal.Source, reveal.Side, DuelZone.SpellTrap);
+                Target(reveal.Source, reveal.Side, DuelZone.SpellTrap, DuelZone.Hand);
                 break;
             case LabResetSummonCommand { ExpectedTurn: > 0 }:
                 break;

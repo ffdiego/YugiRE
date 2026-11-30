@@ -32,6 +32,8 @@ public sealed record DuelEventView(DuelEventKind Kind, int Side)
 {
     public int Amount { get; init; }
     public bool ByBattle { get; init; }
+    /// <summary>Battle damage from a direct attack.</summary>
+    public bool DirectAttack { get; init; }
     public bool SpecialSummon { get; init; }
     /// <summary>A summon event that was a Flip Summon.</summary>
     public bool FlipSummon { get; init; }
