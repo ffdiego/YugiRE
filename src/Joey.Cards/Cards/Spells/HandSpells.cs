@@ -92,3 +92,19 @@ public sealed class FusionSage : SpellCard
         yield return ctx.ShuffleDeck(ctx.Owner);
     }
 }
+
+// "Look at your opponent's hand, then select 1 card and return it to his/her Deck. The Deck is then shuffled."
+[CardId(1077)]
+public sealed class TheForcefulSentry : SpellCard
+{
+    public override bool CanActivate(EffectContext ctx) => ctx.Board.HandCount(ctx.Opponent) > 0;
+
+    public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
+    {
+        var pick = new ChooseFromZone(ctx.Owner, ctx.Opponent, CardZone.Hand, _ => true, 1, 1,
+            card => card.IsMonster ? card.Attack : 2500);
+        yield return pick;
+        foreach (var card in pick.Chosen) yield return ctx.ReturnHandCardToDeck(card);
+        yield return ctx.ShuffleDeck(ctx.Opponent);
+    }
+}

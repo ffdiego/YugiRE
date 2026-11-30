@@ -625,7 +625,8 @@ de ação.
   primeiro atacante). Teste "C06 attack restriction"; capturas `scratch/c06/peaceA|B`.
 - Magias de mão viraram classes (`HandSpells.cs`): Card Destruction, Graceful Charity,
   Confiscation, Delinquent Duo (passo novo `DiscardRandomFromHand`) e Fusion Sage.
-  Sai do legado; The Forceful Sentry segue legado (falta devolver carta da mão ao Deck).
+  The Forceful Sentry também (passo `ReturnHandCardToDeck`); a família legada de
+  manipulação de mão não tem mais cartas ativas.
 - Pendente:
   - as outras magias rápidas, que seguem no caminho legado;
   - efeitos de monstro como elos (Maryokutai);

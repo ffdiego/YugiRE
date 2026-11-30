@@ -173,9 +173,10 @@ public sealed partial class DemoDuel
 
         private CommandResult ReturnHandToDeck(CardTarget target)
         {
-            if (handManipulation is not { Effect.Kind: HandManipulationKind.OpponentChosenReturn } batch ||
-                batch.Affected != target.Side || target.Zone != DuelZone.Hand ||
-                !duel.TryResolveCardTarget(target,out int index,out var card))
+            // A legacy batch reserves its return; a card class's step needs none.
+            if (handManipulation is { } batch &&
+                (batch.Effect.Kind != HandManipulationKind.OpponentChosenReturn || batch.Affected != target.Side) ||
+                target.Zone != DuelZone.Hand || !duel.TryResolveCardTarget(target,out int index,out var card))
                 return new(CommandOutcome.Rejected,"No reserved hand return.");
             duel.hands[target.Side].RemoveAt(index);
             duel.decks[target.Side].Enqueue(card);

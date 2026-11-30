@@ -419,6 +419,10 @@ public sealed partial class DemoDuel
                 return openChain?.Negate(this, negate.Link) ?? [];
             case Joey.Cards.Discard discard:
                 return PlanDiscard(discard.Card);
+            case ReturnHandCardToDeck back:
+                return back.Card.Zone == CardZone.Hand &&
+                    TryCaptureCardTarget(back.Card.Side, DuelZone.Hand, back.Card.Index, out var handCard)
+                    ? [new ReturnToDeckCommand(back.Card.Side, handCard)] : [];
             case ChangeStats stats:
                 return TryCaptureCardTarget(stats.Monster.Side, DuelZone.Monster, stats.Monster.Slot, out var statTarget)
                     ? [new ApplyStatChangeCommand(stats.Monster.Side, statTarget, stats.Attack, stats.Defense, stats.UntilEndOfTurn)]

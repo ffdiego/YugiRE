@@ -2954,14 +2954,10 @@
         "Shared queued Hand → Graveyard/Deck selection, tracked occurrence and chooser distinct from affected side"
       ],
       "evidence": [
-        "src/Joey.Cards/Data/HandManipulationEffects.cs",
-        "src/Joey.Core/DemoQueuedHandManipulation.cs",
-        "src/Joey.Core/DemoActionQueue.cs",
-        "src/Joey.Core/DemoQueuedHandSelection.cs",
-        "src/Joey.App/CardSelectionScreen.cs"
+        "src/Joey.Cards/Cards/Spells/HandSpells.cs"
       ],
       "limitations": [
-        "Bounded no-chain sandbox; LP cost uses existing LP decrease primitive, RNG is seeded C# not native-equivalent, visual list is provisional. No native differential validation."
+        "Card class in Joey.Cards (A10) with the generic ReturnHandCardToDeck step and a shuffle. App capture scratch/c06/sentry on 2026-11-30; no native comparison."
       ]
     },
     {
