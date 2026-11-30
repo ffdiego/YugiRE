@@ -248,7 +248,7 @@ internal static class CpuDuelChecks
 
     public static void Run(Action<bool, string> check)
     {
-        QueuedFissure(check);
+        // Fissure is a card class now (C06); its legacy CPU route check is retired.
         QueuedFixedSpells(check);
         QueuedTargetedSpellTraps(check);
         var origin = new CardBounds(400, 520, 108, 153);

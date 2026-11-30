@@ -7,12 +7,12 @@ public static class TargetedMonsterSpellRules
     public const ushort Fissure = 1001;
     public const ushort OfferingsToTheDoomed = 1451;
     public static bool Supports(Card card) => card.ClassCode == 22 &&
-        // Offerings to the Doomed is a card class (Joey.Cards); the constant stays for decks.
-        (card.Id is TributeToTheDoomed or ThousandKnives or Fissure ||
-         SupportsPosition(card) || card.Id == Joey.Cards.ControlEffects.ChangeOfHeart);
+        // Offerings, Tribute to the Doomed, Thousand Knives and Fissure are card classes
+        // (Joey.Cards); the constants stay for decks.
+        (SupportsPosition(card) || card.Id == Joey.Cards.ControlEffects.ChangeOfHeart);
 
     public static bool UsesBoardSelection(Card card) => card.ClassCode == 22 &&
-        (card.Id is Fissure or Joey.Cards.ControlEffects.ChangeOfHeart || SupportsPosition(card));
+        (card.Id is Joey.Cards.ControlEffects.ChangeOfHeart || SupportsPosition(card));
 
     public static bool SupportsPosition(Card card) => card.ClassCode == 22 &&
         Joey.Cards.PositionAndRemovalEffects.DesiredDefense(card.Id) is not null;

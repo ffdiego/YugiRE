@@ -584,6 +584,9 @@ de ação.
     e em teste de infraestrutura.
   - Limite: só magias com classe abrem corrente; as rotas legadas não podem ser
     respondidas.
+- Tribute to the Doomed (1023), Thousand Knives (1211) e Fissure (1001)
+  viraram classes e saíram de `TargetedMonsterSpellRules`; o teste de CPU do
+  Fissure pela rota antiga foi retirado.
 - Pendente:
   - as outras magias rápidas, que seguem no caminho legado;
   - efeitos de monstro como elos (Maryokutai);

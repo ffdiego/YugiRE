@@ -2257,15 +2257,12 @@
         "DiscardCommand then source spend; resolve only if both succeeded; DestroyCommand with existing linked consequences"
       ],
       "evidence": [
-        "src/Joey.Core/DemoQueuedTargetedMonsterSpells.cs",
-        "src/Joey.Core/DemoActionQueue.cs",
-        "src/Joey.Core/DuelCommands.cs",
-        "src/tests/Joey.Tests/QueuedMonsterWipeChecks.cs",
+        "src/Joey.Cards/Cards/Spells/MonsterDestructionSpells.cs",
+        "src/Joey.Core/Effects/CardActivation.cs",
         "docs/cards/c02-tribute-to-the-doomed.md"
       ],
       "limitations": [
-        "Bounded headless scope after CI; interactive selection/console/CPU, general chains, discard replacement/trigger rules and native target protection not modeled.",
-        "Native P074 preparation, primary and target preparation bodies available, candidate/availability absent; no native comparison."
+        "Card class in Joey.Cards (A10): activates as a chain link and can be answered (Counter Traps). Tribute to the Doomed: the discard and the monster are picked on activation (OnActivation). App capture scratch/c06/ttd on 2026-11-30; no native comparison."
       ]
     },
     {
@@ -2281,16 +2278,13 @@
         "Spend source without discard; reuse targeted destruction and linked cleanup"
       ],
       "evidence": [
-        "src/Joey.Core/DemoQueuedTargetedMonsterSpells.cs",
-        "src/Joey.Core/DemoActionQueue.cs",
-        "src/Joey.Core/DuelCommands.cs",
-        "src/tests/Joey.Tests/QueuedMonsterWipeChecks.cs",
+        "src/Joey.Cards/Cards/Spells/MonsterDestructionSpells.cs",
+        "src/Joey.Core/Effects/CardActivation.cs",
         "docs/cards/c02-thousand-knives.md",
         "docs/research/card-static-sweep/14-monstros-normais.jsonl"
       ],
       "limitations": [
-        "Bounded headless sandbox after CI; UI/CPU, general chains and native target protection pending.",
-        "Native primary 00585C80 shared with Tribute; availability 00581F40 and candidate 0057B680 absent in v2; no native comparison."
+        "Card class in Joey.Cards (A10): activates as a chain link and can be answered (Counter Traps). Thousand Knives: needs a face-up \"Dark Magician\" (by name); the monster is picked on activation. App capture scratch/c06/ttd on 2026-11-30; no native comparison."
       ]
     },
     {
@@ -2306,14 +2300,12 @@
         "Unique minimum automatic, tied minimum explicit occurrence choice, revalidate criterion and reuse destruction"
       ],
       "evidence": [
-        "src/Joey.Core/DemoQueuedTargetedMonsterSpells.cs",
-        "src/Joey.Core/DemoActionQueue.cs",
-        "src/tests/Joey.Tests/QueuedMonsterWipeChecks.cs",
+        "src/Joey.Cards/Cards/Spells/MonsterDestructionSpells.cs",
+        "src/Joey.Core/Effects/CardActivation.cs",
         "docs/cards/c02-fissure.md"
       ],
       "limitations": [
-        "Bounded non-chain sandbox after CI; explicit tie choice supplied before spend rather than native resolution UI; no retarget on stale fixture. UI/CPU and native comparison pending.",
-        "P114 candidate and primary bodies absent in cumulative v2; native tie/selection timing not established."
+        "Card class in Joey.Cards (A10): activates as a chain link and can be answered (Counter Traps). Fissure: not a target; the lowest-ATK face-up monster is found on resolution, the player picks among ties. App capture scratch/c06/ttd on 2026-11-30; no native comparison."
       ]
     },
     {
