@@ -359,7 +359,10 @@ static partial class Game
                 graveyardGlowTop[player] = null;
             DrawPile(NativeDuelLayout.GraveBounds(near), graves, "GRAVE", near,
                 graveyardGlowTop[player] ?? (graves > 0 ? duel.Graveyard(player)[graves - 1] : null));
-            DrawPile(NativeDuelLayout.DeckBounds(near), VisibleDeckCount(player), "DECK", near, null);
+            int deck = VisibleDeckCount(player);
+            if (cardEffects.Current?.Kind is ShuffleDeck shuffle && shuffle.Player == player)
+                deck = NativePileStack.ShuffleCount(deck, cardEffects.ElapsedUpdates);
+            DrawPile(NativeDuelLayout.DeckBounds(near), deck, "DECK", near, null);
         }
     }
 

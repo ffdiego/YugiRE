@@ -1244,7 +1244,24 @@ V36.3 (29/11/2026): destino das viagens.
   ida de magia ao cemitério começarem ou pousarem no topo deslocado da
   pilha mostrada, e a carta não salta mais ao chegar.
 
-Pendente: o fade de entrada (modo 6) e os pixels restantes.
+Pendente: os pixels restantes.
+
+V36.4 (29/11/2026): pilha do deck durante o embaralhamento (modo 6).
+- O "fade de entrada" era o embaralhamento. O handler `00408B90` (só com
+  2 ou mais cartas no deck) cria o efeito de shuffle (`004532C0`) e põe a
+  pilha do deck em modo 6 com contador 0x140 (`0043C720`).
+- O `Update` (`0043C870`) baixa o contador 8 por update e encerra o modo
+  em 0.
+- O `Draw` (`0043CA99`) mostra:
+  - contagem × (c − 0x100) / 64 enquanto c ≥ 0x100;
+  - nada com 0x40 ≤ c < 0x100;
+  - contagem × (0x40 − c) / 64 no fim.
+  A pilha encolhe por 8 updates, some por 24 e volta em 8. O número
+  impresso é o reduzido.
+- `NativePileStack.ShuffleCount` aplica isso no relógio do shuffle já
+  portado (t = 0, 8 … 320).
+- Conferido no App com a busca do Sangan (`scratch/v35/sh`): 20, 16,
+  some, 7, 19.
 
 ## V37 — Consulta do cemitério e carta do topo no painel
 

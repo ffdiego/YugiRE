@@ -22,6 +22,22 @@ public static class NativePileStack
     // right when its centre is >= 0x190, left otherwise.
     public const int SplitX = 0x190;
 
+    /// <summary>
+    /// Pile count drawn while the Deck is shuffled (mode 6). 00408B90 sets the Deck pile
+    /// to mode 6 with counter 0x140 (0043C720); 0043C870 lowers it by 8 per update and
+    /// ends the mode at 0. Draw 0043C980 (0043CA99) shows count * (c - 0x100) / 64 while
+    /// c >= 0x100, nothing for 0x40 <= c < 0x100, then count * (0x40 - c) / 64: the pile
+    /// shrinks for 8 updates, is hidden for 24 and grows back for 8. The printed count
+    /// is the scaled one.
+    /// </summary>
+    public static int ShuffleCount(int count, int elapsedUpdates)
+    {
+        int c = 0x140 - 8 * Math.Max(0, elapsedUpdates);
+        if (c <= 0) return count;
+        int k = c < 0x40 ? 0x40 - c : c >= 0x100 ? c - 0x100 : 0;
+        return k * count / 64;
+    }
+
     public static int Step(int count) => count <= 0 ? 0 : count < 40 ? (count - 1) / 4 : MaxStep;
 
     /// <summary>

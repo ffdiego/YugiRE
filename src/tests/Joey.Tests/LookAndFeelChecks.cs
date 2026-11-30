@@ -257,6 +257,13 @@ internal static class LookAndFeelChecks
               NativePileStack.TopCenter(new(290, 234), 42) == new CardPoint(280, 224),
             "V36 pile travel: the destination is the pile top shifted by its step");
 
+        // 0043C720/0043C870/0043C980 mode 6: shrink 8 updates, hidden 24, regrow 8.
+        check(NativePileStack.ShuffleCount(40, 0) == 40 && NativePileStack.ShuffleCount(40, 4) == 20 &&
+              NativePileStack.ShuffleCount(40, 8) == 0 && NativePileStack.ShuffleCount(40, 31) == 0 &&
+              NativePileStack.ShuffleCount(40, 36) == 20 && NativePileStack.ShuffleCount(40, 40) == 40 &&
+              NativePileStack.ShuffleCount(40, 41) == 40,
+            "V36 pile shuffle: the Deck pile empties and regrows over the 40 shuffle updates");
+
         // Native 004194D0 and number.txt: one 11-column default atlas,
         // two 10-column modified atlases; the slash is glyph index 10.
         string fieldManifest = "duel_fontm.bmp 11\n" +
