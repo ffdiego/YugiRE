@@ -702,6 +702,10 @@ de ação.
 - Skull Dice e Blind Destruction (dado e passos existentes) e Mask of Restrict (30/11/2026): regra de
   campo `CannotTribute`, consultada por tributos de invocação, passo `Tribute`, rituais, custo de ataque
   por tributo e pelas cartas via `ctx.CanTribute`. Roteiros scratch/lock/mask*.txt e blind.txt.
+- Revisão pelo mantenedor (30/11/2026): Dark Magic Curtain conferida no original (00581FC0 exige um
+  Dark Magician no Deck via `BoardView.DeckHas`; 0057C5C0 paga metade dos PV na ativação, antes da
+  invocação; 0058DEC0 escolhe, embaralha e trava). Toons: Ataque ou Defesa, sempre face-up
+  (`PrepareNormalPlacementCommand.Defense`); a janela nativa é a V42.
 - Custo de ataque: a execução da declaração não reconfere o custo já pago (antes, pagar o último
   outro monstro ou deixar PV abaixo do custo rejeitava o ataque).
 - Banir do campo: `Destroy`/`DestroySpellTrap` com `Banish` (sem evento de cemitério) e

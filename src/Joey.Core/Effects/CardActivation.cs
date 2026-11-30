@@ -70,6 +70,7 @@ public sealed partial class DemoDuel
             SummonedThisTurn = [SummonedThisTurn(0), SummonedThisTurn(1)], SummonsLocked = [SummonsLocked(0), SummonsLocked(1)],
             DestroyedInBattleThisTurn = [DestroyedInBattleThisTurnCount(0), DestroyedInBattleThisTurnCount(1)],
             TributesForbidden = [TributesForbidden(0), TributesForbidden(1)],
+            DeckHas = (side, filter) => decks[side].Any(card => filter(CardEffects.Info(card))),
             Banished = [banished[0].Select(CardEffects.Info).ToArray(), banished[1].Select(CardEffects.Info).ToArray()],
         };
     }

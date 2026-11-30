@@ -197,8 +197,9 @@ public sealed partial class DemoDuel
         message = "Choose a legal Normal Summon/Set and distinct tracked tributes.";
         if (primitiveActionQueue is not { IsBusy: false } queue || !CanSummonFromHand(index) ||
             !TryCaptureCardTarget(ActivePlayer, DuelZone.Hand, index, out var source)) return false;
-        bool special = SummonsAsSpecial(index);
-        if (special && faceDown) return false;
+        // A monster summoned by its own Special Summon is never Set: faceDown asks for face-up Defense.
+        bool special = SummonsAsSpecial(index), defense = special && faceDown;
+        if (special) faceDown = false;
         int side = ActivePlayer;
         int[] slots = tributeZones?.ToArray() ?? [];
         if (zone is < 0 or >= 5 || slots.Length != NormalTributes(Hand[index]) ||
@@ -212,7 +213,7 @@ public sealed partial class DemoDuel
             targets.Add(target);
         }
         queue.Enqueue(new PrepareNormalPlacementCommand(side, source, zone, faceDown,
-            targets.Count > 0 ? targets[0] : null, targets.Count > 1 ? targets[1] : null) { Special = special }, origin);
+            targets.Count > 0 ? targets[0] : null, targets.Count > 1 ? targets[1] : null) { Special = special, Defense = defense }, origin);
         message = "Normal placement admitted.";
         return true;
     }
@@ -1090,7 +1091,7 @@ public sealed partial class DemoDuel
         // The Special Summon that ends a reserved hand placement with paid Tributes (Toons).
         private bool IsPaidHandSpecialSummon(SpecialSummonCommand summon) =>
             placement is { Special: true } special && special.Source == summon.Source && special.Slot == summon.Slot &&
-            !summon.FaceDownDefense && !summon.FaceUpDefense && paidTributes.SetEquals(Tributes(special));
+            !summon.FaceDownDefense && summon.FaceUpDefense == special.Defense && paidTributes.SetEquals(Tributes(special));
 
         private bool CanPlace(int side, Card card) =>
             duel.ActivePlayer == side && duel.Phase == DemoPhase.Main && !duel.summoned && !duel.SummonsLocked(side) &&
@@ -1123,7 +1124,8 @@ public sealed partial class DemoDuel
             }
             if (duel.Monsters[prepare.Side, prepare.Slot] is not null && !slots.Contains(prepare.Slot))
                 return new(CommandOutcome.Rejected, "Destination occupied.");
-            DuelCommand move = prepare.Special ? new SpecialSummonCommand(prepare.Side, prepare.Source, prepare.Slot)
+            DuelCommand move = prepare.Special
+                ? new SpecialSummonCommand(prepare.Side, prepare.Source, prepare.Slot, FaceUpDefense: prepare.Defense)
                 : prepare.FaceDown
                 ? new SetCommand(prepare.Side, prepare.Source, DuelZone.Monster, prepare.Slot)
                 : new SummonCommand(prepare.Side, prepare.Source, prepare.Slot);

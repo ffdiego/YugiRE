@@ -316,7 +316,10 @@ public sealed class CpuDuelController
                 var card = duel.Hand[summonIndex];
                 int[] tributes = Enumerable.Range(0, 5).Where(z => duel.CanTributeForSummon(Player, z))
                     .OrderBy(z => duel.AttackValue(Player, z)).ThenBy(z => z).Take(DemoDuel.NormalTributes(card)).ToArray();
-                bool set = !duel.SummonsAsSpecial(summonIndex) && (HasFlip(card) ||
+                // A Toon goes to face-up Defense on the same weak-attacker test (native 005AE270 is not ported).
+                bool set = duel.SummonsAsSpecial(summonIndex)
+                    ? card.Attack < MaxVisibleEnemyAttack(duel) && card.Defense > card.Attack
+                    : (HasFlip(card) ||
                     NormalSummonRules.DestroysAfterNormalSummon(card) ||
                     card.Attack < MaxVisibleEnemyAttack(duel) && card.Defense > card.Attack);
                 int destination = duel.FirstFreeMonsterZone(tributes);

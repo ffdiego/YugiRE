@@ -3991,7 +3991,7 @@
       "kind": "Spell",
       "subtype": "Normal",
       "mechanics": [
-        "Pay half LP to Special Summon Dark Magician from the Deck; no summons for the rest of the turn"
+        "Pay half LP on activation; Special Summon Dark Magician from the Deck; no summons for the rest of the turn"
       ],
       "status": "Done",
       "resourceIds": [
@@ -4002,7 +4002,7 @@
         "src/Joey.Core/DemoSummonLock.cs"
       ],
       "limitations": [
-        "Inferred like Scapegoat: activation needs no earlier summon this turn; the Dark Magician pick is optional and LP are paid only when one is summoned; the lock follows. CPU does not play it (Deck hidden from card code). Summon lock (DemoSummonLock): blocks Normal Summon/Set, Flip Summon, Special Summon (effects, fusion, ritual, banish summons) and shows help 'summon blocked by effect'. Whether the native Set check reads bit 0x14 is inferred. Lab script scratch/lock/d.txt; no native comparison."
+        "Native 00581FC0 (availability: free zone, Special Summons allowed, no summon earlier in the turn, a Dark Magician 0x22/0x4BA/0x7F2 in the Deck), 0057C5C0/0057C450 (half the Life Points paid on activation, before the summon), 0058DEC0 (Deck pick 005ADB10, shuffle, then summon lock bits 0x14/0x15). CPU activates it at 6000+ Life Points. Lab script scratch/lock/d.txt on 2026-11-30; no native comparison."
       ]
     },
     {
@@ -4062,7 +4062,7 @@
         "src/Joey.Cards/Cards/Spells/SimpleContinuousSpells.cs"
       ],
       "limitations": [
-        "Native 005675F0 (Toon IDs), 005AAE00/00570B70 (hand Special Summon while the controller's Toon World is face-up; Tributes 0/1/2 by Level), 00577280/00579330 (Toon World leaving destroys face-up Toons of both players). Summoned in face-up Attack Position through the Normal Summon Tribute flow without using the Normal Summon; the position choice of the native procedure is not known. CPU never plays Toon World, so it never summons Toons. Lab script scratch/lock/toon.txt and App capture scratch/lock/toonapp on 2026-11-30; no native comparison."
+        "Native 005675F0 (Toon IDs), 005AAE00/00570B70 (hand Special Summon while the controller's Toon World is face-up; Tributes 0/1/2 by Level), 00577280/00579330 (Toon World leaving destroys face-up Toons of both players). Position: face-up Attack or Defense (native dlg 0xF7 window 004404E0, V42); console 'set' and the CPU can pick face-up Defense, the App human path summons in Attack until V42 draws the native window. CPU position uses its own weak-attacker test, not 005AE270. CPU never plays Toon World. Lab scripts scratch/lock/toon.txt, toondef.txt; App capture scratch/lock/toonapp; no native comparison."
       ]
     },
     {

@@ -175,6 +175,9 @@ internal sealed record PrepareNormalPlacementCommand(int Side, CardTarget Source
 {
     /// <summary>The monster's own Special Summon from the hand with Tributes (Toons), not a Normal Summon.</summary>
     public bool Special { get; init; }
+
+    /// <summary>For <see cref="Special"/>: face-up Defense Position instead of Attack (native dlg 0xF7).</summary>
+    public bool Defense { get; init; }
 }
 internal sealed record TributeCommand(int Side, CardTarget Target) : DuelCommand(Side), ICardRemovalCommand
 {

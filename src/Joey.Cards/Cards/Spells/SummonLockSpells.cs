@@ -30,30 +30,32 @@ public sealed class Scapegoat : SpellCard
 
 // "When this card is activated, you cannot summon any monster in the same turn (including Flip Summon
 // and Special Summon). You can Special Summon 1 "Dark Magician" from your Deck at the cost of half your
-// Life Points." Inferred like Scapegoat: it needs no summon earlier in the turn, and the lock follows
-// its own summon. The Life Points are paid only when a Dark Magician is summoned.
+// Life Points." Native: availability 00581FC0 needs a free zone, Special Summons allowed, no summon
+// earlier in the turn and a Dark Magician in the Deck (00599E30: 0x22, 0x4BA, 0x7F2); the preparation
+// 0057C5C0 pays half the Life Points (0057C450) on activation, so they stay paid even if the summon
+// fails; the primary 0058DEC0 picks it from the Deck (005ADB10), shuffles, then locks summons.
 [CardId(1212)]
 public sealed class DarkMagicCurtain : SpellCard
 {
     public override bool CanActivate(EffectContext ctx) =>
-        !ctx.SummonedThisTurn && ctx.CanSpecialSummon && ctx.FreeMonsterZones > 0;
+        !ctx.SummonedThisTurn && ctx.CanSpecialSummon && ctx.FreeMonsterZones > 0 &&
+        ctx.Board.DeckHas(ctx.Owner, IsDarkMagician);
 
-    // The Deck is hidden from card code, so the CPU does not gamble half its Life Points on it.
-    public override bool CpuWantsToActivate(EffectContext ctx) => false;
+    // It gives up half the Life Points; the CPU keeps it for when it has plenty.
+    public override bool CpuWantsToActivate(EffectContext ctx) => ctx.Board.LifePoints[ctx.Owner] >= 6000;
 
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
     {
-        var pick = ctx.ChooseFromDeck(card => card.Name == "Dark Magician" && card.CanBeSpecialSummoned,
-            min: 0, max: 1, card => card.Attack);
+        yield return ctx.LoseLifePoints(ctx.Board.LifePoints[ctx.Owner] / 2).OnActivation();
+        var pick = ctx.ChooseFromDeck(card => IsDarkMagician(card) && card.CanBeSpecialSummoned,
+            min: 1, max: 1, card => card.Attack);
         yield return pick;
-        foreach (var card in pick.Chosen)
-        {
-            yield return ctx.LoseLifePoints(ctx.Board.LifePoints[ctx.Owner] / 2);
-            yield return ctx.SpecialSummon(card);
-            yield return ctx.ShuffleDeck(ctx.Owner);
-        }
+        foreach (var card in pick.Chosen) yield return ctx.SpecialSummon(card);
+        yield return ctx.ShuffleDeck(ctx.Owner);
         yield return ctx.LockSummonsThisTurn();
     }
+
+    private static bool IsDarkMagician(CardInfo card) => card.Name == "Dark Magician";
 }
 
 // "Offer 1 face-up "Kuriboh" as a Tribute. Place a "Kuriboh Token" (Fiend-Type/DARK/1 Star/ATK 300/

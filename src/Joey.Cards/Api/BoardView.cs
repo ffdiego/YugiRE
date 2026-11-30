@@ -60,6 +60,10 @@ public sealed record BoardView(IReadOnlyList<FieldMonster> Monsters, IReadOnlyLi
     public IReadOnlyList<IReadOnlyList<CardInfo>> Banished { get; init; } = [[], []];
     public IReadOnlyList<CardInfo> BanishedOf(int side) => Banished[side];
 
+    /// <summary>Whether a side's Deck holds a matching card. For activation conditions that the native
+    /// game checks against the Deck (Dark Magic Curtain 00581FC0); CPU preferences must not use it.</summary>
+    public Func<int, Func<CardInfo, bool>, bool> DeckHas { get; init; } = (_, _) => false;
+
     public IEnumerable<FieldSpellTrap> SpellTrapsOf(int side) => SpellTraps.Where(card => card.Side == side);
     public int HandCount(int side) => HandCounts[side];
 

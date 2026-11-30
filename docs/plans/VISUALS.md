@@ -973,6 +973,17 @@ destino durante o movimento. A comparação pareada continua pendente.
 
 <a id="v33"></a>
 
+## V42 — Janela nativa de posição (dlg 0xF7)
+
+Evidência estática (30/11/2026, SQLite e Ghidra headless): 005AC870 e 005AD210 (procedimentos de
+invocação especial da mão) mostram dlg 0xF7 "Select display position of card." e pedem a UI modo 6
+com o ID da carta e um bit de posição; a CPU decide por 005AE270. O despachante 005BF9C0 caso 6 aloca
+0x25C bytes e chama 004404E0: base de diálogo 00487E70 (mesma do sim/não V33, centro 525,300),
+vtable final 005DADE0, um vetor de 2 objetos de carta de 0xB8 bytes (ctor 00440690, flags 0x3E com o
+bit de posição por índice), largura mínima 200 e altura do texto + 100 (00488140); cada carta fica em
+x = centro − 50 + 100·i, y = topo + altura/2 − 50. Falta: Update/Draw da vtable, hover/clique e
+fechamento. Até lá o humano invoca a Toon em Ataque no App.
+
 ## V33 — Prompt nativo de ativação (sim/não)
 
 O App mostra a pergunta de ativação (C06/A10) num painel provisório. No
