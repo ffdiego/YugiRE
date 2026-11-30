@@ -756,6 +756,10 @@ de ação.
   highlight = chamada 0, como 005835F0 estado 0x7F). Acerto destrói os monstros do oponente; erro
   destrói os próprios e causa metade da soma do ATK. A chamada humana usa o sim/não provisório até a V44.
   Roteiro scratch/c06-reborn/wizard.txt.
+- Snatch Steal (30/11/2026): classe como Premature Burial: alvo na ativação, `EquipSelf` e `GiveControl`
+  (a transferência atualiza o vínculo); `OnStandbyPhase` dá 1000 PV ao oponente na Standby dele e
+  `OnLeftField` devolve o monstro. Primário nativo 005899A0 (vínculo 00574990). Roteiro
+  scratch/c06-reborn/snatch.txt.
 - Custo de ataque: a execução da declaração não reconfere o custo já pago (antes, pagar o último
   outro monstro ou deixar PV abaixo do custo rejeitava o ataque).
 - Banir do campo: `Destroy`/`DestroySpellTrap` com `Banish` (sem evento de cemitério) e
