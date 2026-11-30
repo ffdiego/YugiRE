@@ -109,7 +109,17 @@ public sealed record SpecialSummon(ZoneCard Card, bool FaceDownDefense = false) 
     public bool DefenseFaceDown { get; init; }
     public int? ToSide { get; init; }
     public bool FaceUpDefense { get; init; }
+    /// <summary>Filled by the duel once the monster is on the field; null when the summon did not happen.</summary>
+    public FieldMonster? Summoned { get; set; }
 }
+
+/// <summary>
+/// The activating Spell/Trap stays on the field linked to <see cref="Monster"/> like an Equip Card with
+/// no stat change (Premature Burial, Call of the Haunted): it is destroyed when the monster leaves the
+/// field, and its own leaving is seen by <see cref="CardBehavior.OnLeftField"/> with the monster in
+/// <see cref="EffectContext.LinkedMonster"/>.
+/// </summary>
+public sealed record EquipSelf(FieldMonster Monster) : EffectStep;
 
 /// <summary>Shuffle a player's Deck.</summary>
 public sealed record ShuffleDeck(int Side) : EffectStep;

@@ -553,6 +553,10 @@ internal static class DuelCommandValidation
             case TurnFaceDownCommand hide:
                 Target(hide.Target, hide.Side, DuelZone.Monster);
                 break;
+            case LinkEquipmentCommand link:
+                Target(link.Source, link.Side, DuelZone.SpellTrap);
+                if (link.Target.Zone != DuelZone.Monster) throw new ArgumentException("An equipment link targets a monster.");
+                break;
             case ResolveZoneChoiceCommand zoneChoice:
                 foreach (var target in zoneChoice.Targets)
                     if (target.Zone is not (DuelZone.Graveyard or DuelZone.Deck or DuelZone.Hand))

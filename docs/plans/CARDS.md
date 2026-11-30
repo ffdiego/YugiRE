@@ -726,6 +726,11 @@ de ação.
   original a proteção (0056C510) só é consultada pelo filtro de alvo das Equip Spells (0057A470), por
   Blast Juggler e por De-Fusion; outros alvos (Change of Heart etc.) ignoram Lord of D. O sandbox aplica
   ao guard genérico das equipagens. Roteiro scratch/lock/lordofd.txt.
+- Premature Burial e Call of the Haunted (30/11/2026): passo `EquipSelf` (comando
+  `LinkEquipmentCommand`, entrada de equipamento `LinkOnly` sem bônus), saída `SpecialSummon.Summoned`
+  e contexto de `OnLeftField` com `LinkedMonster`/`Destroyed`. O vínculo existente destrói a carta quando
+  o monstro sai; a classe destrói o monstro quando a carta sai (Burial só se destruída). Roteiros
+  scratch/lock/burial.txt e haunted.txt.
 - Custo de ataque: a execução da declaração não reconfere o custo já pago (antes, pagar o último
   outro monstro ou deixar PV abaixo do custo rejeitava o ataque).
 - Banir do campo: `Destroy`/`DestroySpellTrap` com `Banish` (sem evento de cemitério) e

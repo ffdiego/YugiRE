@@ -98,7 +98,7 @@ public sealed partial class DemoDuel
         else return false;
         targets = spell.Id == MonsterWipeRules.EternalRest
             ? MonsterWipeRules.EquippedTargets(source.Side, Monsters, MonsterFaceDown,
-                (player, slot, monster) => equipment.Any(e => e.TargetPlayer == player &&
+                (player, slot, monster) => equipment.Any(e => e.TargetPlayer == player && e.Card.ClassCode == 22 &&
                     e.TargetZone == slot && ReferenceEquals(e.TargetCard, monster) &&
                     ReferenceEquals(Spells[e.Owner, e.SourceZone], e.Card) &&
                     !SpellFaceDown[e.Owner, e.SourceZone]))
@@ -633,6 +633,8 @@ public sealed partial class DemoDuel
                         ? new(CommandOutcome.Applied) : new(CommandOutcome.Skipped, "The monster left the field.");
                 case TurnFaceDownCommand hide:
                     return duel.TurnFaceDown(hide);
+                case LinkEquipmentCommand link:
+                    return duel.LinkEquipment(link);
                 case ResolvePositionCommand resolve:
                     return ResolvePosition(resolve, followups);
                 case SendToGraveyardCommand send when send.Target.Zone == DuelZone.Deck:

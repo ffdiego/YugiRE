@@ -43,14 +43,22 @@ public sealed partial class DemoDuel
     }
 
     // Face-up Spells/Traps that left the field with an effect for it (Toon World).
-    private readonly List<(Card Card, int Owner)> leftField = [];
+    private readonly List<(Card Card, int Owner, Card? Linked, bool Destroyed)> leftField = [];
+
+    private FieldMonster? MonsterViewOf(Card card)
+    {
+        for (int side = 0; side < 2; side++)
+            for (int slot = 0; slot < 5; slot++)
+                if (ReferenceEquals(Monsters[side, slot], card)) return Monster(side, slot, card);
+        return null;
+    }
 
     internal void OfferRaisedEvents(IActionCommandSink followups)
     {
-        foreach (var (card, owner) in leftField.ToArray())
+        foreach (var (card, owner, linked, destroyed) in leftField.ToArray())
         {
             var ctx = new Joey.Cards.EffectContext(CardEffects.Info(card), owner, CardZone.Graveyard, DestroyedByBattle: false)
-                { Board = Board() };
+                { Board = Board(), Destroyed = destroyed, LinkedMonster = linked is null ? null : MonsterViewOf(linked) };
             var steps = CardRegistry.For(card.Id).OnLeftField(ctx).GetEnumerator();
             followups.ScheduleContinuation(start => StartMonsterEffect(card, owner, steps));
         }

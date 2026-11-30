@@ -41,7 +41,7 @@ public sealed partial class DemoDuel
     }
 
     private bool IsTrackedBattleEquipment(Equipment link) =>
-        link.Card.ClassCode == 22 && EquipmentRules.SupportsQueued(link.Card.Id) &&
+        (link.LinkOnly || link.Card.ClassCode == 22 && EquipmentRules.SupportsQueued(link.Card.Id)) &&
         ReferenceEquals(Spells[link.Owner, link.SourceZone], link.Card) &&
         !SpellFaceDown[link.Owner, link.SourceZone] &&
         TryCaptureCardTarget(link.Owner, DuelZone.SpellTrap, link.SourceZone, out _) &&

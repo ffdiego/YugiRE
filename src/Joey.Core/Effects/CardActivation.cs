@@ -45,6 +45,9 @@ internal sealed record ShowMonsterCommand(int Side, CardTarget Target) : DuelCom
 /// <summary>Turn a face-up monster face-down in its current position.</summary>
 internal sealed record TurnFaceDownCommand(int Side, CardTarget Target) : DuelCommand(Side);
 
+/// <summary>The face-up Spell/Trap stays linked to the monster like an Equip Card (no stat change).</summary>
+internal sealed record LinkEquipmentCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
+
 public sealed partial class DemoDuel
 {
     /// <summary>A Set Trap whose effect is written as a card class.</summary>
@@ -280,11 +283,23 @@ public sealed partial class DemoDuel
                                 FaceDownDefense = defense && summon.DefenseFaceDown,
                                 FaceUpDefense = defense && !summon.DefenseFaceDown
                             };
+                            summonCopies.AddOrUpdate(chosen, summon);
                             return RunSteps(source, Prepend(chosen, steps), after);
                         }, position);
                     }
                     return new([new SpecialSummonCommand(owner, recruit, slot, FaceDownDefense: summon.FaceDownDefense,
-                        FaceUpDefense: summon.FaceUpDefense) { ByCardEffect = true }], Resume());
+                        FaceUpDefense: summon.FaceUpDefense) { ByCardEffect = true }], summoned =>
+                    {
+                        // The summoned monster, for the steps that follow (Premature Burial links to it).
+                        if (Monsters[owner, slot] is { } placedMonster &&
+                            TryCaptureCardTarget(owner, DuelZone.Monster, slot, out var arrived) && arrived.Occurrence == recruit.Occurrence)
+                        {
+                            var view = Monster(owner, slot, placedMonster);
+                            summon.Summoned = view;
+                            if (summonCopies.TryGetValue(summon, out var original)) original.Summoned = view;
+                        }
+                        return RunSteps(source, steps, after);
+                    });
                 case SummonTokens tokens:
                     // The free zones are counted after the earlier commands (Multiply's Tribute) ran.
                     if (commands.Count > 0) return new(commands, flushed => RunSteps(source, Prepend(tokens, steps), after));
@@ -351,6 +366,11 @@ public sealed partial class DemoDuel
                     var destroyCommand = new DestroyCommand(doomed.Side, doomed) { Banish = destroy.Banish };
                     if (commands.Count > 0) return new(commands, flushed => new([destroyCommand], Resume()));
                     return new([destroyCommand], Resume());
+                case EquipSelf link:
+                    if (FaceUpSpellTrapTarget(source) is { } linkSource &&
+                        TryCaptureCardTarget(link.Monster.Side, DuelZone.Monster, link.Monster.Slot, out var linked))
+                        commands.Add(new LinkEquipmentCommand(linkSource.Side, linkSource, linked));
+                    break;
                 default:
                     commands.AddRange(PlanStep(steps.Current));
                     break;
@@ -946,7 +966,7 @@ public sealed partial class DemoDuel
                 : rest ?? (linkSteps[index]?.Invoke() ?? steps(card, link)).GetEnumerator();
             return duel.RunSteps(card, effect, () =>
                 !duel.GameOver && link.Zone != DuelZone.Monster && !card.IsContinuous &&
-                duel.TryResolveCardTarget(link, out _, out _)
+                duel.TryResolveCardTarget(link, out _, out _) && !duel.IsEquipmentSource(link)
                     ? new([new SendToGraveyardCommand(link.Side, link)], paid => Resolve(duel, index - 1))
                     : Resolve(duel, index - 1));
         }
@@ -1199,6 +1219,34 @@ public sealed partial class DemoDuel
         MonsterPositionChanged?.Invoke(new(command.Side, slot, monster, true, defense, false, defense));
         return new(CommandOutcome.Applied);
     }
+
+    internal CommandResult LinkEquipment(LinkEquipmentCommand command)
+    {
+        if (!TryResolveCardTarget(command.Source, out int slot, out var card) || SpellFaceDown[command.Side, slot] ||
+            !TryResolveCardTarget(command.Target, out int zone, out var monster))
+            return new(CommandOutcome.Skipped, "The card or the monster left the field.");
+        if (equipment.Any(e => e.Owner == command.Side && e.SourceZone == slot))
+            return new(CommandOutcome.Rejected, "The card is already linked.");
+        equipment.Add(new(card, command.Side, slot, command.Target.Side, zone, monster) { LinkOnly = true });
+        return new(CommandOutcome.Applied);
+    }
+
+    // A position answer runs a copy of the SpecialSummon step; the card's own step still learns the result.
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<Joey.Cards.SpecialSummon, Joey.Cards.SpecialSummon> summonCopies = new();
+
+    private CardTarget? FaceUpSpellTrapTarget(Card source)
+    {
+        for (int side = 0; side < 2; side++)
+            for (int slot = 0; slot < 5; slot++)
+                if (ReferenceEquals(Spells[side, slot], source) && !SpellFaceDown[side, slot] &&
+                    TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var target))
+                    return target;
+        return null;
+    }
+
+    internal bool IsEquipmentSource(CardTarget source) =>
+        source.Zone == DuelZone.SpellTrap && TryResolveCardTarget(source, out int slot, out var card) &&
+        equipment.Any(e => e.Owner == source.Side && e.SourceZone == slot && ReferenceEquals(e.Card, card));
 
     internal CommandResult TurnFaceDown(TurnFaceDownCommand command)
     {

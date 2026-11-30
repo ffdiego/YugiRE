@@ -8,8 +8,13 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     /// <summary>For a monster leaving the field: it had been flipped face-up before.</summary>
     public bool WasFlipped { get; init; }
 
-    /// <summary>For a monster sent from the field to the Graveyard: it was destroyed (battle or effect).</summary>
+    /// <summary>For a monster sent from the field to the Graveyard: it was destroyed (battle or effect).
+    /// For a Spell/Trap leaving the field (<see cref="CardBehavior.OnLeftField"/>): it was destroyed.</summary>
     public bool Destroyed { get; init; }
+
+    /// <summary>For <see cref="CardBehavior.OnLeftField"/>: the monster this card was linked to
+    /// (<see cref="EquipSelf"/>), when it is still on the field.</summary>
+    public FieldMonster? LinkedMonster { get; init; }
 
     /// <summary>This card on the field (FLIP and summon effects), when it is there.</summary>
     public FieldMonster? SelfOnField { get; init; }
@@ -98,6 +103,9 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public EffectStep Banish(ZoneCard card) => new Banish(card);
 
     /// <summary>Let this card's owner pick a monster; <paramref name="cpuPrefers"/> ranks options for the CPU.</summary>
+    /// <summary>This Spell/Trap stays on the field, linked to the monster like an Equip Card.</summary>
+    public EquipSelf EquipSelfTo(FieldMonster monster) => new(monster);
+
     public ChooseMonster ChooseMonster(Func<FieldMonster, bool> filter, Func<FieldMonster, int> cpuPrefers) =>
         new(Owner, filter, cpuPrefers);
 

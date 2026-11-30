@@ -87,7 +87,11 @@ public sealed partial class DemoDuel
     private long nextEffectDecisionId;
     public IReadOnlyList<PendingDelayedRevival> PendingDelayedRevivals => delayedRevivals.AsReadOnly();
     public IReadOnlyList<EffectDecisionResolution> EffectDecisionHistory => effectDecisionHistory.AsReadOnly();
-    public record Equipment(Card Card, int Owner, int SourceZone, int TargetPlayer, int TargetZone, Card TargetCard);
+    public record Equipment(Card Card, int Owner, int SourceZone, int TargetPlayer, int TargetZone, Card TargetCard)
+    {
+        /// <summary>A card-class link (Premature Burial, Call of the Haunted): no stat change of its own.</summary>
+        public bool LinkOnly { get; init; }
+    }
     private readonly List<Equipment> equipment = [];
     public IReadOnlyList<Equipment> EquipmentCards => equipment.AsReadOnly();
     private readonly byte[,] attackDeclarations = new byte[2, 5];
@@ -541,6 +545,7 @@ public sealed partial class DemoDuel
             var link = equipment.SingleOrDefault(e => e.Owner == player &&
                 e.SourceZone == zone && ReferenceEquals(e.Card, card));
             if (link is not null) equipment.Remove(link);
+            leavingLinkedMonster = link?.TargetCard;
             ClearSpellTrapSlot(player, zone);
         }
         hands[player].Add(card);
@@ -576,12 +581,21 @@ public sealed partial class DemoDuel
             return;
         }
         if (Spells[owner, zone] is not Card card) return;
-        RemoveEquipmentCore(owner, zone);
-        if (Spells[owner, zone] is null) return;
-        ClearSpellTrapSlot(owner, zone);
+        destroyingSpellTrap = true;
+        try
+        {
+            RemoveEquipmentCore(owner, zone);
+            if (Spells[owner, zone] is null) return;
+            ClearSpellTrapSlot(owner, zone);
+        }
+        finally { destroyingSpellTrap = false; }
         (banish ? banished : graves)[OwnerOr(card, owner)].Add(card);
         if (banish) CardBanished?.Invoke(new(OwnerOr(card, owner), DuelZone.SpellTrap, card));
     }
+
+    // The monster a leaving Spell/Trap was linked to, and whether it is being destroyed (OnLeftField).
+    private Card? leavingLinkedMonster;
+    private bool destroyingSpellTrap;
 
     private void ClearSpellTrapSlot(int owner, int zone)
     {
@@ -590,8 +604,9 @@ public sealed partial class DemoDuel
         {
             RemoveModifiers(modifier => ReferenceEquals(modifier.Source, leaving));
             if (!SpellFaceDown[owner, zone] && Overrides(leaving, nameof(CardBehavior.OnLeftField)))
-                leftField.Add((leaving, owner));
+                leftField.Add((leaving, owner, leavingLinkedMonster, destroyingSpellTrap));
         }
+        leavingLinkedMonster = null;
         Spells[owner, zone] = null;
         SpellFaceDown[owner, zone] = false;
         spellSetTurn[owner, zone] = 0;
@@ -637,7 +652,7 @@ public sealed partial class DemoDuel
         {
             // A sandbox identity check, not a reconstruction of the native selection key.
             if (!ReferenceEquals(e.TargetCard, monster) || !ReferenceEquals(Spells[e.Owner, e.SourceZone], e.Card) ||
-                SpellFaceDown[e.Owner, e.SourceZone]) continue;
+                SpellFaceDown[e.Owner, e.SourceZone] || e.LinkOnly) continue;
             if (DynamicEquipmentRules.Supports(e.Card.Id))
             {
                 int faceUpMonsters = Enumerable.Range(0, 5).Count(slot =>
@@ -725,7 +740,10 @@ public sealed partial class DemoDuel
         equipment.Remove(e);
         // Preserve an unrelated occupant if a caller directly replaced a public fixture slot.
         if (ReferenceEquals(Spells[owner, sourceZone], e.Card))
+        {
+            leavingLinkedMonster = e.TargetCard;
             ClearSpellTrapSlot(owner, sourceZone);
+        }
         graves[owner].Add(e.Card);
         return true;
     }

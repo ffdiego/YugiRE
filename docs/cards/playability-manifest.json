@@ -4044,6 +4044,46 @@
       ]
     },
     {
+      "id": "spell.revival.premature-burial",
+      "kind": "Spell",
+      "subtype": "Equip",
+      "mechanics": [
+        "Pay 800 LP; Special Summon a monster from the own Graveyard in face-up Attack and stay linked to it as an Equip Card",
+        "Destroying this card destroys the monster; the monster leaving destroys this card"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1160
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/LinkedRevival.cs",
+        "src/Joey.Core/Effects/CardActivation.cs"
+      ],
+      "limitations": [
+        "Native 00581C90 (more than 800 LP, then 005816E0), preparation 0057C5C0 (LP paid on activation), shared primary 0058A4A0 (005ADA20 fixed face-up Attack, equipment link 00574990). The link has no stat change (Equipment.LinkOnly). Bounced, it does not destroy the monster. Lab script scratch/lock/burial.txt on 2026-11-30; no native comparison."
+      ]
+    },
+    {
+      "id": "trap.revival.call-of-the-haunted",
+      "kind": "Trap",
+      "subtype": "Continuous",
+      "mechanics": [
+        "Special Summon a monster from the own Graveyard in face-up Attack, linked to this card",
+        "This card leaving the field destroys the monster; the monster leaving destroys this card"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1095
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/LinkedRevival.cs",
+        "src/Joey.Core/Effects/CardActivation.cs"
+      ],
+      "limitations": [
+        "Native 005816E0 (availability) and 0058A4A0 (005ADA20, link 005747E0). The CPU activates it with a 1500+ ATK monster in its Graveyard (heuristic, not native AI). Lab script scratch/lock/haunted.txt on 2026-11-30; no native comparison."
+      ]
+    },
+    {
       "id": "spell.summon.flute-of-summoning-dragon",
       "kind": "Spell",
       "subtype": "Normal",
