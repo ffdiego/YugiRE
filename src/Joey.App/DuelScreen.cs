@@ -609,6 +609,8 @@ static partial class Game
                             message = "Choose an enemy target.";
                             if (!Enumerable.Range(0, 5).Any(z => duel.Monsters[1 - player, z] is not null))
                                 CommitHumanAttack(-1);
+                            else if (duel.CanAttackDirectly(zone))
+                                AskDirectAttack(zone);
                         }
                         else if (!own && monster is not null) CommitHumanAttack(zone);
                     }
@@ -765,6 +767,8 @@ static partial class Game
             ritualBoardChoice is null && !choosingTributes && !choosingEquip && duel.PendingEndDiscards == 0)
             TryOpenGraveyardBrowse();
         if (GraveyardBrowseOpen) actionInput = choiceInput = false;
+        // The direct-attack prompt (0xDF) is modal: the field takes no clicks meanwhile.
+        if (yesNoDialog is not null) actionInput = false;
         bool selectingQueuedSpellTrap = queuedSpellTrapSelection is not null;
         bool selectingQueuedEquip = queuedEquipChoice is not null;
         var shownBanishChoice = banishSummonChoice;

@@ -1384,3 +1384,31 @@ V38.3 (30/11/2026): efeito de dano em batalha.
 
 Status: `Parcial`.
 
+
+## V39 — Pergunta de ataque direto (dlg 0xDF)
+
+<a id="v39"></a>
+
+Relato do mantenedor (30/11/2026): ao atacar com um monstro que pode
+atacar o LP diretamente, o original pergunta "This monster can attack
+your opponent's LP directly. Would you like to do so?".
+
+V39.1 (30/11/2026): estado nativo e pergunta no App.
+- `005A1580`, estado 0: se `0056BFD0` aceita o atacante (ataque direto
+  mesmo com monstros do outro lado) e o jogador é humano, mostra a dlg
+  0xDF (texto exato do DAT: "This monster can attack to your opponent's
+  LP directly. Would you like to do so?") como sim/não (`005BF9A0(1,0)`).
+- Estado 1: sim (`DAT_00a558b4`) declara o ataque direto; não segue para
+  o estado 2, a escolha de alvo (`00413B20`). A CPU não é perguntada e
+  ataca direto.
+- No App, escolher um atacante assim com monstros do outro lado abre a
+  janela sim/não nativa; sim ataca o LP, não deixa a espada mirar só os
+  monstros. A espada de ataque direto fica só para o campo vazio.
+- Conferido no App com Jinzo #7 contra Horn Imp (`scratch/c06/direct`,
+  cliques por XTest com a entrada do console liberada só na captura):
+  janela, sim → ataque direto; não → alvo e ataque ao monstro.
+
+Pendente:
+- A CPU sempre ataca direto com esses monstros no original; a decisão da
+  CPU no sandbox ainda compara forças.
+- Comparação quadro a quadro com o original.

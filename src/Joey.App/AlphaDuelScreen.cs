@@ -313,7 +313,8 @@ static partial class Game
             target = new(center.X, center.Y);
             break;
         }
-        if (duel.CanAttackDirectly(attacker))
+        // With monsters on the other side, a direct attack is only offered by the 0xDF prompt.
+        if (duel.CanAttackDirectly(attacker) && !Enumerable.Range(0, 5).Any(z => duel.Monsters[opponent, z] is not null))
         {
             var direct = NativeAttackFrame.DirectTarget(nearSide: true);
             var sword = graphics.Texture(DatGraphics.AttackSword);
@@ -333,6 +334,25 @@ static partial class Game
         }
         int rotation = NativeAttackFrame.AimRotation(target.X - origin.X, target.Y - origin.Y);
         DrawEffectStamp(DatGraphics.AttackSword, origin, rotation, 0x10000, 255);
+    }
+
+    /// <summary>
+    /// Native 005A1580 state 0: an attacker that may attack directly past monsters
+    /// (0056BFD0) asks the human with dlg 0xDF (yes/no, 005BF9A0). Yes attacks the Life
+    /// Points; No goes on to the target selection (state 2, 00413B20). The CPU is never asked.
+    /// </summary>
+    static void AskDirectAttack(int zone)
+    {
+        if (!LoadDialogResources()) return; // No native dialog: the target selection stays.
+        int turn = duel.Turn;
+        ShowYesNoDialog(("direct-attack", turn, zone),
+            "This monster can attack to your opponent's LP directly. Would you like to do so?", // 0xDF
+            () => attacker == zone && duel.Turn == turn && duel.Phase == DemoPhase.Battle && duel.CanAttack(zone),
+            yes =>
+            {
+                if (yes) CommitHumanAttack(-1);
+                else message = "Choose an enemy target.";
+            });
     }
 
     static void CommitHumanAttack(int target)
