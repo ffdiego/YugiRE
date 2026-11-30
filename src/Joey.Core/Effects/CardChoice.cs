@@ -27,7 +27,7 @@ public sealed partial class DemoDuel
     // Card events raised by state changes; the executor offers responses after each command.
     private readonly List<(DuelEventView View, Card? Card)> raisedEvents = [];
 
-    private void RaiseEvent(DuelEventView e, Card? card = null) => raisedEvents.Add((e, card));
+    internal void RaiseEvent(DuelEventView e, Card? card = null) => raisedEvents.Add((e, card));
 
     private void RaiseMonsterEvent(DuelEventKind kind, int side, int slot, bool specialSummon = false,
         bool flipSummon = false)
@@ -60,8 +60,35 @@ public sealed partial class DemoDuel
                 int side = e.Side;
                 followups.ScheduleContinuation(start => StartMonsterEffect(card, side, steps));
             }
-            OfferEventResponses(e, followups);
+            // Face-up cards that react to the event (continuous triggers), one at a time.
+            foreach (var (watcher, at) in EventWatchers())
+            {
+                var watching = CardRegistry.For(watcher.Id).OnDuelEvent(ActivationContext(watcher, at.Side, at), e).GetEnumerator();
+                followups.ScheduleContinuation(start => TryResolveCardTarget(at, out _, out _)
+                    ? RunSteps(watcher, watching) : new([]));
+            }
+            // No native response window is known for a Life Point gain; only face-up cards hear it.
+            if (e.Kind != DuelEventKind.LifePointsGained) OfferEventResponses(e, followups);
         }
+    }
+
+    private List<(Card Card, CardTarget At)> EventWatchers()
+    {
+        var found = new List<(Card, CardTarget)>();
+        for (int side = 0; side < 2; side++)
+        {
+            for (int slot = 0; slot < 5; slot++)
+                if (Monsters[side, slot] is Card monster && !MonsterFaceDown[side, slot] &&
+                    Overrides(monster, nameof(CardBehavior.OnDuelEvent)) &&
+                    TryCaptureCardTarget(side, DuelZone.Monster, slot, out var at))
+                    found.Add((monster, at));
+            for (int slot = 0; slot < 5; slot++)
+                if (Spells[side, slot] is Card spell && !SpellFaceDown[side, slot] &&
+                    !(spell.ClassCode == 21 && AreTrapsSuppressed) && Overrides(spell, nameof(CardBehavior.OnDuelEvent)) &&
+                    TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var at))
+                    found.Add((spell, at));
+        }
+        return found;
     }
 
     private List<CardChoiceOption> ChoiceOptions(ChooseMonster choose)

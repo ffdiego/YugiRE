@@ -3573,6 +3573,25 @@
       "limitations": [
         "Card class (Continuous Spell): PreventsAttack on current ATK >= 1500; in its owner's Standby it pays 100 LP (mandatory) or is destroyed when it cannot. App capture scratch/c06/peaceA and infra test \"C06 attack restriction\" on 2026-11-30. No native comparison."
       ]
+    },
+    {
+      "id": "monster.event.fire-princess",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Face-up: each time its controller gains Life Points, 500 damage to the opponent"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1434
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/FirePrincess.cs",
+        "src/Joey.Core/Effects/CardChoice.cs"
+      ],
+      "limitations": [
+        "Card class with the generic OnDuelEvent hook and the LifePointsGained event (raised by every HealCommand). The LP gain opens no Trap response window (none is known natively). App capture scratch/c06/princess and infra test \"C06 event hook\" on 2026-11-30; no native comparison."
+      ]
     }
   ]
 }

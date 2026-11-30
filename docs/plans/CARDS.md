@@ -627,6 +627,10 @@ de ação.
   Confiscation, Delinquent Duo (passo novo `DiscardRandomFromHand`) e Fusion Sage.
   The Forceful Sentry também (passo `ReturnHandCardToDeck`); a família legada de
   manipulação de mão não tem mais cartas ativas.
+- Gancho `OnDuelEvent` para cartas face-up (gatilho contínuo obrigatório) e evento
+  `LifePointsGained` (sem janela de resposta de Armadilha, por falta de evidência
+  nativa). Primeira carta: Fire Princess. Solemn Wishes fica pendente: o evento de
+  compra precisaria agrupar compras de várias cartas.
 - Pendente:
   - as outras magias rápidas, que seguem no caminho legado;
   - efeitos de monstro como elos (Maryokutai);

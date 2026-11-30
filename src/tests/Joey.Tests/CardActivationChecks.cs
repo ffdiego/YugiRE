@@ -205,6 +205,14 @@ internal static class CardActivationChecks
         check(peace.Spells[0, 0]?.Id == 1131 && !peace.SpellFaceDown[0, 0] && !peace.CanAttack(0) && peace.CanAttack(1),
             "C06 attack restriction: the face-up card forbids only the matching attacker");
 
+        // A face-up card reacts to a duel event: Fire Princess burns when its controller gains LP.
+        var princess = DemoDuel.FromPartialObservation(0, [new Card(1315, 1315, "Rain of Mercy", "", 22u << 20)],
+            Slots(Monster(1434)), Slots(), 8000, side0Deck: [Monster(30)], side1Deck: [Monster(32)]);
+        check(princess.TryQueueActivation(0, fromSet: false, out _, ActionOrigin.Test), "C06 event hook: heal spell activates");
+        for (int tick = 0; tick < 200 && princess.Actions.IsBusy; tick++) princess.Actions.Tick();
+        check(princess.Life[0] == 9000 && princess.Life[1] == 8500 && princess.Actions.Fault is null,
+            "C06 event hook: only its controller's gain triggers the face-up card");
+
         // Negation: a Counter Trap answers the Spell's link (its single monster target
         // was recorded on activation); the Spell is destroyed and does not resolve.
         var counter = DemoDuel.FromPartialObservation(0, [new(Offerings, Offerings, "Quick", "", (22u << 20) | (5u << 17))],

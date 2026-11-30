@@ -28,6 +28,9 @@ public abstract class CardBehavior
     /// <paramref name="attacker"/> cannot attack.</summary>
     public virtual bool PreventsAttack(EffectContext ctx, FieldMonster attacker) => false;
 
+    /// <summary>An event happened while this card is face-up on the field (a mandatory continuous trigger).</summary>
+    public virtual IEnumerable<EffectStep> OnDuelEvent(EffectContext ctx, DuelEventView e) => [];
+
     /// <summary>Its owner's Standby Phase begins while this card is in their Graveyard (<paramref name="self"/>).</summary>
     public virtual IEnumerable<EffectStep> OnStandbyPhaseInGraveyard(EffectContext ctx, ZoneCard self) => [];
 }

@@ -22,6 +22,9 @@ public enum DuelEventKind
 
     /// <summary>A face-up monster was changed from Attack to Defense Position (0xB2).</summary>
     MonsterChangedToDefense,
+
+    /// <summary>A player's Life Points were increased (<see cref="DuelEventView.Amount"/>).</summary>
+    LifePointsGained,
 }
 
 /// <summary>

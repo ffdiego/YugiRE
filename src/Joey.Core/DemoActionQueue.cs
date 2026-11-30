@@ -523,6 +523,8 @@ public sealed partial class DemoDuel
                     return new(CommandOutcome.Applied);
                 case HealCommand heal:
                     duel.ChangeLife(heal.Side, heal.Amount);
+                    if (heal.Amount > 0)
+                        duel.RaiseEvent(new(DuelEventKind.LifePointsGained, heal.Side) { Amount = heal.Amount });
                     return new(CommandOutcome.Applied);
                 case EquipCommand equip:
                     return duel.ApplyQueuedEquipment(equip);
