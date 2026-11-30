@@ -171,7 +171,11 @@ internal sealed record ResolveTargetedMonsterSpellCommand(int Side, CardTarget S
 internal sealed record ActivateRaigekiCommand(int Side, CardTarget Source) : DuelCommand(Side);
 internal sealed record FinishFieldRemovalCommand(int Side) : DuelCommand(Side);
 internal sealed record PrepareNormalPlacementCommand(int Side, CardTarget Source, int Slot, bool FaceDown,
-    CardTarget? FirstTribute, CardTarget? SecondTribute) : DuelCommand(Side);
+    CardTarget? FirstTribute, CardTarget? SecondTribute) : DuelCommand(Side)
+{
+    /// <summary>The monster's own Special Summon from the hand with Tributes (Toons), not a Normal Summon.</summary>
+    public bool Special { get; init; }
+}
 internal sealed record TributeCommand(int Side, CardTarget Target) : DuelCommand(Side), ICardRemovalCommand
 {
     public RemovalCause Cause { get; internal init; } = RemovalCause.Tribute;

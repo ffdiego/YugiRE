@@ -4042,6 +4042,28 @@
       "limitations": [
         "Field rule CannotSummon (controller) that does not block the card's own tokens. CPU plays it only with at most 1 other card in hand. Summon lock (DemoSummonLock): blocks Normal Summon/Set, Flip Summon, Special Summon (effects, fusion, ritual, banish summons) and shows help 'summon blocked by effect'. Whether the native Set check reads bit 0x14 is inferred. Lab script scratch/lock/c.txt; no native comparison."
       ]
+    },
+    {
+      "id": "monster.toon",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Special Summoned from the hand only while own Toon World is face-up, with Tributes by Level; cannot attack the turn summoned; 500 LP per attack; attacks directly unless the opponent controls a face-up Toon, and must target it if so; destroyed when Toon World leaves the field"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        726,
+        727,
+        728,
+        766
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/Toons.cs",
+        "src/Joey.Cards/Cards/Spells/SimpleContinuousSpells.cs"
+      ],
+      "limitations": [
+        "Native 005675F0 (Toon IDs), 005AAE00/00570B70 (hand Special Summon while the controller's Toon World is face-up; Tributes 0/1/2 by Level), 00577280/00579330 (Toon World leaving destroys face-up Toons of both players). Summoned in face-up Attack Position through the Normal Summon Tribute flow without using the Normal Summon; the position choice of the native procedure is not known. CPU never plays Toon World, so it never summons Toons. Lab script scratch/lock/toon.txt and App capture scratch/lock/toonapp on 2026-11-30; no native comparison."
+      ]
     }
   ]
 }

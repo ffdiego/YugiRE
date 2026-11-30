@@ -1,17 +1,25 @@
 namespace Joey.Cards;
 
-// "This card is activated by paying 1000 of your Life Points." (No Toon monster is in this game.)
+// "This card is activated by paying 1000 of your Life Points." Toons are summoned only while it is
+// face-up (ToonMonster); when it leaves the field the face-up Toons of both players are destroyed.
 [CardId(954)]
 public sealed class ToonWorld : SpellCard
 {
     public override bool CanActivate(EffectContext ctx) => ctx.Board.LifePoints[ctx.Owner] > 1000;
 
-    // It does nothing else here, so the CPU keeps it in hand.
+    // The CPU plays it only to summon a Toon it holds (its hand is not in card code, so never).
     public override bool CpuWantsToActivate(EffectContext ctx) => false;
 
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
     {
         yield return ctx.LoseLifePoints(1000).OnActivation();
+    }
+
+    public override IEnumerable<EffectStep> OnLeftField(EffectContext ctx)
+    {
+        foreach (int side in new[] { ctx.Owner, ctx.Opponent })
+            foreach (var toon in ctx.Board.MonstersOf(side).Where(ToonMonster.IsToon).ToArray())
+                yield return ctx.Destroy(toon);
     }
 }
 

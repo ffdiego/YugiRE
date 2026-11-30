@@ -350,10 +350,19 @@ public sealed partial class DemoDuel
         CheckExodia(1);
     }
     public static int NormalTributes(Card card) => card.Level <= 4 ? 0 : card.Level <= 6 ? 1 : 2;
-    private bool CanAttemptNormalSummon(int index) => !ActionsBlocked && Phase == DemoPhase.Main && !summoned &&
-        !SummonsLocked(ActivePlayer) &&
-        index >= 0 && index < Hand.Count && Hand[index].IsMonster &&
-        !NormalSummonRules.RequiresSpecialSummon(Hand[index]);
+    private bool CanAttemptNormalSummon(int index) => !ActionsBlocked && Phase == DemoPhase.Main &&
+        !SummonsLocked(ActivePlayer) && index >= 0 && index < Hand.Count && Hand[index].IsMonster &&
+        (SummonsAsSpecial(index) || !summoned && !NormalSummonRules.RequiresSpecialSummon(Hand[index]));
+
+    /// <summary>The hand monster is summoned by its own Special Summon with Tributes (a Toon while its
+    /// controller's Toon World is face-up): the summon and Tribute choice of a Normal Summon, without
+    /// using the Normal Summon of the turn, never Set.</summary>
+    public bool SummonsAsSpecial(int index) =>
+        index >= 0 && index < Hand.Count && HandSpecialSummonAllowed(ActivePlayer, Hand[index]);
+
+    internal bool HandSpecialSummonAllowed(int side, Card card) =>
+        CardEffects.Behavior(card).SummonedFromHandOnlyWith is { } needed && !SummonsLocked(side) &&
+        Enumerable.Range(0, 5).Any(zone => Spells[side, zone] is { } spell && !SpellFaceDown[side, zone] && spell.Name == needed);
 
     private int AvailableNormalTributes() =>
         Enumerable.Range(0, 5).Count(z => CanTributeForSummon(ActivePlayer, z));
@@ -408,7 +417,7 @@ public sealed partial class DemoDuel
         .FirstOrDefault(z => Monsters[ActivePlayer, z] == null || tributes?.Contains(z) == true, -1);
     public int FirstFreeSpellZone() => Enumerable.Range(0, 5).FirstOrDefault(z => Spells[ActivePlayer, z] == null, -1);
     public bool CanSetFromHand(int index) => index >= 0 && index < Hand.Count && (Hand[index].IsMonster
-        ? CanSummonFromHand(index)
+        ? CanSummonFromHand(index) && !SummonsAsSpecial(index)
         : !ActionsBlocked && Phase == DemoPhase.Main && Hand[index].ClassCode is 21 or 22 or 23 &&
            !DestinyBoardRules.IsMessage(Hand[index].Id) &&
           (FieldSpellRules.Supports(Hand[index].Id) ? FieldSpells[ActivePlayer] is null : FirstFreeSpellZone() >= 0));
@@ -462,9 +471,18 @@ public sealed partial class DemoDuel
             AllowsQueuedAttackUse(ActivePlayer, zone, attacker, declared: false)) &&
         (!CardEffects.Behavior(attacker).CannotAttackDirectly || CountOccupiedMonsters(1 - ActivePlayer) > 0) &&
         !AttackRestrictedByContinuousSpells(ActivePlayer, attacker) && !CannotAttack(attacker) &&
-        CanPayAttackCost(ActivePlayer, zone, attacker);
+        !AttacksTooSoon(attacker) && CanPayAttackCost(ActivePlayer, zone, attacker);
     public bool CanAttackDirectly(int zone) => CanAttack(zone) &&
         DirectAttackAllowed(ActivePlayer, Monsters[ActivePlayer, zone]!);
+
+    // A face-up Toon (any monster that "cannot attack in the same turn that it is summoned") summoned this turn.
+    private bool AttacksTooSoon(Card attacker) =>
+        CardEffects.Behavior(attacker).CannotAttackTurnSummoned && Enumerable.Range(0, 2).Any(side =>
+            Enumerable.Range(0, 5).Any(zone => ReferenceEquals(Monsters[side, zone], attacker) && MonsterSummonTurn[side, zone] == Turn));
+
+    private bool MayAttackTarget(int side, int slot, Card attacker, int targetSide, int targetSlot) =>
+        Monsters[targetSide, targetSlot] is not Card target ||
+        CardEffects.Behavior(attacker).MayAttack(Monster(targetSide, targetSlot, target), Board());
 
     private bool DirectAttackAllowed(int player, Card attacker)
     {
@@ -568,7 +586,12 @@ public sealed partial class DemoDuel
     private void ClearSpellTrapSlot(int owner, int zone)
     {
         // Links it made end with it, also if the same card comes back later.
-        if (Spells[owner, zone] is Card leaving) RemoveModifiers(modifier => ReferenceEquals(modifier.Source, leaving));
+        if (Spells[owner, zone] is Card leaving)
+        {
+            RemoveModifiers(modifier => ReferenceEquals(modifier.Source, leaving));
+            if (!SpellFaceDown[owner, zone] && Overrides(leaving, nameof(CardBehavior.OnLeftField)))
+                leftField.Add((leaving, owner));
+        }
         Spells[owner, zone] = null;
         SpellFaceDown[owner, zone] = false;
         spellSetTurn[owner, zone] = 0;

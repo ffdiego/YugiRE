@@ -686,6 +686,14 @@ de ação.
   Concluídas: Scapegoat, Dark Magic Curtain (inferida como Scapegoat; PV pagos só se houver Dark
   Magician), Multiply e Jam Breeding Machine. Roteiros scratch/lock/a-d e captura scratch/lock/app.
   Inferido: se o Set nativo lê o bit 0x14.
+- Toons (30/11/2026): 005675F0 identifica 0x2D6-0x2D8 e 0x2FE; 005AAE00/00570B70 permitem a invocação
+  especial da mão com a Toon World do controlador face-up e tributos pelo nível (0/1/2), sem gastar a
+  Normal Summon; 00577280/00579330 destroem as Toons face-up dos dois lados quando a Toon World sai do
+  campo. No C#: `MonsterCard.SummonedFromHandOnlyWith` (carta exigida, por nome), o fluxo de tributos da
+  Normal Summon com `PrepareNormalPlacementCommand.Special` terminando em `SpecialSummonCommand`,
+  `CannotAttackTurnSummoned`, `MayAttack` (alvo Toon obrigatório), custo de 500 por ataque e o gancho
+  genérico `OnLeftField` de Magia/Armadilha face-up. Posição: Ataque (a escolha nativa não foi lida).
+  Roteiro scratch/lock/toon.txt e captura scratch/lock/toonapp.
 - Custo de ataque: a execução da declaração não reconfere o custo já pago (antes, pagar o último
   outro monstro ou deixar PV abaixo do custo rejeitava o ataque).
 - Banir do campo: `Destroy`/`DestroySpellTrap` com `Banish` (sem evento de cemitério) e

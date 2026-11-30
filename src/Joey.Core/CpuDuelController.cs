@@ -316,9 +316,9 @@ public sealed class CpuDuelController
                 var card = duel.Hand[summonIndex];
                 int[] tributes = Enumerable.Range(0, 5).Where(z => duel.CanTributeForSummon(Player, z))
                     .OrderBy(z => duel.AttackValue(Player, z)).ThenBy(z => z).Take(DemoDuel.NormalTributes(card)).ToArray();
-                bool set = HasFlip(card) ||
+                bool set = !duel.SummonsAsSpecial(summonIndex) && (HasFlip(card) ||
                     NormalSummonRules.DestroysAfterNormalSummon(card) ||
-                    card.Attack < MaxVisibleEnemyAttack(duel) && card.Defense > card.Attack;
+                    card.Attack < MaxVisibleEnemyAttack(duel) && card.Defense > card.Attack);
                 int destination = duel.FirstFreeMonsterZone(tributes);
                 return Act(set ? CpuAction.Set : CpuAction.Summon,
                     (out string m) => duel.TryQueueNormalPlacement(summonIndex, destination, set, out m, tributes, ActionOrigin.Cpu),

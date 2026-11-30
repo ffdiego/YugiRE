@@ -67,6 +67,10 @@ public abstract class CardBehavior
 
     /// <summary>Its owner's Standby Phase begins while this card is in their Graveyard (<paramref name="self"/>).</summary>
     public virtual IEnumerable<EffectStep> OnStandbyPhaseInGraveyard(EffectContext ctx, ZoneCard self) => [];
+
+    /// <summary>This face-up Spell/Trap left the field (destroyed, returned or removed); <c>ctx.Owner</c>
+    /// is the player who controlled it.</summary>
+    public virtual IEnumerable<EffectStep> OnLeftField(EffectContext ctx) => [];
 }
 
 /// <summary>
@@ -89,6 +93,18 @@ public class MonsterCard : CardBehavior
 
     /// <summary>A token: it exists only on the field and vanishes when it leaves (DAT 1920-1923).</summary>
     public virtual bool IsToken => false;
+
+    /// <summary>"This card cannot be summoned unless [card] is on the field": it is Special Summoned from
+    /// the hand, with the Tributes its Level asks for, only while its controller has this card face-up
+    /// in a Spell/Trap Zone (Toons and Toon World, native 005AAE00/00570B70). It never consumes the
+    /// Normal Summon and cannot be Set.</summary>
+    public virtual string? SummonedFromHandOnlyWith => null;
+
+    /// <summary>It cannot attack in the turn it was summoned.</summary>
+    public virtual bool CannotAttackTurnSummoned => false;
+
+    /// <summary>It may attack this opposing monster (Toons must target a Toon when there is one).</summary>
+    public virtual bool MayAttack(FieldMonster target, BoardView board) => true;
 
     /// <summary>It cannot be offered as a Tribute for a Tribute Summon (Sheep and Kuriboh Tokens).</summary>
     public virtual bool CannotBeTributedForSummon => false;

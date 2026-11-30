@@ -81,7 +81,8 @@ public sealed partial class DemoDuel
             !TryResolveCardTarget(attacker,out int s,out var ac) ||
             !TryResolveCardTarget(defender,out int t,out var bc) ||
             !AllowsQueuedAttackUse(p, s, ac, declared) || MonsterFaceDown[p,s] || DefensePosition[p,s] ||
-            AttackRestrictedByContinuousSpells(p, ac) || CannotAttack(ac) || checkCost && !declared && !CanPayAttackCost(p, s, ac))
+            AttackRestrictedByContinuousSpells(p, ac) || CannotAttack(ac) || !declared && AttacksTooSoon(ac) ||
+            !MayAttackTarget(p, s, ac, e, t) || checkCost && !declared && !CanPayAttackCost(p, s, ac))
             return false;
         unsupported = (MonsterFaceDown[e,t] && !DefensePosition[e,t]) ||
             !IsSupportedBattleField(p,s,t);

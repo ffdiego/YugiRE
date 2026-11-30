@@ -197,6 +197,8 @@ public sealed partial class DemoDuel
         message = "Choose a legal Normal Summon/Set and distinct tracked tributes.";
         if (primitiveActionQueue is not { IsBusy: false } queue || !CanSummonFromHand(index) ||
             !TryCaptureCardTarget(ActivePlayer, DuelZone.Hand, index, out var source)) return false;
+        bool special = SummonsAsSpecial(index);
+        if (special && faceDown) return false;
         int side = ActivePlayer;
         int[] slots = tributeZones?.ToArray() ?? [];
         if (zone is < 0 or >= 5 || slots.Length != NormalTributes(Hand[index]) ||
@@ -210,7 +212,7 @@ public sealed partial class DemoDuel
             targets.Add(target);
         }
         queue.Enqueue(new PrepareNormalPlacementCommand(side, source, zone, faceDown,
-            targets.Count > 0 ? targets[0] : null, targets.Count > 1 ? targets[1] : null), origin);
+            targets.Count > 0 ? targets[0] : null, targets.Count > 1 ? targets[1] : null) { Special = special }, origin);
         message = "Normal placement admitted.";
         return true;
     }
@@ -1079,6 +1081,15 @@ public sealed partial class DemoDuel
             new CardTarget?[] { command.FirstTribute, command.SecondTribute }
                 .OfType<CardTarget>().ToArray();
 
+        private bool CanPlaceSpecial(PrepareNormalPlacementCommand prepare, Card card) =>
+            duel.ActivePlayer == prepare.Side && duel.Phase == DemoPhase.Main && !prepare.FaceDown &&
+            duel.HandSpecialSummonAllowed(prepare.Side, card);
+
+        // The Special Summon that ends a reserved hand placement with paid Tributes (Toons).
+        private bool IsPaidHandSpecialSummon(SpecialSummonCommand summon) =>
+            placement is { Special: true } special && special.Source == summon.Source && special.Slot == summon.Slot &&
+            !summon.FaceDownDefense && !summon.FaceUpDefense && paidTributes.SetEquals(Tributes(special));
+
         private bool CanPlace(int side, Card card) =>
             duel.ActivePlayer == side && duel.Phase == DemoPhase.Main && !duel.summoned && !duel.SummonsLocked(side) &&
             card.IsMonster && !NormalSummonRules.RequiresSpecialSummon(card);
@@ -1091,7 +1102,8 @@ public sealed partial class DemoDuel
             if (!duel.TryResolveCardTarget(prepare.Source, out _, out var card))
                 return new(CommandOutcome.Skipped, "Hand occurrence gone.");
             var targets = Tributes(prepare);
-            if (!CanPlace(prepare.Side, card) || targets.Length != NormalTributes(card) ||
+            if (!(prepare.Special ? CanPlaceSpecial(prepare, card) : CanPlace(prepare.Side, card)) ||
+                targets.Length != NormalTributes(card) ||
                 targets.Distinct().Count() != targets.Length)
                 return new(CommandOutcome.Rejected, "Illegal normal placement or tribute count.");
             var slots = new List<int>();
@@ -1109,7 +1121,8 @@ public sealed partial class DemoDuel
             }
             if (duel.Monsters[prepare.Side, prepare.Slot] is not null && !slots.Contains(prepare.Slot))
                 return new(CommandOutcome.Rejected, "Destination occupied.");
-            DuelCommand move = prepare.FaceDown
+            DuelCommand move = prepare.Special ? new SpecialSummonCommand(prepare.Side, prepare.Source, prepare.Slot)
+                : prepare.FaceDown
                 ? new SetCommand(prepare.Side, prepare.Source, DuelZone.Monster, prepare.Slot)
                 : new SummonCommand(prepare.Side, prepare.Source, prepare.Slot);
             queue.EnqueueBatch(batch.Append(move));
@@ -1448,9 +1461,11 @@ public sealed partial class DemoDuel
                 bool paidInherentSummon = banishSummon is { } paidSummon && paidSummon.Source == summon.Source &&
                     paidSummon.Slot == summon.Slot && paidSummon.Defense == summon.FaceUpDefense &&
                     banishSummonPaid == GraveyardBanishSummonRules.QueuedRequiredCount(card) && banishSummonCosts.Count == 0;
-                if (summon.FaceDownDefense || !(paidInherentSummon || IsPaidRitualSummon(summon)))
+                bool paidHandSummon = IsPaidHandSpecialSummon(summon);
+                if (summon.FaceDownDefense || !(paidInherentSummon || IsPaidRitualSummon(summon) || paidHandSummon))
                     return new(CommandOutcome.Rejected, "Hand Special Summon requires the reserved fully paid procedure.");
                 duel.hands[summon.Side].RemoveAt(index);
+                if (paidHandSummon) { placement = null; paidTributes.Clear(); }
             }
             else if (summon.Source.Zone == DuelZone.Graveyard)
                 duel.graves[summon.Source.Side].RemoveAt(index);
