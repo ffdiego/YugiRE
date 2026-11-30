@@ -264,6 +264,24 @@ public sealed partial class DemoDuel
                     int slot = Enumerable.Range(0, 5).FirstOrDefault(z => Monsters[owner, z] is null, -1);
                     if (slot < 0 || !TryCaptureCardTarget(owner, ToDuelZone(summon.Card.Zone), summon.Card.Index, out var recruit))
                         continue;
+                    if (summon.AsksPosition && TryResolveCardTarget(recruit, out _, out var placed))
+                    {
+                        var position = new PendingEffectDecision(++nextEffectDecisionId, owner, placed,
+                            EffectDecisionKind.SummonPosition, 0, Turn) { DefenseFaceDown = summon.DefenseFaceDown };
+                        return new([], answer =>
+                        {
+                            bool defense = answer == EffectDecisionAnswer.Decline;
+                            effectDecisionHistory.Add(new(position.Id, owner, position.Kind,
+                                answer ?? EffectDecisionAnswer.Accept, Turn, Life[owner], Life[owner]));
+                            var chosen = summon with
+                            {
+                                AsksPosition = false,
+                                FaceDownDefense = defense && summon.DefenseFaceDown,
+                                FaceUpDefense = defense && !summon.DefenseFaceDown
+                            };
+                            return RunSteps(source, Prepend(chosen, steps), after);
+                        }, position);
+                    }
                     return new([new SpecialSummonCommand(owner, recruit, slot, FaceDownDefense: summon.FaceDownDefense,
                         FaceUpDefense: summon.FaceUpDefense)], Resume());
                 case SummonTokens tokens:

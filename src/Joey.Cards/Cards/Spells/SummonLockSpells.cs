@@ -33,7 +33,8 @@ public sealed class Scapegoat : SpellCard
 // Life Points." Native: availability 00581FC0 needs a free zone, Special Summons allowed, no summon
 // earlier in the turn and a Dark Magician in the Deck (00599E30: 0x22, 0x4BA, 0x7F2); the preparation
 // 0057C5C0 pays half the Life Points (0057C450) on activation, so they stay paid even if the summon
-// fails; the primary 0058DEC0 picks it from the Deck (005ADB10), shuffles, then locks summons.
+// fails; the primary 0058DEC0 picks it from the Deck and summons it through 005ADB10, which asks the
+// position (window 0xF7, face-up Attack or Defense), then shuffles and locks summons.
 [CardId(1212)]
 public sealed class DarkMagicCurtain : SpellCard
 {
@@ -50,7 +51,7 @@ public sealed class DarkMagicCurtain : SpellCard
         var pick = ctx.ChooseFromDeck(card => IsDarkMagician(card) && card.CanBeSpecialSummoned,
             min: 1, max: 1, card => card.Attack);
         yield return pick;
-        foreach (var card in pick.Chosen) yield return ctx.SpecialSummon(card);
+        foreach (var card in pick.Chosen) yield return ctx.SpecialSummonAskingPosition(card);
         yield return ctx.ShuffleDeck(ctx.Owner);
         yield return ctx.LockSummonsThisTurn();
     }

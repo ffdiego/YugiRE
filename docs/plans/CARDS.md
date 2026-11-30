@@ -710,6 +710,11 @@ de ação.
   (`ShowMonster`, opcodes 0x75 + espera 0xF) e destrói se for Monstro de Efeito, ou o vira de volta
   para baixo (`TurnFaceDown`, novo passo genérico). Roteiros scratch/lock/beetle.txt e beetle2.txt;
   giro/virada no App pela V43.
+- Posição da invocação especial (30/11/2026): passo genérico `SpecialSummonAskingPosition` (decisão
+  `SummonPosition`, janela V42) para os primários que chamam `005ADB10`. Dark Magic Curtain pergunta
+  Ataque/Defesa face-up; Insect Imitation pergunta Ataque face-up/Defesa face-down (substitui o botão
+  provisório). Monster Reborn, rituais e fusão do Core ainda invocam sem perguntar. Roteiro
+  scratch/lock/d2.txt.
 - Custo de ataque: a execução da declaração não reconfere o custo já pago (antes, pagar o último
   outro monstro ou deixar PV abaixo do custo rejeitava o ataque).
 - Banir do campo: `Destroy`/`DestroySpellTrap` com `Banish` (sem evento de cemitério) e

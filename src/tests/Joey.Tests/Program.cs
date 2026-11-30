@@ -93,6 +93,7 @@ DuelSoundAssetChecks.Run(Check);
 NativePresentationChecks.Run(Check);
 NativeFieldAttributeDispositionChecks.Run(Check);
 NativeFieldPoseTransitionChecks.Run(Check);
+NativePositionDialogChecks.Run(Check);
 NativeFieldAttributePixelChecks.Run(Check);
 NativePlacementChecks.Run(Check, Reject);
 NativeFusionChecks.Run(Check, Reject);

@@ -147,6 +147,17 @@ static partial class Game
                 () => queuedDuel?.PendingDecision?.Id == id);
             return;
         }
+        if (request.Kind == EffectDecisionKind.SummonPosition)
+        {
+            ShowPositionDialog(id, request.Source, PositionDefenseFaceDown(request),
+                () => queuedDuel?.PendingDecision?.Id == id,
+                defense =>
+                {
+                    if (ResolvePresentedDecision(id, defense ? EffectDecisionAnswer.Decline : EffectDecisionAnswer.Accept))
+                        ClearDuelSelection();
+                });
+            return;
+        }
         ShowYesNoDialog(id, DecisionText(request),
             () => queuedDuel?.PendingDecision?.Id == id,
             yes =>

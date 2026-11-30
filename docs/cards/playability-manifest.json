@@ -3417,7 +3417,7 @@
       "kind": "Spell",
       "subtype": "Normal",
       "mechanics": [
-        "Tribute 1 own monster (cost), Special Summon an Insect 1 Level higher from the Deck, shuffle"
+        "Tribute 1 own monster (cost), Special Summon an Insect 1 Level higher from the Deck in face-up Attack or face-down Defense (window 0xF7), shuffle"
       ],
       "status": "Done",
       "resourceIds": [
@@ -3991,7 +3991,7 @@
       "kind": "Spell",
       "subtype": "Normal",
       "mechanics": [
-        "Pay half LP on activation; Special Summon Dark Magician from the Deck; no summons for the rest of the turn"
+        "Pay half LP on activation; Special Summon Dark Magician from the Deck in face-up Attack or Defense (window 0xF7); no summons for the rest of the turn"
       ],
       "status": "Done",
       "resourceIds": [

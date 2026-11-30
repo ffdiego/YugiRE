@@ -55,9 +55,21 @@ public sealed class CpuDuelController
 
     private delegate bool Operation(out string message);
 
+    /// <summary>
+    /// Position of a summon that asks it (window 0xF7). Approximates native 005AE270/005AE0A0, which
+    /// compare the monster's ATK with the opponent's strongest (not ported): Defense for a monster
+    /// that is weaker than a visible enemy attacker and defends better than it attacks.
+    /// </summary>
+    public static bool PrefersDefense(DemoDuel duel, int side, Card card) =>
+        card.Attack < Enumerable.Range(0, 5).Where(z => duel.Monsters[1 - side, z] is not null)
+            .Select(z => duel.MonsterFaceDown[1 - side, z] ? 1200 : duel.AttackValue(1 - side, z)).DefaultIfEmpty(0).Max() &&
+        card.Defense > card.Attack;
+
     // A CPU-owned queue decision must not wait for a human preference or click.
     // It answers the opponent's activations but does not chain onto its own.
     public static EffectDecisionAnswer DecideOptionalEffect(DemoDuel duel, PendingEffectDecision request) =>
+        request.Kind == EffectDecisionKind.SummonPosition
+            ? (PrefersDefense(duel, request.Owner, request.Source) ? EffectDecisionAnswer.Decline : EffectDecisionAnswer.Accept) :
         request.Prompt is { Event: ActivationPromptEvent.ChainLink, Actor: var linked } && linked == request.Owner
             ? EffectDecisionAnswer.Decline :
         request.Kind is EffectDecisionKind.ActivateCard or EffectDecisionKind.PayLifePointsForRevival or
@@ -318,7 +330,7 @@ public sealed class CpuDuelController
                     .OrderBy(z => duel.AttackValue(Player, z)).ThenBy(z => z).Take(DemoDuel.NormalTributes(card)).ToArray();
                 // A Toon goes to face-up Defense on the same weak-attacker test (native 005AE270 is not ported).
                 bool set = duel.SummonsAsSpecial(summonIndex)
-                    ? card.Attack < MaxVisibleEnemyAttack(duel) && card.Defense > card.Attack
+                    ? PrefersDefense(duel, Player, card)
                     : (HasFlip(card) ||
                     NormalSummonRules.DestroysAfterNormalSummon(card) ||
                     card.Attack < MaxVisibleEnemyAttack(duel) && card.Defense > card.Attack);

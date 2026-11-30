@@ -4,7 +4,8 @@ namespace Joey.Core;
 /// A rule request is independent of how it is shown (raylib, AI, or replay).
 /// Optional costs and effects share the same decision lifecycle.
 /// </summary>
-public enum EffectDecisionKind { PayLifePointsForRevival, ActivateCard, OptionalEffect }
+/// <summary><see cref="SummonPosition"/>: Accept = Attack, Decline = Defense (native window 0xF7, index 0/1).</summary>
+public enum EffectDecisionKind { PayLifePointsForRevival, ActivateCard, OptionalEffect, SummonPosition }
 public enum EffectDecisionAnswer { Accept, Decline }
 public enum EffectPromptMode { Ask, Automatic, Off }
 
@@ -15,7 +16,11 @@ public enum EffectPromptMode { Ask, Automatic, Off }
 /// </param>
 public sealed record PendingEffectDecision(
     long Id, int Owner, Card Source, EffectDecisionKind Kind, int LifePointCost, int CreatedTurn,
-    IReadOnlyList<CardTarget>? Choices = null, ActivationPrompt? Prompt = null);
+    IReadOnlyList<CardTarget>? Choices = null, ActivationPrompt? Prompt = null)
+{
+    /// <summary>SummonPosition only: the Defense option is face-down.</summary>
+    public bool DefenseFaceDown { get; init; }
+}
 
 /// <summary>
 /// The event behind a native "activate a card?" question. 00597B50 turns the
@@ -50,7 +55,11 @@ public static class EffectDecisionPolicies
 {
     public static EffectDecisionAnswer? Choose(
         EffectPromptMode mode, PendingEffectDecision request,
-        Func<PendingEffectDecision, EffectDecisionAnswer>? automatic = null) => mode switch
+        Func<PendingEffectDecision, EffectDecisionAnswer>? automatic = null) =>
+        // A position is never optional: it is asked unless an automatic strategy answers it.
+        request.Kind == EffectDecisionKind.SummonPosition
+            ? mode == EffectPromptMode.Automatic ? automatic?.Invoke(request) ?? EffectDecisionAnswer.Accept : null
+            : mode switch
     {
         EffectPromptMode.Ask => null,
         EffectPromptMode.Off => EffectDecisionAnswer.Decline,

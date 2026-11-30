@@ -323,6 +323,21 @@ static partial class Game
 
     static bool CommitHumanSummon(int index)
     {
+        // A hand Special Summon (Toons) asks the position first: native kind 2 → 005AC870 → window 0xF7.
+        if (duel.SummonsAsSpecial(index) && LoadDialogResources())
+        {
+            var card = ViewHand[index];
+            int[] chosen = tributeZones.ToArray();
+            ShowPositionDialog(("hand-special", card), card, defenseFaceDown: false,
+                () => index < ViewHand.Count && ReferenceEquals(ViewHand[index], card),
+                defense =>
+                {
+                    int target = duel.FirstFreeMonsterZone(chosen);
+                    if (duel.TryQueueNormalPlacement(index, target, defense, out message, chosen)) ClearDuelSelection();
+                });
+            ClearDuelSelection();
+            return true;
+        }
         int zone = duel.FirstFreeMonsterZone(tributeZones);
         if (!duel.TryQueueNormalPlacement(index, zone, setHandAction, out message, tributeZones)) return false;
         ClearDuelSelection();
@@ -771,7 +786,7 @@ static partial class Game
             TryOpenGraveyardBrowse();
         if (GraveyardBrowseOpen) actionInput = choiceInput = false;
         // The direct-attack prompt (0xDF) is modal: the field takes no clicks meanwhile.
-        if (yesNoDialog is not null) actionInput = false;
+        if (yesNoDialog is not null || positionDialog is not null) actionInput = false;
         bool selectingQueuedSpellTrap = queuedSpellTrapSelection is not null;
         bool selectingQueuedEquip = queuedEquipChoice is not null;
         var shownBanishChoice = banishSummonChoice;
@@ -861,6 +876,7 @@ static partial class Game
             DrawEffectDecisionOverlay();
         }
         AdvanceAndDrawYesNoDialog(frameElapsed);
+        AdvanceAndDrawPositionDialog(frameElapsed);
         DrawConsoleLab();
     }
     static void DrawDuelDebug(bool selectingCard)

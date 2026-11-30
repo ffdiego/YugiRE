@@ -70,6 +70,11 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
 
     public EffectStep SpecialSummon(ZoneCard card, bool faceDownDefense = false) => new SpecialSummon(card, faceDownDefense);
 
+    /// <summary>Special Summon in face-up Attack or Defense chosen by the summoning player (native 005ADB10);
+    /// with <paramref name="defenseFaceDown"/> the Defense option is face-down.</summary>
+    public EffectStep SpecialSummonAskingPosition(ZoneCard card, bool defenseFaceDown = false) =>
+        new SpecialSummon(card) { AsksPosition = true, DefenseFaceDown = defenseFaceDown };
+
     /// <summary>Special Summon face-up to a given field, in Attack or Defense Position.</summary>
     public EffectStep SpecialSummonTo(ZoneCard card, int side, bool defense) =>
         new SpecialSummon(card) { ToSide = side, FaceUpDefense = defense };

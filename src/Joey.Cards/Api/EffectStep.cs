@@ -103,6 +103,10 @@ public sealed record Banish(ZoneCard Card) : EffectStep;
 /// </summary>
 public sealed record SpecialSummon(ZoneCard Card, bool FaceDownDefense = false) : EffectStep
 {
+    /// <summary>The summoning player picks Attack or Defense (native 005ADB10 → window 0xF7, CPU 005AE270).</summary>
+    public bool AsksPosition { get; init; }
+    /// <summary>With <see cref="AsksPosition"/>: the Defense option is face-down (Cyber Jar, Insect Imitation).</summary>
+    public bool DefenseFaceDown { get; init; }
     public int? ToSide { get; init; }
     public bool FaceUpDefense { get; init; }
 }

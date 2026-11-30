@@ -981,8 +981,29 @@ com o ID da carta e um bit de posição; a CPU decide por 005AE270. O despachant
 0x25C bytes e chama 004404E0: base de diálogo 00487E70 (mesma do sim/não V33, centro 525,300),
 vtable final 005DADE0, um vetor de 2 objetos de carta de 0xB8 bytes (ctor 00440690, flags 0x3E com o
 bit de posição por índice), largura mínima 200 e altura do texto + 100 (00488140); cada carta fica em
-x = centro − 50 + 100·i, y = topo + altura/2 − 50. Falta: Update/Draw da vtable, hover/clique e
-fechamento. Até lá o humano invoca a Toon em Ataque no App.
+x = centro − 50 + 100·i, y = topo + altura/2 − 50.
+
+Revisão (30/11/2026, pedido do mantenedor: "parece ser a janela genérica de special summon").
+Confirmado: `005AC870` e `005AD210` são casos do processador genérico `005AB830` (índice
+`((A5508E >> 2) & 7) − 1`, tabela em `005ABCA8`): tipo 2 pergunta e chama `005ABD00`, tipo 5
+pergunta e chama `005ACF10`. Produtores: `005AD740` (1), `005AD960` (3), `005ADA20` (4, posição
+fixa), `005ADB10` (5, pergunta), `005ADBF0` (6). Varredura das chamadas `E8` no EXE: `005ADB10` é
+usado pelos primários de 15, 81/390, 317, 845, 966, 1003/1034, 1008, 1054, 1106, 1159, 1212, 1241,
+1318, 1340, 1414, 1512, 1520, 1546 e pelo `005999D0` dos rituais (669–699, 720, 958, 1416); `005ADA20`
+por Call of the Haunted, Premature Burial, recrutadores de batalha, Scapegoat, Multiply etc.
+Bits de `A55080`: 0x8000 = Defesa, 0x4000 = face-up (Light of Intervention, 1151, força 0x4000;
+texto "cannot be played face-down"). A resposta da janela é o índice (1 = Defesa); `005BF9C0`
+passa o bit face-up como bit 15 do descritor da carta 1, então a Defesa é face-up quando o produtor
+passa 1 (Monster Reborn, Dark Magic Curtain) e face-down quando passa 0 (Cyber Jar `0058A880`).
+
+Janela (vtable `005DADE0`): `00440820` testa o clique nas duas cartas, marca a escolhida
+(obj+18h = 1, obj+1Ch = 0x100, `decide.wav`), `004408D0` espera os objetos (o Update `00418B60`
+tira 0x10 de obj+1Ch, 16 updates) e fecha com a resposta; `00418EF0` desenha a moldura de seleção
+na carta sob o ponteiro e um clarão 0x40 quando o bit 5 de obj+1Ch está ligado; `00440900` (setas)
+leva o ponteiro a uma carta com `cursor.wav`. Implementado em `NativePositionDialog` (checks em
+`NativePositionDialogChecks`) e `DuelPositionDialogScreen`. Captura `scratch/lock/posapp`.
+Aproximações: clarão como retângulo alfa (não o +0xAC nativo); sem setas do teclado; CPU por
+heurística (`CpuDuelController.PrefersDefense`), não `005AE270`/`005AE0A0`.
 
 ## V43 — Giro e virada de carta assentada no campo
 
