@@ -151,6 +151,8 @@ public sealed record MillDeck(int Side, int Count) : EffectStep;
 /// <summary>Remove from play the top cards of a Deck / random cards from a hand.</summary>
 public sealed record BanishTopOfDeck(int Side, int Count) : EffectStep;
 public sealed record BanishRandomFromHand(int Side, int Count) : EffectStep;
+/// <summary>Discard <paramref name="Count"/> cards picked at random from <paramref name="Side"/>'s hand.</summary>
+public sealed record DiscardRandomFromHand(int Side, int Count) : EffectStep;
 
 /// <summary>Draw cards, then discard those of them that match (all players see them).</summary>
 public sealed record DrawAndDiscard(int Side, int Count, Func<CardInfo, bool> DiscardIf) : EffectStep;

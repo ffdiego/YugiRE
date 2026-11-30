@@ -2102,13 +2102,11 @@
         "Adjudicate deck-out and simultaneous Exodia after the replacement batch"
       ],
       "evidence": [
-        "src/Joey.Core/DemoQueuedDrawSpells.cs",
-        "src/Joey.Core/DemoQueuedCardDestruction.cs",
-        "src/tests/Joey.Tests/QueuedCardDestructionChecks.cs",
+        "src/Joey.Cards/Cards/Spells/HandSpells.cs",
         "docs/research/card-static-sweep/04-regras-globais-e-continuacoes.jsonl"
       ],
       "limitations": [
-        "The sandbox applies the public activation guard and presents the caster's replacements first. Native activation, terminal order, discard-trigger interactions and chains are unverified."
+        "Card class in Joey.Cards (A10), answerable as a chain link; costs (Confiscation, Delinquent Duo LP) are paid on activation. App captures scratch/c06/hand1 and hand2 on 2026-11-30; no native comparison."
       ]
     },
     {
@@ -2180,14 +2178,11 @@
         "Select a Polymerization occurrence (1003 or 1034), transfer and shuffle once after successful movement"
       ],
       "evidence": [
-        "src/Joey.Core/DemoQueuedDeckSearchSpells.cs",
-        "src/Joey.Core/DemoQueuedDeckSearch.cs",
-        "src/tests/Joey.Tests/QueuedDeckSearchChecks.cs",
+        "src/Joey.Cards/Cards/Spells/HandSpells.cs",
         "docs/cards/c02-fusion-sage.md"
       ],
       "limitations": [
-        "Done in bounded headless queue scope after CI; graphical and CPU activation, response/negation and native comparison pending.",
-        "Availability 00581040 returns 1; primary 005892D0 absent in cumulative v2. Filter is domain rule, not recovered native callback."
+        "Card class in Joey.Cards (A10), answerable as a chain link; costs (Confiscation, Delinquent Duo LP) are paid on activation. App captures scratch/c06/hand1 and hand2 on 2026-11-30; no native comparison."
       ]
     },
     {
@@ -2902,14 +2897,10 @@
         "Shared queued Hand → Graveyard/Deck selection, tracked occurrence and chooser distinct from affected side"
       ],
       "evidence": [
-        "src/Joey.Cards/Data/HandManipulationEffects.cs",
-        "src/Joey.Core/DemoQueuedHandManipulation.cs",
-        "src/Joey.Core/DemoActionQueue.cs",
-        "src/Joey.Core/DemoQueuedHandSelection.cs",
-        "src/Joey.App/CardSelectionScreen.cs"
+        "src/Joey.Cards/Cards/Spells/HandSpells.cs"
       ],
       "limitations": [
-        "Bounded no-chain sandbox; LP cost uses existing LP decrease primitive, RNG is seeded C# not native-equivalent, visual list is provisional. No native differential validation."
+        "Card class in Joey.Cards (A10), answerable as a chain link; costs (Confiscation, Delinquent Duo LP) are paid on activation. App captures scratch/c06/hand1 and hand2 on 2026-11-30; no native comparison."
       ]
     },
     {
@@ -2925,14 +2916,10 @@
         "Shared queued Hand → Graveyard/Deck selection, tracked occurrence and chooser distinct from affected side"
       ],
       "evidence": [
-        "src/Joey.Cards/Data/HandManipulationEffects.cs",
-        "src/Joey.Core/DemoQueuedHandManipulation.cs",
-        "src/Joey.Core/DemoActionQueue.cs",
-        "src/Joey.Core/DemoQueuedHandSelection.cs",
-        "src/Joey.App/CardSelectionScreen.cs"
+        "src/Joey.Cards/Cards/Spells/HandSpells.cs"
       ],
       "limitations": [
-        "Bounded no-chain sandbox; LP cost uses existing LP decrease primitive, RNG is seeded C# not native-equivalent, visual list is provisional. No native differential validation."
+        "Card class in Joey.Cards (A10), answerable as a chain link; costs (Confiscation, Delinquent Duo LP) are paid on activation. App captures scratch/c06/hand1 and hand2 on 2026-11-30; no native comparison."
       ]
     },
     {
@@ -2948,14 +2935,10 @@
         "Shared queued Hand → Graveyard/Deck selection, tracked occurrence and chooser distinct from affected side"
       ],
       "evidence": [
-        "src/Joey.Cards/Data/HandManipulationEffects.cs",
-        "src/Joey.Core/DemoQueuedHandManipulation.cs",
-        "src/Joey.Core/DemoActionQueue.cs",
-        "src/Joey.Core/DemoQueuedHandSelection.cs",
-        "src/Joey.App/CardSelectionScreen.cs"
+        "src/Joey.Cards/Cards/Spells/HandSpells.cs"
       ],
       "limitations": [
-        "Bounded no-chain sandbox; LP cost uses existing LP decrease primitive, RNG is seeded C# not native-equivalent, visual list is provisional. No native differential validation."
+        "Card class in Joey.Cards (A10), answerable as a chain link; costs (Confiscation, Delinquent Duo LP) are paid on activation. App captures scratch/c06/hand1 and hand2 on 2026-11-30; no native comparison."
       ]
     },
     {

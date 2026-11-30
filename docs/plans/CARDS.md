@@ -623,6 +623,9 @@ de ação.
   Armadilhas). Gravity Bind e Insect Barrier saíram do caminho legado; Messenger of
   Peace entrou (custo de Standby obrigatório). The Dark Door segue legado (conta o
   primeiro atacante). Teste "C06 attack restriction"; capturas `scratch/c06/peaceA|B`.
+- Magias de mão viraram classes (`HandSpells.cs`): Card Destruction, Graceful Charity,
+  Confiscation, Delinquent Duo (passo novo `DiscardRandomFromHand`) e Fusion Sage.
+  Sai do legado; The Forceful Sentry segue legado (falta devolver carta da mão ao Deck).
 - Pendente:
   - as outras magias rápidas, que seguem no caminho legado;
   - efeitos de monstro como elos (Maryokutai);

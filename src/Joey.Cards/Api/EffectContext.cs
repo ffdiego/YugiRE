@@ -30,6 +30,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public MillDeck MillDeck(int side, int count) => new(side, count);
     public BanishTopOfDeck BanishTopOfDeck(int count) => new(Owner, count);
     public BanishRandomFromHand BanishRandomFromHand(int count) => new(Owner, count);
+    public DiscardRandomFromHand DiscardRandomFromHand(int side, int count) => new(side, count);
     public ReturnToDeck ReturnToDeck(FieldMonster monster) => new(monster);
     public PreventAttack PreventAttack(FieldMonster target, bool whileSourceFaceUp = false) => new(target, whileSourceFaceUp);
 

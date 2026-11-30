@@ -268,7 +268,7 @@ public sealed partial class DemoDuel
                     if (graveIndex >= 0 && TryCaptureCardTarget(revive.Side, DuelZone.Graveyard, graveIndex, out var jam))
                         commands.Add(new ScheduleStandbyRevivalCommand(revive.Side, jam));
                     break;
-                case DiscardHand or MillDeck or BanishTopOfDeck or BanishRandomFromHand or DrawAndDiscard
+                case DiscardHand or MillDeck or BanishTopOfDeck or BanishRandomFromHand or DiscardRandomFromHand or DrawAndDiscard
                     or ExcavateUntilMonsters or ReturnToDeck:
                     // Index-based plans: earlier commands must change the zones first.
                     if (commands.Count > 0) return new(commands, flushed => RunSteps(source, Prepend(steps.Current, steps), after));
@@ -341,6 +341,11 @@ public sealed partial class DemoDuel
                 effectRandom.Shuffle(indices);
                 return new([.. Captured(random.Side, DuelZone.Hand, indices.Take(random.Count))
                     .Select(target => new BanishCommand(random.Side, target))], resume);
+            case DiscardRandomFromHand randomDiscard:
+                int[] picks = Enumerable.Range(0, hands[randomDiscard.Side].Count).ToArray();
+                effectRandom.Shuffle(picks);
+                return new([.. Captured(randomDiscard.Side, DuelZone.Hand, picks.Take(randomDiscard.Count))
+                    .Select(target => new DiscardCommand(randomDiscard.Side, target))], resume);
             case DrawAndDiscard draw:
                 var drawn = decks[draw.Side].Take(draw.Count).ToArray();
                 return new([.. drawn.Select(_ => new DrawCommand(draw.Side))], afterDraw => new(
