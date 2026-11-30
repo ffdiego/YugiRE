@@ -1117,6 +1117,14 @@ Pendente:
 
 Status: `Parcial`.
 
+V35.2 (29/11/2026): o FLIP de um monstro atacado (por exemplo, o
+Four-Starred Ladybug of Doom virado pela batalha) rodava o efeito sem o
+brilho, e a destruição aparecia junto com o impacto do ataque.
+- `RunBattleFlipCommand` agora se apresenta como o Flip Summon: o brilho
+  segura a fila e os passos do efeito vêm depois.
+- Conferido no App (`scratch/v35/lbb2`): o brilho aparece sobre o Ladybug
+  e só depois o monstro adversário explode.
+
 ## V36 — Contagem e altura das pilhas (0043C980)
 
 <a id="v36"></a>
@@ -1171,6 +1179,41 @@ Pendente:
 - O fade de entrada (modo 6), que escala a contagem exibida.
 - O destino das viagens de compra e de ida ao cemitério ainda é o centro
   sem deslocamento; a carta pode saltar até 10 px ao pousar.
+
+Status: `Parcial`.
+
+## V37 — Consulta do cemitério e carta do topo no painel
+
+<a id="v37"></a>
+
+V37.1 (29/11/2026): investigação estática e integração.
+- No laço de entrada humana (`00597E90`, caso 0xB), clicar numa pilha
+  chama `0040C940(lado, zona − 0xB, −1, zona)`. Para o cemitério
+  (zona 0xE), isso cria a lista `gravelist` (`0043A060`, modo 3), a mesma
+  janela da coleta 42. A zona 0xF (banidos) dá o modo 4 e a 0xC dá o
+  modo 1.
+- O filtro −1 (`00599E30`, 0xFFFF) copia o cemitério inteiro do lado
+  clicado, na ordem de armazenamento.
+- Nesse modo, o clique numa carta não faz nada: `0043AD90` só escolhe
+  com modo ≥ 6. O botão direito ou o cancelar fecham a lista
+  (`0043B043` → `0043E0A0`). O hover numa carta a foca.
+- No App:
+  - o clique esquerdo numa pilha de cemitério com cartas abre a lista
+    nativa do lado clicado (V11), sem alterar o duelo;
+  - o botão direito ou o Esc fecham a lista;
+  - a carta focada vai para o painel lateral;
+  - o campo e a mão não recebem entrada enquanto a lista está aberta;
+  - o hover na pilha mostra a carta do topo no painel, para os dois
+    lados (relato do mantenedor sobre o original).
+- Conferido no App (`scratch/v35/gb`): hover, abertura, foco, fechamento
+  e o cemitério adversário.
+
+Pendente:
+- A rota exata do hover da pilha até o painel no assembly.
+- A geometria nativa da barra e das setas de rolagem (`grave_scroll`).
+  Continuam os botões provisórios de V11.
+- A pilha de banidos (modo 4).
+- Uma comparação pareada com o original.
 
 Status: `Parcial`.
 

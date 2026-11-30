@@ -737,6 +737,17 @@ static partial class Game
         // Refresh eligibility after any turn-changing input in this frame.
         actionInput &= !PhaseBusy && queuedDuel?.IsBusy != true &&
             CanPlayMainOrBattle && CpuDuelController.PendingOwner(duel) is null;
+        // A pile click opens the Graveyard list only from the plain input loop;
+        // while it is open, the field and hand take no input.
+        bool canBrowseGraveyard = !ConsoleCapturesInput && !visualReviewPaused &&
+            !alphaBlocked && !duel.GameOver && pendingOwner is null && queuedDuel?.PendingDecision is null;
+        // The console laboratory has no turn input, but browsing never changes the duel.
+        if (!GraveyardBrowseOpen && canBrowseGraveyard && (actionInput || labSession is not null && !showingMotion) &&
+            !joeySpeaking && queuedDuel?.IsBusy != true &&
+            queuedSpellTrapSelection is null && queuedEquipChoice is null && banishSummonChoice is null &&
+            ritualBoardChoice is null && !choosingTributes && !choosingEquip && duel.PendingEndDiscards == 0)
+            TryOpenGraveyardBrowse();
+        if (GraveyardBrowseOpen) actionInput = choiceInput = false;
         bool selectingQueuedSpellTrap = queuedSpellTrapSelection is not null;
         bool selectingQueuedEquip = queuedEquipChoice is not null;
         var shownBanishChoice = banishSummonChoice;
@@ -764,7 +775,7 @@ static partial class Game
             hoverUpdates);
         // A travelling card or the CPU's turn must not freeze the sidebar.
         // Only an actual Joey speech cue may suppress inspection.
-        if (!joeySpeaking) UpdateDuelDetail();
+        if (!joeySpeaking && !GraveyardBrowseOpen) UpdateDuelDetail();
         AdvanceLifePresentation(frameElapsed);
         DrawDuelDetail();
         DrawSidePiles();
@@ -775,7 +786,7 @@ static partial class Game
         // appears beneath the sword before the impact sample.
         DrawHiddenAttackTargetBeforeImpact();
         DrawLiveExclusions();
-        DrawLiveAffect(hoverUpdates,!joeySpeaking && !ConsoleCapturesInput && !selectingCard &&
+        DrawLiveAffect(hoverUpdates,!joeySpeaking && !ConsoleCapturesInput && !selectingCard && !GraveyardBrowseOpen &&
             !MotionBusy && !PhaseBusy && !handHovered && hoverCpuHand<0 && pendingOwner is null &&
             queuedSpellTrapSelection is null && queuedEquipChoice is null &&
             banishSummonChoice is null && ritualBoardChoice is null);
@@ -808,6 +819,7 @@ static partial class Game
             presentation.Show(cue);
             previousDuelMessage = message;
         }
+        DrawGraveyardBrowse(canBrowseGraveyard);
         DrawLiveActivationReaction();
         DrawDuelResultNotice(frameElapsed);
         if (duelDebug) DrawDuelDebug(selectingCard);

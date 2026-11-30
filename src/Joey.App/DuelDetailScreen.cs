@@ -51,6 +51,7 @@ static partial class Game
         hadHoveredTarget = false;
         duelDescriptionScroll = 0;
         activatedDetail = false;
+        graveyardBrowse = null;
     }
 
     static void ShowPlayedCardDetail(Card card, bool hiddenFromPlayer = false)
@@ -109,6 +110,10 @@ static partial class Game
         for (int player = 0; player < 2; player++)
         {
             bool own = player == ViewPlayer;
+            // The Graveyard is public: its top card is shown for either side.
+            int graves = VisibleGraveCount(player);
+            if (graves > 0 && Hit(ToRectangle(NativeDuelLayout.GraveBounds(own))))
+                return (duel.Graveyard(player)[graves - 1], false);
             if (duel.FieldSpells[player] is Card fieldCard && Hit(FieldZoneBounds(player)))
                 return !own && duel.FieldSpellFaceDown[player]
                     ? (null, true) : (fieldCard, false);
