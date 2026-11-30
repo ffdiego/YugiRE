@@ -24,6 +24,9 @@ public sealed record PositionLockModifier(int ThroughTurn) : CardModifier;
 /// <summary>Control returns to <see cref="RestoreSide"/> in the End Phase of <see cref="Turn"/>.</summary>
 public sealed record ControlReturnModifier(int Controller, int RestoreSide, int Turn) : CardModifier;
 
+/// <summary>The monster is destroyed in the End Phase of <see cref="Turn"/>.</summary>
+public sealed record EndPhaseDestructionModifier(int Turn) : CardModifier;
+
 public sealed partial class DemoDuel
 {
     private readonly Dictionary<Card, List<CardModifier>> modifiers = new(ReferenceEqualityComparer.Instance);

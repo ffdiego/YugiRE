@@ -606,6 +606,9 @@ de ação.
   revive face-down do próprio Cemitério) entraram como classes novas.
 - Soul Release, Insect Imitation e Shield & Sword entraram como classes novas,
   só com passos existentes (captura `scratch/c06/misc`).
+- Passo genérico `DestroyAtEndOfTurn`: marca o monstro e a End Phase o destrói
+  depois da devolução de controle. Primeiro uso: Limiter Removal (captura
+  `scratch/c06/limiter`). Karate Man ainda precisa de "uma vez por turno".
 - Pendente:
   - as outras magias rápidas, que seguem no caminho legado;
   - efeitos de monstro como elos (Maryokutai);

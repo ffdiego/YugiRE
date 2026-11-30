@@ -3467,6 +3467,25 @@
       "limitations": [
         "Card class in Joey.Cards (A10). Modeled as an end-of-turn change by the difference of the original values, so other modifiers stay on top; covers monsters face-up on resolution. App capture scratch/c06/misc on 2026-11-30; no native comparison."
       ]
+    },
+    {
+      "id": "spell.quick.limiter-removal",
+      "kind": "Spell",
+      "subtype": "Quick-Play",
+      "mechanics": [
+        "Double the ATK of your face-up Machines until the end of the turn; they are destroyed in the End Phase"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1314
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/LimiterRemoval.cs",
+        "src/Joey.Core/DemoQueuedEndTurn.cs"
+      ],
+      "limitations": [
+        "Card class in Joey.Cards (A10) with the generic DestroyAtEndOfTurn step (EndPhaseDestructionModifier, resolved in the End Phase after control returns). App capture scratch/c06/limiter on 2026-11-30; no native comparison."
+      ]
     }
   ]
 }

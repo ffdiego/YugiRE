@@ -16,6 +16,8 @@ public sealed record ReleaseChainLinkCommand(int Side, CardTarget Link, int Numb
 
 /// <summary>The given player skips the Draw Phase of their next turn.</summary>
 internal sealed record SkipNextDrawPhaseCommand(int Side) : DuelCommand(Side);
+internal sealed record ScheduleEndPhaseDestructionCommand(int Side, CardTarget Target) : DuelCommand(Side);
+internal sealed record EndPhaseDestroyCommand(int Side, CardTarget Target, int ExpectedTurn) : DuelCommand(Side);
 internal sealed record ScheduleStandbyRevivalCommand(int Side, CardTarget Source) : DuelCommand(Side);
 internal sealed record ApplyCannotAttackCommand(int Side, CardTarget Source, CardTarget Target, ModifierLifetime Lifetime) : DuelCommand(Side);
 
@@ -436,6 +438,9 @@ public sealed partial class DemoDuel
                 return control.Monster.Side != control.Side &&
                     TryCaptureCardTarget(control.Monster.Side, DuelZone.Monster, control.Monster.Slot, out var taken)
                     ? [new TransferMonsterControlCommand(control.Side, taken, control.Side, Turn)] : [];
+            case DestroyAtEndOfTurn doomed:
+                return TryCaptureCardTarget(doomed.Monster.Side, DuelZone.Monster, doomed.Monster.Slot, out var marked)
+                    ? [new ScheduleEndPhaseDestructionCommand(doomed.Monster.Side, marked)] : [];
             case GiveControl give:
                 return give.Monster.Side != give.Side &&
                     TryCaptureCardTarget(give.Monster.Side, DuelZone.Monster, give.Monster.Slot, out var given)
@@ -843,6 +848,25 @@ public sealed partial class DemoDuel
     internal AttackView DescribeAttack(DemoAttackDeclaration attack) =>
         new(Monster(attack.AttackingPlayer, attack.AttackerZone, attack.Attacker),
             attack.Defender is { } defender ? Monster(1 - attack.AttackingPlayer, attack.TargetZone, defender) : null);
+
+    internal CommandResult ScheduleEndPhaseDestruction(ScheduleEndPhaseDestructionCommand command)
+    {
+        if (!TryResolveCardTarget(command.Target, out _, out var monster))
+            return new(CommandOutcome.Skipped, "The monster is no longer on the field.");
+        SetModifier(monster, new EndPhaseDestructionModifier(Turn));
+        return new(CommandOutcome.Applied);
+    }
+
+    // The next monster due for destruction in this End Phase.
+    private EndPhaseDestroyCommand? PlanEndPhaseDestruction(int endingPlayer, int turn)
+    {
+        for (int side = 0; side < 2; side++)
+        for (int slot = 0; slot < 5; slot++)
+            if (Monsters[side, slot] is Card card && Modifier<EndPhaseDestructionModifier>(card) is { } due &&
+                due.Turn == turn && TryCaptureCardTarget(side, DuelZone.Monster, slot, out var target))
+                return new(endingPlayer, target, turn);
+        return null;
+    }
 
     private CommandResult ApplyStatChange(ApplyStatChangeCommand command)
     {

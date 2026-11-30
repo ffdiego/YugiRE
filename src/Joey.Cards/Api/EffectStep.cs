@@ -192,5 +192,8 @@ public sealed record TakeControlUntilEndOfTurn(FieldMonster Monster, int Side) :
 /// <summary>Move a monster to the first free Monster Zone of <paramref name="Side"/> for good.</summary>
 public sealed record GiveControl(FieldMonster Monster, int Side) : EffectStep;
 
+/// <summary>The monster is destroyed in the End Phase of this turn, if it is still on the field.</summary>
+public sealed record DestroyAtEndOfTurn(FieldMonster Monster) : EffectStep;
+
 /// <summary>Negate the attack being declared (it does not resolve); optionally end the Battle Phase.</summary>
 public sealed record NegateCurrentAttack(bool EndBattlePhase = false) : EffectStep;

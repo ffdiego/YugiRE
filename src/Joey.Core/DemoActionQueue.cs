@@ -475,6 +475,10 @@ public sealed partial class DemoDuel
                     return duel.TransferControl(transfer);
                 case ReturnMonsterControlCommand control:
                     return ReturnMonsterControl(control, followups);
+                case ScheduleEndPhaseDestructionCommand scheduled:
+                    return duel.ScheduleEndPhaseDestruction(scheduled);
+                case EndPhaseDestroyCommand endDestroy:
+                    return EndPhaseDestroy(endDestroy, followups);
                 case EndTurnCommand endTurn:
                     return duel.ExecuteQueuedEndTurn(endTurn, followups);
                 case FinishEndPhaseReturnCommand endReturn:
@@ -1571,6 +1575,20 @@ public sealed partial class DemoDuel
             var result = duel.FreeControlSlot(pending.RestoreSide) < 0
                 ? DestroyMonster(command.Source, followups)
                 : duel.TransferControl(new(command.Side, command.Source, pending.RestoreSide));
+            if (result.Outcome == CommandOutcome.Applied)
+                followups.ScheduleContinuation(_ => new([duel.PlanQueuedEndResolution(command.Side, command.ExpectedTurn)]));
+            return result;
+        }
+
+        private CommandResult EndPhaseDestroy(EndPhaseDestroyCommand command, IActionCommandSink followups)
+        {
+            if (!duel.queuedEndTurn || duel.Phase != DemoPhase.End ||
+                command.Side != duel.ActivePlayer || command.ExpectedTurn != duel.Turn ||
+                !duel.TryResolveCardTarget(command.Target, out _, out var card) ||
+                duel.Modifier<EndPhaseDestructionModifier>(card) is not { } due || due.Turn != command.ExpectedTurn)
+                return new(CommandOutcome.Skipped, "No matching End Phase destruction.");
+            duel.RemoveModifiers(modifier => modifier is EndPhaseDestructionModifier, card);
+            var result = DestroyMonster(command.Target, followups);
             if (result.Outcome == CommandOutcome.Applied)
                 followups.ScheduleContinuation(_ => new([duel.PlanQueuedEndResolution(command.Side, command.ExpectedTurn)]));
             return result;

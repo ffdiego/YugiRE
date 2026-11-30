@@ -246,6 +246,12 @@ internal static class DuelCommandValidation
             case ReturnMonsterControlCommand restore when restore.ExpectedTurn > 0:
                 Target(restore.Source, restore.Source.Side, DuelZone.Monster);
                 break;
+            case ScheduleEndPhaseDestructionCommand scheduled:
+                Target(scheduled.Target, scheduled.Target.Side, DuelZone.Monster);
+                break;
+            case EndPhaseDestroyCommand endDestroy when endDestroy.ExpectedTurn > 0:
+                Target(endDestroy.Target, endDestroy.Target.Side, DuelZone.Monster);
+                break;
             case DeclareDirectAttackCommand attack:
                 Target(attack.Attacker, attack.Side, DuelZone.Monster);
                 break;
