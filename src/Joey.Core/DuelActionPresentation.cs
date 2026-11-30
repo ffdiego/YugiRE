@@ -108,6 +108,13 @@ public sealed partial class DemoDuel
             case FlipCommand flip:
                 target = flip.Target; kind = ActionPresentationKind.Flip;
                 destination = DuelZone.Monster; slot = -1; break;
+            // An attacked FLIP monster shows its effect activation before the effect
+            // resolves, like a Flip Summon does, so its destruction never overlaps it.
+            case RunBattleFlipCommand battleFlip when !GameOver && !FlipEffectsNegated &&
+                TryResolveCardTarget(battleFlip.Defender, out _, out var flipper) &&
+                IsBattleFlipPilot(flipper):
+                target = battleFlip.Defender; kind = ActionPresentationKind.Flip;
+                destination = DuelZone.Monster; slot = -1; break;
             default: return null;
         }
         if (!TryResolveCardTarget(target, out int index, out var card)) return null;
