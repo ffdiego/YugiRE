@@ -23,6 +23,9 @@ public abstract class CardBehavior
     /// is face-up on the field. A Continuous Spell/Trap (DAT subtype) stays face-up after it resolves.
     /// </summary>
     public virtual IEnumerable<EffectStep> OnStandbyPhase(EffectContext ctx) => [];
+
+    /// <summary>Its owner's Standby Phase begins while this card is in their Graveyard (<paramref name="self"/>).</summary>
+    public virtual IEnumerable<EffectStep> OnStandbyPhaseInGraveyard(EffectContext ctx, ZoneCard self) => [];
 }
 
 /// <summary>

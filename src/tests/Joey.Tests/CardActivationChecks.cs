@@ -185,6 +185,15 @@ internal static class CardActivationChecks
         check(lair.Monsters[1, 1] is null && lair.Spells[0, 0]?.Id == 1532 && lair.Graveyard(0).Count == 0 && lair.Banished(0).Count == 8 &&
               lair.Actions.Fault is null, "C06 continuous: the second use resolves; the Trap is still on the field");
 
+        // Standby Phase: face-up field cards and the active player's Graveyard act after the turn draw.
+        var standby = DemoDuel.FromPartialObservation(0, [], Slots(Monster(1441), Monster(1437)), Slots(Monster(1441)), 8000,
+            side0Graveyard: [Monster(1446)], side0Deck: [Monster(30)], side1Deck: [Monster(32)]);
+        standby.DefensePosition[0, 1] = true;
+        check(standby.TryQueueTurnDraw(out _, ActionOrigin.Test), "C06 Standby: turn draw admitted");
+        for (int tick = 0; tick < 200 && standby.Actions.IsBusy; tick++) standby.Actions.Tick();
+        check(standby.Life[0] == 9000 && standby.Life[1] == 8000 && standby.Actions.Fault is null,
+            "C06 Standby: own face-up healer and Graveyard card act; a wrong position and the opponent's card do not");
+
         // Negation: a Counter Trap answers the Spell's link (its single monster target
         // was recorded on activation); the Spell is destroyed and does not resolve.
         var counter = DemoDuel.FromPartialObservation(0, [new(Offerings, Offerings, "Quick", "", (22u << 20) | (5u << 17))],

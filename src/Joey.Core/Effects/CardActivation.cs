@@ -868,12 +868,17 @@ public sealed partial class DemoDuel
                     TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var at))
                     found.Add((spell, at));
         }
+        for (int index = 0; index < graves[active].Count; index++)
+            if (Overrides(graves[active][index], nameof(CardBehavior.OnStandbyPhaseInGraveyard)) &&
+                TryCaptureCardTarget(active, DuelZone.Graveyard, index, out var at))
+                found.Add((graves[active][index], at));
         return found;
     }
 
-    private static bool ActsInStandby(Card card) =>
-        CardRegistry.For(card.Id).GetType().GetMethod(nameof(CardBehavior.OnStandbyPhase))!.DeclaringType !=
-        typeof(CardBehavior);
+    private static bool ActsInStandby(Card card) => Overrides(card, nameof(CardBehavior.OnStandbyPhase));
+
+    private static bool Overrides(Card card, string hook) =>
+        CardRegistry.For(card.Id).GetType().GetMethod(hook)!.DeclaringType != typeof(CardBehavior);
 
     // One card at a time; a card that left the field or turned face-down meanwhile is skipped.
     internal ActionContinuationStep RunStandbyEffects(Queue<(Card Card, CardTarget At)> pending)
@@ -881,10 +886,14 @@ public sealed partial class DemoDuel
         while (pending.Count > 0 && !GameOver)
         {
             var (card, at) = pending.Dequeue();
-            if (!TryResolveCardTarget(at, out int slot, out _) ||
-                (at.Zone == DuelZone.Monster ? MonsterFaceDown[at.Side, slot] : SpellFaceDown[at.Side, slot]))
+            if (!TryResolveCardTarget(at, out int slot, out _) || at.Zone == DuelZone.Monster && MonsterFaceDown[at.Side, slot] ||
+                at.Zone == DuelZone.SpellTrap && SpellFaceDown[at.Side, slot])
                 continue;
-            var steps = CardRegistry.For(card.Id).OnStandbyPhase(ActivationContext(card, at.Side, at)).GetEnumerator();
+            var behavior = CardRegistry.For(card.Id);
+            var context = ActivationContext(card, at.Side, at);
+            var steps = (at.Zone == DuelZone.Graveyard
+                ? behavior.OnStandbyPhaseInGraveyard(context, new(at.Side, CardZone.Graveyard, slot, CardEffects.Info(card)))
+                : behavior.OnStandbyPhase(context)).GetEnumerator();
             return RunSteps(card, steps, () => RunStandbyEffects(pending));
         }
         return new([]);

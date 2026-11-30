@@ -2036,12 +2036,12 @@
         "A skipped draw still reaches Standby, while a game-ending deck-out prevents the effects"
       ],
       "evidence": [
-        "src/Joey.Core/DemoQueuedTurnDraw.cs",
-        "src/tests/Joey.Tests/QueuedStandbyLifeChecks.cs",
+        "src/Joey.Cards/Cards/Monsters/StandbyHealers.cs",
+        "src/Joey.Core/Effects/CardActivation.cs",
         "docs/research/card-static-sweep/09-efeitos-fora-da-tabela.jsonl"
       ],
       "limitations": [
-        "Multi-copy ordering and Prohibition interactions are unverified. The queue waits for existing delayed revival gates before healing."
+        "Card classes on the generic Standby hooks (OnStandbyPhase / OnStandbyPhaseInGraveyard); the Core no longer lists them by ID. App capture scratch/c06/heal and infra test \"C06 Standby\" on 2026-11-30; no native comparison of the order."
       ]
     },
     {
@@ -3542,6 +3542,24 @@
       ],
       "limitations": [
         "Card class with OnStandbyPhase and BoardView.Banished. Covered by the same hook as Minor Goblin Official; no dedicated capture, no native comparison."
+      ]
+    },
+    {
+      "id": "monster.graveyard-standby.sinister-serpent",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "In its owner's Standby Phase, optionally return this card from the Graveyard to the hand"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        474
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/SinisterSerpent.cs"
+      ],
+      "limitations": [
+        "Card class with OnStandbyPhaseInGraveyard and a yes/no question (optional effect). App capture scratch/c06/serpent on 2026-11-30; no native comparison."
       ]
     }
   ]

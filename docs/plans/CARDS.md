@@ -615,6 +615,10 @@ de ação.
   Standby Phase (lado ativo primeiro). `BoardView.Banished`. `TrapCard.ActivatesAgainWhileFaceUp`
   permite reusar o efeito (Skull Lair). Novas: Minor Goblin Official e Graverobber's
   Retribution. Smoke: 60/60, 961 ataques (Skull Lair reutilizável na Alpha).
+- Gancho `OnStandbyPhaseInGraveyard` (Cemitério do jogador ativo). Sinister Serpent
+  (pergunta opcional) e os curadores de Standby (Spirit of the Breeze, Dancing Fairy,
+  Cure Mermaid, Marie the Fallen One) viraram classes; o Core deixou de listá-los por
+  ID. Teste de infraestrutura "C06 Standby".
 - Pendente:
   - as outras magias rápidas, que seguem no caminho legado;
   - efeitos de monstro como elos (Maryokutai);

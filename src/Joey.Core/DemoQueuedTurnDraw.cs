@@ -6,22 +6,6 @@ public sealed partial class DemoDuel
     private const ushort DarkZebra = Joey.Cards.TurnPhaseEffects.DarkZebra;
 
 
-    private IEnumerable<DuelCommand> StandbyLifeEffects(int side)
-    {
-        foreach (var rule in Joey.Cards.TurnPhaseEffects.StandbyFieldLifeRules)
-        for (int slot = 0; slot < 5; slot++)
-        {
-            if (Monsters[side, slot] is { IsMonster: true } card && card.Id == rule.ResourceId &&
-                !MonsterFaceDown[side, slot] && (rule.Defense is null || rule.Defense == DefensePosition[side, slot]))
-                yield return new HealCommand(side, rule.Amount);
-        }
-        foreach (var card in graves[side])
-        {
-            if (card.IsMonster && Joey.Cards.TurnPhaseEffects.StandbyGraveyardHeal(card.Id) is int amount)
-                yield return new HealCommand(side, amount);
-        }
-    }
-
     public bool TryQueueTurnDraw(out string message, ActionOrigin origin = ActionOrigin.Player)
     {
         message = "Turn draw requires an idle duel and an unused draw for the active player.";
@@ -46,8 +30,7 @@ public sealed partial class DemoDuel
         {
             if (FindDueStandbyRevival() >= 0)
                 followups.Enqueue(new ResolveStandbyRevivalCommand(command.Side, command.ExpectedTurn));
-            if (StandbyLifeEffects(command.Side).Any() ||
-                Enumerable.Range(0, 5).Any(slot => Monsters[command.Side, slot]?.Id == DarkZebra))
+            if (Enumerable.Range(0, 5).Any(slot => Monsters[command.Side, slot]?.Id == DarkZebra))
                 followups.ScheduleContinuation(_ => new(GameOver ? [] : PlanStandbyEffects(command.Side, command.ExpectedTurn)));
             if (StandbyCards(command.Side) is { Count: > 0 } standby)
                 followups.ScheduleContinuation(_ => RunStandbyEffects(new(standby)));
@@ -62,8 +45,8 @@ public sealed partial class DemoDuel
     {
         int slot = DarkZebraStandbySlot(side);
         if (slot >= 0 && TryCaptureCardTarget(side, DuelZone.Monster, slot, out var source))
-            return [new StandbyDefenseCommand(side, turn, source), .. StandbyLifeEffects(side)];
-        return [.. StandbyLifeEffects(side)];
+            return [new StandbyDefenseCommand(side, turn, source)];
+        return [];
     }
 
     private int DarkZebraStandbySlot(int side)
