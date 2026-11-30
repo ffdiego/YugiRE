@@ -508,7 +508,9 @@ internal static class DuelCommandValidation
             case ActivateCardCommand activateCard:
                 Target(activateCard.Source, activateCard.Side, DuelZone.SpellTrap, DuelZone.Hand, DuelZone.Monster);
                 break;
-            case SkipNextDrawPhaseCommand or SkipNextStandbyPhaseCommand:
+            case SkipNextDrawPhaseCommand or SkipNextStandbyPhaseCommand or LockSummonsCommand:
+                break;
+            case TokenSummonCommand token when token.Slot is >= 0 and < 5:
                 break;
             case PayAttackCostCommand attackCost when attackCost.Declaration.Side == attackCost.Side &&
                 attackCost.Declaration is DeclareDirectAttackCommand or DeclareTargetedAttackCommand:

@@ -99,6 +99,15 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public int AdditionalCopiesInGraveyard() =>
         Math.Max(0, Board.GraveyardOf(Owner).Count(card => card.Id == Self.Id) - (SelfInGraveyard ? 1 : 0));
     public EffectStep SkipNextDrawPhase(int side) => new SkipNextDrawPhase(side);
+    public EffectStep SummonTokens(ushort token, int? count = null, bool defense = true) =>
+        new SummonTokens(Owner, token, count, defense);
+    public EffectStep LockSummonsThisTurn() => new LockSummonsThisTurn(Owner);
+
+    /// <summary>The owner Normal, Flip or Special Summoned a monster this turn.</summary>
+    public bool SummonedThisTurn => Board.SummonedThisTurn[Owner];
+
+    /// <summary>The owner may Special Summon now (no summon lock applies to them).</summary>
+    public bool CanSpecialSummon => !Board.SummonsLocked[Owner];
     public EffectStep SkipNextStandbyPhase(int side) => new SkipNextStandbyPhase(side);
     public RollDie RollDie() => new(Owner);
     public EffectStep ChangePosition(FieldMonster monster) => new ChangePosition(monster);

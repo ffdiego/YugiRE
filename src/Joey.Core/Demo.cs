@@ -351,11 +351,12 @@ public sealed partial class DemoDuel
     }
     public static int NormalTributes(Card card) => card.Level <= 4 ? 0 : card.Level <= 6 ? 1 : 2;
     private bool CanAttemptNormalSummon(int index) => !ActionsBlocked && Phase == DemoPhase.Main && !summoned &&
+        !SummonsLocked(ActivePlayer) &&
         index >= 0 && index < Hand.Count && Hand[index].IsMonster &&
         !NormalSummonRules.RequiresSpecialSummon(Hand[index]);
 
     private int AvailableNormalTributes() =>
-        Enumerable.Range(0, 5).Count(z => Monsters[ActivePlayer, z] != null);
+        Enumerable.Range(0, 5).Count(z => CanTributeForSummon(ActivePlayer, z));
 
     public bool CanSummonFromHand(int index) => CanAttemptNormalSummon(index) &&
         AvailableNormalTributes() >= NormalTributes(Hand[index]) &&
@@ -368,7 +369,7 @@ public sealed partial class DemoDuel
     /// <summary>Inherent Special Summon: P252 cost only. This does not grant
     /// the delayed Equip/control effect or model summon negation chains.</summary>
     public bool CanSpecialSummonByGraveyardBanish(int handIndex) =>
-        !ActionsBlocked && Phase == DemoPhase.Main &&
+        !ActionsBlocked && Phase == DemoPhase.Main && !SummonsLocked(ActivePlayer) &&
         handIndex >= 0 && handIndex < Hand.Count &&
         Hand[handIndex].IsMonster &&
         GraveyardBanishSummonRules.RequiredCount(Hand[handIndex].Id) is int required &&
@@ -452,7 +453,8 @@ public sealed partial class DemoDuel
     public bool CanBeginBattle => !ActionsBlocked && AllowsBattlePhaseChange(enterBattle: true);
     public bool CanChangePosition(int zone) => !ActionsBlocked && Phase == DemoPhase.Main &&
         zone is >= 0 and < 5 && Monsters[ActivePlayer, zone] is { } card &&
-        !IsManualPositionLocked(ActivePlayer, zone, card);
+        !IsManualPositionLocked(ActivePlayer, zone, card) &&
+        !(MonsterFaceDown[ActivePlayer, zone] && SummonsLocked(ActivePlayer)); // Flip Summon
     public bool CanAttack(int zone) => !ActionsBlocked && Phase == DemoPhase.Battle &&
         zone is >= 0 and < 5 && Monsters[ActivePlayer, zone] is { } attacker &&
         !DefensePosition[ActivePlayer, zone] && !MonsterFaceDown[ActivePlayer, zone] &&

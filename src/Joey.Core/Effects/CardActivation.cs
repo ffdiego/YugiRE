@@ -67,6 +67,7 @@ public sealed partial class DemoDuel
         {
             SpellTraps = spellTraps, LifePoints = [Life[0], Life[1]], HandCounts = [hands[0].Count, hands[1].Count],
             ActivePlayer = ActivePlayer, Turn = Turn,
+            SummonedThisTurn = [SummonedThisTurn(0), SummonedThisTurn(1)], SummonsLocked = [SummonsLocked(0), SummonsLocked(1)],
             Banished = [banished[0].Select(CardEffects.Info).ToArray(), banished[1].Select(CardEffects.Info).ToArray()],
         };
     }
@@ -250,11 +251,18 @@ public sealed partial class DemoDuel
                     // One at a time, so each summon takes the first zone still free.
                     if (commands.Count > 0) return new(commands, flushed => RunSteps(source, Prepend(summon, steps), after));
                     int owner = summon.ToSide ?? summon.Card.Side;
+                    if (SummonsLocked(owner, source)) continue;
                     int slot = Enumerable.Range(0, 5).FirstOrDefault(z => Monsters[owner, z] is null, -1);
                     if (slot < 0 || !TryCaptureCardTarget(owner, ToDuelZone(summon.Card.Zone), summon.Card.Index, out var recruit))
                         continue;
                     return new([new SpecialSummonCommand(owner, recruit, slot, FaceDownDefense: summon.FaceDownDefense,
                         FaceUpDefense: summon.FaceUpDefense)], Resume());
+                case SummonTokens tokens:
+                    // The free zones are counted after the earlier commands (Multiply's Tribute) ran.
+                    if (commands.Count > 0) return new(commands, flushed => RunSteps(source, Prepend(tokens, steps), after));
+                    var tokenSummons = TokenSummons(source, tokens).ToList();
+                    if (tokenSummons.Count > 0) return new(tokenSummons, Resume());
+                    continue;
                 case OfferToPayLifePoints offer:
                     if (Life[offer.Side] <= offer.Amount) { offer.Accepted = false; continue; }
                     var ask = new PendingEffectDecision(++nextEffectDecisionId, offer.Side, source,
@@ -464,6 +472,8 @@ public sealed partial class DemoDuel
                     ? [new ReturnToHandCommand(bounce.Monster.Side, bounced)] : [];
             case SkipNextDrawPhase skip:
                 return [new SkipNextDrawPhaseCommand(skip.Side)];
+            case LockSummonsThisTurn lockSummons:
+                return [new LockSummonsCommand(lockSummons.Side)];
             case SkipNextStandbyPhase skipStandby:
                 return [new SkipNextStandbyPhaseCommand(skipStandby.Side)];
             case NegateActivation negate:

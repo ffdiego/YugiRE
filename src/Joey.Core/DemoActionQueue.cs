@@ -205,7 +205,7 @@ public sealed partial class DemoDuel
         var targets = new List<CardTarget>();
         foreach (int slot in slots)
         {
-            if (slot is < 0 or >= 5 || !CanQueueMonsterRemoval(side, slot) ||
+            if (slot is < 0 or >= 5 || !CanQueueMonsterRemoval(side, slot) || !CanTributeForSummon(side, slot) ||
                 !TryCaptureCardTarget(side, DuelZone.Monster, slot, out var target)) return false;
             targets.Add(target);
         }
@@ -606,6 +606,10 @@ public sealed partial class DemoDuel
                     return duel.ScheduleStandbyRevival(standbyRevival);
                 case SkipNextDrawPhaseCommand skipDraw:
                     return duel.SkipNextDrawPhase(skipDraw);
+                case LockSummonsCommand lockSummons:
+                    return duel.LockSummons(lockSummons);
+                case TokenSummonCommand tokenSummon:
+                    return duel.SummonToken(tokenSummon);
                 case SkipNextStandbyPhaseCommand skipStandby:
                     duel.ScheduleNextStandbyPhaseSkip(skipStandby.Side);
                     return new(CommandOutcome.Applied);
@@ -1076,7 +1080,7 @@ public sealed partial class DemoDuel
                 .OfType<CardTarget>().ToArray();
 
         private bool CanPlace(int side, Card card) =>
-            duel.ActivePlayer == side && duel.Phase == DemoPhase.Main && !duel.summoned &&
+            duel.ActivePlayer == side && duel.Phase == DemoPhase.Main && !duel.summoned && !duel.SummonsLocked(side) &&
             card.IsMonster && !NormalSummonRules.RequiresSpecialSummon(card);
 
         private CommandResult PreparePlacement(PrepareNormalPlacementCommand prepare, IActionCommandSink followups)
@@ -1434,6 +1438,8 @@ public sealed partial class DemoDuel
         {
             if (!duel.TryResolveCardTarget(summon.Source, out int index, out var card))
                 return new(CommandOutcome.Skipped, "Special Summon source occurrence gone.");
+            if (duel.SummonsLocked(summon.Side))
+                return new(CommandOutcome.Skipped, "Summons are locked for this side.");
             if (!card.IsMonster || NormalSummonRules.IsFlipOnlySummon(card) ||
                 duel.Monsters[summon.Side, summon.Slot] is not null)
                 return new(CommandOutcome.Rejected, "Special Summon requires a monster and a free slot.");

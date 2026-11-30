@@ -18,7 +18,7 @@ public sealed partial class DemoDuel
         !ActionsBlocked && Phase == DemoPhase.Main && IsActiveFusionGate(owner) &&
         HasFusionCombination();
 
-    internal bool HasFusionCombination() => FusionOptions(ActivePlayer).Any();
+    internal bool HasFusionCombination() => !SummonsLocked(ActivePlayer) && FusionOptions(ActivePlayer).Any();
 
     public bool BeginFusionGate(int owner, out string message)
     {

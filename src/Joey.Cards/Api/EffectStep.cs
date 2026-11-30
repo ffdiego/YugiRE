@@ -138,6 +138,13 @@ public sealed record DestroyInHandAndDeck(int Side, Func<CardInfo, bool> Filter)
 
 /// <summary>A player skips the Draw Phase of their next turn.</summary>
 public sealed record SkipNextDrawPhase(int Side) : EffectStep;
+
+/// <summary>Special Summon token monsters (a DAT token card) to <paramref name="Side"/>'s free Monster
+/// Zones, one command each: <paramref name="Count"/> of them, or one per free zone when null.</summary>
+public sealed record SummonTokens(int Side, ushort Token, int? Count = null, bool Defense = true) : EffectStep;
+
+/// <summary><paramref name="Side"/> cannot Normal Summon, Set, Flip Summon or Special Summon for the rest of the turn.</summary>
+public sealed record LockSummonsThisTurn(int Side) : EffectStep;
 /// <summary>A player skips the Standby Phase of their next turn (no Standby effects resolve).</summary>
 public sealed record SkipNextStandbyPhase(int Side) : EffectStep;
 

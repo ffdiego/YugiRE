@@ -97,7 +97,7 @@ public sealed partial class DemoDuel
 
     public bool CanStartRitualSelection(CardTarget spell)
     {
-        if (!TryReadRitualSelectionSource(spell, null, out var binding, out var monster)) return false;
+        if (SummonsLocked(spell.Side) || !TryReadRitualSelectionSource(spell, null, out var binding, out var monster)) return false;
         return SuggestRitualMaterials(spell, monster, GetRitualMaterials(),
             binding.RequiredLevel, FirstFreeMonsterZone()) is not null;
     }

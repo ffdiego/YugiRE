@@ -90,6 +90,9 @@ public class MonsterCard : CardBehavior
     /// <summary>A token: it exists only on the field and vanishes when it leaves (DAT 1920-1923).</summary>
     public virtual bool IsToken => false;
 
+    /// <summary>It cannot be offered as a Tribute for a Tribute Summon (Sheep and Kuriboh Tokens).</summary>
+    public virtual bool CannotBeTributedForSummon => false;
+
     /// <summary>The token this monster Special Summons in the End Phase after it destroys a monster in
     /// battle, while it stays face-up and its controller has a free zone (Insect Queen).</summary>
     public virtual ushort? EndPhaseTokenAfterBattleWin => null;

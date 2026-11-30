@@ -41,6 +41,12 @@ public sealed record BoardView(IReadOnlyList<FieldMonster> Monsters, IReadOnlyLi
     public IReadOnlyList<int> HandCounts { get; init; } = [0, 0];
     public int ActivePlayer { get; init; }
 
+    /// <summary>Per side: it Normal, Flip or Special Summoned a monster this turn.</summary>
+    public IReadOnlyList<bool> SummonedThisTurn { get; init; } = [false, false];
+
+    /// <summary>Per side: a summon lock (this turn, or a face-up card's rule) applies to it.</summary>
+    public IReadOnlyList<bool> SummonsLocked { get; init; } = [false, false];
+
     /// <summary>The current turn number (the first turn is 1).</summary>
     public int Turn { get; init; }
 

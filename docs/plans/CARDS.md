@@ -676,6 +676,16 @@ de ação.
   (5ADA20 posição 1); 0x7C põe os bits 0x14 (Normal) e 0x15 (Especial, lido por 00570AF0) pelo
   resto do turno (00579930). Falta: trava de invocação em todos os caminhos, Quick-Play setada e
   "não pode ser tributada para Tribute Summon".
+- Trava de invocação (DemoSummonLock, 30/11/2026): o passo `LockSummonsThisTurn` e a regra de campo
+  `CannotSummon` bloqueiam Normal Summon/Set, Flip Summon e Special Summon (passos de efeito, fusão,
+  ritual, invocação por banimento e o comando de execução); a regra de uma carta não bloqueia as fichas
+  dela mesma. `BoardView` expõe `SummonedThisTurn` (o bit 0x10, posto por todo evento de invocação) e
+  `SummonsLocked`. Fichas genéricas pelo passo `SummonTokens` (um comando por ficha; contagem nula =
+  todas as zonas livres, contadas depois dos comandos anteriores). Sheep e Kuriboh Token não servem de
+  tributo para Tribute Summon (UI, console e CPU). Ajuda 17 ("bloqueado por efeito") ligada.
+  Concluídas: Scapegoat, Dark Magic Curtain (inferida como Scapegoat; PV pagos só se houver Dark
+  Magician), Multiply e Jam Breeding Machine. Roteiros scratch/lock/a-d e captura scratch/lock/app.
+  Inferido: se o Set nativo lê o bit 0x14.
 - Custo de ataque: a execução da declaração não reconfere o custo já pago (antes, pagar o último
   outro monstro ou deixar PV abaixo do custo rejeitava o ataque).
 - Banir do campo: `Destroy`/`DestroySpellTrap` com `Banish` (sem evento de cemitério) e

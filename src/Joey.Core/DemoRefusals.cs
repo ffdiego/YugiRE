@@ -23,6 +23,7 @@ public enum RefusalReason
     ActivationBlockedByEffect,
     NotActivationTiming,
     NotEnoughLifePoints,
+    SummonBlockedByEffect,
 }
 
 public sealed partial class DemoDuel
@@ -69,6 +70,7 @@ public sealed partial class DemoDuel
         if (Phase == DemoPhase.Battle) return RefusalReason.SummonInBattlePhase;
         if (Phase != DemoPhase.Main || NormalSummonRules.RequiresSpecialSummon(Hand[index])) return RefusalReason.None;
         if (summoned) return RefusalReason.NormalSummonUsed;
+        if (SummonsLocked(ActivePlayer)) return RefusalReason.SummonBlockedByEffect;
         if (HasInsufficientNormalSummonTributes(index)) return RefusalReason.TributeRequired;
         if (NormalTributes(Hand[index]) == 0 && FirstFreeMonsterZone() < 0) return RefusalReason.MonsterZoneFull;
         return RefusalReason.None;
@@ -80,7 +82,8 @@ public sealed partial class DemoDuel
         int side = ActivePlayer;
         if (slot is < 0 or >= 5 || Monsters[side, slot] is not Card card) return RefusalReason.None;
         if (Phase == DemoPhase.Main)
-            return changedPosition[side, slot] ? RefusalReason.PositionAlreadyChanged :
+            return MonsterFaceDown[side, slot] && SummonsLocked(side) ? RefusalReason.SummonBlockedByEffect :
+                changedPosition[side, slot] ? RefusalReason.PositionAlreadyChanged :
                 IsPositionLocked(card) ? RefusalReason.PositionBlockedByEffect : RefusalReason.None;
         if (Phase != DemoPhase.Battle) return RefusalReason.None;
         if (DefensePosition[side, slot] || MonsterFaceDown[side, slot]) return RefusalReason.PositionChangeInBattlePhase;

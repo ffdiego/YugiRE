@@ -51,6 +51,7 @@ static partial class Game
         RefusalReason.ActivationBlockedByEffect => NativeHelpKey.ActivationBlockedByEffect,
         RefusalReason.NotActivationTiming => NativeHelpKey.NotActivationTiming,
         RefusalReason.NotEnoughLifePoints => NativeHelpKey.NotEnoughLifePoints,
+        RefusalReason.SummonBlockedByEffect => NativeHelpKey.SummonBlockedByEffect,
         _ => null,
     };
 

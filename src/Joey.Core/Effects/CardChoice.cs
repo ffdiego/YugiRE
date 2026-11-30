@@ -33,6 +33,7 @@ public sealed partial class DemoDuel
         bool flipSummon = false, CardZone? summonedFrom = null)
     {
         if (Monsters[side, slot] is not Card monster) return;
+        if (kind == DuelEventKind.MonsterSummoned) RecordSummon(side);
         var view = Monster(side, slot, monster);
         RaiseEvent(new(kind, side)
         {

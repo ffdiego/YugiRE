@@ -306,7 +306,7 @@ public sealed class CpuDuelController
             }
             int summonIndex = Enumerable.Range(0, duel.Hand.Count).Where(duel.CanSummonFromHand)
                 .Where(i => DemoDuel.NormalTributes(duel.Hand[i]) == 0 ||
-                    duel.Hand[i].Attack > Enumerable.Range(0, 5).Where(z => duel.Monsters[Player, z] is not null)
+                    duel.Hand[i].Attack > Enumerable.Range(0, 5).Where(z => duel.CanTributeForSummon(Player, z))
                         .OrderBy(z => duel.AttackValue(Player, z)).Take(DemoDuel.NormalTributes(duel.Hand[i]))
                         .Sum(z => duel.AttackValue(Player, z)))
                 .OrderByDescending(i => Math.Max(duel.Hand[i].Attack, duel.Hand[i].Defense) +
@@ -314,7 +314,7 @@ public sealed class CpuDuelController
             if (summonIndex >= 0)
             {
                 var card = duel.Hand[summonIndex];
-                int[] tributes = Enumerable.Range(0, 5).Where(z => duel.Monsters[Player, z] is not null)
+                int[] tributes = Enumerable.Range(0, 5).Where(z => duel.CanTributeForSummon(Player, z))
                     .OrderBy(z => duel.AttackValue(Player, z)).ThenBy(z => z).Take(DemoDuel.NormalTributes(card)).ToArray();
                 bool set = HasFlip(card) ||
                     NormalSummonRules.DestroysAfterNormalSummon(card) ||
