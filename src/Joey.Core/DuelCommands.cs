@@ -108,7 +108,11 @@ public sealed record FlipCommand(int Side, CardTarget Target) : DuelCommand(Side
 public sealed record ChangePositionCommand(int Side, CardTarget Target, bool Defense) : DuelCommand(Side);
 internal sealed record ChangePositionByFlipCommand(int Side, CardTarget Target, bool Defense,
     bool FromPositionSpell = false) : DuelCommand(Side);
-public sealed record SpecialSummonCommand(int Side, CardTarget Source, int Slot, bool FaceDownDefense = false, bool FaceUpDefense = false) : DuelCommand(Side);
+public sealed record SpecialSummonCommand(int Side, CardTarget Source, int Slot, bool FaceDownDefense = false, bool FaceUpDefense = false) : DuelCommand(Side)
+{
+    /// <summary>Planned by a card class's effect step: the effect itself authorises a summon from the hand.</summary>
+    internal bool ByCardEffect { get; init; }
+}
 public sealed record ShuffleDeckCommand(int Side) : DuelCommand(Side);
 public sealed record MoveToHandCommand(int Side, CardTarget Source) : DuelCommand(Side);
 public sealed record ReturnToDeckCommand(int Side, CardTarget Target) : DuelCommand(Side), ICardRemovalCommand

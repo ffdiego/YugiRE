@@ -715,6 +715,10 @@ de ação.
   Ataque/Defesa face-up; Insect Imitation pergunta Ataque face-up/Defesa face-down (substitui o botão
   provisório). Monster Reborn, rituais e Polymerization perguntam pela mesma janela no App (o Core
   já recebia a posição; a revival ganhou Defesa face-up). Roteiros scratch/lock/d2.txt e reborn.txt.
+- The Flute of Summoning Dragon (30/11/2026): `BoardView.HandHas` (condição de ativação, como
+  `DeckHas`), invocação especial da mão autorizada pelo próprio efeito (`SpecialSummonCommand.ByCardEffect`)
+  e correção geral: cada escolha guarda sua ocorrência (`CaptureZoneCard`), pois a primeira invocação
+  deslocava o índice da segunda (invocava a carta errada). Roteiro scratch/lock/flute.txt.
 - Custo de ataque: a execução da declaração não reconfere o custo já pago (antes, pagar o último
   outro monstro ou deixar PV abaixo do custo rejeitava o ataque).
 - Banir do campo: `Destroy`/`DestroySpellTrap` com `Banish` (sem evento de cemitério) e

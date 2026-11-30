@@ -91,7 +91,11 @@ public sealed partial class DemoDuel
         var chosen = new List<ZoneCard>();
         foreach (var target in command.Targets)
             if (TryResolveCardTarget(target, out int index, out var card))
-                chosen.Add(new(resume.Step.Side, resume.Step.Zone, index, CardEffects.Info(card)));
+            {
+                var pick = new ZoneCard(resume.Step.Side, resume.Step.Zone, index, CardEffects.Info(card));
+                zoneCardOccurrences.AddOrUpdate(pick, new(target));
+                chosen.Add(pick);
+            }
         PendingCardSelection = null;
         zoneChoiceResume = null;
         resume.Step.Chosen = chosen;
@@ -100,12 +104,25 @@ public sealed partial class DemoDuel
         return new(CommandOutcome.Applied);
     }
 
+    // A pick keeps its occurrence: an earlier summon or move of another pick shifts the indices.
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<ZoneCard, System.Runtime.CompilerServices.StrongBox<CardTarget>> zoneCardOccurrences = new();
+
+    private bool CaptureZoneCard(ZoneCard card, out CardTarget target)
+    {
+        if (zoneCardOccurrences.TryGetValue(card, out var occurrence))
+        {
+            target = occurrence.Value;
+            return TryResolveCardTarget(occurrence.Value, out _, out _);
+        }
+        return TryCaptureCardTarget(card.Side, ToDuelZone(card.Zone), card.Index, out target);
+    }
+
     private IReadOnlyList<DuelCommand> PlanDiscard(ZoneCard card) =>
-        card.Zone == CardZone.Hand && TryCaptureCardTarget(card.Side, DuelZone.Hand, card.Index, out var target)
+        card.Zone == CardZone.Hand && CaptureZoneCard(card, out var target)
             ? [new DiscardCommand(card.Side, target)] : [];
 
     private IReadOnlyList<DuelCommand> PlanZoneCardStep(ZoneCard card, bool banish) =>
-        TryCaptureCardTarget(card.Side, ToDuelZone(card.Zone), card.Index, out var target)
+        CaptureZoneCard(card, out var target)
             ? [banish ? new BanishCommand(card.Side, target) : new MoveToHandCommand(card.Side, target)]
             : [];
 }

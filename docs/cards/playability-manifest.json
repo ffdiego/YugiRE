@@ -4006,6 +4006,24 @@
       ]
     },
     {
+      "id": "spell.summon.flute-of-summoning-dragon",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "mechanics": [
+        "With a face-up Lord of D. on the field, Special Summon up to 2 Dragons from the hand, each in face-up Attack or Defense (window 0xF7)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        966
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/FluteOfSummoningDragon.cs"
+      ],
+      "limitations": [
+        "Native 00580360 (availability: free zone, Special Summons allowed, face-up Lord of D. 0x2E4 on either field, a Dragon type 1 in the hand) and 00587F90 (one summon at a time through 005ADB10, up to 2). The original asks again before the second Dragon; here both are picked in one selection. Lab script scratch/lock/flute.txt on 2026-11-30; no native comparison."
+      ]
+    },
+    {
       "id": "spell.tokens.multiply",
       "kind": "Spell",
       "subtype": "Quick-Play",

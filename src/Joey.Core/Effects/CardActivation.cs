@@ -77,6 +77,7 @@ public sealed partial class DemoDuel
             DestroyedInBattleThisTurn = [DestroyedInBattleThisTurnCount(0), DestroyedInBattleThisTurnCount(1)],
             TributesForbidden = [TributesForbidden(0), TributesForbidden(1)],
             DeckHas = (side, filter) => decks[side].Any(card => filter(CardEffects.Info(card))),
+            HandHas = (side, filter) => hands[side].Any(card => filter(CardEffects.Info(card))),
             Banished = [banished[0].Select(CardEffects.Info).ToArray(), banished[1].Select(CardEffects.Info).ToArray()],
         };
     }
@@ -262,7 +263,7 @@ public sealed partial class DemoDuel
                     int owner = summon.ToSide ?? summon.Card.Side;
                     if (SummonsLocked(owner, source)) continue;
                     int slot = Enumerable.Range(0, 5).FirstOrDefault(z => Monsters[owner, z] is null, -1);
-                    if (slot < 0 || !TryCaptureCardTarget(owner, ToDuelZone(summon.Card.Zone), summon.Card.Index, out var recruit))
+                    if (slot < 0 || !CaptureZoneCard(summon.Card, out var recruit))
                         continue;
                     if (summon.AsksPosition && TryResolveCardTarget(recruit, out _, out var placed))
                     {
@@ -283,7 +284,7 @@ public sealed partial class DemoDuel
                         }, position);
                     }
                     return new([new SpecialSummonCommand(owner, recruit, slot, FaceDownDefense: summon.FaceDownDefense,
-                        FaceUpDefense: summon.FaceUpDefense)], Resume());
+                        FaceUpDefense: summon.FaceUpDefense) { ByCardEffect = true }], Resume());
                 case SummonTokens tokens:
                     // The free zones are counted after the earlier commands (Multiply's Tribute) ran.
                     if (commands.Count > 0) return new(commands, flushed => RunSteps(source, Prepend(tokens, steps), after));
@@ -511,7 +512,7 @@ public sealed partial class DemoDuel
                 return PlanPutInDeck(putInDeck);
             case ReturnHandCardToDeck back:
                 return back.Card.Zone == CardZone.Hand &&
-                    TryCaptureCardTarget(back.Card.Side, DuelZone.Hand, back.Card.Index, out var handCard)
+                    CaptureZoneCard(back.Card, out var handCard)
                     ? [new ReturnToDeckCommand(back.Card.Side, handCard)] : [];
             case ChangeStats stats:
                 return TryCaptureCardTarget(stats.Monster.Side, DuelZone.Monster, stats.Monster.Slot, out var statTarget)

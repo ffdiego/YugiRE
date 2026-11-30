@@ -1471,7 +1471,7 @@ public sealed partial class DemoDuel
                     paidSummon.Slot == summon.Slot && paidSummon.Defense == summon.FaceUpDefense &&
                     banishSummonPaid == GraveyardBanishSummonRules.QueuedRequiredCount(card) && banishSummonCosts.Count == 0;
                 bool paidHandSummon = IsPaidHandSpecialSummon(summon);
-                if (summon.FaceDownDefense || !(paidInherentSummon || IsPaidRitualSummon(summon) || paidHandSummon))
+                if (summon.FaceDownDefense || !(summon.ByCardEffect || paidInherentSummon || IsPaidRitualSummon(summon) || paidHandSummon))
                     return new(CommandOutcome.Rejected, "Hand Special Summon requires the reserved fully paid procedure.");
                 duel.hands[summon.Side].RemoveAt(index);
                 if (paidHandSummon) { placement = null; paidTributes.Clear(); }

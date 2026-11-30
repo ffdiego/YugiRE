@@ -64,6 +64,10 @@ public sealed record BoardView(IReadOnlyList<FieldMonster> Monsters, IReadOnlyLi
     /// game checks against the Deck (Dark Magic Curtain 00581FC0); CPU preferences must not use it.</summary>
     public Func<int, Func<CardInfo, bool>, bool> DeckHas { get; init; } = (_, _) => false;
 
+    /// <summary>Whether a side's hand holds a matching card, for the owner's activation conditions that the
+    /// native game checks against the hand (The Flute of Summoning Dragon 00580360).</summary>
+    public Func<int, Func<CardInfo, bool>, bool> HandHas { get; init; } = (_, _) => false;
+
     public IEnumerable<FieldSpellTrap> SpellTrapsOf(int side) => SpellTraps.Where(card => card.Side == side);
     public int HandCount(int side) => HandCounts[side];
 
