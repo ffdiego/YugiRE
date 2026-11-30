@@ -819,6 +819,7 @@ static partial class Game
         AdvanceLifePresentation(frameElapsed);
         DrawDuelDetail();
         DrawSidePiles();
+        if (alphaCpu is not null) DrawCpuHandHover();
         DrawDuelHand();
         DrawCardEffects();
         DrawFlight();

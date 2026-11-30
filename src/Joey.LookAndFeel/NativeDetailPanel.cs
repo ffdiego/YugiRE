@@ -102,6 +102,41 @@ public static class NativeDetailPanel
         }
     }
 
+    // 0041B3E0: a monster's second paragraph is "[Type]" (colour 0x1E49B4, the type name being dialog
+    // text 500 + type: dlg 501..520 in dlg_texteng.bin), not its ATK/DEF. "ATK/%4d DEF/%4d" (005EB914)
+    // goes to a separate bold surface (weight 700, 14px in English) that 0041BB40 draws below the
+    // scrolling text, right-aligned at x=184, with the Attribute and Type icons of icon.txt on the left.
+    private static readonly string[] typeNames =
+    [
+        "Dragon", "Zombie", "Fiend", "Pyro", "Sea Serpent", "Rock", "Machine", "Fish", "Dinosaur", "Insect",
+        "Beast", "Beast-Warrior", "Plant", "Aqua", "Warrior", "Winged Beast", "Fairy", "Spellcaster", "Thunder", "Reptile",
+    ];
+
+    public static string? TypeLine(int classCode) =>
+        classCode is >= 1 and <= 20 ? $"[{typeNames[classCode - 1]}]" : null;
+
+    public static string StatsText(int attack, int defense) => $"ATK/{attack,4} DEF/{defense,4}";
+
+    /// <summary>0041A800 [0x6E]: height of the monster row below the text.</summary>
+    public const int BottomRowHeight = 14;
+    public const int BottomRowY = TextBottom - BottomRowHeight;      // 0041BB40: [0x72] - [0x6E]
+    public const int AttributeIconX = TextX - 1;                     // [0x6F] - 1
+    public const int TypeIconX = TextX + 15;                         // [0x6F] + 15
+    public const int StatsRight = TextRight;                         // [0x71], text right-aligned
+    public const uint StatsTextColorRef = DescriptionColorRef;       // 0041A800/0041BE80 [0x76]
+    public const string AttributeIcons = @"j\duel\card\icon_zokusei.bmp";
+    public const string TypeIcons = @"j\duel\card\icon_syuzoku.bmp";
+    public const int AttributeIconFrames = 10, TypeIconFrames = 20, IconSize = 16;
+
+    /// <summary>00402650: Traps 9, Spells 8, monsters the attribute bits 29..31; frame = code - 1.</summary>
+    public static int AttributeCode(int classCode, uint properties) =>
+        classCode == 21 ? 9 : classCode == 22 ? 8 : (int)(properties >> 29);
+
+    /// <summary>0041B320 / 0041BB40: the monster row takes 1 + 14 pixels from the text viewport.</summary>
+    public static int TextBottomFor(bool monster) => monster ? TextBottom - BottomRowHeight - 1 : TextBottom;
+
+    public static int VisibleLineCount(bool monster) => (TextBottomFor(monster) - TextY) / EnglishLineAdvance;
+
     public static int VisibleLineCount(int lineHeight = EnglishLineAdvance)
     {
         if (lineHeight <= 0) throw new ArgumentOutOfRangeException(nameof(lineHeight));

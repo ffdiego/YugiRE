@@ -265,7 +265,8 @@ static partial class Game
         while (!Raylib.WindowShouldClose() && !quit)
         {
             const int width = 800, height = 600;
-            duelAudio?.UpdateMusic(args.Contains("--no-music") ? null : DuelSoundAssets.Music(screen));
+            duelAudio?.UpdateMusic(args.Contains("--no-music") ? null : screen == "duel" && duel is not null
+                ? DuelSoundAssets.DuelMusic(duel.Life[0], duel.Life[1]) : DuelSoundAssets.Music(screen));
             graphics.BeginFrame();
             float scale = Math.Min(Raylib.GetScreenWidth() / (float)width, Raylib.GetScreenHeight() / (float)height);
             Vector2 origin = new((Raylib.GetScreenWidth() - width * scale) / 2, (Raylib.GetScreenHeight() - height * scale) / 2);

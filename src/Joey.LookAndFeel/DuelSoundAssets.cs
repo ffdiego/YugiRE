@@ -37,10 +37,29 @@ public static class DuelSoundAssets
         _=>throw new ArgumentOutOfRangeException(nameof(cue))
     });
 
+    // Stream bank 005F0A30: 16-byte entries (name pointer, ...) up to the null sentinel 005F0B10.
+    private static readonly string[] streams =
+    [
+        "_Dummy.wav", "m_menu.wav", "m_jyank.wav", "m_kaban.wav", "m_duel2.wav", "m_duel3.wav", "m_duel1.wav",
+        "m_yuri.wav", "m_furi.wav", "m_win.wav", "m_lose.wav", "m_red.wav", "m_sum.wav", "m_get.wav",
+    ];
+
+    public static string StreamFile(int index) => StreamPrefix + streams[index];
+
+    /// <summary>
+    /// Duel music by 0044C320: the opponent's Life Points minus the human player's (relative to
+    /// 00A54E5C) of 3000 or more select m_furi (stream 8), -3000 or less m_yuri (7); otherwise the duel
+    /// mode 005F3294 picks m_duel1 (3), m_duel3 (1) or m_duel2. A normal duel is taken as mode 0 (the
+    /// demo/tutorial modes are 5 and 7, mode 3 has its own help): inference, not a native capture.
+    /// </summary>
+    public static string DuelMusic(int playerLife, int opponentLife, int nativeMode = 0) =>
+        StreamFile(NativeDuelAudioCues.DuelMusic((ushort)Math.Clamp(opponentLife, 0, ushort.MaxValue),
+            (ushort)Math.Clamp(playerLife, 0, ushort.MaxValue), nativeMode).Index);
+
     public static string? Music(string screen) => screen switch
     {
         "menu" or "cards" or "deck"=>StreamPrefix+"m_menu.wav",
-        "duel"=>StreamPrefix+"m_duel1.wav",
+        "duel"=>StreamFile(4),
         _=>null
     };
 }

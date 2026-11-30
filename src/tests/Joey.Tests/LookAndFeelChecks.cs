@@ -193,6 +193,15 @@ internal static class LookAndFeelChecks
               NativeDetailPanel.DecodeColorRef(NativeDetailPanel.DescriptionColorRef) ==
                   ((byte)110, (byte)88, (byte)11),
               "Native detail: decode source COLORREF values as RGB without swapping red/blue");
+        check(NativeDetailPanel.TypeLine(15) == "[Warrior]" && NativeDetailPanel.TypeLine(1) == "[Dragon]" &&
+              NativeDetailPanel.TypeLine(20) == "[Reptile]" && NativeDetailPanel.TypeLine(22) is null &&
+              NativeDetailPanel.StatsText(1800, 600) == "ATK/1800 DEF/ 600" &&
+              NativeDetailPanel.BottomRowY == 512 && NativeDetailPanel.AttributeIconX == 7 &&
+              NativeDetailPanel.TypeIconX == 23 && NativeDetailPanel.TextBottomFor(true) == 511 &&
+              NativeDetailPanel.VisibleLineCount(true) == 10 && NativeDetailPanel.VisibleLineCount(false) == 11 &&
+              NativeDetailPanel.AttributeCode(22, 0) == 8 && NativeDetailPanel.AttributeCode(21, 0) == 9 &&
+              NativeDetailPanel.AttributeCode(15, 3u << 29) == 3,
+              "Native detail: [Type] paragraph and the ATK/DEF row with icons below the text (0041B3E0, 0041BB40)");
         var richLines = NativeDetailPanel.Wrap(
             "Dragon Knight", "ATK 2400 / DEF 2000",
             "A long description about damage." + Environment.NewLine + "Another paragraph.",

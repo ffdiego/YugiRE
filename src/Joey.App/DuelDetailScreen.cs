@@ -247,14 +247,13 @@ static partial class Game
                 ? (int)MathF.Ceiling(Raylib.MeasureTextEx(font, value, size, 0).X)
                 : Raylib.MeasureText(value, size);
 
-        string? stats = card.IsMonster
-            ? $"ATK {card.Attack} / DEF {card.Defense}" : null;
-        var lines = NativeDetailPanel.Wrap(card.Name, stats, card.Description, Measure);
-        int visibleLines = NativeDetailPanel.VisibleLineCount();
-        if (mouse.X >= NativeDetailPanel.TextX &&
-            mouse.X < NativeDetailPanel.TextX + NativeDetailPanel.TextWidth &&
-            mouse.Y >= NativeDetailPanel.TextY &&
-            mouse.Y < NativeDetailPanel.TextBottom)
+        // 0041B3E0: name, then "[Type]" for monsters, then the description; ATK/DEF is drawn
+        // apart, below the scrolling text (0041BB40).
+        var lines = NativeDetailPanel.Wrap(card.Name,
+            card.IsMonster ? NativeDetailPanel.TypeLine(card.ClassCode) : null, card.Description, Measure);
+        int visibleLines = NativeDetailPanel.VisibleLineCount(card.IsMonster);
+        // 0041C6D0 applies the mouse wheel to the description wherever the pointer is.
+        if (!GraveyardBrowseOpen)
             duelDescriptionScroll -= (int)Raylib.GetMouseWheelMove() * 3;
         duelDescriptionScroll = NativeDetailPanel.ClampScroll(
             duelDescriptionScroll, lines.Count, visibleLines);
@@ -263,7 +262,7 @@ static partial class Game
         // the LP bar, card image or adjacent duel field.
         Raylib.BeginScissorMode(NativeDetailPanel.TextX,
             NativeDetailPanel.TextY, NativeDetailPanel.TextWidth,
-            NativeDetailPanel.TextHeight);
+            NativeDetailPanel.TextBottomFor(card.IsMonster) - NativeDetailPanel.TextY);
         for (int i = 0; i < visibleLines && i + duelDescriptionScroll < lines.Count; i++)
         {
             var line = lines[i + duelDescriptionScroll];
@@ -284,5 +283,32 @@ static partial class Game
                 Raylib.DrawText(line.Value, NativeDetailPanel.TextX, y, size, color);
         }
         Raylib.EndScissorMode();
+        if (card.IsMonster) DrawDetailMonsterRow(card, titleFont, size);
+    }
+
+    // 0041BB40: Attribute and Type icons (icon.txt, frame = code - 1) and "ATK/%4d DEF/%4d" in bold,
+    // right-aligned, on the row below the scrolling text.
+    static void DrawDetailMonsterRow(Card card, Font? boldFont, int size)
+    {
+        int y = NativeDetailPanel.BottomRowY;
+        void Icon(string resource, int frames, int code, int x)
+        {
+            if (code < 1 || code > frames) return;
+            var texture = graphics.CornerKeyedBitmapTexture(resource);
+            int width = texture.Width / frames;
+            Raylib.DrawTextureRec(texture, new Rectangle((code - 1) * width, 0, width, texture.Height), new Vector2(x, y), Color.White);
+        }
+        Icon(NativeDetailPanel.AttributeIcons, NativeDetailPanel.AttributeIconFrames,
+            NativeDetailPanel.AttributeCode(card.ClassCode, card.Properties), NativeDetailPanel.AttributeIconX);
+        Icon(NativeDetailPanel.TypeIcons, NativeDetailPanel.TypeIconFrames, card.ClassCode, NativeDetailPanel.TypeIconX);
+        string stats = NativeDetailPanel.StatsText(card.Attack, card.Defense);
+        var (r, g, b) = NativeDetailPanel.DecodeColorRef(NativeDetailPanel.StatsTextColorRef);
+        var color = new Color((int)r, (int)g, (int)b, 255);
+        if (boldFont is Font font)
+        {
+            float width = Raylib.MeasureTextEx(font, stats, size, 0).X;
+            Raylib.DrawTextEx(font, stats, new Vector2(NativeDetailPanel.StatsRight - MathF.Ceiling(width), y), size, 0, color);
+        }
+        else Raylib.DrawText(stats, NativeDetailPanel.StatsRight - Raylib.MeasureText(stats, size), y, size, color);
     }
 }

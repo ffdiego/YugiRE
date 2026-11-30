@@ -466,15 +466,19 @@ static partial class Game
             var rect = CpuHandBounds(i, count);
             DrawCardBack((int)rect.X, (int)rect.Y, (int)rect.Width, (int)rect.Height, degrees: 180);
         }
-        // The selected Joey card drops below its neighbours and moves to
-        // the topmost draw layer. The back remains hidden even on hover.
-        if (hoverCpuHand >= 0 && hoverCpuHand < count &&
-            !IncomingTransferInFlight(1, hoverCpuHand, visible[hoverCpuHand]))
-        {
-            var rect = CpuHandBounds(hoverCpuHand, count);
-            DrawCardBack((int)rect.X, (int)rect.Y, (int)rect.Width, (int)rect.Height, degrees: 180);
-            DrawHandSelectionFrame(rect, nearSide: false);
-        }
         if (duelDebug) Label($"CPU hand {count}", 266, 76, 13, Gold);
+    }
+
+    // The selected Joey card drops below its neighbours and moves to the topmost
+    // draw layer, above the side piles too. The back remains hidden even on hover.
+    static void DrawCpuHandHover()
+    {
+        var visible = VisibleHand(1);
+        int count = visible.Count;
+        if (hoverCpuHand < 0 || hoverCpuHand >= count || IncomingTransferInFlight(1, hoverCpuHand, visible[hoverCpuHand]))
+            return;
+        var rect = CpuHandBounds(hoverCpuHand, count);
+        DrawCardBack((int)rect.X, (int)rect.Y, (int)rect.Width, (int)rect.Height, degrees: 180);
+        DrawHandSelectionFrame(rect, nearSide: false);
     }
 }

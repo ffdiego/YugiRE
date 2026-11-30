@@ -435,6 +435,9 @@ static partial class Game
         var top = DuelCardLayout.BoardPortrait(stack.TopCenter);
         if (faceUpTop is null) DrawCardBack(top.X, top.Y, top.Width, top.Height, degrees: near ? 0 : 180);
         else DrawArtwork(faceUpTop, top.X, top.Y, top.Width, top.Height, degrees: near ? 0 : 180);
+        // The top card is a field card object: its Draw (00418EF0) shows the selection frame on hover.
+        if (Hit(ToRectangle(bounds)) && !IsJoeySpeaking())
+            DrawFieldSelectionFrame(new CardRenderGeometry(top, near ? 0 : 180, false, null), near);
         var font = graphics.CornerKeyedBitmapTexture(NativePileCount.FontResource);
         foreach (var pass in NativePileCount.Passes(center, count, font.Width, font.Height))
             Raylib.DrawTextureRec(font, ToRectangle(pass.Source),
