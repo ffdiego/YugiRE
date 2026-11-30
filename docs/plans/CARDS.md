@@ -694,6 +694,11 @@ de ação.
   `CannotAttackTurnSummoned`, `MayAttack` (alvo Toon obrigatório), custo de 500 por ataque e o gancho
   genérico `OnLeftField` de Magia/Armadilha face-up. Posição: Ataque (a escolha nativa não foi lida).
   Roteiro scratch/lock/toon.txt e captura scratch/lock/toonapp.
+- Recuperação de destruídos em batalha (30/11/2026): `DemoGraveyardHistory` guarda o turno em que cada
+  ocorrência foi destruída em batalha e enviada ao cemitério; `ChooseFromZone.OnlyDestroyedInBattleThisTurn`,
+  `BoardView.DestroyedInBattleThisTurn` e o passo `PutInDeck` (topo ou fundo, sem embaralhar). Crimson
+  Sentry, Forgiving Maiden e Lady Panther pela base `BattleCasualtyRecovery`. Roteiros
+  scratch/lock/maiden.txt e panther.txt. Fairy Guardian fica pendente (origem "pelo oponente").
 - Custo de ataque: a execução da declaração não reconfere o custo já pago (antes, pagar o último
   outro monstro ou deixar PV abaixo do custo rejeitava o ataque).
 - Banir do campo: `Destroy`/`DestroySpellTrap` com `Banish` (sem evento de cemitério) e

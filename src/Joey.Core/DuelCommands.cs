@@ -514,6 +514,9 @@ internal static class DuelCommandValidation
                 break;
             case SkipNextDrawPhaseCommand or SkipNextStandbyPhaseCommand or LockSummonsCommand:
                 break;
+            case PutInDeckCommand putInDeck:
+                Target(putInDeck.Source, putInDeck.Side, DuelZone.Graveyard);
+                break;
             case TokenSummonCommand token when token.Slot is >= 0 and < 5:
                 break;
             case PayAttackCostCommand attackCost when attackCost.Declaration.Side == attackCost.Side &&

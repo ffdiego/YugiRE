@@ -839,6 +839,7 @@ public sealed partial class DemoDuel
         else
         {
             graves[owner].Add(removed);
+            if (destroyedByBattle) battleDestroyedTurn[removed] = Turn;
             RaiseEvent(new(DuelEventKind.MonsterSentToGraveyard, owner)
                 {
                     ByBattle = destroyedByBattle, Card = CardEffects.Info(removed), WasFlipped = MonsterWasFlipped[p, z],

@@ -102,6 +102,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public EffectStep SummonTokens(ushort token, int? count = null, bool defense = true) =>
         new SummonTokens(Owner, token, count, defense);
     public EffectStep LockSummonsThisTurn() => new LockSummonsThisTurn(Owner);
+    public EffectStep PutInDeck(ZoneCard card, bool onTop) => new PutInDeck(card, onTop);
 
     /// <summary>The owner Normal, Flip or Special Summoned a monster this turn.</summary>
     public bool SummonedThisTurn => Board.SummonedThisTurn[Owner];

@@ -4064,6 +4064,63 @@
       "limitations": [
         "Native 005675F0 (Toon IDs), 005AAE00/00570B70 (hand Special Summon while the controller's Toon World is face-up; Tributes 0/1/2 by Level), 00577280/00579330 (Toon World leaving destroys face-up Toons of both players). Summoned in face-up Attack Position through the Normal Summon Tribute flow without using the Normal Summon; the position choice of the native procedure is not known. CPU never plays Toon World, so it never summons Toons. Lab script scratch/lock/toon.txt and App capture scratch/lock/toonapp on 2026-11-30; no native comparison."
       ]
+    },
+    {
+      "id": "monster.recovery.crimson-sentry",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Ignition: Tribute this face-up card to return 1 own monster destroyed in battle this turn to the bottom of the Deck"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1433
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/BattleCasualtyRecovery.cs",
+        "src/Joey.Core/DemoGraveyardHistory.cs"
+      ],
+      "limitations": [
+        "Card class: the Tribute is the cost; the monster is picked on resolution among own Graveyard cards whose last arrival was a battle destruction in this turn (DemoGraveyardHistory). The CPU uses its default wish to activate. Lab scripts scratch/lock/maiden.txt and panther.txt on 2026-11-30; no native comparison."
+      ]
+    },
+    {
+      "id": "monster.recovery.forgiving-maiden",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Ignition: Tribute this face-up card to return 1 own monster destroyed in battle this turn to the hand"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1444
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/BattleCasualtyRecovery.cs",
+        "src/Joey.Core/DemoGraveyardHistory.cs"
+      ],
+      "limitations": [
+        "Card class: the Tribute is the cost; the monster is picked on resolution among own Graveyard cards whose last arrival was a battle destruction in this turn (DemoGraveyardHistory). The CPU uses its default wish to activate. Lab scripts scratch/lock/maiden.txt and panther.txt on 2026-11-30; no native comparison."
+      ]
+    },
+    {
+      "id": "monster.recovery.lady-panther",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Ignition: Tribute this face-up card to return 1 own monster destroyed in battle this turn to the top of the Deck"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1430
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/BattleCasualtyRecovery.cs",
+        "src/Joey.Core/DemoGraveyardHistory.cs"
+      ],
+      "limitations": [
+        "Card class: the Tribute is the cost; the monster is picked on resolution among own Graveyard cards whose last arrival was a battle destruction in this turn (DemoGraveyardHistory). The CPU uses its default wish to activate. Lab scripts scratch/lock/maiden.txt and panther.txt on 2026-11-30; no native comparison."
+      ]
     }
   ]
 }

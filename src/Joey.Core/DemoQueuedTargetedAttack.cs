@@ -387,6 +387,7 @@ public sealed partial class DemoDuel
         // Preserve the Card reference for effects triggered by its arrival.
         int owner = OwnerOr(r.Card, command.Side);
         graves[owner].Add(r.Card);
+        battleDestroyedTurn[r.Card] = Turn;
         RaiseEvent(new(DuelEventKind.MonsterSentToGraveyard, owner)
             {
                 ByBattle = true, Card = CardEffects.Info(r.Card), WasFlipped = r.WasFlipped,

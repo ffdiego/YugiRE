@@ -68,6 +68,7 @@ public sealed partial class DemoDuel
             SpellTraps = spellTraps, LifePoints = [Life[0], Life[1]], HandCounts = [hands[0].Count, hands[1].Count],
             ActivePlayer = ActivePlayer, Turn = Turn,
             SummonedThisTurn = [SummonedThisTurn(0), SummonedThisTurn(1)], SummonsLocked = [SummonsLocked(0), SummonsLocked(1)],
+            DestroyedInBattleThisTurn = [DestroyedInBattleThisTurnCount(0), DestroyedInBattleThisTurnCount(1)],
             Banished = [banished[0].Select(CardEffects.Info).ToArray(), banished[1].Select(CardEffects.Info).ToArray()],
         };
     }
@@ -480,6 +481,8 @@ public sealed partial class DemoDuel
                 return openChain?.Negate(this, negate.Link) ?? [];
             case Joey.Cards.Discard discard:
                 return PlanDiscard(discard.Card);
+            case PutInDeck putInDeck:
+                return PlanPutInDeck(putInDeck);
             case ReturnHandCardToDeck back:
                 return back.Card.Zone == CardZone.Hand &&
                     TryCaptureCardTarget(back.Card.Side, DuelZone.Hand, back.Card.Index, out var handCard)

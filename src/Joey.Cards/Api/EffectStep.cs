@@ -83,6 +83,9 @@ public sealed record ChooseFromZone(int Chooser, int Side, CardZone Zone, Func<C
     /// <summary>The card whose effect asks is not offered (e.g. it just arrived in the Graveyard).</summary>
     public bool ExcludeSource { get; init; }
 
+    /// <summary>Only Graveyard cards destroyed in battle during this turn are offered.</summary>
+    public bool OnlyDestroyedInBattleThisTurn { get; init; }
+
     /// <summary>The chooser also picks face-up Attack or face-down Defense; see <see cref="FaceDownDefense"/>.</summary>
     public bool OffersFaceDownDefense { get; init; }
     public bool FaceDownDefense { get; internal set; }
@@ -191,6 +194,9 @@ public sealed record BanishRandomFromHand(int Side, int Count) : EffectStep;
 public sealed record DiscardRandomFromHand(int Side, int Count) : EffectStep;
 /// <summary>Put a card from a hand on its owner's Deck (shuffle with <see cref="ShuffleDeck"/>).</summary>
 public sealed record ReturnHandCardToDeck(ZoneCard Card) : EffectStep;
+
+/// <summary>Put a Graveyard card on the top or at the bottom of its owner's Deck, without shuffling.</summary>
+public sealed record PutInDeck(ZoneCard Card, bool OnTop) : EffectStep;
 
 /// <summary>Draw cards, then discard those of them that match (all players see them).</summary>
 public sealed record DrawAndDiscard(int Side, int Count, Func<CardInfo, bool> DiscardIf) : EffectStep;

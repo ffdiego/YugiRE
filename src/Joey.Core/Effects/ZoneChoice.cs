@@ -27,13 +27,16 @@ public sealed partial class DemoDuel
         ReferenceEquals(PendingCardSelection, request) && request.Destination == CardSelectionDestination.Effect;
 
     // Opens the shared selection window, or returns null when the step resolves without asking.
+    private bool ZoneChoiceAllows(ChooseFromZone choose, Card source, Card card) =>
+        !(choose.ExcludeSource && ReferenceEquals(card, source)) &&
+        !(choose.OnlyDestroyedInBattleThisTurn && !DestroyedInBattleThisTurn(card)) && choose.Filter(CardEffects.Info(card));
+
     private ActionContinuationStep? OpenZoneChoice(Card source, ChooseFromZone choose, IEnumerator<EffectStep> steps,
         Func<ActionContinuationStep>? after)
     {
         var cards = ZoneCards(choose.Side, choose.Zone);
         var options = cards.Select((card, index) => new CardSelectionCandidate(index, card))
-            .Where(option => !(choose.ExcludeSource && ReferenceEquals(option.Card, source)) &&
-                choose.Filter(CardEffects.Info(option.Card))).ToArray();
+            .Where(option => ZoneChoiceAllows(choose, source, option.Card)).ToArray();
         if (options.Length < Math.Max(1, choose.Min))
         {
             choose.Chosen = [];
@@ -49,7 +52,7 @@ public sealed partial class DemoDuel
             CardSelectionDestination.Effect, CardSelectionFilter.CardEffect, options,
             choose.Min, Math.Min(choose.Max, options.Length), source.Id,
             HandSourceSide: choose.Side, MaySelectFaceDownDefense: choose.OffersFaceDownDefense,
-            Predicate: card => !(choose.ExcludeSource && ReferenceEquals(card, source)) && choose.Filter(CardEffects.Info(card)),
+            Predicate: card => ZoneChoiceAllows(choose, source, card),
             CpuPreference: card => choose.CpuPreference(CardEffects.Info(card)));
         zoneChoiceResume = (source, choose, steps, after);
         return new([]);

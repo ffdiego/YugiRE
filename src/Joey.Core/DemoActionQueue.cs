@@ -608,6 +608,8 @@ public sealed partial class DemoDuel
                     return duel.ScheduleStandbyRevival(standbyRevival);
                 case SkipNextDrawPhaseCommand skipDraw:
                     return duel.SkipNextDrawPhase(skipDraw);
+                case PutInDeckCommand putInDeck:
+                    return duel.PutInDeck(putInDeck);
                 case LockSummonsCommand lockSummons:
                     return duel.LockSummons(lockSummons);
                 case TokenSummonCommand tokenSummon:
