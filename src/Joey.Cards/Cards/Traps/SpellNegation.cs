@@ -68,7 +68,7 @@ public sealed class Maryokutai : EffectMonster
     public override bool QuickEffect => true;
 
     public override bool CanActivate(EffectContext ctx) =>
-        ctx.Board.ActivePlayer == ctx.Opponent && ctx.SelfOnField is not null &&
+        ctx.Board.ActivePlayer == ctx.Opponent && ctx.SelfOnField is not null && ctx.CanTribute &&
         ctx.PreviousLink is { Card.IsSpell: true } spell && spell.Side == ctx.Opponent;
 
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)

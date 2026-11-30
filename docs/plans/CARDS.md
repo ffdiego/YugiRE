@@ -699,6 +699,9 @@ de ação.
   `BoardView.DestroyedInBattleThisTurn` e o passo `PutInDeck` (topo ou fundo, sem embaralhar). Crimson
   Sentry, Forgiving Maiden e Lady Panther pela base `BattleCasualtyRecovery`. Roteiros
   scratch/lock/maiden.txt e panther.txt. Fairy Guardian fica pendente (origem "pelo oponente").
+- Skull Dice e Blind Destruction (dado e passos existentes) e Mask of Restrict (30/11/2026): regra de
+  campo `CannotTribute`, consultada por tributos de invocação, passo `Tribute`, rituais, custo de ataque
+  por tributo e pelas cartas via `ctx.CanTribute`. Roteiros scratch/lock/mask*.txt e blind.txt.
 - Custo de ataque: a execução da declaração não reconfere o custo já pago (antes, pagar o último
   outro monstro ou deixar PV abaixo do custo rejeitava o ataque).
 - Banir do campo: `Destroy`/`DestroySpellTrap` com `Banish` (sem evento de cemitério) e

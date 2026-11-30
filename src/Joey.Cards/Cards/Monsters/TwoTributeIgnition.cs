@@ -6,7 +6,7 @@ public abstract class TwoTributeIgnition : EffectMonster
 {
     protected abstract IEnumerable<EffectStep> Effect(EffectContext ctx);
 
-    public override bool CanActivate(EffectContext ctx) => ctx.Board.MonstersOf(ctx.Owner).Count() >= 2;
+    public override bool CanActivate(EffectContext ctx) => ctx.CanTribute && ctx.Board.MonstersOf(ctx.Owner).Count() >= 2;
 
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
     {

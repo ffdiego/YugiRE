@@ -63,7 +63,7 @@ public sealed class DarkMagicCurtain : SpellCard
 public sealed class Multiply : SpellCard
 {
     public override bool CanActivate(EffectContext ctx) =>
-        ctx.CanSpecialSummon && ctx.Board.MonstersOf(ctx.Owner).Any(IsKuriboh);
+        ctx.CanSpecialSummon && ctx.CanTribute && ctx.Board.MonstersOf(ctx.Owner).Any(IsKuriboh);
 
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
     {

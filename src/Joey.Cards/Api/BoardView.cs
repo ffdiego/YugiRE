@@ -47,6 +47,9 @@ public sealed record BoardView(IReadOnlyList<FieldMonster> Monsters, IReadOnlyLi
     /// <summary>Per side: how many cards in its Graveyard were destroyed in battle during this turn.</summary>
     public IReadOnlyList<int> DestroyedInBattleThisTurn { get; init; } = [0, 0];
 
+    /// <summary>Per side: it cannot offer monsters as Tributes now (Mask of Restrict).</summary>
+    public IReadOnlyList<bool> TributesForbidden { get; init; } = [false, false];
+
     /// <summary>Per side: a summon lock (this turn, or a face-up card's rule) applies to it.</summary>
     public IReadOnlyList<bool> SummonsLocked { get; init; } = [false, false];
 

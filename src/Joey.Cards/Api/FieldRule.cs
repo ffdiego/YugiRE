@@ -12,6 +12,8 @@ public enum FieldRule
     /// <summary>No monster can be Normal Summoned, Set, Flip Summoned or Special Summoned,
     /// except by this card's own effect.</summary>
     CannotSummon,
+    /// <summary>No monster can be offered as a Tribute (summons, costs and effects).</summary>
+    CannotTribute,
 }
 
 /// <summary>Which players a field rule applies to, seen from the card's controller.</summary>

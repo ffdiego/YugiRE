@@ -8,7 +8,7 @@ public abstract class BattleCasualtyRecovery : EffectMonster
     protected abstract IEnumerable<EffectStep> Return(EffectContext ctx, ZoneCard monster);
 
     public override bool CanActivate(EffectContext ctx) =>
-        ctx.SelfOnField is { FaceDown: false } && ctx.Board.DestroyedInBattleThisTurn[ctx.Owner] > 0;
+        ctx.SelfOnField is { FaceDown: false } && ctx.CanTribute && ctx.Board.DestroyedInBattleThisTurn[ctx.Owner] > 0;
 
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
     {

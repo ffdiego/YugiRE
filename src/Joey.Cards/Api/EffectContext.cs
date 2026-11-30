@@ -107,6 +107,9 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     /// <summary>The owner Normal, Flip or Special Summoned a monster this turn.</summary>
     public bool SummonedThisTurn => Board.SummonedThisTurn[Owner];
 
+    /// <summary>The owner may offer monsters as Tributes now.</summary>
+    public bool CanTribute => !Board.TributesForbidden[Owner];
+
     /// <summary>The owner may Special Summon now (no summon lock applies to them).</summary>
     public bool CanSpecialSummon => !Board.SummonsLocked[Owner];
     public EffectStep SkipNextStandbyPhase(int side) => new SkipNextStandbyPhase(side);

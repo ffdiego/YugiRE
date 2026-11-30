@@ -32,6 +32,9 @@ public sealed partial class DemoDuel
                 _ => true,
             });
 
+    /// <summary>No monster of the side can be offered as a Tribute (a face-up card's CannotTribute rule).</summary>
+    internal bool TributesForbidden(int side) => FieldRuleActive(FieldRule.CannotTribute, side);
+
     /// <summary>The side Normal, Flip or Special Summoned a monster this turn.</summary>
     internal bool SummonedThisTurn(int side) => summonedTurn[side] == Turn;
 
@@ -39,7 +42,7 @@ public sealed partial class DemoDuel
 
     /// <summary>The monster in the side's zone may be offered as a Tribute for a Tribute Summon.</summary>
     public bool CanTributeForSummon(int side, int slot) =>
-        slot is >= 0 and < 5 && Monsters[side, slot] is Card card &&
+        slot is >= 0 and < 5 && Monsters[side, slot] is Card card && !TributesForbidden(side) &&
         !(CardEffects.Behavior(card) is MonsterCard { CannotBeTributedForSummon: true });
 
     private CommandResult LockSummons(LockSummonsCommand command)

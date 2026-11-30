@@ -9,7 +9,7 @@ public sealed class InsectImitation : SpellCard
 {
     private const int Insect = 10;
 
-    public override bool CanActivate(EffectContext ctx) => ctx.Board.MonstersOf(ctx.Owner).Any();
+    public override bool CanActivate(EffectContext ctx) => ctx.CanTribute && ctx.Board.MonstersOf(ctx.Owner).Any();
 
     // The Deck is hidden from card code, so the CPU does not gamble a Tribute on it.
     public override bool CpuWantsToActivate(EffectContext ctx) => false;

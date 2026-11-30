@@ -8,7 +8,7 @@ public sealed class TheUnfriendlyAmazon : EffectMonster
     public override IEnumerable<EffectStep> OnStandbyPhase(EffectContext ctx)
     {
         if (ctx.Board.ActivePlayer != ctx.Owner || ctx.SelfOnField is not { } self) yield break;
-        if (!ctx.Board.MonstersOf(ctx.Owner).Any(monster => monster.Slot != self.Slot))
+        if (!ctx.CanTribute || !ctx.Board.MonstersOf(ctx.Owner).Any(monster => monster.Slot != self.Slot))
         {
             yield return ctx.Destroy(self);
             yield break;

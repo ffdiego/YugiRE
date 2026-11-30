@@ -35,7 +35,7 @@ public sealed partial class DemoDuel
     {
         int cost = AttackLifeCost(side, slot, attacker);
         if (cost > 0 && cost >= Life[side]) return false;
-        return !TributesToAttack(attacker) ||
+        return !TributesToAttack(attacker) || !TributesForbidden(side) &&
             Enumerable.Range(0, 5).Any(zone => zone != slot && Monsters[side, zone] is not null);
     }
 

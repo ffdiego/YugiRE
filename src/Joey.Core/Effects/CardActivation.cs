@@ -69,6 +69,7 @@ public sealed partial class DemoDuel
             ActivePlayer = ActivePlayer, Turn = Turn,
             SummonedThisTurn = [SummonedThisTurn(0), SummonedThisTurn(1)], SummonsLocked = [SummonsLocked(0), SummonsLocked(1)],
             DestroyedInBattleThisTurn = [DestroyedInBattleThisTurnCount(0), DestroyedInBattleThisTurnCount(1)],
+            TributesForbidden = [TributesForbidden(0), TributesForbidden(1)],
             Banished = [banished[0].Select(CardEffects.Info).ToArray(), banished[1].Select(CardEffects.Info).ToArray()],
         };
     }
@@ -312,7 +313,7 @@ public sealed partial class DemoDuel
                         commands.Add(new ApplyHalvedAttackCommand(halving.Side, halving, halved));
                     break;
                 case Joey.Cards.Tribute tribute:
-                    if (!TryCaptureCardTarget(tribute.Monster.Side, DuelZone.Monster, tribute.Monster.Slot, out var offered))
+                    if (TributesForbidden(tribute.Monster.Side) || !TryCaptureCardTarget(tribute.Monster.Side, DuelZone.Monster, tribute.Monster.Slot, out var offered))
                         continue;
                     effectTributes.Add(offered);
                     if (commands.Count > 0) return new(commands, flushed =>

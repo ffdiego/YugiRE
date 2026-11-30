@@ -4121,6 +4121,60 @@
       "limitations": [
         "Card class: the Tribute is the cost; the monster is picked on resolution among own Graveyard cards whose last arrival was a battle destruction in this turn (DemoGraveyardHistory). The CPU uses its default wish to activate. Lab scripts scratch/lock/maiden.txt and panther.txt on 2026-11-30; no native comparison."
       ]
+    },
+    {
+      "id": "trap.dice.skull-dice",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "Roll a die; face-up opponent monsters lose 100 x result ATK/DEF until end of turn"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1204
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/DiceAndRestrictTraps.cs"
+      ],
+      "limitations": [
+        "Card class mirroring Graceful Dice (face-up monsters there on activation, until end of turn). Lab script scratch/lock/mask.txt on 2026-11-30; no native comparison."
+      ]
+    },
+    {
+      "id": "trap.continuous.blind-destruction",
+      "kind": "Trap",
+      "subtype": "Continuous",
+      "mechanics": [
+        "Each own Standby Phase roll a die and destroy monsters of that Level (6: face-up Level 6+)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1536
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/DiceAndRestrictTraps.cs"
+      ],
+      "limitations": [
+        "Card class: both players' monsters; for 1-5 face-down monsters of that Level are destroyed too (DAT text). Lab script scratch/lock/blind.txt; no native comparison."
+      ]
+    },
+    {
+      "id": "trap.continuous.mask-of-restrict",
+      "kind": "Trap",
+      "subtype": "Continuous",
+      "mechanics": [
+        "Neither player can Tribute monsters while face-up"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1418
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/DiceAndRestrictTraps.cs"
+      ],
+      "limitations": [
+        "Field rule CannotTribute: blocks Tribute Summon Tributes (UI/CPU/console), effect Tributes (cards check ctx.CanTribute; the Tribute step is skipped), Ritual materials and Tribute attack costs. Lab scripts scratch/lock/mask.txt and mask2.txt; no native comparison."
+      ]
     }
   ]
 }
