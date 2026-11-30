@@ -1436,7 +1436,7 @@ public sealed partial class DemoDuel
                 duel.hands[summon.Side].RemoveAt(index);
             }
             else if (summon.Source.Zone == DuelZone.Graveyard)
-                duel.graves[summon.Side].RemoveAt(index);
+                duel.graves[summon.Source.Side].RemoveAt(index);
             else if (summon.Source.Zone == DuelZone.Deck)
             {
                 Card[] remaining = duel.decks[summon.Side].Where((_, i) => i != index).ToArray();

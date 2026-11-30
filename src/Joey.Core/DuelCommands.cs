@@ -310,7 +310,11 @@ internal static class DuelCommandValidation
             case FinishRitualSummonCommand:
                 break;
             case SpecialSummonCommand summonFromDeck when summonFromDeck.Slot is >= 0 and < 5 && !(summonFromDeck.FaceDownDefense && summonFromDeck.FaceUpDefense):
-                Target(summonFromDeck.Source, summonFromDeck.Side, DuelZone.Deck, DuelZone.Graveyard, DuelZone.Hand, DuelZone.FusionDeck);
+                // A Graveyard monster may come back to the field it was on, not only its owner's.
+                if (summonFromDeck.Source.Zone == DuelZone.Graveyard)
+                    Target(summonFromDeck.Source, summonFromDeck.Source.Side, DuelZone.Graveyard);
+                else
+                    Target(summonFromDeck.Source, summonFromDeck.Side, DuelZone.Deck, DuelZone.Hand, DuelZone.FusionDeck);
                 break;
             case PrepareFusionSummonCommand fusion when fusion.Slot is >= 0 and < 5 &&
                 fusion.Request.Owner == fusion.Side && fusion.Payments.Count == fusion.Materials.Count &&

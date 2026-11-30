@@ -90,8 +90,15 @@ public sealed record AddToHand(ZoneCard Card) : EffectStep;
 /// <summary>Remove a card from play (banish) from a Deck, hand or Graveyard.</summary>
 public sealed record Banish(ZoneCard Card) : EffectStep;
 
-/// <summary>Special Summon a monster from a Deck or Graveyard to its owner's first free zone.</summary>
-public sealed record SpecialSummon(ZoneCard Card, bool FaceDownDefense = false) : EffectStep;
+/// <summary>
+/// Special Summon a monster from a Deck or Graveyard to the first free zone of <see cref="ToSide"/>
+/// (default: the side it is taken from).
+/// </summary>
+public sealed record SpecialSummon(ZoneCard Card, bool FaceDownDefense = false) : EffectStep
+{
+    public int? ToSide { get; init; }
+    public bool FaceUpDefense { get; init; }
+}
 
 /// <summary>Shuffle a player's Deck.</summary>
 public sealed record ShuffleDeck(int Side) : EffectStep;

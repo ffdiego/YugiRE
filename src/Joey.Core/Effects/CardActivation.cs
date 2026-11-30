@@ -247,11 +247,12 @@ public sealed partial class DemoDuel
                 case Joey.Cards.SpecialSummon summon:
                     // One at a time, so each summon takes the first zone still free.
                     if (commands.Count > 0) return new(commands, flushed => RunSteps(source, Prepend(summon, steps), after));
-                    int owner = summon.Card.Side;
+                    int owner = summon.ToSide ?? summon.Card.Side;
                     int slot = Enumerable.Range(0, 5).FirstOrDefault(z => Monsters[owner, z] is null, -1);
                     if (slot < 0 || !TryCaptureCardTarget(owner, ToDuelZone(summon.Card.Zone), summon.Card.Index, out var recruit))
                         continue;
-                    return new([new SpecialSummonCommand(owner, recruit, slot, FaceDownDefense: summon.FaceDownDefense)], Resume());
+                    return new([new SpecialSummonCommand(owner, recruit, slot, FaceDownDefense: summon.FaceDownDefense,
+                        FaceUpDefense: summon.FaceUpDefense)], Resume());
                 case OfferToPayLifePoints offer:
                     if (Life[offer.Side] <= offer.Amount) { offer.Accepted = false; continue; }
                     var ask = new PendingEffectDecision(++nextEffectDecisionId, offer.Side, source,

@@ -803,7 +803,10 @@ public sealed partial class DemoDuel
         int owner = OwnerOr(removed, p);
         graves[owner].Add(removed);
         RaiseEvent(new(DuelEventKind.MonsterSentToGraveyard, owner)
-            { ByBattle = destroyedByBattle, Card = CardEffects.Info(removed), WasFlipped = MonsterWasFlipped[p, z] }, removed);
+            {
+                ByBattle = destroyedByBattle, Card = CardEffects.Info(removed), WasFlipped = MonsterWasFlipped[p, z],
+                FieldSide = p, WasInDefense = defense,
+            }, removed);
         ClearMonsterSlot(p, z, removeEquipment: !queueLinkedConsequences);
 
         // A separate sent-from-field-to-Graveyard effect. The legacy P065

@@ -380,7 +380,10 @@ public sealed partial class DemoDuel
         int owner = OwnerOr(r.Card, command.Side);
         graves[owner].Add(r.Card);
         RaiseEvent(new(DuelEventKind.MonsterSentToGraveyard, owner)
-            { ByBattle = true, Card = CardEffects.Info(r.Card), WasFlipped = r.WasFlipped }, r.Card);
+            {
+                ByBattle = true, Card = CardEffects.Info(r.Card), WasFlipped = r.WasFlipped,
+                FieldSide = r.Target.Side, WasInDefense = r.Defense,
+            }, r.Card);
         queuedBattleRemoved[command.Role]=null;
         return new(CommandOutcome.Applied) { BattleRemoval=new(r.Target,r.Card.Id,r.Slot,command.Role) };
     }

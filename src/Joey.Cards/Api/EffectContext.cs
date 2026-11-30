@@ -63,6 +63,10 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
         new(Owner, Owner, CardZone.Deck, filter, min, max, cpuPrefers);
 
     public EffectStep SpecialSummon(ZoneCard card, bool faceDownDefense = false) => new SpecialSummon(card, faceDownDefense);
+
+    /// <summary>Special Summon face-up to a given field, in Attack or Defense Position.</summary>
+    public EffectStep SpecialSummonTo(ZoneCard card, int side, bool defense) =>
+        new SpecialSummon(card) { ToSide = side, FaceUpDefense = defense };
     public EffectStep ShuffleDeck(int side) => new ShuffleDeck(side);
 
     public OfferToPayLifePoints OfferToPayLifePoints(int amount) => new(Owner, amount);

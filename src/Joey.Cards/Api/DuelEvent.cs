@@ -49,6 +49,10 @@ public sealed record DuelEventView(DuelEventKind Kind, int Side)
     public bool DuringDrawPhase { get; init; }
     /// <summary>For a Special Summon: the zone the monster came from (null: the Fusion Deck).</summary>
     public CardZone? SummonedFrom { get; init; }
+    /// <summary>For a monster sent to the Graveyard: the field it was on (its controller then).</summary>
+    public int? FieldSide { get; init; }
+    /// <summary>For a monster sent to the Graveyard: it was in Defense Position when it left.</summary>
+    public bool WasInDefense { get; init; }
     /// <summary>The card involved, when there is one.</summary>
     public CardInfo? Card { get; init; }
     /// <summary>The monster on the field, for summon and Set events.</summary>
