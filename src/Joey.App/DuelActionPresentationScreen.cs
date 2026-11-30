@@ -131,6 +131,15 @@ static partial class Game
                     else QueueNormalSummonEffect(a.Card, side, slot);
                 }
                 break;
+            case ActionPresentationKind.Flip when a.Source.Zone == DuelZone.Graveyard:
+                // A Graveyard card's effect glows on the pile, with that card shown on top
+                // (maintainer's report of the original: Sangan, Witch, Revival Jam).
+                ShowActivatedDetail(a.Card);
+                graveyardGlowTop[side] = a.Card;
+                var pileTop = DuelCardLayout.FrameCenter(PileTravelBounds(NativeDuelLayout.GraveBounds(near),
+                    Math.Max(1, VisibleGraveCount(side))));
+                BeginSpellActivation(pileTop.X, pileTop.Y, category: 1);
+                break;
             case ActionPresentationKind.Flip:
                 ShowActivatedDetail(a.Card);
                 var center = NativeDuelLayout.MonsterCenter(slot, near);

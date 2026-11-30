@@ -265,7 +265,7 @@ internal static class DuelCommandValidation
                 Target(finishBattleFlip.Defender,finishBattleFlip.Side,DuelZone.Monster);
                 break;
             case ShowCardEffectCommand showEffect:
-                Target(showEffect.Source, showEffect.Side, DuelZone.Monster);
+                Target(showEffect.Source, showEffect.Side, DuelZone.Monster, DuelZone.Graveyard);
                 break;
             case SnapshotBattleRemovalCommand snapshot when snapshot.Role is 0 or 1:
                 Target(snapshot.Target,snapshot.Side,DuelZone.Monster);

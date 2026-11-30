@@ -122,18 +122,33 @@ public sealed partial class DemoDuel
     /// </summary>
     /// <summary>
     /// Run a monster effect that starts by itself (a trigger): when it does
-    /// something and its monster is face-up on the field, its activation is shown
-    /// first, so the queue plays the activation and then each of its events.
+    /// something, its activation is shown first (on its face-up monster, or on the
+    /// Graveyard pile once it has arrived there, as Sangan and Witch do), so the
+    /// queue plays the activation and then each of its events.
     /// </summary>
     internal ActionContinuationStep StartMonsterEffect(Card source, int side, IEnumerator<EffectStep> steps)
     {
         if (GameOver || !steps.MoveNext()) return new([]);
         steps = Prepend(steps.Current, steps);
+        return CardEffectShown(source, side) is { } show
+            ? new([show], shown => RunSteps(source, steps))
+            : RunSteps(source, steps);
+    }
+
+    /// <summary>The activation of a card on the field (face-up) or in a Graveyard, if any.</summary>
+    internal ShowCardEffectCommand? CardEffectShown(Card source, int side)
+    {
         int slot = Enumerable.Range(0, 5).FirstOrDefault(z => ReferenceEquals(Monsters[side, z], source), -1);
-        if (slot < 0 || MonsterFaceDown[side, slot] ||
-            !TryCaptureCardTarget(side, DuelZone.Monster, slot, out var target))
-            return RunSteps(source, steps);
-        return new([new ShowCardEffectCommand(side, target)], shown => RunSteps(source, steps));
+        if (slot >= 0)
+            return !MonsterFaceDown[side, slot] && TryCaptureCardTarget(side, DuelZone.Monster, slot, out var monster)
+                ? new(side, monster) : null;
+        foreach (int owner in new[] { side, 1 - side })
+        {
+            int index = graves[owner].FindIndex(card => ReferenceEquals(card, source));
+            if (index >= 0 && TryCaptureCardTarget(owner, DuelZone.Graveyard, index, out var grave))
+                return new(owner, grave);
+        }
+        return null;
     }
 
     internal ActionContinuationStep RunSteps(Card source, IEnumerator<EffectStep> steps,

@@ -117,7 +117,7 @@ public sealed partial class DemoDuel
                 destination = DuelZone.Monster; slot = -1; break;
             case ShowCardEffectCommand showEffect:
                 target = showEffect.Source; kind = ActionPresentationKind.Flip;
-                destination = DuelZone.Monster; slot = -1; break;
+                destination = showEffect.Source.Zone; slot = -1; break;
             default: return null;
         }
         if (!TryResolveCardTarget(target, out int index, out var card)) return null;

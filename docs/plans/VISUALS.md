@@ -1136,8 +1136,7 @@ sozinhos.
   virado para cima no campo. O App mostra o brilho, e os passos do efeito
   vêm depois.
 - Um efeito sem passos não brilha.
-- A carta que já está no cemitério (Sangan, Witch) ainda não mostra
-  brilho: falta evidência nativa de onde o original o desenha.
+- Gatilhos de carta já no cemitério: ver V35.5.
 - Conferido no App com Dream Clown (`scratch/v35/dc`): brilho, escolha
   e destruição, nessa ordem.
 
@@ -1153,6 +1152,25 @@ V35.4 (29/11/2026): uma mudança observável por comando.
   animação do dado.
 - Conferido no App (`scratch/v35/gd`): o ATK fica em 1400 durante o dado
   e muda para 1800 depois.
+
+V35.5 (29/11/2026): efeitos que partem do cemitério.
+- Relato do mantenedor sobre o original:
+  - Sangan e Witch vão para a pilha do cemitério e brilham de lá, porque o
+    efeito resolve quando chegam;
+  - uma carta que espera turnos no cemitério vai para o topo da pilha e
+    então brilha.
+  A rota no assembly ainda não foi traçada.
+- No Core, `CardEffectShown` devolve o `ShowCardEffectCommand` do monstro
+  virado no campo ou, se a carta já está num cemitério, o da sua
+  ocorrência lá. O Revival Jam também enfileira esse comando na Standby,
+  antes de voltar ao campo.
+- No App, o brilho de uma carta do cemitério fica no topo deslocado da
+  pilha, e a carta é mostrada no topo enquanto brilha.
+- Conferido no App:
+  - Sangan (`scratch/v35/sg`): chega à pilha, brilha e então abre a
+    busca;
+  - Revival Jam (`scratch/v35/rj`): brilha sobre a pilha na Standby e
+    então sai para o campo.
 
 ## V36 — Contagem e altura das pilhas (0043C980)
 

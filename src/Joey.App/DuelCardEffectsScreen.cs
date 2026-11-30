@@ -346,14 +346,19 @@ static partial class Game
     static CardBounds PileTravelBounds(CardBounds pile, int visibleCount) =>
         DuelCardLayout.BoardPortrait(NativePileStack.TopCenter(DuelCardLayout.FrameCenter(pile), visibleCount));
 
+    // The Graveyard card whose effect is glowing is shown on top of its pile.
+    static readonly Card?[] graveyardGlowTop = new Card?[2];
+
     static void DrawSidePiles()
     {
         for (int player = 0; player < 2; player++)
         {
             bool near = player == ViewPlayer;
             int graves = VisibleGraveCount(player);
+            if (!ActivationBusy || graveyardGlowTop[player] is { } glowing && !duel.Graveyard(player).Contains(glowing))
+                graveyardGlowTop[player] = null;
             DrawPile(NativeDuelLayout.GraveBounds(near), graves, "GRAVE", near,
-                graves > 0 ? duel.Graveyard(player)[graves - 1] : null);
+                graveyardGlowTop[player] ?? (graves > 0 ? duel.Graveyard(player)[graves - 1] : null));
             DrawPile(NativeDuelLayout.DeckBounds(near), VisibleDeckCount(player), "DECK", near, null);
         }
     }
