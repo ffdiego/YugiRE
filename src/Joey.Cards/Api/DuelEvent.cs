@@ -38,6 +38,9 @@ public sealed record DuelEventView(DuelEventKind Kind, int Side)
 {
     public int Amount { get; init; }
     public bool ByBattle { get; init; }
+    /// <summary>For a monster sent to the Graveyard: it was destroyed (by battle or by an effect),
+    /// not Tributed, used as material or simply sent.</summary>
+    public bool Destroyed { get; init; }
     /// <summary>Battle damage from a direct attack.</summary>
     public bool DirectAttack { get; init; }
     public bool SpecialSummon { get; init; }

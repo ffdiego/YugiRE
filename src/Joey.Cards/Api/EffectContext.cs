@@ -8,6 +8,9 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     /// <summary>For a monster leaving the field: it had been flipped face-up before.</summary>
     public bool WasFlipped { get; init; }
 
+    /// <summary>For a monster sent from the field to the Graveyard: it was destroyed (battle or effect).</summary>
+    public bool Destroyed { get; init; }
+
     /// <summary>This card on the field (FLIP and summon effects), when it is there.</summary>
     public FieldMonster? SelfOnField { get; init; }
 

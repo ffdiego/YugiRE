@@ -843,6 +843,7 @@ public sealed partial class DemoDuel
             RaiseEvent(new(DuelEventKind.MonsterSentToGraveyard, owner)
                 {
                     ByBattle = destroyedByBattle, Card = CardEffects.Info(removed), WasFlipped = MonsterWasFlipped[p, z],
+                    Destroyed = destroyedByBattle || removalCause is RemovalCause.EffectDestruction or RemovalCause.BattleDestruction,
                     FieldSide = p, WasInDefense = defense,
                 }, removed);
         }

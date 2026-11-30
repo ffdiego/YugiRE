@@ -719,6 +719,9 @@ de ação.
   `DeckHas`), invocação especial da mão autorizada pelo próprio efeito (`SpecialSummonCommand.ByCardEffect`)
   e correção geral: cada escolha guarda sua ocorrência (`CaptureZoneCard`), pois a primeira invocação
   deslocava o índice da segunda (invocava a carta errada). Roteiro scratch/lock/flute.txt.
+- Chimera the Flying Mythical Beast (30/11/2026): `DuelEventView.Destroyed`/`EffectContext.Destroyed`
+  (destruição em batalha ou por efeito, não Tributo/material); revive Gazelle ou Berfomet pela janela
+  V42. Roteiro scratch/lock/chimera.txt.
 - Custo de ataque: a execução da declaração não reconfere o custo já pago (antes, pagar o último
   outro monstro ou deixar PV abaixo do custo rejeitava o ataque).
 - Banir do campo: `Destroy`/`DestroySpellTrap` com `Banish` (sem evento de cemitério) e

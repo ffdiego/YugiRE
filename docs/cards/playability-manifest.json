@@ -145,7 +145,6 @@
       ],
       "status": "Partial",
       "resourceIds": [
-        1241,
         1334,
         1526
       ],
@@ -156,7 +155,27 @@
         "docs/research/card-static-sweep/12-receitas-de-fusao.jsonl"
       ],
       "limitations": [
-        "The distinct monster effects of Chimera, Thousand-Eyes Restrict and The Last Warrior are pending."
+        "The distinct monster effects of Thousand-Eyes Restrict and The Last Warrior are pending."
+      ]
+    },
+    {
+      "id": "monster.fusion.chimera",
+      "kind": "Monster",
+      "subtype": "Fusion",
+      "mechanics": [
+        "Fusion Summon through Polymerization or Fusion Gate",
+        "When destroyed (battle or effect), may Special Summon Gazelle the King of Mythical Beasts or Berfomet from the Graveyard in face-up Attack or Defense (window 0xF7)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1241
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/ChimeraTheFlyingMythicalBeast.cs",
+        "src/Joey.Core/FusionRules.cs"
+      ],
+      "limitations": [
+        "Native 0058E4E0 (Graveyard pick, 005ADB10 with face-up flag). 'Destroyed' covers battle and effect destruction, not Tribute or material use (DuelEventView.Destroyed). Lab script scratch/lock/chimera.txt on 2026-11-30; no native comparison."
       ]
     },
     {

@@ -65,7 +65,7 @@ public sealed partial class DemoDuel
                 e.Kind is DuelEventKind.MonsterSentToGraveyard or DuelEventKind.MonsterSummoned or DuelEventKind.MonsterChangedToDefense)
             {
                 var ctx = new Joey.Cards.EffectContext(CardEffects.Info(card), e.Side, CardZone.Field, e.ByBattle)
-                    { Board = Board(), WasFlipped = e.WasFlipped, SelfOnField = e.Monster };
+                    { Board = Board(), WasFlipped = e.WasFlipped, Destroyed = e.Destroyed, SelfOnField = e.Monster };
                 var steps = (e.Kind switch
                 {
                     DuelEventKind.MonsterSummoned => monster.OnSummoned(ctx, e),
