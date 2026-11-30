@@ -602,6 +602,8 @@ de ação.
 - Change of Heart virou classe com o passo genérico `TakeControlUntilEndOfTurn`
   (mesmo `TransferMonsterControlCommand` e devolução no fim do turno). Com isso a
   rota legada de magias com alvo em monstro não admite mais nenhuma carta.
+- Mystic Box (passo `GiveControl`, permanente) e The Shallow Grave (cada jogador
+  revive face-down do próprio Cemitério) entraram como classes novas.
 - Pendente:
   - as outras magias rápidas, que seguem no caminho legado;
   - efeitos de monstro como elos (Maryokutai);

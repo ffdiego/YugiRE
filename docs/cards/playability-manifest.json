@@ -3376,6 +3376,43 @@
       "limitations": [
         "Same Spell-route limit as the Counter Traps. App capture scratch/c06/mary (vs Offerings to the Doomed) on 2026-11-30; no native comparison."
       ]
+    },
+    {
+      "id": "spell.mystic-box",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "mechanics": [
+        "Destroy 1 opponent monster, then give control of 1 of your monsters to the opponent for good (both picked on activation)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1213
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/MysticBox.cs",
+        "src/Joey.Core/DemoMonsterControl.cs"
+      ],
+      "limitations": [
+        "Card class in Joey.Cards (A10). If the opponent's Monster Zones are still full when control passes, the transfer is skipped. App capture scratch/c06/box on 2026-11-30; no native comparison."
+      ]
+    },
+    {
+      "id": "spell.shallow-grave",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "mechanics": [
+        "Each player, starting with the caster, picks 1 monster from their own Graveyard and Special Summons it face-down Defense"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1159
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/TheShallowGrave.cs"
+      ],
+      "limitations": [
+        "Card class in Joey.Cards (A10). Activation only needs a monster in the caster's Graveyard; a player without one or without a free zone skips. App capture scratch/c06/box on 2026-11-30; no native comparison."
+      ]
     }
   ]
 }

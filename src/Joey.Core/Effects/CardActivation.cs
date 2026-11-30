@@ -436,6 +436,10 @@ public sealed partial class DemoDuel
                 return control.Monster.Side != control.Side &&
                     TryCaptureCardTarget(control.Monster.Side, DuelZone.Monster, control.Monster.Slot, out var taken)
                     ? [new TransferMonsterControlCommand(control.Side, taken, control.Side, Turn)] : [];
+            case GiveControl give:
+                return give.Monster.Side != give.Side &&
+                    TryCaptureCardTarget(give.Monster.Side, DuelZone.Monster, give.Monster.Slot, out var given)
+                    ? [new TransferMonsterControlCommand(give.Monster.Side, given, give.Side)] : [];
             default:
                 throw new NotSupportedException($"Effect step {step.GetType().Name} is not supported yet.");
         }
