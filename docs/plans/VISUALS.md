@@ -1450,7 +1450,9 @@ Concluído (30/11/2026), `NativeBanishedPile` + `DrawBanishedPile`:
   0x24 = `ignore.wav`.
 - Banir do campo (`RemoveMonster`/`DestroySpellTrapCard` com banish) agora emite
   `CardBanished`. Captura: scratch/v40/pile, scratch/v40/click.
-- Achado lateral: 0x08 (`BreakConstruct`) é `card_normal_brake.wav`; o cue `Destruction`
-  do App usa `card_attacked_brake.wav` (0x07). Conferir qual destruição usa cada um.
+- Achado lateral: 0x07 (`card_attacked_brake.wav`) é a explosão de monstro 004511D0, como o
+  App já fazia; 0x08 (`card_normal_brake.wav`) é pedido incondicionalmente no fim do
+  construtor da quebra de Magia/Armadilha 00450C30 (450E2C), que não tocava som no App.
+  `BreakDestruction` agora toca o cue `Break`.
 - Pendente: o título "Your/Opponent Removed Cards:" (dlg 0x3F0/0x3F1) não é desenhado, como
   na lista do cemitério; comparação com captura nativa.

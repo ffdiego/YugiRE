@@ -3,7 +3,7 @@ namespace Joey.LookAndFeel;
 public enum DuelSoundCue
 {
     Start, TurnChange, BattlePhase, CardMove, Activation, Attack,
-    Destruction, Tribute, SpecialSummon, Damage, Heal, FusionStart, FusionResult, DiceBounce, CardOpen, Exclusion
+    Destruction, Tribute, SpecialSummon, Damage, Heal, FusionStart, FusionResult, DiceBounce, CardOpen, Exclusion, Break
 }
 
 /// <summary>Original DAT filenames with provisional semantic associations,
@@ -21,7 +21,8 @@ public static class DuelSoundAssets
         DuelSoundCue.CardOpen=>"card_open.wav",
         DuelSoundCue.Activation=>"magic_active.wav",
         DuelSoundCue.Attack=>"attack.wav",
-        DuelSoundCue.Destruction=>"card_attacked_brake.wav",
+        DuelSoundCue.Destruction=>"card_attacked_brake.wav", // 0x07, explosion 004511D0
+        DuelSoundCue.Break=>"card_normal_brake.wav", // 0x08, end of the break constructor 00450C30
         DuelSoundCue.Tribute=>"ikenie.wav",
         DuelSoundCue.SpecialSummon=>"reborn.wav",
         DuelSoundCue.Damage=>"damage.wav",

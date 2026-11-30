@@ -261,6 +261,7 @@ static partial class Game
             DuelSoundCue? cue=current.Kind switch
             {
                 Destruction=>DuelSoundCue.Destruction,
+                BreakDestruction=>DuelSoundCue.Break,
                 HandTransfer=>DuelSoundCue.CardMove,
                 GraveyardTravel or ControlTravel=>DuelSoundCue.CardMove,
                 SpecialSummonPlacement=>DuelSoundCue.SpecialSummon,
