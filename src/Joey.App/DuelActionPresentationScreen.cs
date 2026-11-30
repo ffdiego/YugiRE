@@ -79,7 +79,9 @@ static partial class Game
             if (!duel.TryCaptureCardTarget(owner, DuelZone.Graveyard, graveyard.Count - 1, out var arrival) ||
                 arrival.Occurrence != departure.Source.Occurrence) return;
 
-            var pile = NativeDuelLayout.GraveBounds(owner == ViewPlayer);
+            // The arrival is already in the Core Graveyard: land on the pile as it is shown.
+            var pile = PileTravelBounds(NativeDuelLayout.GraveBounds(owner == ViewPlayer),
+                Math.Max(0, VisibleGraveCount(owner) - 1));
             var destination = new CardTravelPose(pile, departure.Pose.AngleIndex, FaceDown: false);
             QueueCardEffect(new GraveyardTravel(departure.Card, departure.Pose, destination, owner),
                 NativePlacementTravel.DescriptorCommitUpdates);

@@ -1193,10 +1193,27 @@ Pendente:
 - Os 8% restantes, provavelmente o arredondamento da mistura da sombra
   na superfície de 16 bits.
 - O fade de entrada (modo 6), que escala a contagem exibida.
-- O destino das viagens de compra e de ida ao cemitério ainda é o centro
-  sem deslocamento; a carta pode saltar até 10 px ao pousar.
+- ~~O destino das viagens ainda é o centro sem deslocamento~~: resolvido
+  em V36.3.
 
 Status: `Parcial`.
+
+V36.3 (29/11/2026): destino das viagens.
+- `0045C140(lado, região, índice)` dá a posição de viagem de uma região.
+  - No cemitério, índice ≠ 0 devolve o centro tabelado
+    (`005DB5C0`) deslocado pelo degrau que `0043C870` grava em
+    `005F32E0[lado]`: (x ± degrau, y − degrau), como a carta do topo.
+    Índice 0 devolve o centro.
+  - No deck, o índice 0 é o deslocado (`005F32D8`).
+- A sonda 88 (`scripts/regression/88-wine-pile-travel-destination.gdb`)
+  viu as viagens ao cemitério pedirem o índice da carta na pilha (1, 3,
+  5, 6, 7) e a compra pedir o deck com índice 0. A pilha vazia usa
+  índice 0, cujo degrau seria 0 de qualquer forma.
+- O App (`PileTravelBounds`) faz as viagens de compra, de descarte e de
+  ida de magia ao cemitério começarem ou pousarem no topo deslocado da
+  pilha mostrada, e a carta não salta mais ao chegar.
+
+Pendente: o fade de entrada (modo 6) e os pixels restantes.
 
 ## V37 — Consulta do cemitério e carta do topo no painel
 

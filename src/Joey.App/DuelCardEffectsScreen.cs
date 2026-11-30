@@ -342,6 +342,10 @@ static partial class Game
 
     static Rectangle ToRectangle(CardBounds bounds) => new(bounds.X, bounds.Y, bounds.Width, bounds.Height);
 
+    // A travel to or from a pile ends or starts on its shifted top card (0045C140).
+    static CardBounds PileTravelBounds(CardBounds pile, int visibleCount) =>
+        DuelCardLayout.BoardPortrait(NativePileStack.TopCenter(DuelCardLayout.FrameCenter(pile), visibleCount));
+
     static void DrawSidePiles()
     {
         for (int player = 0; player < 2; player++)
@@ -658,7 +662,9 @@ static partial class Game
         var handSlot = move.FromDeck
             ? handLayouts[move.Player].Bounds(move.Index, count)
             : effect.Departure ?? HandPresentation.Bounds(move.Index, count + 1, near);
-        var pile = move.FromDeck ? NativeDuelLayout.DeckBounds(near) : NativeDuelLayout.GraveBounds(near);
+        var pile = move.FromDeck
+            ? PileTravelBounds(NativeDuelLayout.DeckBounds(near), VisibleDeckCount(move.Player))
+            : PileTravelBounds(NativeDuelLayout.GraveBounds(near), VisibleGraveCount(move.Player));
         var bounds = CardTravel.Sample(move.FromDeck ? pile : handSlot, move.FromDeck ? handSlot : pile,
             cardEffects.ElapsedUpdates);
         if (move.FromDeck && near)

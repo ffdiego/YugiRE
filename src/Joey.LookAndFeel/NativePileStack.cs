@@ -24,13 +24,26 @@ public static class NativePileStack
 
     public static int Step(int count) => count <= 0 ? 0 : count < 40 ? (count - 1) / 4 : MaxStep;
 
+    /// <summary>
+    /// Where a card travelling to or from the pile starts or lands: the shifted top
+    /// centre for the current count, the plain centre for an empty pile. 0045C140
+    /// returns this (x +/- step, y - step) from the step 0043C870 stores per side
+    /// (005F32E0 Graveyard, 005F32D8 Deck); probe 88 saw the Graveyard travels ask
+    /// for it with the card's pile index and the Deck draws with index 0.
+    /// </summary>
+    public static CardPoint TopCenter(CardPoint center, int count)
+    {
+        int step = Step(count);
+        return new(center.X >= SplitX ? center.X + step : center.X - step, center.Y - step);
+    }
+
     /// <summary>The blits under the top card, in native order, and the top card centre.</summary>
     public static NativePileStackFrame Compose(CardPoint center, int count)
     {
         if (count <= 0) throw new ArgumentOutOfRangeException(nameof(count));
         int step = Step(count), d = MaxStep - step;
         int left = center.X - CardWidth / 2, top = center.Y - CardHeight / 2;
-        var topCenter = new CardPoint(center.X >= SplitX ? center.X + step : center.X - step, center.Y - step);
+        var topCenter = TopCenter(center, count);
         if (left <= SplitX)
             return new(
                 new(new(0, 0, 60 - d, 82 - d), new(left, top)),

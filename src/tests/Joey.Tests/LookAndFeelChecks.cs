@@ -251,6 +251,12 @@ internal static class LookAndFeelChecks
               nearOne.Shadow.IsEmpty && nearOne.Side == new NativePileBlit(new(10, 0, 50, 72), new(735, 330)),
             "V36 pile stack: native step, shadow and side crops, and the shifted top card");
 
+        // 0045C140 (probe 88): travels use the shifted top; an empty pile is the plain centre.
+        check(NativePileStack.TopCenter(new(760, 366), 0) == new CardPoint(760, 366) &&
+              NativePileStack.TopCenter(new(760, 366), 9) == new CardPoint(762, 364) &&
+              NativePileStack.TopCenter(new(290, 234), 42) == new CardPoint(280, 224),
+            "V36 pile travel: the destination is the pile top shifted by its step");
+
         // Native 004194D0 and number.txt: one 11-column default atlas,
         // two 10-column modified atlases; the slash is glyph index 10.
         string fieldManifest = "duel_fontm.bmp 11\n" +
