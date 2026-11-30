@@ -99,6 +99,9 @@ public sealed partial class DemoDuel
             case ActivateRaigekiCommand activation:
                 target = activation.Source; kind = ActionPresentationKind.Activate;
                 destination = DuelZone.SpellTrap; slot = FirstFreeSpellZone(); break;
+            case RevealResponseActivationCommand { Source.Zone: DuelZone.Monster } quick:
+                target = quick.Source; kind = ActionPresentationKind.Flip;
+                destination = DuelZone.Monster; slot = -1; break;
             case RevealResponseActivationCommand reveal:
                 target = reveal.Source; kind = ActionPresentationKind.Activate;
                 destination = DuelZone.SpellTrap;

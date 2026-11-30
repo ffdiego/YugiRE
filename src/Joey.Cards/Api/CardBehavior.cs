@@ -50,6 +50,12 @@ public abstract class EffectMonster : MonsterCard
     // An effect the player starts from this face-up monster in their Main Phase
     // (an ignition effect) uses CanActivate / OnActivate / CpuWantsToActivate.
 
+    /// <summary>
+    /// The effect has Spell Speed 2: it may be activated as a chain link, also in the
+    /// opponent's turn, when CanActivate allows (native list in 0057E0C0).
+    /// </summary>
+    public virtual bool QuickEffect => false;
+
     /// <summary>This card was just summoned (Normal, Flip or Special; see <c>e.SpecialSummon</c>).</summary>
     public virtual IEnumerable<EffectStep> OnSummoned(EffectContext ctx, DuelEventView e) => [];
 

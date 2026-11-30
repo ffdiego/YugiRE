@@ -77,19 +77,24 @@ public sealed partial class DuelConsoleSession
                 return new(true, string.Join("\n", choices.Select(DescribeChoice).Append("decline")));
             return HasPendingFlipSelection ? ReadFlipChoices() : PendingFieldSelection is not null ? ReadFieldChoices() : ReadHandChoices();
         }
-        if (op == "decision" && words.Length is 3 or 5)
+        if (op == "decision" && words.Length is 3 or 5 or 6)
         {
             if (!long.TryParse(words[1], NumberStyles.None, CultureInfo.InvariantCulture, out long id) ||
-                words[2] is not ("accept" or "decline") || words.Length == 5 && words[2] != "accept")
-                return new(false, "Expected decision ID accept [SIDE SLOT]|decline.");
+                words[2] is not ("accept" or "decline") || words.Length >= 5 && words[2] != "accept")
+                return new(false, "Expected decision ID accept [SIDE SLOT|SIDE monster SLOT|SIDE hand INDEX]|decline.");
             if (Queue.Fault is not null) return new(false, "Queue faulted; do not retry.");
             // "accept SIDE SLOT" picks one of an activation question's Set cards.
             CardTarget? pick = null;
-            if (words.Length == 5)
+            if (words.Length >= 5)
             {
-                if (!Side(words[3], out int pickSide) || !Slot(words[4], out int pickSlot) ||
-                    !duel.TryCaptureCardTarget(pickSide, DuelZone.SpellTrap, pickSlot, out var picked))
-                    return new(false, "Expected a Set card as SIDE SLOT.");
+                var zone = words.Length == 5 ? DuelZone.SpellTrap : words[4] switch
+                {
+                    "monster" => DuelZone.Monster, "hand" => DuelZone.Hand, _ => DuelZone.Deck,
+                };
+                if (zone == DuelZone.Deck || !Side(words[3], out int pickSide) ||
+                    !Index(words[^1], out int pickSlot) ||
+                    !duel.TryCaptureCardTarget(pickSide, zone, pickSlot, out var picked))
+                    return new(false, "Expected a card as SIDE SLOT, SIDE monster SLOT or SIDE hand INDEX.");
                 pick = picked;
             }
             bool ok = Queue.SubmitDecision(id,
@@ -271,10 +276,12 @@ public sealed partial class DuelConsoleSession
 
     private string DescribeChoice(CardTarget choice)
     {
-        int slot = Enumerable.Range(0, 5).FirstOrDefault(z =>
-            duel.TryCaptureCardTarget(choice.Side, DuelZone.SpellTrap, z, out var t) && t == choice, -1);
-        return slot >= 0 && duel.Spells[choice.Side, slot] is { } card
-            ? $"{choice.Side} {slot}: {card.Id}" : $"{choice.Side} ?";
+        string where = choice.Zone switch { DuelZone.Monster => " monster", DuelZone.Hand => " hand", _ => "" };
+        int count = choice.Zone == DuelZone.Hand ? duel.HandFor(choice.Side).Count : 5;
+        int slot = Enumerable.Range(0, count).FirstOrDefault(z =>
+            duel.TryCaptureCardTarget(choice.Side, choice.Zone, z, out var t) && t == choice, -1);
+        return slot >= 0 && duel.TryResolveCardTarget(choice, out _, out var card)
+            ? $"{choice.Side}{where} {slot}: {card.Id}" : $"{choice.Side} ?";
     }
 
     private DuelConsoleResult ExecuteLegal(string op, string[] words)

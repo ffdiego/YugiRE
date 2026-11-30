@@ -9,6 +9,13 @@ public sealed record FieldSpellTrap(int Side, int Slot, CardInfo Card, bool Face
 
 public sealed record AttackView(FieldMonster Attacker, FieldMonster? Target);
 
+/// <summary>
+/// A chain link as card code sees it: its number (1 = first), who activated it, the card,
+/// whether it is a monster's effect, and the monsters its activation picked as targets.
+/// </summary>
+public sealed record ChainLinkView(int Number, int Side, CardInfo Card, bool IsMonsterEffect,
+    IReadOnlyList<FieldMonster> TargetMonsters);
+
 /// <summary>Read-only snapshot of the duel for deciding what an effect does.</summary>
 public sealed record BoardView(IReadOnlyList<FieldMonster> Monsters, IReadOnlyList<int> DeckCounts,
     IReadOnlyList<IReadOnlyList<CardInfo>> Graveyards)
@@ -19,6 +26,7 @@ public sealed record BoardView(IReadOnlyList<FieldMonster> Monsters, IReadOnlyLi
     public IReadOnlyList<FieldSpellTrap> SpellTraps { get; init; } = [];
     public IReadOnlyList<int> LifePoints { get; init; } = [0, 0];
     public IReadOnlyList<int> HandCounts { get; init; } = [0, 0];
+    public int ActivePlayer { get; init; }
 
     public IEnumerable<FieldSpellTrap> SpellTrapsOf(int side) => SpellTraps.Where(card => card.Side == side);
     public int HandCount(int side) => HandCounts[side];

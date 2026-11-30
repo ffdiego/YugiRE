@@ -9,7 +9,7 @@ internal static class CardActivationChecks
     private const ushort BurnOnDamage = 1304, HealOnDamage = 1140;    // EventResponseTrap classes (DamageTaken)
     private const ushort DestroyOnLoss = 1301;                        // EventResponseTrap with a choice (monster to GY)
     private const ushort RevealOnSet = 1325, WipeCopiesOnSummon = 969; // EventResponseTrap on Set / summon
-    private const ushort QuickHeal = 1179, Typhoon = 1079, Archer = 1432;                            // EventResponseSpell (direct damage)
+    private const ushort QuickHeal = 1179, Typhoon = 1079, Archer = 1432, Offerings = 1451, CounterTrap = 1531;                            // EventResponseSpell (direct damage)
 
     private static Card Trap(ushort id) => new(id, id, $"Trap {id}", "", 21u << 20);
     private static Card Monster(ushort id, int attack = 1000) =>
@@ -142,6 +142,29 @@ internal static class CardActivationChecks
         }
         check(archer.Monsters[0, 0]?.Id == Archer && archer.Graveyard(0).Count == 2 && archer.Life[1] == 6800 &&
               archer.Actions.Fault is null, "C06 ignition: two Tributes paid, the effect resolves, the monster stays");
+
+        // Negation: a Counter Trap answers the Spell's link (its single monster target
+        // was recorded on activation); the Spell is destroyed and does not resolve.
+        var counter = DemoDuel.FromPartialObservation(0, [new(Offerings, Offerings, "Quick", "", (22u << 20) | (5u << 17))],
+            Slots(Monster(24)), Slots(Monster(25)), 8000, side0Deck: [Monster(30)], side1Deck: [Monster(32)],
+            checkpoint: new DuelCheckpoint(3, DemoPhase.Main,
+                Side1SetSpells: Slots(new Card(CounterTrap, CounterTrap, "Counter", "", (21u << 20) | (1u << 17)))));
+        check(counter.TryQueueActivation(0, fromSet: false, out _, ActionOrigin.Test), "C06 negation: the Spell activates");
+        bool offered = false;
+        for (int tick = 0; tick < 200 && (counter.Actions.IsBusy || counter.PendingCardChoice is not null); tick++)
+        {
+            if (counter.PendingCardChoice is { } pick)
+                counter.TrySubmitCardChoice(pick, pick.Options.First(o => o.Target.Side == 1).Target, out _, ActionOrigin.Test);
+            if (counter.Actions.PendingDecision is { Kind: EffectDecisionKind.ActivateCard } offer)
+            {
+                offered |= offer.Owner == 1;
+                counter.Actions.SubmitDecision(offer.Id, offer.Owner == 1 ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline);
+            }
+            counter.Actions.Tick();
+        }
+        check(offered && counter.Monsters[1, 0] is not null && counter.Graveyard(0).Single().Id == Offerings &&
+              counter.Graveyard(1).Single().Id == CounterTrap && counter.Actions.Fault is null,
+            "C06 negation: the Counter Trap negates and destroys the Spell; its target stays");
 
         CheckAttackResponses(check);
         CheckEventResponses(check);

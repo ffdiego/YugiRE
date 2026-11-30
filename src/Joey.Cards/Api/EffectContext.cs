@@ -14,6 +14,10 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     /// <summary>This Spell/Trap on the field (Set, or face-up as a chain link), when it is there.</summary>
     public FieldSpellTrap? SelfSpellTrap { get; init; }
 
+    /// <summary>The chain link this card answers: the last link while it may be activated,
+    /// the link just below its own once it is part of the chain. Null outside a chain.</summary>
+    public ChainLinkView? PreviousLink { get; init; }
+
     /// <summary>Ask this card's owner whether to apply an optional ("you can") effect.</summary>
     public Confirm Confirm() => new(Owner);
     public ReturnToHand ReturnToHand(FieldMonster monster) => new(monster);
@@ -36,6 +40,12 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public EffectStep Damage(int side, int amount) => new Damage(side, amount);
     public EffectStep Destroy(FieldMonster monster) => new Destroy(monster);
     public Tribute Tribute(FieldMonster monster) => new(monster);
+    public NegateActivation NegateActivation(ChainLinkView link) => new(link);
+    public Discard Discard(ZoneCard card) => new(card);
+    public ChooseFromZone ChooseFromHand(Func<CardInfo, bool> filter, int min, int max, Func<CardInfo, int> cpuPrefers) =>
+        new(Owner, Owner, CardZone.Hand, filter, min, max, cpuPrefers);
+    public ChooseFromZone ChooseFromHandOf(int side, Func<CardInfo, bool> filter, int min, int max,
+        Func<CardInfo, int> cpuPrefers) => new(side, side, CardZone.Hand, filter, min, max, cpuPrefers);
     public EffectStep NegateAttack(bool endBattlePhase = false) => new NegateCurrentAttack(endBattlePhase);
     public EffectStep FlipFaceUpAttack(FieldMonster monster) => new FlipFaceUpAttack(monster);
     public EffectStep RevealFaceUp(FieldMonster monster) => new RevealFaceUp(monster);

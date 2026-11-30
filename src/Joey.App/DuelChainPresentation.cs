@@ -45,10 +45,13 @@ static partial class Game
         for (int i = 0; i < show.Links.Count; i++)
         {
             var link = show.Links[i];
+            // A monster's effect (region 0) or a Spell/Trap (region 5) of 00408730.
+            bool monster = link.Zone == DuelZone.Monster;
             int slot = Enumerable.Range(0, 5).FirstOrDefault(z =>
-                duel.TryCaptureCardTarget(link.Side, DuelZone.SpellTrap, z, out var at) && at == link, -1);
+                duel.TryCaptureCardTarget(link.Side, monster ? DuelZone.Monster : DuelZone.SpellTrap, z, out var at) &&
+                at == link, -1);
             if (slot < 0) continue;
-            var target = NativeDisabledChainTarget.FromField(show.Links[i].Side, 5 + slot, false);
+            var target = NativeDisabledChainTarget.FromField(show.Links[i].Side, (monster ? 0 : 5) + slot, false);
             chainIndicators.Add(new(new(i + 1), target.Center(ViewPlayer), ChainShowUpdates * i));
         }
         chainShowTotal = ChainShowUpdates * show.Links.Count;

@@ -224,7 +224,7 @@ internal static class DuelCommandValidation
                 Target(stat.Target, stat.Target.Side, DuelZone.Monster);
                 break;
             case RevealResponseActivationCommand reveal:
-                Target(reveal.Source, reveal.Side, DuelZone.SpellTrap, DuelZone.Hand);
+                Target(reveal.Source, reveal.Side, DuelZone.SpellTrap, DuelZone.Hand, DuelZone.Monster);
                 break;
             case LabResetSummonCommand { ExpectedTurn: > 0 }:
                 break;
@@ -514,8 +514,8 @@ internal static class DuelCommandValidation
                 break;
             case ResolveZoneChoiceCommand zoneChoice:
                 foreach (var target in zoneChoice.Targets)
-                    if (target.Zone is not (DuelZone.Graveyard or DuelZone.Deck))
-                        throw new ArgumentException("Zone choice targets must be in a Deck or Graveyard.");
+                    if (target.Zone is not (DuelZone.Graveyard or DuelZone.Deck or DuelZone.Hand))
+                        throw new ArgumentException("Zone choice targets must be in a Deck, Graveyard or hand.");
                 break;
             case ResolveCardChoiceCommand { Target: { } chosen }:
                 Target(chosen, chosen.Side, DuelZone.Monster, DuelZone.SpellTrap, DuelZone.FieldSpell);

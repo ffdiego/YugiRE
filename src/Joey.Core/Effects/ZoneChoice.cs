@@ -15,11 +15,12 @@ public sealed partial class DemoDuel
     {
         CardZone.Graveyard => DuelZone.Graveyard,
         CardZone.Deck => DuelZone.Deck,
+        CardZone.Hand => DuelZone.Hand,
         _ => throw new NotSupportedException($"Choosing from {zone} is not supported yet."),
     };
 
     private IReadOnlyList<Card> ZoneCards(int side, CardZone zone) =>
-        zone == CardZone.Graveyard ? graves[side] : decks[side].ToArray();
+        zone switch { CardZone.Graveyard => graves[side], CardZone.Hand => hands[side], _ => decks[side].ToArray() };
 
     /// <summary>A selection opened by a card class; its answer resumes that card's effect.</summary>
     public bool UsesZoneChoice(PendingCardSelection request) =>
@@ -39,7 +40,12 @@ public sealed partial class DemoDuel
             return null;
         }
         PendingCardSelection = new(choose.Chooser,
-            choose.Zone == CardZone.Graveyard ? CardSelectionSource.Graveyard : CardSelectionSource.Deck,
+            choose.Zone switch
+            {
+                CardZone.Graveyard => CardSelectionSource.Graveyard,
+                CardZone.Hand => CardSelectionSource.Hand,
+                _ => CardSelectionSource.Deck,
+            },
             CardSelectionDestination.Effect, CardSelectionFilter.CardEffect, options,
             choose.Min, Math.Min(choose.Max, options.Length), source.Id,
             HandSourceSide: choose.Side, MaySelectFaceDownDefense: choose.OffersFaceDownDefense,
@@ -90,6 +96,10 @@ public sealed partial class DemoDuel
         followups.ScheduleContinuation(answer => RunSteps(resume.Source, resume.Steps, resume.After));
         return new(CommandOutcome.Applied);
     }
+
+    private IReadOnlyList<DuelCommand> PlanDiscard(ZoneCard card) =>
+        card.Zone == CardZone.Hand && TryCaptureCardTarget(card.Side, DuelZone.Hand, card.Index, out var target)
+            ? [new DiscardCommand(card.Side, target)] : [];
 
     private IReadOnlyList<DuelCommand> PlanZoneCardStep(ZoneCard card, bool banish) =>
         TryCaptureCardTarget(card.Side, ToDuelZone(card.Zone), card.Index, out var target)

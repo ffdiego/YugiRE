@@ -102,6 +102,12 @@ public sealed record Destroy(FieldMonster Monster) : EffectStep;
 /// <summary>Offer a monster on the field as a Tribute for an effect (a cost: mark it OnActivation).</summary>
 public sealed record Tribute(FieldMonster Monster) : EffectStep;
 
+/// <summary>Negate the activation of a chain link and destroy its card: the link does not resolve.</summary>
+public sealed record NegateActivation(ChainLinkView Link) : EffectStep;
+
+/// <summary>Discard a card from the hand to the Graveyard.</summary>
+public sealed record Discard(ZoneCard Card) : EffectStep;
+
 /// <summary>Turn a face-down monster face-up in Attack Position; its FLIP effect is not activated.</summary>
 public sealed record FlipFaceUpAttack(FieldMonster Monster) : EffectStep;
 

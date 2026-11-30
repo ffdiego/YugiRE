@@ -56,6 +56,7 @@ public sealed partial class DemoDuel
         return new(monsters, [decks[0].Count, decks[1].Count], graveyards)
         {
             SpellTraps = spellTraps, LifePoints = [Life[0], Life[1]], HandCounts = [hands[0].Count, hands[1].Count],
+            ActivePlayer = ActivePlayer,
         };
     }
 
@@ -76,6 +77,7 @@ public sealed partial class DemoDuel
                 ? new(spot.Side, slot, CardEffects.Info(card), SpellFaceDown[spot.Side, slot]) : null,
             SelfOnField = at is { Zone: DuelZone.Monster } place && TryResolveCardTarget(place, out int zone, out var self)
                 ? Monster(place.Side, zone, self) : null,
+            PreviousLink = openChain?.PreviousLink(at),
         };
 
     private bool CanActivateCard(CardTarget source) =>
@@ -397,6 +399,10 @@ public sealed partial class DemoDuel
                     ? [new ReturnToHandCommand(bounce.Monster.Side, bounced)] : [];
             case SkipNextDrawPhase skip:
                 return [new SkipNextDrawPhaseCommand(skip.Side)];
+            case NegateActivation negate:
+                return openChain?.Negate(this, negate.Link) ?? [];
+            case Joey.Cards.Discard discard:
+                return PlanDiscard(discard.Card);
             case ChangeStats stats:
                 return TryCaptureCardTarget(stats.Monster.Side, DuelZone.Monster, stats.Monster.Slot, out var statTarget)
                     ? [new ApplyStatChangeCommand(stats.Monster.Side, statTarget, stats.Attack, stats.Defense, stats.UntilEndOfTurn)]
@@ -430,6 +436,33 @@ public sealed partial class DemoDuel
     private readonly HashSet<CardTarget> chainLinks = [];
 
     internal bool IsRespondingCard(CardTarget target) => chainLinks.Contains(target);
+
+    // The chain open now (one at a time); card contexts read their previous link from it.
+    private Chain? openChain;
+
+    // Spell Speed (0057E0C0): a monster's quick effect is 2, other monster effects 1.
+    private static int SpeedOf(Card card) =>
+        card.IsMonster ? CardRegistry.For(card.Id) is EffectMonster { QuickEffect: true } ? 2 : 1 : card.ChainSpeed;
+
+    // Cards that answer the last chain link besides a window's own: Set Counter Traps,
+    // and face-up monsters with a quick effect (Maryokutai).
+    private IEnumerable<CardTarget> LinkResponders()
+    {
+        for (int side = 0; side < 2; side++)
+        for (int slot = 0; slot < 5; slot++)
+        {
+            if (Spells[side, slot] is { ClassCode: 21, SpellSubtype: 1 } counter && !AreTrapsSuppressed &&
+                SpellFaceDown[side, slot] && spellSetTurn[side, slot] < Turn &&
+                TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var set) &&
+                CardRegistry.For(counter.Id).CanActivate(ActivationContext(counter, side, set)))
+                yield return set;
+            if (Monsters[side, slot] is { } monster && !MonsterFaceDown[side, slot] &&
+                CardRegistry.For(monster.Id) is EffectMonster { QuickEffect: true } quick &&
+                TryCaptureCardTarget(side, DuelZone.Monster, slot, out var faceUp) &&
+                quick.CanActivate(ActivationContext(monster, side, faceUp)))
+                yield return faceUp;
+        }
+    }
 
     /// <summary>
     /// The picked Set card turns face-up as a chain link; a Quick-Play Spell from the
@@ -642,6 +675,32 @@ public sealed partial class DemoDuel
         // Remaining: what is left to resolve of a card whose leading steps ran on activation.
         private readonly List<(CardTarget Target, Card Card, IEnumerator<EffectStep>? Remaining)> links = [];
         private readonly HashSet<int> released = [];
+        private readonly HashSet<int> negated = [];
+        private Chain? outer;
+        // The monsters each link's activation picked (what "targets 1 monster" reads).
+        private readonly Dictionary<int, IReadOnlyList<FieldMonster>> targets = [];
+
+        private ChainLinkView View(int index) => new(index + 1, links[index].Target.Side,
+            CardEffects.Info(links[index].Card), links[index].Target.Zone == DuelZone.Monster,
+            targets.GetValueOrDefault(index) ?? []);
+
+        /// <summary>The link a card answers: below its own link, or the last one before it joins.</summary>
+        public ChainLinkView? PreviousLink(CardTarget? at)
+        {
+            int own = at is { } spot ? links.FindIndex(link => link.Target == spot) : -1;
+            int index = own >= 0 ? own - 1 : links.Count - 1;
+            return index >= 0 ? View(index) : null;
+        }
+
+        /// <summary>The link does not resolve; its card is destroyed when it is on the field.</summary>
+        public IReadOnlyList<DuelCommand> Negate(DemoDuel duel, ChainLinkView link)
+        {
+            int index = link.Number - 1;
+            if (index < 0 || index >= links.Count || !negated.Add(index)) return [];
+            var target = links[index].Target;
+            return target.Zone != DuelZone.Hand && duel.TryResolveCardTarget(target, out _, out _)
+                ? [new DestroyCommand(target.Side, target)] : [];
+        }
 
         public ActionContinuationStep Activate(DemoDuel duel, CardTarget picked)
         {
@@ -669,12 +728,15 @@ public sealed partial class DemoDuel
         {
             int index = links.Count;
             links.Add((link, card, null));
+            // A chain opened while another resolves (an event during its effect) hands back to it.
+            if (!ReferenceEquals(duel.openChain, this)) (outer, duel.openChain) = (duel.openChain, this);
             var effect = steps(card, link).GetEnumerator();
             if (!effect.MoveNext() || !effect.Current.AtActivation) return then();
             var activation = new ActivationSteps(effect);
             return duel.RunSteps(card, activation, () =>
             {
                 links[index] = (link, card, activation.Rest);
+                targets[index] = [.. activation.Ran.OfType<ChooseMonster>().Select(pick => pick.Chosen).OfType<FieldMonster>()];
                 return then();
             });
         }
@@ -686,10 +748,10 @@ public sealed partial class DemoDuel
             int side = opponent ? 1 - controller : controller;
             ActionContinuationStep Pass() => opponent ? Ask(duel, opponent: false) : Close(duel);
             // 0057E880: a link needs Spell Speed 2 or more and at least that of the last link.
-            int speed = Math.Max(2, last.ChainSpeed);
-            var choices = duel.GameOver || links.Count >= MaxLinks ? [] : candidates()
-                .Where(target => target.Side == side && duel.TryResolveCardTarget(target, out _, out var card) &&
-                    card.ChainSpeed >= speed).ToList();
+            int speed = Math.Max(2, SpeedOf(last));
+            var choices = duel.GameOver || links.Count >= MaxLinks ? [] : candidates().Concat(duel.LinkResponders()).Distinct()
+                .Where(target => target.Side == side && !links.Any(link => link.Target == target) &&
+                    duel.TryResolveCardTarget(target, out _, out var card) && SpeedOf(card) >= speed).ToList();
             if (choices.Count == 0 || !duel.TryResolveCardTarget(choices[0], out _, out var first)) return Pass();
             var request = new PendingEffectDecision(++duel.nextEffectDecisionId, side, first,
                 EffectDecisionKind.ActivateCard, 0, duel.Turn, choices.AsReadOnly(),
@@ -711,6 +773,7 @@ public sealed partial class DemoDuel
             if (index < 0 || duel.GameOver)
             {
                 foreach (var (target, _, _) in links) duel.chainLinks.Remove(target);
+                if (ReferenceEquals(duel.openChain, this)) duel.openChain = outer;
                 return after?.Invoke() ?? new([]);
             }
             var (link, card, rest) = links[index];
@@ -720,7 +783,10 @@ public sealed partial class DemoDuel
                 released.Add(index);
                 return new([new ReleaseChainLinkCommand(link.Side, link, index + 1)], freed => Resolve(duel, index));
             }
-            return duel.RunSteps(card, rest ?? steps(card, link).GetEnumerator(), () =>
+            // A negated link does nothing; its card was destroyed when negated.
+            var effect = negated.Contains(index) ? Enumerable.Empty<EffectStep>().GetEnumerator()
+                : rest ?? steps(card, link).GetEnumerator();
+            return duel.RunSteps(card, effect, () =>
                 !duel.GameOver && link.Zone != DuelZone.Monster && duel.TryResolveCardTarget(link, out _, out _)
                     ? new([new SendToGraveyardCommand(link.Side, link)], paid => Resolve(duel, index - 1))
                     : Resolve(duel, index - 1));
@@ -735,14 +801,23 @@ public sealed partial class DemoDuel
     {
         private bool started;
         public IEnumerator<EffectStep> Rest { get; private set; } = Enumerable.Empty<EffectStep>().GetEnumerator();
+        public List<EffectStep> Ran { get; } = [];
         public EffectStep Current => steps.Current;
         object System.Collections.IEnumerator.Current => Current;
 
         public bool MoveNext()
         {
-            if (!started) return started = true;
+            if (!started)
+            {
+                Ran.Add(steps.Current);
+                return started = true;
+            }
             if (!steps.MoveNext()) return false;
-            if (steps.Current.AtActivation) return true;
+            if (steps.Current.AtActivation)
+            {
+                Ran.Add(steps.Current);
+                return true;
+            }
             Rest = Prepend(steps.Current, steps);
             return false;
         }
