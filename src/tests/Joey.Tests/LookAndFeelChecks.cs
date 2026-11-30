@@ -264,6 +264,11 @@ internal static class LookAndFeelChecks
               NativePileStack.ShuffleCount(40, 41) == 40,
             "V36 pile shuffle: the Deck pile empties and regrows over the 40 shuffle updates");
 
+        check(NativeHandRoulette.Updates == 34 && !NativeHandRoulette.Shown(1) &&
+              new[] { 0, 1, 2, 3, 4, 5, 6, 32, 33 }.Select(u => NativeHandRoulette.Focus(3, u))
+                  .SequenceEqual([0, 0, 1, 1, 2, 2, 0, 1, -1]) && NativeHandRoulette.Focus(1, 0) == -1,
+            "V38 hand roulette: random discards frame (u >> 1) % count for 33 of 34 updates");
+
         // Native 004194D0 and number.txt: one 11-column default atlas,
         // two 10-column modified atlases; the slash is glyph index 10.
         string fieldManifest = "duel_fontm.bmp 11\n" +

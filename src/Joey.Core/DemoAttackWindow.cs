@@ -147,7 +147,7 @@ public sealed partial class DemoDuel
                 return new(CommandOutcome.Skipped, "Declared attacker is no longer available.");
             var calculation = new BattleCalculationObservation(duel.CaptureBattleActor(command.Attacker, slot, source, stats),
                 null, null, damage);
-            EnqueueDirectBattleDamage(source, command.Attacker.Side, damage, queue);
+            duel.EnqueueDirectBattleDamage(source, command.Attacker.Side, damage, queue);
             return new(CommandOutcome.Applied) { BattleCalculation = calculation };
         }
     }

@@ -115,7 +115,7 @@ public sealed partial class DemoDuel
                 IsBattleFlipPilot(flipper):
                 target = battleFlip.Defender; kind = ActionPresentationKind.Flip;
                 destination = DuelZone.Monster; slot = -1; break;
-            case ShowCardEffectCommand showEffect:
+            case ShowCardEffectCommand showEffect when !GameOver:
                 target = showEffect.Source; kind = ActionPresentationKind.Flip;
                 destination = showEffect.Source.Zone; slot = -1; break;
             default: return null;

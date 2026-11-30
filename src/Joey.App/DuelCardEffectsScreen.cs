@@ -32,6 +32,7 @@ static partial class Game
         string[] Miniatures, CardBounds[] Sizes) : CardEffect;
     sealed record DuelOpening : CardEffect;
     sealed record ShuffleDeck(int Player) : CardEffect;
+    sealed record HandRoulette(int Player, int Count) : CardEffect;
     // Use the same FIFO as card animations. A cinematic with unknown Draw
     // has no duration, cannot enter the queue and cannot lock input.
     sealed record CinematicScene(NativeCinematicCue Cue, DemoExodiaCompletion? Completion) : CardEffect;
@@ -140,6 +141,11 @@ static partial class Game
                     summon.Player != ViewPlayer && summon.FaceDownDefense);
             QueueCardEffect(new SpecialSummonPlacement(summon, generalFusionQueued), NativeSpecialSummonFrame.Updates);
             if(!summon.FaceDownDefense)QueueJinzoSuppression(summon.Card,summon.Player,summon.Zone);
+        };
+        duel.HandRouletteShown += player =>
+        {
+            if (presentation.Style.PlayAnimations)
+                QueueCardEffect(new HandRoulette(player, VisibleHand(player).Count), NativeHandRoulette.Updates);
         };
         duel.DeckShuffled += player =>
             QueueCardEffect(new ShuffleDeck(player), NativeShuffleFrame.Updates);
@@ -477,11 +483,22 @@ static partial class Game
             case ShuffleDeck shuffled:
                 DrawDeckShuffle(shuffled.Player, cardEffects.ElapsedUpdates);
                 break;
+            case HandRoulette roulette:
+                DrawHandRoulette(roulette, cardEffects.ElapsedUpdates);
+                break;
             case CinematicScene { Cue.Kind: NativeCinematicKind.ExodiaOpening,
                                   Completion: { } exodia }:
                 DrawExodiaOpening(exodia, cardEffects.ElapsedUpdates);
                 break;
         }
+    }
+
+    static void DrawHandRoulette(HandRoulette roulette, int elapsedUpdates)
+    {
+        int index = NativeHandRoulette.Focus(roulette.Count, elapsedUpdates);
+        if (index < 0 || index >= VisibleHand(roulette.Player).Count) return;
+        bool near = roulette.Player == ViewPlayer;
+        DrawHandSelectionFrame(near ? HandBounds(index) : CpuHandBounds(index, roulette.Count), near);
     }
 
     static void DrawExodiaOpening(DemoExodiaCompletion completion, int elapsedUpdates)

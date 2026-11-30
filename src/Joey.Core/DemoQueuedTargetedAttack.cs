@@ -295,16 +295,16 @@ public sealed partial class DemoDuel
         // Native order (probe 90): the damage number and the Life Points (031, 043)
         // come before the battle explosion (07C) of the destroyed monster.
         var removals = new List<DuelCommand>();
-        if (effect is null) removals.AddRange(damage);
+        if (effect.Length == 0) removals.AddRange(damage);
         if (removeA) removals.Add(new SnapshotBattleRemovalCommand(p, a.Target, 0));
         if (removeB) removals.Add(new SnapshotBattleRemovalCommand(e, b.Target, 1));
         if (removeA) PlanBattleRemoval(a, 0, removals, removeB ? null : b);
         if (removeB) PlanBattleRemoval(b, 1, removals, removeA ? null : a);
-        if (effect is null)
+        if (effect.Length == 0)
             queue.EnqueueBatch(removals);
         else
         {
-            queue.EnqueueBatch([.. damage, effect]);
+            queue.EnqueueBatch([.. damage, .. effect]);
             if (removals.Count != 0) queue.ScheduleContinuation(_ => new(removals));
         }
         queuedBattleRemoved[0]=removeA?a:null;

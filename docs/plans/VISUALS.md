@@ -1353,5 +1353,34 @@ V38.2 (29/11/2026): FLIP em batalha no original.
 - `0AD` (`00407440` → `00403C80` → `00403770`) é uma reação do Joey
   (`bust_up_reaction04/05.txt`). Fica com o Joey.AI, como a de `043`.
 
+V38.3 (30/11/2026): efeito de dano em batalha.
+- Sonda 91 (`scripts/regression/91-wine-battle-damage-effect-order.gdb`):
+  no demo CPU × CPU troca a carta que causou o dano por White Magical Hat.
+  - A palavra em `param_3 + 2` de `00578540` é índice interno.
+  - `004022E0` converte esse índice no ID por `CARD_ID.bin`.
+  - O efeito registra em `00578682`.
+- Ordem nativa, em duas batalhas com destruição:
+  1. `043`: LP;
+  2. `072` (20): brilho no monstro que causou o dano;
+  3. `021` (34): roleta da mão;
+  4. `008` (17): a carta sorteada vai ao cemitério;
+  5. `07C` (25): só então o monstro destruído explode.
+- A roleta `021` (`0040AF10`):
+  - enquanto o contador c < 0x21, foca a carta (c >> 1) % n da mão de
+    quem sofreu o dano (`005F2FDC`, com `005F2FE0` = 1);
+  - o foco desenha só a moldura de seleção, sem erguer a carta;
+  - é pulada com menos de 2 cartas;
+  - na mão de cima o índice 0 é a carta da direita.
+- No App:
+  - `ShowCardEffectCommand` vem antes do efeito de dano (brilho);
+  - `ResolveBattleDamageDiscardCommand` emite `HandRouletteShown`;
+  - o App toca `NativeHandRoulette` (34 updates) antes do
+    `DiscardCommand`;
+  - a remoção da batalha continua depois.
+- Captura do App (`spawn` de White Magical Hat × Mushroom Man): dano,
+  brilho (353 ms), roleta (582 ms), descarte e explosão, nessa ordem.
+- Não comparado: compra por dano (Masked Sorcerer, Bistro Butcher), que
+  agora também mostra o brilho antes de comprar.
+
 Status: `Parcial`.
 
