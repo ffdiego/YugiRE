@@ -787,6 +787,7 @@ static partial class Game
         if (GraveyardBrowseOpen) actionInput = choiceInput = false;
         // The direct-attack prompt (0xDF) is modal: the field takes no clicks meanwhile.
         if (yesNoDialog is not null || positionDialog is not null) actionInput = false;
+        if (positionDialog is not null) choiceInput = false;
         bool selectingQueuedSpellTrap = queuedSpellTrapSelection is not null;
         bool selectingQueuedEquip = queuedEquipChoice is not null;
         var shownBanishChoice = banishSummonChoice;

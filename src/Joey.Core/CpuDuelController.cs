@@ -146,7 +146,8 @@ public sealed class CpuDuelController
         {
             var option = fusion.Options.MaxBy(option => option.Result.Attack)!;
             return Act(CpuAction.Spell, (out string m) => duel.TryQueueFusionSummon(
-                fusion, option.DeckIndex, option.SuggestedMaterials, out m, origin: ActionOrigin.Cpu));
+                fusion, option.DeckIndex, option.SuggestedMaterials, out m, PrefersDefense(duel, Player, option.Result),
+                origin: ActionOrigin.Cpu));
         }
         if (duel.PendingCardSelection is { } zoneSelection && duel.UsesZoneChoice(zoneSelection))
         {
@@ -187,8 +188,11 @@ public sealed class CpuDuelController
                 }
                 bool set = selection.MaySelectFaceDownDefense && choices.Length == 1 &&
                     choices[0].Card.Defense > choices[0].Card.Attack;
+                bool faceUpDefense = duel.SelectionAsksPosition(selection) && choices.Length == 1 &&
+                    PrefersDefense(duel, Player, choices[0].Card);
                 return Act(CpuAction.Selection, (out string m) => duel.TrySubmitQueuedFieldSelection(
-                    selection, targets, set, out m, ActionOrigin.Cpu), choices.FirstOrDefault()?.Card);
+                    selection, targets, set, out m, ActionOrigin.Cpu, faceUpDefense: faceUpDefense),
+                    choices.FirstOrDefault()?.Card);
             }
             return Idle(CpuStepStatus.Blocked, "Unsupported card selection.");
         }

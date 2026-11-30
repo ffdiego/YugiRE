@@ -1521,7 +1521,7 @@ public sealed partial class DemoDuel
         private CommandResult ResolveGraveyardRevival(ResolveGraveyardRevivalCommand answer, IActionCommandSink followups)
         {
             if (resolvingGraveyardRecovery || followups is not IActionBatchSink { PendingCount: 0 } queue ||
-                !duel.TryPlanGraveyardRevival(answer.Request, answer.Target, answer.Slot, answer.FaceDownDefense, out var movement))
+                !duel.TryPlanGraveyardRevival(answer.Request, answer.Target, answer.Slot, answer.FaceDownDefense, out var movement, answer.FaceUpDefense))
                 return new(CommandOutcome.Rejected, "Revival request, occurrence or destination changed.");
             ReserveGraveyardTransfer(answer.Side, movement, queue);
             return new(CommandOutcome.Applied);

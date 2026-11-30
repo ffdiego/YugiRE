@@ -27,11 +27,11 @@ public sealed partial class DuelConsoleSession
         if (PendingFieldSelection is not { Source: CardSelectionSource.Graveyard } request)
             return new(false, "No pending graveyard revival.");
         if (words.Length != 4 || !Index(words[1], out int index) ||
-            !Slot(words[2], out int slot) || words[3] is not ("attack" or "set") ||
+            !Slot(words[2], out int slot) || words[3] is not ("attack" or "set" or "defense") ||
             !duel.TryCaptureCardTarget(request.Owner, DuelZone.Graveyard, index, out var target))
-            return new(false, "Expected select-revive INDEX SLOT attack|set with a tracked graveyard occurrence.");
+            return new(false, "Expected select-revive INDEX SLOT attack|set|defense with a tracked graveyard occurrence.");
         bool accepted = duel.TryQueueGraveyardRevival(request, target, slot, words[3] == "set",
-            out string message, ActionOrigin.Console);
+            out string message, ActionOrigin.Console, faceUpDefense: words[3] == "defense");
         return new(accepted, message, accepted);
     }
 }

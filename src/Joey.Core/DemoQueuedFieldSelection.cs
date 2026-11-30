@@ -28,7 +28,7 @@ public sealed partial class DemoDuel
     /// private to the producer. No legacy batch mutation or fallback.</summary>
     public bool TrySubmitQueuedFieldSelection(PendingCardSelection request, IReadOnlyList<CardTarget> targets,
         bool faceDownDefense, out string message, ActionOrigin origin = ActionOrigin.Player,
-        int? destinationZone = null)
+        int? destinationZone = null, bool faceUpDefense = false)
     {
         message = "Choose eligible occurrences and a free monster zone.";
         if (!UsesQueuedFieldSelection(request) || primitiveActionQueue is not { IsBusy: false } ||
@@ -41,6 +41,6 @@ public sealed partial class DemoDuel
             .FirstOrDefault(z => Monsters[request.Owner, z] is null, -1);
 
         return targets.Count == 1 && TryQueueGraveyardRevival(request, targets[0], slot,
-            faceDownDefense, out message, origin);
+            faceDownDefense, out message, origin, faceUpDefense);
     }
 }

@@ -139,7 +139,7 @@ internal sealed record PrepareGraveyardBanishSummonCommand(int Side, CardTarget 
 internal sealed record FinishGraveyardBanishSummonCommand(int Side) : DuelCommand(Side);
 internal sealed record ResolveDeckSearchCommand(int Side, PendingCardSelection Request, CardTarget? Target) : DuelCommand(Side);
 internal sealed record FinishDeckSearchCommand(int Side) : DuelCommand(Side);
-internal sealed record ResolveGraveyardRevivalCommand(int Side, PendingCardSelection Request, CardTarget Target, int Slot, bool FaceDownDefense) : DuelCommand(Side);
+internal sealed record ResolveGraveyardRevivalCommand(int Side, PendingCardSelection Request, CardTarget Target, int Slot, bool FaceDownDefense, bool FaceUpDefense = false) : DuelCommand(Side);
 internal sealed record FinishGraveyardRecoveryCommand(int Side) : DuelCommand(Side);
 internal sealed record ActivateTemporaryStatCommand(int Side, CardTarget Source, CardTarget Target,
     int ExpectedTurn) : DuelCommand(Side);

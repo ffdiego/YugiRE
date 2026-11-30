@@ -1004,6 +1004,9 @@ leva o ponteiro a uma carta com `cursor.wav`. Implementado em `NativePositionDia
 `NativePositionDialogChecks`) e `DuelPositionDialogScreen`. Captura `scratch/lock/posapp`.
 Aproximações: clarão como retângulo alfa (não o +0xAC nativo); sem setas do teclado; CPU por
 heurística (`CpuDuelController.PrefersDefense`), não `005AE270`/`005AE0A0`.
+Também ligados: Monster Reborn (`ResolveGraveyardRevivalCommand.FaceUpDefense`, console
+`select-revive I S defense`, roteiro scratch/lock/reborn.txt), rituais (`RitualBoardChoice`, o botão
+direito deixou de alternar a posição) e Polymerization (o botão "Position" saiu da seleção de fusão).
 
 ## V43 — Giro e virada de carta assentada no campo
 

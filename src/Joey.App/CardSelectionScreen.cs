@@ -102,6 +102,21 @@ static partial class Game
                         return;
                     }
                     queuedFieldPicks.Add((option.SourceIndex, target));
+                    // Monster Reborn (005886C0 → 005ADB10) asks the position: window 0xF7.
+                    if (queuedFieldPicks.Count == request.MaxSelections && duel.SelectionAsksPosition(request) &&
+                        LoadDialogResources())
+                    {
+                        var picked = queuedFieldPicks.Select(p => p.Target).ToArray();
+                        queuedFieldPicks.Clear();
+                        ShowPositionDialog(("revival", request), option.Card, defenseFaceDown: false,
+                            () => ReferenceEquals(duel.PendingCardSelection, request),
+                            defense =>
+                            {
+                                if (duel.TrySubmitQueuedFieldSelection(request, picked, false, out message,
+                                        faceUpDefense: defense)) ClearDuelSelection();
+                            });
+                        return;
+                    }
                     if (queuedFieldPicks.Count == request.MaxSelections)
                     {
                         if (SubmitQueuedFieldPicks(request)) ClearDuelSelection();

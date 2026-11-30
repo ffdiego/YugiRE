@@ -104,8 +104,6 @@ static partial class Game
                 return;
             }
             Label($"{selectedFusionMaterials.Count}/{result.Recipe.Count}", 394, 502, 15);
-            if (Button(fusionDefensePosition ? "Position: DEF" : "Position: ATK", 444, 493, 151, 30))
-                fusionDefensePosition = !fusionDefensePosition;
             bool complete = selectedFusionMaterials.Count == result.Recipe.Count &&
                 (duel.FirstFreeMonsterZone() >= 0 ||
                  selectedFusionMaterials.Any(material => material.Zone == FusionMaterialZone.Field));
@@ -145,6 +143,22 @@ static partial class Game
 
     static void CommitHumanFusion(PendingFusionSummon request, FusionSummonOption result)
     {
+        // Polymerization's primary 005921C0 summons through 005ADB10: position window 0xF7.
+        if (LoadDialogResources())
+        {
+            var materials = selectedFusionMaterials.ToList();
+            ShowPositionDialog(("fusion", request), result.Result, defenseFaceDown: false,
+                () => ReferenceEquals(duel.PendingFusionSummon, request),
+                defense =>
+                {
+                    if (duel.TryQueueFusionSummon(request, result.DeckIndex, materials, out message, defense))
+                    {
+                        ClearDuelSelection();
+                        ResetFusionChoice();
+                    }
+                });
+            return;
+        }
         if (duel.TryQueueFusionSummon(request, result.DeckIndex, selectedFusionMaterials,
             out message, fusionDefensePosition))
         {

@@ -36,31 +36,34 @@ public sealed partial class DemoDuel
     /// <summary>Spear Cretin's mandatory answer, from the owner's own GY.
     /// The source's FLIP history was already checked at Graveyard arrival.</summary>
     public bool TryQueueGraveyardRevival(PendingCardSelection request, CardTarget target, int slot,
-        bool faceDownDefense, out string message, ActionOrigin origin = ActionOrigin.Player)
+        bool faceDownDefense, out string message, ActionOrigin origin = ActionOrigin.Player, bool faceUpDefense = false)
     {
         message = "Choose an eligible monster occurrence and free destination for the pending revival.";
         if (primitiveActionQueue is not { IsBusy: false } queue ||
-            !TryPlanGraveyardRevival(request, target, slot, faceDownDefense, out _)) return false;
+            !TryPlanGraveyardRevival(request, target, slot, faceDownDefense, out _, faceUpDefense)) return false;
         admittingQueuedGraveyardRevival = true;
-        try { queue.Enqueue(new ResolveGraveyardRevivalCommand(request.Owner, request, target, slot, faceDownDefense), origin); }
+        try { queue.Enqueue(new ResolveGraveyardRevivalCommand(request.Owner, request, target, slot, faceDownDefense, faceUpDefense), origin); }
         finally { admittingQueuedGraveyardRevival = false; }
         message = "Revival answer admitted.";
         return true;
     }
 
+    /// <summary>The summoning player picks face-up Attack or Defense (Monster Reborn 005886C0 → 005ADB10, window 0xF7).</summary>
+    public bool SelectionAsksPosition(PendingCardSelection request) => IsRevivalSpellRequest(request);
+
     private bool TryPlanGraveyardRevival(PendingCardSelection request, CardTarget target, int slot,
-        bool faceDownDefense, out SpecialSummonCommand? movement)
+        bool faceDownDefense, out SpecialSummonCommand? movement, bool faceUpDefense = false)
     {
         movement = null;
         if (!CanAdmitQueuedGraveyardRevival() || !ReferenceEquals(PendingCardSelection, request) ||
-            target.Side != request.Owner || target.Zone != DuelZone.Graveyard ||
+            faceDownDefense && faceUpDefense || target.Side != request.Owner || target.Zone != DuelZone.Graveyard ||
             slot is < 0 or >= 5 || Monsters[request.Owner,slot] is not null ||
             !TryResolveCardTarget(target, out _, out var card) ||
             !request.EligibleCards.Any(c => ReferenceEquals(c.Card, card)) ||
             !request.Accepts(card) ||
             IsRevivalSpellRequest(request) && (faceDownDefense || !IsRevivalSpellMonster(card)))
             return false;
-        movement = new SpecialSummonCommand(request.Owner, target, slot, faceDownDefense);
+        movement = new SpecialSummonCommand(request.Owner, target, slot, faceDownDefense, faceUpDefense);
         return true;
     }
 }

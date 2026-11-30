@@ -11,6 +11,8 @@ static partial class Game
         public QueuedRitualSelection Selection { get; set; } = selection;
         public List<QueuedRitualMaterial> Picks { get; } = [];
         public bool Defense { get; set; }
+        /// <summary>Set once the native position window (0xF7) answered, or by a scripted check.</summary>
+        public bool PositionChosen { get; set; }
 
         public QueuedRitualMaterial? At(DuelZone zone, int index) =>
             Picks.Concat(Selection.Choices).FirstOrDefault(item =>
@@ -74,16 +76,35 @@ static partial class Game
             choice.Selection = next;
             return false;
         }
+        // The ritual primary 005999D0 summons through 005ADB10, which asks the position (window 0xF7).
+        if (!choice.PositionChosen && RitualMonsterCard(next.Monster) is { } ritualMonster && LoadDialogResources())
+        {
+            var summon = next;
+            ShowPositionDialog(("ritual", choice), ritualMonster, defenseFaceDown: false,
+                () => ReferenceEquals(ritualBoardChoice, choice),
+                defense =>
+                {
+                    duel.TryQueueRitualSummon(choice.Spell, summon.Monster, slot, picks, defense, out message);
+                    ClearDuelSelection();
+                });
+            return true;
+        }
         bool admitted = duel.TryQueueRitualSummon(choice.Spell, next.Monster, slot, picks,
             choice.Defense, out message);
         ClearDuelSelection();
         return admitted;
     }
 
+    static Card? RitualMonsterCard(CardTarget monster)
+    {
+        var hand = duel.HandFor(monster.Side);
+        for (int i = 0; i < hand.Count; i++)
+            if (duel.TryCaptureCardTarget(monster.Side, DuelZone.Hand, i, out var target) && target == monster) return hand[i];
+        return null;
+    }
+
     static void ReadRitualBoardChoice(RitualBoardChoice choice)
     {
-        if (PointerPressed(MouseButton.Right))
-            choice.Defense = !choice.Defense;
         if (!PointerPressed(MouseButton.Left)) return;
 
         if (hoverHand >= 0)
@@ -152,6 +173,7 @@ static partial class Game
             int handIndex = fromSet ? 1 : 2;
             if (fullField && choice.At(DuelZone.Hand, handIndex) is not null) return false;
             choice.Defense = defense;
+            choice.PositionChosen = true;
             int initialHandCount = duel.Hand.Count;
             if (ChooseRitualTribute(choice, field) || queue.IsBusy ||
                 choice.Selection.RemainingLevel != 5 || duel.Hand.Count != initialHandCount ||

@@ -713,8 +713,8 @@ de ação.
 - Posição da invocação especial (30/11/2026): passo genérico `SpecialSummonAskingPosition` (decisão
   `SummonPosition`, janela V42) para os primários que chamam `005ADB10`. Dark Magic Curtain pergunta
   Ataque/Defesa face-up; Insect Imitation pergunta Ataque face-up/Defesa face-down (substitui o botão
-  provisório). Monster Reborn, rituais e fusão do Core ainda invocam sem perguntar. Roteiro
-  scratch/lock/d2.txt.
+  provisório). Monster Reborn, rituais e Polymerization perguntam pela mesma janela no App (o Core
+  já recebia a posição; a revival ganhou Defesa face-up). Roteiros scratch/lock/d2.txt e reborn.txt.
 - Custo de ataque: a execução da declaração não reconfere o custo já pago (antes, pagar o último
   outro monstro ou deixar PV abaixo do custo rejeitava o ataque).
 - Banir do campo: `Destroy`/`DestroySpellTrap` com `Banish` (sem evento de cemitério) e
