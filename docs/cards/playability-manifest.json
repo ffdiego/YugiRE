@@ -3592,6 +3592,60 @@
       "limitations": [
         "Card class with the generic OnDuelEvent hook and the LifePointsGained event (raised by every HealCommand). The LP gain opens no Trap response window (none is known natively). App capture scratch/c06/princess and infra test \"C06 event hook\" on 2026-11-30; no native comparison."
       ]
+    },
+    {
+      "id": "spell.continuous.toon-world",
+      "kind": "Spell",
+      "subtype": "Continuous",
+      "mechanics": [
+        "Pay 1000 LP; stays face-up (no Toon monsters in this game)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        954
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/SimpleContinuousSpells.cs"
+      ],
+      "limitations": [
+        "Card class in Joey.Cards (A10). App capture scratch/c06/simple1 on 2026-11-30; no native comparison."
+      ]
+    },
+    {
+      "id": "spell.continuous.burning-land",
+      "kind": "Spell",
+      "subtype": "Continuous",
+      "mechanics": [
+        "Destroy all Field Spells; 500 damage to the turn player in each Standby Phase"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1311
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/SimpleContinuousSpells.cs"
+      ],
+      "limitations": [
+        "Card class in Joey.Cards (A10). App capture scratch/c06/simple1 on 2026-11-30; no native comparison."
+      ]
+    },
+    {
+      "id": "trap.normal.deal-of-phantom",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "Face-up monster gains 100 ATK per monster in your Graveyard (counted on activation) until end of turn"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1534
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/DealOfPhantom.cs"
+      ],
+      "limitations": [
+        "Card class in Joey.Cards (A10). App capture scratch/c06/simple1 on 2026-11-30; no native comparison."
+      ]
     }
   ]
 }
