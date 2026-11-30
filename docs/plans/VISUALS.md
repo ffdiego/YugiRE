@@ -1412,3 +1412,20 @@ Pendente:
 - A CPU sempre ataca direto com esses monstros no original; a decisão da
   CPU no sandbox ainda compara forças.
 - Comparação quadro a quadro com o original.
+
+## V40 — Pilha de cartas banidas
+
+<a id="v40"></a>
+
+Relato do mantenedor (30/11/2026), observado no Joey:
+- Acima do cemitério aparece uma seta, só quando há ao menos uma carta
+  banida. Ela age como um cemitério: o clique abre a lista das cartas
+  banidas.
+- Banir uma carta tem som e animação próprios.
+
+Estado no sandbox: a animação nativa de exclusão
+(`DuelExclusionPresentation`, zona 0F) já toca para cartas banidas da mão,
+do Deck e do cemitério. Faltam a seta, a lista em modo consulta (como a do
+cemitério, V37), o som e banir a partir do campo (Nobleman of Crossout e
+Nobleman of Extermination). Próximo: achar no assembly o sprite da seta, o
+handler do clique e o som, antes de desenhar.
