@@ -73,8 +73,8 @@ public sealed partial class DemoDuel
     {
         // Exactly the same contribution as the current sandbox stats
         // calculation, not a second implementation of the native rules.
-        var bonus=FieldSpellRules.Bonus(field.Id,monster.ClassCode,
-            (byte)(monster.Properties>>29),DefensePosition[side,slot]);
+        var bonus=Joey.Cards.CardRegistry.For(field.Id) is Joey.Cards.FieldSpell rules
+            ? rules.BonusFor(CardEffects.Info(monster),DefensePosition[side,slot]) : default;
         return bonus.Attack!=0 || bonus.Defense!=0;
     }
 }

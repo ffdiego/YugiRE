@@ -222,6 +222,7 @@
         1547
       ],
       "evidence": [
+        "src/Joey.Cards/Cards/Fields/FieldSpells.cs",
         "src/Joey.Core/DemoFusion.cs",
         "src/Joey.Core/FieldSpellRules.cs",
         "src/Joey.App/FusionSelectionScreen.cs",
@@ -231,7 +232,8 @@
         "docs/cards/c12-queued-persistent-spells.md"
       ],
       "limitations": [
-        "Sandbox field replacement and Phase policy. Native chain timing, field suppression and banishment replacement effects are pending."
+        "Sandbox field replacement and Phase policy. Native chain timing, field suppression and banishment replacement effects are pending.",
+        "Card class in Joey.Cards (Cards/Fields): the bonus comes from the class through the generic StatBonus hook (C06, 2026-11-30); activation still uses the dedicated Field Spell path."
       ]
     },
     {
@@ -587,13 +589,15 @@
         334
       ],
       "evidence": [
+        "src/Joey.Cards/Cards/Fields/FieldSpells.cs",
         "src/Joey.Core/FieldSpellRules.cs",
         "src/tests/Joey.Tests/TypeFieldSpellChecks.cs",
         "src/Joey.Core/DemoQueuedPersistentSpells.cs",
         "docs/cards/c12-queued-persistent-spells.md"
       ],
       "limitations": [
-        "The pinned DAT confirms Sea Serpent type code 5. Native duel timing and eligibility remain pending."
+        "The pinned DAT confirms Sea Serpent type code 5. Native duel timing and eligibility remain pending.",
+        "Card class in Joey.Cards (Cards/Fields): the bonus comes from the class through the generic StatBonus hook (C06, 2026-11-30); activation still uses the dedicated Field Spell path."
       ]
     },
     {
@@ -614,12 +618,15 @@
         1130
       ],
       "evidence": [
+        "src/Joey.Cards/Cards/Fields/FieldSpells.cs",
         "src/Joey.Core/FieldSpellRules.cs",
         "src/tests/Joey.Tests/AttributeFieldSpellChecks.cs",
         "src/Joey.Core/DemoQueuedPersistentSpells.cs",
         "docs/cards/c12-queued-persistent-spells.md"
       ],
-      "limitations": []
+      "limitations": [
+        "Card class in Joey.Cards (Cards/Fields): the bonus comes from the class through the generic StatBonus hook (C06, 2026-11-30); activation still uses the dedicated Field Spell path."
+      ]
     },
     {
       "id": "field.position",
@@ -634,12 +641,15 @@
         1069
       ],
       "evidence": [
+        "src/Joey.Cards/Cards/Fields/FieldSpells.cs",
         "src/Joey.Core/FieldSpellRules.cs",
         "src/tests/Joey.Tests/TypeFieldSpellChecks.cs",
         "src/Joey.Core/DemoQueuedPersistentSpells.cs",
         "docs/cards/c12-queued-persistent-spells.md"
       ],
-      "limitations": []
+      "limitations": [
+        "Card class in Joey.Cards (Cards/Fields): the bonus comes from the class through the generic StatBonus hook (C06, 2026-11-30); activation still uses the dedicated Field Spell path."
+      ]
     },
     {
       "id": "equipment",

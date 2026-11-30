@@ -944,6 +944,13 @@ public sealed partial class DemoDuel
             if (Spells[owner, zone] is Card spell && !SpellFaceDown[owner, zone] &&
                 !(spell.ClassCode == 21 && TrapEffectsNegated(owner))) Add(spell, owner, -1);
         }
+        // The active Field Spell (at most one face-up): not cached, so it applies or ends at once.
+        for (int owner = 0; owner < 2; owner++)
+            if (ReferenceEquals(FieldSpells[owner], ActiveFieldSpell) && ActiveFieldSpell is Card field)
+            {
+                Add(field, owner, -1);
+                break;
+            }
         return (attack, defense);
     }
 

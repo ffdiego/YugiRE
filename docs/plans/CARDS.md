@@ -646,6 +646,9 @@ de ação.
   fonte (`ActiveFieldRules()`), terminando junto com a carta. Uma Armadilha fonte é
   desligada por outra carta que nega Armadilhas (00598D70). Jinzo, Royal Decree e Royal
   Command saíram das comparações de ID.
+- Magias de Campo viraram classes (`Cards/Fields`, base `FieldSpell` com `BonusFor`):
+  a de campo ativa é mais uma fonte de `StatBonus`; `FieldSpellRules` virou adaptador.
+  A ativação segue no caminho da zona de campo.
 - Pendente:
   - as outras magias rápidas, que seguem no caminho legado;
   - efeitos de monstro como elos (Maryokutai);

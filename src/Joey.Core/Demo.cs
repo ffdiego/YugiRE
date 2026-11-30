@@ -643,13 +643,7 @@ public sealed partial class DemoDuel
             sum = new(sum.Attack + Joey.Cards.EquipmentEffects.GlobalAttackDelta(
                 e.Card.Id, stats.AttributeCode), sum.Defense);
         }
-        // Field Spell is a separate global modifier, not an equipment link.
-        // Do not cache: activation, replacement or removal changes stats immediately.
-        if (ActiveFieldSpell is Card field)
-        {
-            var bonus = FieldSpellRules.Bonus(field.Id, monster.ClassCode, (byte)(monster.Properties >> 29), DefensePosition[p, z]);
-            sum = new(sum.Attack + bonus.Attack, sum.Defense + bonus.Defense);
-        }
+        // The active Field Spell adds its bonus through the continuous stat bonuses below.
         for (int side = 0; side < 2; side++)
         for (int zone = 0; zone < 5; zone++)
         {
