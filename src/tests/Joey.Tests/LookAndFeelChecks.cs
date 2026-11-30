@@ -224,6 +224,16 @@ internal static class LookAndFeelChecks
         check(fan.Bounds(0, 2).X != inFlightX,
               "Hand reflow: removing a card changes the neighbours' layout immediately");
 
+        // 0043C980 / 004803C0: pile counts with duel_fonts.bmp (66x8), anchors from probe 84.
+        var farDeck = NativePileCount.Passes(new(290, 140), 42, 66, 8);
+        var nearGrave = NativePileCount.Passes(new(760, 366), 3, 66, 8);
+        check(farDeck.Length == 2 && farDeck[0].Digit == 2 && farDeck[0].Destination == new CardPoint(290, 176) &&
+              farDeck[1].Digit == 4 && farDeck[1].Destination == new CardPoint(283, 176) &&
+              farDeck[0].Source == new CardBounds(12, 0, 6, 8) &&
+              nearGrave.Single().Destination == new CardPoint(760, 402) &&
+              NativePileCount.Passes(new(760, 460), 0, 66, 8).Length == 0,
+            "V36 pile counts: right edge at centre X + 7, top at the card's bottom edge, 7 px advance, none when empty");
+
         // Native 004194D0 and number.txt: one 11-column default atlas,
         // two 10-column modified atlases; the slash is glyph index 10.
         string fieldManifest = "duel_fontm.bmp 11\n" +

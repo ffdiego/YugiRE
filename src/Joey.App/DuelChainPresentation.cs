@@ -7,7 +7,12 @@ using System.Text;
 static partial class Game
 {
     // V23: live chain-link indicators (0041F870) over each link's Spell/Trap zone.
-    sealed record ChainIndicator(NativeChainTimeline Timeline, CardPoint Center);
+    // StartsAt: the native queue runs one 0A per link and each releases after
+    // 5 updates, so link i appears 5*i updates after the first (probe 82).
+    sealed record ChainIndicator(NativeChainTimeline Timeline, CardPoint Center, int StartsAt)
+    {
+        public bool Started(int elapsed) => elapsed >= StartsAt;
+    }
 
     static readonly List<ChainIndicator> chainIndicators = [];
     static readonly PresentationTickClock chainClock = new();
@@ -15,6 +20,7 @@ static partial class Game
     // 00408A40 lets opcode 0A go after it was called more than 4 times.
     const int ChainShowUpdates = 5;
     static int chainShowElapsed = -1;
+    static int chainShowTotal;
 
     static void ConfigureLiveChain(Archive archive)
     {
@@ -43,8 +49,9 @@ static partial class Game
                 duel.TryCaptureCardTarget(link.Side, DuelZone.SpellTrap, z, out var at) && at == link, -1);
             if (slot < 0) continue;
             var target = NativeDisabledChainTarget.FromField(show.Links[i].Side, 5 + slot, false);
-            chainIndicators.Add(new(new(i + 1), target.Center(ViewPlayer)));
+            chainIndicators.Add(new(new(i + 1), target.Center(ViewPlayer), ChainShowUpdates * i));
         }
+        chainShowTotal = ChainShowUpdates * show.Links.Count;
         chainShowElapsed = 0;
     }
 
@@ -58,7 +65,7 @@ static partial class Game
     /// <summary>Whether the queue may finish this chain command (0A after 5 updates; 0B once nothing blocks, 0041F570).</summary>
     static bool ChainCommandSettled(DuelCommand command) => command switch
     {
-        ShowChainLinksCommand => !ChainIndicatorsEnabled || chainShowElapsed < 0 || chainShowElapsed >= ChainShowUpdates,
+        ShowChainLinksCommand => !ChainIndicatorsEnabled || chainShowElapsed < 0 || chainShowElapsed >= chainShowTotal,
         ReleaseChainLinkCommand => !ChainIndicatorsEnabled || !chainIndicators.Any(i => i.Timeline.BlocksRelease),
         _ => true,
     };
@@ -70,10 +77,13 @@ static partial class Game
         int updates = chainClock.Advance(elapsed, presentation.Style);
         for (int u = 0; u < updates; u++)
         {
-            foreach (var indicator in chainIndicators) indicator.Timeline.AdvanceNativeUpdate();
-            if (chainShowElapsed >= 0) chainShowElapsed++;
+            foreach (var indicator in chainIndicators)
+                if (chainShowElapsed < 0 || indicator.Started(chainShowElapsed)) indicator.Timeline.AdvanceNativeUpdate();
+            if (chainShowElapsed >= 0 && chainShowElapsed < chainShowTotal) chainShowElapsed++;
+            else chainShowElapsed = -1;
         }
-        chainIndicators.RemoveAll(indicator => !indicator.Timeline.Active);
+        chainIndicators.RemoveAll(indicator => !indicator.Timeline.Active &&
+            (chainShowElapsed < 0 || indicator.Started(chainShowElapsed)));
     }
 
     static void ResetChainIndicators()
@@ -90,6 +100,7 @@ static partial class Game
     {
         foreach (var indicator in chainIndicators.OrderBy(i => i.Timeline.Layer))
         {
+            if (chainShowElapsed >= 0 && !indicator.Started(chainShowElapsed)) continue;
             var chain = indicator.Timeline;
             if (chain.SpriteSelector is not int selector) continue;
             var sprite = graphics.CornerKeyedBitmapTexture(liveChainResources[selector]);

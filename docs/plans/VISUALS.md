@@ -600,7 +600,20 @@ V23.3 (29/11/2026): integração ao duelo, sobre a corrente real (C06).
   - os indicadores 1 e 2 aparecem sobre os dois elos;
   - o 2 solta e resolve primeiro, depois o 1.
 - Status do `0041F870` no inventário: `Partial`.
-- Pendente: comparar pixels e ritmo com uma captura Proton de corrente.
+
+V23.4 (29/11/2026): a sonda 82 (`scripts/regression/82-wine-chain-link-frames.gdb`)
+registrou sob Proton uma corrente real da demo CPU×CPU, com um efeito de
+monstro como elo 1 e Skull Dice como elo 2.
+- Os indicadores não nascem juntos: o elo 2 surge quando o elo 1 está no
+  contador 20, isto é, 5 updates depois. Cada 0A é um comando da fila e só
+  libera após 5 updates (`00408A40`).
+- O App agora escalona igual: o elo *i* começa 5·*i* updates depois do
+  primeiro, e o comando de mostrar dura 5 updates por elo.
+- Ao soltar, o elo do topo vai de 128 a 192 em passos de 4 (16 updates)
+  antes de o efeito resolver; o elo seguinte só sai depois.
+- Os números ficam centrados na carta do elo, também em zona de monstro.
+  No Core, efeitos de monstro ainda não são elos (C06).
+- Pendente: comparação pixel a pixel do indicador num mesmo contador.
 
 ## V24 — Destaque contextual affect (0040E260)
 
@@ -1077,4 +1090,41 @@ Investigar antes de alterar:
 - o tempo até a resolução, conferido numa captura Proton com Trap Hole.
 
 Status: `Planejado`.
+
+## V36 — Contagem e altura das pilhas (0043C980)
+
+<a id="v36"></a>
+
+Pedido do mantenedor (29/11/2026): mostrar quantas cartas restam no deck,
+como no original.
+
+Evidência:
+- O Draw da pilha é `0043C980` (slot 3 do vtable `005DAC94`; Update
+  `0043C870`). O objeto de pilha recebe a contagem em +0xB8 por `0041E5D0`.
+- Só as regiões 13 e 14 (deck e cemitério) imprimem a contagem. Com
+  contagem 0 a rotina sai antes de desenhar a pilha ou o número.
+- O número usa o recurso 0 de `number.txt` (`duel_fonts.bmp`, 11 colunas de
+  6×8, mesma chave 0x8D85 das fontes `duel_fontm`) por `004803C0`, com
+  avanço de 7 px, das unidades para a esquerda.
+- A sonda 84 (`scripts/regression/84-wine-pile-count-digits.gdb`) mediu as
+  âncoras: (297,176) deck e (297,270) cemitério do adversário;
+  (767,496) deck e (767,402) cemitério próprios.
+  - Borda direita = centro X + 7.
+  - Topo = borda de baixo da carta (centro Y + 36).
+
+Implementado:
+- `NativePileCount` (LookAndFeel) e `DrawPile` no App, com a chave pela
+  cor do canto.
+- O rótulo provisório "DECK n"/"GRAVE n" saiu; o nome só aparece no debug
+  (F3).
+- O glifo "1" do App é idêntico pixel a pixel ao do original na mesma
+  âncora (`scratch/v33/pile`).
+
+Pendente:
+- A altura da pilha: `0043C870` calcula um degrau min((n − 1) / 4, 10)
+  para as regiões 12–14, e o original desenha as bordas empilhadas. O App
+  ainda desenha uma carta só.
+- O fade de entrada (modo 6), que escala a contagem exibida.
+
+Status: `Parcial`.
 

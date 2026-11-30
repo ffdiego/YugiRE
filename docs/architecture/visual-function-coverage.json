@@ -24,7 +24,7 @@
       "address": "0043C980",
       "family": "Deck, cemitério e pilhas",
       "status": "Partial",
-      "client": "src/Joey.App/DuelScreen.cs"
+      "client": "src/Joey.App/DuelCardEffectsScreen.cs"
     },
     {
       "address": "004194D0",

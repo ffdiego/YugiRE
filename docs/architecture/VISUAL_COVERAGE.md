@@ -22,7 +22,7 @@ desconhecido ainda não entram neste denominador. Ver
 | `00449850` | Campo e troca de cenário | Partial | `src/Joey.App/DuelScreen.cs` |
 | `0046F7A0` | Painel de detalhes | Partial | `src/Joey.App/DuelDetailScreen.cs` |
 | `00418EF0` | Cartas e mão | Partial | `src/Joey.App/DuelScreen.cs` |
-| `0043C980` | Deck, cemitério e pilhas | Partial | `src/Joey.App/DuelScreen.cs` |
+| `0043C980` | Deck, cemitério e pilhas | Partial | `src/Joey.App/DuelCardEffectsScreen.cs` |
 | `004194D0` | Atributos ATK/DEF | Partial | `src/Joey.App/DuelScreen.cs` |
 | `0047C660` | LP, dano e placar | Partial | `src/Joey.App/DuelDetailScreen.cs` |
 | `00481420` | Fases, botões e troca de cor | Partial | `src/Joey.App/DuelPhaseScreen.cs` |

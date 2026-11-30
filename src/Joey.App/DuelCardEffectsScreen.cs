@@ -354,9 +354,19 @@ static partial class Game
 
     static void DrawPile(CardBounds bounds, int count, string label)
     {
-        if (duelDebug) Raylib.DrawRectangleLinesEx(ToRectangle(bounds), 1, Color.Gray);
-        if (count > 0) DrawCardBack(bounds.X, bounds.Y, bounds.Width, bounds.Height);
-        Label($"{label} {count}", bounds.X + 6, bounds.Y + bounds.Height + 2, 10, Gold);
+        if (duelDebug)
+        {
+            Raylib.DrawRectangleLinesEx(ToRectangle(bounds), 1, Color.Gray);
+            Label(label, bounds.X + 2, bounds.Y - 12, 10, Color.Gray);
+        }
+        // 0043C980: an empty pile draws nothing; otherwise the count follows the pile.
+        if (count <= 0) return;
+        DrawCardBack(bounds.X, bounds.Y, bounds.Width, bounds.Height);
+        var font = graphics.CornerKeyedBitmapTexture(NativePileCount.FontResource);
+        var center = new CardPoint(bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2);
+        foreach (var pass in NativePileCount.Passes(center, count, font.Width, font.Height))
+            Raylib.DrawTextureRec(font, ToRectangle(pass.Source),
+                new System.Numerics.Vector2(pass.Destination.X, pass.Destination.Y), Color.White);
     }
 
     static bool IncomingTransferInFlight(int player, int index, Card card) =>
