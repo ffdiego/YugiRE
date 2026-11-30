@@ -101,16 +101,17 @@ public sealed partial class DemoDuel
     {
         if (followups is not IActionBatchSink { PendingCount: 0 } queue)
             return new(CommandOutcome.Rejected, "Card activation requires an isolated action.");
-        if (!CanActivateCard(command.Source))
+        if (!CanActivateCard(command.Source) || !TryResolveCardTarget(command.Source, out _, out var card))
             return new(CommandOutcome.Skipped, "The card can no longer be activated.");
-        queue.Enqueue(new SendToGraveyardCommand(command.Side, command.Source));
-        queue.ScheduleContinuation(answer =>
-        {
-            // Effects run only once the card has really been paid for.
-            if (GameOver || !TryResolveCardTarget(command.Source with { Zone = DuelZone.Graveyard }, out _, out var spent))
-                return new([]);
-            return RunSteps(spent, CardRegistry.For(spent.Id).OnActivate(ActivationContext(spent, command.Side)).GetEnumerator());
-        });
+        // The activated card is the first chain link (005BAFD0): face-up on the field,
+        // the other player and then its controller may chain, and it goes to the
+        // Graveyard after it resolves.
+        var revealed = RevealChainLink(command.Source);
+        if (revealed.Outcome != CommandOutcome.Applied || revealedLink is not { } link) return revealed;
+        revealedLink = null;
+        queue.ScheduleContinuation(start => new Chain(ChainableCards,
+            (linked, side) => CardRegistry.For(linked.Id).OnActivate(ActivationContext(linked, side)), null, null)
+            .Begin(this, link, card));
         return new(CommandOutcome.Applied);
     }
 
@@ -476,6 +477,9 @@ public sealed partial class DemoDuel
 
     internal bool HasAttackerTrapOffers(int side) => PlainTrapOffers(side).Any();
 
+    // Cards that may chain to an activation outside an event window: Set Normal Traps.
+    private IEnumerable<CardTarget> ChainableCards() => PlainTrapOffers(0).Concat(PlainTrapOffers(1));
+
     /// <summary>The phase change, preceded by the other player's Trap offers when they have any.</summary>
     private DuelCommand WithPhaseTrapOffers(DuelCommand change) =>
         PlainTrapOffers(1 - ActivePlayer).Any() ? new OfferPhaseTrapsCommand(1 - ActivePlayer, change) : change;
@@ -580,6 +584,13 @@ public sealed partial class DemoDuel
                 duel.revealedLink = null;
                 return links.Count == 0 ? after?.Invoke() ?? new([]) : Ask(duel, opponent: true);
             });
+        }
+
+        /// <summary>Start from a card already activated as the first link (Main Phase activation).</summary>
+        public ActionContinuationStep Begin(DemoDuel duel, CardTarget link, Card card)
+        {
+            links.Add((link, card));
+            return Ask(duel, opponent: true);
         }
 
         private ActionContinuationStep Ask(DemoDuel duel, bool opponent)

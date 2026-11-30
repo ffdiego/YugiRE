@@ -50,7 +50,7 @@ public sealed partial class DemoDuel
     internal bool MatchesOccurrenceResource(CardTarget target, ushort resourceId) =>
         TryResolveCardTarget(target, out _, out var card) && card.Id == resourceId;
 
-    private bool TryResolveCardTarget(CardTarget target, out int index, out Card card)
+    internal bool TryResolveCardTarget(CardTarget target, out int index, out Card card)
     {
         index = -1;
         card = null!;

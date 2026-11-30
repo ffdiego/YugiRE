@@ -74,7 +74,10 @@ static partial class Game
             for (int tick = 0; queue is { IsBusy: true } && tick < 1000; tick++)
             {
                 if (queue.PendingDecision is { } decision)
-                    queue.SubmitDecision(decision.Id, CpuDuelController.DecideOptionalEffect(match, decision));
+                {
+                    var (answer, choice) = CpuDuelController.DecideActivation(match, decision);
+                    queue.SubmitDecision(decision.Id, answer, choice);
+                }
                 queue.Tick();
             }
             if (queue is { IsBusy: true })

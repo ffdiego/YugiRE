@@ -50,9 +50,9 @@ internal static class CardActivationChecks
         int hand = draw.Hand.Count;
         var drawCommands = Activate(draw, check, "draw");
         check(refused && drawCommands.Select(c => c.GetType()).SequenceEqual(
-                [typeof(ActivateCardCommand), typeof(SendToGraveyardCommand), typeof(DrawCommand)]) &&
+                [typeof(ActivateCardCommand), typeof(DrawCommand), typeof(SendToGraveyardCommand)]) &&
               draw.Hand.Count == hand + 1 && draw.Graveyard(0).Single().Id == Draw,
-            "A10 draw: refused on its Set turn; paid to the Graveyard before drawing");
+            "A10 draw: refused on its Set turn; as a chain link it resolves, then goes to the Graveyard");
 
         var life = SetAndWait(Life, Slots(Monster(24)), Slots(Monster(25), Monster(26)), out _);
         Activate(life, check, "life");
@@ -73,6 +73,34 @@ internal static class CardActivationChecks
         skip.TryQueueTurnDraw(out _, ActionOrigin.Test);
         Drain(skip.Actions);
         check(skip.HandFor(1).Count == opponentHand, "A10 skip draw: the opponent's next Draw Phase draws nothing");
+
+        // A Main Phase activation is the first chain link: the opponent is asked
+        // "<card> is activated. Chain another card?", links resolve last first, and the
+        // activated card goes to the Graveyard after its own resolution.
+        var main = DemoDuel.FromPartialObservation(0, [], Slots(Monster(24)), Slots(), 8000,
+            side0Deck: [Monster(30), Monster(31)], side1Deck: [Monster(32), Monster(33)],
+            checkpoint: new DuelCheckpoint(3, DemoPhase.Main, Side0SetSpells: Slots(Trap(Draw)),
+                Side1SetSpells: Slots(Trap(Positions))));
+        int mainHand = main.Hand.Count;
+        check(main.TryQueueActivation(0, fromSet: true, out _, ActionOrigin.Test), "C06 main chain: Set card activates");
+        var mainQuestions = new List<PendingEffectDecision>();
+        for (int tick = 0; tick < 200 && main.Actions.IsBusy; tick++)
+        {
+            if (main.Actions.PendingDecision is { Kind: EffectDecisionKind.ActivateCard } offer)
+            {
+                mainQuestions.Add(offer);
+                main.Actions.SubmitDecision(offer.Id, offer.Owner == 1 ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline);
+            }
+            main.Actions.Tick();
+        }
+        var mainExecuted = main.Actions.Trace.Where(entry => entry.Stage == ActionTraceStage.Executed)
+            .Select(entry => entry.Entry.Command).ToList();
+        check(mainQuestions.Count >= 1 && mainQuestions[0] is { Owner: 1, Prompt: { Event: ActivationPromptEvent.ChainLink, Actor: 0, ChainedTo.Id: Draw } } &&
+              main.DefensePosition[0, 0] && main.Hand.Count == mainHand + 1 &&
+              main.Graveyard(0).Single().Id == Draw && main.Graveyard(1).Single().Id == Positions &&
+              mainExecuted.FindIndex(command => command is DrawCommand) >
+                  mainExecuted.FindIndex(command => command is ChangePositionByFlipCommand),
+            "C06 main chain: the opponent chains to a Main Phase activation; the last link resolves first");
 
         CheckAttackResponses(check);
         CheckEventResponses(check);

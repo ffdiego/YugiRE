@@ -168,13 +168,15 @@ static partial class Game
                 // Original UI: holding the right mouse button skips the activation prompt (answers no).
                 bool skipActivation = request.Kind == EffectDecisionKind.ActivateCard &&
                     !ConsoleCapturesInput && Raylib.IsMouseButtonDown(MouseButton.Right);
-                EffectDecisionAnswer? answer = alphaCpu is { } cpu && request.Owner == cpu.Player
-                    ? CpuDuelController.DecideOptionalEffect(duel, request)
+                bool cpuOwned = alphaCpu is { } cpu && request.Owner == cpu.Player;
+                var cpuDecision = cpuOwned ? CpuDuelController.DecideActivation(duel, request) : default;
+                EffectDecisionAnswer? answer = cpuOwned
+                    ? cpuDecision.Answer
                     : skipActivation ? EffectDecisionAnswer.Decline
                     : EffectDecisionPolicies.Choose(optionalEffectPrompts, request,
                         effect => effect.Kind == EffectDecisionKind.OptionalEffect
                             ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline);
-                if (answer is { } choice) queue.SubmitDecision(request.Id, choice);
+                if (answer is { } choice) queue.SubmitDecision(request.Id, choice, cpuOwned ? cpuDecision.Choice : null);
             }
             queue.Tick();
             if (!queue.IsBusy)

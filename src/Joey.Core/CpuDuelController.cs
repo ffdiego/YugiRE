@@ -66,6 +66,23 @@ public sealed class CpuDuelController
             EffectDecisionKind.OptionalEffect
             ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline;
 
+    /// <summary>
+    /// The CPU's answer with the card it picks: an activation offer is accepted only
+    /// for a card whose class wants to be activated now (first such choice).
+    /// </summary>
+    public static (EffectDecisionAnswer Answer, CardTarget? Choice) DecideActivation(DemoDuel duel,
+        PendingEffectDecision request)
+    {
+        var answer = DecideOptionalEffect(duel, request);
+        if (answer != EffectDecisionAnswer.Accept || request.Kind != EffectDecisionKind.ActivateCard ||
+            request.Choices is not { Count: > 0 } choices)
+            return (answer, null);
+        foreach (var choice in choices)
+            if (duel.TryResolveCardTarget(choice, out _, out var card) && duel.CpuWantsToActivate(card, request.Owner))
+                return (EffectDecisionAnswer.Accept, choice);
+        return (EffectDecisionAnswer.Decline, null);
+    }
+
     // Historical source compatibility only: false cannot select an executor.
     [Obsolete("Use Step(duel); the typed action queue is mandatory.")]
     internal CpuStep Step(DemoDuel duel, bool queueTurnActions) =>

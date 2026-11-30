@@ -517,13 +517,26 @@ de ação.
   texto de dano de batalha.
 - Captura do App: ataque direto de 1400 → pergunta → a carta sai da mão para a
   zona com "Spell activated" e o brilho → +1400 → cemitério.
+- Ativação na Main Phase como elo (mesmo dia):
+  - `ActivateCardCommand` põe a carta face-up no campo como o primeiro elo
+    (da mão, na primeira zona livre). O oponente e depois o controlador podem
+    encadear armadilhas normais Set ("X is activated. Chain another card?").
+  - Os elos resolvem do último para o primeiro; a carta ativada vai ao
+    cemitério depois de resolver, não antes.
+  - Captura do App: Jar of Greed Set ativado, o oponente encadeia Windstorm
+    of Etaqua; números de elo, Windstorm resolve, Jar compra, cemitério.
+  - Vale só para cartas com classe; as magias legadas seguem pagando antes.
+- CPU: `CpuDuelController.DecideActivation` aceita a oferta só por uma carta
+  cujo `CpuWantsToActivate` diga sim, e escolhe essa carta (antes: sempre a
+  primeira opção).
 - Pendente:
-  - ativação na Main Phase como elo: hoje `ActivateCardCommand` paga antes e
-    não abre corrente;
   - MST e as outras magias rápidas, que seguem no caminho legado;
   - alvo escolhido na ativação: hoje os passos rodam na resolução;
-  - efeitos de monstro como elos (Maryokutai).
-- Smoke: 60/60 duelos, 1033 ataques.
+  - efeitos de monstro como elos (Maryokutai);
+  - nas correntes de janela de evento, só os candidatos do evento encadeiam;
+    no original, armadilhas normais também podem.
+- Smoke: 60/60 duelos, 1028 ataques (a CPU agora encadeia na Main Phase do
+  oponente).
 ## C07 — Gatilhos de cemitério/batalha e refinamento de FLIP
 
 <a id="c07"></a>
