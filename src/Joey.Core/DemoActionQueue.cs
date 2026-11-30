@@ -1210,7 +1210,7 @@ public sealed partial class DemoDuel
         {
             if (!duel.TryResolveCardTarget(set.Source, out int index, out var card))
                 return new(CommandOutcome.Skipped, "Hand occurrence gone.");
-            if (duel.ActivePlayer != set.Side || duel.Phase != DemoPhase.Main ||
+            if (!set.ByCardEffect && (duel.ActivePlayer != set.Side || duel.Phase != DemoPhase.Main) ||
                 card.ClassCode is not (21 or 22 or 23) || DestinyBoardRules.IsMessage(card.Id))
                 return new(CommandOutcome.Rejected, "Illegal Spell/Trap Set.");
             bool field = FieldSpellRules.Supports(card.Id);

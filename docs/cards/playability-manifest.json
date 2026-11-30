@@ -4130,6 +4130,27 @@
       ]
     },
     {
+      "id": "trap.dust-tornado",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "Target on activation: 1 Spell/Trap (or Field Spell) on the opponent's side; it is destroyed",
+        "Then, with a Spell/Trap in hand, the owner may Set one (dlg 0x2D question, SetFromHand step, any phase)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1094
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/DustTornado.cs",
+        "src/Joey.Core/Effects/CardActivation.cs",
+        "docs/evidence/c06-dust-tornado.txt"
+      ],
+      "limitations": [
+        "Native filter 0057B4D0, primary 0058A2C0. The CPU never Sets (as the native CPU). The Set question appears whenever the hand had a Spell/Trap at activation. Lab script scratch/c06-reborn/tornado.txt on 2026-11-30; no native comparison."
+      ]
+    },
+    {
       "id": "spell.summon.flute-of-summoning-dragon",
       "kind": "Spell",
       "subtype": "Normal",

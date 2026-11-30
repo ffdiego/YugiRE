@@ -75,7 +75,11 @@ internal sealed record StandbyDefenseCommand(int Side, int ExpectedTurn, CardTar
 public sealed record DrawCommand(int Side) : DuelCommand(Side); // exactly one card
 internal sealed record FinishCardDestructionCommand(int Side, bool OpponentDeckOut) : DuelCommand(Side);
 public sealed record SummonCommand(int Side, CardTarget Source, int Slot) : DuelCommand(Side);
-public sealed record SetCommand(int Side, CardTarget Source, DuelZone Destination, int Slot) : DuelCommand(Side);
+public sealed record SetCommand(int Side, CardTarget Source, DuelZone Destination, int Slot) : DuelCommand(Side)
+{
+    /// <summary>Set by a card's effect (Dust Tornado): allowed outside its owner's Main Phase.</summary>
+    public bool ByCardEffect { get; init; }
+}
 public sealed record SendToGraveyardCommand(int Side, CardTarget Target) : DuelCommand(Side), ICardRemovalCommand
 {
     public RemovalCause Cause { get; internal init; } = RemovalCause.SendToGraveyard;

@@ -107,6 +107,17 @@ ou `ctx.Banish(carta)` sobre elas. Com `with { ExcludeSource = true, OffersFaceD
 a carta não oferece a si mesma e deixa o jogador escolher defesa face para baixo
 (`pick.FaceDownDefense`); ver `SpearCretin.cs`. Exemplos: `BackupSoldier.cs`, `SkullLair.cs`.
 
+### Moeda, Set pela carta e perguntas próprias
+
+- `ctx.CallCoinToss()`: o dono chama cara ou coroa e a moeda cai sobre a zona da carta; depois do
+  `yield return`, `CalledRight` diz se acertou (`TimeWizard.cs`).
+- `ctx.SetFromHand(carta)`: seta uma Magia/Armadilha escolhida da mão, em qualquer fase (`DustTornado.cs`).
+- `ctx.Confirm() with { Question = "...", CpuAccepts = false }`: pergunta com o texto nativo da carta
+  e resposta fixa da CPU.
+- Equip Spell com efeito extra: uma classe derivada de `CardBehavior` com o mesmo `[CardId]` da entrada
+  de `EquipmentEffects` (o bônus continua na tabela), por exemplo `OnStandbyPhase` (`MaskOfBrutality.cs`)
+  ou `DestroysBattleOpponentAtBattlePhaseEnd` (`SwordOfDragonsSoul.cs`).
+
 ### Escolhas
 
 `ctx.ChooseMonster(filtro, preferênciaDaCpu)` pausa o efeito até o dono

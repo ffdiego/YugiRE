@@ -353,7 +353,11 @@ public sealed partial class DemoDuel
                     }, ask));
                 case Confirm confirm:
                     var question = new PendingEffectDecision(++nextEffectDecisionId, confirm.Side, source,
-                        EffectDecisionKind.OptionalEffect, 0, Turn);
+                        EffectDecisionKind.OptionalEffect, 0, Turn)
+                    {
+                        Text = confirm.Question,
+                        CpuAnswer = confirm.CpuAccepts ? null : EffectDecisionAnswer.Decline,
+                    };
                     return new(commands, flushed => new([], answer =>
                     {
                         confirm.Accepted = answer == EffectDecisionAnswer.Accept;
@@ -622,6 +626,14 @@ public sealed partial class DemoDuel
             case DestroyAtEndOfTurn doomed:
                 return TryCaptureCardTarget(doomed.Monster.Side, DuelZone.Monster, doomed.Monster.Slot, out var marked)
                     ? [new ScheduleEndPhaseDestructionCommand(doomed.Monster.Side, marked)] : [];
+            case SetFromHand set:
+                if (set.Card.Zone != CardZone.Hand || !CaptureZoneCard(set.Card, out var setSource) ||
+                    !TryResolveCardTarget(setSource, out _, out var setCard)) return [];
+                if (FieldSpellRules.Supports(setCard.Id))
+                    return FieldSpells[set.Card.Side] is null
+                        ? [new SetCommand(set.Card.Side, setSource, DuelZone.FieldSpell, 0) { ByCardEffect = true }] : [];
+                int setSlot = Enumerable.Range(0, 5).FirstOrDefault(z => Spells[set.Card.Side, z] is null, -1);
+                return setSlot < 0 ? [] : [new SetCommand(set.Card.Side, setSource, DuelZone.SpellTrap, setSlot) { ByCardEffect = true }];
             case GiveControl give:
                 return give.Monster.Side != give.Side &&
                     TryCaptureCardTarget(give.Monster.Side, DuelZone.Monster, give.Monster.Slot, out var given)

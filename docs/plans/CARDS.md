@@ -760,6 +760,10 @@ de ação.
   (a transferência atualiza o vínculo); `OnStandbyPhase` dá 1000 PV ao oponente na Standby dele e
   `OnLeftField` devolve o monstro. Primário nativo 005899A0 (vínculo 00574990). Roteiro
   scratch/c06-reborn/snatch.txt.
+- Dust Tornado (30/11/2026): passo `SetFromHand` (`SetCommand.ByCardEffect`, Set fora da própria Main
+  Phase) e `Confirm` com pergunta nativa (`Question`, dlg 0x2D) e resposta fixa da CPU (`CpuAccepts`,
+  `PendingEffectDecision.CpuAnswer`): a CPU nativa nunca seta. Primário 0058A2C0. Roteiro
+  scratch/c06-reborn/tornado.txt.
 - Custo de ataque: a execução da declaração não reconfere o custo já pago (antes, pagar o último
   outro monstro ou deixar PV abaixo do custo rejeitava o ataque).
 - Banir do campo: `Destroy`/`DestroySpellTrap` com `Banish` (sem evento de cemitério) e

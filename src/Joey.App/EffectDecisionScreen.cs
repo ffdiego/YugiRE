@@ -48,7 +48,7 @@ static partial class Game
     // Native dlg texts with their @ colour tags (dlg_texteng.bin).
     static string DecisionText(PendingEffectDecision request) => request.Kind switch
     {
-        EffectDecisionKind.OptionalEffect => $"Activate the effect of @2{request.Source.Name}@0?", // 0xFA
+        EffectDecisionKind.OptionalEffect => request.Text ?? $"Activate the effect of @2{request.Source.Name}@0?", // 0xFA
         EffectDecisionKind.ActivateCard => ActivationPromptText(request.Prompt, request.Owner),
         // Provisional: the native call is its own window (type 7, vtable 005DAE18, coin bank buttons
         // "Heads"/"Tails" dlg 0x12C/0x12D), not yet ported; yes calls Heads, no calls Tails.

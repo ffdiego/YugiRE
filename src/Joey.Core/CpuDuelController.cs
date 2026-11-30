@@ -69,6 +69,7 @@ public sealed class CpuDuelController
     // A coin call is Heads (native CPU calls at random: 005835F0 state 0x80).
     // It answers the opponent's activations but does not chain onto its own.
     public static EffectDecisionAnswer DecideOptionalEffect(DemoDuel duel, PendingEffectDecision request) =>
+        request.CpuAnswer is { } fixedAnswer ? fixedAnswer :
         request.Kind == EffectDecisionKind.SummonPosition
             ? (PrefersDefense(duel, request.Owner, request.Source) ? EffectDecisionAnswer.Decline : EffectDecisionAnswer.Accept) :
         request.Prompt is { Event: ActivationPromptEvent.ChainLink, Actor: var linked } && linked == request.Owner

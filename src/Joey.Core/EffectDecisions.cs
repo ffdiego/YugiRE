@@ -21,6 +21,12 @@ public sealed record PendingEffectDecision(
 {
     /// <summary>SummonPosition only: the Defense option is face-down.</summary>
     public bool DefenseFaceDown { get; init; }
+
+    /// <summary>OptionalEffect: the card's own question (native dlg text), instead of dlg 0xFA.</summary>
+    public string? Text { get; init; }
+
+    /// <summary>The answer a CPU-owned decision gives, when the card fixes it.</summary>
+    public EffectDecisionAnswer? CpuAnswer { get; init; }
 }
 
 /// <summary>

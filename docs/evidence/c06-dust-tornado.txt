@@ -1,0 +1,89 @@
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+TRANSIENT FUNCTION 0058a2c0
+TRANSIENT FUNCTION 0057b4d0
+FUNCTION FUN_0058a2c0 @0058a2c0
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+uint FUN_0058a2c0(undefined2 *param_1)
+
+{
+  uint uVar1;
+  undefined2 *puVar2;
+  uint in_EAX;
+  int iVar3;
+  undefined2 extraout_var;
+  undefined2 uVar5;
+  int iVar4;
+  undefined2 extraout_var_00;
+  undefined2 extraout_var_01;
+  
+  puVar2 = param_1;
+  if ((*(byte *)(param_1 + 2) & 4) == 0) {
+    in_EAX = DAT_00a55c88._2_1_ - 0x7d;
+    switch(in_EAX) {
+    case 0:
+      in_EAX = FUN_005796c0(*(byte *)(param_1 + 1) & 1,_DAT_00a57822,0);
+      break;
+    case 1:
+      if (DAT_00a558b4 != 0) {
+        FUN_005bcee0(*(byte *)(param_1 + 1) & 1,*param_1);
+        return CONCAT22(extraout_var_01,0x7d);
+      }
+      break;
+    case 2:
+      in_EAX = *(byte *)(param_1 + 1) & 1;
+      if ((*(char *)(&DAT_00a55d68 + in_EAX * 0x6a2) != '\0') &&
+         (in_EAX = FUN_0056a400(in_EAX), in_EAX != 0xffffffff)) {
+        iVar3 = 0;
+        in_EAX = *(byte *)(puVar2 + 1) & 1;
+        if (*(char *)(&DAT_00a55d68 + in_EAX * 0x6a2) != '\0') {
+          while( true ) {
+            uVar1 = (&DAT_00a56434)[iVar3 + in_EAX * 0x351];
+            iVar4 = FUN_00402690(uVar1 & 0xfff);
+            if ((iVar4 == 0) && (iVar4 = FUN_005685c0(uVar1 & 0xfff), iVar4 == 0)) break;
+            iVar3 = iVar3 + 1;
+            in_EAX = *(byte *)(puVar2 + 1) & 1;
+            if ((int)(uint)*(byte *)(&DAT_00a55d68 + in_EAX * 0x6a2) <= iVar3) {
+              return 0;
+            }
+          }
+          if (((DAT_00a54e5c >> 1 & 3) >> (*(byte *)(puVar2 + 1) & 1) & 1) == 0) {
+            FUN_005bf800(0x2d);
+            FUN_005bf9a0(1,0);
+            return CONCAT22(extraout_var_00,0x7e);
+          }
+          DAT_00a558b4 = 0;
+          return 0x7e;
+        }
+      }
+      break;
+    case 3:
+      iVar3 = FUN_00583470(param_1,0,&param_1);
+      uVar5 = 0;
+      if (iVar3 != 0) {
+        FUN_00577880(puVar2,(uint)param_1 & 0xff,(uint)param_1 >> 8 & 0xff);
+        uVar5 = extraout_var;
+      }
+      return CONCAT22(uVar5,0x7f);
+    }
+  }
+  return in_EAX & 0xffff0000;
+}
+
+
+FUNCTION FUN_0057b4d0 @0057b4d0
+
+bool FUN_0057b4d0(int param_1,uint param_2)
+
+{
+  uint uVar1;
+  
+  uVar1 = param_2 >> 8 & 0xff;
+  if ((((*(byte *)(param_1 + 2) & 1) == (param_2 & 0xff)) || (uVar1 < 5)) || (10 < uVar1)) {
+    return false;
+  }
+  return ((&DAT_00a55d74)[uVar1 * 0x24 + (param_2 & 1) * 0x351] & 0xfff) != 0;
+}
+
+

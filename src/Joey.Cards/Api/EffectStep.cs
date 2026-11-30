@@ -214,7 +214,16 @@ public sealed record ReviveAtNextStandby(int Side) : EffectStep;
 public sealed record Confirm(int Side) : EffectStep
 {
     public bool Accepted { get; internal set; }
+
+    /// <summary>The native question, when it is not "Activate the effect of [card]?" (dlg 0xFA).</summary>
+    public string? Question { get; init; }
+
+    /// <summary>The CPU's answer (the native CPU often skips an optional part).</summary>
+    public bool CpuAccepts { get; init; } = true;
 }
+
+/// <summary>Set a Spell/Trap from its owner's hand on their field (by an effect, in any phase).</summary>
+public sealed record SetFromHand(ZoneCard Card) : EffectStep;
 
 /// <summary>Return a monster on the field to its owner's hand.</summary>
 public sealed record ReturnToHand(FieldMonster Monster) : EffectStep;
