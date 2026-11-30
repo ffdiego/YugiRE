@@ -1262,24 +1262,17 @@
         "Queued monster target, card selection, or optional FLIP draw are rechecked before resolution",
         "Negated FLIP does not undo its reveal, damage calculation, or pending battle destruction"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         1530
       ],
       "evidence": [
-        "src/Joey.Core/FlipEffectSuppressionRules.cs",
-        "src/Joey.Core/Demo.cs",
-        "src/tests/Joey.Tests/RoyalCommandSuppressionChecks.cs",
-        "docs/cards/royal-command.md",
-        "src/Joey.Cards/Data/CountedAndContinuousEffects.cs",
-        "src/Joey.Core/DemoQueuedPersistentSpells.cs"
+        "src/Joey.Cards/Cards/FieldRuleCards.cs",
+        "src/Joey.Core/DemoFieldRules.cs",
+        "docs/cards/royal-command.md"
       ],
       "limitations": [
-        "Bounded Royal Command implementation compiled and passed 3,254 synthetic checks (22 new Royal Command cases) in PR #56 CI; additional non-FLIP and multiple-source cases appended for follow-up CI. Partial due to absent chain timing and native differential validation.",
-        "Royal Command can be activated from Set on its owner's later Main Phase only; no opponent turn Trap responses or full priority/chains.",
-        "Native 00588D90 can negate a concurrent FLIP request; simulated late suppression is rechecked when the outstanding selection/decision is handled, not as a full asynchronous chain transition.",
-        "No original Joey differential replay, Prohibition interaction or complete trap-effect suppression transitions.",
-        "Typed Set activation restored in own later Main Phase; under suppression bounded producer rejects rather than simulating a negated chain."
+        "Card class declaring the NegateFlipEffects field rule; activated as an ordinary Trap (chain link, either turn) and kept face-up. Switched off while another card negates Trap effects (Jinzo, Royal Decree), as native 00598D70. Infra test \"C06 field rules\"; no native differential replay."
       ]
     },
     {
@@ -3738,6 +3731,44 @@
       ],
       "limitations": [
         "Only the ATK bonus (StatBonus hook; App capture scratch/c06/queen on 2026-11-30). Missing: the Tribute cost to attack (it attacks freely for now) and the Insect Monster Token after destroying a monster."
+      ]
+    },
+    {
+      "id": "field-rule.jinzo",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Face-up: Traps cannot be activated and face-up Trap effects are negated"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        751
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/FieldRuleCards.cs",
+        "src/Joey.Core/DemoFieldRules.cs"
+      ],
+      "limitations": [
+        "Card class declaring CannotActivateTraps and NegateTrapEffects field rules, derived from the face-up card (they end with it). App capture scratch/c06/jinzo on 2026-11-30: no Trap Hole offer with Jinzo face-up, offered again after it is destroyed. The native 0059CCF0 disabled-trap sweep presentation is unchanged."
+      ]
+    },
+    {
+      "id": "field-rule.royal-decree",
+      "kind": "Trap",
+      "subtype": "Continuous",
+      "mechanics": [
+        "Face-up: other Traps cannot be activated and their effects are negated"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1033
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/FieldRuleCards.cs",
+        "src/Joey.Core/DemoFieldRules.cs"
+      ],
+      "limitations": [
+        "Card class declaring the same field rules as Jinzo (the sandbox gate already refused Trap activations under it, native 00598D70). Not switched off by another negating card. Infra tests only; no App capture or native comparison."
       ]
     }
   ]

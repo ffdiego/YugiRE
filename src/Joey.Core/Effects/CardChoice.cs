@@ -84,7 +84,7 @@ public sealed partial class DemoDuel
                     found.Add((monster, at));
             for (int slot = 0; slot < 5; slot++)
                 if (Spells[side, slot] is Card spell && !SpellFaceDown[side, slot] &&
-                    !(spell.ClassCode == 21 && AreTrapsSuppressed) && Overrides(spell, nameof(CardBehavior.OnDuelEvent)) &&
+                    !(spell.ClassCode == 21 && TrapEffectsNegated(side)) && Overrides(spell, nameof(CardBehavior.OnDuelEvent)) &&
                     TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var at))
                     found.Add((spell, at));
         }

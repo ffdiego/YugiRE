@@ -52,8 +52,8 @@ public sealed partial class DemoDuel
     // plain Normal Traps whose own condition holds.
     private IEnumerable<CardTarget> DefenderAttackOffers(int attacker)
     {
-        if (AreTrapsSuppressed) yield break;
         int side = 1 - attacker;
+        if (TrapsCannotBeActivated(side)) yield break;
         for (int slot = 0; slot < 5; slot++)
             if (Spells[side, slot] is { ClassCode: 21 } card && SpellFaceDown[side, slot] && spellSetTurn[side, slot] < Turn &&
                 CardRegistry.For(card.Id) switch

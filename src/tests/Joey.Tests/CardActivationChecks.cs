@@ -194,6 +194,17 @@ internal static class CardActivationChecks
         check(standby.Life[0] == 9000 && standby.Life[1] == 8000 && standby.Actions.Fault is null,
             "C06 Standby: own face-up healer and Graveyard card act; a wrong position and the opponent's card do not");
 
+        // Field rules come from face-up sources: Jinzo stops Traps and switches off Royal Command.
+        var rules = DemoDuel.FromPartialObservation(0, [], Slots(Monster(751)), Slots(), 8000,
+            side0Deck: [Monster(30)], side1Deck: [Monster(32)]);
+        rules.Spells[1, 0] = new Card(1530, 1530, "Royal Command", "", (21u << 20) | (4u << 17));
+        check(rules.ActiveFieldRules() is { Count: 2 } jinzoRules && jinzoRules.All(rule => rule.Card.Id == 751 &&
+                rule.Zone == DuelZone.Monster && rule.Owner == 0) && !rules.FlipEffectsNegated,
+            "C06 field rules: face-up Jinzo is the only source; Royal Command is switched off");
+        rules.MonsterFaceDown[0, 0] = true;
+        check(rules.ActiveFieldRules() is [{ Rule: Joey.Cards.FieldRule.NegateFlipEffects, Owner: 1 }] && rules.FlipEffectsNegated,
+            "C06 field rules: with Jinzo face-down the rules end and Royal Command applies");
+
         // A face-up card may forbid attacks: Messenger of Peace stops monsters with 1500 ATK or more.
         var peace = DemoDuel.FromPartialObservation(0, [new Card(1131, 1131, "Messenger", "", (22u << 20) | (4u << 17))],
             Slots(Monster(30, 1500), Monster(31, 1000)), Slots(), 8000, side0Deck: [Monster(30)], side1Deck: [Monster(32)],

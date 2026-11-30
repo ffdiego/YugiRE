@@ -1,0 +1,73 @@
+using Joey.Cards;
+
+namespace Joey.Core;
+
+/// <summary>A field rule in effect, with the face-up card it comes from.</summary>
+public sealed record ActiveFieldRule(FieldRule Rule, RuleScope Affects, int Owner, DuelZone Zone, int Slot, Card Card);
+
+public sealed partial class DemoDuel
+{
+    /// <summary>Every field rule in effect now, each with its source card.</summary>
+    public IReadOnlyList<ActiveFieldRule> ActiveFieldRules()
+    {
+        var active = new List<ActiveFieldRule>();
+        foreach (var source in FieldRuleSources().Where(SourceInEffect))
+        {
+            int slot = Enumerable.Range(0, 5).First(z =>
+                ReferenceEquals(Monsters[source.Owner, z], source.Card) || ReferenceEquals(Spells[source.Owner, z], source.Card));
+            var zone = ReferenceEquals(Monsters[source.Owner, slot], source.Card) ? DuelZone.Monster : DuelZone.SpellTrap;
+            foreach (var effect in source.Behavior.FieldRules)
+                active.Add(new(effect.Rule, effect.Affects, source.Owner, zone, slot, source.Card));
+        }
+        return active;
+    }
+
+    /// <summary>
+    /// A rule imposed by a face-up card applies to <paramref name="side"/>. Derived on demand from the
+    /// board, so it ends as soon as its card leaves, turns face-down or changes controller. A Trap's
+    /// rules stop while another card negates Trap effects for its controller (native 00598D70:
+    /// Jinzo or Royal Decree switch off Royal Command), but a card that negates Traps is not switched
+    /// off by another one.
+    /// </summary>
+    internal bool FieldRuleActive(FieldRule rule, int side) =>
+        FieldRuleSources().Any(source => source.Behavior.FieldRules.Any(effect =>
+            effect.Rule == rule && Affects(effect, source.Owner, side)) && SourceInEffect(source));
+
+    /// <summary>Traps cannot be activated by <paramref name="side"/>.</summary>
+    internal bool TrapsCannotBeActivated(int side) => FieldRuleActive(FieldRule.CannotActivateTraps, side);
+
+    /// <summary>The effects of <paramref name="side"/>'s face-up Traps are negated.</summary>
+    internal bool TrapEffectsNegated(int side) => FieldRuleActive(FieldRule.NegateTrapEffects, side);
+
+    private static bool Affects(FieldRuleEffect effect, int owner, int side) => effect.Affects switch
+    {
+        RuleScope.Controller => side == owner,
+        RuleScope.Opponent => side != owner,
+        _ => true,
+    };
+
+    private bool SourceInEffect((CardBehavior Behavior, Card Card, int Owner) source)
+    {
+        if (source.Card.ClassCode != 21 || NegatesTraps(source.Behavior)) return true;
+        return !FieldRuleSources().Any(other => !ReferenceEquals(other.Card, source.Card) &&
+            other.Behavior.FieldRules.Any(effect => effect.Rule == FieldRule.NegateTrapEffects &&
+                Affects(effect, other.Owner, source.Owner)));
+    }
+
+    private static bool NegatesTraps(CardBehavior behavior) =>
+        behavior.FieldRules.Any(effect => effect.Rule == FieldRule.NegateTrapEffects);
+
+    private IEnumerable<(CardBehavior Behavior, Card Card, int Owner)> FieldRuleSources()
+    {
+        for (int side = 0; side < 2; side++)
+        for (int slot = 0; slot < 5; slot++)
+        {
+            if (Monsters[side, slot] is Card monster && !MonsterFaceDown[side, slot] &&
+                CardRegistry.For(monster.Id) is { FieldRules.Count: > 0 } fromMonster)
+                yield return (fromMonster, monster, side);
+            if (Spells[side, slot] is Card spell && !SpellFaceDown[side, slot] &&
+                CardRegistry.For(spell.Id) is { FieldRules.Count: > 0 } fromSpell)
+                yield return (fromSpell, spell, side);
+        }
+    }
+}

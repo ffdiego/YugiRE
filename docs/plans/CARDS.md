@@ -641,6 +641,11 @@ de ação.
   de tributo para atacar e o token).
 - Graceful Dice virou classe com o passo genérico `RollDie` (dado antes do cemitério,
   como observado no Joey).
+- Regras de campo (`FieldRules`, enum `FieldRule` com escopo de jogadores): cada carta
+  face-up declara as regras que impõe, e o Core as deriva do tabuleiro, cada uma com sua
+  fonte (`ActiveFieldRules()`), terminando junto com a carta. Uma Armadilha fonte é
+  desligada por outra carta que nega Armadilhas (00598D70). Jinzo, Royal Decree e Royal
+  Command saíram das comparações de ID.
 - Pendente:
   - as outras magias rápidas, que seguem no caminho legado;
   - efeitos de monstro como elos (Maryokutai);

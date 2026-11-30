@@ -8,7 +8,7 @@ public sealed partial class DemoDuel
     /// This does not set suppression flags or change trap legality.</summary>
     public IReadOnlyList<DemoSuppressedTrap> JinzoSuppressionPresentationTargets(int side,int slot,Card source)
     {
-        if(side is not (0 or 1) || slot is <0 or >=5 || source.Id!=FlipEffectSuppressionRules.Jinzo ||
+        if(side is not (0 or 1) || slot is <0 or >=5 || !Joey.Cards.CardRegistry.For(source.Id).FieldRules.Any(r=>r.Rule==Joey.Cards.FieldRule.NegateTrapEffects) ||
             !ReferenceEquals(Monsters[side,slot],source) || MonsterFaceDown[side,slot])return [];
         List<DemoSuppressedTrap> targets=[];
         for(int p=0;p<2;p++)

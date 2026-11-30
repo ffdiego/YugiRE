@@ -51,8 +51,7 @@ public sealed partial class DemoDuel
         {
             return false;
         }
-        if (card.ClassCode == 21 && (FlipEffectSuppressionRules.JinzoFaceUp(Monsters, MonsterFaceDown) ||
-            FlipEffectSuppressionRules.RoyalDecreeFaceUp(Spells, SpellFaceDown)))
+        if (card.ClassCode == 21 && TrapsCannotBeActivated(source.Side))
             return false;
 
         modifier = found;

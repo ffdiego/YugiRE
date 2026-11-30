@@ -7,7 +7,7 @@ public static class CountedAndContinuousEffects
     public const ushort DestinyBoard = 1528;
 
     public static bool IsContinuousTrap(ushort id) =>
-        id is RoyalCommand or DestinyBoard;
+        id is DestinyBoard;
 }
 
 /// <summary>Pure continuous ATK contributions, one source at a time.</summary>

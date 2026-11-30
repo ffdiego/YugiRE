@@ -20,23 +20,19 @@ public sealed partial class DemoDuel
         for (int owner = 0; owner < 2; owner++)
         for (int slot = 0; slot < 5; slot++)
             if (Spells[owner, slot] is Card card && !SpellFaceDown[owner, slot] &&
-                !(card.ClassCode == 21 && AreTrapsSuppressed) && Overrides(card, nameof(CardBehavior.PreventsAttack)) &&
+                !(card.ClassCode == 21 && TrapEffectsNegated(owner)) && Overrides(card, nameof(CardBehavior.PreventsAttack)) &&
                 TryCaptureCardTarget(owner, DuelZone.SpellTrap, slot, out var source) &&
                 CardRegistry.For(card.Id).PreventsAttack(ActivationContext(card, owner, source), view))
                 return true;
         return false;
     }
 
-    private bool AreTrapsSuppressed =>
-        FlipEffectSuppressionRules.JinzoFaceUp(Monsters, MonsterFaceDown) ||
-        FlipEffectSuppressionRules.RoyalDecreeFaceUp(Spells, SpellFaceDown);
-
     // Bounded window; do not simulate a negated chain.
     private bool CanActivateOwnMainTrap(CardTarget source, int slot) =>
         source.Side == ActivePlayer && Phase == DemoPhase.Main &&
         source.Zone == DuelZone.SpellTrap && slot is >= 0 and < 5 &&
         (SpellFaceDown[source.Side, slot] && spellSetTurn[source.Side, slot] < Turn || ActivatesAgain(source.Side, slot)) &&
-        !AreTrapsSuppressed;
+        !TrapsCannotBeActivated(source.Side);
 
     // A face-up Continuous Trap with a class that may use its effect again (not while it is a link).
     private bool ActivatesAgain(int side, int slot) =>
@@ -45,8 +41,8 @@ public sealed partial class DemoDuel
         !chainLinks.Any(link => link.Zone == DuelZone.SpellTrap && link.Side == side &&
             TryResolveCardTarget(link, out int at, out _) && at == slot);
 
-    private bool HasEffectiveContinuousTrap(ushort id) => !AreTrapsSuppressed &&
-        Enumerable.Range(0, 2).Any(side => Enumerable.Range(0, 5).Any(slot =>
+    private bool HasEffectiveContinuousTrap(ushort id) =>
+        Enumerable.Range(0, 2).Any(side => !TrapEffectsNegated(side) && Enumerable.Range(0, 5).Any(slot =>
             !SpellFaceDown[side, slot] && Spells[side, slot] is { ClassCode: 21 } trap && trap.Id == id));
 
     private static bool IsAttackRestrictionSpell(Card? card) =>

@@ -513,7 +513,7 @@ public sealed partial class DemoDuel
         for (int side = 0; side < 2; side++)
         for (int slot = 0; slot < 5; slot++)
         {
-            if (Spells[side, slot] is { ClassCode: 21, SpellSubtype: 1 } counter && !AreTrapsSuppressed &&
+            if (Spells[side, slot] is { ClassCode: 21, SpellSubtype: 1 } counter && !TrapsCannotBeActivated(side) &&
                 SpellFaceDown[side, slot] && spellSetTurn[side, slot] < Turn &&
                 TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var set) &&
                 CardRegistry.For(counter.Id).CanActivate(ActivationContext(counter, side, set)))
@@ -571,7 +571,7 @@ public sealed partial class DemoDuel
         for (int side = 0; side < 2; side++)
         {
             for (int slot = 0; slot < 5; slot++)
-                if (Spells[side, slot] is { ClassCode: 21 } card && !AreTrapsSuppressed && SpellFaceDown[side, slot] &&
+                if (Spells[side, slot] is { ClassCode: 21 } card && !TrapsCannotBeActivated(side) && SpellFaceDown[side, slot] &&
                     spellSetTurn[side, slot] < Turn && OffersOnEvent(card, side, e) &&
                     TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var target))
                     yield return target;
@@ -616,7 +616,7 @@ public sealed partial class DemoDuel
     private IEnumerable<CardTarget> PlainTrapOffers(int side)
     {
         for (int slot = 0; slot < 5; slot++)
-            if (Spells[side, slot] is { ClassCode: 21 } card && !AreTrapsSuppressed &&
+            if (Spells[side, slot] is { ClassCode: 21 } card && !TrapsCannotBeActivated(side) &&
                 (SpellFaceDown[side, slot] && spellSetTurn[side, slot] < Turn || ActivatesAgain(side, slot)) &&
                 CardRegistry.For(card.Id) is TrapCard trap and not (EventResponseTrap or AttackResponseTrap) &&
                 TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var target) &&
@@ -942,7 +942,7 @@ public sealed partial class DemoDuel
         {
             if (Monsters[owner, zone] is Card monster && !MonsterFaceDown[owner, zone]) Add(monster, owner, zone);
             if (Spells[owner, zone] is Card spell && !SpellFaceDown[owner, zone] &&
-                !(spell.ClassCode == 21 && AreTrapsSuppressed)) Add(spell, owner, -1);
+                !(spell.ClassCode == 21 && TrapEffectsNegated(owner))) Add(spell, owner, -1);
         }
         return (attack, defense);
     }

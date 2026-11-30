@@ -104,9 +104,9 @@ public sealed partial class DemoDuel
     public bool[,] SpellFaceDown { get; } = new bool[2, 5];
     private bool summoned, drawn;
     public PendingCardSelection? PendingCardSelection { get; private set; }
-    /// <summary>Live board predicate; hidden Royal Command does not suppress FLIPs.</summary>
-    public bool FlipEffectsNegated => FlipEffectSuppressionRules.RoyalCommandEffective(
-        Monsters, MonsterFaceDown, Spells, SpellFaceDown);
+    /// <summary>Live board predicate: a face-up card negates FLIP effects (Royal Command), for both players.</summary>
+    public bool FlipEffectsNegated =>
+        FieldRuleActive(Joey.Cards.FieldRule.NegateFlipEffects, 0) || FieldRuleActive(Joey.Cards.FieldRule.NegateFlipEffects, 1);
 
     /// <summary>
     /// Determined destroyed at damage calculation, but still present during FLIP resolution.
@@ -155,7 +155,7 @@ public sealed partial class DemoDuel
     private (DuelZone Source, int Index, int Slot)? FindEndPhaseMessage(int endingPlayer)
     {
         int owner = 1 - endingPlayer;
-        if (AreTrapsSuppressed || DestinyBoardRules.NextMessage(owner, Spells, SpellFaceDown) is not ushort resourceId)
+        if (TrapEffectsNegated(owner) || DestinyBoardRules.NextMessage(owner, Spells, SpellFaceDown) is not ushort resourceId)
             return null;
         int slot = Enumerable.Range(0, 5).FirstOrDefault(z => Spells[owner, z] is null, -1);
         if (slot < 0) return null;

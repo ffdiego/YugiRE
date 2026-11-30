@@ -32,6 +32,12 @@ public abstract class CardBehavior
     public virtual IEnumerable<EffectStep> OnDuelEvent(EffectContext ctx, DuelEventView e) => [];
 
     /// <summary>
+    /// Rules this card imposes on the field while it is face-up (Jinzo: Traps cannot be activated and
+    /// their effects are negated). They are derived from the board, so they end with the card.
+    /// </summary>
+    public virtual IReadOnlyList<FieldRuleEffect> FieldRules => [];
+
+    /// <summary>
     /// While this card is face-up on the field (owned by <paramref name="owner"/>), the ATK/DEF it adds
     /// to the face-up <paramref name="monster"/>. <paramref name="monsters"/> lists every monster on the
     /// field; <paramref name="self"/> is this card when it is a monster. Recalculated on demand: the bonus
