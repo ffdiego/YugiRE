@@ -1327,10 +1327,31 @@ V38.1 (29/11/2026): linha do tempo nativa e correção.
   monstro, LP 8000 → 7400, explosão e cemitério.
 
 Pendente:
-- A reação do Joey durante `043`.
+- A reação do Joey durante `043`: decisão de mantenedor (29/11/2026).
+  Ela fica com o Joey.AI. A IA escolhe a reação pelas condições de
+  disparo do assembly e a enfileira como passo de apresentação que
+  trava a fila. `IsJoeySpeaking` vira um `IsAISpeaking` comum. A
+  duração de `043` só deve ser comparada depois disso.
 - As durações dos passos `031`/`043`/`07C` comparadas quadro a quadro.
-- Os casos com efeito de dano em batalha (que já aplicavam o dano
-  primeiro) e com FLIP.
+- Os casos com efeito de dano em batalha, que já aplicavam o dano
+  primeiro.
+
+V38.2 (29/11/2026): FLIP em batalha no original.
+- Caso: Tornado Bird virado por ataque, sonda 89, updates 3892–4096.
+- Ordem nativa:
+  1. `080` (3): vira o defensor;
+  2. `031` (33): cálculo e dano;
+  3. `03C` (2);
+  4. `0AD` (47);
+  5. `072` (20): brilho de ativação;
+  6. `008` ×2 (17 cada): as duas cartas voltam à mão;
+  7. `0C6` (33): a mão se reorganiza (`00406060`);
+  8. `07C` (25): o Tornado Bird explode e vai ao cemitério.
+- O efeito FLIP resolve antes da explosão do próprio monstro. O App já
+  faz isso: dano, `RunBattleFlipCommand` (brilho), passos do efeito e
+  então o registro da remoção.
+- `0AD` (`00407440` → `00403C80` → `00403770`) é uma reação do Joey
+  (`bust_up_reaction04/05.txt`). Fica com o Joey.AI, como a de `043`.
 
 Status: `Parcial`.
 
