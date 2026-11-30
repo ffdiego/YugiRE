@@ -210,8 +210,10 @@ internal static class QueuedTargetedAttackChecks
             {
                 gate.Release=false;q.Tick();
                 if(q.Active?.Command is { } snap && snap.GetType().Name=="SnapshotBattleRemovalCommand")
+                    // Native order (probe 90): damage and LP (031/043) precede the explosion (07C).
                     check(d.Monsters[snap.Side,snap.Side==side?2:3] is null && d.Graveyard(snap.Side).Count==0 &&
-                        d.Life.SequenceEqual([8000,8000]),"A05.8 temporary record before LP and GY");
+                        d.Life[side]==8000-lossA && d.Life[1-side]==8000-lossB,
+                        "A05.8 temporary record after LP, before GY");
                 gate.Release=true;q.Tick();
             }
             check(!q.IsBusy && (d.Monsters[side,2] is null)==removeA &&

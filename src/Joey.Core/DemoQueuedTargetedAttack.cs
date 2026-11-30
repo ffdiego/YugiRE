@@ -292,10 +292,12 @@ public sealed partial class DemoDuel
         int damaged = delta < 0 ? p : e;
         int amount = damage.OfType<DamageCommand>().FirstOrDefault(command => command.Side == damaged)?.Amount ?? 0;
         var effect = BattleEffectAfterDamage(delta < 0 ? b.Card : a.Card, 1 - damaged, amount);
+        // Native order (probe 90): the damage number and the Life Points (031, 043)
+        // come before the battle explosion (07C) of the destroyed monster.
         var removals = new List<DuelCommand>();
+        if (effect is null) removals.AddRange(damage);
         if (removeA) removals.Add(new SnapshotBattleRemovalCommand(p, a.Target, 0));
         if (removeB) removals.Add(new SnapshotBattleRemovalCommand(e, b.Target, 1));
-        if (effect is null) removals.AddRange(damage);
         if (removeA) PlanBattleRemoval(a, 0, removals, removeB ? null : b);
         if (removeB) PlanBattleRemoval(b, 1, removals, removeA ? null : a);
         if (effect is null)

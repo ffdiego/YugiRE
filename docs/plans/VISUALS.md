@@ -1298,3 +1298,39 @@ Pendente:
 
 Status: `Parcial`.
 
+## V38 — Ordem da destruição em batalha
+
+<a id="v38"></a>
+
+Relato do mantenedor (29/11/2026): a ordem dos acontecimentos de um
+monstro destruindo outro em combate estava diferente do original.
+
+V38.1 (29/11/2026): linha do tempo nativa e correção.
+- A sonda 89 (`scripts/regression/89-wine-visual-queue-frames.gdb`)
+  registrou as trocas da fila visual na demo. A sonda 90
+  (`scripts/regression/90-wine-battle-frames.gdb`) fotografou cada
+  update de três batalhas.
+- Ordem nativa, nas três batalhas:
+  1. `033` (33 updates): a espada vai até o alvo;
+  2. `035`, `030`;
+  3. `031` (33): o número de dano flutua sobre o alvo;
+  4. `03C` (2);
+  5. `043` (21 a 47): o LP desce, com a reação do Joey quando ele perde;
+  6. `07C` (25): a explosão de batalha do monstro destruído e a ida ao
+     cemitério.
+- No App, a explosão (`SnapshotBattleRemovalCommand`) vinha antes do
+  `DamageCommand`. Agora o Core enfileira o dano primeiro, e o monstro
+  continua no campo enquanto o número e o LP aparecem.
+- A checagem A05.8 passou a exigir o LP já reduzido no registro
+  temporário, com o cemitério ainda vazio.
+- Conferido no App (`scratch/v35/bt`): espada, impacto, −600 sobre o
+  monstro, LP 8000 → 7400, explosão e cemitério.
+
+Pendente:
+- A reação do Joey durante `043`.
+- As durações dos passos `031`/`043`/`07C` comparadas quadro a quadro.
+- Os casos com efeito de dano em batalha (que já aplicavam o dano
+  primeiro) e com FLIP.
+
+Status: `Parcial`.
+
