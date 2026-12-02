@@ -339,6 +339,18 @@ public sealed partial class DemoDuel
                     if (zones.Length > 0) commands.Add(new BlockZonesCommand(blocker.Side, blocker, zones));
                     continue;
                 }
+                case SummonSameNameFromDeck sameName:
+                {
+                    int copyAt = decks[sameName.Side].Select((card, i) => (card, i)).FirstOrDefault(pair => pair.card.Id == sameName.ResourceId, (null!, -1)).Item2;
+                    int freeAt = Enumerable.Range(0, 5).FirstOrDefault(z => ZoneFree(sameName.Side, z), -1);
+                    sameName.Available = copyAt >= 0 && freeAt >= 0 && !SummonsLocked(sameName.Side, source);
+                    sameName.Summoned = false;
+                    if (sameName.ProbeOnly || !sameName.Available) continue;
+                    if (commands.Count > 0) return new(commands, flushed => RunSteps(source, Prepend(sameName, steps), after));
+                    if (!TryCaptureCardTarget(sameName.Side, DuelZone.Deck, copyAt, out var copyTarget)) continue;
+                    sameName.Summoned = true;
+                    return new([new SpecialSummonCommand(sameName.Side, copyTarget, freeAt, FaceDownDefense: sameName.FaceDownDefense) { ByCardEffect = true }], Resume());
+                }
                 case ChooseSpellTrap chooseSpell:
                     var spellOptions = ChoiceOptions(chooseSpell);
                     if (spellOptions.Count == 0) { chooseSpell.Chosen = null; continue; }

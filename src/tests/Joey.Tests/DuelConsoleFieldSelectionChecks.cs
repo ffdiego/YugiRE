@@ -17,6 +17,12 @@ internal static class DuelConsoleFieldSelectionChecks
             command.Command is not SpecialSummonCommand || Release;
     }
 
+    // Like Drain, but stops at a pending effect decision (a recruiter's question).
+    private static void DrainToDecision(ActionQueue q)
+    {
+        if(q.IsBusy) q.Tick(); // the answered decision is consumed on the next tick
+        for(int i=0;i<200&&q.IsBusy&&q.PendingDecision is null;i++) q.Tick();
+    }
     private static void Drain(ActionQueue q)
     {
         for(int i=0;i<200 && q.IsBusy;i++) q.Tick();
@@ -85,20 +91,32 @@ internal static class DuelConsoleFieldSelectionChecks
                 side0Deck:[good,Monster(25,1600),good], checkpoint: new DuelCheckpoint(2, DemoPhase.Battle));
             var gate=new Gate(); var console=new DuelConsoleSession(d,gate);
             check(d.TryQueueTargetedAttack(0,0,out _,ActionOrigin.Test), "A06 battle admitted");
-            Drain(console.Queue);
-            check(d.PendingCardSelection is {Owner:0},
-                "A06 completed queued battle creates non-active owner request");
-            check(!Complete(console) && Run(console).Status==DuelScriptStatus.WaitingForDecision,
-                "A06 even empty script cannot complete at field prompt");
-            check(d.TryCaptureCardTarget(0,DuelZone.Deck,2,out var first),"A06 track selected first copy");
+            DrainToDecision(console.Queue);
+            if(id==1123)
+            {
+                check(d.PendingCardSelection is {Owner:0},
+                    "A06 completed queued battle creates non-active owner request");
+                check(!Complete(console) && Run(console).Status==DuelScriptStatus.WaitingForDecision,
+                    "A06 even empty script cannot complete at field prompt");
+            }
+            else
+                // Giant Germ and Nimble Momonga ask "Do you wish to Special Summon ...?" before each copy (maintainer, 02/12/2026).
+                check(d.Actions.PendingDecision is {Kind:EffectDecisionKind.OptionalEffect,Owner:0},
+                    "A06 same-name recruiter asks before the first copy");
+            d.TryCaptureCardTarget(0,DuelZone.Deck,id==1123?2:0,out var first); // same-name recruiters take the first copy in Deck order
             // Card-class Deck choices (A10): picks by source index; the monster takes the first free zone.
             if(id==1123)
                 check(!console.Execute("select-hand 2 0").Success &&
                     console.Execute("select-hand 2").Enqueued,"A06 elemental recruit takes one pick");
             else
-                check(!console.Execute("select-hand 2 2").Success &&
-                    console.Execute("select-hand 2 0").Enqueued,"A06 same-name batch accepts distinct indices");
-            gate.Release=true; Drain(console.Queue);
+            {
+                check(console.Execute($"decision {d.Actions.PendingDecision!.Id} accept").Success,"A06 first copy accepted");
+                DrainToDecision(console.Queue);
+                check(d.Actions.PendingDecision is {Kind:EffectDecisionKind.OptionalEffect,Owner:0} && d.DeckCount(0)==2,
+                    "A06 asks again while a copy and a free zone remain");
+                check(console.Execute($"decision {d.Actions.PendingDecision!.Id} accept").Success,"A06 second copy accepted");
+            }
+            gate.Release=true; DrainToDecision(console.Queue); if(id!=1123 && d.Actions.PendingDecision is {} lastAsk) { console.Execute($"decision {lastAsk.Id} decline"); } Drain(console.Queue);
             int firstSlot=0;
             check(d.TryCaptureCardTarget(0,DuelZone.Monster,firstSlot,out var moved) && moved.Occurrence==first.Occurrence,
                 "A06 the first pick is Special Summoned first");

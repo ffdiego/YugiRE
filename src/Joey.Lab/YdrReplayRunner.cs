@@ -31,6 +31,7 @@ public static class YdrReplayRunner
         [0x51] = "Standby Phase marker (hypothesis)",
         [0x52] = "Main Phase 1 marker (hypothesis)",
         [0x02] = "end-of-turn cleanup preceding 03 (hypothesis)",
+        [0x73] = "notice that a face-up card's automatic effect starts (Standby Phase: Lightforce Sword's return, a Spell's upkeep); the state change follows in its own records (hypothesis)",
         [0x8E] = "card moved between zones (key in the high byte); answers that use it consume it first, others are only notices here (hypothesis)",
         [0x91] = "player chose to activate a Set card at a prompt (always followed by 0E yes and the 72 of that card; declines are not recorded; hypothesis); the engine's own question is answered from the 72 that follows",
         [0x0E] = "response/chain prompt record (5,1,1 yes / 5,1,0 no, hypothesis)",
@@ -176,11 +177,15 @@ public static class YdrReplayRunner
                     if (d.Kind == EffectDecisionKind.SummonPosition)
                     {
                         // The position of a Special Summon: 0x70's last word is 1 for face-up Attack, 0x100 for Defense (accept = Attack).
+                        // Linked to the card by the DF record naming it (same second word), even when an earlier pick already read it.
+                        var linkOfCard = Lookahead(100).Where(x => x.Op == 0xDF && x.A == d.Source.Id).Select(x => (int?)x.B).FirstOrDefault();
                         var posRecord = Lookahead(100).Where(x => x.Op == 0x70 && !usedPositions.Contains(x.Index)).Cast<YdrRecord?>().FirstOrDefault();
+                        if (linkOfCard is { } linkedB && Lookahead(100).Where(x => x.Op == 0x70 && x.B == linkedB).Cast<YdrRecord?>().FirstOrDefault() is { } linked)
+                            posRecord = linked;
                         if (posRecord is not { } rec70) { stop = $"Engine asks the summon position of {d.Source.Name} and no 070 record follows."; return false; }
                         usedPositions.Add(rec70.Index);
-                        if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   position {d.Source.Name} -> {(rec70.C == 0x100 ? "defense" : "attack")} (#{rec70.Index})");
-                        var posAnswer = session.Execute($"decision {d.Id} {(rec70.C == 0x100 ? "decline" : "accept")}");
+                        if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   position {d.Source.Name} -> {((rec70.C & 0x100) != 0 ? "defense" : "attack")} (#{rec70.Index})");
+                        var posAnswer = session.Execute($"decision {d.Id} {((rec70.C & 0x100) != 0 ? "decline" : "accept")}");
                         if (!posAnswer.Success) { stop = $"Position answer rejected: {posAnswer.Message}"; return false; }
                         answeredDecisions++;
                         inEffect = true;

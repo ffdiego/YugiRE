@@ -788,6 +788,7 @@ de ação.
   do oponente; sem menu para o oponente (hipótese).
 - Kotodama (02/12/2026): gatilho de invocação de monstro (`OnDuelEvent`) que destrói o novo e os gêmeos do mesmo turno.
 - Cyber Jar, Lightforce Sword e Spellbinding Circle (02/12/2026, pedidos pelos replays): passos `PickUpTopCard` (pegar sem comprar), `ShuffleHand` e `SetAsideRandomFromHand` (carta fora do campo até o 4º turno do oponente); DNA Surgery (1145) segue pendente: exige trocar o tipo de todos os monstros (regra transversal) e menu de tipo.
+- Giant Germ e Nimble Momonga (02/12/2026, relato do mantenedor): em vez da janela de seleção, o jogo pergunta "Do you wish to Special Summon ...?" antes de cada cópia (cada sim invoca uma e pergunta de novo enquanto houver cópia e zona livre); sem cópia no deck o jogo mostra o aviso "There are no card to be added from your deck" só com OK. Feito: o laço de perguntas (`SummonSameNameFromDeck`); falta o aviso com OK (o App não tem esse diálogo; o caso só termina).
 - Swords of Revealing Light (02/12/2026): `RevealFaceUp(ActivateFlip)`, 3 turnos do oponente como o Steelcage.
 - Wall of Illusion e Gravekeeper's Servant (02/12/2026, achados pelo `ydr-replay`): gancho `OnAttacked` (efeito do defensor depois do dano) e `AttackDeckCost` (custo de ataque em cartas do deck). Cyber Jar (1106) e Torrential Tribute em resposta à invocação são as próximas cartas nomeadas pelos replays.
 - Custo de ataque: a execução da declaração não reconfere o custo já pago (antes, pagar o último

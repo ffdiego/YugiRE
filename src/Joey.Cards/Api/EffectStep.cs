@@ -286,6 +286,16 @@ public sealed record ExcavateUntilMonsters(int Side, int Monsters, Func<CardInfo
 public sealed record BlockFreeMonsterZones(int Side, int Count) : EffectStep;
 
 /// <summary>The given Monster Card Zones cannot be used while the source card stays face-up on the field.</summary>
+/// <summary>Special Summon the first card with <paramref name="ResourceId"/> from a Deck to the first free zone (no selection
+/// window). With <paramref name="ProbeOnly"/> nothing moves: <see cref="Available"/> says whether a copy and a free zone exist
+/// now (Giant Germ, Nimble Momonga).</summary>
+public sealed record SummonSameNameFromDeck(int Side, ushort ResourceId, bool FaceDownDefense) : EffectStep
+{
+    public bool ProbeOnly { get; init; }
+    public bool Available { get; internal set; }
+    public bool Summoned { get; internal set; }
+}
+
 /// <summary>Shuffle the zones of a player's face-down monsters (native 0xAE); nothing happens with fewer than two.</summary>
 public sealed record ShuffleFaceDownMonsters(int Side) : EffectStep;
 
