@@ -185,11 +185,13 @@ internal static class QueuedEndTurnChecks
     private static void CheckCpuTurn(Action<bool, string> check)
     {
         Card inert = new(25, 25, "Inert CPU fixture", "", 22u << 20);
+        // The Battle Phase is offered only with a monster able to attack, so the CPU owns one.
+        Card attacker = new(26, 26, "Attacker CPU fixture", "", (11u << 20) | (3u << 25) | (140u << 9));
         var duel = DemoDuel.FromPartialObservation(1, Enumerable.Repeat(inert, 7).ToArray(),
-            new Card?[5], new Card?[5], 8000, side1Deck: [inert]);
+            new Card?[5], [attacker, null, null, null, null], 8000, side1Deck: [inert]);
         var queue = duel.CreatePrimitiveActionQueue();
         var cpu = new CpuDuelController(1);
-        CpuAction[] actions = [CpuAction.Draw, CpuAction.BeginBattle, CpuAction.EndBattle, CpuAction.EndTurn,
+        CpuAction[] actions = [CpuAction.Draw, CpuAction.BeginBattle, CpuAction.Attack, CpuAction.EndBattle, CpuAction.EndTurn,
             CpuAction.Discard, CpuAction.Discard];
         foreach (var action in actions)
         {

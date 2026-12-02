@@ -942,3 +942,12 @@ invocar, atacar, trocar de fase, ativar e responder. Dependência: as janelas
 de resposta no formato final (C06), para que as decisões do replay tenham
 onde entrar. Status: `Planejado`, depois da unificação das janelas.
 
+### Battle Phase só com atacante (02/12/2026)
+
+`DemoDuel.CanBeginBattle` exige ao menos um monstro do jogador da vez que possa declarar ataque
+(face-up, em Ataque, sem trava de carta, custo pagável: `MayAttackInBattle`). A Main Phase 2 só se alcança
+saindo da Battle Phase, então sem atacante nenhuma das duas é oferecida (botões, CPU e console). Regra
+pedida pelo mantenedor; a evidência nativa do gate do botão ainda não foi extraída (conferir no replay).
+O teste do CPU passou a dar um atacante ao lado 1 e o de equipamento em batalha usa um defensor que
+não é Gearfried (1351 destrói o equipamento).
+

@@ -463,12 +463,19 @@ public sealed partial class DemoDuel
     }
     public bool CanDraw => !ActionsBlocked && AllowsTurnDraw;
     private bool AllowsTurnDraw => Phase == DemoPhase.Main && !battlePhaseEndedThisTurn && !drawn;
-    public bool CanBeginBattle => !ActionsBlocked && AllowsBattlePhaseChange(enterBattle: true);
+    /// <summary>The Battle Phase can be entered only when one of the active player's monsters could attack in it
+    /// (face-up, in Attack Position, not barred by a card, with its cost payable). Main Phase 2 is reachable
+    /// only from the Battle Phase, so without an attacker neither phase is offered.</summary>
+    public bool CanBeginBattle => !ActionsBlocked && AllowsBattlePhaseChange(enterBattle: true) &&
+        Enumerable.Range(0, 5).Any(MayAttackInBattle);
     public bool CanChangePosition(int zone) => !ActionsBlocked && Phase == DemoPhase.Main &&
         zone is >= 0 and < 5 && Monsters[ActivePlayer, zone] is { } card &&
         !IsManualPositionLocked(ActivePlayer, zone, card) &&
         !(MonsterFaceDown[ActivePlayer, zone] && SummonsLocked(ActivePlayer)); // Flip Summon
-    public bool CanAttack(int zone) => !ActionsBlocked && Phase == DemoPhase.Battle &&
+    public bool CanAttack(int zone) => !ActionsBlocked && Phase == DemoPhase.Battle && MayAttackInBattle(zone);
+
+    // Whether the monster could declare an attack in a Battle Phase, whatever the current phase.
+    private bool MayAttackInBattle(int zone) =>
         zone is >= 0 and < 5 && Monsters[ActivePlayer, zone] is { } attacker &&
         !DefensePosition[ActivePlayer, zone] && !MonsterFaceDown[ActivePlayer, zone] &&
         (!HasDeclaredAttack(ActivePlayer, zone) ||

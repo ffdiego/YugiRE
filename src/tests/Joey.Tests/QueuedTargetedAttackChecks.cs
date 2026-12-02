@@ -129,7 +129,7 @@ internal static class QueuedTargetedAttackChecks
         {
             int responder = 1 - side;
             var attacker = Monster(24, lethal ? 1800 : 1400, 1000);
-            var defender = Monster(1351, 1400, 1000);
+            var defender = Monster(1350, 1400, 1000); // not Gearfried (1351), which destroys equipment
             var duel = DemoDuel.FromPartialObservation(responder, [magePower],
                 side == 0 ? Slots(attacker, 2) : Slots(defender, 3),
                 side == 1 ? Slots(attacker, 2) : Slots(defender, 3), 8000,
