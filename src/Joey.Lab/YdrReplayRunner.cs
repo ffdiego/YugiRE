@@ -97,16 +97,6 @@ public static class YdrReplayRunner
         }
         bool KeysSynced(int e) => handKeys[e].Count == duel.HandFor(e).Count && deckKeys[e].Count == duel.DeckCount(e);
         var usedRandomKeys = new HashSet<int>();
-        var usedZoneRecords = new HashSet<int>();
-        // Ground Collapse: 008 (side, slot*256, 1) once per chosen zone, in the order picked.
-        duel.UseZoneChooser((chooser, legal, count) =>
-        {
-            var picks = Lookahead(30).Where(x => x.Op == 0x08 && x.A < 2 && x.C == 1 && (x.B & 0xFF) == 0 && x.B >> 8 < 5 && !usedZoneRecords.Contains(x.Index))
-                .Take(count).ToList();
-            if (picks.Count != count) return null;
-            foreach (var x in picks) usedZoneRecords.Add(x.Index);
-            return picks.Select(x => (Side: x.A ^ first, Slot: x.B >> 8)).ToList();
-        });
         var usedSeeds = new HashSet<int>();
         // A Deck (0x60) or hand (0xC6) shuffle is seeded with one 15-bit value, and the record carries it: feed them in record order.
         scripted.SeedProvider = () =>

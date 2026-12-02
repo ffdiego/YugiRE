@@ -332,12 +332,13 @@ public sealed partial class DemoDuel
                     return new(commands, opened => OpenCardChoice(source, choose.Chooser, options,
                         option => choose.CpuPreference(option.Monster!), choose.Optional,
                         picked => choose.Chosen = picked?.Monster, steps, after));
-                case ChooseMonsterZones chooseZones:
-                    chooseZones.Chosen = ChooseZones(chooseZones);
+                case BlockFreeMonsterZones blockFree when FindOnField(source) is { } blocker:
+                {
+                    var zones = Enumerable.Range(0, 5).Where(z => ZoneFree(blockFree.Side, z)).Take(blockFree.Count)
+                        .Select(z => (blockFree.Side, Slot: z)).ToArray();
+                    if (zones.Length > 0) commands.Add(new BlockZonesCommand(blocker.Side, blocker, zones));
                     continue;
-                case BlockMonsterZones blockZones when FindOnField(source) is { } blocker:
-                    commands.Add(new BlockZonesCommand(blocker.Side, blocker, blockZones.Zones.ToArray()));
-                    continue;
+                }
                 case ChooseSpellTrap chooseSpell:
                     var spellOptions = ChoiceOptions(chooseSpell);
                     if (spellOptions.Count == 0) { chooseSpell.Chosen = null; continue; }

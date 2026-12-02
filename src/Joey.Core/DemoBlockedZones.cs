@@ -18,22 +18,6 @@ public sealed partial class DemoDuel
         return false;
     }
 
-    /// <summary>Installs who picks the zones of a zone-choosing effect (a replay supplies the original's picks);
-    /// it gets the chooser, the legal zones and the count, and returns null to leave the choice to the duel.</summary>
-    public void UseZoneChooser(Func<int, IReadOnlyList<(int Side, int Slot)>, int, IReadOnlyList<(int Side, int Slot)>?>? chooser) => zoneChooser = chooser;
-
-    private IReadOnlyList<(int Side, int Slot)> ChooseZones(Joey.Cards.ChooseMonsterZones choose)
-    {
-        var legal = new List<(int Side, int Slot)>();
-        for (int side = 0; side < 2; side++)
-            for (int slot = 0; slot < 5; slot++)
-                if (ZoneFree(side, slot)) legal.Add((side, slot));
-        var picked = zoneChooser?.Invoke(choose.Chooser, legal, choose.Count);
-        if (picked is not null && picked.Count == choose.Count && picked.Distinct().Count() == picked.Count && picked.All(legal.Contains))
-            return picked;
-        return legal.OrderByDescending(zone => choose.CpuPreference(zone.Side, zone.Slot)).Take(choose.Count).ToArray();
-    }
-
     private CommandResult BlockZones(BlockZonesCommand command)
     {
         if (!TryResolveCardTarget(command.Source, out _, out var source))

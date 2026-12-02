@@ -277,16 +277,11 @@ public sealed record ReturnToDeck(FieldMonster Monster) : EffectStep
 /// </summary>
 public sealed record ExcavateUntilMonsters(int Side, int Monsters, Func<CardInfo, bool> SummonIf) : EffectStep;
 
-/// <summary>Pick <paramref name="Count"/> empty Monster Card Zones on either field (Ground Collapse). Until the App has a zone
-/// picker, the duel chooses by <paramref name="CpuPreference"/> unless a chooser was installed (<c>DemoDuel.UseZoneChooser</c>).</summary>
-public sealed record ChooseMonsterZones(int Chooser, int Count, Func<int, int, int> CpuPreference) : EffectStep
-{
-    public IReadOnlyList<(int Side, int Slot)> Chosen { get; internal set; } = [];
-}
+/// <summary>The first <paramref name="Count"/> empty Monster Card Zones of a side, in the order the game fills them for
+/// summons, cannot be used while the source stays face-up (Ground Collapse). Nobody picks them.</summary>
+public sealed record BlockFreeMonsterZones(int Side, int Count) : EffectStep;
 
 /// <summary>The given Monster Card Zones cannot be used while the source card stays face-up on the field.</summary>
-public sealed record BlockMonsterZones(IReadOnlyList<(int Side, int Slot)> Zones) : EffectStep;
-
 /// <summary>Shuffle the zones of a player's face-down monsters (native 0xAE); nothing happens with fewer than two.</summary>
 public sealed record ShuffleFaceDownMonsters(int Side) : EffectStep;
 

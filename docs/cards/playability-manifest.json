@@ -3264,9 +3264,9 @@
       "id": "spell.ground-collapse",
       "kind": "Spell",
       "mechanics": [
-        "Continuous: selects 2 empty Monster Card Zones (either field); while the card is face-up those zones cannot receive any monster (Normal/Set/Flip/Special Summon, token, control change, revival)"
+        "Continuous: the first 2 empty Monster Card Zones of the opponent (the order the game fills zones for summons; nobody chooses) cannot receive any monster while the card is face-up"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         1320
       ],
@@ -3275,7 +3275,7 @@
         "docs/plans/ACTIONS.md#a11"
       ],
       "limitations": [
-        "The App and the console have no zone picker: the duel takes the opponent's lowest free zones unless a chooser is installed (the replay runner supplies the original's picks, chainlink 444-451). Fusion and Ritual destination zones respect the block; the Lab edits do not."
+        "Per the maintainer the zones are not chosen. Unknown: behavior with 4 or 5 opponent monsters (here it needs 2 free zones to activate); matches the chainlink replay (opponent zones 0 and 1, records 444-451). Lab edits ignore the block."
       ]
     },
     {

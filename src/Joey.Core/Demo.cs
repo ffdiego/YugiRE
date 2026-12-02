@@ -89,7 +89,6 @@ public sealed partial class DemoDuel
     private readonly List<PendingDelayedRevival> delayedRevivals = [];
     // Monster Card Zones a face-up Spell keeps unusable (Ground Collapse): the card, side and slot.
     private readonly List<(Card Source, int Side, int Slot)> blockedZones = [];
-    private Func<int, IReadOnlyList<(int Side, int Slot)>, int, IReadOnlyList<(int Side, int Slot)>?>? zoneChooser;
     // Hand cards kept face-down outside the field (Lightforce Sword): owner, card, Standby Phase turn they come back.
     private readonly List<(int Owner, Card Card, int DueTurn)> setAsideCards = [];
     private readonly List<EffectDecisionResolution> effectDecisionHistory = [];
