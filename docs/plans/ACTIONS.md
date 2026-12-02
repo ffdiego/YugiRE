@@ -989,13 +989,15 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 
 | Replay | Chegou em (linhas comparadas) | Parou por |
 | --- | --- | --- |
-| esgota-cartas-2 | #460 (80) | Morphing Jar #2 (1163): depois do efeito o campo do motor mantém o 1163 virado e o slot 1 do original está livre; o Jar volta ao deck e a recolha de cartas difere (carta a revisar) |
-| exodia2 | #589 (112) | `battle begin` rejeitado: o 212 (Aqua Madoor, Set e virado por ataque) está em defesa no motor e ataca no original |
-| esgota-cartas | #276 (48) | o contrário: um Giant Rat recrutado (Special Summon, 0x70 c=1) está em ataque no motor; no original o ataque de Wingweaver não causa dano (31: 0,0,768), então o Rat estava em defesa. Os dois casos apontam para a posição de monstros virados/invocados por efeito: falta evidência (nenhum registro de mudança de posição no replay) |
-| replaycomrelinquishe | #153 (30) | 0x79 (6,1,2) fora de bloco (destruição de Winged Dragon) |
-| exodia | #174 (35) | **Lightforce Sword (964) sem classe**: armadilha ativada na janela depois da compra do oponente (0x91, 0E sim, 72) |
-| chainlink | #149 (27) | **Cyber Jar (1106) sem classe** |
-| jam, perdi-por-cartas | #25 (5) / #21 (5) | DNA Surgery / Solemn Wishes ativadas na janela depois da compra do oponente; o motor só oferece a janela por evento da própria carta (evidência do gate 00597A00 antes de alargar) |
+| chainlink | #368 (74) | monstro em Defesa que ataca no original (Alpha virado pela Swords, face-up Defesa). Mantenedor: parece bug do original, não é regra a copiar |
+| exodia2 | #589 (112) | idem: o Aqua Madoor em Defesa ataca |
+| esgota-cartas | #276 (48) | idem, ao contrário: o Giant Rat recrutado fica em Defesa e não toma dano |
+| replaycomrelinquishe | #183 (36) | mesmo padrão (dano no motor onde o original destrói em batalha) |
+| esgota-cartas-2 | #460 (80) | Morphing Jar #2: o campo do motor mantém o 1163 virado e o slot 1 do original está livre; recolha de cartas a revisar |
+| exodia | #299 (54) | zona de Spell/Trap: o original põe a carta no slot 0 e o motor no 2 (campo S/T diferente) |
+| jam, perdi-por-cartas | #25 (5) / #21 (5) | DNA Surgery (1145, exige trocar o tipo de todos os monstros + menu de tipo) e Solemn Wishes na janela depois da compra do oponente |
+
+Cartas feitas por pedido dos replays (02/12): Cyber Jar, Lightforce Sword (volta no Standby do 4º turno do oponente contando o da ativação: ativada em #171, volta em #305) e Spellbinding Circle (parcial). Novos mapeamentos: posição de Special Summon por decisão (0x70, 1 Ataque / 0x100 Defesa virada), pagamento de Revival Jam (043 com palavra final 0), descarte do End Phase (08E com a chave), Special Summon da mão banindo do cemitério (E6 carta,0,5 + 08E ×2 + 070), efeitos do End Phase (08B/079 depois do 055). As três paradas de posição acima não são regra: o monstro em Defesa que ataca é pulado como comportamento do original.
 
 Novos mapeamentos do executor (02/12): tributo (0x57 slot → `summon … tributos`, 0x95 ignorado), Flip Summon por `E6 (carta,0,3)` ou `AD (carta,0,0)`, Spell de campo da mão (CF slot 10), alvo de troca de controle (0x83: slot×256+lado), posição de Special Summon ligada ao 0x70 pela segunda palavra do DF, tributos no CE da projeção (as palavras do CE são as mesmas). Core: um monstro FLIP atacado registra 03C antes do dano e do FLIP (`SnapshotBattleRemovalCommand.RecordOnly`) e sai do campo depois (`DetachBattleRemovalCommand`), e o 07C ainda é registrado quando o próprio FLIP o tirou do campo (Morphing Jar #2).
 

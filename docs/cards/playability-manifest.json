@@ -3208,6 +3208,59 @@
       ]
     },
     {
+      "id": "monster.cyber-jar",
+      "kind": "Monster",
+      "mechanics": [
+        "FLIP: destroys every monster, then each player (turn player first) picks up 5 cards (no draw event); Level 4 or lower monsters are Special Summoned in Attack or face-down Defense (the player is asked), the rest go to the hand; both hands are shuffled"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1106
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/Flip/CyberJar.cs",
+        "docs/plans/ACTIONS.md#a11"
+      ],
+      "limitations": [
+        "Order and the pick-up cards of the chainlink replay (records 141-191) reproduce in the replay runner; the effect when the Jar is face-up (Flip Summon with Torrential) and a full field are untested. The App shows the picked cards like draws, without the native reveal."
+      ]
+    },
+    {
+      "id": "trap.lightforce-sword",
+      "kind": "Trap",
+      "mechanics": [
+        "Offered after the opponent's Draw Phase draw: 1 random card of the opponent's hand is kept face-down outside the field and returns to the hand in the Standby Phase of the opponent's 4th turn counted from the activation turn"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        964
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/LightforceSword.cs",
+        "docs/plans/ACTIONS.md#a11"
+      ],
+      "limitations": [
+        "The native prompt events that allow it (only the draw after the Draw Phase was seen) and the App presentation of the removed card are not modeled; the return turn follows the exodia replay (activation 171, return 305)."
+      ]
+    },
+    {
+      "id": "trap.spellbinding-circle",
+      "kind": "Trap",
+      "mechanics": [
+        "Offered when the opponent declares an attack: the attacker cannot attack while the card is face-up and the attack is negated"
+      ],
+      "status": "Partial",
+      "resourceIds": [
+        348
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/SpellbindingCircle.cs"
+      ],
+      "limitations": [
+        "The position lock and the destruction when the selected monster is destroyed are not modeled; the monster is the attacker (as in the exodia replay)."
+      ]
+    },
+    {
       "id": "spell.gravekeepers-servant",
       "kind": "Spell",
       "mechanics": [

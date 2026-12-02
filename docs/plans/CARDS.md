@@ -787,6 +787,7 @@ de ação.
 - Chosen One (02/12/2026): passo `PickAtRandom` (sorteio do motor, `effectRandom`) no lugar da escolha aleatória
   do oponente; sem menu para o oponente (hipótese).
 - Kotodama (02/12/2026): gatilho de invocação de monstro (`OnDuelEvent`) que destrói o novo e os gêmeos do mesmo turno.
+- Cyber Jar, Lightforce Sword e Spellbinding Circle (02/12/2026, pedidos pelos replays): passos `PickUpTopCard` (pegar sem comprar), `ShuffleHand` e `SetAsideRandomFromHand` (carta fora do campo até o 4º turno do oponente); DNA Surgery (1145) segue pendente: exige trocar o tipo de todos os monstros (regra transversal) e menu de tipo.
 - Swords of Revealing Light (02/12/2026): `RevealFaceUp(ActivateFlip)`, 3 turnos do oponente como o Steelcage.
 - Wall of Illusion e Gravekeeper's Servant (02/12/2026, achados pelo `ydr-replay`): gancho `OnAttacked` (efeito do defensor depois do dano) e `AttackDeckCost` (custo de ataque em cartas do deck). Cyber Jar (1106) e Torrential Tribute em resposta à invocação são as próximas cartas nomeadas pelos replays.
 - Custo de ataque: a execução da declaração não reconfere o custo já pago (antes, pagar o último

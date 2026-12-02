@@ -31,6 +31,7 @@ public static class YdrReplayRunner
         [0x51] = "Standby Phase marker (hypothesis)",
         [0x52] = "Main Phase 1 marker (hypothesis)",
         [0x02] = "end-of-turn cleanup preceding 03 (hypothesis)",
+        [0x8E] = "card moved between zones (key in the high byte); answers that use it consume it first, others are only notices here (hypothesis)",
         [0x91] = "player chose to activate a Set card at a prompt (always followed by 0E yes and the 72 of that card; declines are not recorded; hypothesis); the engine's own question is answered from the 72 that follows",
         [0x0E] = "response/chain prompt record (5,1,1 yes / 5,1,0 no, hypothesis)",
         [0x7F] = "marker right after the Main Phase 1 marker, before the player acts (hypothesis)",
@@ -179,6 +180,17 @@ public static class YdrReplayRunner
                         if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   position {d.Source.Name} -> {(rec70.C == 0x100 ? "defense" : "attack")} (#{rec70.Index})");
                         var posAnswer = session.Execute($"decision {d.Id} {(rec70.C == 0x100 ? "decline" : "accept")}");
                         if (!posAnswer.Success) { stop = $"Position answer rejected: {posAnswer.Message}"; return false; }
+                        answeredDecisions++;
+                        inEffect = true;
+                        continue;
+                    }
+                    if (d.Kind == EffectDecisionKind.PayLifePointsForRevival)
+                    {
+                        // Revival Jam: the player pays when a Life Points payment of that cost (043, last word 0) follows.
+                        bool pays = Lookahead().Any(x => x.Op == 0x43 && x.C == 0 && x.A == d.LifePointCost && (x.Side ^ first) == d.Owner);
+                        var payAnswer = session.Execute($"decision {d.Id} {(pays ? "accept" : "decline")}");
+                        if (!payAnswer.Success) { stop = $"Payment answer rejected: {payAnswer.Message}"; return false; }
+                        if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   revival payment {d.LifePointCost} -> {(pays ? "pay" : "decline")}");
                         answeredDecisions++;
                         inEffect = true;
                         continue;
@@ -354,7 +366,7 @@ public static class YdrReplayRunner
             var rec = r[cursor];
             if (rec.Flags != 0) { stop = $"Record {rec} carries unexplained flag bits."; break; }
             int op = rec.Op;
-            if (Ignored.ContainsKey(op) && !(op == 0xE6 && rec.B == 0 && rec.C == 3 && duel.Phase == DemoPhase.Main)) continue;
+            if (Ignored.ContainsKey(op) && !(op == 0xE6 && rec.B == 0 && rec.C is 3 or 5 && duel.Phase == DemoPhase.Main)) continue;
             switch (op)
             {
                 case 0x01: // turn start: the engine's Draw Phase action is the turn draw.
@@ -425,6 +437,30 @@ public static class YdrReplayRunner
                     if (!Issue(rec, "battle begin")) goto done;
                     inEffect = true;
                     continue;
+                case 0xE6 when rec.B == 0 && rec.C == 5 && duel.Phase == DemoPhase.Main:
+                {
+                    // Special Summon from the hand by banishing Graveyard cards (Soul of Purity and Light): the two 08E records before it
+                    // name the banished cards, 070 after it gives the slot (A>>8) and position.
+                    int sbSide = rec.Side ^ first;
+                    var banished = Enumerable.Range(Math.Max(0, cursor - 4), Math.Min(4, cursor)).Select(i => r[i])
+                        .Where(x => x.Op == 0x8E && KeyedResource(x.A) is not null).Select(x => KeyedResource(x.A)!.Value).ToList();
+                    var pos = Lookahead().Where(x => x.Op == 0x70).Cast<YdrRecord?>().FirstOrDefault();
+                    int handAt = Enumerable.Range(0, duel.HandFor(sbSide).Count).FirstOrDefault(i => duel.HandFor(sbSide)[i].Id == rec.A, -1);
+                    var graveyard = duel.Graveyard(sbSide);
+                    var used = new HashSet<int>();
+                    var graveIdx = new List<int>();
+                    foreach (var id in banished)
+                    {
+                        int gi = Enumerable.Range(0, graveyard.Count).FirstOrDefault(i => graveyard[i].Id == id && !used.Contains(i), -1);
+                        if (gi >= 0) { used.Add(gi); graveIdx.Add(gi); }
+                    }
+                    if (handAt < 0 || pos is not { } p70 || graveIdx.Count == 0 || graveIdx.Count != banished.Count)
+                    { stop = $"Special Summon by banishing ({rec}) is outside the mapped scope (hand {handAt}, banished {banished.Count}, found {graveIdx.Count})."; goto done; }
+                    usedPositions.Add(p70.Index);
+                    inEffect = true;
+                    if (!Issue(rec, $"summon-banish {handAt} {p70.A >> 8} {(p70.C == 0x100 ? "defense" : "attack")} {string.Join(' ', graveIdx)}")) goto done;
+                    continue;
+                }
                 case 0x8E when usedRandomKeys.Contains(rec.Index): continue; // the card an answer above already used
                 case 0x57 when rec.B == 0 && rec.C == 0 && rec.A < 5: pendingTributes.Add(rec.A); continue;
                 case 0x53 when inEffect: continue; // Battle Phase marker after 32
@@ -433,6 +469,7 @@ public static class YdrReplayRunner
                     inEffect = false;
                     if (duel.Phase == DemoPhase.Battle && !Issue(rec, "battle end")) goto done;
                     if (!Issue(rec, "turn end")) goto done;
+                    inEffect = true; // End Phase effects (a timed Spell destroyed after its last turn: 08B notice + 079) follow
                     if (duel.Phase == DemoPhase.End && !Issue(rec, "turn end", settle: false)) goto done; // second call advances the turn
                     continue;
                 // Results: never fed in, only compared.
