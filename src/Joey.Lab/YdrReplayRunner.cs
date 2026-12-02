@@ -31,7 +31,7 @@ public static class YdrReplayRunner
         [0x51] = "Standby Phase marker (hypothesis)",
         [0x52] = "Main Phase 1 marker (hypothesis)",
         [0x02] = "end-of-turn cleanup preceding 03 (hypothesis)",
-        [0x91] = "response window opened for the other player (marker, hypothesis); the engine's own question is answered from the 72 that follows",
+        [0x91] = "player chose to activate a Set card at a prompt (always followed by 0E yes and the 72 of that card; declines are not recorded; hypothesis); the engine's own question is answered from the 72 that follows",
         [0x0E] = "response/chain prompt record (5,1,1 yes / 5,1,0 no, hypothesis)",
         [0x7F] = "marker right after the Main Phase 1 marker, before the player acts (hypothesis)",
         [0x8B] = "notice after the End Phase marker, seen with a timed Spell on the field (hypothesis)",
