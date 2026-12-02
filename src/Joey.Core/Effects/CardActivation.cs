@@ -597,6 +597,9 @@ public sealed partial class DemoDuel
             case GainLifePoints gain:
                 plan.ChangeLifePoints(gain.Side, gain.Amount);
                 return plan.Commands;
+            case RedirectAttack redirect:
+                return TryCaptureCardTarget(redirect.Target.Side, DuelZone.Monster, redirect.Target.Slot, out var redirected)
+                    ? [new RedirectAttackCommand(ActivePlayer, redirected)] : [];
             case NegateCurrentAttack negate:
                 return [new NegateAttackCommand(ActivePlayer, negate.EndBattlePhase)];
             case Joey.Cards.Damage damage:

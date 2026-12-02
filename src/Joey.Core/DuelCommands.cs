@@ -234,6 +234,7 @@ internal static class DuelCommandValidation
                     Target(attackDefender, 1 - response.Side, DuelZone.Monster);
                 break;
             case NegateAttackCommand:
+            case RedirectAttackCommand:
                 break;
             case ShowChainLinksCommand show when show.Links.Count >= 2:
                 break;

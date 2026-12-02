@@ -617,6 +617,8 @@ public sealed partial class DemoDuel
                     return duel.OfferPhaseTraps(phaseOffer, followups);
                 case OfferAttackResponsesCommand offer:
                     return duel.OfferAttackResponses(offer, followups);
+                case RedirectAttackCommand redirect:
+                    return duel.RedirectAttack(redirect);
                 case NegateAttackCommand negate:
                     return duel.NegateAttack(negate, followups);
                 case ShowChainLinksCommand or ReleaseChainLinkCommand:

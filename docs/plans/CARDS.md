@@ -780,6 +780,10 @@ de ação.
   que controla a carta do efeito; `DemoDuel.currentEffectSide` vale durante a execução do comando e vai para
   `DuelEventView.EffectOfSide`. Fairy Guardian (`OnlySentByOpponentEffectThisTurn`, `SpellsSentByOpponentEffectThisTurn`)
   e Magic Thorn (descarte por efeito) usam. Caminhos fora de `RunSteps` não carimbam.
+- Shift (02/12/2026): passo `RedirectAttack` (comando `RedirectAttackCommand` na janela de resposta de ataque;
+  `DemoDuel.attackRedirect` troca o defensor antes do `ContinueAttackCommand`) e `AttackResponseTrap.RespondsToAttack`
+  como condição. Magic-Arm Shield (o atacante ataca um monstro do próprio lado) fica pendente: o planejamento
+  de batalha supõe defensor no lado oposto (`TargetedBattleStats`, `TryPlanTargetedAttack`, dano e remoção).
 - Custo de ataque: a execução da declaração não reconfere o custo já pago (antes, pagar o último
   outro monstro ou deixar PV abaixo do custo rejeitava o ataque).
 - Banir do campo: `Destroy`/`DestroySpellTrap` com `Banish` (sem evento de cemitério) e

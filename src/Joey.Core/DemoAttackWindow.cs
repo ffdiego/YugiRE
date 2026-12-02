@@ -18,10 +18,16 @@ internal sealed record ContinueAttackCommand(int Side, CardTarget Attacker, Card
 /// <summary>The attack in the current window does not resolve; optionally the Battle Phase ends.</summary>
 internal sealed record NegateAttackCommand(int Side, bool EndBattlePhase) : DuelCommand(Side);
 
+/// <summary>The attack in the current window now aims at <see cref="NewTarget"/>.</summary>
+internal sealed record RedirectAttackCommand(int Side, CardTarget NewTarget) : DuelCommand(Side);
+
 public sealed partial class DemoDuel
 {
     // Set by a NegateAttack step while an attack's response window is open.
     private bool attackNegated;
+
+    // Set by a RedirectAttack step: the monster the declared attack now aims at.
+    private CardTarget? attackRedirect;
 
     // AttackValue/DefenseValue already include the active field contribution.
     // Queue consistency only, not a card allowlist: every field card is a
@@ -50,7 +56,7 @@ public sealed partial class DemoDuel
 
     // The defender's Set Traps offered at an attack: attack-response classes and
     // plain Normal Traps whose own condition holds.
-    private IEnumerable<CardTarget> DefenderAttackOffers(int attacker)
+    private IEnumerable<CardTarget> DefenderAttackOffers(int attacker, AttackView? attack = null)
     {
         int side = 1 - attacker;
         if (TrapsCannotBeActivated(side)) yield break;
@@ -58,7 +64,8 @@ public sealed partial class DemoDuel
             if (Spells[side, slot] is { ClassCode: 21 } card && SpellFaceDown[side, slot] && spellSetTurn[side, slot] < Turn &&
                 CardRegistry.For(card.Id) switch
                 {
-                    AttackResponseTrap => true,
+                    AttackResponseTrap response => attack is null ||
+                        response.RespondsToAttack(ActivationContext(card, side), attack),
                     EventResponseTrap => false,
                     TrapCard plain => plain.CanActivate(ActivationContext(card, side)),
                     _ => false,
@@ -94,14 +101,17 @@ public sealed partial class DemoDuel
     private CommandResult OfferAttackResponses(OfferAttackResponsesCommand command, IActionCommandSink followups)
     {
         attackNegated = false;
+        attackRedirect = null;
+        CardTarget? Defender() => attackRedirect ?? command.Defender;
         // A negated attack, or one whose combatants are gone, closes the window.
-        IEnumerable<CardTarget> Offers() => attackNegated || DescribeQueuedAttack(command.Attacker, command.Defender) is null
-            ? [] : PlainTrapOffers(command.Side).Concat(DefenderAttackOffers(command.Side));
+        IEnumerable<CardTarget> Offers() => attackNegated || DescribeQueuedAttack(command.Attacker, Defender()) is null
+            ? [] : PlainTrapOffers(command.Side).Concat(DefenderAttackOffers(command.Side,
+                DescribeQueuedAttack(command.Attacker, Defender()) is { } now ? DescribeAttack(now) : null));
         // The attack as it stands when each card is activated, before it is paid:
         // a cost leaving the field must not change the values its effect reads.
         var atActivation = new Dictionary<Card, AttackView?>(ReferenceEqualityComparer.Instance);
         void Snapshot(Card card) => atActivation[card] =
-            DescribeQueuedAttack(command.Attacker, command.Defender) is { } attack ? DescribeAttack(attack) : null;
+            DescribeQueuedAttack(command.Attacker, Defender()) is { } attack ? DescribeAttack(attack) : null;
         IEnumerable<EffectStep> Steps(Card card, CardTarget at)
         {
             var ctx = ActivationContext(card, at.Side, at);
@@ -112,11 +122,19 @@ public sealed partial class DemoDuel
         {
             bool negated = attackNegated;
             attackNegated = false;
+            var defender = Defender();
+            attackRedirect = null;
             return negated ? new([]) :
-                new([new ContinueAttackCommand(command.Side, command.Attacker, command.Defender, command.PresentAs)]);
+                new([new ContinueAttackCommand(command.Side, command.Attacker, defender, command.PresentAs)]);
         }
         followups.ScheduleContinuation(start => AskEach(Offers, Steps, Resolve, [],
             new(ActivationPromptEvent.BattleDeclared, command.Side), Snapshot));
+        return new(CommandOutcome.Applied);
+    }
+
+    private CommandResult RedirectAttack(RedirectAttackCommand command)
+    {
+        attackRedirect = command.NewTarget;
         return new(CommandOutcome.Applied);
     }
 

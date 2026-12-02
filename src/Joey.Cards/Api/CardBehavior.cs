@@ -196,6 +196,9 @@ public abstract class AttackResponseTrap : TrapCard
 {
     public sealed override bool CanActivate(EffectContext ctx) => false;
 
+    /// <summary>Whether this Trap may answer this attack (its own condition; default: any attack).</summary>
+    public virtual bool RespondsToAttack(EffectContext ctx, AttackView attack) => true;
+
     public abstract IEnumerable<EffectStep> OnOpponentAttack(EffectContext ctx, AttackView attack);
 }
 

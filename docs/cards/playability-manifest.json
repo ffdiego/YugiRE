@@ -3115,6 +3115,27 @@
       ]
     },
     {
+      "id": "trap.shift",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "Attack response (AttackResponseTrap.RespondsToAttack: needs a monster target and another monster of the defender)",
+        "New step RedirectAttack: the declared attack aims at another monster on the defender's side; battle is calculated against it"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1317
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/Shift.cs",
+        "src/Joey.Core/DemoAttackWindow.cs",
+        "src/Joey.Core/Effects/CardActivation.cs"
+      ],
+      "limitations": [
+        "Battle attacks on a monster only: the Spell/Trap targeting part of the text has no window in the engine, and direct attacks have no target. Lab script on 2026-12-02 (attacked monster swapped; the other one battled); no native comparison."
+      ]
+    },
+    {
       "id": "equipment.mask-of-the-accursed",
       "kind": "Spell",
       "subtype": "Equip",

@@ -302,4 +302,8 @@ public sealed record GiveControl(FieldMonster Monster, int Side) : EffectStep;
 public sealed record DestroyAtEndOfTurn(FieldMonster Monster) : EffectStep;
 
 /// <summary>Negate the attack being declared (it does not resolve); optionally end the Battle Phase.</summary>
+/// <summary>The attack being answered now aims at <paramref name="Target"/> instead (Shift, Magic-Arm Shield).
+/// Only in an attack response; the battle is then calculated against the new target.</summary>
+public sealed record RedirectAttack(FieldMonster Target) : EffectStep;
+
 public sealed record NegateCurrentAttack(bool EndBattlePhase = false) : EffectStep;
