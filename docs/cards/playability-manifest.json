@@ -2961,6 +2961,26 @@
       ]
     },
     {
+      "id": "spell.last-will",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "mechanics": [
+        "Stays face-up for the turn it is played (StaysFaceUpAfterResolving)",
+        "When one of its owner's monsters is sent from the field to the Graveyard that turn: optional Special Summon of a Deck monster with ATK 1500 or less (position asked), Deck shuffled, card used up",
+        "Destroyed in its owner's End Phase if unused"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1054
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/LastWill.cs"
+      ],
+      "limitations": [
+        "The summon is offered once per activation (the card is used up after it). Lab script on 2026-12-01; no native comparison."
+      ]
+    },
+    {
       "id": "equipment.mask-of-the-accursed",
       "kind": "Spell",
       "subtype": "Equip",
