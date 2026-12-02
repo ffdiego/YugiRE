@@ -111,7 +111,18 @@ public sealed partial class DemoDuel
                 ? Monster(place.Side, zone, self) : null,
             PreviousLink = openChain?.PreviousLink(at),
             LinkedMonster = LinkedMonsterOf(card),
+            SelfFaceUpSinceTurn = FaceUpSince(card, at),
         };
+
+    // The turn a face-up Spell/Trap was first seen on the field (recorded the first time its context is built).
+    private int FaceUpSince(Card card, CardTarget? at)
+    {
+        if (at is not { Zone: DuelZone.SpellTrap } spot || !TryResolveCardTarget(spot, out int slot, out _) ||
+            SpellFaceDown[spot.Side, slot]) return 0;
+        if (Modifier<FaceUpSinceModifier>(card) is { } known) return known.Turn;
+        SetModifier(card, new FaceUpSinceModifier(Turn));
+        return Turn;
+    }
 
     // The monster an Equip Card on the field is linked to, when it is still there.
     private FieldMonster? LinkedMonsterOf(Card card)
@@ -1041,7 +1052,7 @@ public sealed partial class DemoDuel
             var effect = negated.Contains(index) ? Enumerable.Empty<EffectStep>().GetEnumerator()
                 : rest ?? (linkSteps[index]?.Invoke() ?? steps(card, link)).GetEnumerator();
             return duel.RunSteps(card, effect, () =>
-                !duel.GameOver && link.Zone != DuelZone.Monster && !card.IsContinuous &&
+                !duel.GameOver && link.Zone != DuelZone.Monster && !card.IsContinuous && !CardRegistry.For(card.Id).StaysFaceUpAfterResolving &&
                 duel.TryResolveCardTarget(link, out _, out _) && !duel.IsEquipmentSource(link)
                     ? new([new SendToGraveyardCommand(link.Side, link)], paid => Resolve(duel, index - 1))
                     : Resolve(duel, index - 1));

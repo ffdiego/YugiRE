@@ -39,6 +39,9 @@ public sealed record BattlePhaseEndDestructionModifier(int Turn) : CardModifier;
 /// <summary>The monster destroyed a monster in battle; <see cref="Token"/> comes in the End Phase.</summary>
 public sealed record BattleWinTokenModifier(ushort Token) : CardModifier;
 
+/// <summary>A Spell/Trap card has been face-up on the field since <see cref="Turn"/> (turn-counting cards).</summary>
+public sealed record FaceUpSinceModifier(int Turn) : CardModifier;
+
 /// <summary>The monster started its own effect in <see cref="Turn"/> (for "once per turn").</summary>
 public sealed record MonsterEffectUsedModifier(int Turn) : CardModifier;
 

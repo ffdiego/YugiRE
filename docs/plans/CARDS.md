@@ -767,6 +767,11 @@ de ação.
 - Mask of the Accursed (01/12/2026): equipamento sem bônus (`EquipmentEffects` 0/0); `PreventsAttack` pelo
   monstro ligado (`EffectContext.LinkedMonster`, agora preenchido também para cartas no campo) e 500 de dano
   na Standby do dono ao controlador do equipado. Roteiro scratch/c06-reborn/accursed.txt.
+- Ekibyo Drakmord e Nightmare's Steelcage (01/12/2026): contagem de turnos genérica. O Core grava
+  `FaceUpSinceModifier` na primeira vez que o contexto de uma Spell/Trap face-up é montado e
+  `EffectContext.TurnsOf(side)` conta os turnos do lado desde então. Ekibyo devolve a carta à mão e destrói
+  o equipado no fim do 2º turno do controlador; Steelcage (subtipo Normal no DAT) fica no campo por
+  `StaysFaceUpAfterResolving` e se destrói no fim do 2º turno do oponente. Roteiro scratch/c06-reborn/steelcage.txt.
 - Custo de ataque: a execução da declaração não reconfere o custo já pago (antes, pagar o último
   outro monstro ou deixar PV abaixo do custo rejeitava o ataque).
 - Banir do campo: `Destroy`/`DestroySpellTrap` com `Banish` (sem evento de cemitério) e

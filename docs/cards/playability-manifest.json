@@ -2804,6 +2804,48 @@
       ]
     },
     {
+      "id": "equipment.ekibyo-drakmord",
+      "kind": "Spell",
+      "subtype": "Equip",
+      "mechanics": [
+        "The equipped monster cannot attack",
+        "End of the 2nd turn of the equipped monster's controller (counted from when the card went face-up, that turn included if theirs): the card returns to its owner's hand and the monster is destroyed"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1548
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/EkibyoDrakmord.cs",
+        "src/Joey.Cards/Data/EquipmentEffects.cs",
+        "src/Joey.Core/Effects/CardActivation.cs"
+      ],
+      "limitations": [
+        "Turn count from the new EffectContext.TurnsOf/FaceUpSinceModifier. Lab script scratch/c06-reborn/steelcage.txt on 2026-12-01; no native comparison."
+      ]
+    },
+    {
+      "id": "spell.nightmares-steelcage",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "mechanics": [
+        "All monsters cannot attack while it is face-up",
+        "Destroyed at the end of the opponent's 2nd turn after activation",
+        "Stays on the field after resolving (CardBehavior.StaysFaceUpAfterResolving)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1230
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/NightmaresSteelcage.cs",
+        "src/Joey.Core/Effects/CardActivation.cs"
+      ],
+      "limitations": [
+        "Own turns in between also have the attack lock (hypothesis from the text). Lab script scratch/c06-reborn/steelcage.txt on 2026-12-01; no native comparison."
+      ]
+    },
+    {
       "id": "equipment.mask-of-the-accursed",
       "kind": "Spell",
       "subtype": "Equip",

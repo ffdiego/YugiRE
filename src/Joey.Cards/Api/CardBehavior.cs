@@ -9,6 +9,10 @@ public abstract class CardBehavior
     /// <summary>This card was just sent to its owner's Graveyard.</summary>
     public virtual IEnumerable<EffectStep> OnSentToGraveyard(EffectContext ctx) => [];
 
+    /// <summary>A Normal Spell/Trap (DAT subtype) whose text keeps it on the field after it resolves
+    /// (Nightmare's Steelcage); its own hooks then end it. Continuous cards stay without this.</summary>
+    public virtual bool StaysFaceUpAfterResolving => false;
+
     /// <summary>Whether the card may be activated now (its own condition, not timing).</summary>
     public virtual bool CanActivate(EffectContext ctx) => false;
 

@@ -603,6 +603,7 @@ public sealed partial class DemoDuel
         if (Spells[owner, zone] is Card leaving)
         {
             RemoveModifiers(modifier => ReferenceEquals(modifier.Source, leaving));
+            modifiers.Remove(leaving);
             if (!SpellFaceDown[owner, zone] && Overrides(leaving, nameof(CardBehavior.OnLeftField)))
                 leftField.Add((leaving, owner, leavingLinkedMonster, destroyingSpellTrap));
         }
