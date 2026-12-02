@@ -693,7 +693,7 @@ public sealed partial class DemoDuel
         if (Monsters[p, z] is not Card monster) return default;
         // This sandbox uses DAT attributes. Field, equipment and aura contributions
         // are recalculated on demand before the final clamp.
-        var stats = new NativeAiStats((ushort)monster.Index, (byte)monster.ClassCode,
+        var stats = new NativeAiStats((ushort)monster.Index, (byte)(MonsterFaceDown[p, z] ? monster.ClassCode : EffectiveMonsterType(p, monster)),
             (byte)(monster.Properties >> 29), monster.Attack, monster.Defense);
         if (MonsterFaceDown[p, z]) return stats; // Native calculation returns before equipment deltas.
         var sum = CountedMonsterAttributes(p, monster.Id);

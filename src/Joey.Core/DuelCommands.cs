@@ -54,6 +54,8 @@ internal sealed record SnapshotBattleRemovalCommand(int Side, CardTarget Target,
     public bool RecordOnly { get; init; }
 }
 internal sealed record DetachBattleRemovalCommand(int Side, CardTarget Target, int Role) : DuelCommand(Side);
+/// <summary>Drill Bug: take 1 Parasite Paracide from the Deck, shuffle the Deck and put it face-down on top.</summary>
+internal sealed record ResolveBattleParasiteSearchCommand(int Side) : DuelCommand(Side);
 internal sealed record ResolveBattleDamageDrawCommand(int Side, BattleDamageEffectIntent Intent) : DuelCommand(Side);
 internal sealed record ResolveBattleDamageDiscardCommand(int Side, int DamagedSide) : DuelCommand(Side);
 internal sealed record FinishBattleDamageDrawCommand(int Side, BattleDamageEffectIntent Intent, int Drawn) : DuelCommand(Side);
@@ -152,6 +154,8 @@ public sealed record ShuffleFieldCommand(int Side) : DuelCommand(Side);
 public sealed record MoveToHandCommand(int Side, CardTarget Source) : DuelCommand(Side);
 public sealed record ReturnToDeckCommand(int Side, CardTarget Target) : DuelCommand(Side), ICardRemovalCommand
 {
+    /// <summary>The monster goes to the other player's Deck (Parasite Paracide).</summary>
+    public bool ToOpponentDeck { get; init; }
     public RemovalCause Cause => RemovalCause.ReturnToDeck;
 }
 public sealed record ReturnToHandCommand(int Side, CardTarget Target) : DuelCommand(Side), ICardRemovalCommand
@@ -243,6 +247,8 @@ internal static class DuelCommandValidation
                 die.Result.Index is >= 1 and <= 6:
                 break;
             case ResolveBattleDamageDiscardCommand discard when discard.DamagedSide == 1 - discard.Side:
+                break;
+            case ResolveBattleParasiteSearchCommand:
                 break;
             case ResolveBattleDamageDrawCommand battleDraw when IsValidBattleDamageDraw(battleDraw.Intent, battleDraw.Side):
             case FinishBattleDamageDrawCommand finishDraw when IsValidBattleDamageDraw(finishDraw.Intent, finishDraw.Side) &&

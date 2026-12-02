@@ -352,6 +352,8 @@ public sealed partial class DemoDuel
                 return ResolveBattleDamageDraw(battleDraw, followups);
             if (command is ResolveBattleDamageDiscardCommand battleDiscard)
                 return ResolveBattleDamageDiscard(battleDiscard, followups);
+            if (command is ResolveBattleParasiteSearchCommand parasiteSearch)
+                return ResolveBattleParasiteSearch(parasiteSearch);
             if (command is FinishBattleDamageDrawCommand finishBattleDraw)
                 return FinishBattleDamageDraw(finishBattleDraw);
             if (command is ContinueAttackCommand continueAttack)
@@ -519,6 +521,7 @@ public sealed partial class DemoDuel
                         return new(CommandOutcome.Applied, "Empty deck: player loses (sandbox policy).");
                     }
                     duel.DrawToHand(draw.Side, checkExodia: !resolvingCardDestructionDraws && !DeferHandManipulationExodia);
+                    duel.OfferDrawnCardEffect(draw.Side, followups);
                     return new(CommandOutcome.Applied);
                 case DamageCommand damage:
                     duel.ChangeLife(damage.Side, -damage.Amount, damage.DeferDuelResult);
@@ -698,7 +701,7 @@ public sealed partial class DemoDuel
                     return ShuffleFaceDownMonsters(shuffleField.Side);
                 case ReturnToDeckCommand returnDeck:
                     return returnDeck.Target.Zone == DuelZone.Hand
-                        ? ReturnHandToDeck(returnDeck.Target) : ReturnMonsterToDeck(returnDeck.Target);
+                        ? ReturnHandToDeck(returnDeck.Target) : ReturnMonsterToDeck(returnDeck.Target, returnDeck.ToOpponentDeck);
                 case ReturnToHandCommand bounce:
                     if (duel.queuedEndReturn == bounce.Target)
                     {
@@ -1315,12 +1318,12 @@ public sealed partial class DemoDuel
         }
 
         // A card class's ReturnToDeck step; its equipment links were planned with it.
-        private CommandResult ReturnMonsterToDeck(CardTarget target)
+        private CommandResult ReturnMonsterToDeck(CardTarget target, bool toOpponentDeck = false)
         {
             if (!duel.TryResolveCardTarget(target, out int slot, out var card))
                 return new(CommandOutcome.Skipped, "The monster is no longer on the field.");
             duel.ClearMonsterSlot(target.Side, slot, removeEquipment: false);
-            int owner = duel.OwnerOr(card, target.Side);
+            int owner = toOpponentDeck ? 1 - target.Side : duel.OwnerOr(card, target.Side);
             if (FusionRules.IsFusionMonster(card)) duel.fusionDecks[owner].Add(card);
             else duel.decks[owner].Enqueue(card);
             return new(CommandOutcome.Applied);

@@ -270,6 +270,8 @@ public sealed record DrawAndDiscard(int Side, int Count, Func<CardInfo, bool> Di
 /// <see cref="ToMainDeck"/> are known as soon as the step is yielded.</summary>
 public sealed record ReturnToDeck(FieldMonster Monster) : EffectStep
 {
+    /// <summary>Put it in the other player's Deck instead (Parasite Paracide).</summary>
+    public bool ToOpponentDeck { get; init; }
     public int Owner { get; internal set; }
     public bool ToMainDeck { get; internal set; }
 }
@@ -302,6 +304,10 @@ public sealed record DestroyHandMonsters(int Side, int MinAttack) : EffectStep;
 /// <summary>For that player's next <paramref name="Turns"/> turns, every card drawn is checked and a monster with ATK of at least
 /// <paramref name="MinAttack"/> is destroyed; the hand is shuffled after each check (Crush Card).</summary>
 public sealed record WatchDraws(int Side, int Turns, int MinAttack) : EffectStep;
+
+/// <summary>The chooser picks a Monster Type for the source card (DNA Surgery); its <see cref="FieldRule.TreatMonstersAsType"/> uses it.
+/// Until the App has a Type menu the duel picks one unless a chooser was installed (<c>DemoDuel.UseTypeChooser</c>).</summary>
+public sealed record ChooseFieldMonsterType(int Chooser) : EffectStep;
 
 /// <summary>Shuffle the zones of a player's face-down monsters (native 0xAE); nothing happens with fewer than two.</summary>
 public sealed record ShuffleFaceDownMonsters(int Side) : EffectStep;

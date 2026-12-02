@@ -28,6 +28,10 @@ public abstract class CardBehavior
     /// </summary>
     public virtual IEnumerable<EffectStep> OnStandbyPhase(EffectContext ctx) => [];
 
+    /// <summary>This card was just drawn (<see cref="EffectContext.Owner"/> is the player who drew it): an effect that happens at once
+    /// (Parasite Paracide).</summary>
+    public virtual IEnumerable<EffectStep> OnDrawn(EffectContext ctx) => [];
+
     /// <summary>
     /// An End Phase begins (either player's: see <c>ctx.Board.ActivePlayer</c>) while this card is
     /// face-up on the field; it acts before the rest of the turn end.

@@ -43,7 +43,7 @@ public sealed partial class DemoDuel
             return false;
         return FieldRuleSources().Where(SourceInEffect).Any(source => source.Behavior.FieldRules.Any(effect =>
             effect.Rule == FieldRule.ShieldTypeFromTargeting && Affects(effect, source.Owner, side) &&
-            effect.MonsterType == monster.ClassCode));
+            effect.MonsterType == EffectiveMonsterType(side, monster)));
     }
 
     /// <summary>Traps cannot be activated by <paramref name="side"/>.</summary>

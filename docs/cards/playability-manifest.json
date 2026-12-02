@@ -3349,6 +3349,59 @@
       ]
     },
     {
+      "id": "trap.dna-surgery",
+      "kind": "Trap",
+      "mechanics": [
+        "Offered after the opponent's Draw Phase draw; the player selects a Monster Type and while it stays face-up every face-up monster is treated as that Type (field spells, Insect Barrier and the type shield see it)"
+      ],
+      "status": "Partial",
+      "resourceIds": [
+        1145
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/DnaSurgery.cs",
+        "src/Joey.Core/DemoMonsterTypes.cs"
+      ],
+      "limitations": [
+        "The App has no Type menu: without a chooser the duel takes the most common Type on the field (the replay runner supplies the original's pick, jam 23-27). Other ClassCode checks in the engine (Kinetic Soldier, Toon rules) still read the printed Type."
+      ]
+    },
+    {
+      "id": "monster.parasite-paracide",
+      "kind": "Monster",
+      "mechanics": [
+        "FLIP: goes face-up into the opponent's Deck and the Deck is shuffled; when its new owner draws it, it is Special Summoned on that player's field in face-up Defense and deals 1000 damage to them; while face-up, that side's face-up monsters are treated as Insect"
+      ],
+      "status": "Partial",
+      "resourceIds": [
+        762
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/Flip/ParasiteParacide.cs",
+        "src/Joey.Core/DemoDrawnCardEffects.cs"
+      ],
+      "limitations": [
+        "The card is not shown face-up in the Deck; no native comparison (no replay draws it). New hook CardBehavior.OnDrawn."
+      ]
+    },
+    {
+      "id": "monster.drill-bug",
+      "kind": "Monster",
+      "mechanics": [
+        "After it inflicts battle damage, 1 Parasite Paracide moves from its controller's Deck to the top of the Deck after the Deck is shuffled"
+      ],
+      "status": "Partial",
+      "resourceIds": [
+        1328
+      ],
+      "evidence": [
+        "src/Joey.Core/DemoQueuedBattleDamageEffects.cs"
+      ],
+      "limitations": [
+        "The 'you may' is taken as yes without asking; only the queued battle path."
+      ]
+    },
+    {
       "id": "spell.gravekeepers-servant",
       "kind": "Spell",
       "mechanics": [

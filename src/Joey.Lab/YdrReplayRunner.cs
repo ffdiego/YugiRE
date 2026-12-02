@@ -106,6 +106,15 @@ public static class YdrReplayRunner
         }
         bool KeysSynced(int e) => handKeys[e].Count == duel.HandFor(e).Count && deckKeys[e].Count == duel.DeckCount(e);
         var usedRandomKeys = new HashSet<int>();
+        var usedTypeRecords = new HashSet<int>();
+        // DNA Surgery: 088 (5, Type, 0) carries the Type the player chose in the menu.
+        duel.UseTypeChooser(_ =>
+        {
+            var menu = Lookahead(12).Where(x => x.Op == 0x88 && x.B is >= 1 and <= 20 && x.C == 0 && !usedTypeRecords.Contains(x.Index)).Cast<YdrRecord?>().FirstOrDefault();
+            if (menu is not { } m) return null;
+            usedTypeRecords.Add(m.Index);
+            return m.B;
+        });
         var usedSeeds = new HashSet<int>();
         // A Deck (0x60) or hand (0xC6) shuffle is seeded with one 15-bit value, and the record carries it: feed them in record order.
         scripted.SeedProvider = () =>

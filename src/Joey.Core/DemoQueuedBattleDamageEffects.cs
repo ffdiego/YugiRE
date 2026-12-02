@@ -13,6 +13,7 @@ public sealed partial class DemoDuel
         DuelCommand? effect = BattleDamageEffectRules.AfterBattleDamage(source.Id, controller, 1 - controller, amount, false) switch
         {
             { Kind: BattleDamageEffectKind.Draw } draw => new ResolveBattleDamageDrawCommand(controller, draw),
+            { Kind: BattleDamageEffectKind.SearchParasite } search => new ResolveBattleParasiteSearchCommand(search.Controller),
             { Kind: BattleDamageEffectKind.RandomDiscard } discard =>
                 new ResolveBattleDamageDiscardCommand(controller, discard.AffectedSide),
             _ => null
@@ -30,6 +31,24 @@ public sealed partial class DemoDuel
     private sealed partial class PrimitiveActionExecutor
     {
         private FinishBattleDamageDrawCommand? pendingBattleDrawFinish;
+
+        // Drill Bug: the Paracide goes from the Deck to the top of it after the shuffle (the "you may" is taken as yes for now).
+        private CommandResult ResolveBattleParasiteSearch(ResolveBattleParasiteSearchCommand command)
+        {
+            const ushort ParasiteParacide = 762;
+            var deck = duel.decks[command.Side].ToList();
+            int at = deck.FindIndex(card => card.Id == ParasiteParacide);
+            if (at < 0) return new(CommandOutcome.Applied, "No Parasite Paracide in the Deck.");
+            var paracide = deck[at];
+            deck.RemoveAt(at);
+            var rest = deck.ToArray();
+            DemoDuel.ShuffleLikeNative(rest, duel.NextShuffleSeed());
+            duel.decks[command.Side].Clear();
+            duel.decks[command.Side].Enqueue(paracide);
+            foreach (var card in rest) duel.decks[command.Side].Enqueue(card);
+            duel.DeckShuffled?.Invoke(command.Side);
+            return new(CommandOutcome.Applied);
+        }
 
         private CommandResult ResolveBattleDamageDiscard(ResolveBattleDamageDiscardCommand command,
             IActionCommandSink followups)

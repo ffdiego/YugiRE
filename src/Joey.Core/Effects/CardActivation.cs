@@ -89,7 +89,8 @@ public sealed partial class DemoDuel
     }
 
     private FieldMonster Monster(int side, int slot, Card monster) =>
-        new(side, slot, CardEffects.Info(monster), MonsterFaceDown[side, slot], DefensePosition[side, slot],
+        new(side, slot, MonsterFaceDown[side, slot] ? CardEffects.Info(monster) : CardEffects.Info(monster) with { MonsterType = EffectiveMonsterType(side, monster) },
+            MonsterFaceDown[side, slot], DefensePosition[side, slot],
             AttackValue(side, slot), DefenseValue(side, slot))
         {
             Shielded = TargetShielded(side, slot),
@@ -355,6 +356,9 @@ public sealed partial class DemoDuel
                     drawWatches.Add((watch.Side, first, first + 2 * (watch.Turns - 1), watch.MinAttack));
                     continue;
                 }
+                case ChooseFieldMonsterType chooseType:
+                    SetModifier(source, new ChosenTypeModifier(ChooseMonsterType(chooseType)));
+                    continue;
                 case SummonSameNameFromDeck sameName:
                 {
                     int copyAt = decks[sameName.Side].Select((card, i) => (card, i)).FirstOrDefault(pair => pair.card.Id == sameName.ResourceId, (null!, -1)).Item2;
@@ -607,9 +611,9 @@ public sealed partial class DemoDuel
                     !TryCaptureCardTarget(back.Monster.Side, DuelZone.Monster, back.Monster.Slot, out var returning) ||
                     !TryPlanRemovalLinks(back.Monster.Side, back.Monster.Slot, out var links, toGraveyard: false))
                     return null;
-                back.Owner = OwnerOr(monster, back.Monster.Side);
+                back.Owner = back.ToOpponentDeck ? 1 - back.Monster.Side : OwnerOr(monster, back.Monster.Side);
                 back.ToMainDeck = !FusionRules.IsFusionMonster(monster);
-                return new([new ReturnToDeckCommand(back.Monster.Side, returning), .. links], resume);
+                return new([new ReturnToDeckCommand(back.Monster.Side, returning) { ToOpponentDeck = back.ToOpponentDeck }, .. links], resume);
             case PickUpTopCard pickUp:
             {
                 if (decks[pickUp.Side].Count == 0) return new([], resume);

@@ -25,6 +25,9 @@ public enum FieldRule
     NegateEquipEffects,
     /// <summary>Every card sent to a Graveyard is removed from play instead (Banisher of the Light).</summary>
     BanishInsteadOfGraveyard,
+    /// <summary>Face-up monsters on the affected side are treated as <see cref="FieldRuleEffect.MonsterType"/> (Parasite Paracide: Insect);
+    /// with MonsterType 0 the type is the one the controller chose when the card was activated (DNA Surgery).</summary>
+    TreatMonstersAsType,
 }
 
 /// <summary>Which players a field rule applies to, seen from the card's controller.</summary>

@@ -24,6 +24,9 @@ public sealed record HalvedAttackModifier(Card From) : CardModifier
 /// <summary>ATK/DEF change, either until the end of the turn or while on the field.</summary>
 public sealed record StatModifier(int Attack, int Defense, bool UntilEndOfTurn) : CardModifier;
 
+/// <summary>The Monster Type the controller chose for this card's rule (DNA Surgery).</summary>
+public sealed record ChosenTypeModifier(int Type) : CardModifier;
+
 /// <summary>Manual position changes are refused through the given turn.</summary>
 public sealed record PositionLockModifier(int ThroughTurn) : CardModifier;
 

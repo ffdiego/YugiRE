@@ -19,6 +19,9 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     /// <summary>For <see cref="EffectMonster.OnAttacked"/>: the monster that attacked this card.</summary>
     public FieldMonster? BattleAttacker { get; init; }
 
+    /// <summary>For <see cref="CardBehavior.OnDrawn"/>: the card just drawn, in its owner's hand.</summary>
+    public ZoneCard? SelfInHand { get; init; }
+
     /// <summary>This card on the field (FLIP and summon effects), when it is there.</summary>
     public FieldMonster? SelfOnField { get; init; }
 
@@ -60,6 +63,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public SetAsideRandomFromHand SetAsideRandomFromHand(int side, int returnOnTurn) => new(side, returnOnTurn);
     public ReturnHandCardToDeck ReturnHandCardToDeck(ZoneCard card) => new(card);
     public ReturnToDeck ReturnToDeck(FieldMonster monster) => new(monster);
+    public ReturnToDeck ReturnToOpponentDeck(FieldMonster monster) => new(monster) { ToOpponentDeck = true };
     public PreventAttack PreventAttack(FieldMonster target, bool whileSourceFaceUp = false) => new(target, whileSourceFaceUp);
     public HalveAttack HalveAttack(FieldMonster target) => new(target);
 
