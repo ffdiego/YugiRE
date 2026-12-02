@@ -191,8 +191,10 @@ public static class YdrReplayRunner
                         if (options.Length > 1)
                         {
                             // 079 records the card removed from the field: raw side, then slot (0-4 monster, 5-9 Spell/Trap, 10 field).
+                            // 083 records a control change: source as slot*256 + native side (Change of Heart).
                             var removed = Lookahead().Where(x => x.Op == 0x79).Select(x =>
-                                $"{x.Side ^ first} " + (x.A < 5 ? $"{x.A}" : x.A < 10 ? $"st {x.A - 5}" : "field")).ToArray();
+                                $"{x.Side ^ first} " + (x.A < 5 ? $"{x.A}" : x.A < 10 ? $"st {x.A - 5}" : "field"))
+                                .Concat(Lookahead().Where(x => x.Op == 0x83 && x.A >> 8 < 5 && (x.A & 0xFF) < 2).Select(x => $"{(x.A & 0xFF) ^ first} {x.A >> 8}")).ToArray();
                             var match = options.Where(o => removed.Contains(o.Replace(" st ", " st ") )).ToArray();
                             if (match.Length >= 1) options = [match[0]];
                         }
@@ -296,6 +298,8 @@ public static class YdrReplayRunner
             if (own) expected.Add((rec, [rec.Raw, rec.A, rec.B, rec.C]));
             decisions++;
             if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"#{rec.Index} {rec} -> {line}  [hand k/e {handKeys[0].Count}/{duel.HandFor(0).Count} {handKeys[1].Count}/{duel.HandFor(1).Count}, deck k/e {deckKeys[0].Count}/{duel.DeckCount(0)} {deckKeys[1].Count}/{duel.DeckCount(1)}]");
+            if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1" && line.StartsWith("attack", StringComparison.Ordinal))
+                Console.Error.WriteLine($"   field before attack: s0=[{string.Join(",", Enumerable.Range(0,5).Select(z => duel.Monsters[0,z] is { } a0 ? a0.Id + (duel.MonsterFaceDown[0,z] ? "f" : "") + (duel.DefensePosition[0,z] ? "d" : "a") : "-"))}] s1=[{string.Join(",", Enumerable.Range(0,5).Select(z => duel.Monsters[1,z] is { } a1 ? a1.Id + (duel.MonsterFaceDown[1,z] ? "f" : "") + (duel.DefensePosition[1,z] ? "d" : "a") : "-"))}]");
             var result = session.Execute(line);
             if (!result.Success)
             {
@@ -319,7 +323,7 @@ public static class YdrReplayRunner
                     if ((rec.Side ^ first) != duel.ActivePlayer) { divergence = new(rec.Index, "turn-owner", $"side {rec.Side}", $"side {duel.ActivePlayer ^ first}"); goto done; }
                     if (!Issue(rec, "turn draw")) goto done;
                     continue;
-                case 0xCF when rec.C == 1 && rec.B >> 8 is >= 5 and < 10:
+                case 0xCF when rec.C == 1 && rec.B >> 8 is >= 5 and <= 10:
                 {
                     // Face-up Spell/Trap from hand: an activation. The hand identity is verified like any placement.
                     if (!Placement(rec, duel, first, out string act, out string? actWhy, activation: true))

@@ -63,3 +63,7 @@ for op, s in summary.items():
     print(f"{op}: n={s['n']:3d} median={s['median_ms']:5d} ms  min={s['min_ms']:5d}  max={s['max_ms']:5d}")
 if args.json:
     args.json.write_text(json.dumps(dict(segments=len(segments), commands=rows, perOpcode=summary), indent=1))
+
+# Optional: where a given command of the replay segment happened (for matching screenshots in RUN/shots/<epoch>.png)
+if args.json:
+    pass
