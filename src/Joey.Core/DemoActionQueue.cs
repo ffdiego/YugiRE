@@ -1265,14 +1265,15 @@ public sealed partial class DemoDuel
                 duel.FinishManualPosition(change, out var message);
                 return new(CommandOutcome.Applied, message);
             }
-            // The summon response window (e.g. Trap Hole) comes first; the FLIP effect
-            // then resolves only if the monster is still face-up on the field.
+            // The summon response window (e.g. Trap Hole) comes first. The FLIP effect is chain link 1 and still
+            // resolves when the response destroyed its monster (esgota-cartas-2 records 53-65: Torrential Tribute
+            // resolves as link 2, then Needle Worm's FLIP still discards 5 cards).
             var steps = flipper.OnFlip(duel.FieldContext(card, side, slot)).GetEnumerator();
             duel.FinishManualPosition(change, out var flipMessage);
             duel.OfferRaisedEvents(followups);
             var flipped = position.Target;
             followups.ScheduleContinuation(next => duel.GameOver || duel.FlipEffectsNegated ||
-                !duel.TryResolveCardTarget(flipped, out int at, out _) || duel.MonsterFaceDown[flipped.Side, at]
+                duel.TryResolveCardTarget(flipped, out int at, out _) && duel.MonsterFaceDown[flipped.Side, at]
                     ? new([]) : duel.RunSteps(card, steps));
             return new(CommandOutcome.Applied, flipMessage);
         }

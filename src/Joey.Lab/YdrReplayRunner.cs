@@ -44,7 +44,7 @@ public static class YdrReplayRunner
     {
         var byId = catalog.GroupBy(c => c.Id).ToDictionary(g => g.Key, g => g.First());
         foreach (var wanted in (Environment.GetEnvironmentVariable("YDR_CARD") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
-            if (ushort.TryParse(wanted, out var wid) && byId.TryGetValue(wid, out var wc)) Console.Error.WriteLine($"card {wid}: {wc.Name} :: {wc.Description}");
+            if (ushort.TryParse(wanted, out var wid) && byId.TryGetValue(wid, out var wc)) Console.Error.WriteLine($"card {wid}: index {wc.Index} props {wc.Properties:X8} {wc.Name} :: {wc.Description}");
         var unmapped = new SortedDictionary<string, int>();
         var skippedInEffects = new SortedDictionary<string, int>();
         int answeredDecisions = 0, answeredSelections = 0;
@@ -331,7 +331,7 @@ public static class YdrReplayRunner
                     {
                         if (why is not null && reshuffledAt[rec.Side ^ first] is { } shuffleRecord && why.StartsWith("hand[", StringComparison.Ordinal))
                             stop = $"Hand differs after the engine reshuffled that Deck for the effect at record {shuffleRecord} (the original's shuffle result is not available): {why}";
-                        else if (why is not null) { divergence = new(rec.Index, "placement", rec.ToString(), why); } else stop = $"Placement {rec} is outside the mapped scope."; goto done; }
+                        else if (why is not null) { divergence = new(rec.Index, "placement", rec.ToString(), why + $"; mirrored keys [{string.Join(",", handKeys[rec.Side ^ first])}]"); } else stop = $"Placement {rec} is outside the mapped scope."; goto done; }
                     int placedSide = rec.Side ^ first, placedAt = rec.B & 0xFF;
                     bool keyed = KeysSynced(placedSide);
                     if (keyed && placedAt < handKeys[placedSide].Count) handKeys[placedSide].RemoveAt(placedAt);

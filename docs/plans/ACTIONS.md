@@ -978,6 +978,7 @@ mapa são pulados e contados (`skippedInEffects`); fora dele continuam parando a
 pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o replay antes de toda colocação (abertura reconstruída bate nos 8).
 
 **Mudanças no Core achadas por replay (evidência: registros):**
+- Efeito FLIP de Flip Summon é o elo 1 da corrente e resolve mesmo se a resposta (Torrential Tribute, elo 2) destruiu o monstro antes (esgota-cartas-2 53–65: depois do Torrential, 0x62 manda 5 cartas ao cemitério). O motor descartava o efeito se o monstro saísse do campo; corrigido em `ResolvePosition`.
 - Ordem da batalha: o replay tem 031 → 03C → 043 → 07C (chainlink 70–74). O código fazia 043 antes de 03C, contra o contrato A05.8 ("3C antes do
   dano"); corrigido em `QueuePlainBattleOutcome` e o teste A05.8 agora exige o snapshot antes do LP e o LP antes do 07C final. **A apresentação
   do App depende dessa ordem e não foi revista: conferir visualmente um ataque com dano e destruição.**
@@ -989,7 +990,7 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 | Replay | Chegou em (linhas comparadas) | Parou por |
 | --- | --- | --- |
 | chainlink | #149 (27) | **Cyber Jar (1106) sem classe**: o replay mostra a destruição por efeito sem 07C; o motor destrói o defensor em batalha (finding de carta) |
-| esgota-cartas-2 | #77 (13) | efeito de Standby do Sinister Serpent (0x72 fora de bloco, #77) ainda sem mapa. O Torrential Tribute depois do Change of Heart **não era bug**: o mantenedor deu Flip Summon no Needle Worm roubado (0xAD, artigo (carta,0,0) na Main Phase = `flip SLOT`), o que é invocação e o motor já oferece a janela |
+| esgota-cartas-2 | #84 (12) | ordem da mão depois que um efeito devolve uma carta: o Sinister Serpent volta à mão (#77–80) e o original o coloca no índice 3 (motor: no fim, índice 5). Mesmo sintoma do exodia #65 (0xC6). Falta saber a regra de posição da carta que volta à mão |
 | esgota-cartas | #164 (30) | inconclusivo: um recrutador do deck (#130) embaralhou o deck com o RNG do motor; a ordem de compra depois disso não é a do original |
 | exodia2 | #151 (30) | mão do motor com uma carta a mais (efeito sem efeito no motor; mesmo tipo da linha acima) |
 | exodia | #65 (11) | depois do Wall of Illusion a mão nativa tem 969 no índice 0 e o motor no 4; 0xC6 (4696) em #60 pode reordenar a mão. Não decodificado |
