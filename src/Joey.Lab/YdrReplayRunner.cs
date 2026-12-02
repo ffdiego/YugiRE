@@ -45,6 +45,8 @@ public static class YdrReplayRunner
     public static YdrReplayReport Run(YdrFile replay, IReadOnlyList<Card> catalog, int maxRecords = int.MaxValue)
     {
         var byId = catalog.GroupBy(c => c.Id).ToDictionary(g => g.Key, g => g.First());
+        foreach (var wantedIndex in (Environment.GetEnvironmentVariable("YDR_INDEX") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
+            if (int.TryParse(wantedIndex, out var wi) && catalog.FirstOrDefault(c => c.Index == wi) is { } ic) Console.Error.WriteLine($"index {wi}: resource {ic.Id} {ic.Name}");
         foreach (var wanted in (Environment.GetEnvironmentVariable("YDR_CARD") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
             if (ushort.TryParse(wanted, out var wid) && byId.TryGetValue(wid, out var wc)) Console.Error.WriteLine($"card {wid}: index {wc.Index} props {wc.Properties:X8} {wc.Name} :: {wc.Description}");
         var unmapped = new SortedDictionary<string, int>();
