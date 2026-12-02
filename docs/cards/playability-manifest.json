@@ -3039,6 +3039,63 @@
       ]
     },
     {
+      "id": "trap.type-zero-magic-crusher",
+      "kind": "Trap",
+      "subtype": "Continuous",
+      "mechanics": [
+        "500 damage to the opponent for each Spell discarded from its owner's hand (event Discarded flag)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1324
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/GraveyardCards.cs",
+        "src/Joey.Core/DemoActionQueue.cs"
+      ],
+      "limitations": [
+        "Includes costs and the End Phase hand limit; a Spell used from hand is not a discard. Lab script on 2026-12-01 (Forced Requisition and Type Zero together); no native comparison."
+      ]
+    },
+    {
+      "id": "trap.magic-thorn",
+      "kind": "Trap",
+      "subtype": "Continuous",
+      "mechanics": [
+        "Optional: 500 damage per opponent's discard that is not the End Phase hand limit"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1038
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/GraveyardCards.cs",
+        "src/Joey.Core/DemoActionQueue.cs"
+      ],
+      "limitations": [
+        "The discard cause (Spell/Trap/Effect Monster) is approximated by 'not the hand limit': costs paid by the opponent's own plays also count. Lab only; no native comparison."
+      ]
+    },
+    {
+      "id": "trap.forced-requisition",
+      "kind": "Trap",
+      "subtype": "Continuous",
+      "mechanics": [
+        "Each time its owner discards, the opponent also discards 1 card of their choice"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1142
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/GraveyardCards.cs",
+        "src/Joey.Core/DemoActionQueue.cs"
+      ],
+      "limitations": [
+        "Applies to every discard of its owner including the hand limit (hypothesis). Lab script on 2026-12-01; no native comparison."
+      ]
+    },
+    {
       "id": "equipment.mask-of-the-accursed",
       "kind": "Spell",
       "subtype": "Equip",

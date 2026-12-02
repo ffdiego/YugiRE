@@ -70,4 +70,8 @@ public sealed record DuelEventView(DuelEventKind Kind, int Side)
     public FieldMonster? Monster { get; init; }
     /// <summary>The Spell/Trap involved, for <see cref="DuelEventKind.EquipmentAttached"/>.</summary>
     public FieldSpellTrap? SpellTrap { get; init; }
+    /// <summary>For <see cref="DuelEventKind.CardSentToGraveyard"/>: the card was discarded from the hand.</summary>
+    public bool Discarded { get; init; }
+    /// <summary>With <see cref="Discarded"/>: the discard was the End Phase hand limit, not an effect or cost.</summary>
+    public bool ByHandLimit { get; init; }
 }

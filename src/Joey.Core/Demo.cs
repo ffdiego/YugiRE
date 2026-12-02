@@ -621,7 +621,7 @@ public sealed partial class DemoDuel
 
     // A card (not a monster leaving the field with its own events) goes to its owner's Graveyard, or is
     // removed from play while Banisher of the Light is face-up. Raises the generic "card sent" event.
-    private void SendToOwnerGraveyard(int owner, Card card, DuelZone from)
+    private void SendToOwnerGraveyard(int owner, Card card, DuelZone from, bool discarded = false, bool byHandLimit = false)
     {
         if (GraveyardBanishes)
         {
@@ -630,11 +630,12 @@ public sealed partial class DemoDuel
             return;
         }
         graves[owner].Add(card);
-        RaiseCardSentEvent(owner, card);
+        RaiseCardSentEvent(owner, card, discarded, byHandLimit);
     }
 
-    private void RaiseCardSentEvent(int owner, Card card) =>
-        RaiseEvent(new(Joey.Cards.DuelEventKind.CardSentToGraveyard, owner) { Card = CardEffects.Info(card) });
+    private void RaiseCardSentEvent(int owner, Card card, bool discarded = false, bool byHandLimit = false) =>
+        RaiseEvent(new(Joey.Cards.DuelEventKind.CardSentToGraveyard, owner)
+            { Card = CardEffects.Info(card), Discarded = discarded, ByHandLimit = byHandLimit });
 
     private void SendFieldSpellToGraveyard(int owner)
     {

@@ -484,7 +484,7 @@ public sealed partial class DemoDuel
                 case EndTurnDiscardCommand endDiscard:
                     if (!duel.CanExecuteQueuedEndDiscard(endDiscard))
                         return new(CommandOutcome.Rejected, "End-turn discard is no longer legal.");
-                    var endResult = SendHandToGraveyard(endDiscard.Target, discard: true);
+                    var endResult = SendHandToGraveyard(endDiscard.Target, discard: true, byHandLimit: true);
                     if (endResult.Outcome == CommandOutcome.Applied && duel.PendingEndDiscards == 0)
                         followups.Enqueue(duel.PlanQueuedEndResolution(endDiscard.Side, endDiscard.ExpectedTurn));
                     return endResult;
@@ -1403,12 +1403,12 @@ public sealed partial class DemoDuel
 
 
 
-        private CommandResult SendHandToGraveyard(CardTarget target, bool discard)
+        private CommandResult SendHandToGraveyard(CardTarget target, bool discard, bool byHandLimit = false)
         {
             if (!duel.TryResolveCardTarget(target, out int index, out var card))
                 return new(CommandOutcome.Skipped, "Hand occurrence is no longer present.");
             duel.hands[target.Side].RemoveAt(index);
-            duel.SendToOwnerGraveyard(target.Side, card, DuelZone.Hand);
+            duel.SendToOwnerGraveyard(target.Side, card, DuelZone.Hand, discard, byHandLimit);
             // Match legacy activation (no discard notification for a spent Spell).
             if (discard) duel.HandTransferred?.Invoke(new(target.Side, index, card, FromDeck: false));
             return new(CommandOutcome.Applied);
