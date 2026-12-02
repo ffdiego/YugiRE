@@ -31,6 +31,8 @@ public static class YdrReplayRunner
         [0x51] = "Standby Phase marker (hypothesis)",
         [0x52] = "Main Phase 1 marker (hypothesis)",
         [0x02] = "end-of-turn cleanup preceding 03 (hypothesis)",
+        [0x91] = "response window opened for the other player (marker, hypothesis); the engine's own question is answered from the 72 that follows",
+        [0x0E] = "response/chain prompt record (5,1,1 yes / 5,1,0 no, hypothesis)",
         [0xE6] = "card-id notice immediately before a monster placement; also used when a monster returns (hypothesis)",
         [0x6F] = "notice immediately after a monster placement (hypothesis)",
         [0x92] = "notice after placements (hypothesis)",
@@ -42,6 +44,7 @@ public static class YdrReplayRunner
         var unmapped = new SortedDictionary<string, int>();
         var skippedInEffects = new SortedDictionary<string, int>();
         int answeredDecisions = 0, answeredSelections = 0;
+        var usedPositions = new HashSet<int>();
         bool inEffect = false; // between a face-up activation and the next decision record
         int decisions = 0, compared = 0, cursor = 0;
         YdrDivergence? divergence = null;
@@ -123,12 +126,17 @@ public static class YdrReplayRunner
                     var listing = session.Execute("choices").Message.Split('\n').Skip(1)
                         .Select(l => l.Split(':', 2)).Where(p => p.Length == 2 && int.TryParse(p[0], out _) && int.TryParse(p[1], out _))
                         .Select(p => (Index: int.Parse(p[0]), Id: int.Parse(p[1]))).ToArray();
-                    var named = Lookahead().Where(x => x.Op == 0xE6).Select(x => (int)x.A).ToArray();
+                    var named = Lookahead().Where(x => x.Op is 0xE6 or 0xDF).Select(x => (int)x.A).ToArray();
                     var pick = listing.Where(c => named.Contains(c.Id)).Select(c => ((int Index, int Id)?)c).FirstOrDefault();
                     if (listing.Length == 0 || pick is null)
                     { stop = "Engine waits for a selection the replay does not answer: " + session.PendingChoicePrompt + " " + session.Execute("choices").Message.Replace("\n", " | "); return false; }
                     if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   selection -> select-hand {pick.Value.Index} (resource {pick.Value.Id})");
-                    var chosen = session.Execute($"select-hand {pick.Value.Index}");
+                    // 0x70 records the position of a special summon: argument 3 is 1 for face-up Attack, 0x100 for Defense.
+                    // The console only offers `set` (face-down Defense) when the card lets the player choose.
+                    var position = Lookahead().Where(x => x.Op == 0x70 && !usedPositions.Contains(x.Index)).Cast<YdrRecord?>().FirstOrDefault();
+                    if (position is { } pos) usedPositions.Add(pos.Index);
+                    var chosen = session.Execute($"select-hand {pick.Value.Index}" + (position is { C: 0x100 } ? " set" : ""));
+                    if (!chosen.Success && position is { C: 0x100 }) chosen = session.Execute($"select-hand {pick.Value.Index}");
                     if (!chosen.Success) { stop = $"Selection answer rejected: {chosen.Message}"; return false; }
                     answeredSelections++;
                     inEffect = true;
@@ -255,7 +263,7 @@ public static class YdrReplayRunner
                     string key = $"0x{op:X2}";
                     if (inEffect) { skippedInEffects[key] = skippedInEffects.GetValueOrDefault(key) + 1; continue; }
                     unmapped[key] = unmapped.GetValueOrDefault(key) + 1;
-                    stop = $"Opcode {rec} is not mapped yet.";
+                    stop = $"Opcode {rec} is not mapped yet." + (byId.TryGetValue(rec.A, out var named) ? $" (argument 1 is {named.Name})" : "");
                     goto done;
             }
         }
