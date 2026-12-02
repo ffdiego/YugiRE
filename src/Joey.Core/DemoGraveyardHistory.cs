@@ -14,6 +14,15 @@ public sealed partial class DemoDuel
     internal bool DestroyedInBattleThisTurn(Card card) =>
         battleDestroyedTurn.TryGetValue(card, out int turn) && turn == Turn;
 
+    // The turn each occurrence was last sent to its owner's Graveyard by a card effect of the opponent.
+    private readonly Dictionary<Card, int> sentByOpponentEffectTurn = new(ReferenceEqualityComparer.Instance);
+
+    internal bool SentByOpponentEffectThisTurn(Card card) =>
+        sentByOpponentEffectTurn.TryGetValue(card, out int turn) && turn == Turn;
+
+    private int SpellsSentByOpponentEffectThisTurnCount(int side) =>
+        graves[side].Count(card => card.ClassCode is 21 or 22 && SentByOpponentEffectThisTurn(card));
+
     private int DestroyedInBattleThisTurnCount(int side) => graves[side].Count(DestroyedInBattleThisTurn);
 
     private IReadOnlyList<DuelCommand> PlanPutInDeck(PutInDeck step) =>

@@ -633,9 +633,18 @@ public sealed partial class DemoDuel
         RaiseCardSentEvent(owner, card, discarded, byHandLimit);
     }
 
-    private void RaiseCardSentEvent(int owner, Card card, bool discarded = false, bool byHandLimit = false) =>
+    // The side whose card effect issued the command being executed (null otherwise).
+    internal int? currentEffectSide;
+
+    private void RaiseCardSentEvent(int owner, Card card, bool discarded = false, bool byHandLimit = false)
+    {
+        if (currentEffectSide is int actor && actor != owner) sentByOpponentEffectTurn[card] = Turn;
+        RaiseCardSentEventCore(owner, card, discarded, byHandLimit);
+    }
+
+    private void RaiseCardSentEventCore(int owner, Card card, bool discarded, bool byHandLimit) =>
         RaiseEvent(new(Joey.Cards.DuelEventKind.CardSentToGraveyard, owner)
-            { Card = CardEffects.Info(card), Discarded = discarded, ByHandLimit = byHandLimit });
+            { Card = CardEffects.Info(card), Discarded = discarded, ByHandLimit = byHandLimit, EffectOfSide = currentEffectSide });
 
     private void SendFieldSpellToGraveyard(int owner)
     {
@@ -885,7 +894,7 @@ public sealed partial class DemoDuel
                 {
                     ByBattle = destroyedByBattle, Card = CardEffects.Info(removed), WasFlipped = MonsterWasFlipped[p, z],
                     Destroyed = destroyedByBattle || removalCause is RemovalCause.EffectDestruction or RemovalCause.BattleDestruction,
-                    FieldSide = p, WasInDefense = defense,
+                    FieldSide = p, WasInDefense = defense, EffectOfSide = currentEffectSide,
                 }, removed);
             RaiseCardSentEvent(owner, removed);
         }

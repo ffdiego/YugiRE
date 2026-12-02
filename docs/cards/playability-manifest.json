@@ -3073,7 +3073,7 @@
         "src/Joey.Core/DemoActionQueue.cs"
       ],
       "limitations": [
-        "The discard cause (Spell/Trap/Effect Monster) is approximated by 'not the hand limit': costs paid by the opponent's own plays also count. Lab only; no native comparison."
+        "Counts discards issued by a card effect (DuelEventView.EffectOfSide), including costs of the opponent's own cards; the hand limit does not count. Lab run with the opponent's Card Destruction on 2026-12-02 showed the confirmation; no native comparison."
       ]
     },
     {
@@ -3093,6 +3093,25 @@
       ],
       "limitations": [
         "Applies to every discard of its owner including the hand limit (hypothesis). Lab script on 2026-12-01; no native comparison."
+      ]
+    },
+    {
+      "id": "monster.fairy-guardian",
+      "kind": "Monster",
+      "mechanics": [
+        "Ignition: Tribute itself (cost), then return 1 Spell/Trap card sent to its owner's Graveyard by the opponent's card effect this turn to the bottom of the Deck"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1439
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/BattleCasualtyRecovery.cs",
+        "src/Joey.Core/DemoGraveyardHistory.cs",
+        "src/Joey.Core/Effects/CardActivation.cs"
+      ],
+      "limitations": [
+        "EffectOfSide is stamped on commands issued by RunSteps (Destroy, Discard, Mill, discard hand...); other paths (zone-choice discards, rules) carry none. The ignition itself was not exercised end to end in the lab (the opponent's effect needs the owner's own Main Phase); the shared flag was checked through Magic Thorn. No native comparison."
       ]
     },
     {

@@ -72,6 +72,9 @@ public sealed record DuelEventView(DuelEventKind Kind, int Side)
     public FieldSpellTrap? SpellTrap { get; init; }
     /// <summary>For <see cref="DuelEventKind.CardSentToGraveyard"/>: the card was discarded from the hand.</summary>
     public bool Discarded { get; init; }
+    /// <summary>For cards sent to a Graveyard: the side that controls the card whose effect did it (null: battle,
+    /// a rule or a cost-free move). "By your opponent's card effect" is <c>EffectOfSide == ctx.Opponent</c>.</summary>
+    public int? EffectOfSide { get; init; }
     /// <summary>With <see cref="Discarded"/>: the discard was the End Phase hand limit, not an effect or cost.</summary>
     public bool ByHandLimit { get; init; }
 }

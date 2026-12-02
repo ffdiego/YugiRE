@@ -39,3 +39,22 @@ public sealed class LadyPanther : BattleCasualtyRecovery
 {
     protected override IEnumerable<EffectStep> Return(EffectContext ctx, ZoneCard monster) => [ctx.PutInDeck(monster, onTop: true)];
 }
+
+// "Offer this face-up card as a Tribute to return 1 Spell Card sent to your Graveyard by your opponent
+// during this turn to the bottom of your Deck." Spell/Trap cards sent by a card effect of the opponent.
+[CardId(1439)]
+public sealed class FairyGuardian : EffectMonster
+{
+    public override bool CanActivate(EffectContext ctx) =>
+        ctx.SelfOnField is { FaceDown: false } && ctx.CanTribute && ctx.Board.SpellsSentByOpponentEffectThisTurn[ctx.Owner] > 0;
+
+    public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
+    {
+        if (ctx.SelfOnField is not { } self) yield break;
+        yield return ctx.Tribute(self).OnActivation();
+        var pick = ctx.ChooseFromGraveyard(card => !card.IsMonster, min: 1, max: 1, card => card.Level)
+            with { OnlySentByOpponentEffectThisTurn = true };
+        yield return pick;
+        foreach (var card in pick.Chosen) yield return ctx.PutInDeck(card, onTop: false);
+    }
+}

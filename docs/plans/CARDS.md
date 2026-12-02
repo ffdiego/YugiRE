@@ -776,6 +776,10 @@ de ação.
   ouve; `EffectMonster.OnEquipped`) levantado pela rota de equipamento da fila; Gearfried destrói o
   equipamento. Dragonic Attack entra como Parcial (+500/+500 só Warrior): falta o tipo "tratado como Dragon".
   Imperial Order, The Emperor's Holiday (regras de campo `NegateSpellEffects`/`NegateEquipEffects`, `CardEffectsNegated`) Infinite Dismissal, Copycat e Last Will e Return of the Doomed (Magias Normais que ficam no campo no turno), Skull Invitation e Banisher of the Light (evento `CardSentToGraveyard`, `SendToOwnerGraveyard`, regra `BanishInsteadOfGraveyard`); Type Zero Magic Crusher, Magic Thorn e Forced Requisition (flags `Discarded`/`ByHandLimit` no evento).
+- Causa nos eventos de cemitério (02/12/2026): `DuelCommand.EffectOfSide` é carimbado por `RunSteps` com o lado
+  que controla a carta do efeito; `DemoDuel.currentEffectSide` vale durante a execução do comando e vai para
+  `DuelEventView.EffectOfSide`. Fairy Guardian (`OnlySentByOpponentEffectThisTurn`, `SpellsSentByOpponentEffectThisTurn`)
+  e Magic Thorn (descarte por efeito) usam. Caminhos fora de `RunSteps` não carimbam.
 - Custo de ataque: a execução da declaração não reconfere o custo já pago (antes, pagar o último
   outro monstro ou deixar PV abaixo do custo rejeitava o ataque).
 - Banir do campo: `Destroy`/`DestroySpellTrap` com `Banish` (sem evento de cemitério) e

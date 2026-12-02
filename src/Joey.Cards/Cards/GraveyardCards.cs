@@ -39,7 +39,7 @@ public sealed class MagicThorn : TrapCard
 {
     public override IEnumerable<EffectStep> OnDuelEvent(EffectContext ctx, DuelEventView e)
     {
-        if (e.Kind != DuelEventKind.CardSentToGraveyard || !e.Discarded || e.ByHandLimit || e.Side != ctx.Opponent) yield break;
+        if (e.Kind != DuelEventKind.CardSentToGraveyard || !e.Discarded || e.EffectOfSide is null || e.Side != ctx.Opponent) yield break;
         var ask = ctx.Confirm();
         yield return ask;
         if (ask.Accepted) yield return ctx.Damage(ctx.Opponent, 500);

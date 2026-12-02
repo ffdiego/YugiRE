@@ -316,7 +316,10 @@ public sealed partial class DemoDuel
 
         public CommandResult Execute(DuelCommand command, IActionCommandSink followups)
         {
-            var result = ExecuteCommand(command, followups);
+            duel.currentEffectSide = command.EffectOfSide;
+            CommandResult result;
+            try { result = ExecuteCommand(command, followups); }
+            finally { duel.currentEffectSide = null; }
             // Events raised by this command open the native "activate a card?" window.
             duel.OfferRaisedEvents(followups);
             return result;

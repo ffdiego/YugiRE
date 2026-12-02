@@ -51,6 +51,9 @@ public sealed record BoardView(IReadOnlyList<FieldMonster> Monsters, IReadOnlyLi
     /// <summary>Per side: how many cards in its Graveyard were destroyed in battle during this turn.</summary>
     public IReadOnlyList<int> DestroyedInBattleThisTurn { get; init; } = [0, 0];
 
+    /// <summary>Per side: Spell/Trap cards in its Graveyard sent there this turn by a card effect of its opponent.</summary>
+    public IReadOnlyList<int> SpellsSentByOpponentEffectThisTurn { get; init; } = [0, 0];
+
     /// <summary>Per side: it cannot offer monsters as Tributes now (Mask of Restrict).</summary>
     public IReadOnlyList<bool> TributesForbidden { get; init; } = [false, false];
 

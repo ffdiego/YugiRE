@@ -80,6 +80,7 @@ public sealed partial class DemoDuel
             ActivePlayer = ActivePlayer, Turn = Turn,
             SummonedThisTurn = [SummonedThisTurn(0), SummonedThisTurn(1)], SummonsLocked = [SummonsLocked(0), SummonsLocked(1)],
             DestroyedInBattleThisTurn = [DestroyedInBattleThisTurnCount(0), DestroyedInBattleThisTurnCount(1)],
+            SpellsSentByOpponentEffectThisTurn = [SpellsSentByOpponentEffectThisTurnCount(0), SpellsSentByOpponentEffectThisTurnCount(1)],
             TributesForbidden = [TributesForbidden(0), TributesForbidden(1)],
             DeckHas = (side, filter) => decks[side].Any(card => filter(CardEffects.Info(card))),
             HandHas = (side, filter) => hands[side].Any(card => filter(CardEffects.Info(card))),
@@ -268,6 +269,27 @@ public sealed partial class DemoDuel
     }
 
     internal ActionContinuationStep RunSteps(Card source, IEnumerator<EffectStep> steps,
+        Func<ActionContinuationStep>? after = null)
+    {
+        var step = RunStepsCore(source, steps, after);
+        if (step.Commands.Count == 0 || ControllerOf(source) is not int side) return step;
+        return step with { Commands = [.. step.Commands.Select(command => command with { EffectOfSide = side })] };
+    }
+
+    // The side that controls a card on the field (or, failing that, holds it in hand or Graveyard).
+    private int? ControllerOf(Card card)
+    {
+        for (int side = 0; side < 2; side++)
+        {
+            for (int slot = 0; slot < 5; slot++)
+                if (ReferenceEquals(Monsters[side, slot], card) || ReferenceEquals(Spells[side, slot], card)) return side;
+            if (ReferenceEquals(FieldSpells[side], card) || hands[side].Any(held => ReferenceEquals(held, card)) ||
+                graves[side].Any(held => ReferenceEquals(held, card))) return side;
+        }
+        return null;
+    }
+
+    private ActionContinuationStep RunStepsCore(Card source, IEnumerator<EffectStep> steps,
         Func<ActionContinuationStep>? after = null)
     {
         var commands = new List<DuelCommand>();

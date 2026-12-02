@@ -23,7 +23,12 @@ public interface ICardRemovalCommand
 public readonly record struct CardOccurrenceId(long Value);
 public readonly record struct CardTarget(CardOccurrenceId Occurrence, int Side, DuelZone Zone);
 
-public abstract record DuelCommand(int Side);
+public abstract record DuelCommand(int Side)
+{
+    /// <summary>The side that controls the card whose effect issued this command (null: not an effect).
+    /// Events it raises carry it, so cards can tell "by your opponent's card effect".</summary>
+    public int? EffectOfSide { get; init; }
+}
 
 // Laboratory result reports, not random decisions or card rule producers.
 // Region 0..10 is a field anchor; bits and highlight are constructor inputs.

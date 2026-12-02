@@ -29,7 +29,8 @@ public sealed partial class DemoDuel
     // Opens the shared selection window, or returns null when the step resolves without asking.
     private bool ZoneChoiceAllows(ChooseFromZone choose, Card source, Card card) =>
         !(choose.ExcludeSource && ReferenceEquals(card, source)) &&
-        !(choose.OnlyDestroyedInBattleThisTurn && !DestroyedInBattleThisTurn(card)) && choose.Filter(CardEffects.Info(card));
+        !(choose.OnlyDestroyedInBattleThisTurn && !DestroyedInBattleThisTurn(card)) &&
+        !(choose.OnlySentByOpponentEffectThisTurn && !SentByOpponentEffectThisTurn(card)) && choose.Filter(CardEffects.Info(card));
 
     private ActionContinuationStep? OpenZoneChoice(Card source, ChooseFromZone choose, IEnumerator<EffectStep> steps,
         Func<ActionContinuationStep>? after)
