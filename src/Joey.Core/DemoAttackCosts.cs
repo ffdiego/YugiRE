@@ -18,7 +18,7 @@ public sealed partial class DemoDuel
         for (int owner = 0; owner < 2; owner++)
         for (int zone = 0; zone < 5; zone++)
             if (Spells[owner, zone] is Card card && !SpellFaceDown[owner, zone] &&
-                !(card.ClassCode == 21 && TrapEffectsNegated(owner)) &&
+                !CardEffectsNegated(card, owner) &&
                 Overrides(card, nameof(CardBehavior.AttackLifePointCost)) &&
                 TryCaptureCardTarget(owner, DuelZone.SpellTrap, zone, out var source))
                 cost += CardRegistry.For(card.Id).AttackLifePointCost(ActivationContext(card, owner, source), view);

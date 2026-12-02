@@ -20,7 +20,7 @@ public sealed partial class DemoDuel
         for (int owner = 0; owner < 2; owner++)
         for (int slot = 0; slot < 5; slot++)
             if (Spells[owner, slot] is Card card && !SpellFaceDown[owner, slot] &&
-                !(card.ClassCode == 21 && TrapEffectsNegated(owner)) && Overrides(card, nameof(CardBehavior.PreventsAttack)) &&
+                !CardEffectsNegated(card, owner) && Overrides(card, nameof(CardBehavior.PreventsAttack)) &&
                 TryCaptureCardTarget(owner, DuelZone.SpellTrap, slot, out var source) &&
                 CardRegistry.For(card.Id).PreventsAttack(ActivationContext(card, owner, source), view))
                 return true;

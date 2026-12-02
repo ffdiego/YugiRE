@@ -653,7 +653,8 @@ public sealed partial class DemoDuel
         {
             // A sandbox identity check, not a reconstruction of the native selection key.
             if (!ReferenceEquals(e.TargetCard, monster) || !ReferenceEquals(Spells[e.Owner, e.SourceZone], e.Card) ||
-                SpellFaceDown[e.Owner, e.SourceZone] || e.LinkOnly) continue;
+                SpellFaceDown[e.Owner, e.SourceZone] || e.LinkOnly ||
+                CardEffectsNegated(e.Card, e.Owner)) continue;
             if (DynamicEquipmentRules.Supports(e.Card.Id))
             {
                 int faceUpMonsters = Enumerable.Range(0, 5).Count(slot =>

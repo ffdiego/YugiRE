@@ -775,7 +775,7 @@ de ação.
 - Gearfried e Dragonic Attack (01/12/2026): evento `DuelEventKind.EquipmentAttached` (só o monstro equipado
   ouve; `EffectMonster.OnEquipped`) levantado pela rota de equipamento da fila; Gearfried destrói o
   equipamento. Dragonic Attack entra como Parcial (+500/+500 só Warrior): falta o tipo "tratado como Dragon".
-  Imperial Order fica para depois (negar efeitos de todas as Magias é transversal).
+  Imperial Order, The Emperor's Holiday (regras de campo `NegateSpellEffects`/`NegateEquipEffects`, `CardEffectsNegated`) e Infinite Dismissal.
 - Custo de ataque: a execução da declaração não reconfere o custo já pago (antes, pagar o último
   outro monstro ou deixar PV abaixo do custo rejeitava o ataque).
 - Banir do campo: `Destroy`/`DestroySpellTrap` com `Banish` (sem evento de cemitério) e

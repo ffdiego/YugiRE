@@ -52,6 +52,17 @@ public sealed partial class DemoDuel
     /// <summary>The effects of <paramref name="side"/>'s face-up Traps are negated.</summary>
     internal bool TrapEffectsNegated(int side) => FieldRuleActive(FieldRule.NegateTrapEffects, side);
 
+    internal bool SpellEffectsNegated(int side) => FieldRuleActive(FieldRule.NegateSpellEffects, side);
+
+    /// <summary>The effects of this face-up Spell/Trap, controlled by <paramref name="side"/>, are negated
+    /// (Jinzo for Traps, Imperial Order for Spells, The Emperor's Holiday for Equip Cards).</summary>
+    internal bool CardEffectsNegated(Card card, int side) => card.ClassCode switch
+    {
+        21 => TrapEffectsNegated(side),
+        22 => SpellEffectsNegated(side) || card.SpellSubtype == 3 && FieldRuleActive(FieldRule.NegateEquipEffects, side),
+        _ => false,
+    };
+
     private static bool Affects(FieldRuleEffect effect, int owner, int side) => effect.Affects switch
     {
         RuleScope.Controller => side == owner,

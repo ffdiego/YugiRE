@@ -1049,7 +1049,7 @@ public sealed partial class DemoDuel
                 return new([new ReleaseChainLinkCommand(link.Side, link, index + 1)], freed => Resolve(duel, index));
             }
             // A negated link does nothing; its card was destroyed when negated.
-            var effect = negated.Contains(index) ? Enumerable.Empty<EffectStep>().GetEnumerator()
+            var effect = negated.Contains(index) || card.ClassCode == 22 && duel.SpellEffectsNegated(link.Side) ? Enumerable.Empty<EffectStep>().GetEnumerator()
                 : rest ?? (linkSteps[index]?.Invoke() ?? steps(card, link)).GetEnumerator();
             return duel.RunSteps(card, effect, () =>
                 !duel.GameOver && link.Zone != DuelZone.Monster && !card.IsContinuous && !CardRegistry.For(card.Id).StaysFaceUpAfterResolving &&
@@ -1110,7 +1110,7 @@ public sealed partial class DemoDuel
                     TryCaptureCardTarget(side, DuelZone.Monster, slot, out var at))
                     found.Add((monster, at));
             for (int slot = 0; slot < 5; slot++)
-                if (Spells[side, slot] is Card spell && !SpellFaceDown[side, slot] && ActsInStandby(spell) &&
+                if (Spells[side, slot] is Card spell && !SpellFaceDown[side, slot] && ActsInStandby(spell) && !CardEffectsNegated(spell, side) &&
                     TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var at))
                     found.Add((spell, at));
         }
@@ -1147,7 +1147,7 @@ public sealed partial class DemoDuel
         {
             if (Monsters[owner, zone] is Card monster && !MonsterFaceDown[owner, zone]) Add(monster, owner, zone);
             if (Spells[owner, zone] is Card spell && !SpellFaceDown[owner, zone] &&
-                !(spell.ClassCode == 21 && TrapEffectsNegated(owner))) Add(spell, owner, -1);
+                !CardEffectsNegated(spell, owner)) Add(spell, owner, -1);
         }
         // The active Field Spell (at most one face-up): not cached, so it applies or ends at once.
         for (int owner = 0; owner < 2; owner++)

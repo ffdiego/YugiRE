@@ -39,3 +39,35 @@ public sealed class LordOfD : EffectMonster
     public override IReadOnlyList<FieldRuleEffect> FieldRules { get; } =
         [new(FieldRule.ShieldTypeFromTargeting) { MonsterType = Dragon }];
 }
+
+// "As long as this card remains face-up on the field, negate the effects of all Spell Cards. Pay 700 Life
+// Points during each of your Standby Phases. If you cannot, this card is destroyed."
+// Spells can still be activated, but their effects do nothing; face-up Spells (Equip and Continuous) stop acting.
+[CardId(1154)]
+public sealed class ImperialOrder : TrapCard
+{
+    public override IReadOnlyList<FieldRuleEffect> FieldRules { get; } = [new(FieldRule.NegateSpellEffects)];
+
+    // The CPU plays it when the opponent has more Spells face-up than it has itself.
+    public override bool CpuWantsToActivate(EffectContext ctx) =>
+        ctx.Board.SpellTrapsOf(ctx.Opponent).Count(card => !card.FaceDown && !card.IsFieldSpell) >
+        ctx.Board.SpellTrapsOf(ctx.Owner).Count(card => !card.FaceDown && !card.IsFieldSpell);
+
+    public override IEnumerable<EffectStep> OnStandbyPhase(EffectContext ctx)
+    {
+        if (ctx.Board.ActivePlayer != ctx.Owner || ctx.SelfSpellTrap is not { } self) yield break;
+        yield return ctx.Board.LifePoints[ctx.Owner] > 700 ? ctx.LoseLifePoints(700) : ctx.Destroy(self);
+    }
+}
+
+// "Negate the effects of all Equip Cards." Their bonuses and riders stop while this card is face-up.
+[CardId(1537)]
+public sealed class TheEmperorsHoliday : TrapCard
+{
+    public override IReadOnlyList<FieldRuleEffect> FieldRules { get; } = [new(FieldRule.NegateEquipEffects)];
+
+    // The CPU plays it when the opponent has an Equip Card face-up and it has none.
+    public override bool CpuWantsToActivate(EffectContext ctx) =>
+        ctx.Board.SpellTrapsOf(ctx.Opponent).Any(card => !card.FaceDown && EquipmentEffects.For(card.Card.Id) is not null) &&
+        !ctx.Board.SpellTrapsOf(ctx.Owner).Any(card => !card.FaceDown && EquipmentEffects.For(card.Card.Id) is not null);
+}

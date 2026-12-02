@@ -2884,6 +2884,66 @@
       ]
     },
     {
+      "id": "trap.imperial-order",
+      "kind": "Trap",
+      "subtype": "Continuous",
+      "mechanics": [
+        "Field rule NegateSpellEffects: resolving Spells do nothing, face-up Spells (Equip bonuses, Continuous hooks, attack locks) stop acting",
+        "Pays 700 LP at each of its owner's Standby Phases or is destroyed"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1154
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/FieldRuleCards.cs",
+        "src/Joey.Core/DemoFieldRules.cs",
+        "src/Joey.Core/Effects/CardActivation.cs"
+      ],
+      "limitations": [
+        "Negation is applied at the engine's Spell hooks (resolution, stat bonus, attack lock, phase/event hooks, attack cost); other Spell paths outside the queue are not covered. Upkeep is paid whenever possible. Lab script on 2026-12-01; no native comparison."
+      ]
+    },
+    {
+      "id": "trap.the-emperors-holiday",
+      "kind": "Trap",
+      "subtype": "Continuous",
+      "mechanics": [
+        "Field rule NegateEquipEffects: Equip Card bonuses and hooks stop while it is face-up"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1537
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/FieldRuleCards.cs",
+        "src/Joey.Core/DemoFieldRules.cs",
+        "src/Joey.Core/Demo.cs"
+      ],
+      "limitations": [
+        "Same coverage as Imperial Order (shared CardEffectsNegated); only code-checked in the lab through the shared rule, not run on its own. No native comparison."
+      ]
+    },
+    {
+      "id": "trap.infinite-dismissal",
+      "kind": "Trap",
+      "subtype": "Continuous",
+      "mechanics": [
+        "Normal/Flip Summoned monsters of Level 3 or lower in the turn it is activated are destroyed in that End Phase (DestroyAtEndOfTurn)",
+        "The card is destroyed in that End Phase"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1322
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/InfiniteDismissal.cs"
+      ],
+      "limitations": [
+        "Self destruction at the End Phase is a hypothesis (the effect only lasts the turn). Lab script on 2026-12-01; no native comparison."
+      ]
+    },
+    {
       "id": "equipment.mask-of-the-accursed",
       "kind": "Spell",
       "subtype": "Equip",

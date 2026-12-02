@@ -19,6 +19,10 @@ public enum FieldRule
     /// candidate filters of the Equip Spells (0057A470) and most targeted cards, several availability
     /// checks (Trap Hole, Negate Attack, Magic Cylinder…) and the ritual primary 005999D0.</summary>
     ShieldTypeFromTargeting,
+    /// <summary>The effects of face-up and resolving Spell Cards are negated (Imperial Order).</summary>
+    NegateSpellEffects,
+    /// <summary>The effects of Equip Cards are negated: their bonuses and riders (The Emperor's Holiday).</summary>
+    NegateEquipEffects,
 }
 
 /// <summary>Which players a field rule applies to, seen from the card's controller.</summary>
