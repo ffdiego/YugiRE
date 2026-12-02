@@ -993,10 +993,12 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 | exodia2 | #630 (117) | o original destrói em batalha onde o motor causa 100 de dano (posição ainda divergente) |
 | esgota-cartas | #546 (92) | inconclusivo: embaralhada de deck por efeito sem semente achada |
 | perdi-por-cartas | #115 (23) | mão do motor sem a carta 531 que o replay põe no índice 2 |
-| replaycomrelinquishe | #598 (110) | Special Summon da mão banindo cartas do cemitério (E6 carta,0,5): o executor não achou as cartas banidas nos 4 registros anteriores |
+| replaycomrelinquishe | #598 (110) | The Fiend Megacyber (1350, sem classe): `E6 carta,0,5` + `070` + `092` sem CE, invocação da mão sem tributo quando o oponente tem 2 ou mais monstros a mais (o original a registra como invocação especial) |
 | esgota-cartas-2 | #460 (80) | Morphing Jar #2: o campo do motor mantém o 1163 virado e o slot 1 do original está livre |
 | exodia | #299 (54) | zona de Spell/Trap: o original põe a carta no slot 0 e o motor no 2 |
-| jam | #25 (5) | DNA Surgery (troca de tipo + menu) |
+| jam | #120 (32) | Spell 1450 da mão sem classe migrada (DNA Surgery, Paracide e Drill Bug já feitas) |
+
+**Crush Card no original (screenshots do playback, relinquished 268 e 282):** cada carta checada da mão do oponente aparece face-up, ampliada e com moldura, uma por vez, com o texto no painel esquerdo (a Change of Heart na ativação; a Witch of the Black Forest na compra). O motor agora emite `RevealHandCardCommand` por carta (a de ativação, na ordem da mão, e a de cada compra vigiada) e o evento `HandCardRevealed(lado, índice, carta)`; **o App ainda não anima a revelação**.
 
 Crush Card (660), Solemn Judgment (1028) e Gryphon Wing (1062) saíram do relinquished (#282 → #598); uma ativação de carta Set gravada como `0x91`+`0E`+`0x72` que o motor não perguntou vira `activate set SLOT`. Cartas desta rodada: Solemn Wishes passou a ser oferecida depois da compra do oponente na Draw Phase (pagamento de 500 a cada compra própria depois de virada), Bait Doll (parcial), Giant Germ/Nimble Momonga com perguntas por cópia. Faltam nomeadas pelos replays: Crush Card (660), Parasite Paracide (762) e Drill Bug (1328), DNA Surgery (1145). O alvo `0x08` é `(lado, slot×256 + tipo)` com tipo 0 monstro, 5 Spell/Trap, 10 campo.
 

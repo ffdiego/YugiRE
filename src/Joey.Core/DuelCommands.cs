@@ -146,6 +146,8 @@ public sealed record ShuffleDeckCommand(int Side) : DuelCommand(Side);
 /// <summary>The hand is shuffled after an effect put a card back into it, so the opponent cannot track positions
 /// (native 0xC6: its first argument is the seed the original shuffled with).</summary>
 public sealed record ShuffleHandCommand(int Side) : DuelCommand(Side);
+/// <summary>A hand card is shown to both players (native 075 then 01F; the card pops up face-up, highlighted, with its text in the side panel).</summary>
+internal sealed record RevealHandCardCommand(int Side, CardTarget Target) : DuelCommand(Side);
 /// <summary>Monster Card Zones become unusable while the source stays face-up (Ground Collapse).</summary>
 internal sealed record BlockZonesCommand(int Side, CardTarget Source, (int Side, int Slot)[] Zones) : DuelCommand(Side);
 /// <summary>The face-down monsters of one side swap zones at random (native 0xAE: first argument is the seed), so the
@@ -364,6 +366,7 @@ internal static class DuelCommandValidation
             case ShuffleDeckCommand:
             case ShuffleHandCommand:
             case BlockZonesCommand:
+            case RevealHandCardCommand reveal when reveal.Target.Zone == DuelZone.Hand:
             case ShuffleFieldCommand:
             case FinishDeckSearchCommand:
             case FinishGraveyardBanishSummonCommand:

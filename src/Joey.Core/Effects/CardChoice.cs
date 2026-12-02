@@ -110,10 +110,13 @@ public sealed partial class DemoDuel
         int minAttack = drawWatches.Where(w => w.Victim == side && Turn >= w.FirstTurn && Turn <= w.LastTurn).Min(w => w.MinAttack);
         var commands = new List<DuelCommand>();
         int start = Math.Max(0, hands[side].Count - count);
-        for (int i = hands[side].Count - 1; i >= start; i--)
-            if (hands[side][i] is { IsMonster: true } drawn && CardEffects.Info(drawn).Attack >= minAttack &&
-                TryCaptureCardTarget(side, DuelZone.Hand, i, out var target))
-                commands.Add(new DiscardCommand(side, target));
+        for (int i = start; i < hands[side].Count; i++)
+            if (TryCaptureCardTarget(side, DuelZone.Hand, i, out var target))
+            {
+                commands.Add(new RevealHandCardCommand(side, target));
+                if (hands[side][i] is { IsMonster: true } drawn && CardEffects.Info(drawn).Attack >= minAttack)
+                    commands.Add(new DiscardCommand(side, target));
+            }
         commands.Add(new ShuffleHandCommand(side));
         return new(commands);
     }

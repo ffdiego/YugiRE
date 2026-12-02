@@ -18,6 +18,14 @@ public sealed partial class DemoDuel
         return false;
     }
 
+    private CommandResult RevealHandCard(RevealHandCardCommand command)
+    {
+        if (!TryResolveCardTarget(command.Target, out int index, out var card))
+            return new(CommandOutcome.Skipped, "The hand card is gone.");
+        HandCardRevealed?.Invoke(command.Side, index, card);
+        return new(CommandOutcome.Applied);
+    }
+
     private CommandResult BlockZones(BlockZonesCommand command)
     {
         if (!TryResolveCardTarget(command.Source, out _, out var source))

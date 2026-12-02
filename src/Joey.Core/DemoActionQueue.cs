@@ -695,6 +695,8 @@ public sealed partial class DemoDuel
                 }
                 case ShuffleHandCommand shuffleHand:
                     return ShuffleHand(shuffleHand.Side);
+                case RevealHandCardCommand revealHand:
+                    return duel.RevealHandCard(revealHand);
                 case BlockZonesCommand blockZones:
                     return duel.BlockZones(blockZones);
                 case ShuffleFieldCommand shuffleField:

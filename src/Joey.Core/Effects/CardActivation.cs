@@ -342,11 +342,16 @@ public sealed partial class DemoDuel
                 }
                 case DestroyHandMonsters destroyHand:
                 {
-                    var doomedInHand = Enumerable.Range(0, hands[destroyHand.Side].Count).Where(i => hands[destroyHand.Side][i] is { IsMonster: true } c &&
-                        CardEffects.Info(c).Attack >= destroyHand.MinAttack).Reverse().ToArray();
-                    foreach (int i in doomedInHand)
+                    // Every card of the hand is shown (075/01F), and each monster with enough ATK is destroyed right after it.
+                    var captured = new List<(CardTarget Target, bool Doomed)>();
+                    for (int i = 0; i < hands[destroyHand.Side].Count; i++)
                         if (TryCaptureCardTarget(destroyHand.Side, DuelZone.Hand, i, out var handTarget))
-                            commands.Add(new DiscardCommand(destroyHand.Side, handTarget));
+                            captured.Add((handTarget, hands[destroyHand.Side][i] is { IsMonster: true } c && CardEffects.Info(c).Attack >= destroyHand.MinAttack));
+                    foreach (var (checkedTarget, isDoomed) in captured)
+                    {
+                        commands.Add(new RevealHandCardCommand(destroyHand.Side, checkedTarget));
+                        if (isDoomed) commands.Add(new DiscardCommand(destroyHand.Side, checkedTarget));
+                    }
                     continue;
                 }
                 case WatchDraws watch:

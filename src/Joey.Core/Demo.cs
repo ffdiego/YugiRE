@@ -63,6 +63,8 @@ public sealed partial class DemoDuel
     /// <summary>Presentation-only: an effect has already changed a deck's order.</summary>
     public event Action<int>? DeckShuffled;
     public event Action<int>? HandShuffled;
+    /// <summary>A hand card was shown to both players (side, hand index, card): Crush Card checks.</summary>
+    public event Action<int, int, Card>? HandCardRevealed;
     public event Action<int>? FieldShuffled;
     // A card was moved from a Deck into this side's hand by an effect: the hand shuffle follows the Deck shuffle.
     private readonly bool[] handShuffleAfterDeckShuffle = new bool[2];
