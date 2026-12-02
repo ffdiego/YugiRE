@@ -989,7 +989,7 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 | Replay | Chegou em (linhas comparadas) | Parou por |
 | --- | --- | --- |
 | chainlink | #149 (27) | **Cyber Jar (1106) sem classe**: o replay mostra a destruição por efeito sem 07C; o motor destrói o defensor em batalha (finding de carta) |
-| esgota-cartas-2 | #68 (9) | o estado diverge antes: Torrential Tribute (0x72 #56, armadilha do oponente em resposta à invocação) não foi ativada, o campo do motor ficou com 2 monstros |
+| esgota-cartas-2 | #68 (9) | Change of Heart (#37) toma o Needle Worm Set: o original o vira (0xAD, 0x72 561) e abre uma janela (0x91) em que o oponente ativa **Torrential Tribute** (#56, destrói os monstros, 0x79 ×2). O motor não trata a troca de controle com virada como evento de invocação, não oferece a janela ao oponente e o campo diverge (carta/regra nomeada: Torrential Tribute em resposta a Change of Heart) |
 | esgota-cartas | #164 (30) | inconclusivo: um recrutador do deck (#130) embaralhou o deck com o RNG do motor; a ordem de compra depois disso não é a do original |
 | exodia2 | #151 (30) | mão do motor com uma carta a mais (efeito sem efeito no motor; mesmo tipo da linha acima) |
 | exodia | #65 (11) | depois do Wall of Illusion a mão nativa tem 969 no índice 0 e o motor no 4; 0xC6 (4696) em #60 pode reordenar a mão. Não decodificado |
