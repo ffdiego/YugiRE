@@ -229,7 +229,11 @@ public static class YdrReplayRunner
                     if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   selection -> select-hand {pick.Value.Index} (resource {pick.Value.Id})");
                     // 0x70 records the position of a special summon: argument 3 is 1 for face-up Attack, 0x100 for Defense.
                     // The console only offers `set` (face-down Defense) when the card lets the player choose.
-                    var position = Lookahead().Where(x => x.Op == 0x70 && !usedPositions.Contains(x.Index)).Cast<YdrRecord?>().FirstOrDefault();
+                    // The 0x70 of this pick shares its second argument with the DF record that names the same card (DF 1345,18 / 70 0,18,1).
+                    var picked = pick.Value.Id;
+                    var linkKey = Lookahead().Where(x => x.Op == 0xDF && x.A == picked).Select(x => (int?)x.B).FirstOrDefault();
+                    var position = Lookahead().Where(x => x.Op == 0x70 && !usedPositions.Contains(x.Index) && (linkKey is null || x.B == linkKey))
+                        .Cast<YdrRecord?>().FirstOrDefault();
                     if (position is { } pos) usedPositions.Add(pos.Index);
                     var chosen = session.Execute($"select-hand {pick.Value.Index}" + (position is { C: 0x100 } ? " set" : ""));
                     if (!chosen.Success && position is { C: 0x100 }) chosen = session.Execute($"select-hand {pick.Value.Index}");

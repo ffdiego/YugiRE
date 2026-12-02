@@ -167,7 +167,11 @@ public sealed partial class DemoDuel
             calculation = observation;
             reserved.FlipCalculated=true;
             queuedBattleRemoved[1]=delta>0?reserved.Defender:null;
-            queue.EnqueueBatch(TargetedBattleDamage(reserved.Attacker, reserved.Defender, delta));
+            // Native order for an attacked FLIP monster: 031, 03C (record only), damage, the FLIP, then 07C.
+            var flipBatch = new List<DuelCommand>();
+            if (delta > 0) flipBatch.Add(new SnapshotBattleRemovalCommand(reserved.Defender.Target.Side, reserved.Defender.Target, 1) { RecordOnly = true });
+            flipBatch.AddRange(TargetedBattleDamage(reserved.Attacker, reserved.Defender, delta));
+            queue.EnqueueBatch(flipBatch);
             var defender = reserved.Defender.Target;
             queue.Enqueue(new RunBattleFlipCommand(defender.Side, defender));
         }
@@ -215,7 +219,7 @@ public sealed partial class DemoDuel
         if (queuedBattleRemoved[1] is { } marked)
         {
             queuedBattleRemoved[1] = marked = marked with { Defense = DefensePosition[marked.Target.Side, marked.Slot] };
-            var batch = new List<DuelCommand> { new SnapshotBattleRemovalCommand(command.Side, marked.Target, 1) };
+            var batch = new List<DuelCommand> { new DetachBattleRemovalCommand(command.Side, marked.Target, 1) };
             PlanBattleRemoval(marked, 1, batch, reserved.Attacker);
             queue.EnqueueBatch(batch);
         }
@@ -395,6 +399,24 @@ public sealed partial class DemoDuel
 
     private CommandResult SnapshotQueuedBattleRemoval(SnapshotBattleRemovalCommand command)
     {
+        if (command.RecordOnly)
+        {
+            var recorded = queuedBattleRemoved[command.Role];
+            if (recorded is null || recorded.Target != command.Target || recorded.Detached ||
+                !TryResolveCardTarget(recorded.Target, out int recordedSlot, out var recordedCard) ||
+                recordedSlot != recorded.Slot || !ReferenceEquals(recordedCard, recorded.Card))
+                return new(CommandOutcome.Rejected, "No matching reserved battle removal.");
+            return new(CommandOutcome.Applied) { BattleRemoval = new(recorded.Target, recordedCard.Id, recordedSlot, command.Role) };
+        }
+        var detached = DetachQueuedBattleRemoval(new(command.Side, command.Target, command.Role));
+        if (detached.Outcome != CommandOutcome.Applied) return detached;
+        var done = queuedBattleRemoved[command.Role]!;
+        return new(CommandOutcome.Applied) { BattleRemoval = new(done.Target, done.Card.Id, done.Slot, command.Role) };
+    }
+
+    // The monster leaves the field (the visual "disappearance", not the Graveyard arrival).
+    private CommandResult DetachQueuedBattleRemoval(DetachBattleRemovalCommand command)
+    {
         var r=queuedBattleRemoved[command.Role];
         if(r is null || r.Target!=command.Target || r.Detached)
             return new(CommandOutcome.Rejected,"No matching reserved battle removal.");
@@ -407,7 +429,7 @@ public sealed partial class DemoDuel
         // Existing visual event marks field disappearance, NOT GY arrival.
         MonsterDestroyed?.Invoke(new(command.Side,slot,card,false,r.Defense)
             { Cause = RemovalCause.BattleDestruction });
-        return new(CommandOutcome.Applied) { BattleRemoval=new(r.Target,card.Id,slot,command.Role) };
+        return new(CommandOutcome.Applied);
     }
 
     private CommandResult FinishQueuedBattleRemoval(FinishBattleRemovalCommand command,IActionCommandSink followups)

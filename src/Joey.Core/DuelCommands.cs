@@ -49,7 +49,11 @@ internal sealed record ShowCardEffectCommand(int Side, CardTarget Source) : Duel
 internal sealed record SnapshotBattleRemovalCommand(int Side, CardTarget Target, int Role) : DuelCommand(Side), ICardRemovalCommand
 {
     public RemovalCause Cause => RemovalCause.BattleDestruction;
+    /// <summary>Only the native 03C record: the monster stays on the field until a <see cref="DetachBattleRemovalCommand"/>
+    /// (an attacked FLIP monster is snapshotted before its effect but leaves the field after it).</summary>
+    public bool RecordOnly { get; init; }
 }
+internal sealed record DetachBattleRemovalCommand(int Side, CardTarget Target, int Role) : DuelCommand(Side);
 internal sealed record ResolveBattleDamageDrawCommand(int Side, BattleDamageEffectIntent Intent) : DuelCommand(Side);
 internal sealed record ResolveBattleDamageDiscardCommand(int Side, int DamagedSide) : DuelCommand(Side);
 internal sealed record FinishBattleDamageDrawCommand(int Side, BattleDamageEffectIntent Intent, int Drawn) : DuelCommand(Side);
@@ -309,6 +313,9 @@ internal static class DuelCommandValidation
                 break;
             case SnapshotBattleRemovalCommand snapshot when snapshot.Role is 0 or 1:
                 Target(snapshot.Target,snapshot.Side,DuelZone.Monster);
+                break;
+            case DetachBattleRemovalCommand detach when detach.Role is 0 or 1:
+                Target(detach.Target,detach.Side,DuelZone.Monster);
                 break;
             case FinishBattleRemovalCommand finishBattle when finishBattle.Role is 0 or 1:
                 Target(finishBattle.Target,finishBattle.Side,DuelZone.Monster);

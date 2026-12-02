@@ -370,6 +370,9 @@ public sealed partial class DemoDuel
             if (duel.GameOver && command is SnapshotBattleRemovalCommand afterWin &&
                 duel.queuedBattleRemoved[afterWin.Role] is { } marked && marked.Target == afterWin.Target)
                 return duel.SnapshotQueuedBattleRemoval(afterWin);
+            if (duel.GameOver && command is DetachBattleRemovalCommand detachAfterWin &&
+                duel.queuedBattleRemoved[detachAfterWin.Role] is { } markedForDetach && markedForDetach.Target == detachAfterWin.Target)
+                return duel.DetachQueuedBattleRemoval(detachAfterWin);
             if (command is FinishBattleRemovalCommand battleFinish)
                 return duel.FinishQueuedBattleRemoval(battleFinish, followups);
             // The equipped monster's reserved cleanup still runs after lethal battle damage.
@@ -459,6 +462,8 @@ public sealed partial class DemoDuel
                     return duel.ResolveQueuedRevealedBattle(revealed, followups);
                 case SnapshotBattleRemovalCommand snapshot:
                     return duel.SnapshotQueuedBattleRemoval(snapshot);
+                case DetachBattleRemovalCommand detach:
+                    return duel.DetachQueuedBattleRemoval(detach);
                 case ChangeBattlePhaseCommand phase:
                     return duel.ExecuteQueuedBattlePhaseChange(phase, followups);
                 case FinishBattlePhaseCommand finishBattle:
