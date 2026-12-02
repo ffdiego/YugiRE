@@ -1,0 +1,242 @@
+using System.Text.Json;
+using Joey.Core;
+
+namespace Joey.Lab;
+
+/// <summary>Outcome of a replay run. <c>Match</c> means only that the covered prefix agrees; it never means rule parity.</summary>
+public enum YdrReplayStatus { Match, Mismatch, Inconclusive }
+
+public sealed record YdrDivergence(int Record, string Kind, string Expected, string Actual);
+
+public sealed record YdrReplayReport(string Schema, string ReplaySha256, YdrReplayStatus Status,
+    int RecordCount, int NextRecord, int Decisions, int ComparedRows, string? StopReason,
+    YdrDivergence? FirstDivergence, IReadOnlyDictionary<string, int> UnmappedOpcodes,
+    IReadOnlyDictionary<string, string> IgnoredOpcodes, string Scope);
+
+/// <summary>Lockstep replay: the recorded <i>decisions</i> (placements, attacks, phase changes, turn start) are fed
+/// to the Core through the shared console command API; the recorded <i>results</i> (draws, LP, battle removal, turn
+/// advance) are never fed in, only compared with what the engine produced. The run stops at the first difference,
+/// the first opcode it cannot classify, or the first question the engine asks that the replay does not answer.</summary>
+public static class YdrReplayRunner
+{
+    public const string SchemaName = "yugire-ydr-replay-v1";
+
+    // Opcodes skipped without effect on the run. Each entry is an UNVERIFIED reading, listed in every report.
+    // 0D/50/51/52 are the ones the opening check of reconstruct_joey_replay_opening.py already skips; 02 sits
+    // between phase marker 55 and the 03 turn advance. Anything outside this set stops the run.
+    private static readonly IReadOnlyDictionary<int, string> Ignored = new Dictionary<int, string>
+    {
+        [0x0D] = "notice/presentation record seen before placements (unverified)",
+        [0x50] = "Draw Phase marker (hypothesis)",
+        [0x51] = "Standby Phase marker (hypothesis)",
+        [0x52] = "Main Phase 1 marker (hypothesis)",
+        [0x02] = "end-of-turn cleanup preceding 03 (hypothesis)",
+        [0xE6] = "card-id notice immediately before a monster placement; also used when a monster returns (hypothesis)",
+        [0x6F] = "notice immediately after a monster placement (hypothesis)",
+        [0x92] = "notice after placements (hypothesis)",
+    };
+
+    public static YdrReplayReport Run(YdrFile replay, IReadOnlyList<Card> catalog, int maxRecords = int.MaxValue)
+    {
+        var byId = catalog.GroupBy(c => c.Id).ToDictionary(g => g.Key, g => g.First());
+        var unmapped = new SortedDictionary<string, int>();
+        int decisions = 0, compared = 0, cursor = 0;
+        YdrDivergence? divergence = null;
+        string? stop = null;
+        YdrReplayReport Finish(YdrReplayStatus status) => new(SchemaName, replay.Sha256, status, replay.Records.Count,
+            cursor, decisions, compared, stop, divergence, unmapped,
+            Ignored.ToDictionary(p => $"0x{p.Key:X2}", p => p.Value),
+            "ordered projection of draws, LP deltas, placements, battle declaration/removal and turn advance; " +
+            "opening hands come from the static shuffle reconstruction; not rule parity");
+
+        ushort[][] order;
+        try { order = replay.ReconstructOpening(); }
+        catch (NotSupportedException ex) { stop = ex.Message; return Finish(YdrReplayStatus.Inconclusive); }
+        var missing = order.SelectMany(d => d).Distinct().Where(id => !byId.ContainsKey(id)).ToArray();
+        if (missing.Length > 0) { stop = "Catalogue lacks resource IDs: " + string.Join(",", missing.Take(8)); return Finish(YdrReplayStatus.Inconclusive); }
+
+        // Opening: 14, 10, then 5 cards for each side (first side first). Hands come from the reconstruction.
+        var r = replay.Records;
+        bool Opening(int i, int op, int side, int a, int b) =>
+            r.Count > i && r[i].Op == op && r[i].Side == side && r[i].A == a && r[i].B == b && r[i].C == 0;
+        if (!(Opening(0, 0x14, 0, 0, 0) && Opening(1, 0x10, 0, 0, 0) &&
+              Opening(2, 0x61, (int)replay.FirstSide, 0, 5) && Opening(3, 0x61, 1 - (int)replay.FirstSide, 0, 5)))
+        { stop = "Replay does not open with 14, 10 and two 5-card draws."; return Finish(YdrReplayStatus.Inconclusive); }
+        if (replay.FirstSide != 0) { stop = "Only replays whose first side is native side 0 are mapped."; return Finish(YdrReplayStatus.Inconclusive); }
+
+        var duel = DemoDuel.FromOrderedDecks(order[0].Select(id => byId[id]).ToArray(), order[1].Select(id => byId[id]).ToArray());
+        var session = new DuelConsoleSession(duel, cards: catalog);
+        var expected = new List<(YdrRecord Record, ushort[] Words)>();
+        int traceCursor = 0;
+        var actual = new List<ushort[]>();
+        cursor = 4;
+
+        // Drains the queue; returns false (with stop set) when it blocks on a question or faults.
+        bool Drain()
+        {
+            try
+            {
+                for (int i = 0; i < 2048 && session.Queue.IsBusy; i++)
+                {
+                    var tick = session.Queue.Tick();
+                    if (tick is ActionTickResult.WaitingForDecision or ActionTickResult.Blocked) break;
+                }
+            }
+            catch (InvalidOperationException ex) { stop = "Engine fault: " + ex.Message; return false; }
+            if (session.Queue.PendingDecision is { } d) { stop = $"Engine asks a question the replay does not answer: {d.Source.Name}."; return false; }
+            if (session.HasPendingChoice) { stop = "Engine waits for a selection the replay does not answer."; return false; }
+            if (session.Queue.IsBusy) { stop = "Queue did not drain."; return false; }
+            var trace = session.Queue.Trace;
+            var rows = ActionTraceProjection.ReadExecuted(trace.Skip(traceCursor).Where(t => t.Stage == ActionTraceStage.Executed)
+                .Select(t => t));
+            traceCursor = trace.Count;
+            foreach (var row in rows)
+                if (row.Mapping == "mapped" && row.Args is { } words) actual.Add(words);
+            return true;
+        }
+
+        // Compares everything the native side recorded since the last decision with what the engine produced.
+        bool Settle(int boundary)
+        {
+            int n = Math.Min(expected.Count, actual.Count);
+            for (int i = 0; i < n; i++)
+            {
+                if (expected[i].Words.SequenceEqual(actual[i])) continue;
+                divergence = new(expected[i].Record.Index, "row", Fmt(expected[i].Words), Fmt(actual[i]));
+                cursor = expected[i].Record.Index;
+                return false;
+            }
+            if (expected.Count != actual.Count)
+            {
+                var rec = expected.Count > n ? expected[n].Record : r[Math.Min(boundary, r.Count - 1)];
+                divergence = new(rec.Index, expected.Count > n ? "missing-in-engine" : "extra-in-engine",
+                    expected.Count > n ? Fmt(expected[n].Words) : "(none)", actual.Count > n ? Fmt(actual[n]) : "(none)");
+                cursor = rec.Index;
+                return false;
+            }
+            compared += n;
+            expected.Clear(); actual.Clear();
+            return true;
+        }
+
+        // Settles the previous segment first, then expects the decision's own record (when comparable) from this one.
+        bool Issue(YdrRecord rec, string line, bool own = false)
+        {
+            if (!Settle(rec.Index)) return false;
+            if (own) expected.Add((rec, [rec.Raw, rec.A, rec.B, rec.C]));
+            decisions++;
+            var result = session.Execute(line);
+            if (!result.Success)
+            {
+                divergence = new(rec.Index, "decision-rejected", rec.ToString(), $"`{line}`: {result.Message}");
+                cursor = rec.Index;
+                return false;
+            }
+            return Drain();
+        }
+
+        for (; cursor < r.Count && cursor < maxRecords; cursor++)
+        {
+            var rec = r[cursor];
+            if (rec.Flags != 0) { stop = $"Record {rec} carries unexplained flag bits."; break; }
+            int op = rec.Op;
+            if (Ignored.ContainsKey(op)) continue;
+            switch (op)
+            {
+                case 0x01: // turn start: the engine's Draw Phase action is the turn draw.
+                    if (rec.Side != duel.ActivePlayer) { divergence = new(rec.Index, "turn-owner", $"side {rec.Side}", $"side {duel.ActivePlayer}"); goto done; }
+                    if (!Issue(rec, "turn draw")) goto done;
+                    continue;
+                case 0xCE or 0xCF:
+                {
+                    if (!Placement(rec, duel, out string line, out string? why))
+                    { if (why is not null) { divergence = new(rec.Index, "placement", rec.ToString(), why); } else stop = $"Placement {rec} is outside the mapped scope."; goto done; }
+                    if (!Issue(rec, line, own: true)) goto done;
+                    continue;
+                }
+                case 0x33 when rec.C == 2 - rec.Side && rec.A < 5 && rec.B < 5:
+                    if (!Issue(rec, $"attack {rec.A} {rec.B}", own: true)) goto done;
+                    continue;
+                case 0x34 when rec.B == 1 && rec.C == 0 && rec.A < 5:
+                    if (!Issue(rec, $"attack {rec.A} direct", own: true)) goto done;
+                    continue;
+                case 0x53: if (!Issue(rec, "battle begin")) goto done; continue;
+                case 0x54: if (!Issue(rec, "battle end")) goto done; continue;
+                case 0x55:
+                    if (!Issue(rec, "turn end")) goto done;
+                    if (duel.Phase == DemoPhase.End && !Issue(rec, "turn end")) goto done; // second call advances the turn
+                    continue;
+                // Results: never fed in, only compared.
+                case 0x03 when rec.A == 0 && rec.B == 0 && rec.C == 0:
+                    expected.Add((rec, [rec.Raw, 0, 0, 0])); continue;
+                case 0x61 when rec.C == 0 && rec.A == 1 && rec.B == 1:
+                    expected.Add((rec, [rec.Raw, 1, 1, 0])); continue;
+                case 0x42 or 0x43 when rec.A > 0 && rec.B == 0 && rec.C == 1:
+                case 0x3C when rec.A < 5 && rec.B < 2 && rec.C == 0:
+                case 0x7C when rec.A < 5 && rec.B == 0 && rec.C == 1:
+                    expected.Add((rec, [rec.Raw, rec.A, rec.B, rec.C])); continue;
+                default:
+                    string key = $"0x{op:X2}";
+                    unmapped[key] = unmapped.GetValueOrDefault(key) + 1;
+                    stop = $"Opcode {rec} is not mapped yet.";
+                    goto done;
+            }
+        }
+    done:
+        if (divergence is null && stop is null && cursor >= r.Count && !Settle(r.Count)) { }
+        else if (divergence is null && stop is not null) Settle(Math.Min(cursor, r.Count)); // compare what was reached
+        YdrReplayStatus status = divergence is not null ? YdrReplayStatus.Mismatch
+            : stop is not null || cursor < r.Count ? YdrReplayStatus.Inconclusive : YdrReplayStatus.Match;
+        if (divergence is null && stop is null && cursor < r.Count) stop = $"Stopped at the requested limit of {maxRecords} records.";
+        return Finish(status);
+    }
+
+    private static string Fmt(ushort[] w) => $"{w[0]:X4}({w[1]},{w[2]},{w[3]})";
+
+    /// <summary>Console line for a hand placement. Returns false with <paramref name="why"/> set when the replay and the
+    /// engine disagree about the card in hand, or with it null when the record is outside the mapped scope.</summary>
+    private static bool Placement(YdrRecord rec, DemoDuel duel, out string line, out string? why)
+    {
+        line = ""; why = null;
+        int index = rec.B & 0xFF, native = rec.B >> 8;
+        bool monster = rec.Op == 0xCE;
+        if (monster ? !(native < 5 && rec.C is 1 or 0x100) : !(native is >= 5 and < 10 && rec.C == 0)) return false;
+        if (rec.Side != duel.ActivePlayer) { why = $"placement by side {rec.Side} during side {duel.ActivePlayer}'s turn"; return false; }
+        if (index >= duel.Hand.Count) { why = $"hand index {index} but the engine hand has {duel.Hand.Count} cards"; return false; }
+        if (duel.Hand[index].Id != rec.A)
+        { why = $"hand[{index}] is resource {duel.Hand[index].Id} in the engine, replay places {rec.A} (deck order or hand-order semantics)"; return false; }
+        line = monster ? $"{(rec.C == 1 ? "summon" : "set")} {index} {native}" : $"set {index}"; // the engine picks the Spell/Trap zone; the recorded zone is compared as part of the row
+        return true;
+    }
+
+    public static int Run(string[] args, TextWriter output, TextWriter error)
+    {
+        string? replay = null, dat = null, json = null; int max = int.MaxValue;
+        for (int i = 0; i < args.Length; i++)
+        {
+            if (args[i] == "--dat" && i + 1 < args.Length) dat = args[++i];
+            else if (args[i] == "--json" && i + 1 < args.Length) json = args[++i];
+            else if (args[i] == "--max-records" && i + 1 < args.Length && int.TryParse(args[++i], out max)) { }
+            else if (replay is null && !args[i].StartsWith("--")) replay = args[i];
+            else { error.WriteLine($"Unknown or incomplete option: {args[i]}"); return 2; }
+        }
+        if (replay is null || dat is null)
+        { error.WriteLine("Usage: ydr-replay replay.ydr --dat data.dat [--json report.json] [--max-records N]"); return 2; }
+        try
+        {
+            var file = YdrFile.Read(replay);
+            using var archive = new Archive(dat);
+            var catalog = Catalog.Load(archive).ToArray();
+            var report = Run(file, catalog, max);
+            string text = JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+                Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter(JsonNamingPolicy.CamelCase) } });
+            if (json is not null) File.WriteAllText(json, text);
+            output.WriteLine($"{report.Status}: records {report.NextRecord}/{report.RecordCount}, decisions {report.Decisions}, rows compared {report.ComparedRows}" +
+                (report.FirstDivergence is { } d ? $"; first divergence #{d.Record} {d.Kind}: expected {d.Expected}, got {d.Actual}" : "") +
+                (report.StopReason is { } s ? $"; stop: {s}" : ""));
+            return report.Status switch { YdrReplayStatus.Match => 0, YdrReplayStatus.Mismatch => 1, _ => 3 };
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException)
+        { error.WriteLine("Invalid replay or catalogue: " + ex.Message); return 2; }
+    }
+}

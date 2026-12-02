@@ -209,6 +209,7 @@ DuelConsoleLabEditChecks.Run(Check);
 DuelConsoleLegalChecks.Run(Check);
 DuelConsoleScriptChecks.Run(Check);
 DuelConsoleTraceChecks.Run(Check);
+YdrReplayChecks.Run(Check);
 DuelConsoleFlipSelectionChecks.Run(Check);
 DuelConsoleFieldSelectionChecks.Run(Check);
 if (historicalCards) QueuedRitualSummonChecks.Run(Check, args.FirstOrDefault());
