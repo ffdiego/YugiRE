@@ -2804,6 +2804,28 @@
       ]
     },
     {
+      "id": "equipment.mask-of-the-accursed",
+      "kind": "Spell",
+      "subtype": "Equip",
+      "mechanics": [
+        "Mask of the Accursed: no ATK/DEF change; tracked Hand/Set equip and linked removal through existing queue",
+        "The equipped monster cannot attack (PreventsAttack on the linked monster)",
+        "Each of its owner's Standby Phases: the controller of the equipped monster takes 500 damage"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1419
+      ],
+      "evidence": [
+        "src/Joey.Cards/Data/EquipmentEffects.cs",
+        "src/Joey.Cards/Cards/Spells/MaskOfTheAccursed.cs",
+        "src/Joey.Core/Effects/CardActivation.cs"
+      ],
+      "limitations": [
+        "EffectContext.LinkedMonster is now also filled for cards on the field (equipment link). Lab script scratch/c06-reborn/accursed.txt on 2026-12-01; no native comparison."
+      ]
+    },
+    {
       "id": "equipment.mask-of-brutality",
       "kind": "Spell",
       "subtype": "Equip",

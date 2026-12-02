@@ -110,7 +110,19 @@ public sealed partial class DemoDuel
             SelfOnField = at is { Zone: DuelZone.Monster } place && TryResolveCardTarget(place, out int zone, out var self)
                 ? Monster(place.Side, zone, self) : null,
             PreviousLink = openChain?.PreviousLink(at),
+            LinkedMonster = LinkedMonsterOf(card),
         };
+
+    // The monster an Equip Card on the field is linked to, when it is still there.
+    private FieldMonster? LinkedMonsterOf(Card card)
+    {
+        foreach (var link in equipment)
+            if (ReferenceEquals(link.Card, card))
+                for (int side = 0; side < 2; side++)
+                for (int slot = 0; slot < 5; slot++)
+                    if (ReferenceEquals(Monsters[side, slot], link.TargetCard)) return Monster(side, slot, link.TargetCard);
+        return null;
+    }
 
     private bool CanActivateCard(CardTarget source) =>
         TryResolveCardTarget(source, out int slot, out var card) &&
