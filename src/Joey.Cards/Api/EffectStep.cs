@@ -249,6 +249,10 @@ public sealed record BanishTopOfDeck(int Side, int Count) : EffectStep;
 public sealed record BanishRandomFromHand(int Side, int Count) : EffectStep;
 /// <summary>Discard <paramref name="Count"/> cards picked at random from <paramref name="Side"/>'s hand.</summary>
 public sealed record DiscardRandomFromHand(int Side, int Count) : EffectStep;
+
+/// <summary>Take 1 random card from a player's hand, keep it face-down outside the field, and return it to that hand in
+/// the Standby Phase of that player's <paramref name="ReturnOnTurn"/>-th turn (counting the current one when it is theirs).</summary>
+public sealed record SetAsideRandomFromHand(int Side, int ReturnOnTurn) : EffectStep;
 /// <summary>Put a card from a hand on its owner's Deck (shuffle with <see cref="ShuffleDeck"/>).</summary>
 public sealed record ReturnHandCardToDeck(ZoneCard Card) : EffectStep;
 
@@ -272,6 +276,18 @@ public sealed record ReturnToDeck(FieldMonster Monster) : EffectStep
 /// face-down Defense while zones remain; every other picked card goes to the Graveyard.
 /// </summary>
 public sealed record ExcavateUntilMonsters(int Side, int Monsters, Func<CardInfo, bool> SummonIf) : EffectStep;
+
+/// <summary>Shuffle a player's hand (native 0xC6): the opponent cannot track positions.</summary>
+public sealed record ShuffleHand(int Side) : EffectStep;
+
+/// <summary>Pick up (not Draw) the top card of a Deck: no draw event. A card for which <paramref name="SummonIf"/> holds,
+/// with a free monster zone, is left on the Deck for the effect to Special Summon (<see cref="Candidate"/>); any other
+/// goes to the hand (native 0x61 record, no Solemn Wishes). Cyber Jar.</summary>
+public sealed record PickUpTopCard(int Side, Func<CardInfo, bool> SummonIf) : EffectStep
+{
+    /// <summary>Set by the duel: the picked card still on top of the Deck, to be summoned; null when it went to the hand.</summary>
+    public ZoneCard? Candidate { get; set; }
+}
 
 /// <summary>The target cannot attack while the source stays on the field (or face-up).</summary>
 public sealed record PreventAttack(FieldMonster Target, bool WhileSourceFaceUp) : EffectStep;

@@ -83,6 +83,9 @@ internal sealed record AdvanceTurnCommand(int Side, int ExpectedTurn) : DuelComm
 internal sealed record ContinueEndPhaseCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
 public sealed record TurnDrawCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
 internal sealed record ResolveStandbyRevivalCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
+/// <summary>A hand card goes face-down outside the field until the Standby Phase of turn <paramref name="DueTurn"/>.</summary>
+internal sealed record SetAsideFromHandCommand(int Side, CardTarget Target, int DueTurn) : DuelCommand(Side);
+internal sealed record ReturnSetAsideCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
 internal sealed record StandbyDefenseCommand(int Side, int ExpectedTurn, CardTarget Source) : DuelCommand(Side);
 public sealed record DrawCommand(int Side) : DuelCommand(Side); // exactly one card
 internal sealed record FinishCardDestructionCommand(int Side, bool OpponentDeckOut) : DuelCommand(Side);
@@ -337,6 +340,7 @@ internal static class DuelCommandValidation
             case ContinueEndPhaseCommand { ExpectedTurn: > 0 }:
             case TurnDrawCommand { ExpectedTurn: > 0 }:
             case ResolveStandbyRevivalCommand { ExpectedTurn: > 0 }:
+            case ReturnSetAsideCommand { ExpectedTurn: > 0 }:
             case DrawCommand:
             case FinishFieldRemovalCommand:
                 break;
@@ -524,6 +528,9 @@ internal static class DuelCommandValidation
                 break;
             case DiscardCommand discard:
                 Target(discard.Target, discard.Side, DuelZone.Hand);
+                break;
+            case SetAsideFromHandCommand setAside:
+                Target(setAside.Target, setAside.Side, DuelZone.Hand);
                 break;
             case DestroyCommand destroy:
                 Target(destroy.Target, destroy.Side, DuelZone.Monster, DuelZone.SpellTrap, DuelZone.FieldSpell);

@@ -32,6 +32,8 @@ public sealed partial class DemoDuel
         {
             if (FindDueStandbyRevival() >= 0)
                 followups.Enqueue(new ResolveStandbyRevivalCommand(command.Side, command.ExpectedTurn));
+            if (setAsideCards.Any(held => held.Owner == command.Side && held.DueTurn <= Turn))
+                followups.Enqueue(new ReturnSetAsideCommand(command.Side, command.ExpectedTurn));
             if (Enumerable.Range(0, 5).Any(slot => Monsters[command.Side, slot]?.Id == DarkZebra))
                 followups.ScheduleContinuation(_ => new(GameOver ? [] : PlanStandbyEffects(command.Side, command.ExpectedTurn)));
             if (StandbyCards(command.Side) is { Count: > 0 } standby)
@@ -91,6 +93,30 @@ public sealed partial class DemoDuel
         }
         if (FindDueStandbyRevival() >= 0)
             followups.Enqueue(new ResolveStandbyRevivalCommand(command.Side, command.ExpectedTurn));
+        return new(CommandOutcome.Applied);
+    }
+
+    private CommandResult SetAsideFromHand(SetAsideFromHandCommand command)
+    {
+        if (!TryResolveCardTarget(command.Target, out int index, out var card))
+            return new(CommandOutcome.Skipped, "Hand occurrence is no longer present.");
+        hands[command.Side].RemoveAt(index);
+        setAsideCards.Add((command.Side, card, command.DueTurn));
+        return new(CommandOutcome.Applied);
+    }
+
+    private CommandResult ReturnSetAside(ReturnSetAsideCommand command, IActionCommandSink followups)
+    {
+        if (command.Side != ActivePlayer || command.ExpectedTurn != Turn)
+            return new(CommandOutcome.Rejected, "Set-aside return is no longer due for this turn.");
+        int index = setAsideCards.FindIndex(held => held.Owner == command.Side && held.DueTurn <= Turn);
+        if (index < 0) return new(CommandOutcome.Skipped, "No set-aside card is due.");
+        var (_, card, _) = setAsideCards[index];
+        setAsideCards.RemoveAt(index);
+        hands[command.Side].Add(card);
+        CheckExodia(command.Side);
+        if (setAsideCards.Any(held => held.Owner == command.Side && held.DueTurn <= Turn))
+            followups.Enqueue(new ReturnSetAsideCommand(command.Side, command.ExpectedTurn));
         return new(CommandOutcome.Applied);
     }
 }

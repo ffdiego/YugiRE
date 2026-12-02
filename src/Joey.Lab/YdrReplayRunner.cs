@@ -99,7 +99,7 @@ public static class YdrReplayRunner
         // A Deck (0x60) or hand (0xC6) shuffle is seeded with one 15-bit value, and the record carries it: feed them in record order.
         scripted.SeedProvider = () =>
         {
-            foreach (var x in Lookahead().Where(x => x.Op is 0x60 or 0xC6 && !usedSeeds.Contains(x.Index)))
+            foreach (var x in Lookahead(100).Where(x => x.Op is 0x60 or 0xC6 && !usedSeeds.Contains(x.Index)))
             {
                 usedSeeds.Add(x.Index);
                 if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   shuffle seed {x.A} from #{x.Index} ({(x.Op == 0x60 ? "deck" : "hand")})");
@@ -143,9 +143,9 @@ public static class YdrReplayRunner
 
         // Records that may answer a question the engine raises now: what follows the current record, up to the next
         // record that starts a new player action (or 40 records).
-        IEnumerable<YdrRecord> Lookahead()
+        IEnumerable<YdrRecord> Lookahead(int reach = 40)
         {
-            for (int i = cursor + 1; i < r.Count && i < cursor + 41; i++)
+            for (int i = cursor + 1; i < r.Count && i < cursor + 1 + reach; i++)
             {
                 int o = r[i].Op;
                 if (o is 0x01 or 0xCE or 0x33 or 0x34 or 0x32 or 0x55 || o == 0xCF && r[i].C == 0) yield break;
@@ -170,14 +170,52 @@ public static class YdrReplayRunner
                 {
                     // Optional activation windows: the replay says yes by recording that card's effect (0x72) right after;
                     // silence means the player declined. Other kinds (LP payment, position, coin) are not mapped.
+                    if (d.Kind == EffectDecisionKind.SummonPosition)
+                    {
+                        // The position of a Special Summon: 0x70's last word is 1 for face-up Attack, 0x100 for Defense (accept = Attack).
+                        var posRecord = Lookahead(100).Where(x => x.Op == 0x70 && !usedPositions.Contains(x.Index)).Cast<YdrRecord?>().FirstOrDefault();
+                        if (posRecord is not { } rec70) { stop = $"Engine asks the summon position of {d.Source.Name} and no 070 record follows."; return false; }
+                        usedPositions.Add(rec70.Index);
+                        if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   position {d.Source.Name} -> {(rec70.C == 0x100 ? "defense" : "attack")} (#{rec70.Index})");
+                        var posAnswer = session.Execute($"decision {d.Id} {(rec70.C == 0x100 ? "decline" : "accept")}");
+                        if (!posAnswer.Success) { stop = $"Position answer rejected: {posAnswer.Message}"; return false; }
+                        answeredDecisions++;
+                        inEffect = true;
+                        continue;
+                    }
                     if (d.Kind is not (EffectDecisionKind.ActivateCard or EffectDecisionKind.OptionalEffect))
                     { stop = $"Engine asks a {d.Kind} question for {d.Source.Name} (resource {d.Source.Id}) that is not mapped."; return false; }
                     bool yes = Lookahead().Any(x => x.Op == 0x72 && x.A == d.Source.Id && (x.Side ^ first) == d.Owner);
                     if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   decision {d.Kind} {d.Source.Name}({d.Source.Id}) owner {d.Owner} -> {(yes ? "accept" : "decline")}");
+                    if (yes) randomArmed = true; // a trap's own random pick (Lightforce Sword) reads the 8E that follows
                     var answer = session.Execute($"decision {d.Id} {(yes ? "accept" : "decline")}");
                     if (!answer.Success) { stop = $"Decision answer rejected: {answer.Message}"; return false; }
                     answeredDecisions++;
                     if (yes) inEffect = true;
+                    continue;
+                }
+                if (session.HasPendingEndDiscard)
+                {
+                    // End Phase with too many cards: 08E names the card sent to the Graveyard (key in its high byte).
+                    int discardSide = duel.ActivePlayer;
+                    var hand = duel.HandFor(discardSide);
+                    foreach (var x in Lookahead().Where(x => x.Op == 0x8E && !usedRandomKeys.Contains(x.Index)))
+                    {
+                        if (KeyedResource(x.A) is not { } wanted) continue;
+                        int at = handKeys[discardSide].IndexOf(x.A >> 8);
+                        if (at < 0 || at >= hand.Count || hand[at].Id != wanted)
+                            at = Enumerable.Range(0, hand.Count).FirstOrDefault(i => hand[i].Id == wanted, -1);
+                        if (at < 0) continue;
+                        usedRandomKeys.Add(x.Index);
+                        if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   end-phase discard -> hand index {at} (resource {wanted}, record #{x.Index})");
+                        if (handKeys[discardSide].IndexOf(x.A >> 8) is >= 0 and var removeAt) handKeys[discardSide].RemoveAt(removeAt);
+                        var discarded = session.Execute($"discard-end {at}");
+                        if (!discarded.Success) { stop = $"End Phase discard rejected: {discarded.Message}"; return false; }
+                        goto discardDone;
+                    }
+                    stop = "End Phase requires a discard and no 08E record names a card in hand.";
+                    return false;
+                discardDone:
                     continue;
                 }
                 if (session.HasPendingChoice)
@@ -248,6 +286,7 @@ public static class YdrReplayRunner
                 break;
             }
             if (session.Queue.PendingDecision is not null || session.HasPendingChoice) { stop = "Engine kept asking questions after 24 answers."; return false; }
+            randomArmed = false;
             if (session.Queue.IsBusy) { stop = "Queue did not drain."; return false; }
             var trace = session.Queue.Trace;
             var rows = ActionTraceProjection.ReadExecuted(trace.Skip(traceCursor).Where(t => t.Stage == ActionTraceStage.Executed)
@@ -386,6 +425,7 @@ public static class YdrReplayRunner
                     if (!Issue(rec, "battle begin")) goto done;
                     inEffect = true;
                     continue;
+                case 0x8E when usedRandomKeys.Contains(rec.Index): continue; // the card an answer above already used
                 case 0x57 when rec.B == 0 && rec.C == 0 && rec.A < 5: pendingTributes.Add(rec.A); continue;
                 case 0x53 when inEffect: continue; // Battle Phase marker after 32
                 case 0x54: inEffect = false; if (!Issue(rec, "battle end")) goto done; continue;

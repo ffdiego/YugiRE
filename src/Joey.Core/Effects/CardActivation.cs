@@ -418,8 +418,8 @@ public sealed partial class DemoDuel
                     if (graveIndex >= 0 && TryCaptureCardTarget(revive.Side, DuelZone.Graveyard, graveIndex, out var jam))
                         commands.Add(new ScheduleStandbyRevivalCommand(revive.Side, jam));
                     break;
-                case DiscardHand or MillDeck or BanishTopOfDeck or BanishRandomFromHand or DiscardRandomFromHand or DrawAndDiscard
-                    or ExcavateUntilMonsters or ReturnToDeck:
+                case DiscardHand or MillDeck or BanishTopOfDeck or BanishRandomFromHand or DiscardRandomFromHand or SetAsideRandomFromHand or DrawAndDiscard
+                    or ExcavateUntilMonsters or PickUpTopCard or ReturnToDeck:
                     // Index-based plans: earlier commands must change the zones first.
                     if (commands.Count > 0) return new(commands, flushed => RunSteps(source, Prepend(steps.Current, steps), after));
                     if (PlanZoneStep(steps.Current, Resume()) is { } zoneStep) return zoneStep;
@@ -551,6 +551,16 @@ public sealed partial class DemoDuel
                 effectRandom.Shuffle(picks);
                 return new([.. Captured(randomDiscard.Side, DuelZone.Hand, picks.Take(randomDiscard.Count))
                     .Select(target => new DiscardCommand(randomDiscard.Side, target))], resume);
+            case SetAsideRandomFromHand setAside:
+            {
+                int[] chosen = Enumerable.Range(0, hands[setAside.Side].Count).ToArray();
+                effectRandom.Shuffle(chosen);
+                // The victim's own turns: the current one counts only if it is theirs; two turns pass between theirs.
+                int firstTurn = ActivePlayer == setAside.Side ? Turn : Turn + 1;
+                int due = firstTurn + 2 * (setAside.ReturnOnTurn - 1);
+                return new([.. Captured(setAside.Side, DuelZone.Hand, chosen.Take(1))
+                    .Select(target => new SetAsideFromHandCommand(setAside.Side, target, due))], resume);
+            }
             case DrawAndDiscard draw:
                 var drawn = decks[draw.Side].Take(draw.Count).ToArray();
                 return new([.. drawn.Select(_ => (DuelCommand)new DrawCommand(draw.Side)),
@@ -568,6 +578,18 @@ public sealed partial class DemoDuel
                 back.Owner = OwnerOr(monster, back.Monster.Side);
                 back.ToMainDeck = !FusionRules.IsFusionMonster(monster);
                 return new([new ReturnToDeckCommand(back.Monster.Side, returning), .. links], resume);
+            case PickUpTopCard pickUp:
+            {
+                if (decks[pickUp.Side].Count == 0) return new([], resume);
+                var top = decks[pickUp.Side].Peek();
+                bool hasFreeZone = Enumerable.Range(0, 5).Any(z => Monsters[pickUp.Side, z] is null);
+                if (hasFreeZone && pickUp.SummonIf(CardEffects.Info(top)))
+                {
+                    pickUp.Candidate = new ZoneCard(pickUp.Side, CardZone.Deck, 0, CardEffects.Info(top));
+                    return new([], resume);
+                }
+                return new([new DrawCommand(pickUp.Side)], resume);
+            }
             case ExcavateUntilMonsters excavate:
                 var commands = new List<DuelCommand>();
                 var free = new Queue<int>(Enumerable.Range(0, 5).Where(z => Monsters[excavate.Side, z] is null));
@@ -625,6 +647,8 @@ public sealed partial class DemoDuel
             case ReturnToHand bounce:
                 return TryCaptureCardTarget(bounce.Monster.Side, DuelZone.Monster, bounce.Monster.Slot, out var bounced)
                     ? [new ReturnToHandCommand(bounce.Monster.Side, bounced)] : [];
+            case ShuffleHand shuffleHand:
+                return [new ShuffleHandCommand(shuffleHand.Side)];
             case SkipNextDrawPhase skip:
                 return [new SkipNextDrawPhaseCommand(skip.Side)];
             case LockSummonsThisTurn lockSummons:

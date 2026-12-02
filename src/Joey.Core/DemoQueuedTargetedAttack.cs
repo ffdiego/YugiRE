@@ -215,8 +215,10 @@ public sealed partial class DemoDuel
         // The FLIP may have moved the marked defender itself (e.g. back to the hand or deck).
         if (queuedBattleRemoved[1] is { } moved && !ReferenceEquals(Monsters[moved.Target.Side, moved.Slot], moved.Card))
         {
-            // The native 07C is still recorded for it (esgota-cartas-2 record 445, Morphing Jar #2).
-            queue.Enqueue(new FinishBattleRemovalCommand(command.Side, moved.Target, 1) { RecordOnly = (moved.Slot, moved.Card.Id) });
+            // The native 07C is still recorded for a monster whose FLIP returned it to the Deck (esgota-cartas-2 record 445, Morphing Jar #2).
+            // Not when its own effect destroyed it (Cyber Jar, chainlink 138-195: 03C and no 07C); only when it left another way.
+            if (!graves.Any(pile => pile.Any(c => ReferenceEquals(c, moved.Card))))
+                queue.Enqueue(new FinishBattleRemovalCommand(command.Side, moved.Target, 1) { RecordOnly = (moved.Slot, moved.Card.Id) });
             queuedBattleRemoved[1]=null;
         }
         queuedBattleReveal=null;

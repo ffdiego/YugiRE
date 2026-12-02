@@ -86,6 +86,8 @@ public sealed partial class DemoDuel
     // events must not be interpreted as a Summon, or vice versa.
     private readonly List<int> selectedBatchIndices = [];
     private readonly List<PendingDelayedRevival> delayedRevivals = [];
+    // Hand cards kept face-down outside the field (Lightforce Sword): owner, card, Standby Phase turn they come back.
+    private readonly List<(int Owner, Card Card, int DueTurn)> setAsideCards = [];
     private readonly List<EffectDecisionResolution> effectDecisionHistory = [];
     private long nextEffectDecisionId;
     public IReadOnlyList<PendingDelayedRevival> PendingDelayedRevivals => delayedRevivals.AsReadOnly();
