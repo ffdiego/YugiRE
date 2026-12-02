@@ -3174,6 +3174,40 @@
       ]
     },
     {
+      "id": "monster.wall-of-illusion",
+      "kind": "Monster",
+      "mechanics": [
+        "When attacked (face-up, or revealed by the attack), after battle damage the attacking monster returns to its owner's hand (hook OnAttacked)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1049
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/WallOfIllusion.cs"
+      ],
+      "limitations": [
+        "Order after damage and before any battle removal follows the exodia replay (records 53-59); skipped when the attacker itself is destroyed in the same battle. The native hand order after the bounce is not reproduced (exodia #65 diverges); no native comparison."
+      ]
+    },
+    {
+      "id": "spell.gravekeepers-servant",
+      "kind": "Spell",
+      "mechanics": [
+        "Continuous: each attack by the opponent's monster first sends the top card of the attacker's Deck to the Graveyard (cost step before the declaration)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1063
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/AttackCosts.cs"
+      ],
+      "limitations": [
+        "An empty Deck pays nothing and the attack still happens (hypothesis). Seen only as a Set/activated card in the esgota-cartas replay; no native comparison."
+      ]
+    },
+    {
       "id": "equipment.mask-of-the-accursed",
       "kind": "Spell",
       "subtype": "Equip",

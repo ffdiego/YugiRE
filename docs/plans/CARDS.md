@@ -787,6 +787,7 @@ de ação.
 - Chosen One (02/12/2026): passo `PickAtRandom` (sorteio do motor, `effectRandom`) no lugar da escolha aleatória
   do oponente; sem menu para o oponente (hipótese).
 - Kotodama (02/12/2026): gatilho de invocação de monstro (`OnDuelEvent`) que destrói o novo e os gêmeos do mesmo turno.
+- Wall of Illusion e Gravekeeper's Servant (02/12/2026, achados pelo `ydr-replay`): gancho `OnAttacked` (efeito do defensor depois do dano) e `AttackDeckCost` (custo de ataque em cartas do deck). Cyber Jar (1106) e Torrential Tribute em resposta à invocação são as próximas cartas nomeadas pelos replays.
 - Custo de ataque: a execução da declaração não reconfere o custo já pago (antes, pagar o último
   outro monstro ou deixar PV abaixo do custo rejeitava o ataque).
 - Banir do campo: `Destroy`/`DestroySpellTrap` com `Banish` (sem evento de cemitério) e
