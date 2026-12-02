@@ -11,7 +11,7 @@ public sealed record YdrDivergence(int Record, string Kind, string Expected, str
 public sealed record YdrReplayReport(string Schema, string ReplaySha256, string? OpeningSha256, YdrReplayStatus Status,
     int RecordCount, int NextRecord, int Decisions, int ComparedRows, string? StopReason,
     YdrDivergence? FirstDivergence, IReadOnlyDictionary<string, int> UnmappedOpcodes,
-    IReadOnlyDictionary<string, string> IgnoredOpcodes, IReadOnlyDictionary<string, int> SkippedInEffects, int AnsweredDecisions, int AnsweredSelections, string Scope);
+    IReadOnlyDictionary<string, string> IgnoredOpcodes, IReadOnlyDictionary<string, int> SkippedInEffects, int AnsweredDecisions, int AnsweredSelections, int InferredDecisions, string Scope);
 
 /// <summary>Lockstep replay: the recorded <i>decisions</i> (placements, attacks, phase changes, turn start) are fed
 /// to the Core through the shared console command API; the recorded <i>results</i> (draws, LP, battle removal, turn
@@ -51,7 +51,7 @@ public static class YdrReplayRunner
             if (ushort.TryParse(wanted, out var wid) && byId.TryGetValue(wid, out var wc)) Console.Error.WriteLine($"card {wid}: index {wc.Index} props {wc.Properties:X8} {wc.Name} :: {wc.Description}");
         var unmapped = new SortedDictionary<string, int>();
         var skippedInEffects = new SortedDictionary<string, int>();
-        int answeredDecisions = 0, answeredSelections = 0;
+        int answeredDecisions = 0, answeredSelections = 0, inferredDecisions = 0;
         var usedPositions = new HashSet<int>();
         var pendingTributes = new List<int>(); // 057 names a field slot offered as a Tribute; the CE that follows uses them
         var reshuffledAt = new int?[2]; // engine side -> record of the effect that reshuffled its Deck
@@ -62,7 +62,7 @@ public static class YdrReplayRunner
         string? openingHash = null;
         YdrReplayReport Finish(YdrReplayStatus status) => new(SchemaName, replay.Sha256, openingHash, status, replay.Records.Count,
             cursor, decisions, compared, stop, divergence, unmapped,
-            Ignored.ToDictionary(p => $"0x{p.Key:X2}", p => p.Value), skippedInEffects, answeredDecisions, answeredSelections,
+            Ignored.ToDictionary(p => $"0x{p.Key:X2}", p => p.Value), skippedInEffects, answeredDecisions, answeredSelections, inferredDecisions,
             "ordered projection of draws, LP deltas, placements, battle declaration/removal and turn advance; " +
             "opening hands come from the static shuffle reconstruction; not rule parity");
 
@@ -436,6 +436,18 @@ public static class YdrReplayRunner
                     if (!Issue(rec, $"attack {rec.A} direct", own: true)) goto done;
                     continue;
                 case 0x32 when rec.A == 1 && rec.B == 0 && rec.C == 0: // Battle Phase entered (53 follows as its marker)
+                    // The replay records no position changes (a decision, like Flip Summon is not): a monster that attacks later but is
+                    // face-up in Defense in the engine must have been switched to Attack in this Main Phase. Inferred, and counted.
+                    for (int look = cursor + 1; look < r.Count && look < cursor + 400 && r[look].Op is not (0x55 or 0x01); look++)
+                    {
+                        if (r[look].Op is not (0x33 or 0x34) || r[look].A >= 5) continue;
+                        int attackSide = r[look].Side ^ first, attackSlot = r[look].A;
+                        if (attackSide != duel.ActivePlayer || duel.Monsters[attackSide, attackSlot] is null ||
+                            duel.MonsterFaceDown[attackSide, attackSlot] || !duel.DefensePosition[attackSide, attackSlot]) continue;
+                        inferredDecisions++;
+                        if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   inferred: position {attackSlot} attack (attacks at #{r[look].Index})");
+                        if (!Issue(rec, $"position {attackSlot} attack")) goto done;
+                    }
                     if (!Issue(rec, "battle begin")) goto done;
                     inEffect = true;
                     continue;
@@ -470,6 +482,21 @@ public static class YdrReplayRunner
                 case 0x55:
                     inEffect = false;
                     if (duel.Phase == DemoPhase.Battle && !Issue(rec, "battle end")) goto done;
+                    // Inferred position changes to Defense: a monster of the player ending the turn that is attacked later and whose battle
+                    // result (031, flag 0x100 of its last word) shows a Defense Position, but that the engine has in Attack.
+                    for (int look = cursor + 1; look < r.Count && look < cursor + 400; look++)
+                    {
+                        if (r[look].Op is not 0x33 || r[look].A >= 5 || r[look].B >= 5) continue;
+                        int defenderSide = (r[look].C - 1) ^ first, defenderSlot = r[look].B;
+                        if (defenderSide != duel.ActivePlayer || duel.Monsters[defenderSide, defenderSlot] is null ||
+                            duel.MonsterFaceDown[defenderSide, defenderSlot] || duel.DefensePosition[defenderSide, defenderSlot]) continue;
+                        var result31 = Enumerable.Range(look + 1, Math.Min(20, r.Count - look - 1)).Select(i => r[i]).FirstOrDefault(x => x.Op == 0x31);
+                        if (result31.Raw == 0 && result31.Op == 0 || (result31.C & 0x100) == 0) continue;
+                        inferredDecisions++;
+                        if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   inferred: position {defenderSlot} defense (attacked at #{r[look].Index}, 031 {result31})");
+                        var changed = session.Execute($"position {defenderSlot} defense");
+                        if (changed.Success && !Drain()) goto done;
+                    }
                     if (!Issue(rec, "turn end")) goto done;
                     inEffect = true; // End Phase effects (a timed Spell destroyed after its last turn: 08B notice + 079) follow
                     if (duel.Phase == DemoPhase.End && !Issue(rec, "turn end", settle: false)) goto done; // second call advances the turn
@@ -544,7 +571,7 @@ public static class YdrReplayRunner
             string text = JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
                 Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter(JsonNamingPolicy.CamelCase) } });
             if (json is not null) File.WriteAllText(json, text);
-            output.WriteLine($"{report.Status}: records {report.NextRecord}/{report.RecordCount}, decisions {report.Decisions}, rows compared {report.ComparedRows}, records skipped inside effect/battle blocks {report.SkippedInEffects.Values.Sum()}, questions answered from the replay {report.AnsweredDecisions + report.AnsweredSelections}" +
+            output.WriteLine($"{report.Status}: records {report.NextRecord}/{report.RecordCount}, decisions {report.Decisions}, rows compared {report.ComparedRows}, records skipped inside effect/battle blocks {report.SkippedInEffects.Values.Sum()}, questions answered from the replay {report.AnsweredDecisions + report.AnsweredSelections}, decisions inferred {report.InferredDecisions}" +
                 (report.FirstDivergence is { } d ? $"; first divergence #{d.Record} {d.Kind}: expected {d.Expected}, got {d.Actual}" : "") +
                 (report.StopReason is { } s ? $"; stop: {s}" : ""));
             return report.Status switch { YdrReplayStatus.Match => 0, YdrReplayStatus.Mismatch => 1, _ => 3 };

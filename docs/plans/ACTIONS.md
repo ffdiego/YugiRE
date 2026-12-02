@@ -989,13 +989,15 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 
 | Replay | Chegou em (linhas comparadas) | Parou por |
 | --- | --- | --- |
-| chainlink | #368 (74) | monstro em Defesa que ataca no original (Alpha virado pela Swords, face-up Defesa). Mantenedor: parece bug do original, não é regra a copiar |
-| exodia2 | #589 (112) | idem: o Aqua Madoor em Defesa ataca |
-| esgota-cartas | #276 (48) | idem, ao contrário: o Giant Rat recrutado fica em Defesa e não toma dano |
-| replaycomrelinquishe | #183 (36) | mesmo padrão (dano no motor onde o original destrói em batalha) |
-| esgota-cartas-2 | #460 (80) | Morphing Jar #2: o campo do motor mantém o 1163 virado e o slot 1 do original está livre; recolha de cartas a revisar |
-| exodia | #299 (54) | zona de Spell/Trap: o original põe a carta no slot 0 e o motor no 2 (campo S/T diferente) |
-| jam, perdi-por-cartas | #25 (5) / #21 (5) | DNA Surgery (1145, exige trocar o tipo de todos os monstros + menu de tipo) e Solemn Wishes na janela depois da compra do oponente |
+| chainlink | #416 (83) | pagamento de 1000 PV (043 com última palavra 0) que o motor não faz |
+| exodia2 | #630 (117) | o original destrói em batalha onde o motor causa 100 de dano (posição ainda divergente) |
+| esgota-cartas | #336 (63) | ativação da carta 1539 da mão sem classe migrada |
+| replaycomrelinquishe | #223 (44) | `battle begin` rejeitado: o atacante não foi identificado pela inferência |
+| esgota-cartas-2 | #460 (80) | Morphing Jar #2: o campo do motor mantém o 1163 virado e o slot 1 do original está livre |
+| exodia | #299 (54) | zona de Spell/Trap: o original põe a carta no slot 0 e o motor no 2 |
+| jam, perdi-por-cartas | #25 (5) / #21 (5) | DNA Surgery e Solemn Wishes (janela depois da compra do oponente) |
+
+**Mudança de posição é decisão não gravada (correção do relato anterior, 02/12).** As paradas "monstro em Defesa que ataca" não eram bug do original: screenshots do playback no original (chainlink) mostram o Alpha face-up em Defesa depois da Swords (#218–222, o motor concorda) e de pé (Ataque) no início de #320, dentro do turno do dono (#282–320), sem registro que o explique. O replay não grava mudança de posição, como não grava a decisão de Flip Summon. O executor agora **infere** a decisão: antes de `battle begin`, um monstro que ataca depois e está face-up em Defesa no motor vai para Ataque (`position SLOT attack`); no fim do turno, um monstro que é atacado depois e cujo resultado 031 tem a flag 0x100 (Defesa) mas está em Ataque no motor vai para Defesa. O relatório conta `decisions inferred`. Efeito: chainlink de #368 a #416, exodia2 de #589 a #630, esgota-cartas de #276 a #336, relinquished de #183 a #223.
 
 Cartas feitas por pedido dos replays (02/12): Cyber Jar, Lightforce Sword (volta no Standby do 4º turno do oponente contando o da ativação: ativada em #171, volta em #305) e Spellbinding Circle (parcial). Novos mapeamentos: posição de Special Summon por decisão (0x70, 1 Ataque / 0x100 Defesa virada), pagamento de Revival Jam (043 com palavra final 0), descarte do End Phase (08E com a chave), Special Summon da mão banindo do cemitério (E6 carta,0,5 + 08E ×2 + 070), efeitos do End Phase (08B/079 depois do 055). As três paradas de posição acima não são regra: o monstro em Defesa que ataca é pulado como comportamento do original.
 
