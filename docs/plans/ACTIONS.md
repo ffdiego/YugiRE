@@ -989,7 +989,7 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 
 | Replay | Chegou em (linhas comparadas) | Parou por |
 | --- | --- | --- |
-| chainlink | #416 (83) | pagamento de 1000 PV (043 com última palavra 0) que o motor não faz |
+| chainlink | #376 (74) | o original destrói em batalha (031 com flag de Defesa) onde o motor causa 700 de dano: ainda há um monstro em posição diferente |
 | exodia2 | #630 (117) | o original destrói em batalha onde o motor causa 100 de dano (posição ainda divergente) |
 | esgota-cartas | #336 (63) | ativação da carta 1539 da mão sem classe migrada |
 | replaycomrelinquishe | #223 (44) | `battle begin` rejeitado: o atacante não foi identificado pela inferência |
@@ -997,7 +997,7 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 | exodia | #299 (54) | zona de Spell/Trap: o original põe a carta no slot 0 e o motor no 2 |
 | jam, perdi-por-cartas | #25 (5) / #21 (5) | DNA Surgery e Solemn Wishes (janela depois da compra do oponente) |
 
-**Mudança de posição é decisão não gravada (correção do relato anterior, 02/12).** As paradas "monstro em Defesa que ataca" não eram bug do original: screenshots do playback no original (chainlink) mostram o Alpha face-up em Defesa depois da Swords (#218–222, o motor concorda) e de pé (Ataque) no início de #320, dentro do turno do dono (#282–320), sem registro que o explique. O replay não grava mudança de posição, como não grava a decisão de Flip Summon. O executor agora **infere** a decisão: antes de `battle begin`, um monstro que ataca depois e está face-up em Defesa no motor vai para Ataque (`position SLOT attack`); no fim do turno, um monstro que é atacado depois e cujo resultado 031 tem a flag 0x100 (Defesa) mas está em Ataque no motor vai para Defesa. O relatório conta `decisions inferred`. Efeito: chainlink de #368 a #416, exodia2 de #589 a #630, esgota-cartas de #276 a #336, relinquished de #183 a #223.
+**Mudança de posição está gravada: é o `0x7F (slot, 0, 1)` (correção do relato anterior, 02/12).** O original só reproduz o que está no replay, então a mudança tinha que estar lá. Screenshots do playback (chainlink) mostram o Alpha do oponente (slot 0) deitado até #297 e em pé a partir de #303, e o Morphing Jar do mantenedor (slot 1) em pé em #283 e deitado em #320; os registros no meio são `0x7F 0 0 1` (lado 0, #297) e `0x7F 1 0 1` (lado 1, #308). Ou seja, `0x7F (A, 0, 1)` troca a posição do monstro do slot A do dono (Ataque ↔ Defesa), seguido de `0E (A, 17, 1)`; o `0x7F (A, 1, 1)` que segue um `E6` é o Flip Summon. Eu tinha tratado os `0x7F` como marcadores de espera e depois inferido a mudança pelos ataques seguintes; o executor agora mapeia o `0x7F` para `position SLOT attack|defense` (alterna). Nada é inferido; a tentativa de inferência foi removida.
 
 Cartas feitas por pedido dos replays (02/12): Cyber Jar, Lightforce Sword (volta no Standby do 4º turno do oponente contando o da ativação: ativada em #171, volta em #305) e Spellbinding Circle (parcial). Novos mapeamentos: posição de Special Summon por decisão (0x70, 1 Ataque / 0x100 Defesa virada), pagamento de Revival Jam (043 com palavra final 0), descarte do End Phase (08E com a chave), Special Summon da mão banindo do cemitério (E6 carta,0,5 + 08E ×2 + 070), efeitos do End Phase (08B/079 depois do 055). As três paradas de posição acima não são regra: o monstro em Defesa que ataca é pulado como comportamento do original.
 

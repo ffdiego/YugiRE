@@ -34,7 +34,6 @@ public static class YdrReplayRunner
         [0x8E] = "card moved between zones (key in the high byte); answers that use it consume it first, others are only notices here (hypothesis)",
         [0x91] = "player chose to activate a Set card at a prompt (always followed by 0E yes and the 72 of that card; declines are not recorded; hypothesis); the engine's own question is answered from the 72 that follows",
         [0x0E] = "response/chain prompt record (5,1,1 yes / 5,1,0 no, hypothesis)",
-        [0x7F] = "marker right after the Main Phase 1 marker, before the player acts (hypothesis)",
         [0x8B] = "notice after the End Phase marker, seen with a timed Spell on the field (hypothesis)",
         [0x95] = "tribute card leaving the field, after its 57 (hypothesis)",
         [0xE6] = "card-id notice immediately before a monster placement; also used when a monster returns (hypothesis)",
@@ -436,18 +435,6 @@ public static class YdrReplayRunner
                     if (!Issue(rec, $"attack {rec.A} direct", own: true)) goto done;
                     continue;
                 case 0x32 when rec.A == 1 && rec.B == 0 && rec.C == 0: // Battle Phase entered (53 follows as its marker)
-                    // The replay records no position changes (a decision, like Flip Summon is not): a monster that attacks later but is
-                    // face-up in Defense in the engine must have been switched to Attack in this Main Phase. Inferred, and counted.
-                    for (int look = cursor + 1; look < r.Count && look < cursor + 400 && r[look].Op is not (0x55 or 0x01); look++)
-                    {
-                        if (r[look].Op is not (0x33 or 0x34) || r[look].A >= 5) continue;
-                        int attackSide = r[look].Side ^ first, attackSlot = r[look].A;
-                        if (attackSide != duel.ActivePlayer || duel.Monsters[attackSide, attackSlot] is null ||
-                            duel.MonsterFaceDown[attackSide, attackSlot] || !duel.DefensePosition[attackSide, attackSlot]) continue;
-                        inferredDecisions++;
-                        if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   inferred: position {attackSlot} attack (attacks at #{r[look].Index})");
-                        if (!Issue(rec, $"position {attackSlot} attack")) goto done;
-                    }
                     if (!Issue(rec, "battle begin")) goto done;
                     inEffect = true;
                     continue;
@@ -477,26 +464,22 @@ public static class YdrReplayRunner
                 }
                 case 0x8E when usedRandomKeys.Contains(rec.Index): continue; // the card an answer above already used
                 case 0x57 when rec.B == 0 && rec.C == 0 && rec.A < 5: pendingTributes.Add(rec.A); continue;
+                // 07F (slot, 0, 1) is a manual position change of the monster in that slot (the owner's, Main Phase): it toggles
+                // Attack and Defense. Confirmed by playback screenshots: chainlink 297 rotates the Alpha at slot 0 to Attack,
+                // 308 rotates side 1's Morphing Jar at slot 1 to Defense. (07F with 1 as second word follows a Flip Summon.)
+                case 0x7F when rec.B == 0 && rec.C == 1 && rec.A < 5:
+                {
+                    int posSide = rec.Side ^ first;
+                    if (posSide != duel.ActivePlayer || duel.Phase != DemoPhase.Main || duel.Monsters[posSide, rec.A] is null ||
+                        duel.MonsterFaceDown[posSide, rec.A]) continue;
+                    if (!Issue(rec, $"position {rec.A} {(duel.DefensePosition[posSide, rec.A] ? "attack" : "defense")}")) goto done;
+                    continue;
+                }
                 case 0x53 when inEffect: continue; // Battle Phase marker after 32
                 case 0x54: inEffect = false; if (!Issue(rec, "battle end")) goto done; continue;
                 case 0x55:
                     inEffect = false;
                     if (duel.Phase == DemoPhase.Battle && !Issue(rec, "battle end")) goto done;
-                    // Inferred position changes to Defense: a monster of the player ending the turn that is attacked later and whose battle
-                    // result (031, flag 0x100 of its last word) shows a Defense Position, but that the engine has in Attack.
-                    for (int look = cursor + 1; look < r.Count && look < cursor + 400; look++)
-                    {
-                        if (r[look].Op is not 0x33 || r[look].A >= 5 || r[look].B >= 5) continue;
-                        int defenderSide = (r[look].C - 1) ^ first, defenderSlot = r[look].B;
-                        if (defenderSide != duel.ActivePlayer || duel.Monsters[defenderSide, defenderSlot] is null ||
-                            duel.MonsterFaceDown[defenderSide, defenderSlot] || duel.DefensePosition[defenderSide, defenderSlot]) continue;
-                        var result31 = Enumerable.Range(look + 1, Math.Min(20, r.Count - look - 1)).Select(i => r[i]).FirstOrDefault(x => x.Op == 0x31);
-                        if (result31.Raw == 0 && result31.Op == 0 || (result31.C & 0x100) == 0) continue;
-                        inferredDecisions++;
-                        if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   inferred: position {defenderSlot} defense (attacked at #{r[look].Index}, 031 {result31})");
-                        var changed = session.Execute($"position {defenderSlot} defense");
-                        if (changed.Success && !Drain()) goto done;
-                    }
                     if (!Issue(rec, "turn end")) goto done;
                     inEffect = true; // End Phase effects (a timed Spell destroyed after its last turn: 08B notice + 079) follow
                     if (duel.Phase == DemoPhase.End && !Issue(rec, "turn end", settle: false)) goto done; // second call advances the turn
