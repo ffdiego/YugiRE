@@ -214,7 +214,11 @@ public sealed partial class DemoDuel
             return new(CommandOutcome.Rejected,"No matching opened battle FLIP.");
         // The FLIP may have moved the marked defender itself (e.g. back to the hand or deck).
         if (queuedBattleRemoved[1] is { } moved && !ReferenceEquals(Monsters[moved.Target.Side, moved.Slot], moved.Card))
+        {
+            // The native 07C is still recorded for it (esgota-cartas-2 record 445, Morphing Jar #2).
+            queue.Enqueue(new FinishBattleRemovalCommand(command.Side, moved.Target, 1) { RecordOnly = (moved.Slot, moved.Card.Id) });
             queuedBattleRemoved[1]=null;
+        }
         queuedBattleReveal=null;
         if (queuedBattleRemoved[1] is { } marked)
         {
@@ -434,6 +438,8 @@ public sealed partial class DemoDuel
 
     private CommandResult FinishQueuedBattleRemoval(FinishBattleRemovalCommand command,IActionCommandSink followups)
     {
+        if (command.RecordOnly is { } recorded)
+            return new(CommandOutcome.Applied) { BattleRemoval = new(command.Target, recorded.ResourceId, recorded.Slot, command.Role) };
         var r=queuedBattleRemoved[command.Role];
         if(r is null || r.Target!=command.Target || !r.Detached)
             return new(CommandOutcome.Rejected,"No detached combatant to send.");
