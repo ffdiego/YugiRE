@@ -3157,6 +3157,23 @@
       ]
     },
     {
+      "id": "monster.kotodama",
+      "kind": "Monster",
+      "mechanics": [
+        "Each Normal/Flip/Special Summon is checked against face-up monsters of the same name on both fields: the new one is destroyed, and so are the twins summoned in the same turn"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1124
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/Kotodama.cs"
+      ],
+      "limitations": [
+        "'Played at the same time' is read as 'summoned in the same turn' (hypothesis). Face-down monsters are ignored until flipped (the Flip Summon is the check). Duplicates already on the field when Kotodama arrives stay. Lab run on 2026-12-02 covered the later-turn case only; no native comparison."
+      ]
+    },
+    {
       "id": "equipment.mask-of-the-accursed",
       "kind": "Spell",
       "subtype": "Equip",

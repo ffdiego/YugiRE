@@ -2,8 +2,8 @@
 
 Métrica de cartas jogáveis no sandbox C#, não paridade com o executável original.
 
-- **Trilogia:** 588/771 = 76.26%
-- **Joey:** 271/350 = 77.43%
+- **Trilogia:** 589/771 = 76.39%
+- **Joey:** 272/350 = 77.71%
 - **Partial:** 21; **Verified:** 0 (trilogia).
 - **Partial no Joey:** 6.
 A badge mostra Done+Verified e, separadamente, o número de Partial. C12 pode reduzir temporariamente a cobertura; o manifesto deve refletir suporte real.
@@ -12,10 +12,10 @@ A badge mostra Done+Verified e, separadamente, o número de Partial. C12 pode re
 
 | Conjunto | Tipo | Total | Done | Partial | Pending | Verified | % Done+Verified |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Trilogia | Monster | 499 | 414 | 5 | 80 | 0 | 82.97% |
+| Trilogia | Monster | 499 | 415 | 5 | 79 | 0 | 83.17% |
 | Trilogia | Spell | 172 | 125 | 13 | 34 | 0 | 72.67% |
 | Trilogia | Trap | 100 | 49 | 3 | 48 | 0 | 49.00% |
-| Joey | Monster | 194 | 161 | 3 | 30 | 0 | 82.99% |
+| Joey | Monster | 194 | 162 | 3 | 29 | 0 | 83.51% |
 | Joey | Spell | 84 | 68 | 1 | 15 | 0 | 80.95% |
 | Joey | Trap | 72 | 42 | 2 | 28 | 0 | 58.33% |
 
