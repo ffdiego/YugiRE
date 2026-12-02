@@ -784,6 +784,8 @@ de ação.
   `DemoDuel.attackRedirect` troca o defensor antes do `ContinueAttackCommand`) e `AttackResponseTrap.RespondsToAttack`
   como condição. Magic-Arm Shield (o atacante ataca um monstro do próprio lado) fica pendente: o planejamento
   de batalha supõe defensor no lado oposto (`TargetedBattleStats`, `TryPlanTargetedAttack`, dano e remoção).
+- Chosen One (02/12/2026): passo `PickAtRandom` (sorteio do motor, `effectRandom`) no lugar da escolha aleatória
+  do oponente; sem menu para o oponente (hipótese).
 - Custo de ataque: a execução da declaração não reconfere o custo já pago (antes, pagar o último
   outro monstro ou deixar PV abaixo do custo rejeitava o ataque).
 - Banir do campo: `Destroy`/`DestroySpellTrap` com `Banish` (sem evento de cemitério) e

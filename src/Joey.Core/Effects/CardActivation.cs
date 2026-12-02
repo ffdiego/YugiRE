@@ -312,6 +312,9 @@ public sealed partial class DemoDuel
                     var dieCommand = new RollDieCommand(roll.Side, DieRegion(source), roll);
                     if (commands.Count > 0) return new(commands, flushed => new([dieCommand], Resume()));
                     return new([dieCommand], Resume());
+                case PickAtRandom random:
+                    random.Index = random.Count > 0 ? effectRandom.Next(random.Count) : 0;
+                    continue;
                 case CallCoinToss coin:
                     var call = new PendingEffectDecision(++nextEffectDecisionId, coin.Side, source,
                         EffectDecisionKind.CoinCall, 0, Turn);

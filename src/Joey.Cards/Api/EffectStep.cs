@@ -191,6 +191,12 @@ public sealed record RollDie(int Side) : EffectStep
     public int Face { get; internal set; }
 }
 
+/// <summary>Pick one of <paramref name="Count"/> options at random (no animation); <see cref="Index"/> is 0-based.</summary>
+public sealed record PickAtRandom(int Count) : EffectStep
+{
+    public int Index { get; internal set; }
+}
+
 /// <summary>
 /// <paramref name="Side"/> calls Heads or Tails (pauses; native dlg 0x38), then one coin is tossed
 /// over the source's zone (native coin bank 0xE0). After it lands, <see cref="CalledRight"/> holds

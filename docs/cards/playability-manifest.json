@@ -3136,6 +3136,27 @@
       ]
     },
     {
+      "id": "spell.chosen-one",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "mechanics": [
+        "Owner picks 1 Monster and 2 non-Monster cards from hand",
+        "New step PickAtRandom (engine RNG) stands for the opponent's random choice among the 3",
+        "Monster picked: Special Summoned in face-up Attack or Defense (position asked), the other 2 discarded; otherwise all 3 discarded"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1414
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/ChosenOne.cs",
+        "src/Joey.Core/Effects/CardActivation.cs"
+      ],
+      "limitations": [
+        "The opponent does not see a menu: the random pick is made by the engine (hypothesis). If the summon is impossible (no free zone, summons locked) the monster is discarded. Both branches ran in the lab on 2026-12-02; no native comparison."
+      ]
+    },
+    {
       "id": "equipment.mask-of-the-accursed",
       "kind": "Spell",
       "subtype": "Equip",

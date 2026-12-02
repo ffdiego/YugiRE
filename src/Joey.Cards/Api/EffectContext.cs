@@ -75,6 +75,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
         new(Owner, Owner, CardZone.Hand, filter, min, max, cpuPrefers);
     public ChooseFromZone ChooseFromHandOf(int side, Func<CardInfo, bool> filter, int min, int max,
         Func<CardInfo, int> cpuPrefers) => new(side, side, CardZone.Hand, filter, min, max, cpuPrefers);
+    public PickAtRandom PickAtRandom(int count) => new(count);
     public EffectStep RedirectAttack(FieldMonster target) => new RedirectAttack(target);
     public EffectStep NegateAttack(bool endBattlePhase = false) => new NegateCurrentAttack(endBattlePhase);
     public EffectStep FlipFaceUpAttack(FieldMonster monster, bool activateFlip = false) =>
