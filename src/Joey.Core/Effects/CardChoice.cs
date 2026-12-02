@@ -93,8 +93,24 @@ public sealed partial class DemoDuel
                 followups.ScheduleContinuation(start => RunTriggers(watchers));
             // No native response window is known for a Life Point gain; only face-up cards hear it.
             if (e.Kind is not (DuelEventKind.LifePointsGained or DuelEventKind.EquipmentAttached
-                or DuelEventKind.CardSentToGraveyard)) OfferEventResponses(e, followups);
+                or DuelEventKind.CardSentToGraveyard))
+                OfferEventResponses(e, followups, e is { Kind: DuelEventKind.MonsterSentToGraveyard, ByBattle: true } ? ResolveDeclaredRevivals : null);
         }
+    }
+
+    // A declared revival pays and schedules once its declaration resolves: not if a response already took the monster out of the Graveyard.
+    private ActionContinuationStep ResolveDeclaredRevivals()
+    {
+        var commands = new List<DuelCommand>();
+        foreach (var (side, card, cost) in declaredRevivals.ToArray())
+        {
+            int index = graves[side].FindIndex(held => ReferenceEquals(held, card));
+            if (index < 0 || Life[side] <= cost || !TryCaptureCardTarget(side, DuelZone.Graveyard, index, out var target)) continue;
+            if (cost > 0) commands.Add(new DamageCommand(side, cost) { Paid = true });
+            commands.Add(new ScheduleStandbyRevivalCommand(side, target));
+        }
+        declaredRevivals.Clear();
+        return new(commands);
     }
 
     // Triggers of face-up cards raised while another effect is paused for a choice, or while

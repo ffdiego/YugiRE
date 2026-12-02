@@ -52,6 +52,7 @@ public static class YdrReplayRunner
         var skippedInEffects = new SortedDictionary<string, int>();
         int answeredDecisions = 0, answeredSelections = 0, inferredDecisions = 0;
         var usedPositions = new HashSet<int>();
+        var usedActivations = new HashSet<int>();
         var pendingTributes = new List<int>(); // 057 names a field slot offered as a Tribute; the CE that follows uses them
         var reshuffledAt = new int?[2]; // engine side -> record of the effect that reshuffled its Deck
         bool inEffect = false; // between a face-up activation and the next decision record
@@ -188,20 +189,34 @@ public static class YdrReplayRunner
                     if (d.Kind == EffectDecisionKind.PayLifePointsForRevival)
                     {
                         // Revival Jam: the player pays when a Life Points payment of that cost (043, last word 0) follows.
-                        bool pays = Lookahead().Any(x => x.Op == 0x43 && x.C == 0 && x.A == d.LifePointCost && (x.Side ^ first) == d.Owner);
+                        bool pays = Lookahead().Any(x => (x.Side ^ first) == d.Owner && (x.Op == 0x43 && x.C == 0 && x.A == d.LifePointCost || x.Op == 0x72 && x.A == d.Source.Id)); // declared when destroyed (072 of the card); paid at the Standby (043)
                         var payAnswer = session.Execute($"decision {d.Id} {(pays ? "accept" : "decline")}");
                         if (!payAnswer.Success) { stop = $"Payment answer rejected: {payAnswer.Message}"; return false; }
-                        if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   revival payment {d.LifePointCost} -> {(pays ? "pay" : "decline")}");
+                        if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   revival payment {d.LifePointCost} (LP {duel.Life[0]}/{duel.Life[1]}) -> {(pays ? "pay" : "decline")}");
                         answeredDecisions++;
                         inEffect = true;
                         continue;
                     }
                     if (d.Kind is not (EffectDecisionKind.ActivateCard or EffectDecisionKind.OptionalEffect))
                     { stop = $"Engine asks a {d.Kind} question for {d.Source.Name} (resource {d.Source.Id}) that is not mapped."; return false; }
-                    bool yes = Lookahead().Any(x => x.Op == 0x72 && x.A == d.Source.Id && (x.Side ^ first) == d.Owner);
-                    if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   decision {d.Kind} {d.Source.Name}({d.Source.Id}) owner {d.Owner} -> {(yes ? "accept" : "decline")}");
+                    var activations = Lookahead().Where(x => x.Op == 0x72 && (x.Side ^ first) == d.Owner && !usedActivations.Contains(x.Index)).ToList();
+                    var activatedIds = activations.Select(x => (int)x.A).ToHashSet();
+                    bool yes = activatedIds.Contains(d.Source.Id);
+                    // The window offers several Set cards (Source is only the first): accept the one the replay activates.
+                    string pickArgs = "";
+                    if (!yes && d.Kind == EffectDecisionKind.ActivateCard && d.Choices is { Count: > 1 })
+                        for (int slot = 0; slot < 5; slot++)
+                            if (duel.Spells[d.Owner, slot] is { } candidate && duel.SpellFaceDown[d.Owner, slot] && activatedIds.Contains(candidate.Id))
+                            { yes = true; pickArgs = $" {d.Owner} {slot}"; break; }
+                    if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   decision {d.Kind} {d.Source.Name}({d.Source.Id}) owner {d.Owner} choices {d.Choices?.Count ?? 0} sets [{string.Join(",", Enumerable.Range(0, 5).Select(sl => duel.Spells[d.Owner, sl] is { } sc ? sc.Id + (duel.SpellFaceDown[d.Owner, sl] ? "f" : "u") : "-"))}] activated-in-replay [{string.Join(",", activatedIds)}] -> {(yes ? "accept" : "decline")}");
+                    if (yes)
+                    {
+                        // Each recorded activation answers one question only (two copies of a trap are two activations).
+                        int activatedId = pickArgs.Length > 0 ? duel.Spells[d.Owner, int.Parse(pickArgs.Split(' ')[2])]!.Id : d.Source.Id;
+                        if (activations.FirstOrDefault(x => x.A == activatedId) is { Raw: not 0 } used) usedActivations.Add(used.Index);
+                    }
                     if (yes) randomArmed = true; // a trap's own random pick (Lightforce Sword) reads the 8E that follows
-                    var answer = session.Execute($"decision {d.Id} {(yes ? "accept" : "decline")}");
+                    var answer = session.Execute($"decision {d.Id} {(yes ? "accept" : "decline")}{(yes ? pickArgs : "")}");
                     if (!answer.Success) { stop = $"Decision answer rejected: {answer.Message}"; return false; }
                     answeredDecisions++;
                     if (yes) inEffect = true;

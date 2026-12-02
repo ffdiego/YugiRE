@@ -218,7 +218,11 @@ public sealed record OfferToPayLifePoints(int Side, int Amount) : EffectStep
 }
 
 /// <summary>Special Summon this card from the Graveyard in face-up Defense at its owner's next Standby Phase.</summary>
-public sealed record ReviveAtNextStandby(int Side) : EffectStep;
+public sealed record ReviveAtNextStandby(int Side) : EffectStep
+{
+    /// <summary>Life Points paid when the revival happens (the Standby Phase), not when it is declared (Revival Jam, chainlink 377-416).</summary>
+    public int Cost { get; init; }
+}
 
 /// <summary>Ask <paramref name="Side"/> "Activate the effect of [card]?" (pauses); see <see cref="Accepted"/>.</summary>
 public sealed record Confirm(int Side) : EffectStep

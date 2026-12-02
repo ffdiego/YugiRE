@@ -989,13 +989,15 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 
 | Replay | Chegou em (linhas comparadas) | Parou por |
 | --- | --- | --- |
-| chainlink | #526 (106) | cenário de corrente (Revival Jam destruído, Time Machine, 2 Card of Safe Return, Appropriate): o motor não oferece a Time Machine na janela depois da destruição |
+| chainlink | #605 (127) | Revival Jam destruído (#601): o original declara (072) e não paga os 1000 PV; o motor paga. Causa desconhecida (LP 4200, sem Time Machine) |
 | esgota-cartas | #546 (92) | inconclusivo: embaralhada de deck por efeito (#353) sem semente achada |
 | exodia2 | #630 (117) | o original destrói em batalha onde o motor causa 100 de dano (posição ainda divergente) |
 | replaycomrelinquishe | #223 (44) | `battle begin` rejeitado: nenhum atacante achado pela posição |
 | esgota-cartas-2 | #460 (80) | Morphing Jar #2: o campo do motor mantém o 1163 virado e o slot 1 do original está livre |
 | exodia | #299 (54) | zona de Spell/Trap: o original põe a carta no slot 0 e o motor no 2 |
 | jam, perdi-por-cartas | #25 (5) / #21 (5) | DNA Surgery e Solemn Wishes (janela depois da compra do oponente) |
+
+**Revival Jam: pagamento na resolução, não na declaração.** No chainlink o pagamento `043 1000 (última palavra 0)` vem logo depois do `072` quando ninguém responde (#415–416), e não vem quando a Time Machine devolve o Jam primeiro (#377–393, #510–526, #564–579): a declaração resolve depois da janela e o efeito falha se o monstro já saiu do cemitério. O motor pagava ao aceitar; agora a pergunta continua na destruição, mas o pagamento e o agendamento do revival rodam depois da janela de resposta (`ResolveDeclaredRevivals`). O executor também escolhe, numa janela com várias armadilhas, a que o replay ativa (0x72) e cada ativação responde uma pergunta só.
 
 **Ground Collapse (1320).** Correção do mantenedor: o jogador não escolhe as zonas; elas saem na mesma ordem de prioridade das invocações (chainlink 444–451: zonas 0 e 1 do oponente). `BlockFreeMonsterZones(lado, 2)` bloqueia as duas primeiras zonas livres do oponente enquanto a carta estiver face-up; `DemoDuel.ZoneBlocked/ZoneFree` entram em todas as buscas de zona livre (invocações, tokens, controle, revival, ritual). Desconhecido: o comportamento com 4 ou 5 monstros do oponente (aqui exige 2 zonas livres para ativar). O seletor de zonas e o `UseZoneChooser` foram removidos.
 

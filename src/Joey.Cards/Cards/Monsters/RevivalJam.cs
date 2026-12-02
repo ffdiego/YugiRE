@@ -11,6 +11,6 @@ public sealed class RevivalJam : EffectMonster
         if (!ctx.DestroyedByBattle) yield break;
         var pay = ctx.OfferToPayLifePoints(1000);
         yield return pay;
-        if (pay.Accepted) yield return ctx.ReviveAtNextStandby();
+        if (pay.Accepted) yield return ctx.ReviveAtNextStandby() with { Cost = 1000 };
     }
 }

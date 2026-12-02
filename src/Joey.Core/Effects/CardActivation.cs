@@ -400,11 +400,8 @@ public sealed partial class DemoDuel
                         offer.Accepted = answer == EffectDecisionAnswer.Accept && Life[offer.Side] > offer.Amount;
                         int before = Life[offer.Side];
                         effectDecisionHistory.Add(new(ask.Id, offer.Side, ask.Kind, answer ?? EffectDecisionAnswer.Decline,
-                            Turn, before, offer.Accepted ? before - offer.Amount : before));
-                        if (!offer.Accepted) return RunSteps(source, steps, after);
-                        var plan = new CommandPlan();
-                        plan.ChangeLifePoints(offer.Side, -offer.Amount, paid: true);
-                        return new(plan.Commands, Resume());
+                            Turn, before, before));
+                        return RunSteps(source, steps, after);
                     }, ask));
                 case Confirm confirm:
                     var question = new PendingEffectDecision(++nextEffectDecisionId, confirm.Side, source,
@@ -421,9 +418,9 @@ public sealed partial class DemoDuel
                         return RunSteps(source, steps, after);
                     }, question));
                 case ReviveAtNextStandby revive:
-                    int graveIndex = graves[revive.Side].FindIndex(card => ReferenceEquals(card, source));
-                    if (graveIndex >= 0 && TryCaptureCardTarget(revive.Side, DuelZone.Graveyard, graveIndex, out var jam))
-                        commands.Add(new ScheduleStandbyRevivalCommand(revive.Side, jam));
+                    // Declared now; the payment and the schedule happen when the declaration resolves, after the response window
+                    // (a Time Machine that returns the monster first makes it fizzle: chainlink 377-393 vs 414-416).
+                    declaredRevivals.Add((revive.Side, source, revive.Cost));
                     break;
                 case DiscardHand or MillDeck or BanishTopOfDeck or BanishRandomFromHand or DiscardRandomFromHand or SetAsideRandomFromHand or DrawAndDiscard
                     or ExcavateUntilMonsters or PickUpTopCard or ReturnToDeck:
@@ -903,11 +900,15 @@ public sealed partial class DemoDuel
     /// The native "activate a card?" window after an event: each eligible Set
     /// Trap's owner is asked in turn; on yes the card is paid and its steps run.
     /// </summary>
-    internal void OfferEventResponses(DuelEventView e, IActionCommandSink followups)
+    internal void OfferEventResponses(DuelEventView e, IActionCommandSink followups, Func<ActionContinuationStep>? after = null)
     {
-        if (GameOver || !EventResponders(e).Any()) return;
+        if (GameOver || !EventResponders(e).Any())
+        {
+            if (after is not null) followups.ScheduleContinuation(_ => after());
+            return;
+        }
         followups.ScheduleContinuation(start => AskEach(() => EventResponders(e),
-            (card, at) => EventSteps(card, at, e), null, [], PromptFor(e)));
+            (card, at) => EventSteps(card, at, e), after, [], PromptFor(e)));
     }
 
     private static ActivationPrompt PromptFor(DuelEventView e) => new(e.Kind switch
