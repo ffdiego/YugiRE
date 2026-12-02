@@ -9,8 +9,11 @@ public sealed class RevivalJam : EffectMonster
     public override IEnumerable<EffectStep> OnSentToGraveyard(EffectContext ctx)
     {
         if (!ctx.DestroyedByBattle) yield break;
-        var pay = ctx.OfferToPayLifePoints(1000);
-        yield return pay;
-        if (pay.Accepted) yield return ctx.ReviveAtNextStandby() with { Cost = 1000 };
+        // Declared when the monster is destroyed; the 1000 Life Points are asked for when the declaration resolves, after the
+        // response window (chainlink replay: a Time Machine that returns it first makes it fizzle, and a declaration can end
+        // with the player not paying, records 601-605).
+        var declare = ctx.Confirm();
+        yield return declare;
+        if (declare.Accepted) yield return ctx.ReviveAtNextStandby() with { Cost = 1000 };
     }
 }

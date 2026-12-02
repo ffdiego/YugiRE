@@ -989,13 +989,15 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 
 | Replay | Chegou em (linhas comparadas) | Parou por |
 | --- | --- | --- |
-| chainlink | #605 (127) | Revival Jam destruído (#601): o original declara (072) e não paga os 1000 PV; o motor paga. Causa desconhecida (LP 4200, sem Time Machine) |
+| chainlink | #691 de 694 (139) | as duas compras do Appropriate no fim (#691–692): o motor não as faz (provável fim de duelo por deck vazio, a conferir) |
 | esgota-cartas | #546 (92) | inconclusivo: embaralhada de deck por efeito (#353) sem semente achada |
 | exodia2 | #630 (117) | o original destrói em batalha onde o motor causa 100 de dano (posição ainda divergente) |
 | replaycomrelinquishe | #223 (44) | `battle begin` rejeitado: nenhum atacante achado pela posição |
 | esgota-cartas-2 | #460 (80) | Morphing Jar #2: o campo do motor mantém o 1163 virado e o slot 1 do original está livre |
 | exodia | #299 (54) | zona de Spell/Trap: o original põe a carta no slot 0 e o motor no 2 |
 | jam, perdi-por-cartas | #25 (5) / #21 (5) | DNA Surgery e Solemn Wishes (janela depois da compra do oponente) |
+
+**Revival Jam: declaração e pagamento são duas perguntas (correção do mantenedor).** Em #601 o jogador declarou (072) e não pagou: deck de Time Machine, a ideia é a carta devolver o Jam sem custo, mas pagar antes também é possível. O motor agora pergunta a declaração na destruição (`Confirm`) e o pagamento só quando a declaração resolve, depois da janela de resposta e se o Jam ainda está no cemitério (`PayLifePointsForRevival`). O chainlink foi de #605 a #691 de 694 com isso.
 
 **Revival Jam: pagamento na resolução, não na declaração.** No chainlink o pagamento `043 1000 (última palavra 0)` vem logo depois do `072` quando ninguém responde (#415–416), e não vem quando a Time Machine devolve o Jam primeiro (#377–393, #510–526, #564–579): a declaração resolve depois da janela e o efeito falha se o monstro já saiu do cemitério. O motor pagava ao aceitar; agora a pergunta continua na destruição, mas o pagamento e o agendamento do revival rodam depois da janela de resposta (`ResolveDeclaredRevivals`). O executor também escolhe, numa janela com várias armadilhas, a que o replay ativa (0x72) e cada ativação responde uma pergunta só.
 

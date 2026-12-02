@@ -189,7 +189,7 @@ public static class YdrReplayRunner
                     if (d.Kind == EffectDecisionKind.PayLifePointsForRevival)
                     {
                         // Revival Jam: the player pays when a Life Points payment of that cost (043, last word 0) follows.
-                        bool pays = Lookahead().Any(x => (x.Side ^ first) == d.Owner && (x.Op == 0x43 && x.C == 0 && x.A == d.LifePointCost || x.Op == 0x72 && x.A == d.Source.Id)); // declared when destroyed (072 of the card); paid at the Standby (043)
+                        bool pays = Lookahead().Any(x => (x.Side ^ first) == d.Owner && x.Op == 0x43 && x.C == 0 && x.A == d.LifePointCost); // the declaration (072) is a separate question; the payment (043, last word 0) comes when it resolves
                         var payAnswer = session.Execute($"decision {d.Id} {(pays ? "accept" : "decline")}");
                         if (!payAnswer.Success) { stop = $"Payment answer rejected: {payAnswer.Message}"; return false; }
                         if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   revival payment {d.LifePointCost} (LP {duel.Life[0]}/{duel.Life[1]}) -> {(pays ? "pay" : "decline")}");

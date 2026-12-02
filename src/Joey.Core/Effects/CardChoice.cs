@@ -98,19 +98,28 @@ public sealed partial class DemoDuel
         }
     }
 
-    // A declared revival pays and schedules once its declaration resolves: not if a response already took the monster out of the Graveyard.
+    // A declared revival is paid for and scheduled once its declaration resolves: not if a response already took the monster out of
+    // the Graveyard, and only if the player pays (the question comes now, not at the declaration).
     private ActionContinuationStep ResolveDeclaredRevivals()
     {
-        var commands = new List<DuelCommand>();
-        foreach (var (side, card, cost) in declaredRevivals.ToArray())
+        while (declaredRevivals.Count > 0)
         {
+            var (side, card, cost) = declaredRevivals[0];
+            declaredRevivals.RemoveAt(0);
             int index = graves[side].FindIndex(held => ReferenceEquals(held, card));
-            if (index < 0 || Life[side] <= cost || !TryCaptureCardTarget(side, DuelZone.Graveyard, index, out var target)) continue;
-            if (cost > 0) commands.Add(new DamageCommand(side, cost) { Paid = true });
-            commands.Add(new ScheduleStandbyRevivalCommand(side, target));
+            if (index < 0 || Life[side] <= cost) continue;
+            var ask = new PendingEffectDecision(++nextEffectDecisionId, side, card, EffectDecisionKind.PayLifePointsForRevival, cost, Turn);
+            return new([], answer =>
+            {
+                int before = Life[side];
+                bool pays = answer == EffectDecisionAnswer.Accept && Life[side] > cost;
+                effectDecisionHistory.Add(new(ask.Id, side, ask.Kind, answer ?? EffectDecisionAnswer.Decline, Turn, before, pays ? before - cost : before));
+                int now = graves[side].FindIndex(held => ReferenceEquals(held, card));
+                if (!pays || now < 0 || !TryCaptureCardTarget(side, DuelZone.Graveyard, now, out var target)) return ResolveDeclaredRevivals();
+                return new([new DamageCommand(side, cost) { Paid = true }, new ScheduleStandbyRevivalCommand(side, target)], flushed => ResolveDeclaredRevivals());
+            }, ask);
         }
-        declaredRevivals.Clear();
-        return new(commands);
+        return new([]);
     }
 
     // Triggers of face-up cards raised while another effect is paused for a choice, or while

@@ -442,14 +442,16 @@ internal static class CardActivationChecks
             {
                 if (duel.Actions.PendingDecision is { Kind: EffectDecisionKind.PayLifePointsForRevival, Owner: 1 } offer)
                 {
-                    asked++;
-                    duel.Actions.SubmitDecision(offer.Id, accept ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline);
+                    asked++; // the payment question comes after the declaration, once it resolves
+                    duel.Actions.SubmitDecision(offer.Id, EffectDecisionAnswer.Accept);
                 }
+                else if (duel.Actions.PendingDecision is { Kind: EffectDecisionKind.OptionalEffect, Owner: 1 } declaration)
+                    duel.Actions.SubmitDecision(declaration.Id, accept ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline);
                 else if (duel.Actions.PendingDecision is { } other)
                     duel.Actions.SubmitDecision(other.Id, EffectDecisionAnswer.Decline);
                 duel.Actions.Tick();
             }
-            check(asked == 1 && duel.Life[1] == 8000 - 1500 - (accept ? 1000 : 0) &&
+            check(asked == (accept ? 1 : 0) && duel.Life[1] == 8000 - 1500 - (accept ? 1000 : 0) &&
                   duel.PendingDelayedRevivals.Count == (accept ? 1 : 0) && duel.PendingDelayedRevivals.All(r => r.Owner == 1),
                 $"A10 LP offer: {(accept ? "paying schedules the Standby revival" : "declining pays nothing")}");
         }
