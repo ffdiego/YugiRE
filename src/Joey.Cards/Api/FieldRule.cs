@@ -23,6 +23,8 @@ public enum FieldRule
     NegateSpellEffects,
     /// <summary>The effects of Equip Cards are negated: their bonuses and riders (The Emperor's Holiday).</summary>
     NegateEquipEffects,
+    /// <summary>Every card sent to a Graveyard is removed from play instead (Banisher of the Light).</summary>
+    BanishInsteadOfGraveyard,
 }
 
 /// <summary>Which players a field rule applies to, seen from the card's controller.</summary>

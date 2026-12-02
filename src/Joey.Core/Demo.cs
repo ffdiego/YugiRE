@@ -616,11 +616,31 @@ public sealed partial class DemoDuel
 
 
 
+    /// <summary>Banisher of the Light: every card sent to a Graveyard is removed from play instead.</summary>
+    private bool GraveyardBanishes => FieldRuleActive(FieldRule.BanishInsteadOfGraveyard, 0);
+
+    // A card (not a monster leaving the field with its own events) goes to its owner's Graveyard, or is
+    // removed from play while Banisher of the Light is face-up. Raises the generic "card sent" event.
+    private void SendToOwnerGraveyard(int owner, Card card, DuelZone from)
+    {
+        if (GraveyardBanishes)
+        {
+            banished[owner].Add(card);
+            CardBanished?.Invoke(new(owner, from, card));
+            return;
+        }
+        graves[owner].Add(card);
+        RaiseCardSentEvent(owner, card);
+    }
+
+    private void RaiseCardSentEvent(int owner, Card card) =>
+        RaiseEvent(new(Joey.Cards.DuelEventKind.CardSentToGraveyard, owner) { Card = CardEffects.Info(card) });
+
     private void SendFieldSpellToGraveyard(int owner)
     {
         if (FieldSpells[owner] is not Card field) return;
-        graves[owner].Add(field);
         FieldSpells[owner] = null;
+        SendToOwnerGraveyard(owner, field, DuelZone.FieldSpell);
         FieldSpellFaceDown[owner] = false;
     }
 
@@ -746,7 +766,7 @@ public sealed partial class DemoDuel
             leavingLinkedMonster = e.TargetCard;
             ClearSpellTrapSlot(owner, sourceZone);
         }
-        graves[owner].Add(e.Card);
+        SendToOwnerGraveyard(owner, e.Card, DuelZone.SpellTrap);
         return true;
     }
 
@@ -851,7 +871,7 @@ public sealed partial class DemoDuel
         bool previouslyFlipped = MonsterWasFlipped[p, z];
         int owner = OwnerOr(removed, p);
         if (IsToken(removed)) { } // a token leaving the field goes nowhere
-        else if (banish)
+        else if (banish || GraveyardBanishes)
         {
             banished[owner].Add(removed); // removed from play: no Graveyard event
             CardBanished?.Invoke(new(owner, DuelZone.Monster, removed));
@@ -866,6 +886,7 @@ public sealed partial class DemoDuel
                     Destroyed = destroyedByBattle || removalCause is RemovalCause.EffectDestruction or RemovalCause.BattleDestruction,
                     FieldSide = p, WasInDefense = defense,
                 }, removed);
+            RaiseCardSentEvent(owner, removed);
         }
         ClearMonsterSlot(p, z, removeEquipment: !queueLinkedConsequences);
 

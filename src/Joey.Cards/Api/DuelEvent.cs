@@ -32,6 +32,10 @@ public enum DuelEventKind
     /// <summary>An Equip Card was attached to a monster (<see cref="DuelEventView.Monster"/>, <see cref="DuelEventView.SpellTrap"/>).
     /// Only the monster itself hears it; no response window is known.</summary>
     EquipmentAttached,
+
+    /// <summary>A card was sent to its owner's Graveyard (from the field, hand or Deck); <see cref="DuelEventView.Side"/>
+    /// is its owner. Monsters leaving the field also raise <see cref="MonsterSentToGraveyard"/>. No response window.</summary>
+    CardSentToGraveyard,
 }
 
 /// <summary>

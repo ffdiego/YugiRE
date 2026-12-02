@@ -92,7 +92,8 @@ public sealed partial class DemoDuel
             else if (watchers.Count > 0)
                 followups.ScheduleContinuation(start => RunTriggers(watchers));
             // No native response window is known for a Life Point gain; only face-up cards hear it.
-            if (e.Kind is not (DuelEventKind.LifePointsGained or DuelEventKind.EquipmentAttached)) OfferEventResponses(e, followups);
+            if (e.Kind is not (DuelEventKind.LifePointsGained or DuelEventKind.EquipmentAttached
+                or DuelEventKind.CardSentToGraveyard)) OfferEventResponses(e, followups);
         }
     }
 

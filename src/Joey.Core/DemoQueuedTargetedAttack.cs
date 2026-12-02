@@ -397,13 +397,22 @@ public sealed partial class DemoDuel
             return new(CommandOutcome.Rejected,"No detached combatant to send.");
         // Preserve the Card reference for effects triggered by its arrival.
         int owner = OwnerOr(r.Card, command.Side);
-        graves[owner].Add(r.Card);
-        battleDestroyedTurn[r.Card] = Turn;
-        RaiseEvent(new(DuelEventKind.MonsterSentToGraveyard, owner)
-            {
-                ByBattle = true, Destroyed = true, Card = CardEffects.Info(r.Card), WasFlipped = r.WasFlipped,
-                FieldSide = r.Target.Side, WasInDefense = r.Defense,
-            }, r.Card);
+        if (GraveyardBanishes)
+        {
+            banished[owner].Add(r.Card); // removed from play: no Graveyard event
+            CardBanished?.Invoke(new(owner, DuelZone.Monster, r.Card));
+        }
+        else
+        {
+            graves[owner].Add(r.Card);
+            battleDestroyedTurn[r.Card] = Turn;
+            RaiseEvent(new(DuelEventKind.MonsterSentToGraveyard, owner)
+                {
+                    ByBattle = true, Destroyed = true, Card = CardEffects.Info(r.Card), WasFlipped = r.WasFlipped,
+                    FieldSide = r.Target.Side, WasInDefense = r.Defense,
+                }, r.Card);
+            RaiseCardSentEvent(owner, r.Card);
+        }
         queuedBattleRemoved[command.Role]=null;
         return new(CommandOutcome.Applied) { BattleRemoval=new(r.Target,r.Card.Id,r.Slot,command.Role) };
     }

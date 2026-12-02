@@ -977,7 +977,7 @@ public sealed partial class DemoDuel
                 duel.equipment.Any(e => e.Owner == target.Side && e.SourceZone == slot))
                 return new(CommandOutcome.Rejected, "Only supported unlinked Set activations are migrated here.");
             duel.ClearSpellTrapSlot(target.Side, slot);
-            duel.graves[target.Side].Add(card);
+            duel.SendToOwnerGraveyard(target.Side, card, DuelZone.SpellTrap);
             duel.chainLinks.Remove(target);
             return new(CommandOutcome.Applied);
         }
@@ -1396,7 +1396,7 @@ public sealed partial class DemoDuel
             var remaining = duel.decks[target.Side].Where((_, i) => i != index).ToArray();
             duel.decks[target.Side].Clear();
             foreach (var kept in remaining) duel.decks[target.Side].Enqueue(kept);
-            duel.graves[target.Side].Add(card);
+            duel.SendToOwnerGraveyard(target.Side, card, DuelZone.Deck);
             return new(CommandOutcome.Applied);
         }
 
@@ -1408,7 +1408,7 @@ public sealed partial class DemoDuel
             if (!duel.TryResolveCardTarget(target, out int index, out var card))
                 return new(CommandOutcome.Skipped, "Hand occurrence is no longer present.");
             duel.hands[target.Side].RemoveAt(index);
-            duel.graves[target.Side].Add(card);
+            duel.SendToOwnerGraveyard(target.Side, card, DuelZone.Hand);
             // Match legacy activation (no discard notification for a spent Spell).
             if (discard) duel.HandTransferred?.Invoke(new(target.Side, index, card, FromDeck: false));
             return new(CommandOutcome.Applied);

@@ -135,7 +135,7 @@ public sealed partial class DemoDuel
                             duel.equipment.Any(e => e.Owner == spend.Side && e.SourceZone == sourceIndex))
                             throw new InvalidOperationException("Reserved Set Fusion spell changed.");
                         duel.ClearSpellTrapSlot(spend.Side, sourceIndex);
-                        duel.graves[spend.Side].Add(spell);
+                        duel.SendToOwnerGraveyard(spend.Side, spell, DuelZone.SpellTrap);
                         result = new(CommandOutcome.Applied);
                     }
                     break;

@@ -3000,6 +3000,45 @@
       ]
     },
     {
+      "id": "trap.skull-invitation",
+      "kind": "Trap",
+      "mechanics": [
+        "New event DuelEventKind.CardSentToGraveyard raised for every card sent to a Graveyard (field, hand, Deck, used Spells)",
+        "Each card: 300 damage to its owner"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1306
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/GraveyardCards.cs",
+        "src/Joey.Core/Demo.cs"
+      ],
+      "limitations": [
+        "Damage is a normal Damage step per card (a trigger each). Lab script on 2026-12-01; no native comparison."
+      ],
+      "subtype": "Continuous"
+    },
+    {
+      "id": "monster.banisher-of-the-light",
+      "kind": "Monster",
+      "mechanics": [
+        "Field rule BanishInsteadOfGraveyard: cards go to removed-from-play instead of the Graveyard, with no Graveyard events"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1107
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/GraveyardCards.cs",
+        "src/Joey.Core/Demo.cs",
+        "src/Joey.Core/DemoQueuedTargetedAttack.cs"
+      ],
+      "limitations": [
+        "Applies to the engine's graveyard paths (monster removal, battle removal, spent/destroyed Spell and Trap, discard, deck-to-grave, Fusion Spell). Lab script on 2026-12-01; no native comparison."
+      ]
+    },
+    {
       "id": "equipment.mask-of-the-accursed",
       "kind": "Spell",
       "subtype": "Equip",
