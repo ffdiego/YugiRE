@@ -93,15 +93,19 @@ public static class YdrReplayRunner
         }
         bool KeysSynced(int e) => handKeys[e].Count == duel.HandFor(e).Count && deckKeys[e].Count == duel.DeckCount(e);
         var usedRandomKeys = new HashSet<int>();
+        bool randomArmed = false; // only an activation may script a random pick, and only once
         // A random pick from a hand: the original's pick is the next 8E key (not yet used) that sits in a hand of that size.
         scripted.Provider = max =>
         {
+            if (!randomArmed) return null;
             if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   random asked for {max}: lookahead 8E {string.Join(',', Lookahead().Where(x => x.Op == 0x8E).Select(x => x.A >> 8))} hands {duel.HandFor(0).Count}/{duel.HandFor(1).Count}");
             foreach (var x in Lookahead().Where(x => x.Op == 0x8E && !usedRandomKeys.Contains(x.Index)))
                 for (int e = 0; e < 2; e++)
-                    if (duel.HandFor(e).Count == max && handKeys[e].IndexOf(x.A >> 8) is >= 0 and var at && at < max)
+                    if (duel.HandFor(e).Count == max && handKeys[e].IndexOf(x.A >> 8) is >= 0 and var at && at < max &&
+                        KeyedResource(x.A) == duel.HandFor(e)[at].Id)
                     {
                         usedRandomKeys.Add(x.Index);
+                        randomArmed = false;
                         if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   random pick -> hand index {at} of side {e} (record #{x.Index})");
                         handKeys[e].RemoveAt(at);
                         return at;
@@ -312,7 +316,10 @@ public static class YdrReplayRunner
                     bool activatedKeyed = KeysSynced(activatedSide);
                     if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   sync side {activatedSide}: keys hand {handKeys[activatedSide].Count}/deck {deckKeys[activatedSide].Count} vs engine hand {duel.HandFor(activatedSide).Count}/deck {duel.DeckCount(activatedSide)}");
                     if (activatedKeyed && activatedAt < handKeys[activatedSide].Count) handKeys[activatedSide].RemoveAt(activatedAt); // the engine moves the card out before it resolves
-                    if (!Issue(rec, $"activate hand {rec.B & 0xFF}")) goto done;
+                    randomArmed = true;
+                    bool activated = Issue(rec, $"activate hand {rec.B & 0xFF}");
+                    randomArmed = false;
+                    if (!activated) goto done;
                     inEffect = true;
                     continue;
                 }

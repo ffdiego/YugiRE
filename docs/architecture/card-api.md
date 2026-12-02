@@ -78,6 +78,9 @@ toda classe com `[CardId]`. Monstro sem efeito não precisa de classe.
 | --- | --- | --- |
 | `OnFlip` (`FlipMonster`) | todos os passos; escolhas `ChooseMonster`/`ChooseSpellTrap` (com `Optional`), `Confirm`, `ReturnToHand`, `MillDeck`, `DiscardHand`, `BanishTopOfDeck`, `BanishRandomFromHand`, `DrawAndDiscard`, `ReturnToDeck`, `ExcavateUntilMonsters`, `PreventAttack` | Os 21 FLIPs de `Cards/Monsters/Flip/` (Man-Eater Bug, Penguin Soldier, Morphing Jar #2, Greenkappa…) |
 | `OnChangedToDefense` (`EffectMonster`) | `ChooseMonster`, `Destroy` | Dream Clown |
+| `OnAttacked` (`EffectMonster`) | `ReturnToHand` do `ctx.BattleAttacker`; roda depois do dano da batalha e antes da retirada (não roda se o atacante é destruído na mesma batalha) | Wall of Illusion |
+| `AttackDeckCost` (`CardBehavior`) | custo de ataque: cartas do topo do deck do atacante vão ao cemitério, pago antes da declaração (como `AttackLifePointCost`) | Gravekeeper's Servant |
+| `RevealFaceUp(monstro, ActivateFlip)` | vira o monstro Set no lugar; com `ActivateFlip` o efeito FLIP ativa na hora | Swords of Revealing Light |
 | Propriedades de `MonsterCard` | `CannotAttackDirectly`, `AttacksDirectlyPast`, `StatChangeForDestroyer`, `StatChangeOnDestroying` | Mystic Lamp e outros (`DirectAttacker`), Alligator's Sword Dragon, Zombyra the Dark, Slate Warrior |
 | `OnSummoned` (`EffectMonster`) | `ChooseFromDeck`, `AddToHand`, `ShuffleDeck`, `ChooseMonster`, `PreventAttack` | Sonic Bird, Senju of the Thousand Hands (`SummonSearcher`), Invitation to a Dark Sleep |
 | `OnSentToGraveyard` (do campo) | `ChooseFromDeck`, `AddToHand`, `SpecialSummon`, `ShuffleDeck`, LP/dano | Sangan, Witch of the Black Forest, recrutadores por atributo, Nimble Momonga, Giant Germ |

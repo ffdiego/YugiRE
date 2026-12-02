@@ -47,6 +47,11 @@ internal static class YdrReplayChecks
         check(shuffled[0].OrderBy(x => x).SequenceEqual(mixed) && !shuffled[0].SequenceEqual(mixed) && !shuffled[0].SequenceEqual(shuffled[1]),
             "YDR opening shuffles each side as a permutation, side 1 after side 0 on the same RNG stream");
 
+        var (keyedOrder, keys) = YdrFile.Parse(Build(mixed, mixed, Replay(24))).ReconstructOpeningWithKeys();
+        check(keyedOrder[0].SequenceEqual(shuffled[0]) && keyedOrder[1].SequenceEqual(shuffled[1]) &&
+              Enumerable.Range(0, 2).All(side => Enumerable.Range(0, 40).All(i =>
+                  (keys[side][i] & 1) == side && mixed[(keys[side][i] >> 1) - 1] == keyedOrder[side][i])),
+            "YDR opening keys identify each shuffled card by its serialized position and side");
         var hands = DemoDuel.FromOrderedDecks(mixed.Select(i => card with { Id = i }).ToArray(), mixed.Select(i => card with { Id = i }).ToArray());
         check(hands.Hand.Select(c => (int)c.Id).SequenceEqual(new[] { 1, 2, 3, 4, 5 }) && hands.DeckCount(1) == 35, "Ordered decks deal the first five cards and keep the rest in order");
 
