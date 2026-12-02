@@ -8,7 +8,7 @@ public enum YdrReplayStatus { Match, Mismatch, Inconclusive }
 
 public sealed record YdrDivergence(int Record, string Kind, string Expected, string Actual);
 
-public sealed record YdrReplayReport(string Schema, string ReplaySha256, YdrReplayStatus Status,
+public sealed record YdrReplayReport(string Schema, string ReplaySha256, string? OpeningSha256, YdrReplayStatus Status,
     int RecordCount, int NextRecord, int Decisions, int ComparedRows, string? StopReason,
     YdrDivergence? FirstDivergence, IReadOnlyDictionary<string, int> UnmappedOpcodes,
     IReadOnlyDictionary<string, string> IgnoredOpcodes, string Scope);
@@ -43,7 +43,8 @@ public static class YdrReplayRunner
         int decisions = 0, compared = 0, cursor = 0;
         YdrDivergence? divergence = null;
         string? stop = null;
-        YdrReplayReport Finish(YdrReplayStatus status) => new(SchemaName, replay.Sha256, status, replay.Records.Count,
+        string? openingHash = null;
+        YdrReplayReport Finish(YdrReplayStatus status) => new(SchemaName, replay.Sha256, openingHash, status, replay.Records.Count,
             cursor, decisions, compared, stop, divergence, unmapped,
             Ignored.ToDictionary(p => $"0x{p.Key:X2}", p => p.Value),
             "ordered projection of draws, LP deltas, placements, battle declaration/removal and turn advance; " +
@@ -52,6 +53,8 @@ public static class YdrReplayRunner
         ushort[][] order;
         try { order = replay.ReconstructOpening(); }
         catch (NotSupportedException ex) { stop = ex.Message; return Finish(YdrReplayStatus.Inconclusive); }
+        openingHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.ASCII.GetBytes(
+            string.Join(';', order.Select(d => string.Join(',', d))))));
         var missing = order.SelectMany(d => d).Distinct().Where(id => !byId.ContainsKey(id)).ToArray();
         if (missing.Length > 0) { stop = "Catalogue lacks resource IDs: " + string.Join(",", missing.Take(8)); return Finish(YdrReplayStatus.Inconclusive); }
 
@@ -96,7 +99,7 @@ public static class YdrReplayRunner
         }
 
         // Compares everything the native side recorded since the last decision with what the engine produced.
-        bool Settle(int boundary)
+        bool Settle(int boundary, bool partial = false)
         {
             int n = Math.Min(expected.Count, actual.Count);
             for (int i = 0; i < n; i++)
@@ -106,7 +109,7 @@ public static class YdrReplayRunner
                 cursor = expected[i].Record.Index;
                 return false;
             }
-            if (expected.Count != actual.Count)
+            if (!partial && expected.Count != actual.Count)
             {
                 var rec = expected.Count > n ? expected[n].Record : r[Math.Min(boundary, r.Count - 1)];
                 divergence = new(rec.Index, expected.Count > n ? "missing-in-engine" : "extra-in-engine",
@@ -120,9 +123,9 @@ public static class YdrReplayRunner
         }
 
         // Settles the previous segment first, then expects the decision's own record (when comparable) from this one.
-        bool Issue(YdrRecord rec, string line, bool own = false)
+        bool Issue(YdrRecord rec, string line, bool own = false, bool settle = true)
         {
-            if (!Settle(rec.Index)) return false;
+            if (settle && !Settle(rec.Index)) return false;
             if (own) expected.Add((rec, [rec.Raw, rec.A, rec.B, rec.C]));
             decisions++;
             var result = session.Execute(line);
@@ -164,7 +167,7 @@ public static class YdrReplayRunner
                 case 0x54: if (!Issue(rec, "battle end")) goto done; continue;
                 case 0x55:
                     if (!Issue(rec, "turn end")) goto done;
-                    if (duel.Phase == DemoPhase.End && !Issue(rec, "turn end")) goto done; // second call advances the turn
+                    if (duel.Phase == DemoPhase.End && !Issue(rec, "turn end", settle: false)) goto done; // second call advances the turn
                     continue;
                 // Results: never fed in, only compared.
                 case 0x03 when rec.A == 0 && rec.B == 0 && rec.C == 0:
@@ -184,7 +187,7 @@ public static class YdrReplayRunner
         }
     done:
         if (divergence is null && stop is null && cursor >= r.Count && !Settle(r.Count)) { }
-        else if (divergence is null && stop is not null) Settle(Math.Min(cursor, r.Count)); // compare what was reached
+        else if (divergence is null && stop is not null) Settle(Math.Min(cursor, r.Count), partial: true); // compare only the prefix both sides reached
         YdrReplayStatus status = divergence is not null ? YdrReplayStatus.Mismatch
             : stop is not null || cursor < r.Count ? YdrReplayStatus.Inconclusive : YdrReplayStatus.Match;
         if (divergence is null && stop is null && cursor < r.Count) stop = $"Stopped at the requested limit of {maxRecords} records.";
@@ -200,11 +203,12 @@ public static class YdrReplayRunner
         line = ""; why = null;
         int index = rec.B & 0xFF, native = rec.B >> 8;
         bool monster = rec.Op == 0xCE;
-        if (monster ? !(native < 5 && rec.C is 1 or 0x100) : !(native is >= 5 and < 10 && rec.C == 0)) return false;
+        // The card identity is checked first, so even a placement outside the mapped scope verifies the opening order.
         if (rec.Side != duel.ActivePlayer) { why = $"placement by side {rec.Side} during side {duel.ActivePlayer}'s turn"; return false; }
         if (index >= duel.Hand.Count) { why = $"hand index {index} but the engine hand has {duel.Hand.Count} cards"; return false; }
         if (duel.Hand[index].Id != rec.A)
         { why = $"hand[{index}] is resource {duel.Hand[index].Id} in the engine, replay places {rec.A} (deck order or hand-order semantics)"; return false; }
+        if (monster ? !(native < 5 && rec.C is 1 or 0x100) : !(native is >= 5 and < 10 && rec.C == 0)) return false;
         line = monster ? $"{(rec.C == 1 ? "summon" : "set")} {index} {native}" : $"set {index}"; // the engine picks the Spell/Trap zone; the recorded zone is compared as part of the row
         return true;
     }
@@ -216,7 +220,8 @@ public static class YdrReplayRunner
         {
             if (args[i] == "--dat" && i + 1 < args.Length) dat = args[++i];
             else if (args[i] == "--json" && i + 1 < args.Length) json = args[++i];
-            else if (args[i] == "--max-records" && i + 1 < args.Length && int.TryParse(args[++i], out max)) { }
+            else if (args[i] == "--max-records" && i + 1 < args.Length)
+            { if (!int.TryParse(args[++i], out max) || max < 0) { error.WriteLine("--max-records expects a non-negative integer"); return 2; } }
             else if (replay is null && !args[i].StartsWith("--")) replay = args[i];
             else { error.WriteLine($"Unknown or incomplete option: {args[i]}"); return 2; }
         }

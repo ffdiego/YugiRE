@@ -949,20 +949,21 @@ exato) e `YdrReplayRunner`. Comando: `dotnet run --project src/Joey.Lab -- ydr-r
 saída 0 coincide, 1 diverge, 2 entrada inválida, 3 inconclusivo.
 
 - **Abertura:** a ordem dos decks vem da reconstrução estática (seed do cabeçalho, `NativeRng.ShuffleHighMode`, lado inicial primeiro), igual
-  a `reconstruct_joey_replay_opening.py`. `DemoDuel.FromOrderedDecks` deal as 5 primeiras cartas sem embaralhar. Antes de cada
-  colocação, o executor confere que a carta na mão do C# é o resource ID gravado: é a primeira verificação em execução da reconstrução.
+  a `reconstruct_joey_replay_opening.py`. `DemoDuel.FromOrderedDecks` distribui as 5 primeiras cartas sem embaralhar. O relatório traz `openingSha256`; as duas ordens completas coincidem com a saída do script Python. Antes de cada
+  colocação (mesmo fora do escopo mapeado), o executor confere que a carta na mão do C# é o resource ID gravado: primeira verificação em execução da reconstrução, já nos dois lados (lado 0 no #12/#15, lado 1 no #25).
 - **Decisões (alimentadas pelo console):** 0x01 (compra do turno), CE (`summon`/`set`), CF Set de S/T, 0x33/0x34 (`attack`),
   0x53/0x54 (`battle begin/end`, hipótese: marcadores de fase), 0x55 (`turn end`, duas vezes se a End Phase ficar pendente).
 - **Resultados (só comparados):** 0x61, 0x03, 0x42/0x43, 0x3C, 0x7C e as próprias CE/CF/33/34, contra `ActionTraceProjection`. Desvio,
   decisão rejeitada pelo motor, pergunta sem resposta no replay ou opcode sem mapa encerram a execução.
 - **Ignorados (hipóteses, listados em todo relatório):** 0x0D, 0x50–0x52, 0x02, 0xE6, 0x6F, 0x92. Qualquer outro opcode para a execução.
 - **Chainlink (`scratch/replays/chainlink-replay.ydr`, 694 registros):** turno 1 inteiro (compra, invocar 756, setar 1141, fim de turno)
-  e a abertura do turno 2 batem (5 linhas comparadas, ordem das mãos conferida). Para no #25: CF com flag 1 (ativação face-up
+  e a compra do turno 2 batem (5 linhas comparadas). Para no #25: CF com flag 1 (ativação face-up
   de Card of Safe Return). Próximo: ativação de Spell, 0x72 e correntes (0x0A/0x0B/0x0E); a trilha de ataque (0x32/0x33/0x30/0x31/0x3C/0x7C)
   só será exercitada em outro replay ou depois da ativação.
 - Limites: o replay grava resultados do original, então a concordância cobre apenas o prefixo comparado e não prova a regra
-  (ver [duelos diferenciais](../architecture/duel-differential-policy.md)). Teste sintético em `YdrReplayChecks`. Playback visual e
-  comparação de tempo ficam para a fatia seguinte, reaproveitando o mesmo tradutor de decisões.
+  (ver [duelos diferenciais](../architecture/duel-differential-policy.md)). Teste sintético em `YdrReplayChecks`. Playback visual fica para a fatia seguinte, reaproveitando o tradutor de decisões. **Tempo:** o `.ydr` não guarda
+  tempo nenhum. Comparar timing exige rodar o mesmo replay no original (Proton, `scripts/proton_capture.sh` + GDB) com carimbo por comando
+  no despacho da fila e medir contra a duração de cada gate no App; dependência da fatia de playback.
 
 ### Battle Phase só com atacante (02/12/2026)
 
