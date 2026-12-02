@@ -969,7 +969,7 @@ saída 0 coincide, 1 diverge, 2 entrada inválida, 3 inconclusivo.
 
 Mantenedor copiou 7 replays para `scratch/replays/`. O executor aceita agora replays em que o primeiro lado é o nativo 1 (lado do motor =
 nativo ^ primeiro; o último argumento do 033 também inverte), ativação face-up de Spell da mão (`activate hand`), entrada na Battle Phase
-(0x32 → `battle begin`; 0x53 é só o marcador) e ataque. Perguntas do motor são respondidas pelo replay: janela de ativação (aceita se o
+(0x32 → `battle begin`; 0x53 é só o marcador), Flip Summon (0xAD com B=0 e C=0 na Main Phase → `flip SLOT`) e ataque. Perguntas do motor são respondidas pelo replay: janela de ativação (aceita se o
 registro 0x72 daquela carta vem logo depois, recusa se não vem), escolha de carta da mão/deck/cemitério (id em E6/DF, ou a chave de 8E:
 byte alto = 2×posição no deck serializado+lado nativo, o que distingue cópias), posição de invocação especial (0x70, argumento 3: 1 ataque,
 0x100 defesa) e alvo no campo (a única opção, ou o 0x79 que registra a carta removida). Dentro de um bloco de efeito/batalha os opcodes sem
@@ -989,7 +989,7 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 | Replay | Chegou em (linhas comparadas) | Parou por |
 | --- | --- | --- |
 | chainlink | #149 (27) | **Cyber Jar (1106) sem classe**: o replay mostra a destruição por efeito sem 07C; o motor destrói o defensor em batalha (finding de carta) |
-| esgota-cartas-2 | #68 (9) | o original abre um prompt depois do Change of Heart + Needle Worm (#37–54) e o oponente ativa Torrential Tribute (#56, único Set dele: 0x91, 0E sim, 72, 0x79 ×2). Pode ser só escolha do jogador: o prompt só abre se houver carta ativável (gate 00597A00), então o original considerou o Torrential ativável nesses eventos (troca de controle/virada); isso **não está confirmado** como regra do Torrential e precisa do teste por evento 0057E880/0057EAC0. O motor não oferece e o campo diverge |
+| esgota-cartas-2 | #77 (13) | efeito de Standby do Sinister Serpent (0x72 fora de bloco, #77) ainda sem mapa. O Torrential Tribute depois do Change of Heart **não era bug**: o mantenedor deu Flip Summon no Needle Worm roubado (0xAD, artigo (carta,0,0) na Main Phase = `flip SLOT`), o que é invocação e o motor já oferece a janela |
 | esgota-cartas | #164 (30) | inconclusivo: um recrutador do deck (#130) embaralhou o deck com o RNG do motor; a ordem de compra depois disso não é a do original |
 | exodia2 | #151 (30) | mão do motor com uma carta a mais (efeito sem efeito no motor; mesmo tipo da linha acima) |
 | exodia | #65 (11) | depois do Wall of Illusion a mão nativa tem 969 no índice 0 e o motor no 4; 0xC6 (4696) em #60 pode reordenar a mão. Não decodificado |

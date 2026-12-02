@@ -156,7 +156,7 @@ public static class YdrReplayRunner
                     // silence means the player declined. Other kinds (LP payment, position, coin) are not mapped.
                     if (d.Kind is not (EffectDecisionKind.ActivateCard or EffectDecisionKind.OptionalEffect))
                     { stop = $"Engine asks a {d.Kind} question for {d.Source.Name} (resource {d.Source.Id}) that is not mapped."; return false; }
-                    bool yes = Lookahead().Any(x => x.Op == 0x72 && x.A == d.Source.Id);
+                    bool yes = Lookahead().Any(x => x.Op == 0x72 && x.A == d.Source.Id && (x.Side ^ first) == d.Owner);
                     if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   decision {d.Kind} {d.Source.Name}({d.Source.Id}) owner {d.Owner} -> {(yes ? "accept" : "decline")}");
                     var answer = session.Execute($"decision {d.Id} {(yes ? "accept" : "decline")}");
                     if (!answer.Success) { stop = $"Decision answer rejected: {answer.Message}"; return false; }
@@ -342,6 +342,17 @@ public static class YdrReplayRunner
                     inEffect = true;
                     if (!Issue(rec, $"attack {rec.A} {rec.B}", own: true)) goto done;
                     continue;
+                case 0xAD when rec.B == 0 && rec.C == 0 && duel.Phase == DemoPhase.Main:
+                {
+                    // Flip Summon in the Main Phase: the record names the card, the engine's `flip` names the slot.
+                    int flipSide = rec.Side ^ first;
+                    int flipSlot = Enumerable.Range(0, 5).FirstOrDefault(z => duel.Monsters[flipSide, z]?.Id == rec.A && duel.MonsterFaceDown[flipSide, z], -1);
+                    if (flipSide != duel.ActivePlayer || flipSlot < 0)
+                    { divergence = new(rec.Index, "flip-summon", rec.ToString(), $"no face-down {rec.A} on side {flipSide}'s field (active side {duel.ActivePlayer})"); goto done; }
+                    inEffect = true;
+                    if (!Issue(rec, $"flip {flipSlot}")) goto done;
+                    continue;
+                }
                 case 0x34 when rec.B == 1 && rec.C == 0 && rec.A < 5:
                     inEffect = true;
                     if (!Issue(rec, $"attack {rec.A} direct", own: true)) goto done;
