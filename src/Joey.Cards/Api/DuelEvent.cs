@@ -28,6 +28,10 @@ public enum DuelEventKind
 
     /// <summary>A player drew <see cref="DuelEventView.Amount"/> card(s) in one draw (dlg 0xC5/0xC6).</summary>
     CardsDrawn,
+
+    /// <summary>An Equip Card was attached to a monster (<see cref="DuelEventView.Monster"/>, <see cref="DuelEventView.SpellTrap"/>).
+    /// Only the monster itself hears it; no response window is known.</summary>
+    EquipmentAttached,
 }
 
 /// <summary>
@@ -60,4 +64,6 @@ public sealed record DuelEventView(DuelEventKind Kind, int Side)
     public CardInfo? Card { get; init; }
     /// <summary>The monster on the field, for summon and Set events.</summary>
     public FieldMonster? Monster { get; init; }
+    /// <summary>The Spell/Trap involved, for <see cref="DuelEventKind.EquipmentAttached"/>.</summary>
+    public FieldSpellTrap? SpellTrap { get; init; }
 }

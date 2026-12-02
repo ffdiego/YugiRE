@@ -2846,6 +2846,44 @@
       ]
     },
     {
+      "id": "equipment.dragonic-attack",
+      "kind": "Spell",
+      "mechanics": [
+        "Warrior-Type monsters only: +500 ATK / +500 DEF",
+        "Tracked Hand/Set equip, additive modifier and linked removal through existing queue"
+      ],
+      "status": "Partial",
+      "resourceIds": [
+        1550
+      ],
+      "evidence": [
+        "src/Joey.Cards/Data/EquipmentEffects.cs"
+      ],
+      "limitations": [
+        "Pending: the equipped monster is treated as Dragon-Type (no Type override exists yet). CPU intentionally does not use this partial effect. Lab script on 2026-12-01."
+      ],
+      "subtype": "Equip"
+    },
+    {
+      "id": "monster.gearfried-the-iron-knight",
+      "kind": "Monster",
+      "mechanics": [
+        "Any Equip Card attached to it is destroyed at once (new event DuelEventKind.EquipmentAttached, EffectMonster.OnEquipped)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1351
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/GearfriedTheIronKnight.cs",
+        "src/Joey.Core/DemoQueuedEquipment.cs",
+        "src/Joey.Core/Effects/CardChoice.cs"
+      ],
+      "limitations": [
+        "Only the queued Equip path raises the event (Premature Burial and Call of the Haunted do not attach through it). No response window is raised for the event. Lab script on 2026-12-01; no native comparison."
+      ]
+    },
+    {
       "id": "equipment.mask-of-the-accursed",
       "kind": "Spell",
       "subtype": "Equip",

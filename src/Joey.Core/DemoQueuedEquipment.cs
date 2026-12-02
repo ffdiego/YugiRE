@@ -111,6 +111,11 @@ public sealed partial class DemoDuel
             card, command.Target.Side, targetIndex, monster);
         spellSetTurn[owner, slot] = 0;
         EquipmentActivated?.Invoke(new(card,owner,slot,command.Target.Side,targetIndex));
+        RaiseEvent(new(Joey.Cards.DuelEventKind.EquipmentAttached, command.Target.Side)
+        {
+            Monster = Monster(command.Target.Side, targetIndex, monster),
+            SpellTrap = new(owner, slot, CardEffects.Info(card), false),
+        }, monster);
         return new(CommandOutcome.Applied);
     }
 }

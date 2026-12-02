@@ -70,7 +70,8 @@ public sealed partial class DemoDuel
         {
             // The card's own trigger first (e.g. Sangan), then the Trap response window.
             if (card is not null && CardRegistry.For(card.Id) is EffectMonster monster &&
-                e.Kind is DuelEventKind.MonsterSentToGraveyard or DuelEventKind.MonsterSummoned or DuelEventKind.MonsterChangedToDefense)
+                e.Kind is DuelEventKind.MonsterSentToGraveyard or DuelEventKind.MonsterSummoned or DuelEventKind.MonsterChangedToDefense
+                    or DuelEventKind.EquipmentAttached)
             {
                 var ctx = new Joey.Cards.EffectContext(CardEffects.Info(card), e.Side, CardZone.Field, e.ByBattle)
                     { Board = Board(), WasFlipped = e.WasFlipped, Destroyed = e.Destroyed, SelfOnField = e.Monster };
@@ -78,6 +79,7 @@ public sealed partial class DemoDuel
                 {
                     DuelEventKind.MonsterSummoned => monster.OnSummoned(ctx, e),
                     DuelEventKind.MonsterChangedToDefense => monster.OnChangedToDefense(ctx),
+                    DuelEventKind.EquipmentAttached => monster.OnEquipped(ctx, e),
                     _ => monster.OnSentToGraveyard(ctx),
                 }).GetEnumerator();
                 int side = e.Side;
@@ -90,7 +92,7 @@ public sealed partial class DemoDuel
             else if (watchers.Count > 0)
                 followups.ScheduleContinuation(start => RunTriggers(watchers));
             // No native response window is known for a Life Point gain; only face-up cards hear it.
-            if (e.Kind != DuelEventKind.LifePointsGained) OfferEventResponses(e, followups);
+            if (e.Kind is not (DuelEventKind.LifePointsGained or DuelEventKind.EquipmentAttached)) OfferEventResponses(e, followups);
         }
     }
 

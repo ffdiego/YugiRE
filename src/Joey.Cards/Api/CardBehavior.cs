@@ -156,6 +156,9 @@ public abstract class EffectMonster : MonsterCard
     /// <summary>This card was changed from Attack Position to Defense Position.</summary>
     public virtual IEnumerable<EffectStep> OnChangedToDefense(EffectContext ctx) => [];
 
+    /// <summary>An Equip Card was just attached to this monster (<c>e.SpellTrap</c>).</summary>
+    public virtual IEnumerable<EffectStep> OnEquipped(EffectContext ctx, DuelEventView e) => [];
+
     /// <summary>CPU hint: change this face-up Attack Position card to Defense now for its effect?</summary>
     public virtual bool CpuWantsToChangeToDefense(EffectContext ctx) => false;
 }

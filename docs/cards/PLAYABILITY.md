@@ -2,21 +2,21 @@
 
 Métrica de cartas jogáveis no sandbox C#, não paridade com o executável original.
 
-- **Trilogia:** 573/771 = 74.32%
-- **Joey:** 256/350 = 73.14%
-- **Partial:** 20; **Verified:** 0 (trilogia).
-- **Partial no Joey:** 5.
+- **Trilogia:** 574/771 = 74.45%
+- **Joey:** 257/350 = 73.43%
+- **Partial:** 21; **Verified:** 0 (trilogia).
+- **Partial no Joey:** 6.
 A badge mostra Done+Verified e, separadamente, o número de Partial. C12 pode reduzir temporariamente a cobertura; o manifesto deve refletir suporte real.
 
 ## Por categoria
 
 | Conjunto | Tipo | Total | Done | Partial | Pending | Verified | % Done+Verified |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Trilogia | Monster | 499 | 410 | 5 | 84 | 0 | 82.16% |
-| Trilogia | Spell | 172 | 122 | 12 | 38 | 0 | 70.93% |
+| Trilogia | Monster | 499 | 411 | 5 | 83 | 0 | 82.36% |
+| Trilogia | Spell | 172 | 122 | 13 | 37 | 0 | 70.93% |
 | Trilogia | Trap | 100 | 41 | 3 | 56 | 0 | 41.00% |
-| Joey | Monster | 194 | 157 | 3 | 34 | 0 | 80.93% |
-| Joey | Spell | 84 | 65 | 0 | 19 | 0 | 77.38% |
+| Joey | Monster | 194 | 158 | 3 | 33 | 0 | 81.44% |
+| Joey | Spell | 84 | 65 | 1 | 18 | 0 | 77.38% |
 | Joey | Trap | 72 | 34 | 2 | 36 | 0 | 47.22% |
 
 ## Subtipos de monstros (classificação, não implementação)

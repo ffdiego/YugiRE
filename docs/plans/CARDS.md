@@ -772,6 +772,10 @@ de ação.
   `EffectContext.TurnsOf(side)` conta os turnos do lado desde então. Ekibyo devolve a carta à mão e destrói
   o equipado no fim do 2º turno do controlador; Steelcage (subtipo Normal no DAT) fica no campo por
   `StaysFaceUpAfterResolving` e se destrói no fim do 2º turno do oponente. Roteiro scratch/c06-reborn/steelcage.txt.
+- Gearfried e Dragonic Attack (01/12/2026): evento `DuelEventKind.EquipmentAttached` (só o monstro equipado
+  ouve; `EffectMonster.OnEquipped`) levantado pela rota de equipamento da fila; Gearfried destrói o
+  equipamento. Dragonic Attack entra como Parcial (+500/+500 só Warrior): falta o tipo "tratado como Dragon".
+  Imperial Order fica para depois (negar efeitos de todas as Magias é transversal).
 - Custo de ataque: a execução da declaração não reconfere o custo já pago (antes, pagar o último
   outro monstro ou deixar PV abaixo do custo rejeitava o ataque).
 - Banir do campo: `Destroy`/`DestroySpellTrap` com `Banish` (sem evento de cemitério) e
