@@ -36,7 +36,7 @@ public sealed partial class DemoDuel
     {
         if (LegacyActionsBlocked || PendingEndDiscards != 0 || Phase != DemoPhase.Main ||
             source.Side != ActivePlayer || source.Zone != DuelZone.Hand ||
-            slot is < 0 or >= 5 || Monsters[source.Side,slot] is not null ||
+            slot is < 0 or >= 5 || Monsters[source.Side,slot] is not null || ZoneBlocked(source.Side,slot) ||
             !TryResolveCardTarget(source,out _,out var card)) return false;
         int required = GraveyardBanishSummonRules.QueuedRequiredCount(card);
         return required > 0 && cost.Count == required && cost.Distinct().Count() == required &&

@@ -76,7 +76,7 @@ public sealed partial class DemoDuel
         }
         return new(monsters, [decks[0].Count, decks[1].Count], graveyards)
         {
-            SpellTraps = spellTraps, LifePoints = [Life[0], Life[1]], HandCounts = [hands[0].Count, hands[1].Count],
+            SpellTraps = spellTraps, BlockedMonsterZones = BlockedMonsterZones, LifePoints = [Life[0], Life[1]], HandCounts = [hands[0].Count, hands[1].Count],
             ActivePlayer = ActivePlayer, Turn = Turn,
             SummonedThisTurn = [SummonedThisTurn(0), SummonedThisTurn(1)], SummonsLocked = [SummonsLocked(0), SummonsLocked(1)],
             DestroyedInBattleThisTurn = [DestroyedInBattleThisTurnCount(0), DestroyedInBattleThisTurnCount(1)],
@@ -332,6 +332,12 @@ public sealed partial class DemoDuel
                     return new(commands, opened => OpenCardChoice(source, choose.Chooser, options,
                         option => choose.CpuPreference(option.Monster!), choose.Optional,
                         picked => choose.Chosen = picked?.Monster, steps, after));
+                case ChooseMonsterZones chooseZones:
+                    chooseZones.Chosen = ChooseZones(chooseZones);
+                    continue;
+                case BlockMonsterZones blockZones when FindOnField(source) is { } blocker:
+                    commands.Add(new BlockZonesCommand(blocker.Side, blocker, blockZones.Zones.ToArray()));
+                    continue;
                 case ChooseSpellTrap chooseSpell:
                     var spellOptions = ChoiceOptions(chooseSpell);
                     if (spellOptions.Count == 0) { chooseSpell.Chosen = null; continue; }
@@ -343,7 +349,7 @@ public sealed partial class DemoDuel
                     if (commands.Count > 0) return new(commands, flushed => RunSteps(source, Prepend(summon, steps), after));
                     int owner = summon.ToSide ?? summon.Card.Side;
                     if (SummonsLocked(owner, source)) continue;
-                    int slot = Enumerable.Range(0, 5).FirstOrDefault(z => Monsters[owner, z] is null, -1);
+                    int slot = Enumerable.Range(0, 5).FirstOrDefault(z => ZoneFree(owner, z), -1);
                     if (slot < 0 || !CaptureZoneCard(summon.Card, out var recruit))
                         continue;
                     if (summon.AsksPosition && TryResolveCardTarget(recruit, out _, out var placed))
@@ -582,7 +588,7 @@ public sealed partial class DemoDuel
             {
                 if (decks[pickUp.Side].Count == 0) return new([], resume);
                 var top = decks[pickUp.Side].Peek();
-                bool hasFreeZone = Enumerable.Range(0, 5).Any(z => Monsters[pickUp.Side, z] is null);
+                bool hasFreeZone = Enumerable.Range(0, 5).Any(z => ZoneFree(pickUp.Side, z));
                 if (hasFreeZone && pickUp.SummonIf(CardEffects.Info(top)))
                 {
                     pickUp.Candidate = new ZoneCard(pickUp.Side, CardZone.Deck, 0, CardEffects.Info(top));
@@ -592,7 +598,7 @@ public sealed partial class DemoDuel
             }
             case ExcavateUntilMonsters excavate:
                 var commands = new List<DuelCommand>();
-                var free = new Queue<int>(Enumerable.Range(0, 5).Where(z => Monsters[excavate.Side, z] is null));
+                var free = new Queue<int>(Enumerable.Range(0, 5).Where(z => ZoneFree(excavate.Side, z)));
                 var deck = decks[excavate.Side].ToArray();
                 for (int i = 0, found = 0; i < deck.Length && found < excavate.Monsters; i++)
                 {
@@ -1277,7 +1283,7 @@ public sealed partial class DemoDuel
     private int FirstFreeMonsterZone(int side)
     {
         for (int slot = 0; slot < 5; slot++)
-            if (Monsters[side, slot] is null) return slot;
+            if (ZoneFree(side, slot)) return slot;
         return -1;
     }
 

@@ -56,7 +56,7 @@ public sealed partial class DemoDuel
         if (Catalog.Find(step.Token) is null || SummonsLocked(step.Side, source)) yield break;
         int count = step.Count ?? 5;
         for (int slot = 0; slot < 5 && count > 0; slot++)
-            if (Monsters[step.Side, slot] is null)
+            if (ZoneFree(step.Side, slot))
             {
                 count--;
                 yield return new TokenSummonCommand(step.Side, step.Token, slot, step.Defense);
@@ -67,7 +67,7 @@ public sealed partial class DemoDuel
     {
         if (Catalog.Find(command.Token) is not { } token)
             return new(CommandOutcome.Skipped, "Unknown token card.");
-        if (command.Slot is < 0 or >= 5 || Monsters[command.Side, command.Slot] is not null)
+        if (command.Slot is < 0 or >= 5 || Monsters[command.Side, command.Slot] is not null || ZoneBlocked(command.Side, command.Slot))
             return new(CommandOutcome.Skipped, "The token's Monster Zone is no longer free.");
         PlaceSelectedMonster(command.Side, command.Slot, NewOccurrence(token, command.Side),
             faceDownDefense: false, faceUpDefense: command.Defense);

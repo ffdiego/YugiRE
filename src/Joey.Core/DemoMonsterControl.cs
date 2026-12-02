@@ -10,7 +10,7 @@ public sealed partial class DemoDuel
     private int FreeControlSlot(int side)
     {
         for (int slot = 0; slot < 5; slot++)
-            if (Monsters[side, slot] is null) return slot;
+            if (ZoneFree(side, slot)) return slot;
         return -1;
     }
 

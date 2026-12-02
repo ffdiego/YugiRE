@@ -87,6 +87,9 @@ public sealed partial class DemoDuel
     // events must not be interpreted as a Summon, or vice versa.
     private readonly List<int> selectedBatchIndices = [];
     private readonly List<PendingDelayedRevival> delayedRevivals = [];
+    // Monster Card Zones a face-up Spell keeps unusable (Ground Collapse): the card, side and slot.
+    private readonly List<(Card Source, int Side, int Slot)> blockedZones = [];
+    private Func<int, IReadOnlyList<(int Side, int Slot)>, int, IReadOnlyList<(int Side, int Slot)>?>? zoneChooser;
     // Hand cards kept face-down outside the field (Lightforce Sword): owner, card, Standby Phase turn they come back.
     private readonly List<(int Owner, Card Card, int DueTurn)> setAsideCards = [];
     private readonly List<EffectDecisionResolution> effectDecisionHistory = [];
@@ -408,7 +411,7 @@ public sealed partial class DemoDuel
         int owner = ActivePlayer;
         if (!CanSpecialSummonByGraveyardBanish(handIndex) ||
             !ReferenceEquals(Hand[handIndex], expectedHandCard) ||
-            zone is < 0 or >= 5 || Monsters[owner, zone] is not null ||
+            zone is < 0 or >= 5 || Monsters[owner, zone] is not null || ZoneBlocked(owner, zone) ||
             !GraveyardBanishSummonRules.CanPay(expectedHandCard.Id, graves[owner], cost))
             return false;
         // Commit after the full cost, source and destination are checked.
@@ -424,7 +427,7 @@ public sealed partial class DemoDuel
     }
 
     public int FirstFreeMonsterZone(IReadOnlyList<int>? tributes = null) => Enumerable.Range(0, 5)
-        .FirstOrDefault(z => Monsters[ActivePlayer, z] == null || tributes?.Contains(z) == true, -1);
+        .FirstOrDefault(z => (Monsters[ActivePlayer, z] == null && !ZoneBlocked(ActivePlayer, z)) || tributes?.Contains(z) == true, -1);
     public int FirstFreeSpellZone() => Enumerable.Range(0, 5).FirstOrDefault(z => Spells[ActivePlayer, z] == null, -1);
     public bool CanSetFromHand(int index) => index >= 0 && index < Hand.Count && (Hand[index].IsMonster
         ? CanSummonFromHand(index) && !SummonsAsSpecial(index)

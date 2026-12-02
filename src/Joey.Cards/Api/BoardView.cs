@@ -71,6 +71,9 @@ public sealed record BoardView(IReadOnlyList<FieldMonster> Monsters, IReadOnlyLi
     /// game checks against the Deck (Dark Magic Curtain 00581FC0); CPU preferences must not use it.</summary>
     public Func<int, Func<CardInfo, bool>, bool> DeckHas { get; init; } = (_, _) => false;
 
+    /// <summary>Monster Card Zones a face-up card keeps from being used (Ground Collapse).</summary>
+    public IReadOnlyList<(int Side, int Slot)> BlockedMonsterZones { get; init; } = [];
+
     /// <summary>Whether a side's hand holds a matching card, for the owner's activation conditions that the
     /// native game checks against the hand (The Flute of Summoning Dragon 00580360).</summary>
     public Func<int, Func<CardInfo, bool>, bool> HandHas { get; init; } = (_, _) => false;

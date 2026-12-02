@@ -84,7 +84,7 @@ public sealed partial class DemoDuel
         var revival = delayedRevivals[index];
         delayedRevivals.RemoveAt(index);
         int graveIndex = graves[command.Side].FindIndex(card => ReferenceEquals(card, revival.Source));
-        int slot = Enumerable.Range(0, 5).FirstOrDefault(z => Monsters[command.Side, z] is null, -1);
+        int slot = Enumerable.Range(0, 5).FirstOrDefault(z => ZoneFree(command.Side, z), -1);
         if (slot >= 0 && graveIndex >= 0 && TryCaptureCardTarget(command.Side, DuelZone.Graveyard, graveIndex, out var target))
         {
             // Its activation shows on the Graveyard pile before it returns.

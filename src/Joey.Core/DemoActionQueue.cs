@@ -201,7 +201,7 @@ public sealed partial class DemoDuel
         int[] slots = tributeZones?.ToArray() ?? [];
         if (zone is < 0 or >= 5 || slots.Length != NormalTributes(Hand[index]) ||
             slots.Distinct().Count() != slots.Length ||
-            (Monsters[side, zone] is not null && !slots.Contains(zone))) return false;
+            (Monsters[side, zone] is not null && !slots.Contains(zone)) || ZoneBlocked(side, zone)) return false;
         var targets = new List<CardTarget>();
         foreach (int slot in slots)
         {
@@ -692,6 +692,8 @@ public sealed partial class DemoDuel
                 }
                 case ShuffleHandCommand shuffleHand:
                     return ShuffleHand(shuffleHand.Side);
+                case BlockZonesCommand blockZones:
+                    return duel.BlockZones(blockZones);
                 case ShuffleFieldCommand shuffleField:
                     return ShuffleFaceDownMonsters(shuffleField.Side);
                 case ReturnToDeckCommand returnDeck:
@@ -1159,7 +1161,7 @@ public sealed partial class DemoDuel
                 batch.Add(new TributeCommand(target.Side, target));
                 batch.AddRange(links);
             }
-            if (duel.Monsters[prepare.Side, prepare.Slot] is not null && !slots.Contains(prepare.Slot))
+            if (duel.Monsters[prepare.Side, prepare.Slot] is not null && !slots.Contains(prepare.Slot) || duel.ZoneBlocked(prepare.Side, prepare.Slot))
                 return new(CommandOutcome.Rejected, "Destination occupied.");
             DuelCommand move = prepare.Special
                 ? new SpecialSummonCommand(prepare.Side, prepare.Source, prepare.Slot, FaceUpDefense: prepare.Defense)
@@ -1209,7 +1211,7 @@ public sealed partial class DemoDuel
                 current.FaceDown != faceDown || !paidTributes.SetEquals(Tributes(current))))
                 throw new InvalidOperationException("Reserved normal placement does not match paid costs.");
             if (!duel.TryResolveCardTarget(source, out int index, out var card) ||
-                !CanPlace(source.Side, card) || duel.Monsters[source.Side, slot] is not null ||
+                !CanPlace(source.Side, card) || duel.Monsters[source.Side, slot] is not null || duel.ZoneBlocked(source.Side, slot) ||
                 NormalTributes(card) != paidTributes.Count)
             {
                 if (placement is not null)
@@ -1496,7 +1498,7 @@ public sealed partial class DemoDuel
             if (duel.SummonsLocked(summon.Side))
                 return new(CommandOutcome.Skipped, "Summons are locked for this side.");
             if (!card.IsMonster || NormalSummonRules.IsFlipOnlySummon(card) ||
-                duel.Monsters[summon.Side, summon.Slot] is not null)
+                duel.Monsters[summon.Side, summon.Slot] is not null || duel.ZoneBlocked(summon.Side, summon.Slot))
                 return new(CommandOutcome.Rejected, "Special Summon requires a monster and a free slot.");
             if (summon.Source.Zone == DuelZone.Hand)
             {

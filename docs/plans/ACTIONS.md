@@ -989,13 +989,15 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 
 | Replay | Chegou em (linhas comparadas) | Parou por |
 | --- | --- | --- |
-| chainlink | #444 (92) | Ground Collapse (1320) sem classe: escolhe 2 zonas de monstro vazias e as torna inutilizáveis (regra de zona nova) |
+| chainlink | #526 (106) | cenário de corrente (Revival Jam destruído, Time Machine, 2 Card of Safe Return, Appropriate): o motor não oferece a Time Machine na janela depois da destruição |
 | esgota-cartas | #546 (92) | inconclusivo: embaralhada de deck por efeito (#353) sem semente achada |
 | exodia2 | #630 (117) | o original destrói em batalha onde o motor causa 100 de dano (posição ainda divergente) |
 | replaycomrelinquishe | #223 (44) | `battle begin` rejeitado: nenhum atacante achado pela posição |
 | esgota-cartas-2 | #460 (80) | Morphing Jar #2: o campo do motor mantém o 1163 virado e o slot 1 do original está livre |
 | exodia | #299 (54) | zona de Spell/Trap: o original põe a carta no slot 0 e o motor no 2 |
 | jam, perdi-por-cartas | #25 (5) / #21 (5) | DNA Surgery e Solemn Wishes (janela depois da compra do oponente) |
+
+**Ground Collapse (1320).** `ChooseMonsterZones` + `BlockMonsterZones`: os dois 0x08 `(lado, slot×256, 1)` do replay são as zonas (do oponente, no chainlink 444); `DemoDuel.ZoneBlocked/ZoneFree` entram em todas as buscas de zona livre (invocações, tokens, controle, revival, ritual). Sem seletor de zona no App/console: o duelo escolhe as zonas livres mais baixas do oponente, a menos que um seletor seja instalado (`UseZoneChooser`, usado pelo executor). Limitação registrada no manifesto (Partial).
 
 **Embaralhar o campo (0xAE).** Depois do Cyber Jar o original grava `0xAE (semente, 0, máscara)` para o lado que ficou com 2 ou mais monstros virados: a máscara tem um bit por zona (3 = zonas 0 e 1, 5, 7, 15) e a semente alimenta o mesmo embaralhamento do gerador MSVC. Conferido no chainlink 189: o Jar (zona 0) e o Jam (zona 1) trocam, e o Jam fica na zona 0 como no screenshot. O mantenedor observou que o jogo embaralha os monstros em Set depois de Special Summon virado para baixo. Core: `ShuffleFieldCommand` (só com 2 ou mais monstros virados), usado pelo Cyber Jar e pelo Morphing Jar #2 (esse sem AE nos replays, onde só havia um monstro virado por lado). O pagamento de PV do Revival Jam e das magias de mão passa a sair como `043` com última palavra 0.
 

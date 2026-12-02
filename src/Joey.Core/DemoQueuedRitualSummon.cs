@@ -50,7 +50,7 @@ public sealed partial class DemoDuel
         }
 
         return level >= binding.RequiredLevel && level - minimum < binding.RequiredLevel &&
-            (Monsters[side, slot] is null || releasesDestination);
+            ((Monsters[side, slot] is null && !ZoneBlocked(side, slot)) || releasesDestination);
     }
 
     private bool TryGetQueuedRitualBinding(CardTarget spell, out RitualSearchRules.Binding binding)
