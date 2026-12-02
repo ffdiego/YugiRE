@@ -187,7 +187,7 @@ def csharp_rows(doc):
                     raise ValueError("C# direct attack source mismatch")
             if op in (0xce,0xcf):
                 p=row.get("placement")
-                if not isinstance(p,dict) or p.get("resourceId")!=raw[1] or p.get("handIndex")!=(raw[2]&255) or p.get("paidTributes")!=0:
+                if not isinstance(p,dict) or p.get("resourceId")!=raw[1] or p.get("handIndex")!=(raw[2]&255) or type(p.get("paidTributes")) is not int:
                     raise ValueError("C# placement metadata disagrees with arguments")
                 # DuelZone values: Hand=1, Monster=2, SpellTrap=3 (schema v1).
                 source=p.get("source")

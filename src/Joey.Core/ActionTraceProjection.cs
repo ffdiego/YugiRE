@@ -80,11 +80,11 @@ public static class ActionTraceProjection
 
     private static ushort[]? PlacementWords(DuelCommand command, PlacementObservation? p)
     {
-        // Limit CE to the normal no-tribute variants whose four words have
-        // been verified; CF only common face-down S/T, not field/activation.
+        // CE words are the same with or without Tributes (replays: 057 then 095 name the Tributes, then the CE keeps
+        // the hand index and flags); CF only common face-down S/T, not field/activation.
         if (p is null || p.Source.Side != command.Side || p.Source.Zone != DuelZone.Hand ||
             p.ResourceId is 0 or > 0xfff || p.HandIndex is < 0 or >= 80 ||
-            p.Slot is < 0 or >= 5 || p.PaidTributes != 0) return null;
+            p.Slot is < 0 or >= 5) return null;
         ushort side = (ushort)(command.Side << 15);
         int nativeSlot = p.Slot;
         ushort opcode, flags;

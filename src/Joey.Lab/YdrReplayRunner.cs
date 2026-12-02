@@ -35,6 +35,7 @@ public static class YdrReplayRunner
         [0x0E] = "response/chain prompt record (5,1,1 yes / 5,1,0 no, hypothesis)",
         [0x7F] = "marker right after the Main Phase 1 marker, before the player acts (hypothesis)",
         [0x8B] = "notice after the End Phase marker, seen with a timed Spell on the field (hypothesis)",
+        [0x95] = "tribute card leaving the field, after its 57 (hypothesis)",
         [0xE6] = "card-id notice immediately before a monster placement; also used when a monster returns (hypothesis)",
         [0x6F] = "notice immediately after a monster placement (hypothesis)",
         [0x92] = "notice after placements (hypothesis)",
@@ -49,6 +50,7 @@ public static class YdrReplayRunner
         var skippedInEffects = new SortedDictionary<string, int>();
         int answeredDecisions = 0, answeredSelections = 0;
         var usedPositions = new HashSet<int>();
+        var pendingTributes = new List<int>(); // 057 names a field slot offered as a Tribute; the CE that follows uses them
         var reshuffledAt = new int?[2]; // engine side -> record of the effect that reshuffled its Deck
         bool inEffect = false; // between a face-up activation and the next decision record
         int decisions = 0, compared = 0, cursor = 0;
@@ -293,7 +295,7 @@ public static class YdrReplayRunner
             var result = session.Execute(line);
             if (!result.Success)
             {
-                divergence = new(rec.Index, "decision-rejected", rec.ToString(), $"`{line}`: {result.Message} [{(duel.Hand.Count > 0 && int.TryParse(line.Split(' ').ElementAtOrDefault(1), out int hi) && hi < duel.Hand.Count ? duel.Hand[hi].Name + " lvl-class " + duel.Hand[hi].Properties : "")}] field0=[{string.Join(",", Enumerable.Range(0,5).Select(z => duel.Monsters[0,z]?.Id.ToString() ?? "-"))}] field1=[{string.Join(",", Enumerable.Range(0,5).Select(z => duel.Monsters[1,z]?.Id.ToString() ?? "-"))}]");
+                divergence = new(rec.Index, "decision-rejected", rec.ToString(), $"`{line}`: {result.Message} [{(duel.Hand.Count > 0 && int.TryParse(line.Split(' ').ElementAtOrDefault(1), out int hi) && hi < duel.Hand.Count ? duel.Hand[hi].Name + " lvl-class " + duel.Hand[hi].Properties : "")}] field0=[{string.Join(",", Enumerable.Range(0,5).Select(z => duel.Monsters[0,z] is { } m0 ? m0.Id + (duel.MonsterFaceDown[0,z] ? "f" : "") + (duel.DefensePosition[0,z] ? "d" : "a") : "-"))}] field1=[{string.Join(",", Enumerable.Range(0,5).Select(z => duel.Monsters[1,z] is { } m1 ? m1.Id + (duel.MonsterFaceDown[1,z] ? "f" : "") + (duel.DefensePosition[1,z] ? "d" : "a") : "-"))}]");
                 cursor = rec.Index;
                 return false;
             }
@@ -305,7 +307,7 @@ public static class YdrReplayRunner
             var rec = r[cursor];
             if (rec.Flags != 0) { stop = $"Record {rec} carries unexplained flag bits."; break; }
             int op = rec.Op;
-            if (Ignored.ContainsKey(op)) continue;
+            if (Ignored.ContainsKey(op) && !(op == 0xE6 && rec.B == 0 && rec.C == 3 && duel.Phase == DemoPhase.Main)) continue;
             switch (op)
             {
                 case 0x01: // turn start: the engine's Draw Phase action is the turn draw.
@@ -344,6 +346,7 @@ public static class YdrReplayRunner
                         if (why is not null && reshuffledAt[rec.Side ^ first] is { } shuffleRecord && why.StartsWith("hand[", StringComparison.Ordinal))
                             stop = $"Hand differs after the engine reshuffled that Deck for the effect at record {shuffleRecord} (the original's shuffle result is not available): {why}";
                         else if (why is not null) { divergence = new(rec.Index, "placement", rec.ToString(), why + $"; mirrored keys [{string.Join(",", handKeys[rec.Side ^ first])}]"); } else stop = $"Placement {rec} is outside the mapped scope."; goto done; }
+                    if (op == 0xCE && pendingTributes.Count > 0) { line += " " + string.Join(' ', pendingTributes); pendingTributes.Clear(); }
                     int placedSide = rec.Side ^ first, placedAt = rec.B & 0xFF;
                     bool keyed = KeysSynced(placedSide);
                     if (keyed && placedAt < handKeys[placedSide].Count) handKeys[placedSide].RemoveAt(placedAt);
@@ -354,11 +357,13 @@ public static class YdrReplayRunner
                     inEffect = true;
                     if (!Issue(rec, $"attack {rec.A} {rec.B}", own: true)) goto done;
                     continue;
-                case 0xAD when rec.B == 0 && rec.C == 0 && duel.Phase == DemoPhase.Main:
+                // E6 with argument 3 is the Flip Summon (the card id, then the slot-less type: 0 normal, 3 flip, 4 special);
+                // in some replays an AD (card,0,0) follows it. Either one flips the face-down monster, the second finds it face-up.
+                case 0xE6 or 0xAD when (op == 0xE6 ? rec.B == 0 && rec.C == 3 : rec.B == 0 && rec.C == 0) && duel.Phase == DemoPhase.Main:
                 {
-                    // Flip Summon in the Main Phase: the record names the card, the engine's `flip` names the slot.
                     int flipSide = rec.Side ^ first;
                     int flipSlot = Enumerable.Range(0, 5).FirstOrDefault(z => duel.Monsters[flipSide, z]?.Id == rec.A && duel.MonsterFaceDown[flipSide, z], -1);
+                    if (flipSlot < 0 && op == 0xAD) continue; // already flipped by the E6 just before
                     if (flipSide != duel.ActivePlayer || flipSlot < 0)
                     { divergence = new(rec.Index, "flip-summon", rec.ToString(), $"no face-down {rec.A} on side {flipSide}'s field (active side {duel.ActivePlayer})"); goto done; }
                     inEffect = true;
@@ -373,6 +378,7 @@ public static class YdrReplayRunner
                     if (!Issue(rec, "battle begin")) goto done;
                     inEffect = true;
                     continue;
+                case 0x57 when rec.B == 0 && rec.C == 0 && rec.A < 5: pendingTributes.Add(rec.A); continue;
                 case 0x53 when inEffect: continue; // Battle Phase marker after 32
                 case 0x54: inEffect = false; if (!Issue(rec, "battle end")) goto done; continue;
                 case 0x55:
