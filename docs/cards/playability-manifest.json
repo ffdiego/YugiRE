@@ -2944,6 +2944,23 @@
       ]
     },
     {
+      "id": "monster.copycat",
+      "kind": "Monster",
+      "mechanics": [
+        "When summoned (also Special Summon): choose a face-up opponent monster; ATK/DEF become its printed values (ApplyStatChange, lasts while on the field)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1246
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/Copycat.cs"
+      ],
+      "limitations": [
+        "Only face-up targets (hypothesis). Lab script on 2026-12-01; no native comparison."
+      ]
+    },
+    {
       "id": "equipment.mask-of-the-accursed",
       "kind": "Spell",
       "subtype": "Equip",
