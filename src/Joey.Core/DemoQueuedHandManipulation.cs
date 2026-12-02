@@ -99,7 +99,7 @@ public sealed partial class DemoDuel
             handManipulation = new(command.Source,card.Id,effect);
             var context = new CommandPlan();
             // Existing sandbox LP primitive, with cost eligibility checked before admission.
-            context.ChangeLifePoints(command.Side,-effect.LifeCost);
+            context.ChangeLifePoints(command.Side,-effect.LifeCost,paid:true);
             context.SendToGraveyard(command.Source);
             queue.EnqueueBatch(context.Commands);
             queue.ScheduleContinuation(_ => new([new AdvanceHandManipulationCommand(command.Side,command.Source)]));

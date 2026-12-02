@@ -692,6 +692,8 @@ public sealed partial class DemoDuel
                 }
                 case ShuffleHandCommand shuffleHand:
                     return ShuffleHand(shuffleHand.Side);
+                case ShuffleFieldCommand shuffleField:
+                    return ShuffleFaceDownMonsters(shuffleField.Side);
                 case ReturnToDeckCommand returnDeck:
                     return returnDeck.Target.Zone == DuelZone.Hand
                         ? ReturnHandToDeck(returnDeck.Target) : ReturnMonsterToDeck(returnDeck.Target);
@@ -1526,6 +1528,29 @@ public sealed partial class DemoDuel
                     _ => Joey.Cards.CardZone.Deck,
                 });
             if (reservedDeckSearch.Contains(summon.Source)) deckSearchMoved = true;
+            return new(CommandOutcome.Applied);
+        }
+
+        private CommandResult ShuffleFaceDownMonsters(int side)
+        {
+            var zones = Enumerable.Range(0, 5).Where(z => duel.Monsters[side, z] is not null && duel.MonsterFaceDown[side, z]).ToArray();
+            if (zones.Length < 2) return new(CommandOutcome.Skipped, "Fewer than two face-down monsters.");
+            // Every per-zone fact travels with its monster; all of them are face-down here.
+            var moving = zones.Select(z => (Card: duel.Monsters[side, z]!, Defense: duel.DefensePosition[side, z],
+                Flipped: duel.MonsterWasFlipped[side, z], Turn: duel.MonsterSummonTurn[side, z],
+                Changed: duel.changedPosition[side, z], Attacks: duel.attackDeclarations[side, z])).ToArray();
+            DemoDuel.ShuffleLikeNative(moving, duel.NextShuffleSeed());
+            for (int i = 0; i < zones.Length; i++)
+            {
+                int z = zones[i];
+                duel.Monsters[side, z] = moving[i].Card;
+                duel.DefensePosition[side, z] = moving[i].Defense;
+                duel.MonsterWasFlipped[side, z] = moving[i].Flipped;
+                duel.MonsterSummonTurn[side, z] = moving[i].Turn;
+                duel.changedPosition[side, z] = moving[i].Changed;
+                duel.attackDeclarations[side, z] = moving[i].Attacks;
+            }
+            duel.FieldShuffled?.Invoke(side);
             return new(CommandOutcome.Applied);
         }
 

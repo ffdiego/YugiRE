@@ -989,13 +989,15 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 
 | Replay | Chegou em (linhas comparadas) | Parou por |
 | --- | --- | --- |
-| chainlink | #376 (74) | o original destrói em batalha (031 com flag de Defesa) onde o motor causa 700 de dano: ainda há um monstro em posição diferente |
+| chainlink | #444 (92) | Ground Collapse (1320) sem classe: escolhe 2 zonas de monstro vazias e as torna inutilizáveis (regra de zona nova) |
+| esgota-cartas | #546 (92) | inconclusivo: embaralhada de deck por efeito (#353) sem semente achada |
 | exodia2 | #630 (117) | o original destrói em batalha onde o motor causa 100 de dano (posição ainda divergente) |
-| esgota-cartas | #336 (63) | ativação da carta 1539 da mão sem classe migrada |
-| replaycomrelinquishe | #223 (44) | `battle begin` rejeitado: o atacante não foi identificado pela inferência |
+| replaycomrelinquishe | #223 (44) | `battle begin` rejeitado: nenhum atacante achado pela posição |
 | esgota-cartas-2 | #460 (80) | Morphing Jar #2: o campo do motor mantém o 1163 virado e o slot 1 do original está livre |
 | exodia | #299 (54) | zona de Spell/Trap: o original põe a carta no slot 0 e o motor no 2 |
 | jam, perdi-por-cartas | #25 (5) / #21 (5) | DNA Surgery e Solemn Wishes (janela depois da compra do oponente) |
+
+**Embaralhar o campo (0xAE).** Depois do Cyber Jar o original grava `0xAE (semente, 0, máscara)` para o lado que ficou com 2 ou mais monstros virados: a máscara tem um bit por zona (3 = zonas 0 e 1, 5, 7, 15) e a semente alimenta o mesmo embaralhamento do gerador MSVC. Conferido no chainlink 189: o Jar (zona 0) e o Jam (zona 1) trocam, e o Jam fica na zona 0 como no screenshot. O mantenedor observou que o jogo embaralha os monstros em Set depois de Special Summon virado para baixo. Core: `ShuffleFieldCommand` (só com 2 ou mais monstros virados), usado pelo Cyber Jar e pelo Morphing Jar #2 (esse sem AE nos replays, onde só havia um monstro virado por lado). O pagamento de PV do Revival Jam e das magias de mão passa a sair como `043` com última palavra 0.
 
 **Mudança de posição está gravada: é o `0x7F (slot, 0, 1)` (correção do relato anterior, 02/12).** O original só reproduz o que está no replay, então a mudança tinha que estar lá. Screenshots do playback (chainlink) mostram o Alpha do oponente (slot 0) deitado até #297 e em pé a partir de #303, e o Morphing Jar do mantenedor (slot 1) em pé em #283 e deitado em #320; os registros no meio são `0x7F 0 0 1` (lado 0, #297) e `0x7F 1 0 1` (lado 1, #308). Ou seja, `0x7F (A, 0, 1)` troca a posição do monstro do slot A do dono (Ataque ↔ Defesa), seguido de `0E (A, 17, 1)`; o `0x7F (A, 1, 1)` que segue um `E6` é o Flip Summon. Eu tinha tratado os `0x7F` como marcadores de espera e depois inferido a mudança pelos ataques seguintes; o executor agora mapeia o `0x7F` para `position SLOT attack|defense` (alterna). Nada é inferido; a tentativa de inferência foi removida.
 

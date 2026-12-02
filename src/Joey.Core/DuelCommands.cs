@@ -144,6 +144,9 @@ public sealed record ShuffleDeckCommand(int Side) : DuelCommand(Side);
 /// <summary>The hand is shuffled after an effect put a card back into it, so the opponent cannot track positions
 /// (native 0xC6: its first argument is the seed the original shuffled with).</summary>
 public sealed record ShuffleHandCommand(int Side) : DuelCommand(Side);
+/// <summary>The face-down monsters of one side swap zones at random (native 0xAE: first argument is the seed), so the
+/// opponent cannot follow which Set monster is which after a Special Summon in face-down Defense (Cyber Jar).</summary>
+public sealed record ShuffleFieldCommand(int Side) : DuelCommand(Side);
 public sealed record MoveToHandCommand(int Side, CardTarget Source) : DuelCommand(Side);
 public sealed record ReturnToDeckCommand(int Side, CardTarget Target) : DuelCommand(Side), ICardRemovalCommand
 {
@@ -352,6 +355,7 @@ internal static class DuelCommandValidation
                 break;
             case ShuffleDeckCommand:
             case ShuffleHandCommand:
+            case ShuffleFieldCommand:
             case FinishDeckSearchCommand:
             case FinishGraveyardBanishSummonCommand:
             case FinishFusionSummonCommand:

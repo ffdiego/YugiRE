@@ -101,10 +101,10 @@ public static class YdrReplayRunner
         // A Deck (0x60) or hand (0xC6) shuffle is seeded with one 15-bit value, and the record carries it: feed them in record order.
         scripted.SeedProvider = () =>
         {
-            foreach (var x in Lookahead(100).Where(x => x.Op is 0x60 or 0xC6 && !usedSeeds.Contains(x.Index)))
+            foreach (var x in Lookahead(100).Where(x => x.Op is 0x60 or 0xC6 or 0xAE && !usedSeeds.Contains(x.Index)))
             {
                 usedSeeds.Add(x.Index);
-                if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   shuffle seed {x.A} from #{x.Index} ({(x.Op == 0x60 ? "deck" : "hand")})");
+                if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   shuffle seed {x.A} from #{x.Index} ({(x.Op == 0x60 ? "deck" : x.Op == 0xAE ? "field" : "hand")})");
                 return x.A;
             }
             reshuffledAt[0] ??= cursor; // no recorded seed: this shuffle follows the engine's own stream
@@ -245,7 +245,9 @@ public static class YdrReplayRunner
                             // 083 records a control change: source as slot*256 + native side (Change of Heart).
                             var removed = Lookahead().Where(x => x.Op == 0x79).Select(x =>
                                 $"{x.Side ^ first} " + (x.A < 5 ? $"{x.A}" : x.A < 10 ? $"st {x.A - 5}" : "field"))
-                                .Concat(Lookahead().Where(x => x.Op == 0x83 && x.A >> 8 < 5 && (x.A & 0xFF) < 2).Select(x => $"{(x.A & 0xFF) ^ first} {x.A >> 8}")).ToArray();
+                                .Concat(Lookahead().Where(x => x.Op == 0x83 && x.A >> 8 < 5 && (x.A & 0xFF) < 2).Select(x => $"{(x.A & 0xFF) ^ first} {x.A >> 8}"))
+                                // 008 (side, zone): the card a FLIP or effect picked (0-4 monster, 5-9 Spell/Trap, 10 field)
+                                .Concat(Lookahead().Where(x => x.Op == 0x08 && x.A < 2 && x.B is >= 5 and <= 10).Select(x => $"{x.A ^ first} " + (x.B < 10 ? $"st {x.B - 5}" : "field"))).ToArray();
                             var match = options.Where(o => removed.Contains(o.Replace(" st ", " st ") )).ToArray();
                             if (match.Length >= 1) options = [match[0]];
                         }
@@ -391,7 +393,11 @@ public static class YdrReplayRunner
                     if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   sync side {activatedSide}: keys hand {handKeys[activatedSide].Count}/deck {deckKeys[activatedSide].Count} vs engine hand {duel.HandFor(activatedSide).Count}/deck {duel.DeckCount(activatedSide)}");
                     if (activatedKeyed && activatedAt < handKeys[activatedSide].Count) handKeys[activatedSide].RemoveAt(activatedAt); // the engine moves the card out before it resolves
                     randomArmed = true;
-                    bool activated = Issue(rec, $"activate hand {rec.B & 0xFF}");
+                    // Spiritualism and Remove Trap still take their target on the command line: 008 (side, zone 5-9) follows the 072.
+                    string targetArgs = "";
+                    if (rec.A is 1539 or 1004 && Lookahead(8).Where(x => x.Op == 0x08 && x.A < 2 && x.B is >= 5 and < 10).Cast<YdrRecord?>().FirstOrDefault() is { } aim)
+                        targetArgs = $" {aim.A ^ first} spell {aim.B - 5}";
+                    bool activated = Issue(rec, $"activate hand {rec.B & 0xFF}{targetArgs}");
                     randomArmed = false;
                     if (!activated) goto done;
                     inEffect = true;

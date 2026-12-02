@@ -396,7 +396,7 @@ public sealed partial class DemoDuel
                             Turn, before, offer.Accepted ? before - offer.Amount : before));
                         if (!offer.Accepted) return RunSteps(source, steps, after);
                         var plan = new CommandPlan();
-                        plan.ChangeLifePoints(offer.Side, -offer.Amount);
+                        plan.ChangeLifePoints(offer.Side, -offer.Amount, paid: true);
                         return new(plan.Commands, Resume());
                     }, ask));
                 case Confirm confirm:
@@ -647,6 +647,8 @@ public sealed partial class DemoDuel
             case ReturnToHand bounce:
                 return TryCaptureCardTarget(bounce.Monster.Side, DuelZone.Monster, bounce.Monster.Slot, out var bounced)
                     ? [new ReturnToHandCommand(bounce.Monster.Side, bounced)] : [];
+            case ShuffleFaceDownMonsters shuffleField:
+                return [new ShuffleFieldCommand(shuffleField.Side)];
             case ShuffleHand shuffleHand:
                 return [new ShuffleHandCommand(shuffleHand.Side)];
             case SkipNextDrawPhase skip:

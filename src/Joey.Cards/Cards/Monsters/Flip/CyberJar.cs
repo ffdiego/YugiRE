@@ -22,6 +22,9 @@ public sealed class CyberJar : FlipMonster
                 yield return pick;
                 if (pick.Candidate is { } card) yield return ctx.SpecialSummonAskingPosition(card, defenseFaceDown: true);
             }
+        // The face-down monsters swap zones first (chainlink 189: 0AE for the side with two), then both hands are shuffled
+        yield return new ShuffleFaceDownMonsters(ctx.Board.ActivePlayer);
+        yield return new ShuffleFaceDownMonsters(1 - ctx.Board.ActivePlayer);
         // Both hands are shuffled afterwards (chainlink 190-191: 0C6 for each side, the turn player first).
         yield return new ShuffleHand(ctx.Board.ActivePlayer);
         yield return new ShuffleHand(1 - ctx.Board.ActivePlayer);

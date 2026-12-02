@@ -23,5 +23,7 @@ public sealed class MorphingJar2 : FlipMonster
             if (returned[side] > 0) yield return ctx.ShuffleDeck(side);
         for (int side = 0; side < 2; side++)
             if (returned[side] > 0) yield return new ExcavateUntilMonsters(side, returned[side], Summonable);
+        // Monsters Set by the effect swap zones, like after Cyber Jar (the maintainer observed it for Morphing Jar).
+        for (int side = 0; side < 2; side++) yield return new ShuffleFaceDownMonsters(side);
     }
 }

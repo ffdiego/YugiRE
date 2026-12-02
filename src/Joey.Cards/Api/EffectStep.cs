@@ -277,6 +277,9 @@ public sealed record ReturnToDeck(FieldMonster Monster) : EffectStep
 /// </summary>
 public sealed record ExcavateUntilMonsters(int Side, int Monsters, Func<CardInfo, bool> SummonIf) : EffectStep;
 
+/// <summary>Shuffle the zones of a player's face-down monsters (native 0xAE); nothing happens with fewer than two.</summary>
+public sealed record ShuffleFaceDownMonsters(int Side) : EffectStep;
+
 /// <summary>Shuffle a player's hand (native 0xC6): the opponent cannot track positions.</summary>
 public sealed record ShuffleHand(int Side) : EffectStep;
 
