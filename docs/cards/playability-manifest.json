@@ -3191,6 +3191,23 @@
       ]
     },
     {
+      "id": "spell.swords-of-revealing-light",
+      "kind": "Spell",
+      "mechanics": [
+        "Continuous: on activation the opponent's face-down monsters turn face-up in place and their FLIP effects activate; none of the opponent's monsters can attack for 3 of the opponent's turns, then the card is destroyed at the end of the third"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        347
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/SwordsOfRevealingLight.cs"
+      ],
+      "limitations": [
+        "FLIP effects on activation follow the DAT text; the relinquished replay (#76-77) shows no flip records after the activation, so this is unconfirmed. Turn count reuses the Steelcage rule (TurnsOf). No native comparison."
+      ]
+    },
+    {
       "id": "spell.gravekeepers-servant",
       "kind": "Spell",
       "mechanics": [

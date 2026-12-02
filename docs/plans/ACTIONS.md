@@ -990,17 +990,19 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 | --- | --- | --- |
 | chainlink | #149 (27) | **Cyber Jar (1106) sem classe**: o replay mostra a destruição por efeito sem 07C; o motor destrói o defensor em batalha (finding de carta) |
 | esgota-cartas-2 | #68 (9) | o estado diverge antes: Torrential Tribute (0x72 #56, armadilha do oponente em resposta à invocação) não foi ativada, o campo do motor ficou com 2 monstros |
-| esgota-cartas | #164 (29) | Delinquent Duo: o descarte **aleatório** do replay (8E chave 39) difere do sorteio do motor; falta injetar o resultado de sorteio |
+| esgota-cartas | #164 (30) | inconclusivo: um recrutador do deck (#130) embaralhou o deck com o RNG do motor; a ordem de compra depois disso não é a do original |
 | exodia2 | #151 (30) | mão do motor com uma carta a mais (efeito sem efeito no motor; mesmo tipo da linha acima) |
 | exodia | #65 (11) | depois do Wall of Illusion a mão nativa tem 969 no índice 0 e o motor no 4; 0xC6 (4696) em #60 pode reordenar a mão. Não decodificado |
 | jam, perdi-por-cartas | #25 (5) / #21 (5) | armadilha contínua em Set (DNA Surgery 1145, Solemn Wishes 1305) ativada numa janela aberta depois da compra do oponente (0x91): o motor só oferece janelas por evento da própria carta. Precisa de evidência do gate 00597A00 antes de alargar |
-| replaycomrelinquishe | #76 (15) | mesmo que esgota-cartas: sorteio do Delinquent Duo |
+| replaycomrelinquishe | #119 (25) | inconclusivo pelo mesmo motivo (embaralhada de efeito em #41; a compra #116 traz 660 em vez de 1160) |
+
+Sorteios: o executor injeta no motor o descarte aleatório gravado (Delinquent Duo: a chave 8E do primeiro registro vira o índice da mão, via `DemoDuel.UseEffectRandom`); isso fez o relinquished passar do #76 ao #119. Embaralhadas de efeito (recrutadores) ainda usam o RNG do motor: o 0x60 que as segue (`17226`) não está decodificado, e uma diferença de mão depois delas sai como inconclusiva, não como divergência. Swords of Revealing Light (347) foi implementada por causa do relinquished (#76).
 
 Resumo: até 164 registros e 30 linhas comparadas por replay. A concordância cobre só o que foi comparado; opcodes pulados dentro de blocos
 aparecem como `skippedInEffects` e o resumo imprime o total. Validação: build, 51367 checks, 60/60 duelos do `alpha_smoke.sh` (964 ataques,
 linha de base 962), testes Python de replay/trace.
 
-Próximos passos: (1) injetar sorteios do replay (descarte aleatório, 0x60) no Core; (2) Cyber Jar e demais cartas que o replay nomeia
+Próximos passos: (1) decodificar o 0x60 e reproduzir as embaralhadas do original (hoje só o descarte aleatório é injetado); (2) Cyber Jar e demais cartas que o replay nomeia
 (`YDR_TRACE=1` lista os 0x72 pulados); (3) janela de armadilha contínua após compra; (4) 0xC6/ordem da mão; (5) playback no App e tempo
 (o `.ydr` não guarda tempo; exige captura do original com carimbo por comando).
 

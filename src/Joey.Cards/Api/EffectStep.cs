@@ -158,8 +158,9 @@ public sealed record Discard(ZoneCard Card) : EffectStep;
 /// immediately only when <paramref name="ActivateFlip"/> is set.</summary>
 public sealed record FlipFaceUpAttack(FieldMonster Monster, bool ActivateFlip = false) : EffectStep;
 
-/// <summary>Turn a face-down monster face-up in its current position; its FLIP effect is not activated.</summary>
-public sealed record RevealFaceUp(FieldMonster Monster) : EffectStep;
+/// <summary>Turn a face-down monster face-up in its current position; its FLIP effect is activated immediately
+/// only when <paramref name="ActivateFlip"/> is set (Swords of Revealing Light).</summary>
+public sealed record RevealFaceUp(FieldMonster Monster, bool ActivateFlip = false) : EffectStep;
 
 /// <summary>Hold the duel while a monster is shown to the players (native opcode 0x75 then a wait).</summary>
 public sealed record ShowMonster(FieldMonster Monster) : EffectStep;

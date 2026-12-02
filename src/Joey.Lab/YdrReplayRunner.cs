@@ -34,6 +34,7 @@ public static class YdrReplayRunner
         [0x91] = "response window opened for the other player (marker, hypothesis); the engine's own question is answered from the 72 that follows",
         [0x0E] = "response/chain prompt record (5,1,1 yes / 5,1,0 no, hypothesis)",
         [0x7F] = "marker right after the Main Phase 1 marker, before the player acts (hypothesis)",
+        [0x8B] = "notice after the End Phase marker, seen with a timed Spell on the field (hypothesis)",
         [0xE6] = "card-id notice immediately before a monster placement; also used when a monster returns (hypothesis)",
         [0x6F] = "notice immediately after a monster placement (hypothesis)",
         [0x92] = "notice after placements (hypothesis)",
@@ -48,6 +49,7 @@ public static class YdrReplayRunner
         var skippedInEffects = new SortedDictionary<string, int>();
         int answeredDecisions = 0, answeredSelections = 0;
         var usedPositions = new HashSet<int>();
+        var reshuffledAt = new int?[2]; // engine side -> record of the effect that reshuffled its Deck
         bool inEffect = false; // between a face-up activation and the next decision record
         int decisions = 0, compared = 0, cursor = 0;
         YdrDivergence? divergence = null;
@@ -79,6 +81,8 @@ public static class YdrReplayRunner
         int first = (int)replay.FirstSide;
         var duel = DemoDuel.FromOrderedDecks(order[first].Select(id => byId[id]).ToArray(), order[1 - first].Select(id => byId[id]).ToArray());
         var session = new DuelConsoleSession(duel, cards: catalog);
+        var scripted = new ScriptedRandom(unchecked(1979 ^ 0x4D4A3220)); // the engine's own stream, as FromOrderedDecks seeds it
+        duel.UseEffectRandom(scripted);
         // Native card keys mirrored for each engine side, so that two copies of one card can be told apart.
         var handKeys = new List<int>[2];
         var deckKeys = new List<int>[2];
@@ -88,6 +92,22 @@ public static class YdrReplayRunner
             deckKeys[e] = nativeKeys[e ^ first].Skip(5).ToList();
         }
         bool KeysSynced(int e) => handKeys[e].Count == duel.HandFor(e).Count && deckKeys[e].Count == duel.DeckCount(e);
+        var usedRandomKeys = new HashSet<int>();
+        // A random pick from a hand: the original's pick is the next 8E key (not yet used) that sits in a hand of that size.
+        scripted.Provider = max =>
+        {
+            if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   random asked for {max}: lookahead 8E {string.Join(',', Lookahead().Where(x => x.Op == 0x8E).Select(x => x.A >> 8))} hands {duel.HandFor(0).Count}/{duel.HandFor(1).Count}");
+            foreach (var x in Lookahead().Where(x => x.Op == 0x8E && !usedRandomKeys.Contains(x.Index)))
+                for (int e = 0; e < 2; e++)
+                    if (duel.HandFor(e).Count == max && handKeys[e].IndexOf(x.A >> 8) is >= 0 and var at && at < max)
+                    {
+                        usedRandomKeys.Add(x.Index);
+                        if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   random pick -> hand index {at} of side {e} (record #{x.Index})");
+                        handKeys[e].RemoveAt(at);
+                        return at;
+                    }
+            return null;
+        };
         var expected = new List<(YdrRecord Record, ushort[] Words)>();
         int traceCursor = 0;
         var actual = new List<ushort[]>();
@@ -209,6 +229,8 @@ public static class YdrReplayRunner
             traceCursor = trace.Count;
             foreach (var row in rows)
                 if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   engine: {row.Command} {row.Outcome} {row.Mapping} {(row.Args is { } a ? Fmt(a) : "-")} {row.Detail}");
+            foreach (var row in rows.Where(r2 => r2.Command == "ShuffleDeckCommand" && r2.Side is 0 or 1))
+                reshuffledAt[row.Side] ??= cursor;
             foreach (var row in rows)
                 if (row.Mapping == "mapped" && row.Args is { } drawn && (drawn[0] & 0xFFF) == 0x61 && deckKeys[drawn[0] >> 15].Count > 0)
                 {
@@ -251,7 +273,7 @@ public static class YdrReplayRunner
             if (settle && !Settle(rec.Index)) return false;
             if (own) expected.Add((rec, [rec.Raw, rec.A, rec.B, rec.C]));
             decisions++;
-            if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"#{rec.Index} {rec} -> {line}");
+            if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"#{rec.Index} {rec} -> {line}  [hand k/e {handKeys[0].Count}/{duel.HandFor(0).Count} {handKeys[1].Count}/{duel.HandFor(1).Count}, deck k/e {deckKeys[0].Count}/{duel.DeckCount(0)} {deckKeys[1].Count}/{duel.DeckCount(1)}]");
             var result = session.Execute(line);
             if (!result.Success)
             {
@@ -279,7 +301,13 @@ public static class YdrReplayRunner
                 {
                     // Face-up Spell/Trap from hand: an activation. The hand identity is verified like any placement.
                     if (!Placement(rec, duel, first, out string act, out string? actWhy, activation: true))
-                    { if (actWhy is not null) divergence = new(rec.Index, "placement", rec.ToString(), actWhy); else stop = $"Activation {rec} is outside the mapped scope."; goto done; }
+                    {
+                        if (actWhy is not null && reshuffledAt[rec.Side ^ first] is { } activationShuffle && actWhy.StartsWith("hand[", StringComparison.Ordinal))
+                            stop = $"Hand differs after the engine reshuffled that Deck for the effect at record {activationShuffle} (the original's shuffle result is not available): {actWhy}";
+                        else if (actWhy is not null) divergence = new(rec.Index, "placement", rec.ToString(), actWhy);
+                        else stop = $"Activation {rec} is outside the mapped scope.";
+                        goto done;
+                    }
                     int activatedSide = rec.Side ^ first, activatedAt = rec.B & 0xFF;
                     bool activatedKeyed = KeysSynced(activatedSide);
                     if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   sync side {activatedSide}: keys hand {handKeys[activatedSide].Count}/deck {deckKeys[activatedSide].Count} vs engine hand {duel.HandFor(activatedSide).Count}/deck {duel.DeckCount(activatedSide)}");
@@ -293,7 +321,10 @@ public static class YdrReplayRunner
                     inEffect = false;
                     if (duel.Phase == DemoPhase.Battle && !Issue(rec, "battle end", settle: true)) goto done; // Main Phase 2
                     if (!Placement(rec, duel, first, out string line, out string? why))
-                    { if (why is not null) { divergence = new(rec.Index, "placement", rec.ToString(), why); } else stop = $"Placement {rec} is outside the mapped scope."; goto done; }
+                    {
+                        if (why is not null && reshuffledAt[rec.Side ^ first] is { } shuffleRecord && why.StartsWith("hand[", StringComparison.Ordinal))
+                            stop = $"Hand differs after the engine reshuffled that Deck for the effect at record {shuffleRecord} (the original's shuffle result is not available): {why}";
+                        else if (why is not null) { divergence = new(rec.Index, "placement", rec.ToString(), why); } else stop = $"Placement {rec} is outside the mapped scope."; goto done; }
                     int placedSide = rec.Side ^ first, placedAt = rec.B & 0xFF;
                     bool keyed = KeysSynced(placedSide);
                     if (keyed && placedAt < handKeys[placedSide].Count) handKeys[placedSide].RemoveAt(placedAt);
@@ -398,4 +429,13 @@ public static class YdrReplayRunner
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException)
         { error.WriteLine("Invalid replay or catalogue: " + ex.Message); return 2; }
     }
+}
+
+/// <summary>Random source that returns the results a replay recorded, and the engine's own stream otherwise.</summary>
+internal sealed class ScriptedRandom(int seed) : Random(seed)
+{
+    public Func<int, int?>? Provider { get; set; }
+    // Random.Shuffle swaps element 0 with Next(0, n) first, so scripting that call fixes the first pick.
+    public override int Next(int minValue, int maxValue) => minValue == 0 && maxValue > 1 && Provider?.Invoke(maxValue) is { } scripted ? scripted : base.Next(minValue, maxValue);
+    public override int Next(int maxValue) => maxValue > 0 && Provider?.Invoke(maxValue) is { } scripted ? scripted : base.Next(maxValue);
 }

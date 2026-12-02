@@ -650,7 +650,7 @@ public sealed partial class DemoDuel
                     ? [new RevealFaceUpAttackCommand(reveal.Monster.Side, hidden, ActivateFlip: reveal.ActivateFlip)] : [];
             case RevealFaceUp inPlace:
                 return TryCaptureCardTarget(inPlace.Monster.Side, DuelZone.Monster, inPlace.Monster.Slot, out var faceDown)
-                    ? [new RevealFaceUpAttackCommand(inPlace.Monster.Side, faceDown, ToAttack: false)] : [];
+                    ? [new RevealFaceUpAttackCommand(inPlace.Monster.Side, faceDown, ToAttack: false, ActivateFlip: inPlace.ActivateFlip)] : [];
             case ShowMonster show:
                 return TryCaptureCardTarget(show.Monster.Side, DuelZone.Monster, show.Monster.Slot, out var shown)
                     ? [new ShowMonsterCommand(show.Monster.Side, shown)] : [];
@@ -1335,6 +1335,11 @@ public sealed partial class DemoDuel
         MonsterFaceDown[command.Side, slot] = false;
         MonsterWasFlipped[command.Side, slot] = true;
         MonsterPositionChanged?.Invoke(new(command.Side, slot, monster, true, defense, false, defense));
+        if (command.ActivateFlip && !FlipEffectsNegated && CardRegistry.For(monster.Id) is FlipMonster inPlaceFlipper)
+        {
+            var flipSteps = inPlaceFlipper.OnFlip(FieldContext(monster, command.Side, slot)).GetEnumerator();
+            followups.ScheduleContinuation(_ => RunSteps(monster, flipSteps));
+        }
         return new(CommandOutcome.Applied);
     }
 

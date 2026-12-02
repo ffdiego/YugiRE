@@ -20,4 +20,8 @@ public sealed partial class DemoDuel
         duel.CheckExodia(1);
         return duel;
     }
+
+    /// <summary>Replaces the source of card-effect randomness (random discards, dice, coin, shuffles of effects). A replay
+    /// uses it to feed the results the original recorded; nothing else may call it during a normal duel.</summary>
+    public void UseEffectRandom(Random random) => effectRandom = random ?? throw new ArgumentNullException(nameof(random));
 }
