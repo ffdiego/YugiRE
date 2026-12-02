@@ -11,7 +11,7 @@ public sealed record YdrDivergence(int Record, string Kind, string Expected, str
 public sealed record YdrReplayReport(string Schema, string ReplaySha256, string? OpeningSha256, YdrReplayStatus Status,
     int RecordCount, int NextRecord, int Decisions, int ComparedRows, string? StopReason,
     YdrDivergence? FirstDivergence, IReadOnlyDictionary<string, int> UnmappedOpcodes,
-    IReadOnlyDictionary<string, string> IgnoredOpcodes, IReadOnlyDictionary<string, int> SkippedInEffects, string Scope);
+    IReadOnlyDictionary<string, string> IgnoredOpcodes, IReadOnlyDictionary<string, int> SkippedInEffects, int AnsweredDecisions, int AnsweredSelections, string Scope);
 
 /// <summary>Lockstep replay: the recorded <i>decisions</i> (placements, attacks, phase changes, turn start) are fed
 /// to the Core through the shared console command API; the recorded <i>results</i> (draws, LP, battle removal, turn
@@ -41,6 +41,7 @@ public static class YdrReplayRunner
         var byId = catalog.GroupBy(c => c.Id).ToDictionary(g => g.Key, g => g.First());
         var unmapped = new SortedDictionary<string, int>();
         var skippedInEffects = new SortedDictionary<string, int>();
+        int answeredDecisions = 0, answeredSelections = 0;
         bool inEffect = false; // between a face-up activation and the next decision record
         int decisions = 0, compared = 0, cursor = 0;
         YdrDivergence? divergence = null;
@@ -48,7 +49,7 @@ public static class YdrReplayRunner
         string? openingHash = null;
         YdrReplayReport Finish(YdrReplayStatus status) => new(SchemaName, replay.Sha256, openingHash, status, replay.Records.Count,
             cursor, decisions, compared, stop, divergence, unmapped,
-            Ignored.ToDictionary(p => $"0x{p.Key:X2}", p => p.Value), skippedInEffects,
+            Ignored.ToDictionary(p => $"0x{p.Key:X2}", p => p.Value), skippedInEffects, answeredDecisions, answeredSelections,
             "ordered projection of draws, LP deltas, placements, battle declaration/removal and turn advance; " +
             "opening hands come from the static shuffle reconstruction; not rule parity");
 
@@ -77,24 +78,72 @@ public static class YdrReplayRunner
         cursor = 4;
 
         // Drains the queue; returns false (with stop set) when it blocks on a question or faults.
+        // Records that may answer a question the engine raises now: what follows the current record, up to the next
+        // record that starts a new player action (or 40 records).
+        IEnumerable<YdrRecord> Lookahead()
+        {
+            for (int i = cursor + 1; i < r.Count && i < cursor + 41; i++)
+            {
+                int o = r[i].Op;
+                if (o is 0x01 or 0xCE or 0x33 or 0x34 or 0x32 or 0x55 || o == 0xCF && r[i].C == 0) yield break;
+                yield return r[i];
+            }
+        }
+
         bool Drain()
         {
-            try
+            for (int guard = 0; guard < 24; guard++)
             {
-                for (int i = 0; i < 2048 && session.Queue.IsBusy; i++)
+                try
                 {
-                    var tick = session.Queue.Tick();
-                    if (tick is ActionTickResult.WaitingForDecision or ActionTickResult.Blocked) break;
+                    for (int i = 0; i < 2048 && session.Queue.IsBusy; i++)
+                    {
+                        var tick = session.Queue.Tick();
+                        if (tick is ActionTickResult.WaitingForDecision or ActionTickResult.Blocked) break;
+                    }
                 }
+                catch (InvalidOperationException ex) { stop = "Engine fault: " + ex.Message; return false; }
+                if (session.Queue.PendingDecision is { } d)
+                {
+                    // Optional activation windows: the replay says yes by recording that card's effect (0x72) right after;
+                    // silence means the player declined. Other kinds (LP payment, position, coin) are not mapped.
+                    if (d.Kind is not (EffectDecisionKind.ActivateCard or EffectDecisionKind.OptionalEffect))
+                    { stop = $"Engine asks a {d.Kind} question for {d.Source.Name} (resource {d.Source.Id}) that is not mapped."; return false; }
+                    bool yes = Lookahead().Any(x => x.Op == 0x72 && x.A == d.Source.Id);
+                    if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   decision {d.Kind} {d.Source.Name}({d.Source.Id}) owner {d.Owner} -> {(yes ? "accept" : "decline")}");
+                    var answer = session.Execute($"decision {d.Id} {(yes ? "accept" : "decline")}");
+                    if (!answer.Success) { stop = $"Decision answer rejected: {answer.Message}"; return false; }
+                    answeredDecisions++;
+                    if (yes) inEffect = true;
+                    continue;
+                }
+                if (session.HasPendingChoice)
+                {
+                    // A deck/hand/graveyard pick: the replay names the chosen card id in a following record (E6 = card moved).
+                    var listing = session.Execute("choices").Message.Split('\n').Skip(1)
+                        .Select(l => l.Split(':', 2)).Where(p => p.Length == 2 && int.TryParse(p[0], out _) && int.TryParse(p[1], out _))
+                        .Select(p => (Index: int.Parse(p[0]), Id: int.Parse(p[1]))).ToArray();
+                    var named = Lookahead().Where(x => x.Op == 0xE6).Select(x => (int)x.A).ToArray();
+                    var pick = listing.Where(c => named.Contains(c.Id)).Select(c => ((int Index, int Id)?)c).FirstOrDefault();
+                    if (listing.Length == 0 || pick is null)
+                    { stop = "Engine waits for a selection the replay does not answer: " + session.PendingChoicePrompt + " " + session.Execute("choices").Message.Replace("\n", " | "); return false; }
+                    if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   selection -> select-hand {pick.Value.Index} (resource {pick.Value.Id})");
+                    var chosen = session.Execute($"select-hand {pick.Value.Index}");
+                    if (!chosen.Success) { stop = $"Selection answer rejected: {chosen.Message}"; return false; }
+                    answeredSelections++;
+                    inEffect = true;
+                    continue;
+                }
+                break;
             }
-            catch (InvalidOperationException ex) { stop = "Engine fault: " + ex.Message; return false; }
-            if (session.Queue.PendingDecision is { } d) { stop = $"Engine asks a question the replay does not answer: {d.Source.Name}."; return false; }
-            if (session.HasPendingChoice) { stop = "Engine waits for a selection the replay does not answer: " + session.PendingChoicePrompt; return false; }
+            if (session.Queue.PendingDecision is not null || session.HasPendingChoice) { stop = "Engine kept asking questions after 24 answers."; return false; }
             if (session.Queue.IsBusy) { stop = "Queue did not drain."; return false; }
             var trace = session.Queue.Trace;
             var rows = ActionTraceProjection.ReadExecuted(trace.Skip(traceCursor).Where(t => t.Stage == ActionTraceStage.Executed)
                 .Select(t => t));
             traceCursor = trace.Count;
+            foreach (var row in rows)
+                if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   engine: {row.Command} {row.Outcome} {row.Mapping} {(row.Args is { } a ? Fmt(a) : "-")} {row.Detail}");
             foreach (var row in rows)
                 if (row.Mapping == "mapped" && row.Args is { } words)
                     actual.Add(first == 0 ? words : [(ushort)(words[0] ^ 0x8000), words[1], words[2], words[3]]);

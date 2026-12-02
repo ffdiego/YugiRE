@@ -210,10 +210,14 @@ internal static class QueuedTargetedAttackChecks
             {
                 gate.Release=false;q.Tick();
                 if(q.Active?.Command is { } snap && snap.GetType().Name=="SnapshotBattleRemovalCommand")
-                    // Native order (probe 90): damage and LP (031/043) precede the explosion (07C).
+                    // Native order (chainlink replay, records 70-74): 031, then the removal snapshot 03C, the LP update 043,
+                    // and last the explosion 07C. The snapshot takes the monster off the field before any damage is applied.
                     check(d.Monsters[snap.Side,snap.Side==side?2:3] is null && d.Graveyard(snap.Side).Count==0 &&
-                        d.Life[side]==8000-lossA && d.Life[1-side]==8000-lossB,
-                        "A05.8 temporary record after LP, before GY");
+                        d.Life[side]==8000 && d.Life[1-side]==8000,
+                        "A05.8 temporary record before LP and GY");
+                if(q.Active?.Command is { } fin && fin.GetType().Name=="FinishBattleRemovalCommand")
+                    check(d.Life[side]==8000-lossA && d.Life[1-side]==8000-lossB,
+                        "A05.8 LP updated before the final removal (07C)");
                 gate.Release=true;q.Tick();
             }
             check(!q.IsBusy && (d.Monsters[side,2] is null)==removeA &&
