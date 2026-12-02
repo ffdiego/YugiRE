@@ -989,13 +989,15 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 
 | Replay | Chegou em (linhas comparadas) | Parou por |
 | --- | --- | --- |
-| chainlink | #149 (27) | **Cyber Jar (1106) sem classe**: o replay mostra a destruição por efeito sem 07C; o motor destrói o defensor em batalha |
-| esgota-cartas-2 | #124 (18) | `battle begin` rejeitado: o motor não vê atacante (campo 1163, 744 vs 474, 561): conferir se há trava de carta ou posição que o replay não deixa visível |
-| esgota-cartas | #219 (37) | dano 400 no motor onde o replay tem a retirada 07C do slot 2: um efeito/batalha difere |
-| exodia2 | #452 (91) | alvo no campo com 3 opções (o registro de alvo não decodificado) |
-| exodia | #174 (35) | Lightforce Sword (964) ativada (0x72 fora de bloco) |
-| jam, perdi-por-cartas | #25 (5) / #21 (5) | armadilha contínua em Set (DNA Surgery 1145, Solemn Wishes 1305) ativada em prompt depois da compra do oponente (0x91 é a própria ativação): o motor só oferece o prompt por evento da própria carta. Precisa de evidência do gate 00597A00 antes de alargar |
-| replaycomrelinquishe | #142 (28) | opcode 0x57 (0,0,0) fora de bloco |
+| esgota-cartas-2 | #460 (80) | Morphing Jar #2 (1163): depois do efeito o campo do motor mantém o 1163 virado e o slot 1 do original está livre; o Jar volta ao deck e a recolha de cartas difere (carta a revisar) |
+| exodia2 | #589 (112) | `battle begin` rejeitado: o 212 (Aqua Madoor, Set e virado por ataque) está em defesa no motor e ataca no original |
+| esgota-cartas | #276 (48) | o contrário: um Giant Rat recrutado (Special Summon, 0x70 c=1) está em ataque no motor; no original o ataque de Wingweaver não causa dano (31: 0,0,768), então o Rat estava em defesa. Os dois casos apontam para a posição de monstros virados/invocados por efeito: falta evidência (nenhum registro de mudança de posição no replay) |
+| replaycomrelinquishe | #153 (30) | 0x79 (6,1,2) fora de bloco (destruição de Winged Dragon) |
+| exodia | #174 (35) | **Lightforce Sword (964) sem classe**: armadilha ativada na janela depois da compra do oponente (0x91, 0E sim, 72) |
+| chainlink | #149 (27) | **Cyber Jar (1106) sem classe** |
+| jam, perdi-por-cartas | #25 (5) / #21 (5) | DNA Surgery / Solemn Wishes ativadas na janela depois da compra do oponente; o motor só oferece a janela por evento da própria carta (evidência do gate 00597A00 antes de alargar) |
+
+Novos mapeamentos do executor (02/12): tributo (0x57 slot → `summon … tributos`, 0x95 ignorado), Flip Summon por `E6 (carta,0,3)` ou `AD (carta,0,0)`, Spell de campo da mão (CF slot 10), alvo de troca de controle (0x83: slot×256+lado), posição de Special Summon ligada ao 0x70 pela segunda palavra do DF, tributos no CE da projeção (as palavras do CE são as mesmas). Core: um monstro FLIP atacado registra 03C antes do dano e do FLIP (`SnapshotBattleRemovalCommand.RecordOnly`) e sai do campo depois (`DetachBattleRemovalCommand`), e o 07C ainda é registrado quando o próprio FLIP o tirou do campo (Morphing Jar #2).
 
 **Embaralhadas (decifradas):** o 0xC6 é o embaralhamento da mão e o 0x60 o do deck; o primeiro argumento de cada um é a semente (15 bits) do gerador MSVC (`NativeRng`, passada para trás: a mesma do embaralhamento da abertura). Conferido nos dois casos de mão (Sinister Serpent, Wall of Illusion) e confirmado pelos replays avançarem (exodia2 de #151 a #452). O jogador observou: toda carta que volta à mão embaralha a mão (com efeito visual), e cartas que viram Set embaralham as Set do campo (Morphing Jar; ainda não implementado). Core: `ShuffleHandCommand` depois de `ReturnToHand` (campo→mão) e de `MoveToHand` (cemitério→mão; do deck, depois do embaralhamento do deck) e `DemoDuel.ShuffleLikeNative`; o evento `HandShuffled` existe, **o App ainda não anima o embaralhamento da mão**. O executor entrega as sementes gravadas ao motor.
 
