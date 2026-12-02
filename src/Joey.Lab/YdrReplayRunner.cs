@@ -93,6 +93,20 @@ public static class YdrReplayRunner
         }
         bool KeysSynced(int e) => handKeys[e].Count == duel.HandFor(e).Count && deckKeys[e].Count == duel.DeckCount(e);
         var usedRandomKeys = new HashSet<int>();
+        var usedSeeds = new HashSet<int>();
+        // A Deck (0x60) or hand (0xC6) shuffle is seeded with one 15-bit value, and the record carries it: feed them in record order.
+        scripted.SeedProvider = () =>
+        {
+            foreach (var x in Lookahead().Where(x => x.Op is 0x60 or 0xC6 && !usedSeeds.Contains(x.Index)))
+            {
+                usedSeeds.Add(x.Index);
+                if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   shuffle seed {x.A} from #{x.Index} ({(x.Op == 0x60 ? "deck" : "hand")})");
+                return x.A;
+            }
+            reshuffledAt[0] ??= cursor; // no recorded seed: this shuffle follows the engine's own stream
+            reshuffledAt[1] ??= cursor;
+            return null;
+        };
         bool randomArmed = false; // only an activation may script a random pick, and only once
         // A random pick from a hand: the original's pick is the next 8E key (not yet used) that sits in a hand of that size.
         scripted.Provider = max =>
@@ -233,8 +247,6 @@ public static class YdrReplayRunner
             traceCursor = trace.Count;
             foreach (var row in rows)
                 if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   engine: {row.Command} {row.Outcome} {row.Mapping} {(row.Args is { } a ? Fmt(a) : "-")} {row.Detail}");
-            foreach (var row in rows.Where(r2 => r2.Command == "ShuffleDeckCommand" && r2.Side is 0 or 1))
-                reshuffledAt[row.Side] ??= cursor;
             foreach (var row in rows)
                 if (row.Mapping == "mapped" && row.Args is { } drawn && (drawn[0] & 0xFFF) == 0x61 && deckKeys[drawn[0] >> 15].Count > 0)
                 {
@@ -453,7 +465,8 @@ public static class YdrReplayRunner
 internal sealed class ScriptedRandom(int seed) : Random(seed)
 {
     public Func<int, int?>? Provider { get; set; }
+    public Func<int?>? SeedProvider { get; set; }
     // Random.Shuffle swaps element 0 with Next(0, n) first, so scripting that call fixes the first pick.
     public override int Next(int minValue, int maxValue) => minValue == 0 && maxValue > 1 && Provider?.Invoke(maxValue) is { } scripted ? scripted : base.Next(minValue, maxValue);
-    public override int Next(int maxValue) => maxValue > 0 && Provider?.Invoke(maxValue) is { } scripted ? scripted : base.Next(maxValue);
+    public override int Next(int maxValue) => maxValue == 0x8000 && SeedProvider?.Invoke() is { } seed ? seed : maxValue > 0 && Provider?.Invoke(maxValue) is { } scripted ? scripted : base.Next(maxValue);
 }

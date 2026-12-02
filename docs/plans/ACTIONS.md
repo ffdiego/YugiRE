@@ -989,13 +989,15 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 
 | Replay | Chegou em (linhas comparadas) | Parou por |
 | --- | --- | --- |
-| chainlink | #149 (27) | **Cyber Jar (1106) sem classe**: o replay mostra a destruição por efeito sem 07C; o motor destrói o defensor em batalha (finding de carta) |
-| esgota-cartas-2 | #84 (12) | ordem da mão depois que um efeito devolve uma carta: o Sinister Serpent volta à mão (#77–80) e o original o coloca no índice 3 (motor: no fim, índice 5). Mesmo sintoma do exodia #65 (0xC6). Falta saber a regra de posição da carta que volta à mão |
-| esgota-cartas | #164 (30) | inconclusivo: um recrutador do deck (#130) embaralhou o deck com o RNG do motor; a ordem de compra depois disso não é a do original |
-| exodia2 | #151 (30) | mão do motor com uma carta a mais (efeito sem efeito no motor; mesmo tipo da linha acima) |
-| exodia | #65 (11) | depois do Wall of Illusion a mão nativa tem 969 no índice 0 e o motor no 4; 0xC6 (4696) em #60 pode reordenar a mão. Não decodificado |
-| jam, perdi-por-cartas | #25 (5) / #21 (5) | armadilha contínua em Set (DNA Surgery 1145, Solemn Wishes 1305) ativada numa janela aberta depois da compra do oponente (0x91): o motor só oferece janelas por evento da própria carta. Precisa de evidência do gate 00597A00 antes de alargar |
-| replaycomrelinquishe | #119 (25) | inconclusivo pelo mesmo motivo (embaralhada de efeito em #41; a compra #116 traz 660 em vez de 1160) |
+| chainlink | #149 (27) | **Cyber Jar (1106) sem classe**: o replay mostra a destruição por efeito sem 07C; o motor destrói o defensor em batalha |
+| esgota-cartas-2 | #124 (18) | `battle begin` rejeitado: o motor não vê atacante (campo 1163, 744 vs 474, 561): conferir se há trava de carta ou posição que o replay não deixa visível |
+| esgota-cartas | #219 (37) | dano 400 no motor onde o replay tem a retirada 07C do slot 2: um efeito/batalha difere |
+| exodia2 | #452 (91) | alvo no campo com 3 opções (o registro de alvo não decodificado) |
+| exodia | #174 (35) | Lightforce Sword (964) ativada (0x72 fora de bloco) |
+| jam, perdi-por-cartas | #25 (5) / #21 (5) | armadilha contínua em Set (DNA Surgery 1145, Solemn Wishes 1305) ativada em prompt depois da compra do oponente (0x91 é a própria ativação): o motor só oferece o prompt por evento da própria carta. Precisa de evidência do gate 00597A00 antes de alargar |
+| replaycomrelinquishe | #142 (28) | opcode 0x57 (0,0,0) fora de bloco |
+
+**Embaralhadas (decifradas):** o 0xC6 é o embaralhamento da mão e o 0x60 o do deck; o primeiro argumento de cada um é a semente (15 bits) do gerador MSVC (`NativeRng`, passada para trás: a mesma do embaralhamento da abertura). Conferido nos dois casos de mão (Sinister Serpent, Wall of Illusion) e confirmado pelos replays avançarem (exodia2 de #151 a #452). O jogador observou: toda carta que volta à mão embaralha a mão (com efeito visual), e cartas que viram Set embaralham as Set do campo (Morphing Jar; ainda não implementado). Core: `ShuffleHandCommand` depois de `ReturnToHand` (campo→mão) e de `MoveToHand` (cemitério→mão; do deck, depois do embaralhamento do deck) e `DemoDuel.ShuffleLikeNative`; o evento `HandShuffled` existe, **o App ainda não anima o embaralhamento da mão**. O executor entrega as sementes gravadas ao motor.
 
 Sorteios: o executor injeta no motor o descarte aleatório gravado (Delinquent Duo: a chave 8E do primeiro registro vira o índice da mão, via `DemoDuel.UseEffectRandom`); isso fez o relinquished passar do #76 ao #119. Embaralhadas de efeito (recrutadores) ainda usam o RNG do motor: o 0x60 que as segue (`17226`) não está decodificado, e uma diferença de mão depois delas sai como inconclusiva, não como divergência. Swords of Revealing Light (347) foi implementada por causa do relinquished (#76).
 

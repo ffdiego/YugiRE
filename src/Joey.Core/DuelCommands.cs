@@ -131,6 +131,9 @@ public sealed record SpecialSummonCommand(int Side, CardTarget Source, int Slot,
     internal bool ByCardEffect { get; init; }
 }
 public sealed record ShuffleDeckCommand(int Side) : DuelCommand(Side);
+/// <summary>The hand is shuffled after an effect put a card back into it, so the opponent cannot track positions
+/// (native 0xC6: its first argument is the seed the original shuffled with).</summary>
+public sealed record ShuffleHandCommand(int Side) : DuelCommand(Side);
 public sealed record MoveToHandCommand(int Side, CardTarget Source) : DuelCommand(Side);
 public sealed record ReturnToDeckCommand(int Side, CardTarget Target) : DuelCommand(Side), ICardRemovalCommand
 {
@@ -334,6 +337,7 @@ internal static class DuelCommandValidation
                 Target(endReturn.Source, endReturn.Side, DuelZone.Monster);
                 break;
             case ShuffleDeckCommand:
+            case ShuffleHandCommand:
             case FinishDeckSearchCommand:
             case FinishGraveyardBanishSummonCommand:
             case FinishFusionSummonCommand:

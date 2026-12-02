@@ -661,9 +661,28 @@ public sealed partial class DemoDuel
                 case SpecialSummonCommand specialSummon:
                     return SpecialSummonFromSource(specialSummon);
                 case MoveToHandCommand move:
-                    return MoveSelectedCardToHand(move.Source);
+                {
+                    var moved = MoveSelectedCardToHand(move.Source);
+                    if (moved.Outcome == CommandOutcome.Applied)
+                    {
+                        // From a Deck the hand is shuffled right after that Deck's shuffle; otherwise at once.
+                        if (move.Source.Zone == DuelZone.Deck) duel.handShuffleAfterDeckShuffle[move.Side] = true;
+                        else followups.Enqueue(new ShuffleHandCommand(move.Side));
+                    }
+                    return moved;
+                }
                 case ShuffleDeckCommand shuffle:
-                    return ShuffleDeck(shuffle.Side);
+                {
+                    var shuffled = ShuffleDeck(shuffle.Side);
+                    if (duel.handShuffleAfterDeckShuffle[shuffle.Side])
+                    {
+                        duel.handShuffleAfterDeckShuffle[shuffle.Side] = false;
+                        followups.Enqueue(new ShuffleHandCommand(shuffle.Side));
+                    }
+                    return shuffled;
+                }
+                case ShuffleHandCommand shuffleHand:
+                    return ShuffleHand(shuffleHand.Side);
                 case ReturnToDeckCommand returnDeck:
                     return returnDeck.Target.Zone == DuelZone.Hand
                         ? ReturnHandToDeck(returnDeck.Target) : ReturnMonsterToDeck(returnDeck.Target);
@@ -679,7 +698,11 @@ public sealed partial class DemoDuel
                             bounce.Side, turn, bounce.Target)]));
                         return result;
                     }
-                    return bounce.Target.Zone == DuelZone.Monster ? ReturnQueuedMonster(bounce.Target, followups) : ReturnQueuedSpellTrap(bounce.Target);
+                {
+                    var returned = bounce.Target.Zone == DuelZone.Monster ? ReturnQueuedMonster(bounce.Target, followups) : ReturnQueuedSpellTrap(bounce.Target);
+                    if (returned.Outcome == CommandOutcome.Applied) followups.Enqueue(new ShuffleHandCommand(bounce.Side));
+                    return returned;
+                }
                 case DestroyCommand destroy when destroy.Target.Zone == DuelZone.Monster:
                     return DestroyMonster(destroy.Target, followups, destroy.Cause, destroy.Banish);
                 case DestroyCommand destroy when destroy.Target.Zone is DuelZone.SpellTrap or DuelZone.FieldSpell:
@@ -1497,10 +1520,20 @@ public sealed partial class DemoDuel
             return new(CommandOutcome.Applied);
         }
 
+        private CommandResult ShuffleHand(int side)
+        {
+            Card[] cards = duel.hands[side].ToArray();
+            DemoDuel.ShuffleLikeNative(cards, duel.NextShuffleSeed());
+            duel.hands[side].Clear();
+            duel.hands[side].AddRange(cards);
+            duel.HandShuffled?.Invoke(side);
+            return new(CommandOutcome.Applied);
+        }
+
         private CommandResult ShuffleDeck(int side)
         {
             Card[] cards = duel.decks[side].ToArray();
-            duel.effectRandom.Shuffle(cards);
+            DemoDuel.ShuffleLikeNative(cards, duel.NextShuffleSeed());
             duel.decks[side].Clear();
             foreach (var card in cards) duel.decks[side].Enqueue(card);
             duel.DeckShuffled?.Invoke(side);

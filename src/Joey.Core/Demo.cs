@@ -62,6 +62,9 @@ public sealed partial class DemoDuel
     public event Action<DemoMonsterPositionChange>? MonsterPositionChanged;
     /// <summary>Presentation-only: an effect has already changed a deck's order.</summary>
     public event Action<int>? DeckShuffled;
+    public event Action<int>? HandShuffled;
+    // A card was moved from a Deck into this side's hand by an effect: the hand shuffle follows the Deck shuffle.
+    private readonly bool[] handShuffleAfterDeckShuffle = new bool[2];
     private readonly List<Card>[] hands = [[], []];
     private readonly Queue<Card>[] decks = [new(), new()];
     // Seeded sandbox-only effect shuffling; separate from initial deck randomization.
