@@ -3279,6 +3279,24 @@
       ]
     },
     {
+      "id": "spell.bait-doll",
+      "kind": "Spell",
+      "mechanics": [
+        "Picks 1 face-down Spell/Trap of the opponent; a Trap is destroyed (its timing is taken as wrong), a Spell is left Set"
+      ],
+      "status": "Partial",
+      "resourceIds": [
+        1545
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/BaitDoll.cs",
+        "docs/plans/ACTIONS.md#a11"
+      ],
+      "limitations": [
+        "A Trap whose timing is accidentally correct should activate normally; the Spell is not shown before it returns face-down. Seen in the perdi-por-cartas replay (records 42-61)."
+      ]
+    },
+    {
       "id": "spell.gravekeepers-servant",
       "kind": "Spell",
       "mechanics": [

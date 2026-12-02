@@ -989,13 +989,16 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 
 | Replay | Chegou em (linhas comparadas) | Parou por |
 | --- | --- | --- |
-| chainlink | #691 de 694 (139) | as duas compras do Appropriate no fim (#691–692): o motor não as faz (provável fim de duelo por deck vazio, a conferir) |
-| esgota-cartas | #546 (92) | inconclusivo: embaralhada de deck por efeito (#353) sem semente achada |
+| chainlink | #691 de 694 (139) | as duas compras do Appropriate no fim (#691–692): o deck do lado 0 já está vazio no motor (1 carta no original) |
 | exodia2 | #630 (117) | o original destrói em batalha onde o motor causa 100 de dano (posição ainda divergente) |
-| replaycomrelinquishe | #223 (44) | `battle begin` rejeitado: nenhum atacante achado pela posição |
+| esgota-cartas | #546 (92) | inconclusivo: embaralhada de deck por efeito sem semente achada |
+| perdi-por-cartas | #115 (23) | mão do motor sem a carta 531 que o replay põe no índice 2 |
+| replaycomrelinquishe | #282 (53) | `0x75` (card mostrado) da Witch of the Black Forest depois da compra do turno, com o efeito contínuo da Crush Card (660, sem classe) em andamento |
 | esgota-cartas-2 | #460 (80) | Morphing Jar #2: o campo do motor mantém o 1163 virado e o slot 1 do original está livre |
 | exodia | #299 (54) | zona de Spell/Trap: o original põe a carta no slot 0 e o motor no 2 |
-| jam, perdi-por-cartas | #25 (5) / #21 (5) | DNA Surgery e Solemn Wishes (janela depois da compra do oponente) |
+| jam | #25 (5) | DNA Surgery (troca de tipo + menu) |
+
+Cartas desta rodada: Solemn Wishes passou a ser oferecida depois da compra do oponente na Draw Phase (pagamento de 500 a cada compra própria depois de virada), Bait Doll (parcial), Giant Germ/Nimble Momonga com perguntas por cópia. Faltam nomeadas pelos replays: Crush Card (660), Parasite Paracide (762) e Drill Bug (1328), DNA Surgery (1145). O alvo `0x08` é `(lado, slot×256 + tipo)` com tipo 0 monstro, 5 Spell/Trap, 10 campo.
 
 **Revival Jam: declaração e pagamento são duas perguntas (correção do mantenedor).** Em #601 o jogador declarou (072) e não pagou: deck de Time Machine, a ideia é a carta devolver o Jam sem custo, mas pagar antes também é possível. O motor agora pergunta a declaração na destruição (`Confirm`) e o pagamento só quando a declaração resolve, depois da janela de resposta e se o Jam ainda está no cemitério (`PayLifePointsForRevival`). O chainlink foi de #605 a #691 de 694 com isso.
 

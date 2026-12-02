@@ -22,9 +22,16 @@ public sealed class Appropriate : EventResponseTrap
 }
 
 // "You gain 500 Life Points when you draw a card (or cards)."
+// Native (perdi-por-cartas 19-21, jam 387-389): the Set card is activated at the prompt after the opponent's Draw Phase draw
+// (0x91, 0E yes, 072); once face-up it pays 500 for each of the owner's draws.
 [CardId(1305)]
-public sealed class SolemnWishes : TrapCard
+public sealed class SolemnWishes : EventResponseTrap
 {
+    public override bool RespondsTo(EffectContext ctx, DuelEventView e) =>
+        e is { Kind: DuelEventKind.CardsDrawn, DuringDrawPhase: true } && e.Side == ctx.Opponent;
+
+    public override IEnumerable<EffectStep> OnEvent(EffectContext ctx, DuelEventView e) => [];
+
     public override IEnumerable<EffectStep> OnDuelEvent(EffectContext ctx, DuelEventView e)
     {
         if (e.Kind == DuelEventKind.CardsDrawn && e.Side == ctx.Owner)

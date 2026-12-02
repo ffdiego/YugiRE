@@ -31,6 +31,7 @@ public static class YdrReplayRunner
         [0x51] = "Standby Phase marker (hypothesis)",
         [0x52] = "Main Phase 1 marker (hypothesis)",
         [0x02] = "end-of-turn cleanup preceding 03 (hypothesis)",
+        [0x88] = "marker of a face-up card's automatic trigger (5,1,1 / 5,0,0 before its 072 payout: Solemn Wishes) or of a Type menu (DNA Surgery) (hypothesis)",
         [0x73] = "notice that a face-up card's automatic effect starts (Standby Phase: Lightforce Sword's return, a Spell's upkeep); the state change follows in its own records (hypothesis)",
         [0x8E] = "card moved between zones (key in the high byte); answers that use it consume it first, others are only notices here (hypothesis)",
         [0x91] = "player chose to activate a Set card at a prompt (always followed by 0E yes and the 72 of that card; declines are not recorded; hypothesis); the engine's own question is answered from the 72 that follows",
@@ -266,8 +267,9 @@ public static class YdrReplayRunner
                             var removed = Lookahead().Where(x => x.Op == 0x79).Select(x =>
                                 $"{x.Side ^ first} " + (x.A < 5 ? $"{x.A}" : x.A < 10 ? $"st {x.A - 5}" : "field"))
                                 .Concat(Lookahead().Where(x => x.Op == 0x83 && x.A >> 8 < 5 && (x.A & 0xFF) < 2).Select(x => $"{(x.A & 0xFF) ^ first} {x.A >> 8}"))
-                                // 008 (side, zone): the card a FLIP or effect picked (0-4 monster, 5-9 Spell/Trap, 10 field)
-                                .Concat(Lookahead().Where(x => x.Op == 0x08 && x.A < 2 && x.B is >= 5 and <= 10).Select(x => $"{x.A ^ first} " + (x.B < 10 ? $"st {x.B - 5}" : "field"))).ToArray();
+                                // 008 (side, slot*256 + kind): the card a FLIP or effect picked (kind 0 monster zone, 5 Spell/Trap zone, 10 field)
+                                .Concat(Lookahead().Where(x => x.Op == 0x08 && x.A < 2 && (x.B & 0xFF) is 0 or 5 or 10 && x.B >> 8 < 5)
+                                    .Select(x => $"{x.A ^ first} " + ((x.B & 0xFF) == 0 ? $"{x.B >> 8}" : (x.B & 0xFF) == 5 ? $"st {x.B >> 8}" : "field"))).ToArray();
                             var match = options.Where(o => removed.Contains(o.Replace(" st ", " st ") )).ToArray();
                             if (match.Length >= 1) options = [match[0]];
                         }
@@ -488,6 +490,7 @@ public static class YdrReplayRunner
                     if (!Issue(rec, $"summon-banish {handAt} {p70.A >> 8} {(p70.C == 0x100 ? "defense" : "attack")} {string.Join(' ', graveIdx)}")) goto done;
                     continue;
                 }
+                case 0x72 when cursor > 0 && r[cursor - 1].Op == 0x88: continue; // the automatic payout of a face-up card; the engine runs its own
                 case 0x8E when usedRandomKeys.Contains(rec.Index): continue; // the card an answer above already used
                 case 0x57 when rec.B == 0 && rec.C == 0 && rec.A < 5: pendingTributes.Add(rec.A); continue;
                 // 07F (slot, 0, 1) is a manual position change of the monster in that slot (the owner's, Main Phase): it toggles
