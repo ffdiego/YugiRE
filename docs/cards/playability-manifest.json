@@ -2981,6 +2981,25 @@
       ]
     },
     {
+      "id": "spell.return-of-the-doomed",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "mechanics": [
+        "Cost: discard 1 Monster Card from hand (chosen on activation)",
+        "Stays face-up for the turn; in its owner's End Phase they pick 1 of their monsters destroyed in battle that turn and return it to hand, then the card is destroyed"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1421
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/ReturnOfTheDoomed.cs"
+      ],
+      "limitations": [
+        "Only monsters destroyed in battle count (the engine's per-turn battle list). The pick is the owner's, in the shared selection window. Lab script on 2026-12-01; no native comparison."
+      ]
+    },
+    {
       "id": "equipment.mask-of-the-accursed",
       "kind": "Spell",
       "subtype": "Equip",
