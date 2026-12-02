@@ -32,6 +32,12 @@ public static class YdrReplayRunner
         [0x52] = "Main Phase 1 marker (hypothesis)",
         [0x02] = "end-of-turn cleanup preceding 03 (hypothesis)",
         [0x88] = "marker of a face-up card's automatic trigger (5,1,1 / 5,0,0 before its 072 payout: Solemn Wishes) or of a Type menu (DNA Surgery) (hypothesis)",
+        [0x0C] = "marker seen around battle and effect windows, with a small count (hypothesis)",
+        [0xC6] = "hand shuffle: its seed is fed to the engine's own hand shuffle (the engine must shuffle where the original did)",
+        [0x60] = "Deck shuffle: seed fed to the engine's Deck shuffle",
+        [0xAE] = "field shuffle of face-down monsters: seed fed to the engine's shuffle",
+        [0x75] = "a card is shown to both players (a drawn card checked by Crush Card, a flip); the state change has its own records (hypothesis)",
+        [0x1F] = "the shown card goes back to the hand (hypothesis)",
         [0x73] = "notice that a face-up card's automatic effect starts (Standby Phase: Lightforce Sword's return, a Spell's upkeep); the state change follows in its own records (hypothesis)",
         [0x8E] = "card moved between zones (key in the high byte); answers that use it consume it first, others are only notices here (hypothesis)",
         [0x91] = "player chose to activate a Set card at a prompt (always followed by 0E yes and the 72 of that card; declines are not recorded; hypothesis); the engine's own question is answered from the 72 that follows",
@@ -264,8 +270,9 @@ public static class YdrReplayRunner
                         {
                             // 079 records the card removed from the field: raw side, then slot (0-4 monster, 5-9 Spell/Trap, 10 field).
                             // 083 records a control change: source as slot*256 + native side (Change of Heart).
-                            var removed = Lookahead().Where(x => x.Op == 0x79).Select(x =>
-                                $"{x.Side ^ first} " + (x.A < 5 ? $"{x.A}" : x.A < 10 ? $"st {x.A - 5}" : "field"))
+                            var removed = Lookahead().Where(x => x.Op == 0x95 && x.A < 5).Select(x => $"{x.Side ^ first} {x.A}") // 095: the Tribute offered
+                                .Concat(Lookahead().Where(x => x.Op == 0x79).Select(x =>
+                                    $"{x.Side ^ first} " + (x.A < 5 ? $"{x.A}" : x.A < 10 ? $"st {x.A - 5}" : "field")))
                                 .Concat(Lookahead().Where(x => x.Op == 0x83 && x.A >> 8 < 5 && (x.A & 0xFF) < 2).Select(x => $"{(x.A & 0xFF) ^ first} {x.A >> 8}"))
                                 // 008 (side, slot*256 + kind): the card a FLIP or effect picked (kind 0 monster zone, 5 Spell/Trap zone, 10 field)
                                 .Concat(Lookahead().Where(x => x.Op == 0x08 && x.A < 2 && (x.B & 0xFF) is 0 or 5 or 10 && x.B >> 8 < 5)
@@ -490,6 +497,19 @@ public static class YdrReplayRunner
                     if (!Issue(rec, $"summon-banish {handAt} {p70.A >> 8} {(p70.C == 0x100 ? "defense" : "attack")} {string.Join(' ', graveIdx)}")) goto done;
                     continue;
                 }
+                // 091 + 0E (yes) + 072 that no engine question asked for: the player activates a Set card of their own in the Main Phase
+                // (Crush Card after a Special Summon). The engine's own command is `activate set SLOT`.
+                case 0x72 when !usedActivations.Contains(rec.Index) && cursor >= 2 && r[cursor - 2].Op == 0x91 && r[cursor - 1].Op == 0x0E && duel.Phase == DemoPhase.Main:
+                {
+                    int actSide = rec.Side ^ first;
+                    int actSlot = Enumerable.Range(0, 5).FirstOrDefault(z => duel.Spells[actSide, z]?.Id == rec.A && duel.SpellFaceDown[actSide, z], -1);
+                    if (actSide != duel.ActivePlayer || actSlot < 0) { if (inEffect) continue; stop = $"Activation {rec} of a Set card: no face-down {rec.A} on side {actSide}'s field."; goto done; }
+                    inEffect = true;
+                    if (!Issue(rec, $"activate set {actSlot}")) goto done;
+                    continue;
+                }
+                case 0x79 when cursor > 0 && r[cursor - 1].Op == 0x1F: continue; // a checked card of the hand destroyed (Crush Card): zone code 11
+                case 0x72 when rec.B == 1 && rec.C == 0: continue; // a continuous monster effect announced on arrival (Jinzo): not an activation
                 case 0x72 when cursor > 0 && r[cursor - 1].Op == 0x88: continue; // the automatic payout of a face-up card; the engine runs its own
                 case 0x8E when usedRandomKeys.Contains(rec.Index): continue; // the card an answer above already used
                 case 0x57 when rec.B == 0 && rec.C == 0 && rec.A < 5: pendingTributes.Add(rec.A); continue;

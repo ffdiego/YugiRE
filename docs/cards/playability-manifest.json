@@ -3297,6 +3297,58 @@
       ]
     },
     {
+      "id": "trap.crush-card",
+      "kind": "Trap",
+      "mechanics": [
+        "Tribute 1 DARK monster with ATK 1000 or less; destroys the opponent's monsters with ATK 1500 or more on the field and in the hand, shuffles that hand, and for the opponent's next 3 turns checks every draw (monsters of ATK 1500 or more are destroyed, the hand is shuffled each time)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        660
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/CrushCard.cs",
+        "docs/plans/ACTIONS.md#a11"
+      ],
+      "limitations": [
+        "The card reveal presentation (075/01F) is not shown; the replay runner activates it from the Set zone in the Main Phase after a prompt. Seen in replaycomrelinquishe 262-365; no native comparison of the destroyed cards."
+      ]
+    },
+    {
+      "id": "trap.solemn-judgment",
+      "kind": "Trap",
+      "mechanics": [
+        "Counter Trap: pay half the Life Points to negate the opponent's Spell/Trap activation (chain link) or destroy a monster the opponent summoned"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1028
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/SolemnJudgment.cs"
+      ],
+      "limitations": [
+        "The summon branch destroys the monster after it arrived instead of preventing the summon; only the chain branch was seen in a replay (replaycomrelinquishe 508-525)."
+      ]
+    },
+    {
+      "id": "trap.gryphon-wing",
+      "kind": "Trap",
+      "mechanics": [
+        "Chain response to Harpie's Feather Duster: its activation is negated and the Duster's controller loses their Spell and Trap Cards"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1062
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/GryphonWing.cs"
+      ],
+      "limitations": [
+        "Modeled as negate plus destroy instead of redirecting the Duster's own destruction; seen in replaycomrelinquishe 507-525."
+      ]
+    },
+    {
       "id": "spell.gravekeepers-servant",
       "kind": "Spell",
       "mechanics": [

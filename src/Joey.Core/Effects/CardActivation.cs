@@ -339,6 +339,22 @@ public sealed partial class DemoDuel
                     if (zones.Length > 0) commands.Add(new BlockZonesCommand(blocker.Side, blocker, zones));
                     continue;
                 }
+                case DestroyHandMonsters destroyHand:
+                {
+                    var doomedInHand = Enumerable.Range(0, hands[destroyHand.Side].Count).Where(i => hands[destroyHand.Side][i] is { IsMonster: true } c &&
+                        CardEffects.Info(c).Attack >= destroyHand.MinAttack).Reverse().ToArray();
+                    foreach (int i in doomedInHand)
+                        if (TryCaptureCardTarget(destroyHand.Side, DuelZone.Hand, i, out var handTarget))
+                            commands.Add(new DiscardCommand(destroyHand.Side, handTarget));
+                    continue;
+                }
+                case WatchDraws watch:
+                {
+                    int first = Turn + 1;
+                    if ((first - 1) % 2 != watch.Side) first++;
+                    drawWatches.Add((watch.Side, first, first + 2 * (watch.Turns - 1), watch.MinAttack));
+                    continue;
+                }
                 case SummonSameNameFromDeck sameName:
                 {
                     int copyAt = decks[sameName.Side].Select((card, i) => (card, i)).FirstOrDefault(pair => pair.card.Id == sameName.ResourceId, (null!, -1)).Item2;

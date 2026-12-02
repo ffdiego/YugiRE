@@ -87,6 +87,8 @@ public sealed partial class DemoDuel
     // events must not be interpreted as a Summon, or vice versa.
     private readonly List<int> selectedBatchIndices = [];
     private readonly List<PendingDelayedRevival> delayedRevivals = [];
+    // Crush Card: victim, first and last turn (Turn numbers) whose draws are checked, minimum ATK destroyed.
+    private readonly List<(int Victim, int FirstTurn, int LastTurn, int MinAttack)> drawWatches = [];
     // Revivals declared when a monster was destroyed (Revival Jam), resolved after the response window.
     private readonly List<(int Side, Card Card, int Cost)> declaredRevivals = [];
     // Monster Card Zones a face-up Spell keeps unusable (Ground Collapse): the card, side and slot.

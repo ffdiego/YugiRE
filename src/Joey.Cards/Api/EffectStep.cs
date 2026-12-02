@@ -296,6 +296,13 @@ public sealed record SummonSameNameFromDeck(int Side, ushort ResourceId, bool Fa
     public bool Summoned { get; internal set; }
 }
 
+/// <summary>Destroy (send to the Graveyard) every monster in a hand whose ATK is at least <paramref name="MinAttack"/> (Crush Card).</summary>
+public sealed record DestroyHandMonsters(int Side, int MinAttack) : EffectStep;
+
+/// <summary>For that player's next <paramref name="Turns"/> turns, every card drawn is checked and a monster with ATK of at least
+/// <paramref name="MinAttack"/> is destroyed; the hand is shuffled after each check (Crush Card).</summary>
+public sealed record WatchDraws(int Side, int Turns, int MinAttack) : EffectStep;
+
 /// <summary>Shuffle the zones of a player's face-down monsters (native 0xAE); nothing happens with fewer than two.</summary>
 public sealed record ShuffleFaceDownMonsters(int Side) : EffectStep;
 

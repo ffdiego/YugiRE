@@ -993,12 +993,12 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 | exodia2 | #630 (117) | o original destrói em batalha onde o motor causa 100 de dano (posição ainda divergente) |
 | esgota-cartas | #546 (92) | inconclusivo: embaralhada de deck por efeito sem semente achada |
 | perdi-por-cartas | #115 (23) | mão do motor sem a carta 531 que o replay põe no índice 2 |
-| replaycomrelinquishe | #282 (53) | `0x75` (card mostrado) da Witch of the Black Forest depois da compra do turno, com o efeito contínuo da Crush Card (660, sem classe) em andamento |
+| replaycomrelinquishe | #598 (110) | Special Summon da mão banindo cartas do cemitério (E6 carta,0,5): o executor não achou as cartas banidas nos 4 registros anteriores |
 | esgota-cartas-2 | #460 (80) | Morphing Jar #2: o campo do motor mantém o 1163 virado e o slot 1 do original está livre |
 | exodia | #299 (54) | zona de Spell/Trap: o original põe a carta no slot 0 e o motor no 2 |
 | jam | #25 (5) | DNA Surgery (troca de tipo + menu) |
 
-Cartas desta rodada: Solemn Wishes passou a ser oferecida depois da compra do oponente na Draw Phase (pagamento de 500 a cada compra própria depois de virada), Bait Doll (parcial), Giant Germ/Nimble Momonga com perguntas por cópia. Faltam nomeadas pelos replays: Crush Card (660), Parasite Paracide (762) e Drill Bug (1328), DNA Surgery (1145). O alvo `0x08` é `(lado, slot×256 + tipo)` com tipo 0 monstro, 5 Spell/Trap, 10 campo.
+Crush Card (660), Solemn Judgment (1028) e Gryphon Wing (1062) saíram do relinquished (#282 → #598); uma ativação de carta Set gravada como `0x91`+`0E`+`0x72` que o motor não perguntou vira `activate set SLOT`. Cartas desta rodada: Solemn Wishes passou a ser oferecida depois da compra do oponente na Draw Phase (pagamento de 500 a cada compra própria depois de virada), Bait Doll (parcial), Giant Germ/Nimble Momonga com perguntas por cópia. Faltam nomeadas pelos replays: Crush Card (660), Parasite Paracide (762) e Drill Bug (1328), DNA Surgery (1145). O alvo `0x08` é `(lado, slot×256 + tipo)` com tipo 0 monstro, 5 Spell/Trap, 10 campo.
 
 **Revival Jam: declaração e pagamento são duas perguntas (correção do mantenedor).** Em #601 o jogador declarou (072) e não pagou: deck de Time Machine, a ideia é a carta devolver o Jam sem custo, mas pagar antes também é possível. O motor agora pergunta a declaração na destruição (`Confirm`) e o pagamento só quando a declaração resolve, depois da janela de resposta e se o Jam ainda está no cemitério (`PayLifePointsForRevival`). O chainlink foi de #605 a #691 de 694 com isso.
 

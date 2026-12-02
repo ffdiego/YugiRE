@@ -91,11 +91,31 @@ public sealed partial class DemoDuel
                 deferredTriggers.AddRange(watchers); // joins what the open chain will hand on
             else if (watchers.Count > 0)
                 followups.ScheduleContinuation(start => RunTriggers(watchers));
+            if (e.Kind == DuelEventKind.CardsDrawn && drawWatches.Any(w => w.Victim == e.Side && Turn >= w.FirstTurn && Turn <= w.LastTurn))
+            {
+                int drawnSide = e.Side, drawnCount = Math.Max(1, e.Amount);
+                followups.ScheduleContinuation(_ => CheckWatchedDraws(drawnSide, drawnCount));
+            }
             // No native response window is known for a Life Point gain; only face-up cards hear it.
             if (e.Kind is not (DuelEventKind.LifePointsGained or DuelEventKind.EquipmentAttached
                 or DuelEventKind.CardSentToGraveyard))
                 OfferEventResponses(e, followups, e is { Kind: DuelEventKind.MonsterSentToGraveyard, ByBattle: true } ? ResolveDeclaredRevivals : null);
         }
+    }
+
+    // Crush Card: the cards just drawn are looked at; each monster with enough ATK is destroyed, then the hand is shuffled
+    // (replaycomrelinquishe 280-284: 073, the draw, 075/01F for the card seen, 079 when destroyed, 0C6).
+    private ActionContinuationStep CheckWatchedDraws(int side, int count)
+    {
+        int minAttack = drawWatches.Where(w => w.Victim == side && Turn >= w.FirstTurn && Turn <= w.LastTurn).Min(w => w.MinAttack);
+        var commands = new List<DuelCommand>();
+        int start = Math.Max(0, hands[side].Count - count);
+        for (int i = hands[side].Count - 1; i >= start; i--)
+            if (hands[side][i] is { IsMonster: true } drawn && CardEffects.Info(drawn).Attack >= minAttack &&
+                TryCaptureCardTarget(side, DuelZone.Hand, i, out var target))
+                commands.Add(new DiscardCommand(side, target));
+        commands.Add(new ShuffleHandCommand(side));
+        return new(commands);
     }
 
     // A declared revival is paid for and scheduled once its declaration resolves: not if a response already took the monster out of
