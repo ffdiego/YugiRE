@@ -11,7 +11,7 @@ public sealed record YdrDivergence(int Record, string Kind, string Expected, str
 public sealed record YdrReplayReport(string Schema, string ReplaySha256, string? OpeningSha256, YdrReplayStatus Status,
     int RecordCount, int NextRecord, int Decisions, int ComparedRows, string? StopReason,
     YdrDivergence? FirstDivergence, IReadOnlyDictionary<string, int> UnmappedOpcodes,
-    IReadOnlyDictionary<string, string> IgnoredOpcodes, string Scope);
+    IReadOnlyDictionary<string, string> IgnoredOpcodes, IReadOnlyDictionary<string, int> SkippedInEffects, string Scope);
 
 /// <summary>Lockstep replay: the recorded <i>decisions</i> (placements, attacks, phase changes, turn start) are fed
 /// to the Core through the shared console command API; the recorded <i>results</i> (draws, LP, battle removal, turn
@@ -40,13 +40,15 @@ public static class YdrReplayRunner
     {
         var byId = catalog.GroupBy(c => c.Id).ToDictionary(g => g.Key, g => g.First());
         var unmapped = new SortedDictionary<string, int>();
+        var skippedInEffects = new SortedDictionary<string, int>();
+        bool inEffect = false; // between a face-up activation and the next decision record
         int decisions = 0, compared = 0, cursor = 0;
         YdrDivergence? divergence = null;
         string? stop = null;
         string? openingHash = null;
         YdrReplayReport Finish(YdrReplayStatus status) => new(SchemaName, replay.Sha256, openingHash, status, replay.Records.Count,
             cursor, decisions, compared, stop, divergence, unmapped,
-            Ignored.ToDictionary(p => $"0x{p.Key:X2}", p => p.Value),
+            Ignored.ToDictionary(p => $"0x{p.Key:X2}", p => p.Value), skippedInEffects,
             "ordered projection of draws, LP deltas, placements, battle declaration/removal and turn advance; " +
             "opening hands come from the static shuffle reconstruction; not rule parity");
 
@@ -65,9 +67,9 @@ public static class YdrReplayRunner
         if (!(Opening(0, 0x14, 0, 0, 0) && Opening(1, 0x10, 0, 0, 0) &&
               Opening(2, 0x61, (int)replay.FirstSide, 0, 5) && Opening(3, 0x61, 1 - (int)replay.FirstSide, 0, 5)))
         { stop = "Replay does not open with 14, 10 and two 5-card draws."; return Finish(YdrReplayStatus.Inconclusive); }
-        if (replay.FirstSide != 0) { stop = "Only replays whose first side is native side 0 are mapped."; return Finish(YdrReplayStatus.Inconclusive); }
-
-        var duel = DemoDuel.FromOrderedDecks(order[0].Select(id => byId[id]).ToArray(), order[1].Select(id => byId[id]).ToArray());
+        // The engine's side 0 is the player who takes turn 1, which is native side FirstSide: native = engine ^ first.
+        int first = (int)replay.FirstSide;
+        var duel = DemoDuel.FromOrderedDecks(order[first].Select(id => byId[id]).ToArray(), order[1 - first].Select(id => byId[id]).ToArray());
         var session = new DuelConsoleSession(duel, cards: catalog);
         var expected = new List<(YdrRecord Record, ushort[] Words)>();
         int traceCursor = 0;
@@ -87,14 +89,15 @@ public static class YdrReplayRunner
             }
             catch (InvalidOperationException ex) { stop = "Engine fault: " + ex.Message; return false; }
             if (session.Queue.PendingDecision is { } d) { stop = $"Engine asks a question the replay does not answer: {d.Source.Name}."; return false; }
-            if (session.HasPendingChoice) { stop = "Engine waits for a selection the replay does not answer."; return false; }
+            if (session.HasPendingChoice) { stop = "Engine waits for a selection the replay does not answer: " + session.PendingChoicePrompt; return false; }
             if (session.Queue.IsBusy) { stop = "Queue did not drain."; return false; }
             var trace = session.Queue.Trace;
             var rows = ActionTraceProjection.ReadExecuted(trace.Skip(traceCursor).Where(t => t.Stage == ActionTraceStage.Executed)
                 .Select(t => t));
             traceCursor = trace.Count;
             foreach (var row in rows)
-                if (row.Mapping == "mapped" && row.Args is { } words) actual.Add(words);
+                if (row.Mapping == "mapped" && row.Args is { } words)
+                    actual.Add(first == 0 ? words : [(ushort)(words[0] ^ 0x8000), words[1], words[2], words[3]]);
             return true;
         }
 
@@ -128,6 +131,7 @@ public static class YdrReplayRunner
             if (settle && !Settle(rec.Index)) return false;
             if (own) expected.Add((rec, [rec.Raw, rec.A, rec.B, rec.C]));
             decisions++;
+            if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"#{rec.Index} {rec} -> {line}");
             var result = session.Execute(line);
             if (!result.Success)
             {
@@ -147,25 +151,45 @@ public static class YdrReplayRunner
             switch (op)
             {
                 case 0x01: // turn start: the engine's Draw Phase action is the turn draw.
-                    if (rec.Side != duel.ActivePlayer) { divergence = new(rec.Index, "turn-owner", $"side {rec.Side}", $"side {duel.ActivePlayer}"); goto done; }
+                    inEffect = false;
+                    if ((rec.Side ^ first) != duel.ActivePlayer) { divergence = new(rec.Index, "turn-owner", $"side {rec.Side}", $"side {duel.ActivePlayer ^ first}"); goto done; }
                     if (!Issue(rec, "turn draw")) goto done;
                     continue;
+                case 0xCF when rec.C == 1 && rec.B >> 8 is >= 5 and < 10:
+                {
+                    // Face-up Spell/Trap from hand: an activation. The hand identity is verified like any placement.
+                    if (!Placement(rec, duel, first, out string act, out string? actWhy, activation: true))
+                    { if (actWhy is not null) divergence = new(rec.Index, "placement", rec.ToString(), actWhy); else stop = $"Activation {rec} is outside the mapped scope."; goto done; }
+                    if (!Issue(rec, $"activate hand {rec.B & 0xFF}")) goto done;
+                    inEffect = true;
+                    continue;
+                }
                 case 0xCE or 0xCF:
                 {
-                    if (!Placement(rec, duel, out string line, out string? why))
+                    inEffect = false;
+                    if (duel.Phase == DemoPhase.Battle && !Issue(rec, "battle end", settle: true)) goto done; // Main Phase 2
+                    if (!Placement(rec, duel, first, out string line, out string? why))
                     { if (why is not null) { divergence = new(rec.Index, "placement", rec.ToString(), why); } else stop = $"Placement {rec} is outside the mapped scope."; goto done; }
                     if (!Issue(rec, line, own: true)) goto done;
                     continue;
                 }
                 case 0x33 when rec.C == 2 - rec.Side && rec.A < 5 && rec.B < 5:
+                    inEffect = true;
                     if (!Issue(rec, $"attack {rec.A} {rec.B}", own: true)) goto done;
                     continue;
                 case 0x34 when rec.B == 1 && rec.C == 0 && rec.A < 5:
+                    inEffect = true;
                     if (!Issue(rec, $"attack {rec.A} direct", own: true)) goto done;
                     continue;
-                case 0x53: if (!Issue(rec, "battle begin")) goto done; continue;
-                case 0x54: if (!Issue(rec, "battle end")) goto done; continue;
+                case 0x32 when rec.A == 1 && rec.B == 0 && rec.C == 0: // Battle Phase entered (53 follows as its marker)
+                    if (!Issue(rec, "battle begin")) goto done;
+                    inEffect = true;
+                    continue;
+                case 0x53 when inEffect: continue; // Battle Phase marker after 32
+                case 0x54: inEffect = false; if (!Issue(rec, "battle end")) goto done; continue;
                 case 0x55:
+                    inEffect = false;
+                    if (duel.Phase == DemoPhase.Battle && !Issue(rec, "battle end")) goto done;
                     if (!Issue(rec, "turn end")) goto done;
                     if (duel.Phase == DemoPhase.End && !Issue(rec, "turn end", settle: false)) goto done; // second call advances the turn
                     continue;
@@ -174,12 +198,13 @@ public static class YdrReplayRunner
                     expected.Add((rec, [rec.Raw, 0, 0, 0])); continue;
                 case 0x61 when rec.C == 0 && rec.A == 1 && rec.B == 1:
                     expected.Add((rec, [rec.Raw, 1, 1, 0])); continue;
-                case 0x42 or 0x43 when rec.A > 0 && rec.B == 0 && rec.C == 1:
+                case 0x42 or 0x43 when rec.A > 0 && rec.B == 0 && rec.C is 0 or 1:
                 case 0x3C when rec.A < 5 && rec.B < 2 && rec.C == 0:
                 case 0x7C when rec.A < 5 && rec.B == 0 && rec.C == 1:
                     expected.Add((rec, [rec.Raw, rec.A, rec.B, rec.C])); continue;
                 default:
                     string key = $"0x{op:X2}";
+                    if (inEffect) { skippedInEffects[key] = skippedInEffects.GetValueOrDefault(key) + 1; continue; }
                     unmapped[key] = unmapped.GetValueOrDefault(key) + 1;
                     stop = $"Opcode {rec} is not mapped yet.";
                     goto done;
@@ -198,16 +223,17 @@ public static class YdrReplayRunner
 
     /// <summary>Console line for a hand placement. Returns false with <paramref name="why"/> set when the replay and the
     /// engine disagree about the card in hand, or with it null when the record is outside the mapped scope.</summary>
-    private static bool Placement(YdrRecord rec, DemoDuel duel, out string line, out string? why)
+    private static bool Placement(YdrRecord rec, DemoDuel duel, int first, out string line, out string? why, bool activation = false)
     {
         line = ""; why = null;
         int index = rec.B & 0xFF, native = rec.B >> 8;
         bool monster = rec.Op == 0xCE;
         // The card identity is checked first, so even a placement outside the mapped scope verifies the opening order.
-        if (rec.Side != duel.ActivePlayer) { why = $"placement by side {rec.Side} during side {duel.ActivePlayer}'s turn"; return false; }
+        if ((rec.Side ^ first) != duel.ActivePlayer) { why = $"placement by native side {rec.Side} during native side {duel.ActivePlayer ^ first}'s turn"; return false; }
         if (index >= duel.Hand.Count) { why = $"hand index {index} but the engine hand has {duel.Hand.Count} cards"; return false; }
         if (duel.Hand[index].Id != rec.A)
         { why = $"hand[{index}] is resource {duel.Hand[index].Id} in the engine, replay places {rec.A} (deck order or hand-order semantics)"; return false; }
+        if (activation) return true;
         if (monster ? !(native < 5 && rec.C is 1 or 0x100) : !(native is >= 5 and < 10 && rec.C == 0)) return false;
         line = monster ? $"{(rec.C == 1 ? "summon" : "set")} {index} {native}" : $"set {index}"; // the engine picks the Spell/Trap zone; the recorded zone is compared as part of the row
         return true;

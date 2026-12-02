@@ -965,6 +965,27 @@ saída 0 coincide, 1 diverge, 2 entrada inválida, 3 inconclusivo.
   tempo nenhum. Comparar timing exige rodar o mesmo replay no original (Proton, `scripts/proton_capture.sh` + GDB) com carimbo por comando
   no despacho da fila e medir contra a duração de cada gate no App; dependência da fatia de playback.
 
+### `ydr-replay`: 8 replays e os bloqueios por frequência (02/12/2026)
+
+Mantenedor copiou 7 replays para `scratch/replays/` (esgota-cartas, esgota-cartas-2, exodia, exodia2, jam, perdi-por-cartas,
+replaycomrelinquishe). Agora o executor aceita replays em que o primeiro lado é o nativo 1 (lado do motor = nativo ^ primeiro), ativação
+face-up de Spell da mão (`activate hand`), entrada na Battle Phase (0x32 → `battle begin`; 0x53 é só o marcador) e ataque. Dentro de um
+bloco de efeito/batalha (da ativação ou do 0x32 até a próxima decisão) os opcodes sem mapa são pulados e contados em `skippedInEffects`;
+fora dele continuam parando a execução. A mão é conferida contra o replay antes de toda colocação ou ativação, nos oito arquivos
+(abertura reconstruída bate em todos). `YDR_TRACE=1` imprime cada linha de console emitida.
+
+| Replay | Chegou em | Parou por |
+| --- | --- | --- |
+| chainlink | #49 (ataque) | flip de Mystic Tomato: o motor pede `select-hand`; a escolha está no replay (`E6 1106 …`) |
+| esgota-cartas-2 | #37 | efeito de carta pede `select-flip SIDE SLOT` |
+| replaycomrelinquishe | #21 | `select-hand` na ativação |
+| esgota-cartas, exodia2 | #9 / #29 | Mystical Space Typhoon pergunta o alvo; o alvo está nos registros seguintes |
+| jam, perdi-por-cartas | #23 / #19 | opcode 0x91 (5,0,0) na janela de resposta do turno do oponente (0x0E/0x72 do oponente) |
+| exodia | #65 | **divergência**: `hand[0]` é 1515 no motor e 969 no replay. Antes, o oponente ativou a armadilha 1049 (0x75/0x72) durante o ataque; o replay não tem essa decisão como entrada e o executor não a alimenta, então é provavelmente lacuna do executor, não regra. |
+
+Próximos passos, em ordem: (1) responder escolhas (`select-hand`, `select-flip`, alvo) lendo os registros seguintes (E6/8E/8F);
+(2) decisões do oponente nas janelas de resposta (0x80/0x75/0x91/0x0E); (3) reiterar nos replays até um deles passar o turno 3 inteiro.
+
 ### Battle Phase só com atacante (02/12/2026)
 
 `DemoDuel.CanBeginBattle` exige ao menos um monstro do jogador da vez que possa declarar ataque
