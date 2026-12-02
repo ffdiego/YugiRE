@@ -2930,7 +2930,7 @@
       "subtype": "Continuous",
       "mechanics": [
         "Normal/Flip Summoned monsters of Level 3 or lower in the turn it is activated are destroyed in that End Phase (DestroyAtEndOfTurn)",
-        "The card is destroyed in that End Phase"
+        "Continuous Trap: the card stays face-up on the field after that turn"
       ],
       "status": "Done",
       "resourceIds": [
@@ -2940,7 +2940,7 @@
         "src/Joey.Cards/Cards/Traps/InfiniteDismissal.cs"
       ],
       "limitations": [
-        "Self destruction at the End Phase is a hypothesis (the effect only lasts the turn). Lab script on 2026-12-01; no native comparison."
+        "The effect is limited to the turn of activation (text: \"during this turn\"); the card is not destroyed (maintainer, 2026-12-01). Lab script on 2026-12-01; no native comparison."
       ]
     },
     {
