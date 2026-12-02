@@ -16,6 +16,7 @@ printf '%s  %s\n' db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6
   "$joey_source/joey_pc.exe" | sha256sum --check --quiet
 
 run="$(mktemp -d "$root/scratch/proton-capture.XXXXXX")"
+export YUGIRE_RUN_DIR="$run"
 export YUGIRE_PROBE_OUT="${YUGIRE_PROBE_OUT:-$run/probe.jsonl}"
 export DISPLAY=":$display_number" XAUTHORITY="$run/xauthority" LIBGL_ALWAYS_SOFTWARE=1
 export WINEPREFIX="$run/prefix" WINEARCH=win64 WINESERVER="$proton/bin/wineserver"
@@ -38,6 +39,12 @@ for dll in libvkd3d-1.dll libvkd3d-shader-1.dll; do
 done
 game_dir="$WINEPREFIX/drive_c/joey"; mkdir -p "$game_dir"
 cp --reflink=auto -- "$joey_source"/{joey_pc.exe,data.dat,Region.dat,Voice.dat} "$game_dir/"
+# Optional: replays for the game's own folder, "C:\Yu-Gi-Oh! Power of Chaos Common" (Replay Mode lists it).
+# YUGIRE_REPLAYS="a.ydr b.ydr"; the files stay in the disposable prefix.
+if [ -n "${YUGIRE_REPLAYS:-}" ]; then
+  common="$WINEPREFIX/drive_c/Yu-Gi-Oh! Power of Chaos Common"; mkdir -p "$common"
+  for f in $YUGIRE_REPLAYS; do cp -- "$f" "$common/"; done
+fi
 "$wine" reg.exe add 'HKCU\Software\KONAMI\Yu-Gi-Oh! Power Of Chaos' /v InstallDirJ /t REG_SZ /d 'C:\joey' /f >>"$run/wineboot.log" 2>&1
 (cd "$game_dir" && exec "$wine" joey_pc.exe "$@") >"$run/game.log" 2>&1 &
 

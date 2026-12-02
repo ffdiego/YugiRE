@@ -1005,6 +1005,8 @@ Resumo: até 164 registros e 30 linhas comparadas por replay. A concordância co
 aparecem como `skippedInEffects` e o resumo imprime o total. Validação: build, 51367 checks, 60/60 duelos do `alpha_smoke.sh` (964 ataques,
 linha de base 962), testes Python de replay/trace.
 
+**Replay no original (02/12/2026):** `scripts/native_replay_play.py` toca um `.ydr` no Replay Mode do jogo original (Proton) e grava, por comando, o instante em que ele chega à cabeça da fila; `scripts/native_replay_timing.py` resume por opcode. Primeiro resultado: ordem idêntica à do `.ydr` e medianas por opcode (compra 400 ms, início de turno 2134 ms, fase 566 ms, ataque 1099 ms…), em [native-replay-playback-timing.md](../research/native-replay-playback-timing.md). É a base para comparar o tempo do App; falta cruzar com as durações dos gates.
+
 Próximos passos: (1) decodificar o 0x60 e reproduzir as embaralhadas do original (hoje só o descarte aleatório é injetado); (2) Cyber Jar e demais cartas que o replay nomeia
 (`YDR_TRACE=1` lista os 0x72 pulados); (3) janela de armadilha contínua após compra; (4) 0xC6/ordem da mão; (5) playback no App e tempo
 (o `.ydr` não guarda tempo; exige captura do original com carimbo por comando).
