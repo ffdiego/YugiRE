@@ -466,8 +466,7 @@ public sealed partial class DemoDuel
     /// <summary>The Battle Phase can be entered only when one of the active player's monsters could attack in it
     /// (face-up, in Attack Position, not barred by a card, with its cost payable). Main Phase 2 is reachable
     /// only from the Battle Phase, so without an attacker neither phase is offered.</summary>
-    public bool CanBeginBattle => !ActionsBlocked && AllowsBattlePhaseChange(enterBattle: true) &&
-        Enumerable.Range(0, 5).Any(MayAttackInBattle);
+    public bool CanBeginBattle => !ActionsBlocked && AllowsBattlePhaseChange(enterBattle: true);
     public bool CanChangePosition(int zone) => !ActionsBlocked && Phase == DemoPhase.Main &&
         zone is >= 0 and < 5 && Monsters[ActivePlayer, zone] is { } card &&
         !IsManualPositionLocked(ActivePlayer, zone, card) &&
@@ -824,7 +823,7 @@ public sealed partial class DemoDuel
         }
     }
     private bool AllowsBattlePhaseChange(bool enterBattle) => enterBattle
-        ? Turn > 1 && Phase == DemoPhase.Main && !battlePhaseEndedThisTurn
+        ? Turn > 1 && Phase == DemoPhase.Main && !battlePhaseEndedThisTurn && Enumerable.Range(0, 5).Any(MayAttackInBattle)
         : Phase == DemoPhase.Battle;
 
     private void ApplyBattlePhaseChange(bool enterBattle)
