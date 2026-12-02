@@ -613,7 +613,7 @@ public sealed partial class DemoDuel
                 plan.ChangeLifePoints(both.SecondSide, -both.SecondAmount, deferDuelResult: true);
                 return [.. plan.Commands, new FinishJointDamageCommand(both.FirstSide)];
             case LoseLifePoints loss:
-                plan.ChangeLifePoints(loss.Side, -loss.Amount);
+                plan.ChangeLifePoints(loss.Side, -loss.Amount, paid: true);
                 return plan.Commands;
             case DestroySpellTrap destroySpell:
                 return SpellTrapTarget(destroySpell.Card) is { } doomedSpell

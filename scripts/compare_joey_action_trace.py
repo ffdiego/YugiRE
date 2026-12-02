@@ -116,7 +116,7 @@ def canonical(args):
     if op==0x03 and (a,b,c)==(0,0,0): return [args]
     if op==0x61 and c==0 and (a,b) in ((0,5),(1,1)):
         return [[raw,1,1,0] for _ in range(b)]
-    if op in (0x42,0x43) and a>0 and b==0 and c==1:
+    if op in (0x42,0x43) and a>0 and b==0 and (c==1 or op==0x43 and c==0):  # 043 c=0: Life Points paid as a cost
         return [args]
     if op==0x34 and 0<=a<5 and b==1 and c==0: return [args]
     if op==0x33 and 0<=a<5 and 0<=b<5 and c==2-(raw>>15): return [args]

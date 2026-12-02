@@ -33,6 +33,7 @@ public static class YdrReplayRunner
         [0x02] = "end-of-turn cleanup preceding 03 (hypothesis)",
         [0x91] = "response window opened for the other player (marker, hypothesis); the engine's own question is answered from the 72 that follows",
         [0x0E] = "response/chain prompt record (5,1,1 yes / 5,1,0 no, hypothesis)",
+        [0x7F] = "marker right after the Main Phase 1 marker, before the player acts (hypothesis)",
         [0xE6] = "card-id notice immediately before a monster placement; also used when a monster returns (hypothesis)",
         [0x6F] = "notice immediately after a monster placement (hypothesis)",
         [0x92] = "notice after placements (hypothesis)",
@@ -41,6 +42,8 @@ public static class YdrReplayRunner
     public static YdrReplayReport Run(YdrFile replay, IReadOnlyList<Card> catalog, int maxRecords = int.MaxValue)
     {
         var byId = catalog.GroupBy(c => c.Id).ToDictionary(g => g.Key, g => g.First());
+        foreach (var wanted in (Environment.GetEnvironmentVariable("YDR_CARD") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
+            if (ushort.TryParse(wanted, out var wid) && byId.TryGetValue(wid, out var wc)) Console.Error.WriteLine($"card {wid}: {wc.Name} :: {wc.Description}");
         var unmapped = new SortedDictionary<string, int>();
         var skippedInEffects = new SortedDictionary<string, int>();
         int answeredDecisions = 0, answeredSelections = 0;
@@ -57,7 +60,8 @@ public static class YdrReplayRunner
             "opening hands come from the static shuffle reconstruction; not rule parity");
 
         ushort[][] order;
-        try { order = replay.ReconstructOpening(); }
+        int[][] nativeKeys;
+        try { (order, nativeKeys) = replay.ReconstructOpeningWithKeys(); }
         catch (NotSupportedException ex) { stop = ex.Message; return Finish(YdrReplayStatus.Inconclusive); }
         openingHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.ASCII.GetBytes(
             string.Join(';', order.Select(d => string.Join(',', d))))));
@@ -75,12 +79,28 @@ public static class YdrReplayRunner
         int first = (int)replay.FirstSide;
         var duel = DemoDuel.FromOrderedDecks(order[first].Select(id => byId[id]).ToArray(), order[1 - first].Select(id => byId[id]).ToArray());
         var session = new DuelConsoleSession(duel, cards: catalog);
+        // Native card keys mirrored for each engine side, so that two copies of one card can be told apart.
+        var handKeys = new List<int>[2];
+        var deckKeys = new List<int>[2];
+        for (int e = 0; e < 2; e++)
+        {
+            handKeys[e] = nativeKeys[e ^ first].Take(5).ToList();
+            deckKeys[e] = nativeKeys[e ^ first].Skip(5).ToList();
+        }
+        bool KeysSynced(int e) => handKeys[e].Count == duel.HandFor(e).Count && deckKeys[e].Count == duel.DeckCount(e);
         var expected = new List<(YdrRecord Record, ushort[] Words)>();
         int traceCursor = 0;
         var actual = new List<ushort[]>();
         cursor = 4;
 
         // Drains the queue; returns false (with stop set) when it blocks on a question or faults.
+        int? KeyedResource(ushort word)
+        {
+            int key = word >> 8, owner = key & 1, ordinal = (key >> 1) - 1;
+            var main = replay.Decks[owner].Main;
+            return ordinal >= 0 && ordinal < main.Length ? main[ordinal] : null;
+        }
+
         // Records that may answer a question the engine raises now: what follows the current record, up to the next
         // record that starts a new player action (or 40 records).
         IEnumerable<YdrRecord> Lookahead()
@@ -122,12 +142,48 @@ public static class YdrReplayRunner
                 }
                 if (session.HasPendingChoice)
                 {
+                    if (session.PendingChoicePrompt.Contains("select-flip", StringComparison.Ordinal))
+                    {
+                        // A target on the field. With a single legal option the pick is forced; with several, the replay's
+                        // own target record is not decoded yet, so the run stops.
+                        var options = session.Execute("choices").Message.Split('\n').Skip(1)
+                            .Select(l => l.Split(':', 2)[0].Trim()).Where(l => l.Length > 0).ToArray();
+                        if (options.Length > 1)
+                        {
+                            // 079 records the card removed from the field: raw side, then slot (0-4 monster, 5-9 Spell/Trap, 10 field).
+                            var removed = Lookahead().Where(x => x.Op == 0x79).Select(x =>
+                                $"{x.Side ^ first} " + (x.A < 5 ? $"{x.A}" : x.A < 10 ? $"st {x.A - 5}" : "field")).ToArray();
+                            var match = options.Where(o => removed.Contains(o.Replace(" st ", " st ") )).ToArray();
+                            if (match.Length >= 1) options = [match[0]];
+                        }
+                        if (options.Length != 1)
+                        { stop = $"Engine offers {options.Length} field targets and the replay's target record is not decoded: " + string.Join(" | ", options); return false; }
+                        if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   field choice -> select-flip {options[0]} (only option)");
+                        var forced = session.Execute($"select-flip {options[0]}");
+                        if (!forced.Success) { stop = $"Field choice rejected: {forced.Message}"; return false; }
+                        answeredSelections++;
+                        inEffect = true;
+                        continue;
+                    }
                     // A deck/hand/graveyard pick: the replay names the chosen card id in a following record (E6 = card moved).
                     var listing = session.Execute("choices").Message.Split('\n').Skip(1)
                         .Select(l => l.Split(':', 2)).Where(p => p.Length == 2 && int.TryParse(p[0], out _) && int.TryParse(p[1], out _))
                         .Select(p => (Index: int.Parse(p[0]), Id: int.Parse(p[1]))).ToArray();
-                    var named = Lookahead().Where(x => x.Op is 0xE6 or 0xDF).Select(x => (int)x.A).ToArray();
+                    // E6/DF carry the card id. 8E carries a card key in its high byte: ordinal*2+owner, ordinal being the card's position
+                    // in the serialized main deck before the shuffle (see reconstruct_joey_replay_opening.py), so its id is read from there.
+                    var named = Lookahead().SelectMany(x => x.Op is 0xE6 or 0xDF ? new[] { (int)x.A }
+                        : x.Op == 0x8E && KeyedResource(x.A) is { } keyed ? new[] { keyed } : []).ToArray();
                     var pick = listing.Where(c => named.Contains(c.Id)).Select(c => ((int Index, int Id)?)c).FirstOrDefault();
+                    // Two copies of one card: the 8E key says which one, when the mirrored hand order is still in step.
+                    var header = System.Text.RegularExpressions.Regex.Match(session.Execute("choices").Message, @"Chooser \d+: side (\d) (\w+)");
+                    int? handSide = header.Success && header.Groups[2].Value == "Hand" ? int.Parse(header.Groups[1].Value) : null;
+                    if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   keys: counts k-hand {handKeys[0].Count}/{handKeys[1].Count} k-deck {deckKeys[0].Count}/{deckKeys[1].Count} engine hand {duel.HandFor(0).Count}/{duel.HandFor(1).Count} deck {duel.DeckCount(0)}/{duel.DeckCount(1)} handSide={handSide} synced={(handSide is { } q ? KeysSynced(q) : false)} hand={(handSide is { } q2 ? string.Join(',', handKeys[q2]) : "")} wanted={string.Join(',', Lookahead().Where(x => x.Op == 0x8E).Select(x => x.A >> 8))} listing={string.Join(',', listing.Select(c => c.Index + ":" + c.Id))}");
+                    if (handSide is { } hs)
+                        foreach (var x in Lookahead().Where(x => x.Op == 0x8E))
+                        {
+                            int at = handKeys[hs].IndexOf(x.A >> 8);
+                            if (at >= 0 && listing.FirstOrDefault(c => c.Index == at) is { Id: > 0 } exact && KeyedResource((ushort)(x.A)) == exact.Id) { pick = exact; break; }
+                        }
                     if (listing.Length == 0 || pick is null)
                     { stop = "Engine waits for a selection the replay does not answer: " + session.PendingChoicePrompt + " " + session.Execute("choices").Message.Replace("\n", " | "); return false; }
                     if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   selection -> select-hand {pick.Value.Index} (resource {pick.Value.Id})");
@@ -138,6 +194,7 @@ public static class YdrReplayRunner
                     var chosen = session.Execute($"select-hand {pick.Value.Index}" + (position is { C: 0x100 } ? " set" : ""));
                     if (!chosen.Success && position is { C: 0x100 }) chosen = session.Execute($"select-hand {pick.Value.Index}");
                     if (!chosen.Success) { stop = $"Selection answer rejected: {chosen.Message}"; return false; }
+                    if (handSide is { } removedSide && pick.Value.Index < handKeys[removedSide].Count && KeyedResource((ushort)(handKeys[removedSide][pick.Value.Index] << 8)) == pick.Value.Id) handKeys[removedSide].RemoveAt(pick.Value.Index);
                     answeredSelections++;
                     inEffect = true;
                     continue;
@@ -153,8 +210,14 @@ public static class YdrReplayRunner
             foreach (var row in rows)
                 if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   engine: {row.Command} {row.Outcome} {row.Mapping} {(row.Args is { } a ? Fmt(a) : "-")} {row.Detail}");
             foreach (var row in rows)
+                if (row.Mapping == "mapped" && row.Args is { } drawn && (drawn[0] & 0xFFF) == 0x61 && deckKeys[drawn[0] >> 15].Count > 0)
+                {
+                    handKeys[drawn[0] >> 15].Add(deckKeys[drawn[0] >> 15][0]);
+                    deckKeys[drawn[0] >> 15].RemoveAt(0);
+                }
+            foreach (var row in rows)
                 if (row.Mapping == "mapped" && row.Args is { } words)
-                    actual.Add(first == 0 ? words : [(ushort)(words[0] ^ 0x8000), words[1], words[2], words[3]]);
+                    actual.Add(first == 0 ? words : [(ushort)(words[0] ^ 0x8000), words[1], words[2], (words[0] & 0xFFF) == 0x33 ? (ushort)(3 - words[3]) : words[3]]); // 033's last word is the defender's side + 1
             return true;
         }
 
@@ -192,7 +255,7 @@ public static class YdrReplayRunner
             var result = session.Execute(line);
             if (!result.Success)
             {
-                divergence = new(rec.Index, "decision-rejected", rec.ToString(), $"`{line}`: {result.Message}");
+                divergence = new(rec.Index, "decision-rejected", rec.ToString(), $"`{line}`: {result.Message} [{(duel.Hand.Count > 0 && int.TryParse(line.Split(' ').ElementAtOrDefault(1), out int hi) && hi < duel.Hand.Count ? duel.Hand[hi].Name + " lvl-class " + duel.Hand[hi].Properties : "")}] field0=[{string.Join(",", Enumerable.Range(0,5).Select(z => duel.Monsters[0,z]?.Id.ToString() ?? "-"))}] field1=[{string.Join(",", Enumerable.Range(0,5).Select(z => duel.Monsters[1,z]?.Id.ToString() ?? "-"))}]");
                 cursor = rec.Index;
                 return false;
             }
@@ -217,6 +280,10 @@ public static class YdrReplayRunner
                     // Face-up Spell/Trap from hand: an activation. The hand identity is verified like any placement.
                     if (!Placement(rec, duel, first, out string act, out string? actWhy, activation: true))
                     { if (actWhy is not null) divergence = new(rec.Index, "placement", rec.ToString(), actWhy); else stop = $"Activation {rec} is outside the mapped scope."; goto done; }
+                    int activatedSide = rec.Side ^ first, activatedAt = rec.B & 0xFF;
+                    bool activatedKeyed = KeysSynced(activatedSide);
+                    if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   sync side {activatedSide}: keys hand {handKeys[activatedSide].Count}/deck {deckKeys[activatedSide].Count} vs engine hand {duel.HandFor(activatedSide).Count}/deck {duel.DeckCount(activatedSide)}");
+                    if (activatedKeyed && activatedAt < handKeys[activatedSide].Count) handKeys[activatedSide].RemoveAt(activatedAt); // the engine moves the card out before it resolves
                     if (!Issue(rec, $"activate hand {rec.B & 0xFF}")) goto done;
                     inEffect = true;
                     continue;
@@ -227,6 +294,9 @@ public static class YdrReplayRunner
                     if (duel.Phase == DemoPhase.Battle && !Issue(rec, "battle end", settle: true)) goto done; // Main Phase 2
                     if (!Placement(rec, duel, first, out string line, out string? why))
                     { if (why is not null) { divergence = new(rec.Index, "placement", rec.ToString(), why); } else stop = $"Placement {rec} is outside the mapped scope."; goto done; }
+                    int placedSide = rec.Side ^ first, placedAt = rec.B & 0xFF;
+                    bool keyed = KeysSynced(placedSide);
+                    if (keyed && placedAt < handKeys[placedSide].Count) handKeys[placedSide].RemoveAt(placedAt);
                     if (!Issue(rec, line, own: true)) goto done;
                     continue;
                 }
@@ -261,9 +331,10 @@ public static class YdrReplayRunner
                     expected.Add((rec, [rec.Raw, rec.A, rec.B, rec.C])); continue;
                 default:
                     string key = $"0x{op:X2}";
+                    if (inEffect && op == 0x72 && Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   native effect #{rec.Index}: {(byId.TryGetValue(rec.A, out var en) ? en.Name : rec.A.ToString())}");
                     if (inEffect) { skippedInEffects[key] = skippedInEffects.GetValueOrDefault(key) + 1; continue; }
                     unmapped[key] = unmapped.GetValueOrDefault(key) + 1;
-                    stop = $"Opcode {rec} is not mapped yet." + (byId.TryGetValue(rec.A, out var named) ? $" (argument 1 is {named.Name})" : "");
+                    stop = $"Opcode {rec} is not mapped yet." + (rec.A > 0 && byId.TryGetValue(rec.A, out var named) ? $" (argument 1 is {named.Name})" : "");
                     goto done;
             }
         }
@@ -289,7 +360,7 @@ public static class YdrReplayRunner
         if ((rec.Side ^ first) != duel.ActivePlayer) { why = $"placement by native side {rec.Side} during native side {duel.ActivePlayer ^ first}'s turn"; return false; }
         if (index >= duel.Hand.Count) { why = $"hand index {index} but the engine hand has {duel.Hand.Count} cards"; return false; }
         if (duel.Hand[index].Id != rec.A)
-        { why = $"hand[{index}] is resource {duel.Hand[index].Id} in the engine, replay places {rec.A} (deck order or hand-order semantics)"; return false; }
+        { why = $"hand[{index}] is resource {duel.Hand[index].Id} in the engine, replay places {rec.A}; engine hand [{string.Join(",", duel.Hand.Select(c => c.Id))}]"; return false; }
         if (activation) return true;
         if (monster ? !(native < 5 && rec.C is 1 or 0x100) : !(native is >= 5 and < 10 && rec.C == 0)) return false;
         line = monster ? $"{(rec.C == 1 ? "summon" : "set")} {index} {native}" : $"set {index}"; // the engine picks the Spell/Trap zone; the recorded zone is compared as part of the row
@@ -319,7 +390,7 @@ public static class YdrReplayRunner
             string text = JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
                 Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter(JsonNamingPolicy.CamelCase) } });
             if (json is not null) File.WriteAllText(json, text);
-            output.WriteLine($"{report.Status}: records {report.NextRecord}/{report.RecordCount}, decisions {report.Decisions}, rows compared {report.ComparedRows}" +
+            output.WriteLine($"{report.Status}: records {report.NextRecord}/{report.RecordCount}, decisions {report.Decisions}, rows compared {report.ComparedRows}, records skipped inside effect/battle blocks {report.SkippedInEffects.Values.Sum()}, questions answered from the replay {report.AnsweredDecisions + report.AnsweredSelections}" +
                 (report.FirstDivergence is { } d ? $"; first divergence #{d.Record} {d.Kind}: expected {d.Expected}, got {d.Actual}" : "") +
                 (report.StopReason is { } s ? $"; stop: {s}" : ""));
             return report.Status switch { YdrReplayStatus.Match => 0, YdrReplayStatus.Mismatch => 1, _ => 3 };

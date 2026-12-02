@@ -51,6 +51,10 @@ public abstract class CardBehavior
     /// </summary>
     public virtual int AttackLifePointCost(EffectContext ctx, FieldMonster attacker) => 0;
 
+    /// <summary>Cards the attacker's controller must send from the top of their Deck to the Graveyard to attack
+    /// (Gravekeeper's Servant); like the Life Point cost, paid before the declaration.</summary>
+    public virtual int AttackDeckCost(EffectContext ctx, FieldMonster attacker) => 0;
+
     /// <summary>
     /// This monster attacks only after its controller Tributes another of their monsters
     /// (Insect Queen, Panther Warrior; native gate 0056B7D0/0056A290).
@@ -158,6 +162,11 @@ public abstract class EffectMonster : MonsterCard
 
     /// <summary>An Equip Card was just attached to this monster (<c>e.SpellTrap</c>).</summary>
     public virtual IEnumerable<EffectStep> OnEquipped(EffectContext ctx, DuelEventView e) => [];
+
+    /// <summary>This monster was attacked and the battle damage has been applied (also when it was Set and just revealed):
+    /// its effect on <see cref="EffectContext.BattleAttacker"/> runs before any battle removal. Not used when the attacker
+    /// itself is destroyed by the battle.</summary>
+    public virtual IEnumerable<EffectStep> OnAttacked(EffectContext ctx) => [];
 
     /// <summary>CPU hint: change this face-up Attack Position card to Defense now for its effect?</summary>
     public virtual bool CpuWantsToChangeToDefense(EffectContext ctx) => false;

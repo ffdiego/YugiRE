@@ -25,10 +25,25 @@ public sealed partial class DemoDuel
         return cost;
     }
 
+    // Cards the attacker's controller sends from the top of the Deck to attack (Gravekeeper's Servant, any face-up owner).
+    private int AttackDeckCost(int side, int slot, Card attacker)
+    {
+        var view = Monster(side, slot, attacker);
+        int cost = 0;
+        for (int owner = 0; owner < 2; owner++)
+        for (int zone = 0; zone < 5; zone++)
+            if (Spells[owner, zone] is Card card && !SpellFaceDown[owner, zone] &&
+                !CardEffectsNegated(card, owner) &&
+                Overrides(card, nameof(CardBehavior.AttackDeckCost)) &&
+                TryCaptureCardTarget(owner, DuelZone.SpellTrap, zone, out var source))
+                cost += CardRegistry.For(card.Id).AttackDeckCost(ActivationContext(card, owner, source), view);
+        return cost;
+    }
+
     private static bool TributesToAttack(Card attacker) => CardRegistry.For(attacker.Id).TributesToAttack;
 
     private bool HasAttackCost(int side, int slot, Card attacker) =>
-        TributesToAttack(attacker) || AttackLifeCost(side, slot, attacker) > 0;
+        TributesToAttack(attacker) || AttackLifeCost(side, slot, attacker) > 0 || AttackDeckCost(side, slot, attacker) > 0;
 
     // Checked before the declaration only: once paid, the attack itself no longer depends on it.
     private bool CanPayAttackCost(int side, int slot, Card attacker)
@@ -63,6 +78,8 @@ public sealed partial class DemoDuel
             }
             int cost = AttackLifeCost(command.Side, slot, attacker);
             if (cost > 0) yield return new LoseLifePoints(command.Side, cost);
+            int mill = AttackDeckCost(command.Side, slot, attacker);
+            if (mill > 0 && DeckCount(command.Side) > 0) yield return new MillDeck(command.Side, Math.Min(mill, DeckCount(command.Side)));
         }
         followups.ScheduleContinuation(start => RunSteps(attacker, Cost().GetEnumerator(),
             () => tributed && TryResolveCardTarget(command.Attacker, out _, out _)

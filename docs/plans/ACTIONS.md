@@ -965,26 +965,44 @@ saída 0 coincide, 1 diverge, 2 entrada inválida, 3 inconclusivo.
   tempo nenhum. Comparar timing exige rodar o mesmo replay no original (Proton, `scripts/proton_capture.sh` + GDB) com carimbo por comando
   no despacho da fila e medir contra a duração de cada gate no App; dependência da fatia de playback.
 
-### `ydr-replay`: 8 replays e os bloqueios por frequência (02/12/2026)
+### `ydr-replay`: 8 replays, o que mudou no Core e os bloqueios (02/12/2026)
 
-Mantenedor copiou 7 replays para `scratch/replays/` (esgota-cartas, esgota-cartas-2, exodia, exodia2, jam, perdi-por-cartas,
-replaycomrelinquishe). Agora o executor aceita replays em que o primeiro lado é o nativo 1 (lado do motor = nativo ^ primeiro), ativação
-face-up de Spell da mão (`activate hand`), entrada na Battle Phase (0x32 → `battle begin`; 0x53 é só o marcador) e ataque. Dentro de um
-bloco de efeito/batalha (da ativação ou do 0x32 até a próxima decisão) os opcodes sem mapa são pulados e contados em `skippedInEffects`;
-fora dele continuam parando a execução. A mão é conferida contra o replay antes de toda colocação ou ativação, nos oito arquivos
-(abertura reconstruída bate em todos). `YDR_TRACE=1` imprime cada linha de console emitida.
+Mantenedor copiou 7 replays para `scratch/replays/`. O executor aceita agora replays em que o primeiro lado é o nativo 1 (lado do motor =
+nativo ^ primeiro; o último argumento do 033 também inverte), ativação face-up de Spell da mão (`activate hand`), entrada na Battle Phase
+(0x32 → `battle begin`; 0x53 é só o marcador) e ataque. Perguntas do motor são respondidas pelo replay: janela de ativação (aceita se o
+registro 0x72 daquela carta vem logo depois, recusa se não vem), escolha de carta da mão/deck/cemitério (id em E6/DF, ou a chave de 8E:
+byte alto = 2×posição no deck serializado+lado nativo, o que distingue cópias), posição de invocação especial (0x70, argumento 3: 1 ataque,
+0x100 defesa) e alvo no campo (a única opção, ou o 0x79 que registra a carta removida). Dentro de um bloco de efeito/batalha os opcodes sem
+mapa são pulados e contados (`skippedInEffects`); fora dele continuam parando a execução. Ignorados (hipóteses, listados no relatório):
+0x0D, 0x50–0x52, 0x02, 0x7F, 0x91, 0x0E, 0xE6, 0x6F, 0x92. `YDR_TRACE=1` mostra cada comando emitido, linhas do motor e efeitos nativos
+pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o replay antes de toda colocação (abertura reconstruída bate nos 8).
 
-| Replay | Chegou em | Parou por |
+**Mudanças no Core achadas por replay (evidência: registros):**
+- Ordem da batalha: o replay tem 031 → 03C → 043 → 07C (chainlink 70–74). O código fazia 043 antes de 03C, contra o contrato A05.8 ("3C antes do
+  dano"); corrigido em `QueuePlainBattleOutcome` e o teste A05.8 agora exige o snapshot antes do LP e o LP antes do 07C final. **A apresentação
+  do App depende dessa ordem e não foi revista: conferir visualmente um ataque com dano e destruição.**
+- O defensor recrutador (Mystic Tomato) também recebe 3C e 07C (chainlink 57–58): a projeção não o exclui mais.
+- 043 com argumento 3 = 0 é Life Points pagos (custo); dano continua 1 (exodia 28, esgota-cartas 12). `DamageCommand.Paid`.
+- Cartas novas: **Wall of Illusion** (1049; gancho `EffectMonster.OnAttacked`, depois do dano e antes da retirada; `EffectContext.BattleAttacker`;
+  exodia 49–59) e **Gravekeeper's Servant** (1063; `CardBehavior.AttackDeckCost`, custo de ataque de descartar do topo do deck).
+
+| Replay | Chegou em (linhas comparadas) | Parou por |
 | --- | --- | --- |
-| chainlink | #49 (ataque) | flip de Mystic Tomato: o motor pede `select-hand`; a escolha está no replay (`E6 1106 …`) |
-| esgota-cartas-2 | #37 | efeito de carta pede `select-flip SIDE SLOT` |
-| replaycomrelinquishe | #21 | `select-hand` na ativação |
-| esgota-cartas, exodia2 | #9 / #29 | Mystical Space Typhoon pergunta o alvo; o alvo está nos registros seguintes |
-| jam, perdi-por-cartas | #23 / #19 | opcode 0x91 (5,0,0) na janela de resposta do turno do oponente (0x0E/0x72 do oponente) |
-| exodia | #65 | **divergência**: `hand[0]` é 1515 no motor e 969 no replay. Antes, o oponente ativou a armadilha 1049 (0x75/0x72) durante o ataque; o replay não tem essa decisão como entrada e o executor não a alimenta, então é provavelmente lacuna do executor, não regra. |
+| chainlink | #149 (27) | **Cyber Jar (1106) sem classe**: o replay mostra a destruição por efeito sem 07C; o motor destrói o defensor em batalha (finding de carta) |
+| esgota-cartas-2 | #68 (9) | o estado diverge antes: Torrential Tribute (0x72 #56, armadilha do oponente em resposta à invocação) não foi ativada, o campo do motor ficou com 2 monstros |
+| esgota-cartas | #164 (29) | Delinquent Duo: o descarte **aleatório** do replay (8E chave 39) difere do sorteio do motor; falta injetar o resultado de sorteio |
+| exodia2 | #151 (30) | mão do motor com uma carta a mais (efeito sem efeito no motor; mesmo tipo da linha acima) |
+| exodia | #65 (11) | depois do Wall of Illusion a mão nativa tem 969 no índice 0 e o motor no 4; 0xC6 (4696) em #60 pode reordenar a mão. Não decodificado |
+| jam, perdi-por-cartas | #25 (5) / #21 (5) | armadilha contínua em Set (DNA Surgery 1145, Solemn Wishes 1305) ativada numa janela aberta depois da compra do oponente (0x91): o motor só oferece janelas por evento da própria carta. Precisa de evidência do gate 00597A00 antes de alargar |
+| replaycomrelinquishe | #76 (15) | mesmo que esgota-cartas: sorteio do Delinquent Duo |
 
-Próximos passos, em ordem: (1) responder escolhas (`select-hand`, `select-flip`, alvo) lendo os registros seguintes (E6/8E/8F);
-(2) decisões do oponente nas janelas de resposta (0x80/0x75/0x91/0x0E); (3) reiterar nos replays até um deles passar o turno 3 inteiro.
+Resumo: até 164 registros e 30 linhas comparadas por replay. A concordância cobre só o que foi comparado; opcodes pulados dentro de blocos
+aparecem como `skippedInEffects` e o resumo imprime o total. Validação: build, 51367 checks, 60/60 duelos do `alpha_smoke.sh` (964 ataques,
+linha de base 962), testes Python de replay/trace.
+
+Próximos passos: (1) injetar sorteios do replay (descarte aleatório, 0x60) no Core; (2) Cyber Jar e demais cartas que o replay nomeia
+(`YDR_TRACE=1` lista os 0x72 pulados); (3) janela de armadilha contínua após compra; (4) 0xC6/ordem da mão; (5) playback no App e tempo
+(o `.ydr` não guarda tempo; exige captura do original com carimbo por comando).
 
 ### Battle Phase só com atacante (02/12/2026)
 

@@ -109,6 +109,8 @@ public sealed record DamageCommand(int Side, int Amount) : DuelCommand(Side)
 {
     public int? AffectedCombatantSlot { get; internal init; }
     internal bool DeferDuelResult { get; init; }
+    /// <summary>Life Points paid as a cost or upkeep (native 043 argument 3 is 0 for these, 1 for damage).</summary>
+    internal bool Paid { get; init; }
     /// <summary>Battle damage (0xB9), and whether it came from a direct attack.</summary>
     internal bool Battle { get; init; }
     internal bool DirectAttack { get; init; }

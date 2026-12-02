@@ -311,14 +311,26 @@ public sealed partial class DemoDuel
         // Native order: the damage number (031) comes first, then the removal snapshot (03C), the Life Points (043)
         // and only then the battle explosion (07C) of the destroyed monster. Probe 90 fixed 043 before 07C; the
         // chainlink replay (records 70-74, side 0 loses a 800-point battle) fixes 03C before 043.
+        // The defender's "attacked" effect (Wall of Illusion) runs after the damage and before any removal; it is
+        // skipped when the attacker itself is destroyed, because its planned removal would be stale.
+        System.Collections.Generic.IEnumerator<EffectStep>? attacked = null;
+        if (!removeA && effect.Length == 0 && CardRegistry.For(b.Card.Id) is EffectMonster reactor &&
+            !FlipEffectsNegated && reactor.OnAttacked(FieldContext(b.Card, e, b.Slot) with { BattleAttacker = Monster(p, a.Slot, a.Card) }) is { } found &&
+            found.GetEnumerator() is { } steps && steps.MoveNext())
+            attacked = Prepend(steps);
         var removals = new List<DuelCommand>();
         if (removeA) removals.Add(new SnapshotBattleRemovalCommand(p, a.Target, 0));
         if (removeB) removals.Add(new SnapshotBattleRemovalCommand(e, b.Target, 1));
-        if (effect.Length == 0) removals.AddRange(damage);
+        if (effect.Length == 0 && attacked is null) removals.AddRange(damage);
         if (removeA) PlanBattleRemoval(a, 0, removals, removeB ? null : b);
         if (removeB) PlanBattleRemoval(b, 1, removals, removeA ? null : a);
-        if (effect.Length == 0)
+        if (effect.Length == 0 && attacked is null)
             queue.EnqueueBatch(removals);
+        else if (attacked is not null)
+        {
+            queue.EnqueueBatch(damage);
+            queue.ScheduleContinuation(_ => RunSteps(b.Card, attacked, () => new(removals)));
+        }
         else
         {
             queue.EnqueueBatch([.. damage, .. effect]);
@@ -327,6 +339,13 @@ public sealed partial class DemoDuel
         queuedBattleRemoved[0]=removeA?a:null;
         queuedBattleRemoved[1]=removeB?b:null;
         return calculation;
+    }
+
+    // Re-yields an enumerator whose first element has already been read.
+    private static System.Collections.Generic.IEnumerator<EffectStep> Prepend(System.Collections.Generic.IEnumerator<EffectStep> started)
+    {
+        IEnumerable<EffectStep> Run() { yield return started.Current; while (started.MoveNext()) yield return started.Current; }
+        return Run().GetEnumerator();
     }
 
     private void PlanBattleRemoval(BattleReservation removed, int role, List<DuelCommand> batch, BattleReservation? survivor)

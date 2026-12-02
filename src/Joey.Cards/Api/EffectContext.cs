@@ -16,6 +16,9 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     /// (<see cref="EquipSelf"/>), when it is still on the field.</summary>
     public FieldMonster? LinkedMonster { get; init; }
 
+    /// <summary>For <see cref="EffectMonster.OnAttacked"/>: the monster that attacked this card.</summary>
+    public FieldMonster? BattleAttacker { get; init; }
+
     /// <summary>This card on the field (FLIP and summon effects), when it is there.</summary>
     public FieldMonster? SelfOnField { get; init; }
 

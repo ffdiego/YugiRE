@@ -62,19 +62,22 @@ public sealed record YdrFile(string Sha256, uint Version, uint Association, uint
     /// <summary>Shuffled main-deck order of both sides, top card first. Static reconstruction of the native
     /// shuffle (CRT rand, seed in the header, <see cref="YdrFile.FirstSide"/> shuffled first); the same rule as
     /// scripts/reconstruct_joey_replay_opening.py. Only the high-mode version 1300 layout is known.</summary>
-    public ushort[][] ReconstructOpening()
+    public ushort[][] ReconstructOpening() => ReconstructOpeningWithKeys().Order;
+
+    /// <summary>The same order plus each card's native key (2 x its position in the serialized main deck, counted from 1,
+    /// plus its native side), which is what 0x8E records carry in their high byte.</summary>
+    public (ushort[][] Order, int[][] Keys) ReconstructOpeningWithKeys()
     {
         if (Version != 1300 || Association > 1 || FirstSide > 1)
             throw new NotSupportedException($"Unsupported replay header (version {Version}, association {Association}, first {FirstSide}).");
-        var order = new[] { Decks[0].Main.ToArray(), Decks[1].Main.ToArray() };
-        if (order.Any(d => d.Length < 5)) throw new NotSupportedException("A main deck has fewer than five cards.");
+        if (Decks.Any(d => d.Main.Length < 5)) throw new NotSupportedException("A main deck has fewer than five cards.");
+        var words = new uint[2][];
+        for (int side = 0; side < 2; side++)
+            words[side] = Decks[side].Main.Select((id, i) => (uint)(2 * (i + 1) + side) << 16 | id).ToArray();
         var rng = new NativeRng(Seed);
         foreach (int side in new[] { (int)FirstSide, 1 - (int)FirstSide })
-        {
-            var words = order[side].Select(id => (uint)id).ToArray();
-            rng.ShuffleHighMode(words);
-            order[side] = words.Select(w => (ushort)w).ToArray();
-        }
-        return order;
+            rng.ShuffleHighMode(words[side]);
+        return (words.Select(w => w.Select(x => (ushort)(x & 0xFFFF)).ToArray()).ToArray(),
+                words.Select(w => w.Select(x => (int)(x >> 16)).ToArray()).ToArray());
     }
 }

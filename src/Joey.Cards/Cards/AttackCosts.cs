@@ -23,3 +23,13 @@ public sealed class Toll : SpellCard
 
     public override int AttackLifePointCost(EffectContext ctx, FieldMonster attacker) => 500;
 }
+
+// "Each time your opponent attacks with a monster, the opponent must send 1 card from the top of his/her Deck
+// to the Graveyard."
+[CardId(1063)]
+public sealed class GravekeepersServant : SpellCard
+{
+    public override bool CanActivate(EffectContext ctx) => true;
+
+    public override int AttackDeckCost(EffectContext ctx, FieldMonster attacker) => attacker.Side == ctx.Owner ? 0 : 1;
+}
