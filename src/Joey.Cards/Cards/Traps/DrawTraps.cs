@@ -13,8 +13,10 @@ public sealed class Appropriate : EventResponseTrap
 
     public override IEnumerable<EffectStep> OnDuelEvent(EffectContext ctx, DuelEventView e)
     {
-        if (OpponentDrewOutsideDrawPhase(ctx, e) && ctx.Board.DeckCount(ctx.Owner) > 0)
-            yield return ctx.Draw(ctx.Owner, Math.Min(2, ctx.Board.DeckCount(ctx.Owner)));
+        // The draw is made even from an empty Deck, and loses the duel: chainlink 686-693 (the original's Deck pile is gone before
+        // the two Appropriate draws and the duel ends on them).
+        if (OpponentDrewOutsideDrawPhase(ctx, e))
+            yield return ctx.Draw(ctx.Owner, 2);
     }
 
     private static bool OpponentDrewOutsideDrawPhase(EffectContext ctx, DuelEventView e) =>

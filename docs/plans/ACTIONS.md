@@ -989,7 +989,7 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 
 | Replay | Chegou em (linhas comparadas) | Parou por |
 | --- | --- | --- |
-| chainlink | #693 de 694 (139) | só falta o fim: os dois Appropriate do lado 0 (#686–687) compram em #691–692 e a segunda compra esvazia o deck (`004`); o deck do lado 0 já está vazio no motor (1 carta no original), então o motor não compra |
+| chainlink | #692 de 694 (139) | só falta o fim: o original grava duas compras `061` dos dois Appropriate (#686–687) e termina em `004`; o motor perde na primeira compra com deck vazio e não emite a segunda linha |
 | exodia2 | #630 (117) | o original destrói em batalha onde o motor causa 100 de dano (posição ainda divergente) |
 | esgota-cartas | #546 (92) | inconclusivo: embaralhada de deck por efeito sem semente achada |
 | perdi-por-cartas | #115 (23) | mão do motor sem a carta 531 que o replay põe no índice 2 |
@@ -1003,6 +1003,8 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 **Parasite Paracide e Drill Bug (jam, #842 a #1092).** A carta entra no topo do deck do oponente antes da embaralhada com a semente gravada (só assim o jam a compra em #841); só age quando quem a compra não é o dono original (Drill Bug a coloca no próprio deck e a compra em #680 não dispara nada); sem zona livre ou com invocações travadas (Jam Breeding Machine) ela vai da mão ao cemitério (`072`, `04D`, `079`) e o dano de 1000 não gera `043` (`Damage.Unlogged`). A compra da fase de compra agora oferece o efeito (`OfferDrawnCardEffect` em `TurnDrawCommand`). Drill Bug embaralha o deck inteiro com a Paracide dentro e só depois a leva ao topo.
 
 **Jam fecha em Match.** Cold Wave (1312) entrou (`LockSpellTrapsUntilNextDrawPhase`: trava Set e ativação de Spell/Trap até a próxima Draw Phase de quem a jogou; o original grava `086` dos dois lados e `087` ao levantar), o seletor de alvo de campo passou a preferir o primeiro 079 do replay e não a primeira opção, e a compra com deck vazio mantém a palavra `061` (o replay a grava seguida de `004`).
+
+**Chainlink no original (playback com screenshots, 2026-12-02).** A contagem do deck aparece sob a pilha no canto superior esquerdo (oponente) e inferior direito (jogador). No fim do chainlink a pilha do lado 0 já sumiu antes das compras do Appropriate: o deck dele estava vazio no original também, e a "carta faltando" era só o motor pular a compra. O Appropriate agora compra 2 mesmo com deck vazio (e perde o duelo), como o original.
 
 DNA Surgery: o mantenedor informa que o jogo tem um seletor de Tipo real, com ícones de Tipo; fica para depois.
 
