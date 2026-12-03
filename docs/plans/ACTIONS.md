@@ -991,7 +991,7 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 | --- | --- | --- |
 | chainlink | **Match 694/694** (143 linhas) | o Appropriate compra 2 do deck vazio: as duas compras `061` são gravadas antes do duelo acabar |
 | exodia2 | **Match 1065/1065** (193 linhas) | quarto replay completo; o Kuriboh da mão cancela o dano de batalha |
-| esgota-cartas | #546 (92) | inconclusivo: embaralhada de deck por efeito sem semente achada |
+| esgota-cartas | #546 (92), inconclusivo | Tornado Bird (#353–376): o original escolhe os dois alvos (`008` ×2) na declaração do FLIP, antes da janela de resposta; a Chain Destruction então tira um deles (só um volta, um único `0C6`). O motor escolhe os alvos na resolução e devolve os dois. Escolher na declaração exige que a pergunta de alvo de um FLIP (escolha legada) termine antes de a janela abrir: tentei agendar as escolhas iniciais antes de `OfferRaisedEvents`, mas a escolha legada não bloqueia a fila e os comandos da resposta foram rejeitados; revertido |
 | perdi-por-cartas | **Match 1179/1179** (221 linhas) | segundo replay completo (o fim é o `004` da compra com deck vazio) |
 | replaycomrelinquishe | #598 (110) | The Fiend Megacyber (1350): implementada como Normal Summon sem tributo (`MonsterCard.SummonsWithoutTribute`); o original a registra como invocação especial (`E6 carta,0,5` + `070` + `092`, sem CE), então o runner ainda para nessa linha |
 | esgota-cartas-2 | **Match 601/601** (106 linhas) | sexto replay completo |

@@ -291,13 +291,16 @@ public static class YdrReplayRunner
                         {
                             // 079 records the card removed from the field: raw side, then slot (0-4 monster, 5-9 Spell/Trap, 10 field).
                             // 083 records a control change: source as slot*256 + native side (Change of Heart).
-                            var removed = Lookahead().Where(x => x.Op == 0x95 && x.A < 5).Select(x => $"{x.Side ^ first} {x.A}") // 095: the Tribute offered
-                                .Concat(Lookahead().Where(x => x.Op == 0x79).Select(x =>
-                                    $"{x.Side ^ first} " + (x.A < 5 ? $"{x.A}" : x.A < 10 ? $"st {x.A - 5}" : "field")))
-                                .Concat(Lookahead().Where(x => x.Op == 0x83 && x.A >> 8 < 5 && (x.A & 0xFF) < 2).Select(x => $"{(x.A & 0xFF) ^ first} {x.A >> 8}"))
+                            var removed = Lookahead().Select(x => x.Op switch
+                            {
+                                0x95 when x.A < 5 => $"{x.Side ^ first} {x.A}", // 095: the Tribute offered
+                                0x79 => $"{x.Side ^ first} " + (x.A < 5 ? $"{x.A}" : x.A < 10 ? $"st {x.A - 5}" : "field"),
+                                0x83 when x.A >> 8 < 5 && (x.A & 0xFF) < 2 => $"{(x.A & 0xFF) ^ first} {x.A >> 8}",
                                 // 008 (side, slot*256 + kind): the card a FLIP or effect picked (kind 0 monster zone, 5 Spell/Trap zone, 10 field)
-                                .Concat(Lookahead().Where(x => x.Op == 0x08 && x.A < 2 && (x.B & 0xFF) is 0 or 5 or 10 && x.B >> 8 < 5)
-                                    .Select(x => $"{x.A ^ first} " + ((x.B & 0xFF) == 0 ? $"{x.B >> 8}" : (x.B & 0xFF) == 5 ? $"st {x.B >> 8}" : "field"))).ToArray();
+                                0x08 when x.A < 2 && (x.B & 0xFF) is 0 or 5 or 10 && x.B >> 8 < 5 =>
+                                    $"{x.A ^ first} " + ((x.B & 0xFF) == 0 ? $"{x.B >> 8}" : (x.B & 0xFF) == 5 ? $"st {x.B >> 8}" : "field"),
+                                _ => null
+                            }).Where(o => o is not null).Select(o => o!).ToArray(); // in record order: the first the replay names, not the first option
                             var match = removed.Where(o => options.Contains(o)).Take(1).ToArray(); // the first removal the replay names, not the first option
                             if (match.Length >= 1) options = [match[0]];
                         }
