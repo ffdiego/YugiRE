@@ -2884,6 +2884,24 @@
       ]
     },
     {
+      "id": "spell.magical-labyrinth",
+      "kind": "Spell",
+      "subtype": "Equip",
+      "mechanics": [
+        "Equip Card with no stat change (EquipmentEffects 651); a Set one is activated with `equip set` (perdi-por-cartas 559-561)"
+      ],
+      "status": "Partial",
+      "resourceIds": [
+        651
+      ],
+      "evidence": [
+        "src/Joey.Cards/Data/EquipmentEffects.cs"
+      ],
+      "limitations": [
+        "The rider (Tribute the equipped Labyrinth Wall to bring Wall Shadow from the Deck) is not implemented, and the equip is not restricted to Labyrinth Wall. Lab script on 2026-12-03."
+      ]
+    },
+    {
       "id": "monster.big-shield-gardna",
       "kind": "Monster",
       "mechanics": [

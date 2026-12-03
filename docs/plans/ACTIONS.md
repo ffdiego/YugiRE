@@ -992,7 +992,7 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 | chainlink | **Match 694/694** (143 linhas) | o Appropriate compra 2 do deck vazio: as duas compras `061` são gravadas antes do duelo acabar |
 | exodia2 | #630 (117) | o original destrói em batalha onde o motor causa 100 de dano (posição ainda divergente) |
 | esgota-cartas | #546 (92) | inconclusivo: embaralhada de deck por efeito sem semente achada |
-| perdi-por-cartas | #458 de 1179 (97), inconclusivo | `079(9,1,2)` (zona 9 = Spell/Trap, mão `Blackland Fire Dragon`…) ainda sem mapeamento no executor |
+| perdi-por-cartas | **Match 1179/1179** (221 linhas) | segundo replay completo (o fim é o `004` da compra com deck vazio) |
 | replaycomrelinquishe | #598 (110) | The Fiend Megacyber (1350): implementada como Normal Summon sem tributo (`MonsterCard.SummonsWithoutTribute`); o original a registra como invocação especial (`E6 carta,0,5` + `070` + `092`, sem CE), então o runner ainda para nessa linha |
 | esgota-cartas-2 | #460 (80) | Morphing Jar #2: o campo do motor mantém o 1163 virado e o slot 1 do original está livre |
 | exodia | #299 (54) | zona de Spell/Trap: o original põe a carta no slot 0 e o motor no 2 |
@@ -1007,6 +1007,8 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 **Chainlink no original (playback com screenshots, 2026-12-02).** A contagem do deck aparece sob a pilha no canto superior esquerdo (oponente) e inferior direito (jogador). No fim do chainlink a pilha do lado 0 já sumiu antes das compras do Appropriate: o deck dele estava vazio no original também, e a "carta faltando" era só o motor pular a compra. O Appropriate agora compra 2 mesmo com deck vazio (e perde o duelo), como o original.
 
 **Perdi-por-cartas, de #115 a #458 (2026-12-03).** Bait Doll volta ao deck do dono e embaralha depois de resolver (`0060` com semente; entra no topo antes do embaralhar, como a Parasite Paracide). Royal Decree e outros Traps simples agora são oferecidos ao outro jogador depois da compra da Draw Phase (#164–166). Big Shield Gardna (1201) troca de posição depois de atacado. Ordem de batalha com efeito do defensor: `03C`, `043`, efeito, `07C`. Sangan: a carta buscada é nomeada pelo `075` seguinte quando nenhum `0E6/0DF/08E` a nomeia.
+
+**Perdi-por-cartas fecha em Match.** Além do acima: as Effects de End Phase de cartas viradas (Swords of Revealing Light se destrói no fim do 3º turno do oponente) rodam antes do descarte de mão cheia (`079` e depois `08E`), Nimble Momonga faz uma pergunta por cópia (uma `072` e uma `070` por cópia), The Shallow Grave: cada `0DF` vale para o lado do seletor, Equip Spell virada (Magical Labyrinth) ativa-se com `equip set`, o `079` de um Equip ligado ao Tributo é ignorado e a ordem `03C`, `043`, efeito, `07C` vale também para o defensor com efeito `OnAttacked`.
 
 DNA Surgery: o mantenedor informa que o jogo tem um seletor de Tipo real, com ícones de Tipo; fica para depois.
 

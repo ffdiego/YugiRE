@@ -5,6 +5,8 @@ public sealed partial class DemoDuel
     private const ushort WickedWormBeast = Joey.Cards.TurnPhaseEffects.WickedWormBeast;
     private bool queuedEndTurn;
     private bool admittingQueuedEndDiscard;
+    /// <summary>The End Phase effects of face-up cards run before the hand-size discard (perdi-por-cartas 839-841: 079 then 08E).</summary>
+    private bool endPhaseEffectsRunning;
     private readonly Queue<CardTarget> queuedEndReturns = new();
     private CardTarget? queuedEndReturn;
 
@@ -99,6 +101,7 @@ public sealed partial class DemoDuel
         if (PhaseEffectCards(command.Side, endPhase: true) is { Count: > 0 } endCards)
         {
             int side = command.Side, turn = command.ExpectedTurn;
+            endPhaseEffectsRunning = true;
             followups.ScheduleContinuation(_ => RunStandbyEffects(new(endCards), endPhase: true,
                 done: () => new([new ContinueEndPhaseCommand(side, turn)])));
         }
@@ -108,6 +111,7 @@ public sealed partial class DemoDuel
 
     private CommandResult ContinueEndPhase(ContinueEndPhaseCommand command, IActionCommandSink followups)
     {
+        endPhaseEffectsRunning = false;
         if (!queuedEndTurn || Phase != DemoPhase.End || command.Side != ActivePlayer || command.ExpectedTurn != Turn)
             return new(CommandOutcome.Skipped, "The End Phase is over.");
         ContinueQueuedEndTurn(followups);

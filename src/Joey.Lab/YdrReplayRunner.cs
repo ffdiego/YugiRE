@@ -63,6 +63,7 @@ public static class YdrReplayRunner
         int answeredDecisions = 0, answeredSelections = 0, inferredDecisions = 0;
         var usedPositions = new HashSet<int>();
         var usedActivations = new HashSet<int>();
+        var moreCopies = new Dictionary<int, int>(); // extra accepted questions of a recruiter, from the 070 records of one effect
         var pendingTributes = new List<int>(); // 057 names a field slot offered as a Tribute; the CE that follows uses them
         var reshuffledAt = new int?[2]; // engine side -> record of the effect that reshuffled its Deck
         bool inEffect = false; // between a face-up activation and the next decision record
@@ -225,6 +226,9 @@ public static class YdrReplayRunner
                     var activations = Lookahead().Where(x => x.Op == 0x72 && (x.Side ^ first) == d.Owner && !usedActivations.Contains(x.Index)).ToList();
                     var activatedIds = activations.Select(x => (int)x.A).ToHashSet();
                     bool yes = activatedIds.Contains(d.Source.Id);
+                    // A same-name recruiter (Nimble Momonga) asks once per copy but the replay records one 072 and one 070 per copy.
+                    if (!yes && d.Kind == EffectDecisionKind.OptionalEffect && moreCopies.TryGetValue(d.Source.Id, out int copiesLeft) && copiesLeft > 0)
+                    { yes = true; moreCopies[d.Source.Id] = copiesLeft - 1; }
                     // The window offers several Set cards (Source is only the first): accept the one the replay activates.
                     string pickArgs = "";
                     if (!yes && d.Kind == EffectDecisionKind.ActivateCard && d.Choices is { Count: > 1 })
@@ -236,7 +240,12 @@ public static class YdrReplayRunner
                     {
                         // Each recorded activation answers one question only (two copies of a trap are two activations).
                         int activatedId = pickArgs.Length > 0 ? duel.Spells[d.Owner, int.Parse(pickArgs.Split(' ')[2])]!.Id : d.Source.Id;
-                        if (activations.FirstOrDefault(x => x.A == activatedId) is { Raw: not 0 } used) usedActivations.Add(used.Index);
+                        if (activations.FirstOrDefault(x => x.A == activatedId) is { Raw: not 0 } used)
+                        {
+                            usedActivations.Add(used.Index);
+                            if (d.Kind == EffectDecisionKind.OptionalEffect)
+                                moreCopies[d.Source.Id] = Math.Max(0, r.Count(x => x.Index > used.Index && x.Index <= used.Index + 10 && x.Op == 0x70) - 1);
+                        }
                     }
                     if (yes) randomArmed = true; // a trap's own random pick (Lightforce Sword) reads the 8E that follows
                     var answer = session.Execute($"decision {d.Id} {(yes ? "accept" : "decline")}{(yes ? pickArgs : "")}");
@@ -307,7 +316,9 @@ public static class YdrReplayRunner
                         .Select(p => (Index: int.Parse(p[0]), Id: int.Parse(p[1]))).ToArray();
                     // E6/DF carry the card id. 8E carries a card key in its high byte: ordinal*2+owner, ordinal being the card's position
                     // in the serialized main deck before the shuffle (see reconstruct_joey_replay_opening.py), so its id is read from there.
-                    var named = Lookahead().SelectMany(x => x.Op is 0xE6 or 0xDF ? new[] { (int)x.A }
+                    // A DF (card moved from a pile) belongs to the chooser's own side (The Shallow Grave: each player picks one).
+                    int? chooserSide = System.Text.RegularExpressions.Regex.Match(session.Execute("choices").Message, @"Chooser \d+: side (\d)") is { Success: true } sideMatch ? int.Parse(sideMatch.Groups[1].Value) : null;
+                    var named = Lookahead().Where(x => x.Op != 0xDF || chooserSide is null || (x.Side ^ first) == chooserSide).SelectMany(x => x.Op is 0xE6 or 0xDF ? new[] { (int)x.A }
                         : x.Op == 0x8E && KeyedResource(x.A) is { } keyed ? new[] { keyed } : []).ToArray();
                     var pick = listing.Where(c => named.Contains(c.Id)).Select(c => ((int Index, int Id)?)c).FirstOrDefault();
                     // Fallback: a card the replay shows (075) soon after names a search pick that no 0E6/0DF/08E does (Sangan, perdi-por-cartas 375-378).
@@ -398,7 +409,7 @@ public static class YdrReplayRunner
             if (settle && !Settle(rec.Index)) return false;
             if (own) expected.Add((rec, [rec.Raw, rec.A, rec.B, rec.C]));
             decisions++;
-            if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"#{rec.Index} {rec} -> {line}  [hand k/e {handKeys[0].Count}/{duel.HandFor(0).Count} {handKeys[1].Count}/{duel.HandFor(1).Count}, deck k/e {deckKeys[0].Count}/{duel.DeckCount(0)} {deckKeys[1].Count}/{duel.DeckCount(1)}]");
+            if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"#{rec.Index} {rec} -> {line}  [hand k/e {handKeys[0].Count}/{duel.HandFor(0).Count} {handKeys[1].Count}/{duel.HandFor(1).Count}, deck k/e {deckKeys[0].Count}/{duel.DeckCount(0)} {deckKeys[1].Count}/{duel.DeckCount(1)}] turn {duel.Turn} spells1=[{string.Join(",", Enumerable.Range(0,5).Select(z => duel.Spells[1,z]?.Id.ToString() ?? "-"))}]");
             if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1" && line.StartsWith("attack", StringComparison.Ordinal))
                 Console.Error.WriteLine($"   field before attack: s0=[{string.Join(",", Enumerable.Range(0,5).Select(z => duel.Monsters[0,z] is { } a0 ? a0.Id + (duel.MonsterFaceDown[0,z] ? "f" : "") + (duel.DefensePosition[0,z] ? "d" : "a") : "-"))}] s1=[{string.Join(",", Enumerable.Range(0,5).Select(z => duel.Monsters[1,z] is { } a1 ? a1.Id + (duel.MonsterFaceDown[1,z] ? "f" : "") + (duel.DefensePosition[1,z] ? "d" : "a") : "-"))}]");
             var result = session.Execute(line);
@@ -532,14 +543,22 @@ public static class YdrReplayRunner
                     int actSlot = Enumerable.Range(0, 5).FirstOrDefault(z => duel.Spells[actSide, z]?.Id == rec.A && duel.SpellFaceDown[actSide, z], -1);
                     if (actSide != duel.ActivePlayer || actSlot < 0) { if (inEffect) continue; stop = $"Activation {rec} of a Set card: no face-down {rec.A} on side {actSide}'s field."; goto done; }
                     inEffect = true;
+                    // A Set Equip Spell (Magical Labyrinth, perdi-por-cartas 559-561): 008 names the monster it goes on.
+                    if (byId.TryGetValue(rec.A, out var setEquip) && setEquip.Description.Contains("equip", StringComparison.OrdinalIgnoreCase) &&
+                        Lookahead(4).Where(x => x.Op == 0x08 && x.A < 2 && (x.B & 0xFF) == 0 && x.B >> 8 < 5).Cast<YdrRecord?>().FirstOrDefault() is { } setAim)
+                    {
+                        if (!Issue(rec, $"equip set {actSlot} {setAim.A ^ first} {setAim.B >> 8}")) goto done;
+                        continue;
+                    }
                     if (!Issue(rec, $"activate set {actSlot}")) goto done;
                     continue;
                 }
                 case 0x11 when rec.A == 0 && rec.B == 0 && rec.C == 0 && cursor > 0 && r[cursor - 1].Op == 0x79: continue; // follows the replaced Field Spell's removal
-                case 0x04 when rec.Index == r[^1].Index && rec.A == 0 && rec.B == 0 && rec.C == 0:
+                case 0x04 when rec.Index == r[^1].Index && rec.A <= 1 && rec.B == 0 && rec.C == 0:
                     // The last record: the duel is over (the side bit names the loser or the winner; not decoded yet).
                     if (!duel.GameOver) { divergence = new(rec.Index, "duel-end", rec.ToString(), $"the engine's duel goes on (LP {duel.Life[0]}/{duel.Life[1]}, decks {duel.DeckCount(0)}/{duel.DeckCount(1)})"); goto done; }
                     continue;
+                case 0x79 when rec.A is >= 5 and < 10 && rec.B == 1 && rec.C == 2 && cursor > 0 && r[cursor - 1].Op is 0x95 or 0x79: continue; // an Equip Card linked to a Tribute is destroyed with it; the engine does it itself
                 case 0x79 when rec.A == 10 && rec.B == 1 && rec.C == 2: continue; // the Field Spell zone (10) replaced by a new Field Spell: the engine sends the old one itself
                 case 0x79 when cursor > 0 && r[cursor - 1].Op == 0x1F: continue; // a checked card of the hand destroyed (Crush Card): zone code 11
                 case 0x72 when (rec.B & 0xFF) == 0x1F && rec.C == 0: inEffect = true; continue; // a drawn card acts (Parasite Paracide: 072, 04D, 079); the engine ran it with the draw
