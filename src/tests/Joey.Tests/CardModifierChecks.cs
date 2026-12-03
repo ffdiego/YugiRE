@@ -98,5 +98,19 @@ internal static class CardModifierChecks
         TurnFixture.Advance(duel);
         check(duel.CanChangePosition(0) && duel.Modifiers(nextActive).Count == 1,
             "Modifiers: an expired lock no longer applies");
+
+        // A stat change "until the end of the opponent's next turn" survives the owner's End Phase and ends with the next one.
+        var span = DemoDuel.FromPartialObservation(0, [], Slots(Monster(30)), Slots(), 8000,
+            side0Deck: Enumerable.Repeat(Monster(32), 5).ToArray(), side1Deck: Enumerable.Repeat(Monster(33), 5).ToArray());
+        var spanQueue = span.Actions;
+        spanQueue.Enqueue(new ApplyStatChangeCommand(0, Capture(span, 0, 0), 300, 0, false, ThroughTurn: span.Turn + 1), ActionOrigin.Test);
+        Drain(spanQueue);
+        bool boosted = span.AttackValue(0, 0) == 1300;
+        span.TryQueueEndTurn(out _, ActionOrigin.Test); Drain(spanQueue);
+        bool survivesOwnEnd = span.AttackValue(0, 0) == 1300;
+        span.TryQueueTurnDraw(out _, ActionOrigin.Test); Drain(spanQueue);
+        span.TryQueueEndTurn(out _, ActionOrigin.Test); Drain(spanQueue);
+        check(boosted && survivesOwnEnd && span.AttackValue(0, 0) == 1000,
+            "Modifiers: a stat change through the opponent's next turn lasts across the owner's End Phase and expires after it");
     }
 }

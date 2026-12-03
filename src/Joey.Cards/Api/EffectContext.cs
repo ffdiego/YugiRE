@@ -179,6 +179,9 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public EffectStep TakeControlUntilEndOfTurn(FieldMonster monster) => new TakeControlUntilEndOfTurn(monster, Owner);
     public EffectStep GiveControl(FieldMonster monster, int side) => new GiveControl(monster, side);
     public EffectStep DestroyAtEndOfTurn(FieldMonster monster) => new DestroyAtEndOfTurn(monster);
+    /// <summary>ATK/DEF change that lasts through the End Phase of the next turn ("until the end of your opponent's next turn").</summary>
+    public EffectStep ChangeStatsThroughNextTurn(FieldMonster monster, int attack, int defense = 0) =>
+        new ChangeStats(monster, attack, defense, UntilEndOfTurn: false) { UntilEndOfOpponentNextTurn = true };
     public EffectStep ChangeStats(FieldMonster monster, int attack, int defense = 0, bool untilEndOfTurn = true) =>
         new ChangeStats(monster, attack, defense, untilEndOfTurn);
 }

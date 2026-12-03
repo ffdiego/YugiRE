@@ -718,7 +718,8 @@ public sealed partial class DemoDuel
                     ? [new ReturnToDeckCommand(back.Card.Side, handCard)] : [];
             case ChangeStats stats:
                 return TryCaptureCardTarget(stats.Monster.Side, DuelZone.Monster, stats.Monster.Slot, out var statTarget)
-                    ? [new ApplyStatChangeCommand(stats.Monster.Side, statTarget, stats.Attack, stats.Defense, stats.UntilEndOfTurn)]
+                    ? [new ApplyStatChangeCommand(stats.Monster.Side, statTarget, stats.Attack, stats.Defense, stats.UntilEndOfTurn,
+                        stats.UntilEndOfOpponentNextTurn ? Turn + 1 : null)]
                     : [];
             case FlipFaceUpAttack reveal:
                 return TryCaptureCardTarget(reveal.Monster.Side, DuelZone.Monster, reveal.Monster.Slot, out var hidden)
@@ -1366,7 +1367,7 @@ public sealed partial class DemoDuel
     {
         if (!TryResolveCardTarget(command.Target, out _, out var monster))
             return new(CommandOutcome.Skipped, "The monster is no longer on the field.");
-        AddStat(monster, command.Attack, command.Defense, command.UntilEndOfTurn);
+        AddStat(monster, command.Attack, command.Defense, command.UntilEndOfTurn, command.ThroughTurn);
         return new(CommandOutcome.Applied);
     }
 

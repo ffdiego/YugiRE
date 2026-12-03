@@ -237,7 +237,7 @@ internal sealed record TributeCommand(int Side, CardTarget Target) : DuelCommand
     public RemovalCause Cause { get; internal init; } = RemovalCause.Tribute;
 }
 internal sealed record FinishNormalPlacementCommand(int Side, CardTarget Target, bool FaceDown) : DuelCommand(Side);
-internal sealed record ApplyStatChangeCommand(int Side, CardTarget Target, int Attack, int Defense, bool UntilEndOfTurn) : DuelCommand(Side);
+internal sealed record ApplyStatChangeCommand(int Side, CardTarget Target, int Attack, int Defense, bool UntilEndOfTurn, int? ThroughTurn = null) : DuelCommand(Side);
 /// <summary>
 /// The Set card a player picked in an "activate a card?" window turns face-up as
 /// an activation (presentation only); paying and its steps follow as commands.

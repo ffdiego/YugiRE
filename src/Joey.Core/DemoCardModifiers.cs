@@ -22,7 +22,11 @@ public sealed record HalvedAttackModifier(Card From) : CardModifier
 }
 
 /// <summary>ATK/DEF change, either until the end of the turn or while on the field.</summary>
-public sealed record StatModifier(int Attack, int Defense, bool UntilEndOfTurn) : CardModifier;
+public sealed record StatModifier(int Attack, int Defense, bool UntilEndOfTurn) : CardModifier
+{
+    /// <summary>The change lasts through the End Phase of this turn number (e.g. the opponent's next turn).</summary>
+    public int? ThroughTurn { get; init; }
+}
 
 /// <summary>The Monster Type the controller chose for this card's rule (DNA Surgery).</summary>
 public sealed record ChosenTypeModifier(int Type) : CardModifier;
@@ -82,8 +86,8 @@ public sealed partial class DemoDuel
         list.Add(modifier);
     }
 
-    internal void AddStat(Card target, int attack, int defense, bool untilEndOfTurn) =>
-        AddModifier(target, new StatModifier(attack, defense, untilEndOfTurn));
+    internal void AddStat(Card target, int attack, int defense, bool untilEndOfTurn, int? throughTurn = null) =>
+        AddModifier(target, new StatModifier(attack, defense, untilEndOfTurn) { ThroughTurn = throughTurn });
 
     /// <summary>Replace any modifier of the same type on the target.</summary>
     internal void SetModifier<T>(Card target, T modifier) where T : CardModifier
@@ -99,7 +103,8 @@ public sealed partial class DemoDuel
         RemoveModifiers(modifier => ReferenceEquals(modifier.Source, departing));
     }
 
-    private void ExpireTurnModifiers() => RemoveModifiers(modifier => modifier is StatModifier { UntilEndOfTurn: true });
+    private void ExpireTurnModifiers() => RemoveModifiers(modifier =>
+        modifier is StatModifier { UntilEndOfTurn: true } || modifier is StatModifier { ThroughTurn: int through } && through <= Turn);
 
     private void RemoveModifiers(Predicate<CardModifier> match, Card? only = null)
     {

@@ -353,7 +353,12 @@ public sealed record SimultaneousDamage(int FirstSide, int FirstAmount, int Seco
 public sealed record LoseLifePoints(int Side, int Amount) : EffectStep;
 
 /// <summary>Change a monster's ATK/DEF, until the end of the turn or while it stays on the field.</summary>
-public sealed record ChangeStats(FieldMonster Monster, int Attack, int Defense, bool UntilEndOfTurn) : EffectStep;
+public sealed record ChangeStats(FieldMonster Monster, int Attack, int Defense, bool UntilEndOfTurn) : EffectStep
+{
+    /// <summary>Lasts through the End Phase of the next turn (the opponent's, when used in the owner's turn);
+    /// <see cref="UntilEndOfTurn"/> must be false.</summary>
+    public bool UntilEndOfOpponentNextTurn { get; init; }
+}
 
 /// <summary>Switch a face-up monster between Attack and Defense Position.</summary>
 public sealed record ChangePosition(FieldMonster Monster) : EffectStep
