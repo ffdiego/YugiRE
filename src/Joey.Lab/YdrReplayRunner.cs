@@ -32,6 +32,7 @@ public static class YdrReplayRunner
         [0x52] = "Main Phase 1 marker (hypothesis)",
         [0x02] = "end-of-turn cleanup preceding 03 (hypothesis)",
         [0x88] = "marker of a face-up card's automatic trigger (5,1,1 / 5,0,0 before its 072 payout: Solemn Wishes) or of a Type menu (DNA Surgery) (hypothesis)",
+        [0xA5] = "token summon detail record after E6 (Slime Token of Jam Breeding Machine) (hypothesis)",
         [0x0C] = "marker seen around battle and effect windows, with a small count (hypothesis)",
         [0xC6] = "hand shuffle: its seed is fed to the engine's own hand shuffle (the engine must shuffle where the original did)",
         [0x60] = "Deck shuffle: seed fed to the engine's Deck shuffle",
@@ -433,6 +434,15 @@ public static class YdrReplayRunner
                     randomArmed = true;
                     // Spiritualism and Remove Trap still take their target on the command line: 008 (side, zone 5-9) follows the 072.
                     string targetArgs = "";
+                    // An Equip Spell takes its monster with `equip hand INDEX SIDE SLOT`: 008 (side, slot*256) after the 072 names it.
+                    if (byId.TryGetValue(rec.A, out var equipCandidate) && equipCandidate.Description.Contains("equip", StringComparison.OrdinalIgnoreCase) &&
+                        Lookahead(4).Where(x => x.Op == 0x08 && x.A < 2 && (x.B & 0xFF) == 0 && x.B >> 8 < 5).Cast<YdrRecord?>().FirstOrDefault() is { } equipAim)
+                    {
+                        randomArmed = false;
+                        inEffect = true;
+                        if (!Issue(rec, $"equip hand {rec.B & 0xFF} {equipAim.A ^ first} {equipAim.B >> 8}")) goto done;
+                        continue;
+                    }
                     if (rec.A is 1539 or 1004 && Lookahead(8).Where(x => x.Op == 0x08 && x.A < 2 && x.B is >= 5 and < 10).Cast<YdrRecord?>().FirstOrDefault() is { } aim)
                         targetArgs = $" {aim.A ^ first} spell {aim.B - 5}";
                     bool activated = Issue(rec, $"activate hand {rec.B & 0xFF}{targetArgs}");
@@ -508,7 +518,7 @@ public static class YdrReplayRunner
                 }
                 // 091 + 0E (yes) + 072 that no engine question asked for: the player activates a Set card of their own in the Main Phase
                 // (Crush Card after a Special Summon). The engine's own command is `activate set SLOT`.
-                case 0x72 when !usedActivations.Contains(rec.Index) && cursor >= 2 && r[cursor - 2].Op == 0x91 && r[cursor - 1].Op == 0x0E && duel.Phase == DemoPhase.Main:
+                case 0x72 when !usedActivations.Contains(rec.Index) && cursor >= 3 && Enumerable.Range(2, Math.Min(3, cursor - 1)).Any(k => r[cursor - k].Op == 0x91) && Enumerable.Range(1, Math.Min(3, cursor)).Any(k => r[cursor - k].Op == 0x0E) && duel.Phase == DemoPhase.Main:
                 {
                     int actSide = rec.Side ^ first;
                     int actSlot = Enumerable.Range(0, 5).FirstOrDefault(z => duel.Spells[actSide, z]?.Id == rec.A && duel.SpellFaceDown[actSide, z], -1);
@@ -518,7 +528,7 @@ public static class YdrReplayRunner
                     continue;
                 }
                 case 0x79 when cursor > 0 && r[cursor - 1].Op == 0x1F: continue; // a checked card of the hand destroyed (Crush Card): zone code 11
-                case 0x72 when rec.B == 1 && rec.C == 0: continue; // a continuous monster effect announced on arrival (Jinzo): not an activation
+                case 0x72 when rec.B < 100 && rec.C == 0: continue; // a continuous monster effect announced on arrival (Jinzo): not an activation
                 case 0x72 when cursor > 0 && r[cursor - 1].Op == 0x88: continue; // the automatic payout of a face-up card; the engine runs its own
                 case 0x8E when usedRandomKeys.Contains(rec.Index): continue; // the card an answer above already used
                 case 0x57 when rec.B == 0 && rec.C == 0 && rec.A < 5: pendingTributes.Add(rec.A); continue;

@@ -996,7 +996,9 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 | replaycomrelinquishe | #598 (110) | The Fiend Megacyber (1350, sem classe): `E6 carta,0,5` + `070` + `092` sem CE, invocação da mão sem tributo quando o oponente tem 2 ou mais monstros a mais (o original a registra como invocação especial) |
 | esgota-cartas-2 | #460 (80) | Morphing Jar #2: o campo do motor mantém o 1163 virado e o slot 1 do original está livre |
 | exodia | #299 (54) | zona de Spell/Trap: o original põe a carta no slot 0 e o motor no 2 |
-| jam | #120 (32) | Spell 1450 da mão sem classe migrada (DNA Surgery, Paracide e Drill Bug já feitas) |
+| jam | #364 (78) | `set` da Penguin Soldier no slot 1 rejeitado: o slot está ocupado por uma ficha no motor e livre no original (slot das fichas da Jam Breeding Machine). Mage Power é Equip: `equip hand` com o alvo do 0x08 |
+
+DNA Surgery: o mantenedor informa que o jogo tem um seletor de Tipo real, com ícones de Tipo; fica para depois.
 
 **Crush Card no original (screenshots do playback, relinquished 268 e 282):** cada carta checada da mão do oponente aparece face-up, ampliada e com moldura, uma por vez, com o texto no painel esquerdo (a Change of Heart na ativação; a Witch of the Black Forest na compra). O motor agora emite `RevealHandCardCommand` por carta (a de ativação, na ordem da mão, e a de cada compra vigiada) e o evento `HandCardRevealed(lado, índice, carta)`; **o App ainda não anima a revelação**.
 
