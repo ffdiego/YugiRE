@@ -132,6 +132,10 @@ public class MonsterCard : CardBehavior
     /// <summary>It cannot be offered as a Tribute for a Tribute Summon (Sheep and Kuriboh Tokens).</summary>
     public virtual bool CannotBeTributedForSummon => false;
 
+    /// <summary>The monster may be Normal Summoned without Tributes right now (The Fiend Megacyber: the opponent has 2 or more
+    /// monsters than you).</summary>
+    public virtual bool SummonsWithoutTribute(EffectContext ctx) => false;
+
     /// <summary>The token this monster Special Summons in the End Phase after it destroys a monster in
     /// battle, while it stays face-up and its controller has a free zone (Insect Queen).</summary>
     public virtual ushort? EndPhaseTokenAfterBattleWin => null;

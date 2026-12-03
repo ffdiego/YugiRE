@@ -2884,6 +2884,24 @@
       ]
     },
     {
+      "id": "monster.the-fiend-megacyber",
+      "kind": "Monster",
+      "mechanics": [
+        "Normal Summon without Tributes while the opponent controls at least two more monsters than its controller (MonsterCard.SummonsWithoutTribute)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1350
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/TheFiendMegacyber.cs",
+        "src/Joey.Core/Demo.cs"
+      ],
+      "limitations": [
+        "The original logs this summon as a Special Summon (E6 c=5) without the usual CE row; the engine emits a Normal Summon. Replay replaycomrelinquishe still diverges by that extra row. Lab script on 2026-12-02."
+      ]
+    },
+    {
       "id": "trap.imperial-order",
       "kind": "Trap",
       "subtype": "Continuous",

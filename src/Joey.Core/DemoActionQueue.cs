@@ -199,7 +199,7 @@ public sealed partial class DemoDuel
         if (special) faceDown = false;
         int side = ActivePlayer;
         int[] slots = tributeZones?.ToArray() ?? [];
-        if (zone is < 0 or >= 5 || slots.Length != NormalTributes(Hand[index]) ||
+        if (zone is < 0 or >= 5 || slots.Length != NormalTributesFor(side, Hand[index]) ||
             slots.Distinct().Count() != slots.Length ||
             (Monsters[side, zone] is not null && !slots.Contains(zone)) || ZoneBlocked(side, zone)) return false;
         var targets = new List<CardTarget>();
@@ -1150,7 +1150,7 @@ public sealed partial class DemoDuel
                 return new(CommandOutcome.Skipped, "Hand occurrence gone.");
             var targets = Tributes(prepare);
             if (!(prepare.Special ? CanPlaceSpecial(prepare, card) : CanPlace(prepare.Side, card)) ||
-                targets.Length != NormalTributes(card) ||
+                targets.Length != duel.NormalTributesFor(prepare.Side, card) ||
                 targets.Distinct().Count() != targets.Length)
                 return new(CommandOutcome.Rejected, "Illegal normal placement or tribute count.");
             var slots = new List<int>();
@@ -1217,7 +1217,7 @@ public sealed partial class DemoDuel
                 throw new InvalidOperationException("Reserved normal placement does not match paid costs.");
             if (!duel.TryResolveCardTarget(source, out int index, out var card) ||
                 !CanPlace(source.Side, card) || duel.Monsters[source.Side, slot] is not null || duel.ZoneBlocked(source.Side, slot) ||
-                NormalTributes(card) != paidTributes.Count)
+                duel.NormalTributesFor(source.Side, card) != paidTributes.Count)
             {
                 if (placement is not null)
                     throw new InvalidOperationException("Reserved normal placement invalidated after admission.");

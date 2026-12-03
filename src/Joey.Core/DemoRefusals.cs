@@ -72,7 +72,7 @@ public sealed partial class DemoDuel
         if (summoned) return RefusalReason.NormalSummonUsed;
         if (SummonsLocked(ActivePlayer)) return RefusalReason.SummonBlockedByEffect;
         if (HasInsufficientNormalSummonTributes(index)) return RefusalReason.TributeRequired;
-        if (NormalTributes(Hand[index]) == 0 && FirstFreeMonsterZone() < 0) return RefusalReason.MonsterZoneFull;
+        if (NormalTributesFor(ActivePlayer, Hand[index]) == 0 && FirstFreeMonsterZone() < 0) return RefusalReason.MonsterZoneFull;
         return RefusalReason.None;
     }
 

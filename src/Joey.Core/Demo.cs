@@ -368,6 +368,11 @@ public sealed partial class DemoDuel
         CheckExodia(1);
     }
     public static int NormalTributes(Card card) => card.Level <= 4 ? 0 : card.Level <= 6 ? 1 : 2;
+
+    /// <summary>The Tributes <paramref name="side"/> must offer for this card now: a card may waive them (The Fiend Megacyber).</summary>
+    internal int NormalTributesFor(int side, Card card) =>
+        NormalTributes(card) > 0 && card.IsMonster && CardRegistry.For(card.Id) is MonsterCard monster &&
+        monster.SummonsWithoutTribute(ActivationContext(card, side)) ? 0 : NormalTributes(card);
     private bool CanAttemptNormalSummon(int index) => !ActionsBlocked && Phase == DemoPhase.Main &&
         !SummonsLocked(ActivePlayer) && index >= 0 && index < Hand.Count && Hand[index].IsMonster &&
         (SummonsAsSpecial(index) || !summoned && !NormalSummonRules.RequiresSpecialSummon(Hand[index]));
@@ -386,13 +391,13 @@ public sealed partial class DemoDuel
         Enumerable.Range(0, 5).Count(z => CanTributeForSummon(ActivePlayer, z));
 
     public bool CanSummonFromHand(int index) => CanAttemptNormalSummon(index) &&
-        AvailableNormalTributes() >= NormalTributes(Hand[index]) &&
-        (NormalTributes(Hand[index]) > 0 || FirstFreeMonsterZone() >= 0);
+        AvailableNormalTributes() >= NormalTributesFor(ActivePlayer, Hand[index]) &&
+        (NormalTributesFor(ActivePlayer, Hand[index]) > 0 || FirstFreeMonsterZone() >= 0);
 
     // Read-only reason from the same normal-placement eligibility checks.
     // Does not admit a command or duplicate the summon rule in presentation.
     public bool HasInsufficientNormalSummonTributes(int index) =>
-        CanAttemptNormalSummon(index) && AvailableNormalTributes() < NormalTributes(Hand[index]);
+        CanAttemptNormalSummon(index) && AvailableNormalTributes() < NormalTributesFor(ActivePlayer, Hand[index]);
     /// <summary>Inherent Special Summon: P252 cost only. This does not grant
     /// the delayed Equip/control effect or model summon negation chains.</summary>
     public bool CanSpecialSummonByGraveyardBanish(int handIndex) =>
