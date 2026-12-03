@@ -1,0 +1,167 @@
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+BYTES 005dad68 count=64 60 F9 43 00 80 30 40 00 80 FB 43 00 E0 FC 43 00 40 81 48 00 40 E1 43 00 E0 81 48 00 60 FB 43 00 F0 FA 43 00 A0 FA 43 00 F0 81 44 00 F0 81 44 00 50 83 48 00 C0 84 48 00 A0 30 44 00 50 30 44 00
+BYTES 005dacc4 count=64 D0 E4 43 00 30 C0 41 00 50 C0 41 00 B0 E5 43 00 90 C0 41 00 C0 E9 43 00 B0 C0 41 00 B0 C0 41 00 C0 C0 41 00 90 C1 41 00 F0 81 44 00 F0 E5 43 00 80 E7 43 00 00 F5 43 00 80 30 40 00 30 F6 43 00
+INS 0043f880 PUSH -0x1
+INS 0043f882 PUSH 0x5d1e03
+INS 0043f887 MOV EAX,FS:[0x0]
+INS 0043f88d PUSH EAX
+INS 0043f88e MOV dword ptr FS:[0x0],ESP
+INS 0043f895 SUB ESP,0x14
+INS 0043f898 PUSH EBX
+INS 0043f899 PUSH EBP
+INS 0043f89a MOV EBX,ECX
+INS 0043f89c PUSH ESI
+INS 0043f89d PUSH EDI
+INS 0043f89e MOV dword ptr [ESP + 0x10],EBX
+INS 0043f8a2 LEA ESI,[EBX + 0x4]
+INS 0043f8a5 XOR EBP,EBP
+INS 0043f8a7 MOV dword ptr [ESP + 0x2c],EBP
+INS 0043f8ab MOV dword ptr [ESI + 0x4],EBP
+INS 0043f8ae MOV dword ptr [ESI],0x5da9f0
+INS 0043f8b4 MOV dword ptr [ESI + 0xc],EBP
+INS 0043f8b7 MOV dword ptr [ESI + 0x8],EBP
+INS 0043f8ba MOV dword ptr [EBX],0x5da8b4
+INS 0043f8c0 MOV ECX,dword ptr [0x005f33d4]
+INS 0043f8c6 LEA EDX,[ESP + 0x14]
+INS 0043f8ca MOV byte ptr [ESP + 0x2c],0x1
+INS 0043f8cf MOV EAX,dword ptr [ECX]
+INS 0043f8d1 PUSH EDX
+INS 0043f8d2 CALL dword ptr [EAX + 0x4]
+INS 0043f8d5 MOV EDI,EAX
+INS 0043f8d7 CMP ESI,EDI
+INS 0043f8d9 MOV byte ptr [ESP + 0x2c],0x2
+INS 0043f8de JZ 0x0043f904
+INS 0043f8e0 MOV EAX,dword ptr [ESI]
+INS 0043f8e2 MOV ECX,ESI
+INS 0043f8e4 CALL dword ptr [EAX + 0x4]
+INS 0043f8e7 CMP dword ptr [EDI + 0x8],EBP
+INS 0043f8ea JZ 0x0043f8fe
+INS 0043f8ec MOV dword ptr [ESI + 0x8],EDI
+INS 0043f8ef MOV ECX,dword ptr [EDI + 0xc]
+INS 0043f8f2 MOV dword ptr [ESI + 0xc],ECX
+INS 0043f8f5 MOV EDX,dword ptr [EDI + 0xc]
+INS 0043f8f8 MOV dword ptr [EDX + 0x8],ESI
+INS 0043f8fb MOV dword ptr [EDI + 0xc],ESI
+INS 0043f8fe MOV EAX,dword ptr [EDI + 0x4]
+INS 0043f901 MOV dword ptr [ESI + 0x4],EAX
+INS 0043f904 MOV dword ptr [ESP + 0x14],0x5da9f0
+INS 0043f90c MOV EAX,dword ptr [ESP + 0x1c]
+INS 0043f910 MOV byte ptr [ESP + 0x2c],0x3
+INS 0043f915 CMP EAX,EBP
+INS 0043f917 JZ 0x0043f943
+INS 0043f919 LEA ECX,[ESP + 0x14]
+INS 0043f91d CMP EAX,ECX
+INS 0043f91f JNZ 0x0043f931
+INS 0043f921 MOV ECX,dword ptr [ESP + 0x18]
+INS 0043f925 CMP ECX,EBP
+INS 0043f927 JZ 0x0043f943
+INS 0043f929 MOV EDX,dword ptr [ECX]
+INS 0043f92b PUSH 0x1
+INS 0043f92d CALL dword ptr [EDX]
+INS 0043f92f JMP 0x0043f943
+INS 0043f931 MOV ECX,dword ptr [ESP + 0x20]
+INS 0043f935 MOV dword ptr [EAX + 0xc],ECX
+INS 0043f938 MOV EDX,dword ptr [ESP + 0x20]
+INS 0043f93c MOV EAX,dword ptr [ESP + 0x1c]
+INS 0043f940 MOV dword ptr [EDX + 0x8],EAX
+INS 0043f943 MOV ECX,dword ptr [ESP + 0x24]
+INS 0043f947 POP EDI
+INS 0043f948 POP ESI
+INS 0043f949 MOV EAX,EBX
+INS 0043f94b POP EBP
+INS 0043f94c POP EBX
+INS 0043f94d MOV dword ptr FS:[0x0],ECX
+FUNCTION FUN_0043f880 @0043f880
+ CALLER 0043f7a1 FUN_0043f740
+ CALLER 0043fd66 FUN_0043fd20
+ CALLER 00440522 FUN_004404e0
+ CALLER 00440a53 FUN_004409f0
+ CALLER 004417e3 FUN_00441780
+ CALLER 00441cd4 FUN_00441c90
+ CALLER 00442684 FUN_00442640
+ CALLER 0047593a FUN_004757c0
+ CALLER 0047594a FUN_004757c0
+ CALLER 0048afc7 null
+ CALLER 0048afda null
+ CALLER 0048b651 null
+ CALLER 0048b664 null
+ CALLER 0044725e null
+ CALLER 0044726e null
+
+undefined ** __fastcall FUN_0043f880(undefined **param_1)
+
+{
+  undefined **ppuVar1;
+  undefined **ppuVar2;
+  undefined **local_20;
+  undefined4 *local_1c;
+  undefined ***pppuStack_18;
+  undefined **ppuStack_14;
+  void *pvStack_10;
+  void *pvStack_c;
+  undefined1 *puStack_8;
+  undefined4 local_4;
+  
+  puStack_8 = &LAB_005d1e03;
+  pvStack_c = ExceptionList;
+  ppuVar1 = param_1 + 1;
+  ExceptionList = &pvStack_c;
+  param_1[2] = (undefined *)0x0;
+  *ppuVar1 = (undefined *)&PTR_FUN_005da9f0;
+  param_1[4] = (undefined *)0x0;
+  param_1[3] = (undefined *)0x0;
+  *param_1 = (undefined *)&PTR_FUN_005da8b4;
+  local_4 = 1;
+  local_20 = param_1;
+  ppuVar2 = (undefined **)(**(code **)(*DAT_005f33d4 + 4))(&local_1c);
+  puStack_8._0_1_ = 2;
+  if (ppuVar1 != ppuVar2) {
+    (**(code **)(*ppuVar1 + 4))();
+    if (ppuVar2[2] != (undefined *)0x0) {
+      param_1[3] = (undefined *)ppuVar2;
+      param_1[4] = ppuVar2[3];
+      *(undefined ***)(ppuVar2[3] + 8) = ppuVar1;
+      ppuVar2[3] = (undefined *)ppuVar1;
+    }
+    param_1[2] = ppuVar2[1];
+  }
+  local_20 = &PTR_FUN_005da9f0;
+  puStack_8 = (undefined1 *)CONCAT31(puStack_8._1_3_,3);
+  if (pppuStack_18 != (undefined ***)0x0) {
+    if (pppuStack_18 == &local_20) {
+      if (local_1c != (undefined4 *)0x0) {
+        (**(code **)*local_1c)(1);
+      }
+    }
+    else {
+      pppuStack_18[3] = ppuStack_14;
+      ppuStack_14[2] = (undefined *)pppuStack_18;
+    }
+  }
+  ExceptionList = pvStack_10;
+  return param_1;
+}
+
+
+FUNCTION FUN_004880e0 @004880e0
+ CALLER 00440903 FUN_00440900
+ CALLER 00440f83 FUN_00440f80
+ CALLER 004415e3 FUN_004415e0
+ CALLER 00441ad3 FUN_00441ad0
+ CALLER 005dad38 null
+ CALLER 0043f636 null
+ CALLER 0043fb86 null
+ CALLER 0044223b null
+ CALLER 00442c1b null
+
+void __fastcall FUN_004880e0(int param_1)
+
+{
+  FUN_0043e280();
+  if (*(int *)(param_1 + 0x14) == 0) {
+    (**(code **)(*(int *)(param_1 + 0x48) + 0x10))(1);
+  }
+  return;
+}
+
+

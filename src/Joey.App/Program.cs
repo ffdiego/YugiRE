@@ -17,15 +17,15 @@ static partial class Game
     static DatGraphics graphics = null!;
     static DuelTheme duelTheme = null!;
     static bool includeUnused;
-    static readonly DuelPresentationClock presentation = new(new FastLookAndFeel());
+    static readonly DuelPresentationClock presentation = new(new DuelLookAndFeel());
     static string previousDuelMessage = "";
-    // Keep explicit legacy profile precedence; Fast is now the App default.
+    // Classic (30 updates/s, the original's cadence) is the App default so that timing comparisons with the original
+    // use the same profile; --fast (2x) and --instant are explicit opt-ins. Explicit profile precedence is kept.
     static DuelLookAndFeel SelectPresentationStyle(string[] args) =>
         args.Contains("--instant") ? new InstantLookAndFeel()
         : args.Contains("--fast") ? new FastLookAndFeel()
         : args.Contains("--mute-joey") ? new SilentLookAndFeel()
-        : args.Contains("--classic") ? new DuelLookAndFeel()
-        : new FastLookAndFeel();
+        : new DuelLookAndFeel();
 
     public static int Run(string[] args)
     {

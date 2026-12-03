@@ -1,0 +1,37 @@
+{
+  "date": "2026-10-30",
+  "rea_version": "6.8.0",
+  "node_version": "26.13.0",
+  "ghidra_path": "/home/diego/apps/ghidra_12.2_PUBLIC",
+  "ghidra_version": "12.2",
+  "rea_ghidra_compatibility": "unsupported",
+  "rea_verified_ghidra": "12.1.4",
+  "query_command": "bash scripts/run-archive-query.sh toolchain-ghidra-12-2-smoke.txt 00402540",
+  "original_files_and_database_unchanged": true,
+  "sha256_before": {
+    "passion/joey_pc.exe": "db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de",
+    "passion/data.dat": "7e8841ceb015861dacf898d4a62a909e399da14bb7d69c40de3afa3a4610e1ed",
+    "YugiRE/ghidra-projects/Joey.gpr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "YugiRE/ghidra-projects/Joey.rep/idata/00/00000000.prp": "62d32ac427edcc946c53d88c5194c22ae636ffda95df98c267f8bc187b7a5ac3",
+    "YugiRE/ghidra-projects/Joey.rep/idata/00/~00000000.db/db.1.gbf": "8a803c643a0cdae898bb066a2bd0fcade43414322feaf3c830ba8ef965baca18",
+    "YugiRE/ghidra-projects/Joey.rep/idata/~index.bak": "9ce82d008a1b9b8a6b304da6314f551f5311cb40579788ae4fb5633fe168fa9d",
+    "YugiRE/ghidra-projects/Joey.rep/idata/~index.dat": "9ce82d008a1b9b8a6b304da6314f551f5311cb40579788ae4fb5633fe168fa9d",
+    "YugiRE/ghidra-projects/Joey.rep/project.prp": "ea7520b7d4c31a55f31bf4a9bbbef5b01276fbb84c29156ca9253dff84ad586e",
+    "YugiRE/ghidra-projects/Joey.rep/user/~index.dat": "afed071b228a87fbbb18d8bf39667792d6912c1d1ad2ea2f4f41dac320db8b2f",
+    "YugiRE/ghidra-projects/Joey.rep/versioned/~index.bak": "0a5034997e47499d758115fa580ad21d96557d2a32c89f2263bcfd3fa8a9a6e5",
+    "YugiRE/ghidra-projects/Joey.rep/versioned/~index.dat": "0a5034997e47499d758115fa580ad21d96557d2a32c89f2263bcfd3fa8a9a6e5"
+  },
+  "sha256_after": {
+    "passion/joey_pc.exe": "db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de",
+    "passion/data.dat": "7e8841ceb015861dacf898d4a62a909e399da14bb7d69c40de3afa3a4610e1ed",
+    "YugiRE/ghidra-projects/Joey.gpr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "YugiRE/ghidra-projects/Joey.rep/idata/00/00000000.prp": "62d32ac427edcc946c53d88c5194c22ae636ffda95df98c267f8bc187b7a5ac3",
+    "YugiRE/ghidra-projects/Joey.rep/idata/00/~00000000.db/db.1.gbf": "8a803c643a0cdae898bb066a2bd0fcade43414322feaf3c830ba8ef965baca18",
+    "YugiRE/ghidra-projects/Joey.rep/idata/~index.bak": "9ce82d008a1b9b8a6b304da6314f551f5311cb40579788ae4fb5633fe168fa9d",
+    "YugiRE/ghidra-projects/Joey.rep/idata/~index.dat": "9ce82d008a1b9b8a6b304da6314f551f5311cb40579788ae4fb5633fe168fa9d",
+    "YugiRE/ghidra-projects/Joey.rep/project.prp": "ea7520b7d4c31a55f31bf4a9bbbef5b01276fbb84c29156ca9253dff84ad586e",
+    "YugiRE/ghidra-projects/Joey.rep/user/~index.dat": "afed071b228a87fbbb18d8bf39667792d6912c1d1ad2ea2f4f41dac320db8b2f",
+    "YugiRE/ghidra-projects/Joey.rep/versioned/~index.bak": "0a5034997e47499d758115fa580ad21d96557d2a32c89f2263bcfd3fa8a9a6e5",
+    "YugiRE/ghidra-projects/Joey.rep/versioned/~index.dat": "0a5034997e47499d758115fa580ad21d96557d2a32c89f2263bcfd3fa8a9a6e5"
+  }
+}

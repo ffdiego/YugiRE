@@ -1,0 +1,220 @@
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+TRANSIENT FUNCTION 00584270
+TRANSIENT FUNCTION 00582860
+TRANSIENT FUNCTION 00593530
+INS 00584270 PUSH ESI
+INS 00584271 MOV ESI,dword ptr [ESP + 0x8]
+INS 00584275 MOV AX,word ptr [ESI + 0x4]
+INS 00584279 TEST AL,0x4
+INS 0058427b JNZ 0x005842d8
+INS 0058427d AND EAX,0xe000
+INS 00584282 CMP EAX,0x4000
+INS 00584287 JNZ 0x005842d8
+INS 00584289 XOR EAX,EAX
+INS 0058428b XOR ECX,ECX
+INS 0058428d MOV AX,word ptr [ESI + 0x8]
+INS 00584291 MOV CX,word ptr [ESI + 0x6]
+INS 00584295 SHL EAX,0x10
+INS 00584298 OR EAX,ECX
+INS 0058429a MOV CL,byte ptr [ESI + 0x2]
+INS 0058429d MOV EDX,EAX
+INS 0058429f MOV dword ptr [ESP + 0x8],EAX
+INS 005842a3 SHR EDX,0x18
+INS 005842a6 SHR EAX,0xc
+INS 005842a9 AND EDX,0x7f
+INS 005842ac AND EAX,0x1
+INS 005842af AND ECX,0x1
+INS 005842b2 LEA EAX,[EAX + EDX*0x2]
+INS 005842b5 PUSH EAX
+INS 005842b6 PUSH ECX
+INS 005842b7 CALL 0x00568ad0
+INS 005842bc ADD ESP,0x8
+INS 005842bf TEST EAX,EAX
+INS 005842c1 JL 0x005842d8
+INS 005842c3 MOV AL,byte ptr [ESI + 0x2]
+INS 005842c6 LEA EDX,[ESP + 0x8]
+INS 005842ca AND EAX,0x1
+INS 005842cd PUSH EDX
+INS 005842ce PUSH EAX
+INS 005842cf PUSH ESI
+INS 00582860 PUSH ESI
+INS 00582861 MOV ESI,dword ptr [ESP + 0x8]
+INS 00582865 PUSH 0x0
+INS 00582867 MOV AX,word ptr [ESI]
+INS 0058286a PUSH EAX
+INS 0058286b CALL 0x004022e0
+INS 00582870 MOV CL,byte ptr [ESI + 0x2]
+INS 00582873 ADD ESP,0x4
+INS 00582876 AND ECX,0x1
+INS 00582879 PUSH EAX
+INS 0058287a PUSH ECX
+INS 0058287b CALL 0x00599e30
+INS 00582880 ADD ESP,0xc
+INS 00582883 NEG EAX
+INS 00582885 SBB EAX,EAX
+INS 00582887 POP ESI
+INS 00582888 NEG EAX
+INS 0058288a RET
+INS 005829d0 PUSH ECX
+INS 005829d1 PUSH EBX
+INS 005829d2 MOV EBX,dword ptr [ESP + 0xc]
+INS 005829d6 PUSH EBP
+INS 005829d7 PUSH EDI
+INS 005829d8 MOV AL,byte ptr [EBX + 0x2]
+INS 005829db XOR EDI,EDI
+INS 005829dd AND EAX,0x1
+INS 005829e0 XOR EBP,EBP
+INS 005829e2 PUSH EAX
+INS 005829e3 MOV dword ptr [ESP + 0x10],EDI
+INS 005829e7 CALL 0x0056a000
+INS 005829ec ADD ESP,0x4
+INS 005829ef TEST EAX,EAX
+INS 005829f1 JNZ 0x005829f8
+INS 005829f3 POP EDI
+INS 005829f4 POP EBP
+INS 00593530 MOV DL,byte ptr [0x00a54e5c]
+INS 00593536 PUSH ESI
+INS 00593537 PUSH EDI
+INS 00593538 MOV EDI,dword ptr [ESP + 0xc]
+INS 0059353c SHR DL,0x1
+INS 0059353e MOV AX,word ptr [EDI + 0x2]
+INS 00593542 AND EDX,0x3
+INS 00593545 MOV CL,AL
+INS 00593547 AND CX,0x1
+INS 0059354b SHR DX,CL
+INS 0059354e TEST DL,0x1
+INS 00593551 JZ 0x00593605
+INS 00593557 MOV CX,word ptr [EDI]
+INS 0059355a AND word ptr [EDI + 0x4],0x1fff
+INS 00593560 PUSH EBX
+INS 00593561 PUSH 0x0
+INS 00593563 AND EAX,0x1
+INS 00593566 PUSH ECX
+INS 00593567 PUSH EAX
+INS 00593568 CALL 0x005af5a0
+INS 0059356d MOV EBX,EAX
+INS 0059356f ADD ESP,0xc
+INS 00593572 CMP EBX,-0x1
+INS 00593575 JLE 0x005935fc
+INS 0059357b MOV EAX,dword ptr [EBX*0x4 + 0xa582a4]
+INS 00593582 PUSH EBP
+INS 00593583 MOV ECX,EAX
+INS 00593585 PUSH 0x0
+INS 00593587 SHR ECX,0xc
+INS 0059358a MOV EBP,ECX
+INS 0059358c AND EBP,0x1
+INS 0059358f MOV ESI,EBP
+INS 00593591 NEG ESI
+INS 00593593 SBB ESI,ESI
+INS 00593595 AND ECX,0x1
+FUNCTION FUN_00584270 @00584270
+
+uint FUN_00584270(uint param_1)
+
+{
+  byte *pbVar1;
+  ushort uVar2;
+  int iVar3;
+  undefined4 in_EAX;
+  uint uVar4;
+  
+  iVar3 = param_1;
+  uVar2 = *(ushort *)(param_1 + 4);
+  uVar4 = CONCAT22((short)((uint)in_EAX >> 0x10),uVar2);
+  if (((uVar2 & 4) == 0) && (uVar4 = uVar2 & 0xe000, uVar4 == 0x4000)) {
+    uVar4 = *(uint *)(param_1 + 6);
+    pbVar1 = (byte *)(param_1 + 2);
+    param_1 = uVar4;
+    uVar4 = FUN_00568ad0(*pbVar1 & 1,(uVar4 >> 0xc & 1) + (uVar4 >> 0x18 & 0x7f) * 2);
+    if (-1 < (int)uVar4) {
+      uVar4 = FUN_00575d50(iVar3,*(byte *)(iVar3 + 2) & 1,&param_1);
+    }
+  }
+  return uVar4 & 0xffff0000;
+}
+
+
+FUNCTION FUN_00582860 @00582860
+
+bool FUN_00582860(undefined2 *param_1)
+
+{
+  undefined4 uVar1;
+  int iVar2;
+  
+  uVar1 = FUN_004022e0(*param_1,0);
+  iVar2 = FUN_00599e30(*(byte *)(param_1 + 1) & 1,uVar1);
+  return iVar2 != 0;
+}
+
+
+FUNCTION FUN_00593530 @00593530
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+undefined4 __thiscall FUN_00593530(undefined4 param_1,undefined2 *param_2)
+
+{
+  undefined2 uVar1;
+  int iVar2;
+  undefined4 uVar3;
+  uint *puVar4;
+  ushort *puVar5;
+  uint uVar6;
+  undefined2 extraout_var;
+  undefined2 extraout_var_00;
+  uint uVar7;
+  uint uVar8;
+  
+  uVar6 = CONCAT22((short)((uint)param_1 >> 0x10),param_2[1]) & 0xffff0001;
+  if (((DAT_00a54e5c >> 1 & 3) >> (sbyte)uVar6 & 1) != 0) {
+    param_2[2] = param_2[2] & 0x1fff;
+    iVar2 = FUN_005af5a0(param_2[1] & 1,CONCAT22((short)(uVar6 >> 0x10),*param_2),0);
+    if (-1 < iVar2) {
+      uVar6 = *(uint *)(&DAT_00a582a4 + iVar2 * 2) >> 0xc;
+      uVar7 = uVar6 & 1;
+      uVar8 = -(uint)(uVar7 != 0) & 0x8000;
+      uVar3 = FUN_004022e0((&DAT_00a582a4)[iVar2 * 2] & 0xfff,
+                           (uVar6 & 1) + (*(uint *)(&DAT_00a582a4 + iVar2 * 2) >> 0x18 & 0x7f) * 2,0
+                          );
+      FUN_005b9170(CONCAT31((int3)(uVar8 >> 8),0xdf),uVar3);
+      FUN_005b9170(uVar8 | 8,uVar7,0xe,0);
+      FUN_00592a50(param_2,CONCAT22(extraout_var_00,(&DAT_00a582a4)[iVar2 * 2]));
+      FUN_00592a50(param_2,*(uint *)(&DAT_00a582a4 + iVar2 * 2) >> 0x10);
+    }
+    return 1;
+  }
+  if (DAT_00a55c8e == '\0') {
+    param_2[2] = param_2[2] & 0x1fff;
+    uVar3 = FUN_004022e0(*param_2,0);
+    iVar2 = FUN_00599e30(*(byte *)(param_2 + 1) & 1,uVar3);
+    if (iVar2 == 0) {
+      return 1;
+    }
+    FUN_005bf800(0x5e);
+  }
+  else {
+    if (DAT_00a55c8e != '\x01') {
+      puVar4 = (uint *)FUN_0040cab0();
+      uVar6 = *puVar4;
+      puVar4 = (uint *)FUN_0040cab0();
+      puVar5 = (ushort *)FUN_0040cab0((*puVar4 >> 0xc & 1) + (uVar6 >> 0x18 & 0x7f) * 2);
+      uVar3 = FUN_004022e0(*puVar5 & 0xfff);
+      puVar4 = (uint *)FUN_0040cab0(uVar3);
+      FUN_005b9170((*puVar4 >> 0xc) << 0xf | 0xdf);
+      puVar4 = (uint *)FUN_0040cab0(0xe,0);
+      FUN_005b9170(CONCAT22((short)((uint)puVar4 >> 0x10),param_2[1] << 0xf) | 8,*puVar4 >> 0xc & 1)
+      ;
+      puVar4 = (uint *)FUN_0040cab0();
+      FUN_00592a50(param_2,CONCAT22(extraout_var,(short)*puVar4));
+      FUN_00592a50(param_2,*puVar4 >> 0x10);
+      return 1;
+    }
+    uVar1 = FUN_004022e0(*param_2,0);
+    FUN_0040c940(*(byte *)(param_2 + 1) & 1,6,uVar1);
+  }
+  _DAT_00a55c8e = _DAT_00a55c8e ^ (byte)(DAT_00a55c8e + 1 ^ DAT_00a55c8e);
+  return 0;
+}
+
+

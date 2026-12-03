@@ -1,0 +1,212 @@
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+TRANSIENT FUNCTION 00488080
+TRANSIENT FUNCTION 00488140
+TRANSIENT FUNCTION 00488350
+TRANSIENT FUNCTION 004884c0
+TRANSIENT FUNCTION 0043e5b0
+TRANSIENT FUNCTION 0041c030
+FUNCTION FUN_00488080 @00488080
+ CALLER 004404d3 FUN_00440470
+ CALLER 00488134 FUN_00488100
+
+void __fastcall FUN_00488080(int param_1)
+
+{
+  int *piVar1;
+  int unaff_ESI;
+  undefined1 auStack_8 [4];
+  int *piStack_4;
+  
+  piVar1 = (int *)(**(code **)(*(int *)(param_1 + 0x48) + 8))();
+  (**(code **)(*piVar1 + 0x38))(auStack_8,&piStack_4);
+  (**(code **)(*piStack_4 + 8))
+            (piVar1,*(int *)(param_1 + 0x1c) - unaff_ESI / 2,
+             (*(int *)(param_1 + 0x20) - *(int *)(param_1 + 0x30) / 2) + 6,0,0,0);
+  return;
+}
+
+
+FUNCTION FUN_00488140 @00488140
+ CALLER 00440598 FUN_004404e0
+ CALLER 00440afc FUN_004409f0
+ CALLER 00441454 FUN_00441210
+ CALLER 00441910 FUN_00441780
+ CALLER 00441dd4 FUN_00441c90
+ CALLER 00442784 FUN_00442640
+ CALLER 005dad40 null
+ CALLER 005dad08 null
+ CALLER 005dad78 null
+ CALLER 005dadb8 null
+ CALLER 005dadf0 null
+ CALLER 005dae28 null
+ CALLER 005dae60 null
+ CALLER 005dae98 null
+ CALLER 005daed0 null
+ CALLER 005daf08 null
+
+void __fastcall FUN_00488140(int param_1)
+
+{
+  uint uVar1;
+  undefined4 unaff_ESI;
+  undefined1 auStack_1c [8];
+  undefined4 local_c;
+  
+  local_c = 0;
+  (**(code **)**(undefined4 **)(param_1 + 0xac))();
+  (**(code **)(*(int *)(param_1 + 0x5c) + 8))(unaff_ESI);
+  *(undefined4 *)(*(int *)(param_1 + 0x84) + (int)&local_c * 4) = 0;
+  (**(code **)(**(int **)(*(int *)(param_1 + 0xbc) + 4 + (int)&local_c * 8) + 0x38))
+            (auStack_1c + 8,auStack_1c + 0xc);
+  *(int *)(param_1 + 0x2c) = -1 - (*(int *)(*(int *)(param_1 + 100) + 4) << 1) / 1000;
+  uVar1 = (-(uint)(*(int *)(param_1 + 0x44) != 0) & 0x28) + local_c;
+  *(uint *)(param_1 + 0x30) = (uVar1 & 1) + uVar1;
+  return;
+}
+
+
+FUNCTION FUN_00488350 @00488350
+ CALLER 005dad60 null
+ CALLER 005dad28 null
+ CALLER 005dad98 null
+ CALLER 005dadd8 null
+ CALLER 005dae10 null
+ CALLER 005dae48 null
+ CALLER 005dae80 null
+ CALLER 005daeb8 null
+ CALLER 005daef0 null
+ CALLER 005daf28 null
+
+void __thiscall FUN_00488350(int param_1,int param_2,int param_3,int param_4,int param_5)
+
+{
+  int *piVar1;
+  int iVar2;
+  int iVar3;
+  int iVar4;
+  int unaff_retaddr;
+  int *piVar5;
+  undefined1 *puVar6;
+  int iVar7;
+  undefined4 uStack_30;
+  undefined1 auStack_1a [6];
+  int iStack_14;
+  undefined4 uStack_c;
+  undefined4 uStack_8;
+  int *piStack_4;
+  
+  iVar2 = param_4;
+  if (param_5 != 0) {
+    iVar2 = param_4 + *(int *)(param_5 + 4);
+  }
+  iVar3 = *(int *)(param_1 + 0x30);
+  piVar1 = (int *)(param_1 + 0x5c);
+  param_4 = 0;
+  uStack_30 = &param_4;
+  (**(code **)**(undefined4 **)(param_1 + 0xac))();
+  iVar7 = param_3;
+  (**(code **)(*piVar1 + 8))(param_3,0xffffffff);
+  *(undefined4 *)(*(int *)(param_1 + 0x84) + unaff_retaddr * 4) = 0;
+  puVar6 = auStack_1a + -6;
+  piVar5 = &param_2;
+  (**(code **)(**(int **)(*(int *)(param_1 + 0xbc) + 4 + unaff_retaddr * 8) + 0x38))(piVar5,puVar6);
+  iVar4 = *(int *)(param_1 + 0x1c) - (int)piStack_4 / 2;
+  uStack_30 = (undefined4 *)(*(int *)(*(int *)(param_1 + 100) + 4) % 1000);
+  uStack_8 = 0;
+  (**(code **)**(undefined4 **)(param_1 + 0xac))(&uStack_8);
+  (**(code **)(*piVar1 + 8))(uStack_c,0xffffffff);
+  *(undefined4 *)(*(int *)(param_1 + 0x84) + iStack_14 * 4) = 0;
+  iVar3 = (iVar2 - iVar3 / 2) - (int)puVar6;
+  (**(code **)(*piStack_4 + 8))
+            (*(undefined4 *)(*(int *)(param_1 + 0xbc) + 4 + iStack_14 * 8),iVar4,iVar3,&uStack_30,0,
+             0);
+  iVar2 = *(int *)(*(int *)(param_1 + 100) + 0xc);
+  (**(code **)**(undefined4 **)(param_1 + 0xac))(auStack_1a + -0x12);
+  (**(code **)(*piVar1 + 8))(uStack_30,0xffffffff);
+  *(undefined4 *)(*(int *)(param_1 + 0x84) + iVar7 * 4) = 0;
+  (**(code **)(*piVar5 + 8))
+            (*(undefined4 *)(*(int *)(param_1 + 0xbc) + 4 + iVar7 * 8),iVar4,iVar3 - iVar2,0,0,0);
+  return;
+}
+
+
+FUNCTION FUN_004884c0 @004884c0
+ CALLER 005dad64 null
+ CALLER 005dad2c null
+ CALLER 005dad9c null
+ CALLER 005daddc null
+ CALLER 005dae14 null
+ CALLER 005dae4c null
+ CALLER 005dae84 null
+ CALLER 005daebc null
+ CALLER 005daef4 null
+ CALLER 005daf2c null
+
+void __thiscall FUN_004884c0(int *param_1,undefined4 param_2)
+
+{
+  int iVar1;
+  int iVar2;
+  undefined4 uStack_8;
+  int iStack_4;
+  
+  iVar2 = param_1[5];
+  uStack_8 = 0;
+  if (iVar2 < 1) {
+    iStack_4 = ((&DAT_00a52ee8)[(iVar2 + 0x100) / 2 - 0x80U & 0x1ff] * 600 >> 0x10) + -600;
+  }
+  else {
+    iVar2 = -iVar2;
+    iVar1 = iVar2 + 0x100;
+    if (iVar1 < 0x80) {
+      iVar2 = (iVar2 + -0x80 + iVar1 * 2) * 200;
+      iStack_4 = (int)(iVar2 + (iVar2 >> 0x1f & 0x7fU)) >> 7;
+    }
+    else {
+      iStack_4 = (&DAT_00a52ee8)[iVar2 + 0x180 + iVar1 & 0x1ff] * -0x20 >> 0x10;
+    }
+  }
+  (**(code **)(*param_1 + 0x30))(param_2,param_1[7],param_1[8],&uStack_8);
+  return;
+}
+
+
+FUNCTION FUN_0043e5b0 @0043e5b0
+ CALLER 005dacd0 null
+
+void __thiscall FUN_0043e5b0(int param_1,int param_2,int param_3)
+
+{
+  int iVar1;
+  int iVar2;
+  
+  iVar2 = *(int *)(param_1 + 0x30) * 0x20 + *(int *)(DAT_005f302c + 8);
+  iVar1 = *(int *)(iVar2 + 0xc);
+  *(int *)(param_1 + 0x18) = *(int *)(iVar2 + 4) + param_2;
+  *(int *)(param_1 + 0x20) = iVar1 + param_3;
+  return;
+}
+
+
+FUNCTION FUN_0041c030 @0041c030
+ CALLER 0047cd31 FUN_0047cbe0
+ CALLER 005daa24 null
+ CALLER 005daa64 null
+ CALLER 005daa9c null
+ CALLER 005dacc8 null
+ CALLER 005db014 null
+ CALLER 005db854 null
+ CALLER 005db88c null
+ CALLER 005db954 null
+ CALLER 005dbae0 null
+ CALLER 005dbce4 null
+
+void __thiscall FUN_0041c030(int param_1,undefined4 param_2,undefined4 param_3)
+
+{
+  *(undefined4 *)(param_1 + 0x14) = param_2;
+  *(undefined4 *)(param_1 + 0x1c) = param_3;
+  return;
+}
+
+
