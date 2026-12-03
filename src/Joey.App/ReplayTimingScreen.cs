@@ -85,9 +85,7 @@ static partial class Game
                     ResetDuelPresentation();
                     created = new DuelConsoleSession(replayDuel, new AppActionPresentationGate(), catalog);
                     labSession = created;
-                    queuedDuel = created.Queue;
-                    displayedTurn = duel.Turn;
-                    displayedPhase = LogicalPhase();
+                    queuedDuel = created.Queue; // phases start from the reset, as a live duel: turn 1 shows its Draw banner
                 });
                 return created!;
             },
@@ -98,13 +96,14 @@ static partial class Game
                 Stamp(session);
                 if (frame % 3000 == 0 && session.Queue.IsBusy)
                     Console.Error.WriteLine($"[timing] frame {frame}: busy, active {session.Queue.Active?.Command}, motion {MotionBusy}, phase {PhaseBusy}, " +
-                        $"card effects {CardEffectsBusy}, decision {session.Queue.PendingDecision?.Kind}, choice {session.HasPendingChoice}");
+                        $"card effects {CardEffectsBusy}, decision {session.Queue.PendingDecision?.Kind}, choice {session.HasPendingChoice}, " +
+                        $"pending {session.Queue.PendingCount}, last {session.Queue.Trace[^1].Stage} {session.Queue.Trace[^1].Entry.Command}");
                 if (alphaBlocked) return ActionTickResult.Blocked;
                 return session.Queue.PendingDecision is not null ? ActionTickResult.WaitingForDecision
                     : session.Queue.IsBusy || MotionBusy || PhaseBusy || CardEffectsBusy ? ActionTickResult.Continued : ActionTickResult.Idle;
             },
             OnMappedRow = (sequence, words) => mapped.Add((sequence, words)),
-            VisualsBusy = () => MotionBusy || PhaseBusy || CardEffectsBusy,
+            VisualsBusy = () => MotionBusy || PhaseBusy && !replayTurnDrawDue || CardEffectsBusy,
         };
 
         driver.Start(() =>

@@ -19,9 +19,11 @@ static partial class Game
         private int startedTurn;
 
         // Draw has its own batch. A committed turn advance must release the
-        // queue before the new turn can admit that batch.
+        // queue before the new turn can admit that batch; a continuation left
+        // by the old turn's batch (an End Phase discard) still runs, or the
+        // phase presentation, which waits for an idle queue, never starts.
         private bool WaitingForPhase => PhaseBusy && !queuedTurnDraw &&
-            (active.Sequence is null || startedTurn == duel.Turn);
+            (startedTurn == duel.Turn || active.Sequence is null && queuedDuel?.PendingCount != 0);
 
         public bool CanAdvance => !visualReviewPaused && !MotionBusy && !WaitingForPhase;
 

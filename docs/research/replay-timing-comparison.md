@@ -51,7 +51,39 @@ do App, 11 042 e 11 052 quadros):
    17 (`0x50`–`0x52`) e 25 (`0x53`) atualizações e 64 no início de turno. Como a cabeça da fila e o banner visível são
    coisas diferentes, **não** dá para concluir daqui que a duração do banner está errada; é a próxima medição.
 
-**Próximo passo:** rodar o caminho "ao vivo" da fase (banners, giro de turno) no harness, sem deixar a apresentação
+## Fases ao vivo e retenção nativa do aviso (03/12/2026, 2.ª rodada)
+
+O harness agora toca o caminho **ao vivo** da fase (banners, giro de turno), sem que a apresentação produza comandos:
+com `replayFrameElapsed` ativo, `AdvanceDuelPhases` não espelha mais a fase; no aviso de Draw ele espera a compra
+de turno do próprio replay (`replayTurnDrawDue`) em vez de chamar `TryQueueTurnDraw`. Para isso o gate passou a
+deixar terminar a continuação que sobra do lote do turno anterior (descarte de End Phase), que antes travava fila e
+fase uma esperando a outra (também valia no jogo ao vivo).
+
+**Evidência nativa (objdump no EXE de referência):** o comando de fase `00404920` inicia o aviso e depois consulta
+o painel até ele ficar livre. A consulta de ocupado do painel (vtable `005DBB1C`, slot `0x14`, `004812B0`) devolve
+ocupado enquanto o giro (`+0x150`) está abaixo de `0x200` **ou** o contador do aviso (`+0x14C`) está abaixo de `0x80`.
+O aviso continua desenhando o fade de `0x80` a `0x100` (32 atualizações; Battle 40), mas a fila já segue: 16
+atualizações (Battle 24) + uma de consulta = os 17/25 medidos na cabeça da fila. A compra de turno (`0x61`) vem depois
+da retenção de `0x50`. O App adotou isso: `NativePhaseNotice.HoldUpdates` (16/24) define `PhaseBusy`, o banner
+continua visível até 32/40, e a compra de turno é enfileirada após a retenção do aviso de Draw.
+
+Resultado no chainlink (Match, 15 352 quadros; antes 11 042 no espelho e 17 273 ao vivo com retenção de 32/40):
+
+| Âncora | espelho | ao vivo, retenção 32/40 | ao vivo, retenção nativa |
+| --- | ---: | ---: | ---: |
+| 0x03 avanço de turno | −81,0 | −17,0 | **−1,0** |
+| 0x61 compra de turno → colocação | (−38,5 geral) | +47,5 | **−7** |
+| 0xCE colocação (inclui Battle `0x53`) | −18,5 | +11,9 | **−2,5** |
+| 0xCF fim (`0x55`/`0x02`) | −39 | −6,5 | **−3,5** (n=2 limpos; o 3.º tem efeito) |
+
+O que sobra é fora da fase: `0x3C` (+22,5) e `0x43` (+50) mais lentos no App; o bloco de batalha `0x33` (−35, comandos
+`0x30`/`0x31`/`0x35`/`0x80`/`0x75` sem contraparte) e efeitos (`0x7C`, compras dentro de efeito) mais rápidos.
+
+**Próximo passo:** `SnapshotBattleRemoval` (nativo 4 atualizações, App 26,5) e dano de LP (`0x43`: 22 × 72), com
+evidência nativa antes de mudar; depois o bloco de declaração de ataque. Repetir em outro replay (jam/exodia) exige
+nova captura do original (≈13 min com `scripts/native_replay_play.py`).
+
+**Passo anterior (feito acima):** rodar o caminho "ao vivo" da fase (banners, giro de turno) no harness, sem deixar a apresentação
 produzir comandos (compra do turno, mudança de fase); medir também comandos não mapeados do App (início/fim) para
 atribuir cada intervalo a um opcode; repetir em outro replay (jam/exodia) para separar regra de ruído.
 

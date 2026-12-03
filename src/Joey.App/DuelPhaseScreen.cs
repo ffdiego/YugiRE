@@ -12,12 +12,31 @@ static partial class Game
     static int turnFlipElapsed;
     static bool drawNoticePending;
     static bool queuedTurnDraw;
+    // A replay-timing run (replayFrameElapsed set) plays the live phase presentation (banners, turn flip) while the
+    // replay stays the only command producer: at the Draw banner it waits for the replay's own turn draw.
+    static bool replayTurnDrawDue;
+    // The turn draw follows the Draw notice's hold, as the original's 0x61 follows 0x50.
+    static bool turnDrawDue;
+    static bool LivePhasePresentation => labSession is null || replayFrameElapsed is not null;
+    static bool ReplayOwnsCommands => labSession is not null && replayFrameElapsed is not null;
+    static bool ReplayTurnDrawAdmitted()
+    {
+        if (queuedDuel is not { IsBusy: true } queue) return false;
+        var trace = queue.Trace;
+        for (int i = trace.Count - 1; i >= 0; i--)
+            if (trace[i].Entry.Command is TurnDrawCommand draw)
+                return draw.ExpectedTurn == duel.Turn && trace[i].Stage == ActionTraceStage.Admitted;
+        return false;
+    }
     static NativeTurnNoticePlan? turnNoticePlan;
     static bool RedPhaseSide => displayedTurn != 0 && (displayedTurn & 1) == 0;
     static bool TurnFlipping => drawNoticePending && turnFlipElapsed < NativePhaseTurnFlip.Updates;
-    static bool PhaseBusy => !duel.GameOver && (phaseUpdates > 0 ||
+    // The notice keeps fading after its hold, but no longer holds the duel (004812B0).
+    static bool PhaseNoticeHolding => phaseUpdates > 0 && PhaseNoticeElapsed < NativePhaseNotice.HoldUpdates(displayedPhase == DuelPhaseDisplay.Battle);
+    static int PhaseNoticeElapsed => (displayedPhase == DuelPhaseDisplay.Battle ? NativePhaseNotice.BattleUpdates : NativePhaseNotice.StandardUpdates) - phaseUpdates;
+    static bool PhaseBusy => !duel.GameOver && (PhaseNoticeHolding || turnDrawDue ||
         drawNoticePending || displayedTurn != duel.Turn || displayedPhase is DuelPhaseDisplay.Draw or DuelPhaseDisplay.Standby ||
-        labSession is null && queuedDuel is not null && displayedPhase != LogicalPhase());
+        LivePhasePresentation && queuedDuel is not null && displayedPhase != LogicalPhase());
 
     static void ResetDuelPhases()
     {
@@ -27,7 +46,7 @@ static partial class Game
         displayedPhase = DuelPhaseDisplay.Draw;
         phaseUpdates = 0;
         turnFlipElapsed = NativePhaseTurnFlip.Updates;
-        drawNoticePending = queuedTurnDraw = false;
+        drawNoticePending = queuedTurnDraw = replayTurnDrawDue = turnDrawDue = false;
         turnNoticePlan = null;
         phaseClock.Reset();
     }
@@ -54,12 +73,12 @@ static partial class Game
         // A laboratory starts from an explicit checkpoint, often with an empty
         // deck. Presentation must not become a second command producer.
         // Until A07 owns phase transitions, mirror the logical phase only.
-        if (labSession is not null)
+        if (!LivePhasePresentation)
         {
             displayedTurn = duel.Turn;
             displayedPhase = LogicalPhase();
             phaseUpdates = 0;
-            drawNoticePending = false;
+            drawNoticePending = turnDrawDue = false;
             turnNoticePlan = null;
             turnFlipElapsed = NativePhaseTurnFlip.Updates;
             return;
@@ -70,16 +89,23 @@ static partial class Game
             turnFlipElapsed += Math.Min(updates, NativePhaseTurnFlip.Updates - turnFlipElapsed);
             if (TurnFlipping) return;
         }
+        if (replayTurnDrawDue)
+        {
+            // The Draw banner holds until the replay issues the turn draw; from then on it is the live queued draw.
+            if (!ReplayTurnDrawAdmitted()) return;
+            replayTurnDrawDue = false;
+            queuedTurnDraw = true;
+        }
         if (phaseUpdates > 0)
             phaseUpdates = Math.Max(0, phaseUpdates - phaseClock.Advance(elapsed, presentation.Style));
-        if (MotionBusy || phaseUpdates > 0 || duel.GameOver || queuedTurnDraw) return;
+        if (MotionBusy || PhaseNoticeHolding || duel.GameOver || queuedTurnDraw) return;
 
         if (displayedTurn != duel.Turn)
         {
             if (displayedTurn != 0 && displayedPhase != DuelPhaseDisplay.End)
             {
                 ShowPhase(DuelPhaseDisplay.End);
-                if (phaseUpdates > 0) return;
+                if (PhaseNoticeHolding) return;
             }
             bool animate = displayedTurn != 0 && presentation.Style.PlayAnimations;
             if(displayedTurn!=0)PlayDuelSound(DuelSoundCue.TurnChange);
@@ -99,21 +125,29 @@ static partial class Game
         }
         if (drawNoticePending)
         {
-            if (queuedDuel?.IsBusy == true) return;
+            bool replayDrew = ReplayOwnsCommands && ReplayTurnDrawAdmitted(); // the replay may issue it before the notice
+            if (queuedDuel?.IsBusy == true && !replayDrew) return;
             drawNoticePending = false;
             turnNoticePlan = null;
             ShowPhase(DuelPhaseDisplay.Draw);
-            if (duel.CanDraw)
+            turnDrawDue = true;
+            if (PhaseNoticeHolding) return;
+        }
+        if (turnDrawDue)
+        {
+            turnDrawDue = false;
+            if (ReplayOwnsCommands) replayTurnDrawDue = ReplayTurnDrawAdmitted() || duel.CanDraw;
+            else if (duel.CanDraw)
             {
                 var origin = alphaCpu?.Player == duel.ActivePlayer ? ActionOrigin.Cpu : ActionOrigin.Player;
                 queuedTurnDraw = duel.TryQueueTurnDraw(out message, origin);
             }
-            if (presentation.Style.PlayAnimations || queuedTurnDraw) return;
+            if (queuedTurnDraw || replayTurnDrawDue) return;
         }
         if (displayedPhase == DuelPhaseDisplay.Draw)
         {
             ShowPhase(DuelPhaseDisplay.Standby);
-            if (phaseUpdates > 0) return;
+            if (PhaseNoticeHolding) return;
         }
         var phase = LogicalPhase();
         if (displayedPhase != phase) ShowPhase(phase);

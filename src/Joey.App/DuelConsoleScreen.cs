@@ -296,6 +296,10 @@ static partial class Game
         }
 
         AdvanceDuelPhases(elapsed);
+        // The draw follows the Draw notice's hold (004812B0), as the original's 0x61 follows 0x50.
+        if (queuedTurnDraw == style.PlayAnimations || displayedPhase != DuelPhaseDisplay.Draw)
+            return Failed("notice before draw");
+        for (int i = 0; i < 200 && !queuedTurnDraw; i++) AdvanceDuelPhases(elapsed);
         if (!queuedTurnDraw || duel.Hand.Count != handLimit || displayedPhase != DuelPhaseDisplay.Draw)
             return Failed("admission");
         AdvanceQueuedDuel();

@@ -1065,3 +1065,9 @@ pedida pelo mantenedor; a evidência nativa do gate do botão ainda não foi ext
 O teste do CPU passou a dar um atacante ao lado 1 e o de equipamento em batalha usa um defensor que
 não é Gearfried (1351 destrói o equipamento).
 
+Relato 03/12/2026 (tempo × original): o harness `scripts/app_replay_timing.sh` toca as fases ao vivo
+(banners, giro) sem a apresentação produzir comandos; a compra de turno vem do replay. O gate deixa terminar a
+continuação do lote do turno anterior (descarte de End Phase travava fila e fase). Evidência `004812B0`: o aviso de
+fase retém a fila até o contador chegar a `0x80` (16/24 atualizações) e o fade segue sem reter; o App adotou a
+retenção e enfileira a compra após o aviso de Draw. Chainlink: turno −1, fim −3,5, compra→colocação −7 atualizações.
+[Detalhes](../research/replay-timing-comparison.md).

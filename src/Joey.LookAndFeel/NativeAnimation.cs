@@ -109,6 +109,11 @@ public static class NativePhaseNotice
     public const int BattleUpdates = 40;
     public const int BattleFrameCount = 7;
 
+    /// <summary>Updates the notice holds the duel: the panel's busy query (vtable slot 0x14, 004812B0) answers busy
+    /// while the turn flip counter (+0x150) is below 0x200 or the notice counter (+0x14C) is below 0x80. The fade from
+    /// 0x80 to 0x100 is drawn while the next command already runs (replay timing: 0x50–0x52 hold 17 updates, 0x53 25).</summary>
+    public static int HoldUpdates(bool battle) => battle ? 24 : 16;
+
     // 00481370 slows the counter in [0x40, 0x80); 00480DC5 selects the seven frames.
     public static int? BattleFrame(int elapsedUpdates) =>
         elapsedUpdates is >= 8 and < 22 ? (elapsedUpdates - 8) / 2 : null;
