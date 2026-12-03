@@ -989,7 +989,7 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 
 | Replay | Chegou em (linhas comparadas) | Parou por |
 | --- | --- | --- |
-| chainlink | #691 de 694 (139) | as duas compras do Appropriate no fim (#691–692): o deck do lado 0 já está vazio no motor (1 carta no original) |
+| chainlink | #693 de 694 (139) | só falta o fim: os dois Appropriate do lado 0 (#686–687) compram em #691–692 e a segunda compra esvazia o deck (`004`); o deck do lado 0 já está vazio no motor (1 carta no original), então o motor não compra |
 | exodia2 | #630 (117) | o original destrói em batalha onde o motor causa 100 de dano (posição ainda divergente) |
 | esgota-cartas | #546 (92) | inconclusivo: embaralhada de deck por efeito sem semente achada |
 | perdi-por-cartas | #115 (23) | mão do motor sem a carta 531 que o replay põe no índice 2 |
