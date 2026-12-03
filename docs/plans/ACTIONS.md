@@ -1092,3 +1092,9 @@ de cartas viradas e efeitos de Standby mostram o uso (`ShowCardEffectCommand`, n
 `BeginStandbyPhaseCommand` (nativo `0x51`) abre a Standby depois dos gatilhos da compra. Replays inalterados (7 Match).
 Total chainlink −1192 → −936 e jam −2917 → −2575 atualizações. Aberto: FLIP/devolução ao deck do jam antes da Battle
 Phase. Ver [comparação de tempo](../research/replay-timing-comparison.md).
+
+Relato 03/12/2026 (revelação de carta baixada): o FLIP do jam era erro de pareamento; o comparador agora pareia por
+turno (1c6df04). `0x91` (`00408030`) = virada de 9–10 atualizações + reação do Joey (`00402BE0` no lado dele, antes
+da virada; `004030F0` no outro, depois). A reação segura a fila por max(32, WAV) + ~3 (probe 93, 12 casos no jam).
+App: 29 sem reação. Portar depende dos bustos reaction02/04/10 e dos seletores (V18/V31). Ver
+[comparação de tempo](../research/replay-timing-comparison.md#ativação-de-carta-baixada-0x91-e-reações-do-joey-6ª-rodada).

@@ -591,3 +591,10 @@ botões, além de um PNG. O PNG mostra o quadro anterior. A probe move o
 cursor e clica por XTest depois que a caixa assenta. Use `YUGIRE_DISPLAY` para
 rodar sessões em paralelo. Resultado:
 [v33-native-yesno-dialog](../../docs/research/v33-native-yesno-dialog-2026-11-29.md).
+
+## 93 — reações do Joey no replay (Proton)
+
+`scripts/native_replay_play.py X.ydr --seconds 760 --probe scripts/regression/93-wine-replay-reaction-timing.gdb`.
+Faz o mesmo que a 92 (cabeça da fila, enfileiramentos) e acrescenta cada `00402E00(reação, som)`, com o chamador, e o
+fim de um pedido de apresentação de modo 1/2 (`0040D051`: virada do `0x91`, movimentos `0x7F`/`0x80`). Usa os quatro
+breakpoints de hardware. Resultado: [comparação de tempo](../../docs/research/replay-timing-comparison.md).

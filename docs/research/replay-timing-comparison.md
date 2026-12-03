@@ -206,7 +206,63 @@ Standby. O App mostra o aviso nesse comando e segura a fila durante o hold (16 a
   pareava turnos diferentes num trecho repetitivo (turnos 33–45). Agora ele só pareia âncoras do mesmo turno (a
   contagem de `0x03` faz parte da chave): 120/120 âncoras no chainlink, 257/257 no jam. Os totais passam a somar mais
   lacunas (chainlink −1891 em 109, jam −3840 em 243) e não se comparam com os anteriores.
-- `0x91` (≈60), `0x70` (42), `0x8E`/`0x8F` (11) e o `0x72` de cartas ativadas da mão continuam sem contraparte no App.
+- `0x91`: virada + reação do Joey (seção acima). `0x70` (42), `0x8E`/`0x8F` (11) e o `0x72` de cartas ativadas da mão continuam sem contraparte no App.
+
+## Ativação de carta baixada (`0x91`) e reações do Joey (6.ª rodada)
+
+**Handler.** `0x91 → stub 005B96C7 → 00408030`, quatro subestados em `00A558AC` (tabela `004081F4`):
+- **0 (`00408099`):** `00403BC0(lado, carta)` despacha `005DA3D8 = 00402BE0`. É a reação do lado do Joey (lado =
+  `(~00A54E5C)&1`), que sorteia a fala com o RNG de apresentação `0055C140`.
+- **1 (`004080C8`):** espera todos os objetos da cena `[005F3280+132C, +1330)` ficarem livres (`vtable+4`). Depois,
+  se a carta ainda está baixada, pede o modo 2 em `0040CD70`. `0040CF20 → 0040CFA0` toca o som raw 6 (`card_open`)
+  e vira a carta com `0041D580 → 004189D0`, em 8 passos de face mais o commit. A probe 93 registra o fim em
+  `0040D051`.
+- **2 (`0040815F`):** marca a face, `00570710` grava só um bit e `00403BF0` despacha `005DA3DC = 004030F0`. É a reação
+  do outro lado.
+- **3 (`004081AE`):** espera de novo os objetos da cena.
+
+A reação é o objeto de `00402E00(reação, som)`, vtable `005DA840`:
+- O ocupado `00416BB0` é `obj+1C && obj+4`.
+- O contador soma 8 por atualização. O objeto se desliga com contador ≥ 256 e a fala terminada.
+- Esse é o modelo de `NativeReactionPlayback`.
+
+**Probe 93** (`scripts/regression/93-wine-replay-reaction-timing.gdb`) é a probe 92 mais `00402E00` e `0040D051`.
+Jam no Classic, captura `scratch/proton-capture.BMbYGj`, até o turno 52. Os 12 `0x91` medidos (atualizações desde
+o `0x91`):
+
+| Lado | Reação (chamador) | Fala, duração do WAV | Fim da virada | `0x0E` |
+| --- | --- | --- | ---: | ---: |
+| Joey (0) | 2 (`00402DA7`) | `0x38` Joey_20, 111 | 122–123 | 125–126 |
+| Joey (0) | 2 (`00402D7A`) | `0x33` Joey_15, 109 | 120 | 123 |
+| Joey (0) | 10 (`00402DD9`) | `0x39` Joey_21, 206 | 218 | 221 |
+| outro (1) | 4 (`00403303`) depois da virada | `0x52` Joey_46, 45 | 10 | 60 |
+| outro (1) | 4 (`00403303`) depois da virada | `0x53` Joey_47, 54 | 10 | 68 |
+| outro (1) | 4 (`004032DE`) depois da virada | `0x57` Joey_51, 21 → piso 32 | 9 | 44 |
+
+**Regra observada.** A reação segura a fila por max(32, duração do WAV a 30/s) mais cerca de 3 atualizações. A virada
+leva 9–10:
+- No lado do Joey, a reação vem antes da virada, porque o subestado 1 espera por ela.
+- No outro lado, a reação vem depois, e o subestado 3 espera por ela.
+- O `0x72` seguinte (brilho, 20) não muda.
+
+O App faz a revelação em 29 (virada 9 + brilho 20), sem reação. Faltam ≈ 50–60 por revelação do outro lado e
+≈ 110–210 do lado do Joey. No jam antigo isso soma a maior parte dos 986 do `0x91`. Duração do WAV medida no
+`Voice.dat` local, pelo cabeçalho `fmt`/`data`.
+
+**Outras reações na mesma captura.**
+- `0xCF` da mão: reação 7/`0x3A` (lado do Joey) e 4/`0x57` (outro lado). As duas já existem no App: `reaction07` e o
+  pedido `PlayerActivationSound`.
+- `0xE6`: `004036D6`, som `0x4D`.
+- Pedidos (0, 0): não criam objeto.
+
+**Aberto.** Portar as reações da revelação exige três coisas:
+- os seletores de `00402BE0` e `004030F0` (classe, ID e RNG de apresentação);
+- o desenho dos bustos `reaction02/04/10`, cujos manifestos têm grupos `12`, `13` e `1001` que o `NativeReaction07` não
+  lê (Draw `00416BC0`);
+- a voz.
+
+Sem esse desenho, segurar a fila seria uma pausa sem imagem, e a pesquisa de reações proíbe isso. É trabalho da
+trilha V18/V31, não de ordem.
 
 **Passo anterior (feito acima):** rodar o caminho "ao vivo" da fase (banners, giro de turno) no harness, sem deixar a apresentação
 produzir comandos (compra do turno, mudança de fase); medir também comandos não mapeados do App (início/fim) para
