@@ -5,8 +5,9 @@ using Raylib_cs;
 static partial class Game
 {
     sealed class BanishSummonChoice(CardTarget source, int turn, int required,
-        IReadOnlyList<QueuedGraveyardCandidate> candidates)
+        IReadOnlyList<QueuedGraveyardCandidate> candidates, Card card)
     {
+        public Card Card { get; } = card;
         public CardTarget Source { get; } = source;
         public int Turn { get; } = turn;
         public int Required { get; } = required;
@@ -40,7 +41,7 @@ static partial class Game
         if (candidates.Count == 0) return false;
         int required = GraveyardBanishSummonRules.QueuedRequiredCount(ViewHand[index]);
         ClearDuelSelection();
-        banishSummonChoice = new(source, duel.Turn, required, candidates);
+        banishSummonChoice = new(source, duel.Turn, required, candidates, ViewHand[index]);
         return true;
     }
 
@@ -58,6 +59,21 @@ static partial class Game
 
         choice.Picks.Add(current);
         if (choice.Picks.Count < choice.Required) return false;
+        // The position comes from the native position window once the cost is chosen (observation of the maintainer: pick the
+        // Special Summon action, then a window asks Attack or Defense Position), as for Toons, Fusion and Ritual summons.
+        if (LoadDialogResources())
+        {
+            var picks = choice.Picks.ToList();
+            ShowPositionDialog(("banish-summon", choice), choice.Card, defenseFaceDown: false,
+                () => ReferenceEquals(choice, banishSummonChoice),
+                defense =>
+                {
+                    bool done = duel.TryQueueGraveyardBanishSummon(choice.Source, duel.FirstFreeMonsterZone(), picks, defense, out message);
+                    ClearDuelSelection();
+                    return;
+                });
+            return true;
+        }
         int slot = duel.FirstFreeMonsterZone();
         bool queued = duel.TryQueueGraveyardBanishSummon(choice.Source, slot, choice.Picks,
             choice.Defense, out message);
@@ -85,9 +101,6 @@ static partial class Game
         }
         Label($"Choose {choice.Required} Graveyard card(s) to banish ({choice.Picks.Count}/{choice.Required})",
             250, 95, 17, Gold);
-
-        if (Button(choice.Defense ? "Position: DEF" : "Position: ATK", 250, 493, 190, 30))
-            choice.Defense = !choice.Defense;
 
         int visibleSlots = list?.Window.VisibleCount ?? CardSelectionPageSize;
         for (int slot = 0; slot < visibleSlots; slot++)
