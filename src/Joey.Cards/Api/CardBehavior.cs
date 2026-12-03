@@ -113,6 +113,9 @@ public class MonsterCard : CardBehavior
     /// <summary>"This card cannot attack a player directly." (It then attacks only monsters.)</summary>
     public virtual bool CannotAttackDirectly => false;
 
+    /// <summary>From the hand, the owner may discard this card to take no battle damage from one battle (Kuriboh).</summary>
+    public virtual bool CancelsBattleDamageFromHand => false;
+
     /// <summary>While this card attacks, the monster it attacked loses this much ATK in that battle (Rocket Warrior).</summary>
     public virtual int AttackedMonsterAttackReduction => 0;
 

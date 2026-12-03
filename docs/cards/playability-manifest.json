@@ -2884,6 +2884,24 @@
       ]
     },
     {
+      "id": "monster.kuriboh",
+      "kind": "Monster",
+      "mechanics": [
+        "From the hand, the owner may discard it to take no battle damage from one targeted attack (CancelsBattleDamageFromHand; the window opens after the removal snapshot 03C)"
+      ],
+      "status": "Partial",
+      "resourceIds": [
+        57
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/Kuriboh.cs",
+        "src/Joey.Core/DemoQueuedTargetedAttack.cs"
+      ],
+      "limitations": [
+        "Not offered against a direct attack or non-battle damage. Lab script on 2026-12-03; exodia2 replay 624-630."
+      ]
+    },
+    {
       "id": "monster.reaper-of-the-cards",
       "kind": "Monster",
       "mechanics": [

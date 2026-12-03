@@ -349,7 +349,28 @@ public sealed partial class DemoDuel
         int beforeRemoval = removals.Count;
         if (removeA) PlanBattleRemoval(a, 0, removals, removeB ? null : b);
         if (removeB) PlanBattleRemoval(b, 1, removals, removeA ? null : a);
-        if (effect.Length == 0 && attacked is null)
+        int guardIndex = effect.Length == 0 && attacked is null && damage.Length != 0 && !GameOver
+            ? hands[damaged].FindIndex(card => CardEffects.Behavior(card).CancelsBattleDamageFromHand) : -1;
+        if (guardIndex >= 0 && damage.OfType<DamageCommand>().Any(d => d.Side == damaged))
+        {
+            // Kuriboh (jam-era exodia2 624-630): 03C, then the player may discard it, and without it the damage (043) is skipped.
+            var guard = hands[damaged][guardIndex];
+            bool cancelled = false;
+            IEnumerable<EffectStep> Ask()
+            {
+                var confirm = new Joey.Cards.Confirm(damaged);
+                yield return confirm;
+                cancelled = confirm.Accepted;
+                if (cancelled && hands[damaged].FindIndex(card => ReferenceEquals(card, guard)) is >= 0 and int at)
+                    yield return new Joey.Cards.Discard(new ZoneCard(damaged, CardZone.Hand, at, CardEffects.Info(guard)));
+            }
+            var restAfter = removals.Skip(beforeRemoval).ToList();
+            queue.EnqueueBatch(removals.Take(beforeRemoval).Where(c => c is not DamageCommand and not FinishJointDamageCommand));
+            queue.ScheduleContinuation(_ => RunSteps(guard, Ask().GetEnumerator(), () => cancelled
+                ? new(restAfter)
+                : new([.. damage, new ContinueAfterResponsesCommand(p, restAfter)])));
+        }
+        else if (effect.Length == 0 && attacked is null)
         {
             if (damage.Length != 0 && beforeRemoval < removals.Count && Life[damaged] > amount)
             {

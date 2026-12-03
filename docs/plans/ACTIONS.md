@@ -990,7 +990,7 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 | Replay | Chegou em (linhas comparadas) | Parou por |
 | --- | --- | --- |
 | chainlink | **Match 694/694** (143 linhas) | o Appropriate compra 2 do deck vazio: as duas compras `061` são gravadas antes do duelo acabar |
-| exodia2 | #630 (117) | o original destrói em batalha onde o motor causa 100 de dano (posição ainda divergente) |
+| exodia2 | **Match 1065/1065** (193 linhas) | quarto replay completo; o Kuriboh da mão cancela o dano de batalha |
 | esgota-cartas | #546 (92) | inconclusivo: embaralhada de deck por efeito sem semente achada |
 | perdi-por-cartas | **Match 1179/1179** (221 linhas) | segundo replay completo (o fim é o `004` da compra com deck vazio) |
 | replaycomrelinquishe | #598 (110) | The Fiend Megacyber (1350): implementada como Normal Summon sem tributo (`MonsterCard.SummonsWithoutTribute`); o original a registra como invocação especial (`E6 carta,0,5` + `070` + `092`, sem CE), então o runner ainda para nessa linha |
@@ -1011,6 +1011,8 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 **Perdi-por-cartas fecha em Match.** Além do acima: as Effects de End Phase de cartas viradas (Swords of Revealing Light se destrói no fim do 3º turno do oponente) rodam antes do descarte de mão cheia (`079` e depois `08E`), Nimble Momonga faz uma pergunta por cópia (uma `072` e uma `070` por cópia), The Shallow Grave: cada `0DF` vale para o lado do seletor, Equip Spell virada (Magical Labyrinth) ativa-se com `equip set`, o `079` de um Equip ligado ao Tributo é ignorado e a ordem `03C`, `043`, efeito, `07C` vale também para o defensor com efeito `OnAttacked`.
 
 **Exodia fecha em Match.** Reaper of the Cards (83) e Rocket Warrior (1231) entram; Reaper escolhe uma carta Set, destrói a Trap e só mostra e devolve a Spell (o original grava `075` e depois volta a face para baixo). Spellbinding Circle: o jogador escolhe qualquer monstro do oponente (a ativação não nega o ataque se ele não for o atacante) e a carta se destrói junto com o monstro escolhido (vínculo de Equip). Graceful Charity escolhe duas cartas pelas `08E`.
+
+**Exodia2 fecha em Match.** Kuriboh (57) da mão: depois do `03C` o jogador pode descartá-lo (`072`, `0EA`, `08E`) e o dano `043` some; o `07C` segue.
 
 DNA Surgery: o mantenedor informa que o jogo tem um seletor de Tipo real, com ícones de Tipo; fica para depois.
 
