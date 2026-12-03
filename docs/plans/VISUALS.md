@@ -1348,6 +1348,29 @@ V36.4 (29/11/2026): pilha do deck durante o embaralhamento (modo 6).
 - Conferido no App com a busca do Sangan (`scratch/v35/sh`): 20, 16,
   some, 7, 19.
 
+V36.5 (03/12/2026): composição e som do efeito de embaralhar (`00453560`).
+- O manifesto `j\duel\effect\shuffle.txt` lista a chave 0 =
+  `deck_shuf_waku_?.yga` (a moldura "Shuffling Deck...") e as chaves 1 a 5 =
+  `deck_shuf1..5.bmp`.
+- Ida e volta (t < 0x40 ou t > 0x100): só a moldura é desenhada (chave 0). Ela vai
+  do topo do deck (`0045C140`, região 13, índice 0) até (`DAT_005DB570` = 525,
+  `0x12C` = 300). Peso 0x100 − 4k, com k = t (ou 0x140 − t na volta). A escala é
+  0x80 + (4k)/2, de metade do tamanho no deck até o tamanho cheio no centro
+  (`0045377D`, blit esticado `+0x48`).
+- Parada (0x40 ≤ t ≤ 0x100): moldura em (525, 300) e deck girando (chave
+  (t/8) % 5 + 1) em (525, `0x146` = 326), abaixo do título.
+- Som `0x1000000F` = `card_move.wav` (entrada 0x0F da tabela que precede
+  `005EFD88`) quando t % 0x40 = 0 na parada: t = 0x40, 0x80, 0xC0 e 0x100
+  (atualizações 8, 16, 24 e 32).
+- Antes o App voava o deck girando, encolhendo, e na parada trocava as posições
+  Y (moldura em 326, deck em 300) e não tocava o som. Agora segue o assembly.
+  Conferido com quadros do harness de tempo (`YUGIRE_TIMING_SHOT=ShuffleDeck:2,6,20,36`,
+  depuração, desligado por padrão).
+- Tempo: o `0x60` nativo segura 42 atualizações nos dois replays (15 casos) e o
+  App 41 + 1. Igual.
+- Inferido: o topo do deck usado na viagem segue a contagem reduzida da pilha.
+  Pendente: comparação de pixels com o original.
+
 ## V37 — Consulta do cemitério e carta do topo no painel
 
 <a id="v37"></a>

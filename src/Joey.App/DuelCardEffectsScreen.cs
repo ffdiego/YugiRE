@@ -275,6 +275,9 @@ static partial class Game
         }
         int remaining = current.Updates - cardEffects.ElapsedUpdates;
         int consumed = Math.Min(updates, remaining);
+        if (current.Kind is ShuffleDeck)
+            for (int sound = NativeShuffleFrame.SoundCount(cardEffects.ElapsedUpdates, consumed); sound > 0; sound--)
+                PlayDuelSound(DuelSoundCue.CardMove);
         if (current.Kind is TributePlacement &&
             NativeTributeFrame.CrossesSoundUpdate(cardEffects.ElapsedUpdates,consumed))
             PlayDuelSound(DuelSoundCue.Tribute);
@@ -570,20 +573,21 @@ static partial class Game
 
     static void DrawDeckShuffle(int player, int elapsedUpdates)
     {
+        // 00453560 with shuffle.txt: key 0 is the frame (deck_shuf_waku), keys 1..5 the turning Deck (deck_shuf1..5).
+        // The frame flies between the Deck top (0045C140, Deck index 0) and the centre, growing from half size;
+        // standing still, it is drawn at Y 300 with the turning Deck at Y 326 inside it.
         var frame = NativeShuffleFrame.FromUpdate(elapsedUpdates);
-        var deckCenter = DuelCardLayout.FrameCenter(
-            NativeDuelLayout.DeckBounds(player == ViewPlayer));
-        // DAT_005DB570 is the shared native shuffle X origin; its value is
-        // unresolved here, so (525,300) is an explicit Alpha approximation.
-        var stageCenter = new CardPoint(525, 300);
-        var center = frame.Position(deckCenter, stageCenter);
-        int scale = frame.Moving ? frame.DeckWeightFixed8 << 8 : 0x10000;
-        if (scale > 0)
-            DrawEffectStamp(DatGraphics.ShuffleSprites[frame.SpriteFrame],
-                center, 0, scale, 255);
-        if (!frame.Moving)
-            DrawEffectStamp(DatGraphics.ShuffleFrameEnglish,
-                stageCenter with { Y = 326 }, 0, 0x10000, 255);
+        if (frame.Moving)
+        {
+            int shown = NativePileStack.ShuffleCount(VisibleDeckCount(player), elapsedUpdates);
+            var deckTop = NativePileStack.TopCenter(DuelCardLayout.FrameCenter(
+                NativeDuelLayout.DeckBounds(player == ViewPlayer)), shown);
+            DrawEffectStamp(DatGraphics.ShuffleFrameEnglish, frame.Position(deckTop, NativeShuffleFrame.FrameCenter),
+                0, frame.FrameScaleFixed8 << 8, 255);
+            return;
+        }
+        DrawEffectStamp(DatGraphics.ShuffleFrameEnglish, NativeShuffleFrame.FrameCenter, 0, 0x10000, 255);
+        DrawEffectStamp(DatGraphics.ShuffleSprites[frame.SpriteFrame], NativeShuffleFrame.DeckSpriteCenter, 0, 0x10000, 255);
     }
 
     static void DrawDuelOpening(int elapsedUpdates)

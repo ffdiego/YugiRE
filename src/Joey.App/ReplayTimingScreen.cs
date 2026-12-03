@@ -1,3 +1,4 @@
+using Raylib_cs;
 using System.Text.Json;
 using Joey.Core;
 using Joey.Lab;
@@ -47,6 +48,19 @@ sealed class ReplayDriver
 static partial class Game
 {
     static TimeSpan? replayFrameElapsed;
+
+    // Debug only, off unless YUGIRE_TIMING_SHOT="Kind:u1,u2" (e.g. "ShuffleDeck:4,20"): save the canvas when the current
+    // card effect of that kind reaches those updates, to compare a replay frame with the original by eye.
+    static readonly string? timingShot = Environment.GetEnvironmentVariable("YUGIRE_TIMING_SHOT");
+    static readonly HashSet<string> timingShotsTaken = [];
+
+    static void CaptureReplayTimingShot(RenderTexture2D canvas)
+    {
+        if (timingShot?.Split(':') is not [var kind, var list] || cardEffects.Current is not { } effect ||
+            effect.Kind.GetType().Name != kind || !list.Split(',').Contains(cardEffects.ElapsedUpdates.ToString()) ||
+            !timingShotsTaken.Add($"{effect.GetHashCode()}:{cardEffects.ElapsedUpdates}") || timingShotsTaken.Count > 12) return;
+        Console.Error.WriteLine("[timing] shot " + SaveVisualReviewImage(canvas, $"timing-{kind}-{cardEffects.ElapsedUpdates}"));
+    }
 
     static ReplayDriver StartReplayTiming(string[] args, string replayPath, string outPath)
     {

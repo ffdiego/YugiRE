@@ -409,6 +409,7 @@ static partial class Game
             }
 
             Raylib.EndTextureMode();
+            if (replayDriver is not null) CaptureReplayTimingShot(canvas);
             if ((screen is "duel" or "active-chain-review" or "chain-review" or "status-review" or "fusion-review" or "general-fusion-review" or "layerfont-review" or "dice-review" or "coin-review" or "alt-ex-review" or "reaction-review" or "break-review") && Raylib.IsKeyPressed(KeyboardKey.F12))
             {
                 try

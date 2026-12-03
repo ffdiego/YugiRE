@@ -1008,6 +1008,13 @@ internal static class LookAndFeelChecks
               shuffle7.DeckWeightFixed8 == 32 &&
               shuffle33.DeckWeightFixed8 == 32,
               "Deck shuffle: native 8.8 weight moves sprite into and out of stage center");
+        check(shuffle0.FrameScaleFixed8 == 0x80 && shuffle7.FrameScaleFixed8 == 0xF0 && shuffle8.FrameScaleFixed8 == 0x100 &&
+              shuffle40.FrameScaleFixed8 == 0x80 && NativeShuffleFrame.FrameCenter == new CardPoint(525, 300) &&
+              NativeShuffleFrame.DeckSpriteCenter == new CardPoint(525, 326),
+              "Deck shuffle: 00453560 frame grows from half size at the Deck; Deck sprite turns below its title");
+        check(NativeShuffleFrame.SoundCount(-1, NativeShuffleFrame.Updates) == 4 && NativeShuffleFrame.SoundCount(7, 1) == 1 &&
+              NativeShuffleFrame.SoundCount(8, 7) == 0 && NativeShuffleFrame.SoundCount(31, 10) == 1,
+              "Deck shuffle: card_move.wav at t = 0x40, 0x80, 0xC0, 0x100 (updates 8, 16, 24, 32)");
         bool invalidShuffleRejected = false;
         try { NativeShuffleFrame.FromUpdate(NativeShuffleFrame.Updates); }
         catch (ArgumentOutOfRangeException) { invalidShuffleRejected = true; }
