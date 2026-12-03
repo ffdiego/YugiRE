@@ -287,6 +287,7 @@ public sealed partial class DemoDuel
 
         private Wipe? wipe;
         private bool finishScheduled;
+        private bool deckOutDrawing;
         private PrepareNormalPlacementCommand? placement;
         private readonly HashSet<CardTarget> paidTributes = [];
         private readonly Queue<DuelCommand> reservedMandatoryDrawEffects = new();
@@ -434,9 +435,11 @@ public sealed partial class DemoDuel
             if (finishBattleRemovalEffect) duel.queuedBattlePostRemovalEffects.Dequeue();
             bool finishMandatoryDrawEffect = reservedMandatoryDrawEffects.TryPeek(out var expectedDraw) && expectedDraw == command;
             if (finishMandatoryDrawEffect) reservedMandatoryDrawEffects.Dequeue();
+            // A draw of several cards from an empty Deck logs every draw before the duel ends (chainlink 691-692).
+            if (command is not DrawCommand) deckOutDrawing = false;
             // Admitted mandatory batches still finish after Exodia or lethal damage.
             if (duel.LegacyActionsBlocked && !(duel.GameOver &&
-                (finishMandatoryDrawEffect || finishBattleRemovalEffect || (command is ShuffleDeckCommand reservedShuffle && reservedDeckSearchOwner == reservedShuffle.Side && deckSearchMoved) || wipe is not null || placement is not null || linkedRemovalBatch)))
+                ((command is DrawCommand && deckOutDrawing) || finishMandatoryDrawEffect || finishBattleRemovalEffect || (command is ShuffleDeckCommand reservedShuffle && reservedDeckSearchOwner == reservedShuffle.Side && deckSearchMoved) || wipe is not null || placement is not null || linkedRemovalBatch)))
                 return new(CommandOutcome.Rejected, "Duel has ended or a legacy decision is pending.");
 
             if (duel.HasQueuedEndDiscard && command is not EndTurnDiscardCommand)
@@ -518,6 +521,7 @@ public sealed partial class DemoDuel
                     if (duel.decks[draw.Side].Count == 0)
                     {
                         duel.Winner = 1 - draw.Side;
+                        deckOutDrawing = true;
                         return new(CommandOutcome.Applied, "Empty deck: player loses (sandbox policy).");
                     }
                     duel.DrawToHand(draw.Side, checkExodia: !resolvingCardDestructionDraws && !DeferHandManipulationExodia);
