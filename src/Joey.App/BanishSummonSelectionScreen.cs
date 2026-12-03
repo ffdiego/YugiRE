@@ -139,7 +139,7 @@ static partial class Game
             var queue = duel.Actions;
             queuedDuel = queue;
 
-            if (CurrentHandAction(0) != NativeCursorAction.Summon) return false;
+            if (CurrentHandAction(0) is not (NativeCursorAction.Summon or NativeCursorAction.SpecialSummonAttack)) return false;
             UseHandAction(0);
             if (banishSummonChoice is not { } canceled) return false;
             ClearDuelSelection();

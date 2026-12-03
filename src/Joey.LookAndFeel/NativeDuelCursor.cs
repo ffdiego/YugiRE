@@ -8,7 +8,9 @@ namespace Joey.LookAndFeel;
 public enum NativeCursorAction
 {
     Summon, Set, Activate, Attack, Draw, Flip, Fusion, Revive,
-    SetAttack, SetDefense, Surrender, Over
+    SetAttack, SetDefense, Surrender, Over,
+    /// <summary>Manifest entries 13/14 (cursor_ssummon_a/d, 80x80, hotspot 7,30): "Special Summon (Attack/Defense Position)".</summary>
+    SpecialSummonAttack, SpecialSummonDefense
 }
 
 public static class NativeDuelCursor
@@ -42,6 +44,8 @@ public static class NativeDuelCursor
             NativeCursorAction.SetDefense => @"cursor\cursor_e_setdef.yga",
             NativeCursorAction.Surrender => @"cursor\cursor_e_surrender.yga",
             NativeCursorAction.Over => @"cursor\cursor_e_over.yga",
+            NativeCursorAction.SpecialSummonAttack => @"cursor\cursor_ssummon_a.yga",
+            NativeCursorAction.SpecialSummonDefense => @"cursor\cursor_ssummon_d.yga",
             _ => throw new ArgumentOutOfRangeException(nameof(action))
         };
 
@@ -80,11 +84,14 @@ public static class NativeDuelCursor
     /// </summary>
     public static NativeCursorAction? HandAction(
         bool monster, bool canSummon, bool canSet, bool canActivate,
-        bool requestSet, bool discarding)
+        bool requestSet, bool discarding, bool specialSummon = false)
     {
         if (discarding) return null; // discard is a sandbox-only label
         if (monster)
         {
+            // A hand monster that is Special Summoned (banish summon, Toon) shows its own cloud instead of the "Summon" one.
+            // Which cloud (attack or defense) the native picks is not established: the attack one, until observed.
+            if (specialSummon && canSummon) return NativeCursorAction.SpecialSummonAttack;
             if (requestSet && canSet) return NativeCursorAction.Set;
             if (canSummon) return NativeCursorAction.Summon;
             return canSet ? NativeCursorAction.Set : null;

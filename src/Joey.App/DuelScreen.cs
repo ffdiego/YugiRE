@@ -11,6 +11,8 @@ static partial class Game
     static int[] cpuHandDrop = [];
     static bool handActionsWereEnabled;
     static bool setHandAction, choosingTributes, choosingEquip;
+    // Right-click cycles through the legal actions of the hovered hand card (Special Summon / Summon / Set, Activate / Set).
+    static int handActionCycle;
     static int[] handLift = [];
     // Presentation-only numeric smoothing for the two monster rows.
     // Lazily allocated; no Core state or attribute values are mutated.
@@ -173,23 +175,34 @@ static partial class Game
         }
     }
 
-    static NativeCursorAction? CurrentHandAction(int index) =>
-        index < 0 || index >= ViewHand.Count ? null :
-        NativeDuelCursor.HandAction(
-            ViewHand[index].IsMonster,
-            duel.CanSummonFromHand(index) || CanStartBanishSummon(index),
-            duel.CanSetFromHand(index),
-            CanActivateHandCard(index),
-            setHandAction,
-            duel.PendingEndDiscards > 0);
+    // Every legal hand action of the card, in cycle order. A Special Summoned monster (banish summon, Toon) shows the
+    // cursor_ssummon cloud instead of the Summon one; a card that could also be Set cycles on to Set.
+    static List<NativeCursorAction> LegalHandActions(int index)
+    {
+        var actions = new List<NativeCursorAction>();
+        if (index < 0 || index >= ViewHand.Count || duel.PendingEndDiscards > 0) return actions;
+        if (ViewHand[index].IsMonster)
+        {
+            bool special = duel.SummonsAsSpecial(index) || CanStartBanishSummon(index);
+            if (special && (duel.CanSummonFromHand(index) || CanStartBanishSummon(index))) actions.Add(NativeCursorAction.SpecialSummonAttack);
+            else if (duel.CanSummonFromHand(index)) actions.Add(NativeCursorAction.Summon);
+            if (duel.CanSetFromHand(index)) actions.Add(NativeCursorAction.Set);
+        }
+        else
+        {
+            if (CanActivateHandCard(index)) actions.Add(NativeCursorAction.Activate);
+            if (duel.CanSetFromHand(index)) actions.Add(NativeCursorAction.Set);
+        }
+        return actions;
+    }
 
-    static bool CanToggleHandAction(int index) =>
-        index >= 0 && index < ViewHand.Count &&
-        NativeDuelCursor.CanToggleHandAction(
-            ViewHand[index].IsMonster,
-            duel.CanSummonFromHand(index),
-            duel.CanSetFromHand(index),
-            CanActivateHandCard(index));
+    static NativeCursorAction? CurrentHandAction(int index)
+    {
+        var actions = LegalHandActions(index);
+        return actions.Count == 0 ? null : actions[handActionCycle % actions.Count];
+    }
+
+    static bool CanToggleHandAction(int index) => LegalHandActions(index).Count >= 2;
     static bool Hit(Rectangle rect) => Raylib.CheckCollisionPointRec(mouse, rect);
 
     // card.txt holds both large hand and small board selection frames.
@@ -262,6 +275,7 @@ static partial class Game
         ritualBoardChoice = null;
         handActionsWereEnabled = false;
         setHandAction = choosingTributes = choosingEquip = false;
+        handActionCycle = 0;
         tributeZones.Clear();
         Array.Clear(handLift);
         Array.Clear(cpuHandDrop);
@@ -281,7 +295,8 @@ static partial class Game
         if (action is null) return;
         if (card.IsMonster)
         {
-            if (TryStartBanishSummon(index) || !duel.CanSummonFromHand(index)) return;
+            if (action == NativeCursorAction.SpecialSummonAttack && TryStartBanishSummon(index)) return;
+            if (!(action == NativeCursorAction.Set ? duel.CanSetFromHand(index) : duel.CanSummonFromHand(index))) return;
             int needed = DemoDuel.NormalTributes(card);
             if (needed > 0)
             {
@@ -378,15 +393,8 @@ static partial class Game
             {
                 // Monsters default to Summon, spells to Activate when legal;
                 // a Trap can only Set, even before right-click.
-                setHandAction = next >= 0 &&
-                    NativeDuelCursor.HandAction(
-                        ViewHand[next].IsMonster,
-                        duel.CanSummonFromHand(next),
-                        duel.CanSetFromHand(next),
-                        CanActivateHandCard(next),
-                        requestSet: false,
-                        discarding: duel.PendingEndDiscards > 0)
-                    == NativeCursorAction.Set;
+                handActionCycle = 0;
+                setHandAction = next >= 0 && CurrentHandAction(next) == NativeCursorAction.Set;
             }
         }
         handActionsWereEnabled = allowActions;
@@ -402,7 +410,7 @@ static partial class Game
         hand = hoverHand; attacker = -1;
         if (PointerPressed(MouseButton.Right) &&
             duel.PendingEndDiscards == 0 && CanToggleHandAction(hoverHand))
-            setHandAction = !setHandAction;
+            { handActionCycle++; setHandAction = CurrentHandAction(hoverHand) == NativeCursorAction.Set; }
         if (PointerPressed(MouseButton.Left))
         {
             if (HandActionEnabled(hoverHand)) UseHandAction(hoverHand);

@@ -48,6 +48,11 @@ internal static class NativeCursorActionSelectorChecks
         foreach(var action in Enum.GetValues<NativeCursorAction>())
             check(NativeDuelCursor.CursorSprite(action,true)==NativeDuelCursor.CursorSprite(action,false),
                 "V10: explicit action request takes precedence over base input variant");
+        check(NativeDuelCursor.HandAction(true, true, false, false, false, false, specialSummon: true) == NativeCursorAction.SpecialSummonAttack &&
+              NativeDuelCursor.HandAction(true, true, false, false, false, false) == NativeCursorAction.Summon &&
+              NativeDuelCursor.ActionSprite(NativeCursorAction.SpecialSummonAttack) == @"cursor\cursor_ssummon_a.yga" &&
+              NativeDuelCursor.ActionSprite(NativeCursorAction.SpecialSummonDefense) == @"cursor\cursor_ssummon_d.yga",
+            "V10: a Special Summoned hand monster uses the cursor_ssummon cloud, not the Summon one");
         // Original English manifest order and raw fields (DAT metadata).
         string[] names = ["cursor_pow.yga","cursor00.yga","cursor01.yga",
             "cursor_e_summon.yga","cursor_e_flip.yga","cursor_e_atk.yga","cursor_e_act.yga",

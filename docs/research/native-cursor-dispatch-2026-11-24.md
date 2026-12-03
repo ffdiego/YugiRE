@@ -186,3 +186,7 @@ O perfil `cursor` captura mensagens de botão, estado de amostragem e
 IDs de passagem/objeto nos três cenários. A concentração de cliques na
 mesma amostra, o lote de ondas simultâneas e os pixels do compositor
 ainda dependem de captura. [Roteiro Windows](../../scripts/pending/README.md#v09v10-v18v31-e-v32--validação-em-execução).
+
+## V10.3 — cursor de Special Summon e ciclo por botão direito (03/12)
+
+O manifesto traz `cursor_ssummon_a/d.yga` (índices 13/14, 80x80, hotspot 7,30; comentários japoneses "Special Summon, Attack/Defense Position"), que a tabela de prioridade 005DD980 já continha como pedidos 11 e 12. O App não os usava: a mão mostrava a nuvem "Summon" para Special Summons. `NativeCursorAction` ganhou `SpecialSummonAttack/Defense`; a mão de um monstro invocado por Special Summon (banish summon, Toon) mostra a nuvem de Special Summon. **Observação do mantenedor:** quando elegível, o botão direito cicla a ação (Special Summon / Summon / Set; Activate / Set). `LegalHandActions` lista as ações legais do Core e `handActionCycle` escolhe a atual. Pendente de observação no original: quando aparece a variante de defesa (`ssummon_d`); hoje só a de ataque é usada. O sprite `cursor_e_rev.yga` existe no DAT mas fora do manifesto, e continua sem uso.
