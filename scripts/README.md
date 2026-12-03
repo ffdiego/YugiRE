@@ -419,3 +419,9 @@ python3 scripts/import_visual_virtual_bundle.py \
 ```
 
 Os métodos transitórios ficam em `visual_transient_decompilations`, sem serem confundidos com funções persistentes. Dados do jogo, decomps e SQLite ficam somente em `scratch/`; scripts e documentação são versionáveis. Veja `docs/research/visual-virtual-methods-2026-11-22.md`.
+
+## Replays do original como regressão local
+
+`scripts/replay_regression.sh [dir] [data.dat]` roda `ydr-replay` em cada `.ydr` listado em `scripts/ydr_baseline.txt`
+(padrão `scratch/replays/`, privados, fora do Git) e falha se algum deixar de chegar ao Match/registro-base. Não roda no CI
+(os replays não são versionados); rodar localmente após mudar regras de cartas ou da fila.

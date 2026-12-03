@@ -1,0 +1,9 @@
+# replay-name status records  (status: Match = must reach the end; Inconclusive = may not stop earlier than records)
+chainlink-replay Match 694
+esgota-cartas-2 Match 601
+esgota-cartas Match 951
+exodia2 Match 1065
+exodia Match 1062
+jam Match 1358
+perdi-por-cartas Match 1179
+replaycomrelinquishe Inconclusive 987

@@ -1,0 +1,41 @@
+# Morphing Jar #2 deck: 2x Morphing Jar #2 + 38 distinct monsters, so every draw identifies the deck order
+[main]
+2 Morphing Jar #2
+#3   # Baby Dragon
+#14   # Flame Swordsman
+#15   # Time Wizard
+#22   # The Wicked Worm Beast
+#63   # Tiger Axe
+#66   # Perfectly Ultimate Great Moth
+#68   # Thousand Dragon
+#77   # Axe Raider
+#81   # Red-Eyes B. Dragon
+#99   # Battle Warrior
+#130   # Octoberser
+#165   # Mysterious Puppeteer
+#174   # Ancient Brain
+#216   # B. Skull Dragon
+#255   # Dimensional Warrior
+#274   # Ground Attacker Bugroth
+#291   # Psychic Kappa
+#362   # Fairy's Gift
+#368   # Wall Shadow
+#385   # Harpie's Pet Dragon
+#386   # Mystic Lamp
+#395   # Ocubeam
+#402   # Leogun
+#406   # Machine King
+#419   # Cyber-Stein
+#457   # Kaminari Attack
+#461   # The Immortal of Thunder
+#477   # Insect Soldiers of the Sky
+#497   # Morinphen
+#514   # The Statue of Easter Island
+#515   # Muka Muka
+#519   # Turtle Bird
+#528   # Flame Cerebrus
+#531   # Gemini Elf
+#536   # Mega Thunderball
+#539   # Skelengel
+#545   # Wow Warrior
+#579   # Patrol Robo

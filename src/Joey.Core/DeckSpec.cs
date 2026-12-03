@@ -23,8 +23,9 @@ public static class DeckSpec
         foreach (string raw in text.Split('\n'))
         {
             lineNo++;
-            string line = raw.Trim(); if (line.StartsWith('#') && !Regex.IsMatch(line, @"^#\d+\s*(x\s*\d+)?$")) continue;
+            string line = raw.Trim();
             int hash = line.IndexOf(" # ", StringComparison.Ordinal); if (hash >= 0) line = line[..hash].Trim();
+            if (line == "#" || line.StartsWith("# ", StringComparison.Ordinal)) continue; // "#812" is an ID, "# text" a comment
             if (line.Length == 0) continue;
             var header = Regex.Match(line, @"^\[(\w+)\]$");
             if (header.Success)
