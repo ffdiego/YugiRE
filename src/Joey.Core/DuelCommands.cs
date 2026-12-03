@@ -620,7 +620,7 @@ internal static class DuelCommandValidation
                 break;
             case ResolveZoneChoiceCommand zoneChoice:
                 foreach (var target in zoneChoice.Targets)
-                    if (target.Zone is not (DuelZone.Graveyard or DuelZone.Deck or DuelZone.Hand or DuelZone.Banished))
+                    if (target.Zone is not (DuelZone.Graveyard or DuelZone.Deck or DuelZone.Hand or DuelZone.Banished or DuelZone.FusionDeck))
                         throw new ArgumentException("Zone choice targets must be in a Deck, Graveyard, hand or the removed-from-play pile.");
                 break;
             case ResolveCardChoiceCommand { Target: { } chosen }:

@@ -1590,6 +1590,8 @@ public sealed partial class DemoDuel
                 duel.decks[summon.Side].Clear();
                 foreach (var other in remaining) duel.decks[summon.Side].Enqueue(other);
             }
+            else if (summon.Source.Zone == DuelZone.FusionDeck && summon.ByCardEffect)
+                duel.fusionDecks[summon.Source.Side].RemoveAt(index); // Cyber-Stein: the Fusion Monster is Special Summoned without materials
             else return new(CommandOutcome.Rejected, "Unsupported Special Summon source.");
 
             // Position is supplied by the admitted effect. No generic summon response is introduced here.
@@ -1598,6 +1600,7 @@ public sealed partial class DemoDuel
                 {
                     DuelZone.Hand => Joey.Cards.CardZone.Hand,
                     DuelZone.Graveyard => Joey.Cards.CardZone.Graveyard,
+                    DuelZone.FusionDeck => (Joey.Cards.CardZone?)null,
                     _ => Joey.Cards.CardZone.Deck,
                 });
             if (reservedDeckSearch.Contains(summon.Source)) deckSearchMoved = true;

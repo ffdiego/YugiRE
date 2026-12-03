@@ -85,6 +85,7 @@ public sealed partial class DemoDuel
             DeckHas = (side, filter) => decks[side].Any(card => filter(CardEffects.Info(card))),
             HandHas = (side, filter) => hands[side].Any(card => filter(CardEffects.Info(card))),
             Banished = [banished[0].Select(CardEffects.Info).ToArray(), banished[1].Select(CardEffects.Info).ToArray()],
+            FusionDecks = [fusionDecks[0].Select(CardEffects.Info).ToArray(), fusionDecks[1].Select(CardEffects.Info).ToArray()],
         };
     }
 

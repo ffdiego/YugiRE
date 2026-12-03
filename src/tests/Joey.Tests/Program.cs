@@ -61,6 +61,7 @@ QueuedDirectAttackChecks.Run(Check);
 QueuedEndTurnChecks.Run(Check);
 QueuedTargetedAttackChecks.Run(Check);
 CardModifierChecks.Run(Check);
+FusionDeckChoiceChecks.Run(Check);
 CardActivationChecks.Run(Check);
 ActionPresentationGateChecks.Run(Check);
 CommandScopedPresentationChecks.Run(Check);

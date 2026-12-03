@@ -5199,6 +5199,29 @@
       "limitations": [
         "Lifetime infrastructure checked in C#; the card itself in the lab console only. The CPU does not yet weigh the boost beyond the generic ignition policy. No native replay."
       ]
+    },
+    {
+      "id": "monster.fusion-deck-special-summon",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "status": "Done",
+      "resourceIds": [
+        419,
+        1512
+      ],
+      "mechanics": [
+        "Cyber-Stein: pay 5000 LP (needs more than 5000), pick a Fusion Monster from the Fusion Deck, Special Summon it face-up Attack without materials",
+        "Summoner of Illusions FLIP: Tribute another own monster on declaration, Special Summon a Fusion Monster, destroy it at the end of the turn",
+        "New engine feature: card-effect choice from the Fusion Deck (CardZone.FusionDeck, ChooseFromFusionDeck) and Special Summon from it"
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/CyberStein.cs",
+        "src/Joey.Cards/Cards/Monsters/Flip/SummonerOfIllusions.cs",
+        "src/tests/Joey.Tests/FusionDeckChoiceChecks.cs"
+      ],
+      "limitations": [
+        "Engine path checked in C# with synthetic cards; no native replay, so the native Fusion Deck selection window is not reproduced (the App reuses the Deck list layout, provisional). The Special Summon does not open a response window beyond the generic one."
+      ]
     }
   ]
 }

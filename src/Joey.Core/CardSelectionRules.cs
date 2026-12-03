@@ -1,7 +1,7 @@
 namespace Joey.Core;
 
 /// <summary>Position in the source zone (not the DAT catalog index) identifies each copy.</summary>
-public enum CardSelectionSource { Deck, Graveyard, Hand, Banished }
+public enum CardSelectionSource { Deck, Graveyard, Hand, Banished, FusionDeck }
 /// <summary>Effect: the picks go back to the card class that asked (A10), which then moves them.</summary>
 public enum CardSelectionDestination { Hand, Field, Graveyard, Deck, Effect }
 public enum CardSelectionFilter { CardEffect, Spell, Trap, MonsterAttackAtMost1500, MonsterDefenseAtMost1500, MonsterAttributeAttackAtMost1500, SameNameMonster, AnyMonster, RitualSpell, RitualMonster, Polymerization, AnyCard }
