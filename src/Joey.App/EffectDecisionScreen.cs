@@ -98,7 +98,7 @@ static partial class Game
     static bool LoadDialogResources()
     {
         if (dialogFrameEntries is not null) return true;
-        if (dialogResourcesMissing) return false;
+        if (dialogResourcesMissing || graphics is null) return false; // headless checks load no DAT
         try
         {
             dialogFrameEntries = NativeDialogManifest.Parse(graphics.ReadText(DialogPrefix + "dialog.txt"));

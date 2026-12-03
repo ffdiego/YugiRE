@@ -342,6 +342,24 @@ static partial class Game
 
     // The real App gate and existing sword cue run without loading DAT or
     // creating a window. No claim about pixel fidelity from this regression.
+    static bool CombatFailed(int stage, int side, bool targeted, bool playerInput, DuelLookAndFeel style)
+    {
+        Console.Error.WriteLine($"Combat presentation {style.GetType().Name} failed at stage {stage} (side {side}, " +
+            $"targeted {targeted}, player input {playerInput}): turn {duel.Turn}, LP {duel.Life[0]}/{duel.Life[1]}, " +
+            $"queue busy {queuedDuel?.IsBusy}, active {queuedDuel?.Active?.Command.GetType().Name}, cue {attackCue is not null}, " +
+            $"blocked {alphaBlocked}, message {message}");
+        return false;
+    }
+
+    // Same commands, stages and outcomes. A command record may hold a list (the rest of a response window), so
+    // compare by value, not by record equality.
+    static bool SameTrace(IEnumerable<ActionTraceEntry> a, IEnumerable<ActionTraceEntry> b)
+    {
+        static string Key(ActionTraceEntry entry) =>
+            $"{entry.Entry.Sequence}:{entry.Entry.Command.GetType().Name}:{entry.Entry.Origin}:{entry.Stage}:{entry.Result?.Outcome}:{entry.Result?.Detail}";
+        return a.Select(Key).SequenceEqual(b.Select(Key));
+    }
+
     static bool CheckQueuedCombatPresentation()
     {
         var elapsed = TimeSpan.FromMilliseconds(17);
@@ -374,44 +392,44 @@ static partial class Game
                 AdvanceDuelPhases(elapsed);
                 if (side == 0)
                 {
-                    if (!labSession.Execute("turn end").Enqueued) return false;
+                    if (!labSession.Execute("turn end").Enqueued) return CombatFailed(1, side, targeted, playerInput, style);
                     for (int frame = 0; frame < 120 && queue.IsBusy; frame++)
                     {
                         AdvanceDuelPhases(elapsed);
                         AdvanceQueuedDuel();
                     }
                     AdvanceDuelPhases(elapsed);
-                    if (queue.IsBusy || duel.ActivePlayer != side || duel.Turn != 3) return false;
+                    if (queue.IsBusy || duel.ActivePlayer != side || duel.Turn != 3) return CombatFailed(2, side, targeted, playerInput, style);
                 }
-                if (!labSession.Execute("battle begin").Enqueued) return false;
+                if (!labSession.Execute("battle begin").Enqueued) return CombatFailed(3, side, targeted, playerInput, style);
                 AdvanceQueuedDuel();
                 AdvanceDuelPhases(elapsed);
-                if (queue.IsBusy) return false;
+                if (queue.IsBusy) return CombatFailed(4, side, targeted, playerInput, style);
                 if (playerInput)
                 {
                     attacker = 2;
                     CommitHumanAttack(targeted ? 3 : -1);
-                    if (!queue.IsBusy || attackCue is not null || duel.Life[enemy] != 8000) return false;
+                    if (!queue.IsBusy || attackCue is not null || duel.Life[enemy] != 8000) return CombatFailed(5, side, targeted, playerInput, style);
                 }
                 else if (!labSession.Execute(targeted ? "attack 2 3" : "attack 2 direct").Enqueued)
-                    return false;
+                    return CombatFailed(6, side, targeted, playerInput, style);
                 AdvanceQueuedDuel();
                 if (duel.Life[enemy] != 8000 || targeted && duel.Monsters[enemy, 3] is null)
-                    return false;
+                    return CombatFailed(7, side, targeted, playerInput, style);
                 if (style.PlayAnimations)
                 {
                     if (attackCue is not { } cue || cue.AlreadyAimed != (playerInput && targeted && side == 0) ||
                         cue.Target != (targeted ? NativeDuelLayout.MonsterCenter(3, enemy == 0) : NativeAttackFrame.DirectTarget(side == 0)) ||
                         queue.Active?.Command is not (DeclareDirectAttackCommand or DeclareTargetedAttackCommand))
-                        return false;
+                        return CombatFailed(8, side, targeted, playerInput, style);
                     // Without advancing the clock, repeated gate checks must
                     // neither restart the cue nor allow destruction/damage.
                     for (int i = 0; i < 4; i++) AdvanceQueuedDuel();
                     if (!ReferenceEquals(cue, attackCue) || attackUpdates != 0 ||
                         duel.Life[enemy] != 8000 || targeted && duel.Monsters[enemy, 3] is null)
-                        return false;
+                        return CombatFailed(9, side, targeted, playerInput, style);
                 }
-                else if (attackCue is not null) return false;
+                else if (attackCue is not null) return CombatFailed(10, side, targeted, playerInput, style);
 
                 for (int frame = 0; frame < 600 && queue.IsBusy; frame++)
                 {
@@ -425,13 +443,14 @@ static partial class Game
                     duel.Life[enemy] != (targeted ? 7600 : 6600) ||
                     targeted && (duel.Monsters[enemy, 3] is not null || duel.Graveyard(enemy).Count != 1 ||
                         duel.Monsters[side, 0] != attackerCard || duel.Monsters[enemy, 1] != defenderCard))
-                    return false;
+                    return CombatFailed(11, side, targeted, playerInput, style);
                 var trace = queue.Trace.ToArray();
                 if (playerInput && !trace.Any(entry => entry.Stage == ActionTraceStage.Completed &&
                     entry.Entry.Command is (DeclareDirectAttackCommand or DeclareTargetedAttackCommand) &&
                     entry.Entry.Origin == ActionOrigin.Player &&
-                    entry.Result?.Outcome == CommandOutcome.Applied)) return false;
-                if (reference is not null && !trace.SequenceEqual(reference)) return false;
+                    entry.Result?.Outcome == CommandOutcome.Applied)) return CombatFailed(12, side, targeted, playerInput, style);
+                if (reference is not null && !SameTrace(trace, reference))
+                    return CombatFailed(13, side, targeted, playerInput, style);
                 reference = trace;
             }
         }
@@ -508,9 +527,11 @@ static partial class Game
             }
             if (sawFloatingDamage != style.PlayAnimations) return Failed("floating damage visibility");
             if (queue.IsBusy || alphaBlocked || attackCue is not null || !duel.Life.SequenceEqual(headless.Life) ||
-                alphaCpu.ActionsThisTurn != 1 || !queue.Trace.SequenceEqual(headlessQueue.Trace) ||
+                alphaCpu.ActionsThisTurn != 1 || !SameTrace(queue.Trace, headlessQueue.Trace) ||
                 !duel.Graveyard(0).SequenceEqual(headless.Graveyard(0)))
-                return Failed($"App result and trace parity in {style.GetType().Name}");
+                return Failed($"App result and trace parity in {style.GetType().Name} (busy {queue.IsBusy}, blocked {alphaBlocked}, " +
+                    $"cue {attackCue is not null}, LP {duel.Life[0]}/{duel.Life[1]} vs {headless.Life[0]}/{headless.Life[1]}, " +
+                    $"actions {alphaCpu.ActionsThisTurn}, trace {SameTrace(queue.Trace, headlessQueue.Trace)})");
         }
         return true;
     }
