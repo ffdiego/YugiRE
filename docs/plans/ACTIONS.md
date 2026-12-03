@@ -993,10 +993,12 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 | exodia2 | #630 (117) | o original destrói em batalha onde o motor causa 100 de dano (posição ainda divergente) |
 | esgota-cartas | #546 (92) | inconclusivo: embaralhada de deck por efeito sem semente achada |
 | perdi-por-cartas | #115 (23) | mão do motor sem a carta 531 que o replay põe no índice 2 |
-| replaycomrelinquishe | #598 (110) | The Fiend Megacyber (1350, sem classe): `E6 carta,0,5` + `070` + `092` sem CE, invocação da mão sem tributo quando o oponente tem 2 ou mais monstros a mais (o original a registra como invocação especial) |
+| replaycomrelinquishe | #598 (110) | The Fiend Megacyber (1350): implementada como Normal Summon sem tributo (`MonsterCard.SummonsWithoutTribute`); o original a registra como invocação especial (`E6 carta,0,5` + `070` + `092`, sem CE), então o runner ainda para nessa linha |
 | esgota-cartas-2 | #460 (80) | Morphing Jar #2: o campo do motor mantém o 1163 virado e o slot 1 do original está livre |
 | exodia | #299 (54) | zona de Spell/Trap: o original põe a carta no slot 0 e o motor no 2 |
-| jam | #364 (78) | `set` da Penguin Soldier no slot 1 rejeitado: o slot está ocupado por uma ficha no motor e livre no original (slot das fichas da Jam Breeding Machine). Mage Power é Equip: `equip hand` com o alvo do 0x08 |
+| jam | #842 de 1358 (167), inconclusivo | Parasite Paracide comprada (`8072 762` em #842, depois `04D` e `079`): o motor não a compra no topo do deck do lado 1 após a embaralhada com semente 2002 (#818); a contagem de cartas do deck divergia (16 do espelho contra 18 do motor) já antes |
+
+**Jam, de #364 a #842 (2026-12-02).** O playback nativo mostrou a ficha no slot 0: o Morphing Jar do slot 0 tinha sido destruído pela Torrential Tribute, mas o motor rejeitava a `DestroyCommand` de um monstro com Equip ligado quando já havia `finishScheduled` (a regra de "ação isolada" agora exige só fila vazia). Achados do original: (1) Jam Breeding Machine não impede o Set de monstro, só invocações (Set não é Summon; `SummonsLocked(lado, fonte, forSet)`); (2) Torrential Tribute responde também a Special Summon (Monster Reborn, #582); (3) a janela de resposta ao dano (Numinous Healer) abre entre `043` e `07C` (`ContinueAfterResponsesCommand`); (4) com efeito de dano depois da batalha (Drill Bug) a ordem é `031`, `03C`, `043`, `072`, `07C`; (5) trocar o Field Spell grava `079(10,1,2)` + `011` antes da nova ativação (ignorados no executor).
 
 DNA Surgery: o mantenedor informa que o jogo tem um seletor de Tipo real, com ícones de Tipo; fica para depois.
 

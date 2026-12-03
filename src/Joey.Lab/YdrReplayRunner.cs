@@ -527,6 +527,8 @@ public static class YdrReplayRunner
                     if (!Issue(rec, $"activate set {actSlot}")) goto done;
                     continue;
                 }
+                case 0x11 when rec.A == 0 && rec.B == 0 && rec.C == 0 && cursor > 0 && r[cursor - 1].Op == 0x79: continue; // follows the replaced Field Spell's removal
+                case 0x79 when rec.A == 10 && rec.B == 1 && rec.C == 2: continue; // the Field Spell zone (10) replaced by a new Field Spell: the engine sends the old one itself
                 case 0x79 when cursor > 0 && r[cursor - 1].Op == 0x1F: continue; // a checked card of the hand destroyed (Crush Card): zone code 11
                 case 0x72 when rec.B < 100 && rec.C == 0: continue; // a continuous monster effect announced on arrival (Jinzo): not an activation
                 case 0x72 when cursor > 0 && r[cursor - 1].Op == 0x88: continue; // the automatic payout of a face-up card; the engine runs its own
