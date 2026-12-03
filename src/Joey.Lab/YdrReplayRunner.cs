@@ -58,6 +58,8 @@ public static class YdrReplayRunner
         public Func<DemoDuel, IReadOnlyList<Card>, DuelConsoleSession>? CreateSession { get; init; }
         public Func<DuelConsoleSession, ActionTickResult>? Step { get; init; }
         public Action<long, ushort[]>? OnMappedRow { get; init; }
+        /// <summary>True while the presentation still plays (banners, flights) though the queue is idle: the next decision waits for it, as a player would.</summary>
+        public Func<bool>? VisualsBusy { get; init; }
     }
 
     public static YdrReplayReport Run(YdrFile replay, IReadOnlyList<Card> catalog, int maxRecords = int.MaxValue, Host? host = null)
@@ -191,7 +193,7 @@ public static class YdrReplayRunner
             {
                 try
                 {
-                    for (int i = 0; i < 2048 && session.Queue.IsBusy; i++)
+                    for (int i = 0; i < 2048 && (session.Queue.IsBusy || host?.VisualsBusy?.Invoke() == true); i++)
                     {
                         var tick = host?.Step is { } step ? step(session) : session.Queue.Tick();
                         if (tick is ActionTickResult.WaitingForDecision or ActionTickResult.Blocked) break;

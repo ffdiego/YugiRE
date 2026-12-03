@@ -101,9 +101,10 @@ static partial class Game
                         $"card effects {CardEffectsBusy}, decision {session.Queue.PendingDecision?.Kind}, choice {session.HasPendingChoice}");
                 if (alphaBlocked) return ActionTickResult.Blocked;
                 return session.Queue.PendingDecision is not null ? ActionTickResult.WaitingForDecision
-                    : session.Queue.IsBusy ? ActionTickResult.Continued : ActionTickResult.Idle;
+                    : session.Queue.IsBusy || MotionBusy || PhaseBusy || CardEffectsBusy ? ActionTickResult.Continued : ActionTickResult.Idle;
             },
             OnMappedRow = (sequence, words) => mapped.Add((sequence, words)),
+            VisualsBusy = () => MotionBusy || PhaseBusy || CardEffectsBusy,
         };
 
         driver.Start(() =>

@@ -40,15 +40,18 @@ def rows_of(segment):
     return [dict(words=(r["a"] & 0xFFFF, r["a"] >> 16, r["b"] & 0xFFFF, r["b"] >> 16), t=r["t"] - segment[0]["t"], op=r["a"] & 0xFFF,
                  speed=r.get("s")) for r in segment]
 
+ANCHOR_OPS = {0x61, 0x42, 0x43, 0xCE, 0xCF, 0x33, 0x3C, 0x7C, 0x03}
+MAPPED_IN_APP = {0x03, 0x42, 0x43, 0x61, 0xCE, 0xCF, 0x33, 0x34, 0x3C, 0x7C}
+
 def pair(rows):
-    # Each App command takes the next native row with the same four words (the anchors, in order).
-    out, cursor = [], 0
-    for c in cmds:
-        words = tuple(c["words"])
-        j = next((k for k in range(cursor, len(rows)) if rows[k]["words"] == words), None)
-        if j is None:
-            continue
-        out.append((j, c)); cursor = j + 1
+    # Align the App's mapped commands with the native rows by their four words as a whole sequence (longest common
+    # subsequence), so that the ambiguous draw anchors (identical words) cannot be matched greedily into the wrong place.
+    import difflib
+    matcher = difflib.SequenceMatcher(None, [tuple(c["words"]) for c in cmds], [r["words"] for r in rows], autojunk=False)
+    out = []
+    for block in matcher.get_matching_blocks():
+        for k in range(block.size):
+            out.append((block.b + k, cmds[block.a + k], block.a + k))
     return out
 
 # The probe also sees the idle demo and any later duel (a new 0x14 starts a segment): keep the segment the replay's anchors fit best.
@@ -62,13 +65,21 @@ if set(speeds) - {30}:
     print("WARNING: the original ran at another speed than Classic (30); the comparison is not valid")
 
 table = []
-for (j0, c0), (j1, c1) in zip(pairs, pairs[1:]):
+dirty = 0
+for (j0, c0, i0), (j1, c1, i1) in zip(pairs, pairs[1:]):
     native_updates = (rows[j1]["t"] - rows[j0]["t"]) * UPS
     app_updates = (c1["startFrame"] - c0["startFrame"]) * app_ups / fps
     gap = Counter(f"0x{rows[k]['op']:02X}" for k in range(j0 + 1, j1))
+    # Clean: the two anchors are neighbours in the App's own list and no native command that the engine maps lies between
+    # them. Otherwise the native side ran an anchor-type command the App never produced (a real divergence, listed apart).
+    native_only = sorted(f"0x{rows[k]['op']:02X}" for k in range(j0 + 1, j1) if rows[k]["op"] in MAPPED_IN_APP)
+    if i1 != i0 + 1 or native_only:
+        dirty += 1
+        continue
     table.append(dict(anchor=f"0x{rows[j0]['op']:02X}", native_row=j0, native_updates=round(native_updates, 1),
                       app_updates=round(app_updates, 1), delta=round(app_updates - native_updates, 1),
                       sequence=c0["sequence"], gap_native_ops=dict(gap)))
+print(f"{len(table)} clean gaps; {dirty} gaps skipped (anchors not adjacent in the App, or the original ran an anchor-type command between them)")
 
 by_anchor = defaultdict(list)
 for t in table:

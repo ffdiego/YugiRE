@@ -19,24 +19,45 @@ travou em estados que só avançam no desenho (voos, poses). O tempo é contado 
 
 ## Resultado do chainlink (694 registros; original 372 s, App 184 s)
 
-Âncoras = comandos que o motor mapeia às quatro palavras do registro (compra, LP, colocação, declaração de ataque,
-remoção, avanço de turno). 64 âncoras pareadas, em ordem, pelas palavras. Diferença App − original por intervalo até a
-âncora seguinte, em atualizações de 30 Hz (mediana): 0x03 turno −81,5 (original: `0x01`+`0x50` ≈ 82); 0x33 ataque −48,5;
-0x7C −61,5; 0xCE −23; 0xCF −30; 0x3C −10; 0x42 +1; 0x43 +50. Soma dos intervalos pareados: original 10 956, App 2 044.
+Pareamento por **sequência**: as âncoras (comandos que o motor mapeia às quatro palavras do registro) são alinhadas com
+as linhas nativas por subsequência comum mais longa (`difflib`), não de forma gulosa. Só entram intervalos "limpos":
+âncoras vizinhas também no App e sem comando nativo de tipo âncora entre elas. 64 âncoras pareadas, 49 intervalos limpos,
+14 descartados (o original rodou um comando âncora que o App não produziu: divergência real a investigar à parte).
+Diferença App − original, em atualizações de 30 Hz, por âncora de partida (mediana; resultado idêntico em duas execuções
+do App, 11 042 e 11 052 quadros):
 
-**Leitura provisória (hipóteses, não verificadas no assembly):**
-- O App não segura a fila durante o banner de início de turno/Draw Phase (`0x01` 2134 ms + `0x50` 566 ms no original): o
-  comando de compra do turno começa 0,5 atualização depois do avanço de turno. O banner pode estar sendo desenhado em
-  paralelo (PhaseBusy); falta medir início→fim da compra para saber se o tempo visível é o mesmo.
-- Intervalos de ataque (`0x33`): o original gasta ≈ 83 atualizações em `0x0C/0x35/0x80/0x75/0x30/0x31` onde o App usa ≈ 33.
-- `0x3C→0x7C` (remoção) e LP (`0x42/0x43`) ficam perto, mas com poucas amostras.
+| Âncora | n | App − original | O que o original faz no intervalo |
+| --- | ---: | ---: | --- |
+| 0x03 avanço de turno | 5 | −81,0 | `0x01` (2134 ms) + `0x50` (566 ms) |
+| 0x61 compra | 13 | −38,5 | `0x51` + `0x52` (566 ms cada) + `0x0D`/`0xE6` |
+| 0xCE colocação | 5 | −18,5 | `0x6F`/`0x92` (≈1133 ms), `0x53`, `0x56` |
+| 0xCF carta colocada | 3 | −39 | `0x55`/`0x02` (End Phase) |
+| 0x33 declaração de ataque | 6 | −35,4 | `0x0C`/`0x35`/`0x80`/`0x75`/`0x30`/`0x31` |
+| 0x3C remoção (snapshot) | 8 | **+22,5** | nada (4 atualizações no original, 26,5 no App) |
+| 0x43 dano de LP | 1 | **+49,5** | nada (22 no original, 71,5 no App) |
+| 0x7C remoção | 7 | −124 | efeitos (`0x72`, `0x8E`, `0x0A/0x0B`) que o App não executa como comandos |
+
+**Achados:**
+1. O App está **mais lento** que o original em `0x3C` (+22,5, constante em 8 de 8) e em `0x43` (+49,5): são os dois
+   casos em que não há comando nativo no intervalo, logo a diferença é duração de animação do próprio comando. Candidatos
+   de maior ganho: a remoção de batalha (`SnapshotBattleRemoval`, nativo 133 ms) e o dano de LP.
+2. O App está **mais rápido** onde o original tem comandos sem contraparte no App: turno (`0x01`/`0x50`), fases `0x51`/`0x52`/
+   `0x53`/`0x55`, notícias `0x6F`/`0x92`, bloco de batalha `0x30`/`0x31`/`0x35`/`0x80`/`0x75`.
+3. **Armadilha do método (o motivo de 2):** com `labSession` ativo o App espelha a fase lógica e *suprime* banners de fase
+   e de início de turno (`AdvanceDuelPhases`, "lab phase mirror only"). O harness atual mede esse caminho, então os banners
+   não entram em nenhum dos intervalos. Esperar a apresentação ficar ociosa antes de cada decisão não mudou nada
+   (11 042 → 11 052 quadros), o que confirma que nada está sendo exibido.
+4. Constantes do App para os banners: 32 atualizações (fases comuns) e 40 (Battle); o original segura a cabeça da fila por
+   17 (`0x50`–`0x52`) e 25 (`0x53`) atualizações e 64 no início de turno. Como a cabeça da fila e o banner visível são
+   coisas diferentes, **não** dá para concluir daqui que a duração do banner está errada; é a próxima medição.
+
+**Próximo passo:** rodar o caminho "ao vivo" da fase (banners, giro de turno) no harness, sem deixar a apresentação
+produzir comandos (compra do turno, mudança de fase); medir também comandos não mapeados do App (início/fim) para
+atribuir cada intervalo a um opcode; repetir em outro replay (jam/exodia) para separar regra de ruído.
 
 ## Limites do método (o que NÃO está provado)
 
-- As âncoras `0x61` são ambíguas (palavras iguais a cada compra); o pareamento guloso cruza trechos e produz os intervalos
-  de −1370 a −350 (original com 7–10 comandos `0x72/0x8E/0x0A/0x0B` no meio que o App nem executa: o runner pula os
-  registros dentro de blocos de efeito). Esses intervalos são limites inferiores, não medidas.
-- Só 143 dos 677 comandos do original têm contraparte mapeada; fases, avisos, embaralhamentos e brilho de ativação não
-  são âncoras. Próximo passo: registrar também os comandos não mapeados do App (início/fim) e parear por índice de
-  registro do replay em vez de palavras, para atribuir cada diferença a um opcode.
-- Um replay, uma execução; Wine/Xvfb com renderização por software no original e llvmpipe no App.
+- Só 143 dos 677 comandos do original têm contraparte mapeada; o resto do tempo está no intervalo, não numa medida.
+- O original grava a ordem da fila com compras multi-carta expandidas e, a partir do registro ≈266 do chainlink, uma
+  ordem que não coincide registro a registro com a do `.ydr`; por isso o pareamento é por palavras, não por índice.
+- Um replay, uma execução do original; Wine/Xvfb com renderização por software lá e llvmpipe no App.
