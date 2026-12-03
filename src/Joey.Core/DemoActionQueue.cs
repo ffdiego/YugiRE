@@ -1241,8 +1241,10 @@ public sealed partial class DemoDuel
             // Direct, unprepared commands may only place level 1–4 monsters.
             // A response/choice is opened on a later pass, after the summon gate.
             var observation = new PlacementObservation(source, card.Id, index, DuelZone.Monster,
-                slot, faceDown, faceDown, paidTributes.Count);
+                slot, faceDown, faceDown, paidTributes.Count, TributeWaived: DemoDuel.NormalTributes(card) > 0 && paidTributes.Count == 0);
             duel.CommitNormalPlacement(index, source.Side, slot, faceDown);
+            // A summon that waived its Tribute is an inherent Special Summon: the turn's Normal Summon stays available (relinquished 598-618).
+            if (observation.TributeWaived) duel.summoned = false;
             placement = null;
             paidTributes.Clear();
             var target = source with { Zone = DuelZone.Monster };

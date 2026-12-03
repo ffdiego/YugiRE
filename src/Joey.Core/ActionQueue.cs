@@ -3,7 +3,7 @@ namespace Joey.Core;
 public enum CommandOutcome { Applied, Skipped, Rejected }
 // Domain-only facts captured by the executor at the successful mutation boundary.
 public sealed record PlacementObservation(CardTarget Source, ushort ResourceId, int HandIndex,
-    DuelZone Destination, int Slot, bool FaceDown, bool Defense, int PaidTributes);
+    DuelZone Destination, int Slot, bool FaceDown, bool Defense, int PaidTributes, bool TributeWaived = false);
 
 public sealed record DirectAttackObservation(CardTarget Attacker, ushort ResourceId, int Slot, int RequestedDamage);
 

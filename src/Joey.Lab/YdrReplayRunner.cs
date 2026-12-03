@@ -557,6 +557,14 @@ public static class YdrReplayRunner
                         int gi = Enumerable.Range(0, graveyard.Count).FirstOrDefault(i => graveyard[i].Id == id && !used.Contains(i), -1);
                         if (gi >= 0) { used.Add(gi); graveIdx.Add(gi); }
                     }
+                    // No banish at all: a hand monster that waives its Tribute (The Fiend Megacyber) is logged as an inherent Special Summon.
+                    if (banished.Count == 0 && handAt >= 0 && pos is { } waivedPos)
+                    {
+                        usedPositions.Add(waivedPos.Index);
+                        inEffect = true;
+                        if (!Issue(rec, $"summon {handAt} {waivedPos.A >> 8}")) goto done;
+                        continue;
+                    }
                     if (handAt < 0 || pos is not { } p70 || graveIdx.Count == 0 || graveIdx.Count != banished.Count)
                     { stop = $"Special Summon by banishing ({rec}) is outside the mapped scope (hand {handAt}, banished {banished.Count}, found {graveIdx.Count})."; goto done; }
                     usedPositions.Add(p70.Index);

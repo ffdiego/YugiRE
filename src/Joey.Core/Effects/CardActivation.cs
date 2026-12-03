@@ -1151,7 +1151,10 @@ public sealed partial class DemoDuel
                 return new([new ReleaseChainLinkCommand(link.Side, link, index + 1)], freed => Resolve(duel, index));
             }
             // A negated link does nothing; its card was destroyed when negated.
-            var effect = negated.Contains(index) || card.ClassCode == 22 && duel.SpellEffectsNegated(link.Side) ? Enumerable.Empty<EffectStep>().GetEnumerator()
+            // An Equip Spell destroyed while it waits on the chain has nothing to equip: its effect does not happen
+            // (relinquished 603-615: Mystical Space Typhoon answers Snatch Steal and no control changes).
+            bool equipGone = card.ClassCode == 22 && card.SpellSubtype == 3 && link.Zone != DuelZone.Hand && !duel.TryResolveCardTarget(link, out _, out _);
+            var effect = negated.Contains(index) || equipGone || card.ClassCode == 22 && duel.SpellEffectsNegated(link.Side) ? Enumerable.Empty<EffectStep>().GetEnumerator()
                 : rest ?? (linkSteps[index]?.Invoke() ?? steps(card, link)).GetEnumerator();
             return duel.RunSteps(card, effect, () =>
                 !duel.GameOver && link.Zone != DuelZone.Monster && !card.IsContinuous && !CardRegistry.For(card.Id).StaysFaceUpAfterResolving &&
