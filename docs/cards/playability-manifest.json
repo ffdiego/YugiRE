@@ -2884,6 +2884,23 @@
       ]
     },
     {
+      "id": "monster.big-shield-gardna",
+      "kind": "Monster",
+      "mechanics": [
+        "After being attacked its battle position changes (OnAttacked, perdi-por-cartas 181-195)"
+      ],
+      "status": "Partial",
+      "resourceIds": [
+        1201
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/BigShieldGardna.cs"
+      ],
+      "limitations": [
+        "The Spell-cancelling part (a Spell that designates one monster) is not modeled. Lab script on 2026-12-03."
+      ]
+    },
+    {
       "id": "spell.cold-wave",
       "kind": "Spell",
       "subtype": "Normal",

@@ -876,8 +876,9 @@ public sealed partial class DemoDuel
     {
         EventResponseTrap trap => trap.RespondsTo(ActivationContext(card, side), e),
         AttackResponseTrap => false,
-        // A draw opens the window only for cards that answer it (Appropriate), not every Set Trap.
-        TrapCard trap => e.Kind != DuelEventKind.CardsDrawn && side != ActivePlayer && trap.CanActivate(ActivationContext(card, side)),
+        // A draw outside the Draw Phase opens the window only for cards that answer it (Appropriate). The Draw Phase draw also lets
+        // the other player activate a plain Set Trap (perdi-por-cartas 164-166: Royal Decree after the opponent's draw).
+        TrapCard trap => (e.Kind != DuelEventKind.CardsDrawn || e.DuringDrawPhase) && side != ActivePlayer && trap.CanActivate(ActivationContext(card, side)),
         _ => false,
     };
 
@@ -1155,7 +1156,9 @@ public sealed partial class DemoDuel
             return duel.RunSteps(card, effect, () =>
                 !duel.GameOver && link.Zone != DuelZone.Monster && !card.IsContinuous && !CardRegistry.For(card.Id).StaysFaceUpAfterResolving &&
                 duel.TryResolveCardTarget(link, out _, out _) && !duel.IsEquipmentSource(link)
-                    ? new([new SendToGraveyardCommand(link.Side, link)], paid => Resolve(duel, index - 1))
+                    ? CardRegistry.For(card.Id).ShufflesIntoDeckAfterResolving
+                        ? new([new SendToGraveyardCommand(link.Side, link) { ToOwnerDeck = true }, new ShuffleDeckCommand(duel.OwnerOr(card, link.Side))], paid => Resolve(duel, index - 1))
+                        : new([new SendToGraveyardCommand(link.Side, link)], paid => Resolve(duel, index - 1))
                     : Resolve(duel, index - 1));
         }
     }

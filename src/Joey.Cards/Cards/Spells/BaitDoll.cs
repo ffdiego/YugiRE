@@ -7,6 +7,9 @@ namespace Joey.Cards;
 [CardId(1545)]
 public sealed class BaitDoll : SpellCard
 {
+    // Perdi-por-cartas 42-62: after the effect the card goes back to its owner's Deck and the Deck is shuffled (record 060 with a seed).
+    public override bool ShufflesIntoDeckAfterResolving => true;
+
     public override bool CanActivate(EffectContext ctx) => ctx.Board.SpellTraps.Any(card => Aimable(ctx, card));
 
     public override bool CpuWantsToActivate(EffectContext ctx) => ctx.Board.SpellTraps.Any(card => Aimable(ctx, card));

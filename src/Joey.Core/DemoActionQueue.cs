@@ -662,7 +662,7 @@ public sealed partial class DemoDuel
                 case SendToGraveyardCommand send when send.Target.Zone == DuelZone.FieldSpell:
                     return RemoveReplacedField(send.Target);
                 case SendToGraveyardCommand send when send.Target.Zone == DuelZone.SpellTrap:
-                    return ObserveFixedSpellSpend(send.Target, SpendSetActivation(send.Target));
+                    return ObserveFixedSpellSpend(send.Target, SpendSetActivation(send.Target, send.ToOwnerDeck));
                 case PrepareGraveyardBanishSummonCommand prepareBanish:
                     return PrepareGraveyardBanishSummon(prepareBanish, followups);
                 case BanishCommand banish:
@@ -1010,7 +1010,7 @@ public sealed partial class DemoDuel
             return new(CommandOutcome.Applied);
         }
 
-        private CommandResult SpendSetActivation(CardTarget target)
+        private CommandResult SpendSetActivation(CardTarget target, bool toDeck = false)
         {
             if (!duel.TryResolveCardTarget(target, out int slot, out var card))
                 return new(CommandOutcome.Skipped, "Set spell occurrence gone.");
@@ -1032,7 +1032,13 @@ public sealed partial class DemoDuel
                 duel.equipment.Any(e => e.Owner == target.Side && e.SourceZone == slot))
                 return new(CommandOutcome.Rejected, "Only supported unlinked Set activations are migrated here.");
             duel.ClearSpellTrapSlot(target.Side, slot);
-            duel.SendToOwnerGraveyard(target.Side, card, DuelZone.SpellTrap);
+            if (toDeck)
+            {
+                // On top before the seeded shuffle, as Parasite Paracide: only then do the replays draw what the original drew.
+                var deck = duel.decks[duel.OwnerOr(card, target.Side)];
+                var rest = deck.ToArray(); deck.Clear(); deck.Enqueue(card); foreach (var c in rest) deck.Enqueue(c);
+            }
+            else duel.SendToOwnerGraveyard(target.Side, card, DuelZone.SpellTrap);
             duel.chainLinks.Remove(target);
             return new(CommandOutcome.Applied);
         }

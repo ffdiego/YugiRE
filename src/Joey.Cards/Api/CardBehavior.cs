@@ -12,6 +12,8 @@ public abstract class CardBehavior
     /// <summary>A Normal Spell/Trap (DAT subtype) whose text keeps it on the field after it resolves
     /// (Nightmare's Steelcage); its own hooks then end it. Continuous cards stay without this.</summary>
     public virtual bool StaysFaceUpAfterResolving => false;
+    /// <summary>After resolving, the card returns to its owner's Deck and the Deck is shuffled instead of going to the Graveyard (Bait Doll).</summary>
+    public virtual bool ShufflesIntoDeckAfterResolving => false;
 
     /// <summary>Whether the card may be activated now (its own condition, not timing).</summary>
     public virtual bool CanActivate(EffectContext ctx) => false;

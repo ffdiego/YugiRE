@@ -348,8 +348,10 @@ public sealed partial class DemoDuel
         }
         else if (attacked is not null)
         {
-            queue.EnqueueBatch(damage);
-            queue.ScheduleContinuation(_ => RunSteps(b.Card, attacked, () => new(removals)));
+            // Snapshot (03C) first, then the damage (043), then the defender's effect and the removal (07C): perdi-por-cartas 199-202.
+            queue.EnqueueBatch([.. removals.Take(snapshots), .. damage]);
+            var afterEffect = removals.Skip(snapshots).ToList();
+            queue.ScheduleContinuation(_ => RunSteps(b.Card, attacked, () => new(afterEffect)));
         }
         else
         {

@@ -992,7 +992,7 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 | chainlink | **Match 694/694** (143 linhas) | o Appropriate compra 2 do deck vazio: as duas compras `061` são gravadas antes do duelo acabar |
 | exodia2 | #630 (117) | o original destrói em batalha onde o motor causa 100 de dano (posição ainda divergente) |
 | esgota-cartas | #546 (92) | inconclusivo: embaralhada de deck por efeito sem semente achada |
-| perdi-por-cartas | #115 (23) | mão do motor sem a carta 531 que o replay põe no índice 2 |
+| perdi-por-cartas | #458 de 1179 (97), inconclusivo | `079(9,1,2)` (zona 9 = Spell/Trap, mão `Blackland Fire Dragon`…) ainda sem mapeamento no executor |
 | replaycomrelinquishe | #598 (110) | The Fiend Megacyber (1350): implementada como Normal Summon sem tributo (`MonsterCard.SummonsWithoutTribute`); o original a registra como invocação especial (`E6 carta,0,5` + `070` + `092`, sem CE), então o runner ainda para nessa linha |
 | esgota-cartas-2 | #460 (80) | Morphing Jar #2: o campo do motor mantém o 1163 virado e o slot 1 do original está livre |
 | exodia | #299 (54) | zona de Spell/Trap: o original põe a carta no slot 0 e o motor no 2 |
@@ -1005,6 +1005,8 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 **Jam fecha em Match.** Cold Wave (1312) entrou (`LockSpellTrapsUntilNextDrawPhase`: trava Set e ativação de Spell/Trap até a próxima Draw Phase de quem a jogou; o original grava `086` dos dois lados e `087` ao levantar), o seletor de alvo de campo passou a preferir o primeiro 079 do replay e não a primeira opção, e a compra com deck vazio mantém a palavra `061` (o replay a grava seguida de `004`).
 
 **Chainlink no original (playback com screenshots, 2026-12-02).** A contagem do deck aparece sob a pilha no canto superior esquerdo (oponente) e inferior direito (jogador). No fim do chainlink a pilha do lado 0 já sumiu antes das compras do Appropriate: o deck dele estava vazio no original também, e a "carta faltando" era só o motor pular a compra. O Appropriate agora compra 2 mesmo com deck vazio (e perde o duelo), como o original.
+
+**Perdi-por-cartas, de #115 a #458 (2026-12-03).** Bait Doll volta ao deck do dono e embaralha depois de resolver (`0060` com semente; entra no topo antes do embaralhar, como a Parasite Paracide). Royal Decree e outros Traps simples agora são oferecidos ao outro jogador depois da compra da Draw Phase (#164–166). Big Shield Gardna (1201) troca de posição depois de atacado. Ordem de batalha com efeito do defensor: `03C`, `043`, efeito, `07C`. Sangan: a carta buscada é nomeada pelo `075` seguinte quando nenhum `0E6/0DF/08E` a nomeia.
 
 DNA Surgery: o mantenedor informa que o jogo tem um seletor de Tipo real, com ícones de Tipo; fica para depois.
 

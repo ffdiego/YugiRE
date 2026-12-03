@@ -310,6 +310,12 @@ public static class YdrReplayRunner
                     var named = Lookahead().SelectMany(x => x.Op is 0xE6 or 0xDF ? new[] { (int)x.A }
                         : x.Op == 0x8E && KeyedResource(x.A) is { } keyed ? new[] { keyed } : []).ToArray();
                     var pick = listing.Where(c => named.Contains(c.Id)).Select(c => ((int Index, int Id)?)c).FirstOrDefault();
+                    // Fallback: a card the replay shows (075) soon after names a search pick that no 0E6/0DF/08E does (Sangan, perdi-por-cartas 375-378).
+                    if (pick is null)
+                    {
+                        var shown = Lookahead(100).Where(x => x.Op == 0x75).Select(x => (int)x.A).ToArray();
+                        pick = listing.Where(c => shown.Contains(c.Id)).Select(c => ((int Index, int Id)?)c).FirstOrDefault();
+                    }
                     // Two copies of one card: the 8E key says which one, when the mirrored hand order is still in step.
                     var header = System.Text.RegularExpressions.Regex.Match(session.Execute("choices").Message, @"Chooser \d+: side (\d) (\w+)");
                     int? handSide = header.Success && header.Groups[2].Value == "Hand" ? int.Parse(header.Groups[1].Value) : null;
@@ -349,7 +355,7 @@ public static class YdrReplayRunner
                 .Select(t => t));
             traceCursor = trace.Count;
             foreach (var row in rows)
-                if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   engine: {row.Command} {row.Outcome} {row.Mapping} {(row.Args is { } a ? Fmt(a) : "-")} {row.Detail}");
+                if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   engine: {row.Command} {row.Outcome} {row.Mapping} {(row.Args is { } a ? Fmt(a) : "-")} {row.Detail} {(row.BattleCalculation is { } bc ? bc.ToString() : "")}");
             foreach (var row in rows)
                 if (row.Mapping == "mapped" && row.Args is { } drawn && (drawn[0] & 0xFFF) == 0x61 && deckKeys[drawn[0] >> 15].Count > 0)
                 {

@@ -100,6 +100,8 @@ public sealed record SetCommand(int Side, CardTarget Source, DuelZone Destinatio
 public sealed record SendToGraveyardCommand(int Side, CardTarget Target) : DuelCommand(Side), ICardRemovalCommand
 {
     public RemovalCause Cause { get; internal init; } = RemovalCause.SendToGraveyard;
+    /// <summary>A resolved Spell goes back to its owner's Deck instead (Bait Doll); a shuffle follows.</summary>
+    internal bool ToOwnerDeck { get; init; }
 }
 public sealed record BanishCommand(int Side, CardTarget Target) : DuelCommand(Side), ICardRemovalCommand
 {
