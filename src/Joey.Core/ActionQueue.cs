@@ -16,7 +16,12 @@ public sealed record BattleActorObservation(CardTarget Target, ushort ResourceId
     int Slot, bool Defense, bool FaceDown, int Attack, int DefenseValue);
 
 public sealed record BattleCalculationObservation(BattleActorObservation Attacker, BattleActorObservation? Defender,
-    int? Difference, int? RequestedDirectDamage);
+    int? Difference, int? RequestedDirectDamage)
+{
+    /// <summary>The battle damage this resolution queued (a plan: Kuriboh can still cancel it). The presentation starts
+    /// the Life Points ramp with the battle result, as the original's 00414110 state 7 does before the 043.</summary>
+    public IReadOnlyList<DamageCommand> PlannedDamage { get; init; } = [];
+}
 
 public sealed record CommandResult(CommandOutcome Outcome, string Detail = "")
 {

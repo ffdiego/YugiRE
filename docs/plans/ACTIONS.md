@@ -1077,3 +1077,8 @@ atualizações, libera e espera o consumo; o flash não retém (`0047C4B0`). O A
 atualizações no chainlink). Em aberto: a rampa do dano de batalha começa no estado 7 do combate (`00414110`), que o App
 não apresenta; e a explosão de batalha está no snapshot (antes do dano) e não no `0x7C`: mudar a ordem no Core é
 decisão do mantenedor. [Detalhes](../research/replay-timing-comparison.md).
+
+Relato 03/12/2026 (resultado de batalha): o `0x31` nativo é o estado 7 do objeto de batalha (32 atualizações, busy
+`00413F10`), que já pede o LP com retenção. O Core expõe o dano planejado na resolução (`PlannedDamage`); o gate do App
+segura 32 depois da espada e prepara a rampa. Chainlink: ataque −35 → −3,4 e LP de batalha +32 → 0. Replays inalterados
+(7 Match). Visual do objeto de carta do estado 7 não portado; cancelamento do pedido (Kuriboh) é hipótese.

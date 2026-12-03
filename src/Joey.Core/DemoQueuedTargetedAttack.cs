@@ -393,7 +393,7 @@ public sealed partial class DemoDuel
         }
         queuedBattleRemoved[0]=removeA?a:null;
         queuedBattleRemoved[1]=removeB?b:null;
-        return calculation;
+        return calculation with { PlannedDamage = damage.OfType<DamageCommand>().ToArray() };
     }
 
     // Re-yields an enumerator whose first element has already been read.

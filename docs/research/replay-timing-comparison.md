@@ -107,9 +107,32 @@ não segura nada. A duração da explosão coincide, mas está no comando errado
 registro e que o monstro saia do campo antes do `0x7C`, ou seja, mudar a ordem no Core, inclusive em relação à janela de
 resposta entre `0x43` e `0x7C` (Numinous Healer). **Decisão do mantenedor**, não feita.
 
-**Próximo passo:** (1) decidir a ordem da destruição acima; (2) apresentação do resultado de batalha `0x31` com o
-pedido de LP do estado 7 de `00414110`, que fecha o `0x43` de batalha e parte do bloco de ataque (`0x33` −35);
-(3) segundo replay com nova captura do original.
+**Próximo passo:** (1) decidir a ordem da destruição acima; (2) feito na 4.ª rodada; (3) segundo replay com nova
+captura do original.
+
+## Resultado de batalha `0x31` (03/12/2026, 4.ª rodada)
+
+**Evidência (objdump):** o handler `00407A20` chama `00413BA0 → 004140B0`, que põe o mesmo objeto da espada
+(`005F2FC4`) no estado 7. Ele só vai para o 6 quando o alvo existe, o lado não atacante não leva dano e as flags do
+registro não têm o bit 1. No chainlink as flags são 3 ou 6 (bit 1 ligado) ou o alvo é −1, então nenhuma batalha passa
+pelo 6. Depois o handler consulta `00413B80`, ou seja, o slot +4 `00413F10`, ocupado nos estados 4, 6 e 7. O estado 7
+(`00414180`), no contador 0, pede o LP dos dois lados com retenção (`00414261`), toca o som de dano e marca um objeto
+de carta (`0041CEE0`, modo 2, 0x100). Depois soma 8 até 0x100: são 32 atualizações, e todo `0x31` medido segura 33.
+
+**App:** a resolução devolve o dano que o Core enfileirou (`BattleCalculationObservation.PlannedDamage`, um plano: o
+Kuriboh ainda pode cancelá-lo). Depois da espada, o gate segura `NativeBattleResult.Updates` (32) e prepara a rampa do
+LP com retenção (`PrepareHeldChange`). Quando o `DamageCommand` chega, sobram só a pausa e o consumo. Se o dano não
+chega, o pedido é cancelado quando a fila fica ociosa; isso é hipótese, porque o ponto de cancelamento do original não
+foi recuperado. O visual do objeto de carta do estado 7 **não** está portado. O ataque direto segue sem essa retenção:
+o total do App (espada 32 + dano 59) já fica a ~4 atualizações do original (33 + 33 + 29).
+
+Chainlink (Match, 15 704 quadros): bloco de ataque `0x33` −35 → **−3,4**; LP de batalha `0x43` +32 → **0,0**. Os 8
+replays do `ydr-replay` continuam iguais (7 Match, relinquished Inconclusive em 987), e o exodia2 (Kuriboh) fecha em Match
+também pelo App.
+
+**Resta:** `0x3C` +22,5, a explosão no snapshot (ordem da destruição, decisão do mantenedor acima); efeitos
+(`0x7C`/`0x61` dentro de efeitos, comandos nativos `0x72`/`0x91`/`0x0A`/`0x0B` sem contraparte); segundo replay com
+captura nova.
 
 **Passo anterior (feito acima):** rodar o caminho "ao vivo" da fase (banners, giro de turno) no harness, sem deixar a apresentação
 produzir comandos (compra do turno, mudança de fase); medir também comandos não mapeados do App (início/fim) para

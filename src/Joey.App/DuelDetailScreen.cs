@@ -22,6 +22,15 @@ static partial class Game
         // animation is pending. In particular, never reveal damage while the
         // sword is travelling. The LP catch-up is itself a motion barrier to
         // keep CPU/turn actions from starting another move mid-number.
+        if (battleResultSequence is not null && battleResultUpdates < NativeBattleResult.Updates)
+            battleResultUpdates += Math.Min(NativeBattleResult.Updates - battleResultUpdates,
+                battleResultClock.Advance(elapsed, presentation.Style));
+        // A battle change prepared by the battle result that never reaches Core (Kuriboh) is cancelled once the duel
+        // is idle. Hypothesis: the original's cancel point (0047C550) is not recovered.
+        if (queuedDuel?.IsBusy != true)
+            for (int player = 0; player < lifeDisplays.Length; player++)
+                if (lifeDisplays[player].Prepared && lifeDisplays[player].Displayed == NativeLifePointPresentation.ClampToNativeDisplay(duel.Life[player]))
+                    lifeDisplays[player].CancelNativeChange();
         if (CardMotionBusy && presentation.Style.PlayAnimations) return;
         var damage = queuedDuel is { Active.Command: DamageCommand command, ActiveResult.Outcome: CommandOutcome.Applied }
             ? command : null;
@@ -29,7 +38,8 @@ static partial class Game
         {
             long previous=(long)lifeDisplays[player].Displayed+lifeDisplays[player].PendingDelta;
             int next=NativeLifePointPresentation.ClampToNativeDisplay(duel.Life[player]);
-            if(previous!=next)PlayDuelSound(next<previous?DuelSoundCue.Damage:DuelSoundCue.Heal);
+            // A prepared battle change already sounded; it waits for Core and then only pauses and releases.
+            if(!lifeDisplays[player].Prepared && previous!=next)PlayDuelSound(next<previous?DuelSoundCue.Damage:DuelSoundCue.Heal);
             int anchorSlot = damage?.Side == player ? damage.AffectedCombatantSlot ?? -1 : -1;
             lifeDisplays[player].SetLogicalLife(duel.Life[player], presentation.Style.PlayAnimations, anchorSlot,
                 NativeLifePointPresentation.CommandPauseUpdates);
@@ -40,8 +50,38 @@ static partial class Game
                 lifeDisplays[player].AdvanceNativeUpdate();
     }
 
+    // The battle result (031) hold: 00414110 state 7, after the sword.
+    static long? battleResultSequence;
+    static int battleResultUpdates;
+    static readonly PresentationTickClock battleResultClock = new();
+
+    static bool BattleResultHolding(QueuedDuelCommand command, CommandResult result)
+    {
+        if (!presentation.Style.PlayAnimations || result.Outcome != CommandOutcome.Applied ||
+            result.BattleCalculation is not { Defender: not null } calculation) return false;
+        if (battleResultSequence != command.Sequence)
+        {
+            if (MotionBusy) return true; // the sword (033) first
+            battleResultSequence = command.Sequence;
+            battleResultUpdates = 0;
+            battleResultClock.Reset();
+            bool sounded = false;
+            foreach (var damage in calculation.PlannedDamage)
+            {
+                if (damage.Amount <= 0) continue;
+                lifeDisplays[damage.Side].PrepareHeldChange(-damage.Amount, damage.AffectedCombatantSlot ?? -1);
+                if (!sounded) PlayDuelSound(DuelSoundCue.Damage);
+                sounded = true;
+            }
+            return true;
+        }
+        return battleResultUpdates < NativeBattleResult.Updates;
+    }
+
     static void ResetDuelDetail()
     {
+        battleResultSequence = null;
+        battleResultUpdates = 0;
         lifeClock.Reset();
         for (int player = 0; player < lifeDisplays.Length; player++)
             lifeDisplays[player].Reset(duel.Life[player]);

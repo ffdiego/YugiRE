@@ -60,7 +60,7 @@ static partial class Game
         {
             if (!ChainCommandSettled(command.Command)) return false;
             if (!active.TryRelease(command.Sequence, result.Outcome == CommandOutcome.Applied,
-                BeginActionVisual, () => MotionBusy || WaitingForPhase)) return false;
+                BeginActionVisual, () => MotionBusy || WaitingForPhase || BattleResultHolding(command, result))) return false;
             commandCardEffects.Release(command.Sequence);
             if (queuedTurnDraw && command.Command is TurnDrawCommand)
             {

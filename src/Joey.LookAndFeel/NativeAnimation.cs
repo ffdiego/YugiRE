@@ -102,6 +102,15 @@ public enum NativeExplosionPasses
     Fragments = 4
 }
 
+/// <summary>The battle result (opcode 031, 00407A20): 004140B0 puts the battle object in state 7 (or 6 first, a path
+/// the chainlink replay never takes); 00414110 state 7 requests the Life Points change with consumption held and the
+/// damage sound at counter 0, then adds 8 up to 0x100. The busy query 00413F10 holds the duel in states 4, 6 and 7.
+/// Replay: every 031 holds 33 updates. Its card visual (0041CEE0, mode 2, 0x100) is not ported.</summary>
+public static class NativeBattleResult
+{
+    public const int Updates = 0x100 / 8;
+}
+
 /// <summary>Native update counts for the phase notice at 00480B40 / 00480C20 / 00480C60.</summary>
 public static class NativePhaseNotice
 {

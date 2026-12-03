@@ -25,6 +25,8 @@ public sealed class NativeLifePointPresentation
     public bool HoldConsumption { get; private set; }
     public bool Animating => PendingDelta != 0 || RampCounter < RampEnd || FlashCounter > 0;
     public int PauseRemaining { get; private set; }
+    /// <summary>A battle result requested this change before Core applied it (00414110 state 7).</summary>
+    public bool Prepared { get; private set; }
     /// <summary>What holds the duel: 0047C4B0 answers busy while the ramp runs or an unheld delta remains; the LP
     /// command adds its pause. The flash after the last step is drawn but holds nothing.</summary>
     public bool CommandBusy => RampCounter < RampEnd || PendingDelta != 0 && (!HoldConsumption || PauseRemaining > 0);
@@ -41,6 +43,7 @@ public sealed class NativeLifePointPresentation
         AnchorSlot = -1;
         HoldConsumption = false;
         PauseRemaining = 0;
+        Prepared = false;
     }
 
     public static int ClampToNativeDisplay(int value) =>
@@ -62,6 +65,18 @@ public sealed class NativeLifePointPresentation
             Reset(target);
             return;
         }
+        if (Prepared)
+        {
+            if (target == Displayed) return; // the planned change has not reached Core yet
+            Prepared = false;
+            if ((long)Displayed + PendingDelta == target)
+            {
+                // 00408470 finds the request already held: no new ramp or sound, only its pause and release.
+                PauseRemaining = Math.Max(0, pauseUpdates);
+                HoldConsumption = PauseRemaining > 0;
+                return;
+            }
+        }
 
         // This goal includes the delta not yet shown on screen.
         if ((long)Displayed + PendingDelta == target) return;
@@ -71,6 +86,19 @@ public sealed class NativeLifePointPresentation
         AnchorSlot = anchorSlot;
         PauseRemaining = Math.Max(0, pauseUpdates);
         HoldConsumption = PauseRemaining > 0;
+    }
+
+    /// <summary>00414110 state 7: request a battle change with consumption held, ahead of the Core damage.</summary>
+    public void PrepareHeldChange(int delta, int anchorSlot)
+    {
+        if (anchorSlot is < -1 or >= NativeDuelLayout.MonsterSlots)
+            throw new ArgumentOutOfRangeException(nameof(anchorSlot));
+        PendingDelta = delta;
+        AnchorSlot = anchorSlot;
+        RampCounter = 0;
+        HoldConsumption = true;
+        PauseRemaining = 0;
+        Prepared = true;
     }
 
     /// <summary>
@@ -91,6 +119,7 @@ public sealed class NativeLifePointPresentation
         AnchorSlot = request.AnchorSlot;
         HoldConsumption = request.HoldConsumption;
         PauseRemaining = 0;
+        Prepared = false;
         RampCounter = 0;
         return request.Delta < 0 ? 0x10000009u : 0x1000001fu;
     }
@@ -102,6 +131,7 @@ public sealed class NativeLifePointPresentation
         PendingDelta = 0;
         HoldConsumption = false;
         PauseRemaining = 0;
+        Prepared = false;
     }
 
     /// <summary>
