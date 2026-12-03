@@ -58,6 +58,7 @@ static partial class Game
         int traceSeen = 0;
         var started = new Dictionary<long, long>();
         var completed = new Dictionary<long, long>();
+        var names = new Dictionary<long, string>();
         var mapped = new List<(long Sequence, ushort[] Words)>();
 
         void Stamp(DuelConsoleSession session)
@@ -66,6 +67,7 @@ static partial class Game
             for (; traceSeen < trace.Count; traceSeen++)
             {
                 var item = trace[traceSeen];
+                names.TryAdd(item.Entry.Sequence, item.Entry.Command.GetType().Name);
                 if (item.Stage == ActionTraceStage.Started) started.TryAdd(item.Entry.Sequence, frame);
                 else if (item.Stage == ActionTraceStage.Completed) completed.TryAdd(item.Entry.Sequence, frame);
             }
@@ -133,6 +135,14 @@ static partial class Game
                 framesPerSecond = 60,
                 totalFrames = frame,
                 commands,
+                // Every command the App ran, mapped or not, so that a gap can be attributed to what filled it.
+                allCommands = names.OrderBy(n => n.Key).Select(n => new
+                {
+                    sequence = n.Key,
+                    command = n.Value,
+                    startFrame = started.GetValueOrDefault(n.Key, -1),
+                    completedFrame = completed.GetValueOrDefault(n.Key, -1),
+                }).ToArray(),
             };
             File.WriteAllText(outPath, JsonSerializer.Serialize(output, new JsonSerializerOptions { WriteIndented = true }));
             Console.WriteLine($"{report.Status}: {commands.Length} mapped commands timed over {frame} frames ({style.Name}, {style.UpdatesPerSecond:0} updates/s); {outPath}");

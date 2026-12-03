@@ -63,7 +63,7 @@ static partial class Game
                                   ActivationBusy || CardEffectsBusy;
     static bool LifePresentationBusy => presentation.Style.PlayAnimations &&
         Enumerable.Range(0, lifeDisplays.Length).Any(player =>
-            lifeDisplays[player].Animating ||
+            lifeDisplays[player].CommandBusy ||
             lifeDisplays[player].Displayed != NativeLifePointPresentation.ClampToNativeDisplay(duel.Life[player]));
     static bool MotionBusy => CardMotionBusy || LifePresentationBusy || FieldPoseBusy;
 

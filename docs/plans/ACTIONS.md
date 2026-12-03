@@ -1071,3 +1071,9 @@ continuação do lote do turno anterior (descarte de End Phase travava fila e fa
 fase retém a fila até o contador chegar a `0x80` (16/24 atualizações) e o fade segue sem reter; o App adotou a
 retenção e enfileira a compra após o aviso de Draw. Chainlink: turno −1, fim −3,5, compra→colocação −7 atualizações.
 [Detalhes](../research/replay-timing-comparison.md).
+
+Relato 03/12/2026 (LP): o comando nativo de LP `00408470` pede a mudança com retenção, espera a rampa, pausa 11
+atualizações, libera e espera o consumo; o flash não retém (`0047C4B0`). O App adotou o modelo (curas 54/55 e 50/51
+atualizações no chainlink). Em aberto: a rampa do dano de batalha começa no estado 7 do combate (`00414110`), que o App
+não apresenta; e a explosão de batalha está no snapshot (antes do dano) e não no `0x7C`: mudar a ordem no Core é
+decisão do mantenedor. [Detalhes](../research/replay-timing-comparison.md).

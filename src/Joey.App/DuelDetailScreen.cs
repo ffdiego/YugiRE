@@ -31,7 +31,8 @@ static partial class Game
             int next=NativeLifePointPresentation.ClampToNativeDisplay(duel.Life[player]);
             if(previous!=next)PlayDuelSound(next<previous?DuelSoundCue.Damage:DuelSoundCue.Heal);
             int anchorSlot = damage?.Side == player ? damage.AffectedCombatantSlot ?? -1 : -1;
-            lifeDisplays[player].SetLogicalLife(duel.Life[player], presentation.Style.PlayAnimations, anchorSlot);
+            lifeDisplays[player].SetLogicalLife(duel.Life[player], presentation.Style.PlayAnimations, anchorSlot,
+                NativeLifePointPresentation.CommandPauseUpdates);
         }
         int updates = lifeClock.Advance(elapsed, presentation.Style);
         for (int player = 0; player < lifeDisplays.Length; player++)

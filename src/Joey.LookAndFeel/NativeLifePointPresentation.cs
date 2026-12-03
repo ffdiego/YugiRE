@@ -11,6 +11,10 @@ public sealed class NativeLifePointPresentation
     public const int RampIncrement = 8;
     public const int RampEnd = 0x100;
     public const int RampUpdates = RampEnd / RampIncrement;
+    /// <summary>The LP command 00408470 (opcodes 42/43) requests the change with consumption held (stage 0), waits for
+    /// the ramp (1), counts 0x80 per update in A558AC bits 7-13 until above 0x500 (2: 11 updates), and releases
+    /// consumption one update later (3). Replay: a 1000 LP heal holds 55 updates = 1 + 32 + 11 + 1 + 10.</summary>
+    public const int CommandPauseUpdates = 11 + 1;
 
     public int Displayed { get; private set; }
     public int PendingDelta { get; private set; }
@@ -20,6 +24,10 @@ public sealed class NativeLifePointPresentation
     public int AnchorSlot { get; private set; } = -1;
     public bool HoldConsumption { get; private set; }
     public bool Animating => PendingDelta != 0 || RampCounter < RampEnd || FlashCounter > 0;
+    public int PauseRemaining { get; private set; }
+    /// <summary>What holds the duel: 0047C4B0 answers busy while the ramp runs or an unheld delta remains; the LP
+    /// command adds its pause. The flash after the last step is drawn but holds nothing.</summary>
+    public bool CommandBusy => RampCounter < RampEnd || PendingDelta != 0 && (!HoldConsumption || PauseRemaining > 0);
 
     public NativeLifePointPresentation(int currentLife) => Reset(currentLife);
 
@@ -32,6 +40,7 @@ public sealed class NativeLifePointPresentation
         PulseCounter = 0;
         AnchorSlot = -1;
         HoldConsumption = false;
+        PauseRemaining = 0;
     }
 
     public static int ClampToNativeDisplay(int value) =>
@@ -43,7 +52,7 @@ public sealed class NativeLifePointPresentation
     /// mid-animation, retarget from the currently displayed value rather
     /// than letting old events overwrite the latest Core state.
     /// </summary>
-    public void SetLogicalLife(int currentLife, bool animate = true, int anchorSlot = -1)
+    public void SetLogicalLife(int currentLife, bool animate = true, int anchorSlot = -1, int pauseUpdates = 0)
     {
         if (anchorSlot is < -1 or >= NativeDuelLayout.MonsterSlots)
             throw new ArgumentOutOfRangeException(nameof(anchorSlot));
@@ -60,7 +69,8 @@ public sealed class NativeLifePointPresentation
         PendingDelta = target - Displayed;
         RampCounter = 0;
         AnchorSlot = anchorSlot;
-        HoldConsumption = false;
+        PauseRemaining = Math.Max(0, pauseUpdates);
+        HoldConsumption = PauseRemaining > 0;
     }
 
     /// <summary>
@@ -80,6 +90,7 @@ public sealed class NativeLifePointPresentation
         PendingDelta = request.Delta;
         AnchorSlot = request.AnchorSlot;
         HoldConsumption = request.HoldConsumption;
+        PauseRemaining = 0;
         RampCounter = 0;
         return request.Delta < 0 ? 0x10000009u : 0x1000001fu;
     }
@@ -90,6 +101,7 @@ public sealed class NativeLifePointPresentation
     {
         PendingDelta = 0;
         HoldConsumption = false;
+        PauseRemaining = 0;
     }
 
     /// <summary>
@@ -106,6 +118,10 @@ public sealed class NativeLifePointPresentation
         if (RampCounter < RampEnd)
         {
             RampCounter += RampIncrement;
+        }
+        else if (HoldConsumption && PauseRemaining > 0)
+        {
+            if (--PauseRemaining == 0) HoldConsumption = false;
         }
         else if (!HoldConsumption && PendingDelta != 0)
         {

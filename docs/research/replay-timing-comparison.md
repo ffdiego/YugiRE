@@ -83,6 +83,34 @@ O que sobra é fora da fase: `0x3C` (+22,5) e `0x43` (+50) mais lentos no App; o
 evidência nativa antes de mudar; depois o bloco de declaração de ataque. Repetir em outro replay (jam/exodia) exige
 nova captura do original (≈13 min com `scripts/native_replay_play.py`).
 
+## Comando de LP e ordem da batalha (03/12/2026, 3.ª rodada)
+
+O `--timing-out` agora lista também `allCommands` (todo comando do App com quadros de início e fim), para atribuir cada
+intervalo a um comando.
+
+**Comando de LP (`0x42`/`0x43` → `00408470`, objdump):** máquina de cinco estágios em `A558AC & 0x7F`. 0: se nenhum dos
+dois contadores de LP (`+0xE98`/`+0xED8`) já está retido, pede `0047C4F0(delta, -1, 1)` (com retenção: só a rampa).
+1: espera a consulta de ocupado dos dois (`0047C4B0`: rampa `+0x34` < 0x100 ou delta sem retenção). 2: conta 0x80 por
+atualização nos bits 7–13 até passar de 0x500 (11 atualizações). 3: `0047C4F0` de novo, que só libera a retenção.
+4: espera o consumo. O flash depois do último passo não retém. Uma cura de 1000 no original segura 55 atualizações =
+1 + 32 + 11 + 1 + 10. O App passou a modelar isso (`NativeLifePointPresentation.CommandPauseUpdates`, `CommandBusy`):
+curas 54/55 e 50/51; antes, o flash de 31 também retinha.
+
+**Dano de batalha:** o original segura o `0x43` só 22 atualizações porque a rampa já foi pedida antes, pela
+apresentação do combate (`00414110` estado 7, chamada em `00414261`, retenção 1; ver
+[V06](native-attack-life-routing-2026-11-24.md)), durante o `0x31` (33 atualizações). O App não tem a apresentação do
+resultado de batalha e pede a rampa só no `DamageCommand` (52 atualizações; +32 no intervalo).
+
+**Ordem da destruição:** no original a batalha é `0x31` (33) → `0x3C` (4) → `0x43` (22) → `0x7C` (27, a explosão). No App
+o `SnapshotBattleRemoval` tira o monstro do campo e segura a explosão (26), o dano vem depois e o `FinishBattleRemoval`
+não segura nada. A duração da explosão coincide, mas está no comando errado. Corrigir exige que o snapshot seja só
+registro e que o monstro saia do campo antes do `0x7C`, ou seja, mudar a ordem no Core, inclusive em relação à janela de
+resposta entre `0x43` e `0x7C` (Numinous Healer). **Decisão do mantenedor**, não feita.
+
+**Próximo passo:** (1) decidir a ordem da destruição acima; (2) apresentação do resultado de batalha `0x31` com o
+pedido de LP do estado 7 de `00414110`, que fecha o `0x43` de batalha e parte do bloco de ataque (`0x33` −35);
+(3) segundo replay com nova captura do original.
+
 **Passo anterior (feito acima):** rodar o caminho "ao vivo" da fase (banners, giro de turno) no harness, sem deixar a apresentação
 produzir comandos (compra do turno, mudança de fase); medir também comandos não mapeados do App (início/fim) para
 atribuir cada intervalo a um opcode; repetir em outro replay (jam/exodia) para separar regra de ruído.

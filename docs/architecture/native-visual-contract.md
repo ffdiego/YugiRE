@@ -141,7 +141,7 @@ O relatório anterior de xrefs não mostrou a leitura em `00411101`.
 | Brilho de ativação (`00450590`) | `+0x10`, desativa no 17.º update | 567 / 283 ms |
 | Aviso padrão de fase (`00480B40`, `00480C20`, `00480C60`) | Começa em `0`, soma `8`, encerra no draw em `0x100`: 32 updates. O índice de fase `3` soma `4` de `0x40` a `0x80` e leva 40 updates. A consulta de ocupado (`004812B0`) libera a fila em `0x80` (16 / 24 updates); o fade segue sem reter. | 1.067 / 533 ms. Índice `3`: 1.333 / 667 ms. |
 | Aviso de troca de jogador (`00480BC0`, `00480C20`, `00480C60`) | Índice `6`, `+8` até `0x180`: 48 updates | 1.600 / 800 ms |
-| Valor flutuante de LP (`0047C4F0`, `0047C560`) | Contador `0 → 0x100` em 32 updates. Depois, enquanto a flag em `+0x30` estiver livre, consome um passo por update de `100`, `10` ou `1`, conforme o valor restante. Um delta de `1.000` requer mais 10 updates. | Espera: 1.067 / 533 ms. Consumo de 1.000: mais 333 / 167 ms. |
+| Valor flutuante de LP (`0047C4F0`, `0047C560`) | Contador `0 → 0x100` em 32 updates. Depois, enquanto a flag em `+0x30` estiver livre, consome um passo por update de `100`, `10` ou `1`, conforme o valor restante. Um delta de `1.000` requer mais 10 updates. O comando `00408470` pede com retenção, espera a rampa, pausa 11 updates, libera e espera o consumo (`0047C4B0`; o flash não retém). | Espera: 1.067 / 533 ms. Consumo de 1.000: mais 333 / 167 ms. |
 
 As conversões assumem um update do objeto por iteração. Os valores não
 incluem esperas por resposta, sobreposições, pausas impostas por flags,
