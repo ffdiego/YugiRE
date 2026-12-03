@@ -5138,6 +5138,28 @@
       "limitations": [
         "Card class: an Effect Monster is revealed without its FLIP effect and destroyed; a non-Effect monster stays face-down (the brief look is not shown). Lab script scratch/lock/beetle.txt on 2026-11-30; no native comparison."
       ]
+    },
+    {
+      "id": "monster.flip.rigras-leever-electromagnetic-bagworm",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "status": "Done",
+      "resourceIds": [
+        1256,
+        1255
+      ],
+      "mechanics": [
+        "Rigras Leever FLIP: each player in turn picks a card from the other's hand and discards it; the monster that destroys it in battle loses 500 ATK/DEF",
+        "Electromagnetic Bagworm FLIP: take control of one face-up Machine-Type opposing monster until end of turn; same destroyer penalty"
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/Flip/RigrasLeever.cs",
+        "src/Joey.Cards/Cards/Monsters/Flip/ElectromagneticBagworm.cs"
+      ],
+      "limitations": [
+        "Checked in the lab console (flip, hand picks, control transfer); no native replay yet.",
+        "Bagworm: control returns at the end of the current turn, which is the controller's next End Phase only when flipped on their own turn; face-down opposing monsters are not eligible."
+      ]
     }
   ]
 }
