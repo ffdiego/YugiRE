@@ -11,6 +11,16 @@ public static class ToolCli
         Usage:
           dat list <archive.dat> [--name NAME] [--folder PATH] [--ext EXT] [--match TEXT]
           dat extract <archive.dat> (--all | filters) [--output DIR]
+          deck show <deck.ydc> <data.dat>
+          deck build <spec.txt> <data.dat> --output <out.ydc> [--header-from <deck.ydc>]
+                     [--pad "Card Name"] [--force]
+                     [--limits joey-banlist.json] [--strict]
+          deck find <data.dat> <text>
+
+        deck build reads a text spec ([main]/[fusion]/[side], lines "3 Card Name" or "#ID"),
+        writes a .ydc and reads it back. --pad fills [main] to 40 cards (the game's minimum)
+        with that card. --limits reads the candidate native Forbidden/Limited table
+        (scripts/extract_joey_banlist.py) and reports cards over their limit; --strict fails. Existing outputs need --force. See Joey.Core/DeckSpec.cs.
 
         Filters (combined with AND; case insensitive):
           --name NAME    Exact basename or full internal path
@@ -34,6 +44,7 @@ public static class ToolCli
         }
         try
         {
+            if (args.Length > 0 && args[0] == "deck") return DeckCli.Run(args[1..], output, error);
             if (args.Length < 3 || args[0] != "dat" || args[1] is not ("list" or "extract"))
                 throw new ArgumentException("Expected dat list or dat extract followed by the DAT path.");
 

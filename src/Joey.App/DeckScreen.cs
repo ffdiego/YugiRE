@@ -14,7 +14,26 @@ static partial class Game
         string? option = args.FirstOrDefault(a => a.StartsWith("--deck=", StringComparison.OrdinalIgnoreCase));
         deckPath = option == null ? Path.Combine(Path.GetDirectoryName(Path.GetFullPath(archivePath))!, "deck.ydc") : option[7..];
         LoadDeck();
+        // An explicit --deck= makes the demo duel (menu "Duel") use it; --deck-1= is the opponent's deck.
+        useImportedDeck = option != null && importedDeck?.HasDuelSize == true;
+        string? second = Option(args, "--deck-1=");
+        if (second != null)
+        {
+            try
+            {
+                var parsed = DeckFile.Load(second);
+                if (!parsed.HasDuelSize) throw new InvalidDataException("--deck-1 main list must have 40-80 cards");
+                secondDeckGroups = Enumerable.Range(0, 3).Select(g => parsed.Resolve(g, cards)).ToArray();
+            }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
+            { deckError = ex.Message; Console.Error.WriteLine(deckError); }
+        }
+        orderedDemoDeck = args.Contains("--deck-ordered");
+        if (int.TryParse(Option(args, "--seed="), out int seed)) demoSeed = seed;
     }
+    static IReadOnlyList<Card>[]? secondDeckGroups;
+    static bool orderedDemoDeck;
+    static int? demoSeed;
     static void LoadDeck()
     {
         try
@@ -22,7 +41,6 @@ static partial class Game
             var parsed = DeckFile.Load(deckPath);
             var resolved = Enumerable.Range(0, 3).Select(group => parsed.Resolve(group, cards)).ToArray();
             importedDeck = parsed; deckGroups = resolved; deckError = "";
-            useImportedDeck = false;
             deckGroup = deckPage = deckSelected = 0;
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException)
@@ -48,9 +66,11 @@ static partial class Game
         if (useDemoFixture) return new(cards);
         if (useImportedDeck && importedDeck?.HasDuelSize == true)
         {
+            var other = secondDeckGroups ?? deckGroups;
             var fusion = deckGroups[DeckFile.FusionGroup].Where(FusionRules.IsFusionMonster).ToArray();
-            return DemoDuel.FromDecks(deckGroups[0], deckGroups[0],
-                firstFusionDeck: fusion, secondFusionDeck: fusion);
+            var otherFusion = other[DeckFile.FusionGroup].Where(FusionRules.IsFusionMonster).ToArray();
+            return DemoDuel.FromDecks(deckGroups[0], other[0], demoSeed ?? 1979,
+                firstFusionDeck: fusion, secondFusionDeck: otherFusion, shuffle: !orderedDemoDeck);
         }
         // Same playable 40-card pool as Alpha, but no CPU controller.
         var deck = AlphaDeck.Create(playableCards);
@@ -70,7 +90,7 @@ static partial class Game
         QueueDuelOpening();
         if (!useDemoFixture) QueueOpeningDeal();
         QueueInitialExodiaOpening();
-        message = useImportedDeck ? "Imported Main and Fusion Deck for both local players." :
+        message = useImportedDeck ? secondDeckGroups != null ? "Imported decks: --deck for player 1, --deck-1 for player 2." : "Imported Main and Fusion Deck for both local players." :
             useDemoFixture ? "Local test fixture (expanded starting hands)." : "Local two-player duel. Five opening cards per side.";
     }
     static void DrawDeck()

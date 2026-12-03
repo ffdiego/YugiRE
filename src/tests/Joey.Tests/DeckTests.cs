@@ -22,6 +22,12 @@ static class DeckTests
         var gaia = new Card(32, 2037, "Gaia variant", "", 1u << 20);
         check(deck.Resolve(0, [gaia, blue]).SequenceEqual([blue, gaia]) && !deck.HasDuelSize,
             "YDC resolves resource IDs rather than table indices; short decks remain inspectable");
+        check(deck.ToBytes().SequenceEqual(bytes), "YDC writer reproduces the bytes it read");
+        var made = DeckFile.Create(DeckFile.DefaultHeaderHex, [0, 2037], [812], []);
+        check(made.Groups[0].SequenceEqual(new ushort[] { 0, 2037 }) && made.Groups[1][0] == 812 && made.Groups[2].Count == 0, "YDC Create round-trips three lists");
+        var spec = DeckSpec.Parse("# c\n[main]\n2 Blue\nGaia variant x1\n#2037\n[fusion]\n1 Blue\n", [blue, gaia]);
+        check(spec.Main.SequenceEqual(new ushort[] { 0, 0, 2037, 2037 }) && spec.Fusion.Length == 1, "DeckSpec parses counts, names and #IDs");
+        reject(() => DeckSpec.Parse("[main]\nNope\n", [blue]), "DeckSpec rejects unknown names");
         reject(() => deck.Resolve(1, [blue]), "YDC unknown card ID is reported");
         reject(() => DeckFile.Read(bytes[..^1]), "Reject truncated YDC list");
         reject(() => DeckFile.Read([.. bytes, 0]), "Reject YDC trailing bytes");

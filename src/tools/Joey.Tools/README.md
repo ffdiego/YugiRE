@@ -55,3 +55,20 @@ Para testes HD, comece por `j/title/title_1_e.bmp`,
 
 Leitura do DAT compartilhada com [Joey.Core/Archive.cs](../../Joey.Core/Archive.cs).
 Testes sintéticos no runner Joey.Tests, sem precisar de um DAT proprietário.
+
+## Decks (.ydc)
+
+```sh
+# Spec: [main]/[fusion]/[side]; lines "3 Card Name", "Name x2" or "#resourceID"; order in [main] is kept.
+python3 scripts/extract_joey_banlist.py --exe ../passion/joey_pc.exe --output scratch/joey-banlist.json
+dotnet run --project src/tools/Joey.Tools -- deck build spec.txt ../passion/data.dat --output scratch/my.ydc \
+    --pad "Gemini Elf" --limits scratch/joey-banlist.json
+dotnet run --project src/tools/Joey.Tools -- deck show scratch/my.ydc ../passion/data.dat
+dotnet run --project src/tools/Joey.Tools -- deck find ../passion/data.dat sangan
+# Demo duel with your decks; --deck-ordered = file order is draw order (first 5 = opening hand):
+dotnet run --project src/Joey.App -- --deck=scratch/my.ydc --deck-1=scratch/other.ydc --deck-ordered
+```
+
+Limits come from the candidate native table (docs/research/joey-native-banlist.md, not Verified): over-limit
+cards are reported, `--strict` fails. The 8-byte header is copied (default or `--header-from`); whether the
+original game's deck editor accepts a generated header is not yet validated.

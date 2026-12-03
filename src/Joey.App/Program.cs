@@ -364,7 +364,7 @@ static partial class Game
                     if (alphaError.Length > 0) Wrap(alphaError, 535, 475, 240, 13);
                     if (!debugMenuClicked && screen == "menu" && Raylib.IsMouseButtonPressed(MouseButton.Left))
                     {
-                        if (hover == 0) { useDemoFixture = false; useImportedDeck = false; StartDemo(); }
+                        if (hover == 0) { useDemoFixture = false; StartDemo(); }
                         if (hover == 1) screen = "deck";
                         if (hover == 2) screen = "cards";
                         if (hover == 4) quit = true;

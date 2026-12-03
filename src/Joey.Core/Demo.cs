@@ -230,7 +230,7 @@ public sealed partial class DemoDuel
     private DemoDuel() { primitiveActionQueue = BuildActionQueue(); }
     // Demo orchestration: seeded shuffle and identical-deck local matches are not native RE claims.
     public static DemoDuel FromDecks(IReadOnlyList<Card> first, IReadOnlyList<Card> second, int seed = 1979,
-        IReadOnlyList<Card>? firstFusionDeck = null, IReadOnlyList<Card>? secondFusionDeck = null)
+        IReadOnlyList<Card>? firstFusionDeck = null, IReadOnlyList<Card>? secondFusionDeck = null, bool shuffle = true)
     {
         if (first.Count is < 40 or > 80 || second.Count is < 40 or > 80)
             throw new ArgumentException("Imported main decks must contain 40 to 80 cards");
@@ -241,7 +241,7 @@ public sealed partial class DemoDuel
         for (int player = 0; player < 2; player++)
         {
             Card[] shuffled = (player == 0 ? first : second).ToArray();
-            random.Shuffle(shuffled);
+            if (shuffle) random.Shuffle(shuffled); // shuffle=false: file order is draw order (first 5 = opening hand)
             duel.hands[player].AddRange(shuffled.Take(5).Select(card => duel.NewOccurrence(card, player)));
             foreach (var card in shuffled.Skip(5)) duel.decks[player].Enqueue(duel.NewOccurrence(card, player));
         }
