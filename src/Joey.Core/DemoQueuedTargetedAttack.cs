@@ -332,10 +332,19 @@ public sealed partial class DemoDuel
         if (removeA) removals.Add(new SnapshotBattleRemovalCommand(p, a.Target, 0));
         if (removeB) removals.Add(new SnapshotBattleRemovalCommand(e, b.Target, 1));
         if (effect.Length == 0 && attacked is null) removals.AddRange(damage);
+        // The damage response window (Numinous Healer, Attack and Receive) opens between the Life Points (043) and the
+        // battle explosion (07C): jam replay records 500-509.
+        int beforeRemoval = removals.Count;
         if (removeA) PlanBattleRemoval(a, 0, removals, removeB ? null : b);
         if (removeB) PlanBattleRemoval(b, 1, removals, removeA ? null : a);
         if (effect.Length == 0 && attacked is null)
-            queue.EnqueueBatch(removals);
+        {
+            if (damage.Length != 0 && beforeRemoval < removals.Count && Life[damaged] > amount)
+            {
+                queue.EnqueueBatch(removals.Take(beforeRemoval).Append(new ContinueAfterResponsesCommand(p, removals.Skip(beforeRemoval).ToList())));
+            }
+            else queue.EnqueueBatch(removals);
+        }
         else if (attacked is not null)
         {
             queue.EnqueueBatch(damage);

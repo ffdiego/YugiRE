@@ -192,7 +192,7 @@ public sealed partial class DemoDuel
         IReadOnlyList<int>? tributeZones = null, ActionOrigin origin = ActionOrigin.Player)
     {
         message = "Choose a legal Normal Summon/Set and distinct tracked tributes.";
-        if (primitiveActionQueue is not { IsBusy: false } queue || !CanSummonFromHand(index) ||
+        if (primitiveActionQueue is not { IsBusy: false } queue || !CanPlaceFromHand(index, faceDown) ||
             !TryCaptureCardTarget(ActivePlayer, DuelZone.Hand, index, out var source)) return false;
         // A monster summoned by its own Special Summon is never Set: faceDown asks for face-up Defense.
         bool special = SummonsAsSpecial(index), defense = special && faceDown;
@@ -531,6 +531,9 @@ public sealed partial class DemoDuel
                     return new(CommandOutcome.Applied);
                 case ApplyBattleDestructionStatChangeCommand statChange when finishBattleRemovalEffect:
                     return duel.ApplyBattleDestructionStatChange(statChange);
+                case ContinueAfterResponsesCommand later:
+                    followups.ScheduleContinuation(_ => new(later.Rest));
+                    return new(CommandOutcome.Applied);
                 case FinishJointDamageCommand:
                     if (duel.Life[0] == 0 && duel.Life[1] == 0) duel.IsDraw = true;
                     else if (duel.Life[0] == 0) duel.Winner = 1;
@@ -1137,8 +1140,8 @@ public sealed partial class DemoDuel
             placement is { Special: true } special && special.Source == summon.Source && special.Slot == summon.Slot &&
             !summon.FaceDownDefense && summon.FaceUpDefense == special.Defense && paidTributes.SetEquals(Tributes(special));
 
-        private bool CanPlace(int side, Card card) =>
-            duel.ActivePlayer == side && duel.Phase == DemoPhase.Main && !duel.summoned && !duel.SummonsLocked(side) &&
+        private bool CanPlace(int side, Card card, bool faceDown = false) =>
+            duel.ActivePlayer == side && duel.Phase == DemoPhase.Main && !duel.summoned && !duel.SummonsLocked(side, null, faceDown) &&
             card.IsMonster && !NormalSummonRules.RequiresSpecialSummon(card);
 
         private CommandResult PreparePlacement(PrepareNormalPlacementCommand prepare, IActionCommandSink followups)
@@ -1149,7 +1152,7 @@ public sealed partial class DemoDuel
             if (!duel.TryResolveCardTarget(prepare.Source, out _, out var card))
                 return new(CommandOutcome.Skipped, "Hand occurrence gone.");
             var targets = Tributes(prepare);
-            if (!(prepare.Special ? CanPlaceSpecial(prepare, card) : CanPlace(prepare.Side, card)) ||
+            if (!(prepare.Special ? CanPlaceSpecial(prepare, card) : CanPlace(prepare.Side, card, prepare.FaceDown)) ||
                 targets.Length != duel.NormalTributesFor(prepare.Side, card) ||
                 targets.Distinct().Count() != targets.Length)
                 return new(CommandOutcome.Rejected, "Illegal normal placement or tribute count.");
@@ -1216,7 +1219,7 @@ public sealed partial class DemoDuel
                 current.FaceDown != faceDown || !paidTributes.SetEquals(Tributes(current))))
                 throw new InvalidOperationException("Reserved normal placement does not match paid costs.");
             if (!duel.TryResolveCardTarget(source, out int index, out var card) ||
-                !CanPlace(source.Side, card) || duel.Monsters[source.Side, slot] is not null || duel.ZoneBlocked(source.Side, slot) ||
+                !CanPlace(source.Side, card, faceDown) || duel.Monsters[source.Side, slot] is not null || duel.ZoneBlocked(source.Side, slot) ||
                 duel.NormalTributesFor(source.Side, card) != paidTributes.Count)
             {
                 if (placement is not null)
@@ -1709,7 +1712,7 @@ public sealed partial class DemoDuel
             {
                 // A standalone destroy must reserve the whole linked sequence;
                 // never splice it ahead of an already admitted FIFO tail.
-                if (followups is not IActionBatchSink { PendingCount: 0 } queue || finishScheduled)
+                if (followups is not IActionBatchSink { PendingCount: 0 } queue)
                     return new(CommandOutcome.Rejected, "Linked destruction requires an isolated action.");
                 queue.EnqueueBatch(links);
                 linkedRemovalBatch = true;

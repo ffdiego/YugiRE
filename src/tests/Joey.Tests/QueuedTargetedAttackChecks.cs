@@ -206,7 +206,7 @@ internal static class QueuedTargetedAttackChecks
                 d.Life.SequenceEqual([8000,8000]),"A05.8 declaration gate precedes mutation");
             gate.Release=true;q.Tick();
             var stages=new List<string>();
-            for(int i=0;i<30 && q.IsBusy;i++)
+            for(int i=0;i<60;i++)
             {
                 gate.Release=false;q.Tick();
                 if(q.Active?.Command is { } snap && snap.GetType().Name=="SnapshotBattleRemovalCommand")
@@ -223,6 +223,10 @@ internal static class QueuedTargetedAttackChecks
             check(!q.IsBusy && (d.Monsters[side,2] is null)==removeA &&
                 (d.Monsters[1-side,3] is null)==removeB && d.Life[side]==8000-lossA &&
                 d.Life[1-side]==8000-lossB,"A05.8 common battle matrix");
+            var order = q.Trace.Where(t => t.Stage == ActionTraceStage.Executed).Select(t => t.Entry.Command).ToList();
+            int firstDamage = order.FindIndex(c => c is DamageCommand), firstFinish = order.FindIndex(c => c is FinishBattleRemovalCommand);
+            if (firstDamage >= 0 && firstFinish >= 0)
+                check(firstDamage < firstFinish, "A05.8 LP updated before the final removal (07C)");
             var battleDamage = q.Trace.Where(t => t.Stage == ActionTraceStage.Executed)
                 .Select(t => t.Entry.Command).OfType<DamageCommand>();
             (int Side, int? Slot)[] expectedAnchors = lossA > 0 ? [(side, 2)] :

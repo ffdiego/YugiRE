@@ -22,9 +22,10 @@ public sealed partial class DemoDuel
     private readonly int[] summonedTurn = [-1, -1];
 
     /// <summary>The side cannot summon now: a lock this turn, or a face-up card's rule other than
-    /// <paramref name="exceptSource"/>'s own (Jam Breeding Machine still summons its tokens).</summary>
-    internal bool SummonsLocked(int side, Card? exceptSource = null) =>
-        summonLockTurn[side] == Turn || ActiveFieldRules().Any(rule => rule.Rule == FieldRule.CannotSummon &&
+    /// <paramref name="exceptSource"/>'s own (Jam Breeding Machine still summons its tokens). A face-up card's rule
+    /// does not stop a monster Set (a Set is not a Summon; the jam replay Sets a monster under Jam Breeding Machine).</summary>
+    internal bool SummonsLocked(int side, Card? exceptSource = null, bool forSet = false) =>
+        summonLockTurn[side] == Turn || !forSet && ActiveFieldRules().Any(rule => rule.Rule == FieldRule.CannotSummon &&
             !ReferenceEquals(rule.Card, exceptSource) && rule.Affects switch
             {
                 RuleScope.Controller => side == rule.Owner,

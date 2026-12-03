@@ -128,6 +128,9 @@ public sealed record DamageCommand(int Side, int Amount) : DuelCommand(Side)
     internal bool DirectAttack { get; init; }
 }
 internal sealed record FinishJointDamageCommand(int Side) : DuelCommand(Side);
+/// <summary>Runs after the damage response window it follows: schedules the commands that must come after that window
+/// (the battle explosion 07C), because a continuation scheduled at admission would run before the window's own.</summary>
+internal sealed record ContinueAfterResponsesCommand(int Side, IReadOnlyList<DuelCommand> Rest) : DuelCommand(Side);
 public sealed record HealCommand(int Side, int Amount) : DuelCommand(Side);
 public sealed record FlipCommand(int Side, CardTarget Target) : DuelCommand(Side);
 public sealed record ChangePositionCommand(int Side, CardTarget Target, bool Defense) : DuelCommand(Side);
@@ -518,6 +521,7 @@ internal static class DuelCommandValidation
                 break;
             case DamageCommand damage when damage.Amount > 0:
             case FinishJointDamageCommand:
+            case ContinueAfterResponsesCommand:
             case FinishCardDestructionCommand:
             case HealCommand { Amount: > 0 }:
                 break;

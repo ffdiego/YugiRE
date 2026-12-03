@@ -373,8 +373,8 @@ public sealed partial class DemoDuel
     internal int NormalTributesFor(int side, Card card) =>
         NormalTributes(card) > 0 && card.IsMonster && CardRegistry.For(card.Id) is MonsterCard monster &&
         monster.SummonsWithoutTribute(ActivationContext(card, side)) ? 0 : NormalTributes(card);
-    private bool CanAttemptNormalSummon(int index) => !ActionsBlocked && Phase == DemoPhase.Main &&
-        !SummonsLocked(ActivePlayer) && index >= 0 && index < Hand.Count && Hand[index].IsMonster &&
+    private bool CanAttemptNormalSummon(int index, bool forSet = false) => !ActionsBlocked && Phase == DemoPhase.Main &&
+        !SummonsLocked(ActivePlayer, null, forSet) && index >= 0 && index < Hand.Count && Hand[index].IsMonster &&
         (SummonsAsSpecial(index) || !summoned && !NormalSummonRules.RequiresSpecialSummon(Hand[index]));
 
     /// <summary>The hand monster is summoned by its own Special Summon with Tributes (a Toon while its
@@ -390,7 +390,9 @@ public sealed partial class DemoDuel
     private int AvailableNormalTributes() =>
         Enumerable.Range(0, 5).Count(z => CanTributeForSummon(ActivePlayer, z));
 
-    public bool CanSummonFromHand(int index) => CanAttemptNormalSummon(index) &&
+    public bool CanSummonFromHand(int index) => CanPlaceFromHand(index, false);
+
+    internal bool CanPlaceFromHand(int index, bool forSet) => CanAttemptNormalSummon(index, forSet) &&
         AvailableNormalTributes() >= NormalTributesFor(ActivePlayer, Hand[index]) &&
         (NormalTributesFor(ActivePlayer, Hand[index]) > 0 || FirstFreeMonsterZone() >= 0);
 
@@ -440,7 +442,7 @@ public sealed partial class DemoDuel
         .FirstOrDefault(z => (Monsters[ActivePlayer, z] == null && !ZoneBlocked(ActivePlayer, z)) || tributes?.Contains(z) == true, -1);
     public int FirstFreeSpellZone() => Enumerable.Range(0, 5).FirstOrDefault(z => Spells[ActivePlayer, z] == null, -1);
     public bool CanSetFromHand(int index) => index >= 0 && index < Hand.Count && (Hand[index].IsMonster
-        ? CanSummonFromHand(index) && !SummonsAsSpecial(index)
+        ? CanPlaceFromHand(index, true) && !SummonsAsSpecial(index)
         : !ActionsBlocked && Phase == DemoPhase.Main && Hand[index].ClassCode is 21 or 22 or 23 &&
            !DestinyBoardRules.IsMessage(Hand[index].Id) &&
           (FieldSpellRules.Supports(Hand[index].Id) ? FieldSpells[ActivePlayer] is null : FirstFreeSpellZone() >= 0));
