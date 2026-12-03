@@ -5160,6 +5160,25 @@
         "Checked in the lab console (flip, hand picks, control transfer); no native replay yet.",
         "Bagworm: control returns at the end of the current turn, which is the controller's next End Phase only when flipped on their own turn; face-down opposing monsters are not eligible."
       ]
+    },
+    {
+      "id": "spell.miracle-dig-banished-pile",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "status": "Done",
+      "resourceIds": [
+        1549
+      ],
+      "mechanics": [
+        "Needs 5+ of the owner's monsters in the removed-from-play pile; the owner picks 3 and they return to the Graveyard (new engine feature: card-effect choice from the Banished zone, ReturnBanishedToGraveyard step)"
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/MiracleDig.cs",
+        "src/Joey.Core/Effects/ZoneChoice.cs"
+      ],
+      "limitations": [
+        "Checked in the lab console only. The App selection window reuses the Graveyard list layout for the Banished pile (provisional, not native). No native replay yet."
+      ]
     }
   ]
 }

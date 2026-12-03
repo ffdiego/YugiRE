@@ -136,6 +136,10 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public ChooseFromZone ChooseFromOpponentGraveyard(Func<CardInfo, bool> filter, int min, int max, Func<CardInfo, int> cpuPrefers) =>
         new(Owner, Opponent, CardZone.Graveyard, filter, min, max, cpuPrefers);
     public EffectStep Banish(ZoneCard card) => new Banish(card);
+    public EffectStep ReturnBanishedToGraveyard(ZoneCard card) => new ReturnBanishedToGraveyard(card);
+    /// <summary>Let <paramref name="side"/> pick cards from their own removed-from-play pile.</summary>
+    public ChooseFromZone ChooseFromBanishedOf(int side, Func<CardInfo, bool> filter, int min, int max,
+        Func<CardInfo, int> cpuPrefers) => new(side, side, CardZone.Banished, filter, min, max, cpuPrefers);
 
     /// <summary>Let this card's owner pick a monster; <paramref name="cpuPrefers"/> ranks options for the CPU.</summary>
     /// <summary>This Spell/Trap stays on the field, linked to the monster like an Equip Card.</summary>

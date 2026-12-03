@@ -30,7 +30,7 @@ static partial class Game
             // The native hand-reveal layout belongs to VISUALS. Use the
             // existing generic list instead of claiming deck/GY geometry.
             cardSelectionList = request.Source == CardSelectionSource.Hand ? null :
-                CreateSelectionList(request.Source == CardSelectionSource.Graveyard ? 3 : 2,
+                CreateSelectionList(request.Source is CardSelectionSource.Graveyard or CardSelectionSource.Banished ? 3 : 2, // Banished reuses the Graveyard list layout (provisional)
                     request.Owner, request.EligibleCards.Select(option => option.Card).ToArray());
         }
 

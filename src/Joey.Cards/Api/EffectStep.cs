@@ -116,6 +116,9 @@ public sealed record BorrowSpell(ZoneCard Card, int Borrower) : EffectStep;
 /// <summary>Remove a card from play (banish) from a Deck, hand or Graveyard.</summary>
 public sealed record Banish(ZoneCard Card) : EffectStep;
 
+/// <summary>Return a card removed from play to its owner's Graveyard (Miracle Dig).</summary>
+public sealed record ReturnBanishedToGraveyard(ZoneCard Card) : EffectStep;
+
 /// <summary>
 /// Special Summon a monster from a Deck or Graveyard to the first free zone of <see cref="ToSide"/>
 /// (default: the side it is taken from).

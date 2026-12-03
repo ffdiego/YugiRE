@@ -665,6 +665,8 @@ public sealed partial class DemoDuel
                     return ResolvePosition(resolve, followups);
                 case SendToGraveyardCommand send when send.Target.Zone == DuelZone.Deck:
                     return SendDeckCardToGraveyard(send.Target);
+                case SendToGraveyardCommand send when send.Target.Zone == DuelZone.Banished:
+                    return SendBanishedCardToGraveyard(send.Target);
                 case SendToGraveyardCommand send when send.Target.Zone == DuelZone.Hand:
                     return ObserveFixedSpellSpend(send.Target, SendHandToGraveyard(send.Target, discard: false));
                 case SendToGraveyardCommand send when send.Target.Zone == DuelZone.FieldSpell:
@@ -1490,6 +1492,15 @@ public sealed partial class DemoDuel
 
 
 
+
+        private CommandResult SendBanishedCardToGraveyard(CardTarget target)
+        {
+            if (!duel.TryResolveCardTarget(target, out int index, out var card))
+                return new(CommandOutcome.Skipped, "Removed-from-play occurrence gone.");
+            duel.banished[target.Side].RemoveAt(index);
+            duel.SendToOwnerGraveyard(target.Side, card, DuelZone.Banished);
+            return new(CommandOutcome.Applied);
+        }
 
         private CommandResult SendDeckCardToGraveyard(CardTarget target)
         {

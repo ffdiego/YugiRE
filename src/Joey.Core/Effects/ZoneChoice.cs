@@ -16,11 +16,12 @@ public sealed partial class DemoDuel
         CardZone.Graveyard => DuelZone.Graveyard,
         CardZone.Deck => DuelZone.Deck,
         CardZone.Hand => DuelZone.Hand,
+        CardZone.Banished => DuelZone.Banished,
         _ => throw new NotSupportedException($"Choosing from {zone} is not supported yet."),
     };
 
     private IReadOnlyList<Card> ZoneCards(int side, CardZone zone) =>
-        zone switch { CardZone.Graveyard => graves[side], CardZone.Hand => hands[side], _ => decks[side].ToArray() };
+        zone switch { CardZone.Graveyard => graves[side], CardZone.Hand => hands[side], CardZone.Banished => banished[side], _ => decks[side].ToArray() };
 
     /// <summary>A selection opened by a card class; its answer resumes that card's effect.</summary>
     public bool UsesZoneChoice(PendingCardSelection request) =>
@@ -59,6 +60,7 @@ public sealed partial class DemoDuel
             {
                 CardZone.Graveyard => CardSelectionSource.Graveyard,
                 CardZone.Hand => CardSelectionSource.Hand,
+                CardZone.Banished => CardSelectionSource.Banished,
                 _ => CardSelectionSource.Deck,
             },
             CardSelectionDestination.Effect, CardSelectionFilter.CardEffect, options,

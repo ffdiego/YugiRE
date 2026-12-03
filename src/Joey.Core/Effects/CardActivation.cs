@@ -738,6 +738,8 @@ public sealed partial class DemoDuel
                 return PlanZoneCardStep(toHand.Card, banish: false);
             case Joey.Cards.Banish banish:
                 return PlanZoneCardStep(banish.Card, banish: true);
+            case ReturnBanishedToGraveyard back:
+                return CaptureZoneCard(back.Card, out var banishedCard) ? [new SendToGraveyardCommand(back.Card.Side, banishedCard)] : [];
             case BorrowSpell borrow:
                 return CaptureZoneCard(borrow.Card, out var lent) ? [new BorrowFromGraveyardCommand(borrow.Card.Side, lent, borrow.Borrower)] : [];
             case DestroyInHandAndDeck wipe:
