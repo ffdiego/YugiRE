@@ -303,7 +303,9 @@ static partial class Game
         if (!queuedTurnDraw || duel.Hand.Count != handLimit || displayedPhase != DuelPhaseDisplay.Draw)
             return Failed("admission");
         AdvanceQueuedDuel();
-        if (duel.Hand.Count != handLimit + 1 || queue.IsBusy != style.PlayAnimations)
+        // The draw batch goes on with the Standby opening (native 0x51) after the draw itself.
+        bool drawCompleted = queue.Trace.Any(item => item.Stage == ActionTraceStage.Completed && item.Entry.Command is TurnDrawCommand);
+        if (duel.Hand.Count != handLimit + 1 || !queue.IsBusy || drawCompleted == style.PlayAnimations)
             return Failed("execution");
         if (style.PlayAnimations)
         {

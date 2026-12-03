@@ -1086,3 +1086,9 @@ segura 32 depois da espada e prepara a rampa. Chainlink: ataque −35 → −3,4
 Relato 03/12/2026 (ordem da destruição, decisão do mantenedor): o `0x3C` só registra; o monstro sai do campo com a
 explosão no `0x7C`, depois do dano e da janela de resposta. Replays inalterados (7 Match); `0x3C` +22,5 → −3,5 no
 chainlink e no jam. A taxa de quadros não faz parte da fidelidade (não copiar o fps baixo nativo); suavização depois.
+
+Relato 03/12/2026 (uso do efeito e Standby): o comparador junta âncoras idênticas e seguidas, como a sonda 92. Gatilhos
+de cartas viradas e efeitos de Standby mostram o uso (`ShowCardEffectCommand`, nativo `0x72`, 20 atualizações).
+`BeginStandbyPhaseCommand` (nativo `0x51`) abre a Standby depois dos gatilhos da compra. Replays inalterados (7 Match).
+Total chainlink −1192 → −936 e jam −2917 → −2575 atualizações. Aberto: FLIP/devolução ao deck do jam antes da Battle
+Phase. Ver [comparação de tempo](../research/replay-timing-comparison.md).

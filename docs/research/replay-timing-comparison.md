@@ -167,6 +167,46 @@ Os −3,5 restantes do `0x3C` são a retenção de 4 atualizações do original 
 replays do `ydr-replay` continuam iguais. O resto da diferença está nos efeitos (comandos nativos `0x72`, `0x91`,
 `0x8F`, `0x0A`/`0x0B` sem contraparte, e a ordem dos efeitos de dano de batalha em relação ao `0x7C`).
 
+## Uso do efeito (`0x72`), Standby e compra (03/12/2026, 5.ª rodada)
+
+**Comparador.** A sonda 92 registra a cabeça da fila só quando as palavras mudam. Dois comandos idênticos seguidos
+(Appropriate comprando 2: `0x61 1 1`, `0x61 1 1`) viram uma linha nativa. O comparador passou a juntar do mesmo jeito
+as âncoras idênticas e seguidas do App (sequências adjacentes). Os números de `0x61` das seções anteriores (−32, −38)
+**não são comparáveis** aos de agora. Mesma ferramenta, antes → depois desta rodada: chainlink −1192 → −936 atualizações
+no total; jam −2917 → −2575.
+
+**Compra nativa = 12 atualizações por carta (estático + medido).** `0x61` → `00571E30` tem três estágios (0→1, 1 move a
+carta por `0040CDB0`, 2 decrementa a contagem). Entre eles o portão `005BC740 → 005BDC40 → 0040CF20` não chama o
+despachante enquanto a carta anda (8 passos de `00418B60`) e ainda devolve ocupado na chamada que libera: 3 passagens +
+9 = 12. O App leva 9 (8 + 1). A diferença de 3 é a mesma das outras âncoras (−1 a −4: passagens do handler) e não foi
+portada.
+
+**Uso do efeito `0x72` = 20 atualizações** (`00406B20`, brilho `00450260` no lugar da carta, 17 passos + passagens). O
+App já tinha o equivalente (`ShowCardEffectCommand`, 20), mas só nos gatilhos de monstro. Agora:
+
+- Um gatilho de carta virada para cima que vira elo (Appropriate, Card of Safe Return) mostra o uso antes da corrente,
+  depois de aceita a pergunta opcional. Isso inclui a zona de Magia/Armadilha, com o brilho da cor de Magia/Armadilha,
+  porque `00406B20` passa o índice da carta a `00450260`. Chainlink: compra → 2×`0x72 1141` → `0x0A`×2 → `0x0B`;
+  as quatro lacunas de −42 caíram para menos de 15.
+- Um efeito de Standby que tem algo a fazer mostra o uso antes de agir (jam: `0x72 1441` antes dos 800 PV, `0x72 1426`
+  antes da ficha). Sem nada a fazer, não mostra (o jam não tem `0x72` nesses turnos). Na End Phase o original não mostrou
+  `0x72` nos dois replays, então lá nada muda. Antes de manutenções (pagar ou destruir) o brilho é **hipótese**: não há
+  replay com elas.
+
+**Standby como comando (`0x51`).** Ordem nativa no jam: `0x61`, gatilhos da compra (`0x88`, `0x72`, `0x42`), `0x51`,
+efeitos da Standby, `0x52`. O Core agora oferece os eventos da compra antes e enfileira `BeginStandbyPhaseCommand`.
+Esse comando abre a Standby uma vez por turno e então agenda revivals, cartas separadas, Dark Zebra e efeitos de
+Standby. O App mostra o aviso nesse comando e segura a fila durante o hold (16 atualizações). A ordem gatilhos da compra
+→ Standby foi **observada** no jam. A posição do revival e da carta separada em relação aos gatilhos da compra é
+**inferida**. Padrão compra → `0x51` → `0x72` → cura: −40 → −2.
+
+**Aberto.**
+- Jam, App seq. 418–421 (Main Phase 1): um FLIP com devolução ao deck e embaralhamento (20 + 41) acontece antes da
+  Battle Phase. No original (registros 689–692 e 699–704), `0x72 1328` e `0x60` vêm depois do dano de batalha. O
+  `ydr-replay` dá Match ali, provavelmente porque o trecho fica dentro de um bloco de efeito pulado. A comparação
+  diferencial não cobre esse trecho.
+- `0x91` (≈60), `0x70` (42), `0x8E`/`0x8F` (11) e o `0x72` de cartas ativadas da mão continuam sem contraparte no App.
+
 **Passo anterior (feito acima):** rodar o caminho "ao vivo" da fase (banners, giro de turno) no harness, sem deixar a apresentação
 produzir comandos (compra do turno, mudança de fase); medir também comandos não mapeados do App (início/fim) para
 atribuir cada intervalo a um opcode; repetir em outro replay (jam/exodia) para separar regra de ruído.

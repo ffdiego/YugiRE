@@ -84,6 +84,8 @@ internal sealed record AdvanceTurnCommand(int Side, int ExpectedTurn) : DuelComm
 /// <summary>The End Phase effects of face-up cards have run: continue ending the turn.</summary>
 internal sealed record ContinueEndPhaseCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
 public sealed record TurnDrawCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
+/// <summary>Native 0x51: the Standby Phase opens after the draw and its triggers, before any Standby effect.</summary>
+public sealed record BeginStandbyPhaseCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
 internal sealed record ResolveStandbyRevivalCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
 /// <summary>A hand card goes face-down outside the field until the Standby Phase of turn <paramref name="DueTurn"/>.</summary>
 internal sealed record SetAsideFromHandCommand(int Side, CardTarget Target, int DueTurn) : DuelCommand(Side);
@@ -340,7 +342,7 @@ internal static class DuelCommandValidation
                 Target(finishBattleFlip.Defender,finishBattleFlip.Side,DuelZone.Monster);
                 break;
             case ShowCardEffectCommand showEffect:
-                Target(showEffect.Source, showEffect.Side, DuelZone.Monster, DuelZone.Graveyard);
+                Target(showEffect.Source, showEffect.Side, DuelZone.Monster, DuelZone.Graveyard, DuelZone.SpellTrap, DuelZone.FieldSpell);
                 break;
             case SnapshotBattleRemovalCommand snapshot when snapshot.Role is 0 or 1:
                 Target(snapshot.Target,snapshot.Side,DuelZone.Monster);
@@ -364,6 +366,7 @@ internal static class DuelCommandValidation
             case AdvanceTurnCommand { ExpectedTurn: > 0 }:
             case ContinueEndPhaseCommand { ExpectedTurn: > 0 }:
             case TurnDrawCommand { ExpectedTurn: > 0 }:
+            case BeginStandbyPhaseCommand { ExpectedTurn: > 0 }:
             case ResolveStandbyRevivalCommand { ExpectedTurn: > 0 }:
             case ReturnSetAsideCommand { ExpectedTurn: > 0 }:
             case DrawCommand:

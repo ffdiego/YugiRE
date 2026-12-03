@@ -1102,7 +1102,7 @@ public sealed partial class DemoDuel
             // A chain opened while another resolves (an event during its effect) hands back to it.
             if (!ReferenceEquals(duel.openChain, this)) (outer, duel.openChain) = (duel.openChain, this);
             var effect = (own?.Invoke() ?? steps(card, link)).GetEnumerator();
-            if (!effect.MoveNext() || !effect.Current.AtActivation) return then();
+            if (!effect.MoveNext() || !effect.Current.AtActivation) return Used(then);
             var activation = new ActivationSteps(effect);
             return duel.RunSteps(card, activation, () =>
             {
@@ -1114,8 +1114,15 @@ public sealed partial class DemoDuel
                 }
                 links[index] = (link, card, activation.Rest);
                 targets[index] = [.. activation.Ran.OfType<ChooseMonster>().Select(pick => pick.Chosen).OfType<FieldMonster>()];
-                return then();
+                return Used(then);
             });
+
+            // A face-up card that triggers shows its effect being used (native 0x72, 00406B20: 20 updates) before
+            // the chain opens (chainlink replay: 0x72 1429 x2, then 0x0A 5 1, 0x0A 8 2; 0x72 1141 before each payout).
+            ActionContinuationStep Used(Func<ActionContinuationStep> next) =>
+                own is not null && duel.TryResolveCardTarget(link, out _, out var still) && ReferenceEquals(still, card)
+                    ? new([new ShowCardEffectCommand(link.Side, link)], shown => next())
+                    : next();
         }
 
         private ActionContinuationStep Ask(DemoDuel duel, bool opponent)
@@ -1303,7 +1310,18 @@ public sealed partial class DemoDuel
             var steps = (at.Zone == DuelZone.Graveyard
                 ? behavior.OnStandbyPhaseInGraveyard(context, new(at.Side, CardZone.Graveyard, slot, CardEffects.Info(card)))
                 : endPhase ? behavior.OnEndPhase(context) : behavior.OnStandbyPhase(context)).GetEnumerator();
-            return RunSteps(card, steps, () => RunStandbyEffects(pending, endPhase, done));
+            ActionContinuationStep Next() => RunStandbyEffects(pending, endPhase, done);
+            // A Standby effect that acts is shown being used on its card first (native 0x72 after the 0x51 notice, 20
+            // updates; jam replay: 0x72 1441 then its 800 LP, 0x72 1426 then its token). Not seen in the End Phase.
+            var run = RunSteps(card, steps, Next);
+            // An effect with nothing to do this turn shows nothing (jam: no 0x72 on those turns). Steps only plan
+            // commands, so planning them before the activation is shown sees the same duel.
+            if (endPhase || run.Commands.Count == 0 && run.Decision is null ||
+                !TryCaptureCardTarget(at.Side, at.Zone, slot, out var shown))
+                return run;
+            return run.Decision is null
+                ? run with { Commands = [new ShowCardEffectCommand(at.Side, shown), .. run.Commands] }
+                : new([new ShowCardEffectCommand(at.Side, shown)], _ => run);
         }
         return done?.Invoke() ?? new([]);
     }

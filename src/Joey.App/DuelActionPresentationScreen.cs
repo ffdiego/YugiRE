@@ -31,6 +31,9 @@ static partial class Game
         {
             startedTurn = duel.Turn;
             commandCardEffects.Begin(command.Sequence);
+            // Native 0x51 (00404920): the Standby notice opens inside the draw batch and holds it like a phase command.
+            if (command.Command is BeginStandbyPhaseCommand && LivePhasePresentation && displayedPhase == DuelPhaseDisplay.Draw)
+                ShowPhase(DuelPhaseDisplay.Standby);
             if (command.Command is ShowChainLinksCommand show) BeginChainLinks(show);
             else if (command.Command is ReleaseChainLinkCommand release) ReleaseChainLink(release);
             if (command.Command is SendToGraveyardCommand spend &&
@@ -60,7 +63,8 @@ static partial class Game
         {
             if (!ChainCommandSettled(command.Command)) return false;
             if (!active.TryRelease(command.Sequence, result.Outcome == CommandOutcome.Applied,
-                BeginActionVisual, () => MotionBusy || WaitingForPhase || BattleResultHolding(command, result))) return false;
+                BeginActionVisual, () => MotionBusy || WaitingForPhase || BattleResultHolding(command, result) ||
+                command.Command is BeginStandbyPhaseCommand && PhaseNoticeHolding)) return false;
             commandCardEffects.Release(command.Sequence);
             if (queuedTurnDraw && command.Command is TurnDrawCommand)
             {
@@ -146,6 +150,14 @@ static partial class Game
                 // Native 0x75 (00407120) puts the card in the detail panel; 0xF1 then waits 0xF updates.
                 ShowPlayedCardDetail(a.Card);
                 BeginFieldShowHold();
+                break;
+            case ActionPresentationKind.Flip when a.Source.Zone is DuelZone.SpellTrap or DuelZone.FieldSpell:
+                // A face-up Spell/Trap that triggers (native 0x72 at the card's place: Appropriate, Card of Safe Return).
+                // 00406B20 passes the card's index to 00450260, so the glow takes the Spell/Trap colour of an activation.
+                ShowActivatedDetail(a.Card);
+                var zoneCenter = DuelCardLayout.FrameCenter(ToCardBounds(a.Source.Zone == DuelZone.FieldSpell
+                    ? FieldZoneBounds(side) : ZoneBounds(side, slot, true)));
+                BeginSpellActivation(zoneCenter.X, zoneCenter.Y, category: 0);
                 break;
             case ActionPresentationKind.Flip:
                 ShowActivatedDetail(a.Card);

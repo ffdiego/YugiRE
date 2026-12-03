@@ -512,6 +512,8 @@ public sealed partial class DemoDuel
                     return duel.ContinueEndPhase(continueEnd, followups);
                 case TurnDrawCommand turnDraw:
                     return duel.ExecuteQueuedTurnDraw(turnDraw, followups);
+                case BeginStandbyPhaseCommand beginStandby:
+                    return duel.BeginStandbyPhase(beginStandby, followups);
                 case ResolveStandbyRevivalCommand standby:
                     return duel.ExecuteQueuedStandbyRevival(standby, followups);
                 case SetAsideFromHandCommand setAside:

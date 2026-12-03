@@ -31,16 +31,33 @@ public sealed partial class DemoDuel
 
         if (!GameOver && !ConsumeDueStandbyPhaseSkip())
         {
-            if (FindDueStandbyRevival() >= 0)
-                followups.Enqueue(new ResolveStandbyRevivalCommand(command.Side, command.ExpectedTurn));
-            if (setAsideCards.Any(held => held.Owner == command.Side && held.DueTurn <= Turn))
-                followups.Enqueue(new ReturnSetAsideCommand(command.Side, command.ExpectedTurn));
-            if (Enumerable.Range(0, 5).Any(slot => Monsters[command.Side, slot]?.Id == DarkZebra))
-                followups.ScheduleContinuation(_ => new(GameOver ? [] : PlanStandbyEffects(command.Side, command.ExpectedTurn)));
-            if (StandbyCards(command.Side) is { Count: > 0 } standby)
-                followups.ScheduleContinuation(_ => RunStandbyEffects(new(standby)));
+            // Native order (jam replay): 0x61, the draw's own triggers (0x88, 0x72, 0x42), then 0x51 and the Standby
+            // effects (0x72 1441, 0x42). Offer the draw's events now so their triggers are scheduled before the Standby.
+            OfferRaisedEvents(followups);
+            int side = command.Side, turn = command.ExpectedTurn;
+            standbyOpenTurn = turn;
+            followups.ScheduleContinuation(_ => new(GameOver ? [] : [new BeginStandbyPhaseCommand(side, turn)]));
         }
         return new(CommandOutcome.Applied, skipped ? "Draw Phase skipped." : "");
+    }
+
+    private int standbyOpenTurn;
+
+    private CommandResult BeginStandbyPhase(BeginStandbyPhaseCommand command, IActionCommandSink followups)
+    {
+        // Opened once, by this turn's draw: another admission cannot run the Standby effects twice.
+        if (command.Side != ActivePlayer || command.ExpectedTurn != Turn || standbyOpenTurn != Turn || GameOver)
+            return new(CommandOutcome.Skipped, "The Standby Phase of this turn is over.");
+        standbyOpenTurn = 0;
+        if (FindDueStandbyRevival() >= 0)
+            followups.Enqueue(new ResolveStandbyRevivalCommand(command.Side, command.ExpectedTurn));
+        if (setAsideCards.Any(held => held.Owner == command.Side && held.DueTurn <= Turn))
+            followups.Enqueue(new ReturnSetAsideCommand(command.Side, command.ExpectedTurn));
+        if (Enumerable.Range(0, 5).Any(slot => Monsters[command.Side, slot]?.Id == DarkZebra))
+            followups.ScheduleContinuation(_ => new(GameOver ? [] : PlanStandbyEffects(command.Side, command.ExpectedTurn)));
+        if (StandbyCards(command.Side) is { Count: > 0 } standby)
+            followups.ScheduleContinuation(_ => RunStandbyEffects(new(standby)));
+        return new(CommandOutcome.Applied);
     }
 
     private int FindDueStandbyRevival() =>
