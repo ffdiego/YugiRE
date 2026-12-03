@@ -325,23 +325,16 @@ static partial class Game
         AdvancePhases();
         if (PhaseBusy || queue.IsBusy || duel.ActivePlayer != 1 || duel.Hand.Count != 1 ||
             duel.HandFor(0).Count != handLimit) return Failed("second Main Phase");
-        if (alphaCpu.Step(duel).Action != CpuAction.BeginBattle)
-            return Failed("CPU Battle admission");
-        AdvancePhases();
-        if (PhaseBusy || queue.IsBusy || displayedPhase != DuelPhaseDisplay.Battle ||
-            alphaCpu.Step(duel).Action != CpuAction.EndBattle)
-            return Failed("CPU Main2 admission");
-        AdvancePhases();
-        if (PhaseBusy || queue.IsBusy || displayedPhase != DuelPhaseDisplay.Main2 ||
-            alphaCpu.Step(duel).Action != CpuAction.EndTurn)
-            return Failed("CPU End Phase admission");
+        // Without an attacker the CPU is not offered the Battle Phase (A11 rule): it ends the turn.
+        if (alphaCpu.Step(duel) is { Action: not CpuAction.EndTurn } endStep)
+            return Failed($"CPU End Phase admission ({endStep.Action}: {endStep.Message})");
         AdvancePhases();
         var draws = queue.Trace.Where(item => item.Stage == ActionTraceStage.Completed &&
             item.Entry.Command is TurnDrawCommand).Select(item => item.Entry.Origin);
         int cpuPhases = queue.Trace.Count(item => item.Stage == ActionTraceStage.Completed &&
             item.Entry.Origin == ActionOrigin.Cpu && item.Entry.Command is ChangeBattlePhaseCommand or EndTurnCommand &&
             item.Result?.Outcome == CommandOutcome.Applied);
-        if (duel.Winner != 1 || queue.IsBusy || alphaBlocked || cpuPhases != 3 ||
+        if (duel.Winner != 1 || queue.IsBusy || alphaBlocked || cpuPhases != 1 ||
             !draws.SequenceEqual(new[] { ActionOrigin.Player, ActionOrigin.Cpu, ActionOrigin.Player }))
             return Failed("deck out");
         return true;
