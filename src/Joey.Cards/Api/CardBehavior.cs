@@ -113,6 +113,12 @@ public class MonsterCard : CardBehavior
     /// <summary>"This card cannot attack a player directly." (It then attacks only monsters.)</summary>
     public virtual bool CannotAttackDirectly => false;
 
+    /// <summary>While this card attacks, the monster it attacked loses this much ATK in that battle (Rocket Warrior).</summary>
+    public virtual int AttackedMonsterAttackReduction => 0;
+
+    /// <summary>Its controller takes no battle damage from battles this card is in (Rocket Warrior).</summary>
+    public virtual bool TakesNoBattleDamage => false;
+
     /// <summary>May attack directly even though this opposing monster is on the field.</summary>
     public virtual bool AttacksDirectlyPast(FieldMonster opponentMonster) => false;
 

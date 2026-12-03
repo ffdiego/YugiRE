@@ -237,8 +237,10 @@ public sealed partial class DemoDuel
         int defenderSide = 1 - attackerSide;
         var attacker = Monsters[attackerSide, source]!;
         var defender = Monsters[defenderSide, target]!;
-        return (EquipmentStats(attackerSide, source, BattleStatBonus(attacker, defender, attacking: true)),
-            EquipmentStats(defenderSide, target, BattleStatBonus(defender, attacker, attacking: false)));
+        var defenderStats = EquipmentStats(defenderSide, target, BattleStatBonus(defender, attacker, attacking: false));
+        if (CardEffects.Behavior(attacker).AttackedMonsterAttackReduction is > 0 and int cut && !FlipEffectsNegated)
+            defenderStats = defenderStats with { Attack = Math.Max(0, defenderStats.Attack - cut) };
+        return (EquipmentStats(attackerSide, source, BattleStatBonus(attacker, defender, attacking: true)), defenderStats);
     }
 
     internal (int Attack, int Difference) QueuedTargetedBattlePower(int attackerSide, int source, int target)
@@ -279,6 +281,15 @@ public sealed partial class DemoDuel
     };
 
     private DuelCommand[] TargetedBattleDamage(BattleReservation attacker, BattleReservation defender, int difference)
+    {
+        bool noAttackerDamage = CardEffects.Behavior(attacker.Card).TakesNoBattleDamage, noDefenderDamage = CardEffects.Behavior(defender.Card).TakesNoBattleDamage;
+        var raw = RawTargetedBattleDamage(attacker, defender, difference);
+        return noAttackerDamage || noDefenderDamage
+            ? [.. raw.Where(c => c is not DamageCommand d || !(d.Side == attacker.Target.Side && noAttackerDamage || d.Side == defender.Target.Side && noDefenderDamage))]
+            : raw;
+    }
+
+    private DuelCommand[] RawTargetedBattleDamage(BattleReservation attacker, BattleReservation defender, int difference)
     {
         int side = attacker.Target.Side;
         int amount = Math.Min(Math.Abs(difference), ushort.MaxValue);

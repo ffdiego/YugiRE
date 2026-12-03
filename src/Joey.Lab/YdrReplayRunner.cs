@@ -337,6 +337,32 @@ public static class YdrReplayRunner
                             int at = handKeys[hs].IndexOf(x.A >> 8);
                             if (at >= 0 && listing.FirstOrDefault(c => c.Index == at) is { Id: > 0 } exact && KeyedResource((ushort)(x.A)) == exact.Id) { pick = exact; break; }
                         }
+                    // A choice of several cards (Graceful Charity discards two): the next 08E keys name them.
+                    var multi = System.Text.RegularExpressions.Regex.Match(session.Execute("choices").Message, @"takes (\d+) distinct indices");
+                    if (multi.Success && handSide is { } multiSide)
+                    {
+                        int need = int.Parse(multi.Groups[1].Value);
+                        var indices = new List<int>();
+                        foreach (var x in Lookahead().Where(x => x.Op == 0x8E))
+                        {
+                            // The mirrored hand may not hold the cards just drawn by this effect: name them by resource id instead.
+                            int at = handKeys[multiSide].IndexOf(x.A >> 8);
+                            if (!(at >= 0 && !indices.Contains(at) && listing.Any(c => c.Index == at && c.Id == KeyedResource((ushort)x.A))))
+                                at = KeyedResource((ushort)x.A) is { } wantedId ? listing.Where(c => c.Id == wantedId && !indices.Contains(c.Index)).Select(c => c.Index).DefaultIfEmpty(-1).First() : -1;
+                            if (at >= 0) indices.Add(at);
+                            if (indices.Count == need) break;
+                        }
+                        if (indices.Count == need)
+                        {
+                            if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   selection -> select-hand {string.Join(' ', indices)}");
+                            var many = session.Execute("select-hand " + string.Join(' ', indices));
+                            if (!many.Success) { stop = $"Selection answer rejected: {many.Message}"; return false; }
+                            foreach (int removeIndex in indices.OrderByDescending(i => i)) if (removeIndex < handKeys[multiSide].Count) handKeys[multiSide].RemoveAt(removeIndex);
+                            answeredSelections++;
+                            inEffect = true;
+                            continue;
+                        }
+                    }
                     if (listing.Length == 0 || pick is null)
                     { stop = "Engine waits for a selection the replay does not answer: " + session.PendingChoicePrompt + " " + session.Execute("choices").Message.Replace("\n", " | "); return false; }
                     if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   selection -> select-hand {pick.Value.Index} (resource {pick.Value.Id})");
@@ -409,7 +435,7 @@ public static class YdrReplayRunner
             if (settle && !Settle(rec.Index)) return false;
             if (own) expected.Add((rec, [rec.Raw, rec.A, rec.B, rec.C]));
             decisions++;
-            if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"#{rec.Index} {rec} -> {line}  [hand k/e {handKeys[0].Count}/{duel.HandFor(0).Count} {handKeys[1].Count}/{duel.HandFor(1).Count}, deck k/e {deckKeys[0].Count}/{duel.DeckCount(0)} {deckKeys[1].Count}/{duel.DeckCount(1)}] turn {duel.Turn} spells1=[{string.Join(",", Enumerable.Range(0,5).Select(z => duel.Spells[1,z]?.Id.ToString() ?? "-"))}]");
+            if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"#{rec.Index} {rec} -> {line}  [hand k/e {handKeys[0].Count}/{duel.HandFor(0).Count} {handKeys[1].Count}/{duel.HandFor(1).Count}, deck k/e {deckKeys[0].Count}/{duel.DeckCount(0)} {deckKeys[1].Count}/{duel.DeckCount(1)}] turn {duel.Turn} spells0=[{string.Join(",", Enumerable.Range(0,5).Select(z => duel.Spells[0,z]?.Id.ToString() ?? "-"))}] spells1=[{string.Join(",", Enumerable.Range(0,5).Select(z => duel.Spells[1,z]?.Id.ToString() ?? "-"))}]");
             if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1" && line.StartsWith("attack", StringComparison.Ordinal))
                 Console.Error.WriteLine($"   field before attack: s0=[{string.Join(",", Enumerable.Range(0,5).Select(z => duel.Monsters[0,z] is { } a0 ? a0.Id + (duel.MonsterFaceDown[0,z] ? "f" : "") + (duel.DefensePosition[0,z] ? "d" : "a") : "-"))}] s1=[{string.Join(",", Enumerable.Range(0,5).Select(z => duel.Monsters[1,z] is { } a1 ? a1.Id + (duel.MonsterFaceDown[1,z] ? "f" : "") + (duel.DefensePosition[1,z] ? "d" : "a") : "-"))}]");
             var result = session.Execute(line);
@@ -554,6 +580,10 @@ public static class YdrReplayRunner
                     continue;
                 }
                 case 0x11 when rec.A == 0 && rec.B == 0 && rec.C == 0 && cursor > 0 && r[cursor - 1].Op == 0x79: continue; // follows the replaced Field Spell's removal
+                case 0x05 when rec.Index == r[^1].Index - 1 && rec.A == 0 && rec.B == 0 && rec.C == 0:
+                    // Exodia victory announced for the raw side of the record, just before the final 004.
+                    if (duel.Winner != (rec.Side ^ first)) { divergence = new(rec.Index, "exodia-win", rec.ToString(), $"engine winner {duel.Winner?.ToString() ?? "none"}"); goto done; }
+                    continue;
                 case 0x04 when rec.Index == r[^1].Index && rec.A <= 1 && rec.B == 0 && rec.C == 0:
                     // The last record: the duel is over (the side bit names the loser or the winner; not decoded yet).
                     if (!duel.GameOver) { divergence = new(rec.Index, "duel-end", rec.ToString(), $"the engine's duel goes on (LP {duel.Life[0]}/{duel.Life[1]}, decks {duel.DeckCount(0)}/{duel.DeckCount(1)})"); goto done; }

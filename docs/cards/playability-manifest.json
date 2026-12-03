@@ -2884,6 +2884,41 @@
       ]
     },
     {
+      "id": "monster.reaper-of-the-cards",
+      "kind": "Monster",
+      "mechanics": [
+        "FLIP: the controller picks a Set Spell/Trap; a Trap is destroyed, a Spell is only shown and stays Set"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        83
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/Flip/ReaperOfTheCards.cs"
+      ],
+      "limitations": [
+        "Whether a face-up Spell/Trap can be picked is unknown (only Set cards are offered). Lab script on 2026-12-03; exodia and exodia2 replays."
+      ]
+    },
+    {
+      "id": "monster.rocket-warrior",
+      "kind": "Monster",
+      "mechanics": [
+        "The attacked monster loses 500 ATK in that battle; its controller takes no battle damage from battles it is in"
+      ],
+      "status": "Partial",
+      "resourceIds": [
+        1231
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/RocketWarrior.cs",
+        "src/Joey.Core/DemoQueuedTargetedAttack.cs"
+      ],
+      "limitations": [
+        "The 500 ATK cut lasts only for that battle, not until the end of the turn. Lab script on 2026-12-03; exodia replay 406-414."
+      ]
+    },
+    {
       "id": "spell.magical-labyrinth",
       "kind": "Spell",
       "subtype": "Equip",
