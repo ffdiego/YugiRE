@@ -504,6 +504,8 @@ public sealed partial class DemoDuel
         return new(commands, after is null ? null : finished => after());
     }
 
+    internal static IEnumerator<EffectStep> PrependStep(EffectStep first, IEnumerator<EffectStep> rest) => Prepend(first, rest);
+
     private static IEnumerator<EffectStep> Prepend(EffectStep first, IEnumerator<EffectStep> rest)
     {
         yield return first;
@@ -1176,7 +1178,7 @@ public sealed partial class DemoDuel
     /// The leading OnActivation steps of a card (its current step included); stops at
     /// the first other step, which <see cref="Rest"/> then yields first.
     /// </summary>
-    private sealed class ActivationSteps(IEnumerator<EffectStep> steps) : IEnumerator<EffectStep>
+    internal sealed class ActivationSteps(IEnumerator<EffectStep> steps) : IEnumerator<EffectStep>
     {
         private bool started;
         public IEnumerator<EffectStep> Rest { get; private set; } = Enumerable.Empty<EffectStep>().GetEnumerator();

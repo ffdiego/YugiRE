@@ -991,7 +991,7 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 | --- | --- | --- |
 | chainlink | **Match 694/694** (143 linhas) | o Appropriate compra 2 do deck vazio: as duas compras `061` são gravadas antes do duelo acabar |
 | exodia2 | **Match 1065/1065** (193 linhas) | quarto replay completo; o Kuriboh da mão cancela o dano de batalha |
-| esgota-cartas | #546 (92), inconclusivo | Tornado Bird (#353–376): o original escolhe os dois alvos (`008` ×2) na declaração do FLIP, antes da janela de resposta; a Chain Destruction então tira um deles (só um volta, um único `0C6`). O motor escolhe os alvos na resolução e devolve os dois. Escolher na declaração exige que a pergunta de alvo de um FLIP (escolha legada) termine antes de a janela abrir: tentei agendar as escolhas iniciais antes de `OfferRaisedEvents`, mas a escolha legada não bloqueia a fila e os comandos da resposta foram rejeitados; revertido |
+| esgota-cartas | **Match 951/951** (161 linhas) | sétimo replay completo |
 | perdi-por-cartas | **Match 1179/1179** (221 linhas) | segundo replay completo (o fim é o `004` da compra com deck vazio) |
 | replaycomrelinquishe | #987 de 1062 (155), inconclusivo | depois do Morphing Jar #2 (#862–927) o motor invoca outros monstros do deck do lado 0 (47 e 1901) e o original invoca 1049 e 1123 (mostra 730, 1049, 1123): a ordem do deck depois da embaralhada com semente (21074) difere; a causa provável é a ordem em que os monstros devolvidos entram no topo antes de embaralhar. As variantes testadas (inverter, ativo primeiro, por slot) não mudaram o resultado |
 | esgota-cartas-2 | **Match 601/601** (106 linhas) | sexto replay completo |
@@ -1019,6 +1019,8 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 **Relinquished, de #598 a #783.** The Fiend Megacyber sem tributo é uma invocação especial inerente: não gera `0CE` e não gasta a Normal Summon do turno (`PlacementObservation.TributeWaived`). Um Equip Spell destruído enquanto espera na corrente não faz nada (Mystical Space Typhoon responde ao Snatch Steal e o controle não muda).
 
 **Graverobber (1091) é um Trap na DAT** (classe 21), ativado do campo Set na Main Phase: pega uma Spell do cemitério do oponente para a mão (`0DF`), ela é jogada (`0CF`+`072`) e depois vem o dano de 2000 (`073`, `043`). Morphing Jar #2 só conta os monstros de Level 4 ou menos devolvidos, e a retirada continua até achar essa quantidade de monstros invocáveis (os de Level alto são descartados e não contam).
+
+**Esgota-cartas fecha em Match.** Três regras do original: (1) um FLIP escolhe seus alvos na declaração, antes da janela de resposta (Tornado Bird: dois `008`, depois a Chain Destruction tira um deles e só o outro volta); a janela só abre depois das escolhas (`OfferRaisedEventsCommand` segura os eventos levantados); (2) os monstros de um mesmo wipe vão ao cemitério juntos e seus gatilhos formam uma corrente, oferecida quando o wipe termina, com o último resolvendo primeiro (Witch é o link 1 e Sangan o link 2, que escolhe antes); (3) um gatilho termina por inteiro, escolha incluída, antes de o próximo começar (a escolha de carta é legada e não segura a fila).
 
 DNA Surgery: o mantenedor informa que o jogo tem um seletor de Tipo real, com ícones de Tipo; fica para depois.
 

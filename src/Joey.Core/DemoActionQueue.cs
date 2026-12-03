@@ -321,8 +321,11 @@ public sealed partial class DemoDuel
             CommandResult result;
             try { result = ExecuteCommand(command, followups); }
             finally { duel.currentEffectSide = null; }
-            // Events raised by this command open the native "activate a card?" window.
-            duel.OfferRaisedEvents(followups);
+            // Events raised by this command open the native "activate a card?" window, unless a FLIP is still
+            // declaring its targets: its OfferRaisedEventsCommand opens the window after the picks.
+            // The monsters of one field wipe go to the Graveyard together: their triggers form a single chain, offered when the wipe
+            // finishes (esgota-cartas 513-528: Witch and Sangan are links 1 and 2, the last resolves first).
+            if (!(finishScheduled && command is DestroyCommand)) duel.OfferRaisedEvents(followups);
             return result;
         }
 
@@ -535,6 +538,11 @@ public sealed partial class DemoDuel
                     return new(CommandOutcome.Applied);
                 case ApplyBattleDestructionStatChangeCommand statChange when finishBattleRemovalEffect:
                     return duel.ApplyBattleDestructionStatChange(statChange);
+                case OfferRaisedEventsCommand offer:
+                    duel.RestoreRaisedEvents(offer.Held);
+                    duel.OfferRaisedEvents(followups);
+                    followups.ScheduleContinuation(offer.Then);
+                    return new(CommandOutcome.Applied);
                 case ContinueAfterResponsesCommand later:
                     followups.ScheduleContinuation(_ => new(later.Rest));
                     return new(CommandOutcome.Applied);
@@ -1335,13 +1343,30 @@ public sealed partial class DemoDuel
             // The summon response window (e.g. Trap Hole) comes first. The FLIP effect is chain link 1 and still
             // resolves when the response destroyed its monster (esgota-cartas-2 records 53-65: Torrential Tribute
             // resolves as link 2, then Needle Worm's FLIP still discards 5 cards).
-            var steps = flipper.OnFlip(duel.FieldContext(card, side, slot)).GetEnumerator();
+            System.Collections.Generic.IEnumerator<EffectStep> steps = flipper.OnFlip(duel.FieldContext(card, side, slot)).GetEnumerator();
             duel.FinishManualPosition(change, out var flipMessage);
-            duel.OfferRaisedEvents(followups);
             var flipped = position.Target;
-            followups.ScheduleContinuation(next => duel.GameOver || duel.FlipEffectsNegated ||
+            ActionContinuationStep ResolveEffect() => duel.GameOver || duel.FlipEffectsNegated ||
                 duel.TryResolveCardTarget(flipped, out int at, out _) && duel.MonsterFaceDown[flipped.Side, at]
-                    ? new([]) : duel.RunSteps(card, steps));
+                    ? new([]) : duel.RunSteps(card, steps);
+            // The targets a FLIP picks are chosen when it is declared, before the response window (esgota-cartas 358-364: Tornado Bird's two 008
+            // come before Chain Destruction is offered). The window opens once those picks are answered.
+            bool hasStep = steps.MoveNext();
+            if (hasStep && steps.Current.AtActivation)
+            {
+                var declaration = new DemoDuel.ActivationSteps(steps);
+                var held = duel.HoldRaisedEvents();
+                followups.ScheduleContinuation(_ => duel.RunSteps(card, declaration, () =>
+                {
+                    steps = declaration.Rest;
+                    return new([new OfferRaisedEventsCommand(side, _ => ResolveEffect(), held)]);
+                }));
+                return new(CommandOutcome.Applied, flipMessage);
+            }
+            // The first step was read and is not a declaration: put it back.
+            if (hasStep) steps = DemoDuel.PrependStep(steps.Current, steps);
+            duel.OfferRaisedEvents(followups);
+            followups.ScheduleContinuation(next => ResolveEffect());
             return new(CommandOutcome.Applied, flipMessage);
         }
 

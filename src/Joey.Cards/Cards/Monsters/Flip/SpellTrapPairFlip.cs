@@ -12,10 +12,10 @@ public abstract class SpellTrapPairFlip(bool faceDownOnly) : FlipMonster
     {
         if (ctx.Board.SpellTraps.Count(Eligible) < 2) yield break;
         int Prefer(FieldSpellTrap card) => card.Side == ctx.Opponent ? 2 : 1;
-        var first = ctx.ChooseSpellTrap(Eligible, Prefer);
+        var first = ctx.ChooseSpellTrap(Eligible, Prefer).OnActivation();
         yield return first;
         if (first.Chosen is not { } one) yield break;
-        var second = ctx.ChooseSpellTrap(card => Eligible(card) && (card.Side, card.Slot) != (one.Side, one.Slot), Prefer);
+        var second = ctx.ChooseSpellTrap(card => Eligible(card) && (card.Side, card.Slot) != (one.Side, one.Slot), Prefer).OnActivation();
         yield return second;
         yield return Apply(ctx, one);
         if (second.Chosen is { } two) yield return Apply(ctx, two);

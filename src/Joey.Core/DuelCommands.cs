@@ -135,6 +135,9 @@ internal sealed record FinishJointDamageCommand(int Side) : DuelCommand(Side);
 /// <summary>Runs after the damage response window it follows: schedules the commands that must come after that window
 /// (the battle explosion 07C), because a continuation scheduled at admission would run before the window's own.</summary>
 internal sealed record ContinueAfterResponsesCommand(int Side, IReadOnlyList<DuelCommand> Rest) : DuelCommand(Side);
+/// <summary>Opens the response window for the events raised so far, then schedules <paramref name="Then"/> (a FLIP effect whose targets were
+/// picked at its declaration: esgota-cartas 358-364).</summary>
+internal sealed record OfferRaisedEventsCommand(int Side, ActionContinuation Then, (Joey.Cards.DuelEventView View, Card? Card)[] Held) : DuelCommand(Side);
 public sealed record HealCommand(int Side, int Amount) : DuelCommand(Side);
 public sealed record FlipCommand(int Side, CardTarget Target) : DuelCommand(Side);
 public sealed record ChangePositionCommand(int Side, CardTarget Target, bool Defense) : DuelCommand(Side);
@@ -531,6 +534,7 @@ internal static class DuelCommandValidation
             case DamageCommand damage when damage.Amount > 0:
             case FinishJointDamageCommand:
             case ContinueAfterResponsesCommand:
+            case OfferRaisedEventsCommand:
             case FinishCardDestructionCommand:
             case HealCommand { Amount: > 0 }:
                 break;

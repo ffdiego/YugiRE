@@ -29,6 +29,30 @@ public sealed partial class DemoDuel
 
     internal void RaiseEvent(DuelEventView e, Card? card = null) => raisedEvents.Add((e, card));
 
+    /// <summary>Sets the events raised so far aside, so a command that runs before their response window does not offer them.</summary>
+    internal (DuelEventView View, Card? Card)[] HoldRaisedEvents()
+    {
+        var held = raisedEvents.ToArray();
+        raisedEvents.Clear();
+        return held;
+    }
+
+    private ActionContinuationStep RunOwnTriggers(Queue<(Card Card, int Side, IEnumerator<EffectStep> Steps)> pending)
+    {
+        while (pending.Count > 0 && !GameOver)
+        {
+            var (card, side, steps) = pending.Dequeue();
+            if (!steps.MoveNext()) continue;
+            var started = Prepend(steps.Current, steps);
+            return CardEffectShown(card, side) is { } show
+                ? new([show], shown => RunSteps(card, started, () => RunOwnTriggers(pending)))
+                : RunSteps(card, started, () => RunOwnTriggers(pending));
+        }
+        return new([]);
+    }
+
+    internal void RestoreRaisedEvents((DuelEventView View, Card? Card)[] held) => raisedEvents.InsertRange(0, held);
+
     private void RaiseMonsterEvent(DuelEventKind kind, int side, int slot, bool specialSummon = false,
         bool flipSummon = false, CardZone? summonedFrom = null)
     {
@@ -66,6 +90,12 @@ public sealed partial class DemoDuel
         if (raisedEvents.Count == 0) return;
         var events = raisedEvents.ToArray();
         raisedEvents.Clear();
+        var ownTriggers = new Queue<(Card Card, int Side, IEnumerator<EffectStep> Steps)>();
+        // Several monsters' own triggers from one destruction form a chain, so the last one resolves first (esgota-cartas 513-528:
+        // Witch of the Black Forest is link 1 and Sangan, link 2, picks first).
+        if (events.Count(e => e.Card is not null && e.View.Kind == DuelEventKind.MonsterSentToGraveyard && CardRegistry.For(e.Card.Id) is EffectMonster &&
+                Overrides(e.Card, nameof(CardBehavior.OnSentToGraveyard))) >= 2)
+            Array.Reverse(events);
         foreach (var (e, card) in events)
         {
             // The card's own trigger first (e.g. Sangan), then the Trap response window.
@@ -83,7 +113,9 @@ public sealed partial class DemoDuel
                     _ => monster.OnSentToGraveyard(ctx),
                 }).GetEnumerator();
                 int side = e.Side;
-                followups.ScheduleContinuation(start => StartMonsterEffect(card, side, steps));
+                // One trigger finishes (its picks included) before the next starts: a pick is a legacy choice that does not hold the queue.
+                if (ownTriggers.Count == 0) followups.ScheduleContinuation(_ => RunOwnTriggers(ownTriggers));
+                ownTriggers.Enqueue((card, side, steps));
             }
             // Face-up cards that react to the event (continuous triggers): together, one chain.
             var watchers = EventWatchers().Select(watcher => (watcher.Card, watcher.At, e)).ToList();
