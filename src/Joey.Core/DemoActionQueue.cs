@@ -1342,12 +1342,11 @@ public sealed partial class DemoDuel
             duel.ClearMonsterSlot(target.Side, slot, removeEquipment: false);
             int owner = toOpponentDeck ? 1 - target.Side : duel.OwnerOr(card, target.Side);
             if (FusionRules.IsFusionMonster(card)) duel.fusionDecks[owner].Add(card);
-            else if (toOpponentDeck) // Parasite Paracide goes in at the top before the shuffle: only then does the jam replay draw it as the original did (record 841)
+            else // A monster returned to a Deck goes in at the top before the seeded shuffle (Parasite Paracide: jam replay 841; Morphing Jar #2: esgota-cartas-2 428-469)
             {
                 var rest = duel.decks[owner].ToArray(); duel.decks[owner].Clear(); duel.decks[owner].Enqueue(card);
                 foreach (var c in rest) duel.decks[owner].Enqueue(c);
             }
-            else duel.decks[owner].Enqueue(card);
             return new(CommandOutcome.Applied);
         }
 

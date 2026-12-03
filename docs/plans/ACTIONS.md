@@ -994,7 +994,7 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 | esgota-cartas | #546 (92) | inconclusivo: embaralhada de deck por efeito sem semente achada |
 | perdi-por-cartas | **Match 1179/1179** (221 linhas) | segundo replay completo (o fim é o `004` da compra com deck vazio) |
 | replaycomrelinquishe | #598 (110) | The Fiend Megacyber (1350): implementada como Normal Summon sem tributo (`MonsterCard.SummonsWithoutTribute`); o original a registra como invocação especial (`E6 carta,0,5` + `070` + `092`, sem CE), então o runner ainda para nessa linha |
-| esgota-cartas-2 | #460 (80) | Morphing Jar #2: o campo do motor mantém o 1163 virado e o slot 1 do original está livre |
+| esgota-cartas-2 | **Match 601/601** (106 linhas) | sexto replay completo |
 | exodia | **Match 1062/1062** (196 linhas) | terceiro replay completo: vitória por Exodia `005` seguida do `004` |
 | jam | **Match 1358/1358** (266 linhas) | primeiro replay completo: termina na compra com deck vazio (`061` + `004`) |
 
@@ -1013,6 +1013,8 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 **Exodia fecha em Match.** Reaper of the Cards (83) e Rocket Warrior (1231) entram; Reaper escolhe uma carta Set, destrói a Trap e só mostra e devolve a Spell (o original grava `075` e depois volta a face para baixo). Spellbinding Circle: o jogador escolhe qualquer monstro do oponente (a ativação não nega o ataque se ele não for o atacante) e a carta se destrói junto com o monstro escolhido (vínculo de Equip). Graceful Charity escolhe duas cartas pelas `08E`.
 
 **Exodia2 fecha em Match.** Kuriboh (57) da mão: depois do `03C` o jogador pode descartá-lo (`072`, `0EA`, `08E`) e o dano `043` some; o `07C` segue.
+
+**Esgota-cartas-2 fecha em Match.** Morphing Jar #2 não devolve a si mesma ao deck (ela é destruída pela batalha: `07C` do seu slot, uma invocação por lado) e todo monstro devolvido a um deck entra no topo antes da embaralhada com semente.
 
 DNA Surgery: o mantenedor informa que o jogo tem um seletor de Tipo real, com ícones de Tipo; fica para depois.
 
