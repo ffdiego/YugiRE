@@ -69,7 +69,8 @@ public sealed class NativeLifePointPresentation
         {
             if (target == Displayed) return; // the planned change has not reached Core yet
             Prepared = false;
-            if ((long)Displayed + PendingDelta == target)
+            // Core clamps LP at 0 while the held delta keeps the full damage (lethal battles show the whole number).
+            if (ClampToNativeDisplay((int)Math.Clamp((long)Displayed + PendingDelta, int.MinValue, int.MaxValue)) == target)
             {
                 // 00408470 finds the request already held: no new ramp or sound, only its pause and release.
                 PauseRemaining = Math.Max(0, pauseUpdates);

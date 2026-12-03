@@ -101,5 +101,32 @@ internal static class NativeLifeDeltaChecks
         lp.SetLogicalLife(950);
         check(lp.AnchorSlot == -1 && lp.PendingDelta == 50,
               "V06: a subsequent general change uses the central anchor");
+
+        // Battle result (00414110 state 7) prepares the change before Core applies it; 00408470 then only pauses.
+        int pause = NativeLifePointPresentation.CommandPauseUpdates;
+        foreach (var (start, damage) in new[] { (8000, 400), (300, 800) })
+        {
+            var held = new NativeLifePointPresentation(start);
+            held.PrepareHeldChange(-damage, 3);
+            for (int i = 0; i < NativeLifePointPresentation.RampUpdates; i++)
+            {
+                held.SetLogicalLife(start, pauseUpdates: pause); // Core has not applied it yet: no retarget
+                held.AdvanceNativeUpdate();
+            }
+            check(held.Prepared && held.PendingDelta == -damage && held.Displayed == start && !held.CommandBusy,
+                  $"Battle LP {start}-{damage}: the prepared ramp ends held and no longer holds the duel");
+            held.SetLogicalLife(Math.Max(0, start - damage), pauseUpdates: pause);
+            check(!held.Prepared && held.RampCounter == NativeLifePointPresentation.RampEnd &&
+                  held.PendingDelta == -damage && held.PauseRemaining == pause && held.AnchorSlot == 3 && held.CommandBusy,
+                  $"Battle LP {start}-{damage}: the landing keeps the full number and only starts the pause");
+            for (int i = 0; i < pause + damage / 100 + 1; i++) held.AdvanceNativeUpdate();
+            check(held.Displayed == Math.Max(0, start - damage) && !held.CommandBusy,
+                  $"Battle LP {start}-{damage}: pause, release and consumption reach the clamped total");
+        }
+        var unused = new NativeLifePointPresentation(8000);
+        unused.PrepareHeldChange(-400, -1);
+        unused.CancelNativeChange();
+        check(!unused.Prepared && unused.PendingDelta == 0 && unused.Displayed == 8000,
+              "Battle LP: a cancelled preparation (Kuriboh) leaves the display unchanged");
     }
 }

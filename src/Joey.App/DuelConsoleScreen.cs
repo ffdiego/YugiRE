@@ -351,12 +351,13 @@ static partial class Game
         return false;
     }
 
-    // Same commands, stages and outcomes. A command record may hold a list (the rest of a response window), so
-    // compare by value, not by record equality.
+    // Same commands (all scalar arguments), stages and results: a profile changes durations, never results. A command
+    // record may hold a list (the rest of a response window), which record equality compares by reference; its
+    // ToString prints scalars and names the list type, so compare the printed records.
     static bool SameTrace(IEnumerable<ActionTraceEntry> a, IEnumerable<ActionTraceEntry> b)
     {
         static string Key(ActionTraceEntry entry) =>
-            $"{entry.Entry.Sequence}:{entry.Entry.Command.GetType().Name}:{entry.Entry.Origin}:{entry.Stage}:{entry.Result?.Outcome}:{entry.Result?.Detail}";
+            $"{entry.Entry.Sequence}:{entry.Entry.Command}:{entry.Entry.Origin}:{entry.Stage}:{entry.Result}";
         return a.Select(Key).SequenceEqual(b.Select(Key));
     }
 

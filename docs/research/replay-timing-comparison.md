@@ -123,7 +123,7 @@ de carta (`0041CEE0`, modo 2, 0x100). Depois soma 8 até 0x100: são 32 atualiza
 Kuriboh ainda pode cancelá-lo). Depois da espada, o gate segura `NativeBattleResult.Updates` (32) e prepara a rampa do
 LP com retenção (`PrepareHeldChange`). Quando o `DamageCommand` chega, sobram só a pausa e o consumo. Se o dano não
 chega, o pedido é cancelado quando a fila fica ociosa; isso é hipótese, porque o ponto de cancelamento do original não
-foi recuperado. O visual do objeto de carta do estado 7 **não** está portado. O ataque direto segue sem essa retenção:
+foi recuperado. O visual do objeto de carta do estado 7 **não** está portado, nem o som: `0x414273` toca `0x10000009` só quando uma carta foi marcada e nenhum LP foi pedido (destruição sem dano); com dano, o som vem do pedido de LP (`0047C4F0`). O dano letal mantém o número inteiro (o alvo do Core é limitado a 0; teste em `NativeLifeDeltaChecks`). O ataque direto segue sem essa retenção:
 o total do App (espada 32 + dano 59) já fica a ~4 atualizações do original (33 + 33 + 29).
 
 Chainlink (Match, 15 704 quadros): bloco de ataque `0x33` −35 → **−3,4**; LP de batalha `0x43` +32 → **0,0**. Os 8
