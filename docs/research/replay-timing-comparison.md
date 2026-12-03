@@ -103,9 +103,7 @@ resultado de batalha e pede a rampa só no `DamageCommand` (52 atualizações; +
 
 **Ordem da destruição:** no original a batalha é `0x31` (33) → `0x3C` (4) → `0x43` (22) → `0x7C` (27, a explosão). No App
 o `SnapshotBattleRemoval` tira o monstro do campo e segura a explosão (26), o dano vem depois e o `FinishBattleRemoval`
-não segura nada. A duração da explosão coincide, mas está no comando errado. Corrigir exige que o snapshot seja só
-registro e que o monstro saia do campo antes do `0x7C`, ou seja, mudar a ordem no Core, inclusive em relação à janela de
-resposta entre `0x43` e `0x7C` (Numinous Healer). **Decisão do mantenedor**, não feita.
+não segura nada. A duração da explosão coincide, mas está no comando errado. Corrigido depois, por decisão do mantenedor (seção abaixo).
 
 **Próximo passo:** (1) decidir a ordem da destruição acima; (2) feito na 4.ª rodada; (3) segundo replay com nova
 captura do original.
@@ -151,6 +149,23 @@ LP: o `DamageCommand` de batalha com rampa preparada segura 12,5–13 atualizaç
 (intervalo `0x43` sem comandos nativos); curas 48,5–53. As medianas de `0x43` (+19,5) e `0x42` vêm de intervalos com
 efeitos (Drill Bug, Parasite Paracide, tokens) que o App executa antes do `FinishBattleRemoval` (`0x7C`) e o original
 depois, ou com comandos nativos sem contraparte (`0x72`, `0x91`, `0x8F`, `0xA5`). Isso é ordem de efeitos, não duração.
+
+## Ordem da destruição como no original (03/12/2026, decisão do mantenedor)
+
+O mantenedor decidiu que a ordem dos eventos e o tempo de "drama" seguem o original. Na batalha comum, o `0x3C`
+(`SnapshotBattleRemoval`) agora só registra a remoção. O monstro fica no campo durante o dano (`0x43`) e a janela de
+resposta, e sai do campo com a explosão no `FinishBattleRemoval` (`0x7C`), que também o leva ao cemitério. O FLIP mantém
+o `DetachBattleRemoval` próprio. Se o monstro já saiu por outro meio durante a janela, a remoção é pulada em vez de falhar.
+
+| Âncora | chainlink antes → agora | jam antes → agora |
+| --- | ---: | ---: |
+| 0x3C snapshot | +22,5 → **−3,5** | +22,5 → **−3,5** |
+| 0x43 LP de batalha | 0,0 → **0,0** | (efeitos) |
+| 0x7C remoção | (efeitos) | −26 → **−2,5** |
+
+Os −3,5 restantes do `0x3C` são a retenção de 4 atualizações do original no registro, ainda não investigada. Os 8
+replays do `ydr-replay` continuam iguais. O resto da diferença está nos efeitos (comandos nativos `0x72`, `0x91`,
+`0x8F`, `0x0A`/`0x0B` sem contraparte, e a ordem dos efeitos de dano de batalha em relação ao `0x7C`).
 
 **Passo anterior (feito acima):** rodar o caminho "ao vivo" da fase (banners, giro de turno) no harness, sem deixar a apresentação
 produzir comandos (compra do turno, mudança de fase); medir também comandos não mapeados do App (início/fim) para

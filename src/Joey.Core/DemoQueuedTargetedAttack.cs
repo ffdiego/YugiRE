@@ -340,8 +340,10 @@ public sealed partial class DemoDuel
             found.GetEnumerator() is { } steps && steps.MoveNext())
             attacked = Prepend(steps);
         var removals = new List<DuelCommand>();
-        if (removeA) removals.Add(new SnapshotBattleRemovalCommand(p, a.Target, 0));
-        if (removeB) removals.Add(new SnapshotBattleRemovalCommand(e, b.Target, 1));
+        // The 03C only records the removal: the monster stays on the field through the damage (043) and its response
+        // window, and leaves with the battle explosion (07C), as in the original (chainlink and jam captures).
+        if (removeA) removals.Add(new SnapshotBattleRemovalCommand(p, a.Target, 0) { RecordOnly = true });
+        if (removeB) removals.Add(new SnapshotBattleRemovalCommand(e, b.Target, 1) { RecordOnly = true });
         int snapshots = removals.Count;
         if (effect.Length == 0 && attacked is null) removals.AddRange(damage);
         // The damage response window (Numinous Healer, Attack and Receive) opens between the Life Points (043) and the
@@ -473,7 +475,11 @@ public sealed partial class DemoDuel
             return new(CommandOutcome.Rejected,"No matching reserved battle removal.");
         if(!TryResolveCardTarget(r.Target,out int slot,out var card) ||
             slot!=r.Slot || !ReferenceEquals(card,r.Card))
-            throw new InvalidOperationException("Reserved combatant changed before snapshot.");
+        {
+            // It left the field another way while the damage and its response window ran: nothing to destroy.
+            queuedBattleRemoved[command.Role]=null;
+            return new(CommandOutcome.Skipped,"The battle loser already left the field.");
+        }
         r.WasFlipped = MonsterWasFlipped[command.Side, slot];
         ClearMonsterSlot(command.Side,slot,removeEquipment:false);
         r.Detached=true;
@@ -488,6 +494,13 @@ public sealed partial class DemoDuel
         if (command.RecordOnly is { } recorded)
             return new(CommandOutcome.Applied) { BattleRemoval = new(command.Target, recorded.ResourceId, recorded.Slot, command.Role) };
         var r=queuedBattleRemoved[command.Role];
+        if(r is null)
+            return new(CommandOutcome.Skipped,"The battle loser already left the field.");
+        // The ordinary battle leaves the field here, with the explosion (07C); a FLIP defender was detached before.
+        if(r.Target==command.Target && !r.Detached &&
+            DetachQueuedBattleRemoval(new(command.Side,command.Target,command.Role)).Outcome!=CommandOutcome.Applied)
+            return new(CommandOutcome.Skipped,"The battle loser already left the field.");
+        r=queuedBattleRemoved[command.Role];
         if(r is null || r.Target!=command.Target || !r.Detached)
             return new(CommandOutcome.Rejected,"No detached combatant to send.");
         // Preserve the Card reference for effects triggered by its arrival.
