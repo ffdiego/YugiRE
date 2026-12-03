@@ -5222,6 +5222,25 @@
       "limitations": [
         "Engine path checked in C# with synthetic cards; no native replay, so the native Fusion Deck selection window is not reproduced (the App reuses the Deck list layout, provisional). The Special Summon does not open a response window beyond the generic one."
       ]
+    },
+    {
+      "id": "spell.de-fusion",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "status": "Done",
+      "resourceIds": [
+        1546
+      ],
+      "mechanics": [
+        "Return a face-up Fusion Monster (either side) to its owner's Fusion Deck; if the activator's Graveyard holds all its Fusion-Materials and zones suffice, optionally Special Summon them all (position asked per monster); CardInfo.FusionMaterials exposes the recipe"
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/DeFusion.cs",
+        "src/Joey.Core/FusionRules.cs"
+      ],
+      "limitations": [
+        "Checked in the lab console only. Substitute materials are not counted; the alternate-art copy (+2000) is. Materials are picked one distinct ID at a time, so an ambiguous Graveyard prompts per material. No native replay."
+      ]
     }
   ]
 }

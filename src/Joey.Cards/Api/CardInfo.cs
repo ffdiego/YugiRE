@@ -24,6 +24,10 @@ public sealed record CardInfo(ushort Id, string Name, bool IsMonster, int Attack
 
     public bool IsSpell { get; init; }
 
+    /// <summary>For a Fusion Monster with a known recipe: the resource IDs of its Fusion-Material monsters
+    /// (a copy with the alternate-art ID, +2000, counts as the same card); empty otherwise.</summary>
+    public IReadOnlyList<ushort> FusionMaterials { get; init; } = [];
+
     /// <summary>A monster's Type as the DAT class code (3 Fiend, 6 Rock, 7 Machine, 8 Fish,
     /// 10 Insect, 15 Warrior, 18 Spellcaster...); 0 for Spells and Traps.</summary>
     public int MonsterType { get; init; }
