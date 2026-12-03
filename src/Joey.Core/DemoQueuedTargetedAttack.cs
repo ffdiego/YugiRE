@@ -331,6 +331,7 @@ public sealed partial class DemoDuel
         var removals = new List<DuelCommand>();
         if (removeA) removals.Add(new SnapshotBattleRemovalCommand(p, a.Target, 0));
         if (removeB) removals.Add(new SnapshotBattleRemovalCommand(e, b.Target, 1));
+        int snapshots = removals.Count;
         if (effect.Length == 0 && attacked is null) removals.AddRange(damage);
         // The damage response window (Numinous Healer, Attack and Receive) opens between the Life Points (043) and the
         // battle explosion (07C): jam replay records 500-509.
@@ -352,8 +353,9 @@ public sealed partial class DemoDuel
         }
         else
         {
-            queue.EnqueueBatch([.. damage, .. effect]);
-            if (removals.Count != 0) queue.ScheduleContinuation(_ => new(removals));
+            // The removal snapshot (03C) still precedes the damage (043) and the effect that follows it (Drill Bug, jam replay 648-652).
+            queue.EnqueueBatch([.. removals.Take(snapshots), .. damage, .. effect]);
+            if (removals.Count > snapshots) { var rest = removals.Skip(snapshots).ToList(); queue.ScheduleContinuation(_ => new(rest)); }
         }
         queuedBattleRemoved[0]=removeA?a:null;
         queuedBattleRemoved[1]=removeB?b:null;
