@@ -726,11 +726,10 @@ static partial class Game
         liveActivationReaction is not null ||
         presentation.Busy && presentation.ActiveCue == DuelPresentationCue.JoeySpeech;
 
-    static void DrawDuel()
+    // The update half of one duel frame (clocks, poses, effects, phases, hands, the queue). Shared with the headless
+    // replay-timing run so that it advances exactly what the window does; returns the hover updates of the frame.
+    static int AdvanceDuelFrame(TimeSpan frameElapsed)
     {
-        TimeSpan frameElapsed = VisualReviewTiming.Elapsed(
-            TimeSpan.FromSeconds(Raylib.GetFrameTime()), presentation.Style,
-            visualReviewPaused, visualReviewStep);
         presentation.Advance(frameElapsed);
         int hoverUpdates = hoverClock.Advance(frameElapsed, presentation.Style);
         AdvanceBreakTails(frameElapsed);
@@ -747,6 +746,16 @@ static partial class Game
         AdvanceAlpha(frameElapsed);
         AdvanceQueuedDuel();
         AdvanceConsoleLab();
+        return hoverUpdates;
+    }
+
+    static void DrawDuel()
+    {
+        // A replay-timing run draws fixed 1/60 s frames so that the count of frames is the time.
+        TimeSpan frameElapsed = replayFrameElapsed ?? VisualReviewTiming.Elapsed(
+            TimeSpan.FromSeconds(Raylib.GetFrameTime()), presentation.Style,
+            visualReviewPaused, visualReviewStep);
+        int hoverUpdates = AdvanceDuelFrame(frameElapsed);
         var pendingOwner = CpuDuelController.PendingOwner(duel);
         var fusion = duel.PendingFusionSummon;
         bool selectingCard = queuedDuel?.PendingDecision is not null || duel.PendingCardSelection is not null || fusion is not null;

@@ -1,0 +1,143 @@
+using System.Text.Json;
+using Joey.Core;
+using Joey.Lab;
+
+// Presentation timing of an original replay (.ydr) through the App's real action gate and real frame loop.
+// Joey.Lab's YdrReplayRunner feeds the decisions on a worker thread; the window's main loop renders one frame
+// (update + draw, fixed 1/60 s) each time the worker needs the queue to advance, strictly ping-pong, so the two
+// threads never run at once. The headless pump (update half only) stalled on draw-driven state (flights, poses).
+// Output: per mapped command, the frame at which its presentation started and completed; 60 FPS frames, the
+// profile (Classic by default) converts them to 30 Hz updates. The original's side is scripts/native_replay_timing.py.
+
+/// <summary>Hands control back and forth between the replay worker and the render loop.</summary>
+sealed class ReplayDriver
+{
+    private readonly SemaphoreSlim toMain = new(0), toWorker = new(0);
+    private Action? mainJob;
+    private volatile bool finished;
+    public int ExitCode { get; set; }
+
+    public void Start(Action body) => new Thread(() =>
+    {
+        try { body(); }
+        finally { finished = true; toMain.Release(); }
+    }) { IsBackground = true }.Start();
+
+    /// <summary>Worker: run <paramref name="job"/> on the render thread (GL and App state live there).</summary>
+    public void OnMain(Action job) { mainJob = job; toMain.Release(); toWorker.Wait(); }
+
+    /// <summary>Worker: block until the render thread has drawn one frame.</summary>
+    public void WaitFrame() { toMain.Release(); toWorker.Wait(); }
+
+    /// <summary>Render thread, top of every loop: false once the worker has finished.</summary>
+    public bool BeginFrame()
+    {
+        while (true)
+        {
+            toMain.Wait();
+            if (mainJob is { } job) { mainJob = null; job(); toWorker.Release(); continue; }
+            return !finished;
+        }
+    }
+
+    /// <summary>Render thread, after the frame was presented.</summary>
+    public void EndFrame() => toWorker.Release();
+}
+
+static partial class Game
+{
+    static TimeSpan? replayFrameElapsed;
+
+    static ReplayDriver StartReplayTiming(string[] args, string replayPath, string outPath)
+    {
+        var driver = new ReplayDriver();
+        var style = SelectPresentationStyle(args);
+        var elapsed = TimeSpan.FromTicks(166_667); // 1/60 s
+        replayFrameElapsed = elapsed;
+        long frame = 0;
+        int traceSeen = 0;
+        var started = new Dictionary<long, long>();
+        var completed = new Dictionary<long, long>();
+        var mapped = new List<(long Sequence, ushort[] Words)>();
+
+        void Stamp(DuelConsoleSession session)
+        {
+            var trace = session.Queue.Trace;
+            for (; traceSeen < trace.Count; traceSeen++)
+            {
+                var item = trace[traceSeen];
+                if (item.Stage == ActionTraceStage.Started) started.TryAdd(item.Entry.Sequence, frame);
+                else if (item.Stage == ActionTraceStage.Completed) completed.TryAdd(item.Entry.Sequence, frame);
+            }
+        }
+
+        var host = new YdrReplayRunner.Host
+        {
+            CreateSession = (replayDuel, catalog) =>
+            {
+                DuelConsoleSession? created = null;
+                driver.OnMain(() =>
+                {
+                    presentation.SetStyle(style);
+                    duel = replayDuel;
+                    alphaCpu = new(1); // as the console lab: fixed near/far view, never stepped while a lab session exists
+                    alphaBlocked = false;
+                    ResetDuelPresentation();
+                    created = new DuelConsoleSession(replayDuel, new AppActionPresentationGate(), catalog);
+                    labSession = created;
+                    queuedDuel = created.Queue;
+                    displayedTurn = duel.Turn;
+                    displayedPhase = LogicalPhase();
+                });
+                return created!;
+            },
+            Step = session =>
+            {
+                driver.WaitFrame(); // the render thread draws one frame: update half, then draw half
+                frame++;
+                Stamp(session);
+                if (frame % 3000 == 0 && session.Queue.IsBusy)
+                    Console.Error.WriteLine($"[timing] frame {frame}: busy, active {session.Queue.Active?.Command}, motion {MotionBusy}, phase {PhaseBusy}, " +
+                        $"card effects {CardEffectsBusy}, decision {session.Queue.PendingDecision?.Kind}, choice {session.HasPendingChoice}");
+                if (alphaBlocked) return ActionTickResult.Blocked;
+                return session.Queue.PendingDecision is not null ? ActionTickResult.WaitingForDecision
+                    : session.Queue.IsBusy ? ActionTickResult.Continued : ActionTickResult.Idle;
+            },
+            OnMappedRow = (sequence, words) => mapped.Add((sequence, words)),
+        };
+
+        driver.Start(() =>
+        {
+            YdrReplayReport report;
+            try { report = YdrReplayRunner.Run(YdrFile.Read(replayPath), cards, int.MaxValue, host); }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or InvalidOperationException)
+            { Console.Error.WriteLine("Replay timing failed: " + ex.Message); driver.ExitCode = 1; return; }
+            if (labSession is not null) Stamp(labSession);
+            var commands = mapped.Select(row => new
+            {
+                sequence = row.Sequence,
+                words = row.Words,
+                startFrame = started.GetValueOrDefault(row.Sequence, -1),
+                completedFrame = completed.GetValueOrDefault(row.Sequence, -1),
+            }).ToArray();
+            var output = new
+            {
+                schema = "yugire-ydr-timing-v1",
+                replaySha256 = report.ReplaySha256,
+                status = report.Status.ToString(),
+                stopReason = report.StopReason,
+                records = report.RecordCount,
+                reachedRecord = report.NextRecord,
+                profile = style.Name,
+                updatesPerSecond = style.UpdatesPerSecond,
+                framesPerSecond = 60,
+                totalFrames = frame,
+                commands,
+            };
+            File.WriteAllText(outPath, JsonSerializer.Serialize(output, new JsonSerializerOptions { WriteIndented = true }));
+            Console.WriteLine($"{report.Status}: {commands.Length} mapped commands timed over {frame} frames ({style.Name}, {style.UpdatesPerSecond:0} updates/s); {outPath}");
+            driver.ExitCode = report.Status == YdrReplayStatus.Match ? 0 : 3;
+        });
+        return driver;
+    }
+}

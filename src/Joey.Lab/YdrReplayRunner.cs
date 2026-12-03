@@ -51,7 +51,16 @@ public static class YdrReplayRunner
         [0x92] = "notice after placements (hypothesis)",
     };
 
-    public static YdrReplayReport Run(YdrFile replay, IReadOnlyList<Card> catalog, int maxRecords = int.MaxValue)
+    /// <summary>Lets another host (the App's presentation gate) drive the same replay: it creates the console session
+    /// with its own gate, advances one frame whenever the queue is busy, and sees every mapped row (sequence, native words).</summary>
+    public sealed class Host
+    {
+        public Func<DemoDuel, IReadOnlyList<Card>, DuelConsoleSession>? CreateSession { get; init; }
+        public Func<DuelConsoleSession, ActionTickResult>? Step { get; init; }
+        public Action<long, ushort[]>? OnMappedRow { get; init; }
+    }
+
+    public static YdrReplayReport Run(YdrFile replay, IReadOnlyList<Card> catalog, int maxRecords = int.MaxValue, Host? host = null)
     {
         var byId = catalog.GroupBy(c => c.Id).ToDictionary(g => g.Key, g => g.First());
         foreach (var wantedIndex in (Environment.GetEnvironmentVariable("YDR_INDEX") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
@@ -96,7 +105,7 @@ public static class YdrReplayRunner
         // The engine's side 0 is the player who takes turn 1, which is native side FirstSide: native = engine ^ first.
         int first = (int)replay.FirstSide;
         var duel = DemoDuel.FromOrderedDecks(order[first].Select(id => byId[id]).ToArray(), order[1 - first].Select(id => byId[id]).ToArray());
-        var session = new DuelConsoleSession(duel, cards: catalog);
+        var session = host?.CreateSession?.Invoke(duel, catalog) ?? new DuelConsoleSession(duel, cards: catalog);
         var scripted = new ScriptedRandom(unchecked(1979 ^ 0x4D4A3220)); // the engine's own stream, as FromOrderedDecks seeds it
         duel.UseEffectRandom(scripted);
         // Native card keys mirrored for each engine side, so that two copies of one card can be told apart.
@@ -184,7 +193,7 @@ public static class YdrReplayRunner
                 {
                     for (int i = 0; i < 2048 && session.Queue.IsBusy; i++)
                     {
-                        var tick = session.Queue.Tick();
+                        var tick = host?.Step is { } step ? step(session) : session.Queue.Tick();
                         if (tick is ActionTickResult.WaitingForDecision or ActionTickResult.Blocked) break;
                     }
                 }
@@ -404,7 +413,11 @@ public static class YdrReplayRunner
                 }
             foreach (var row in rows)
                 if (row.Mapping == "mapped" && row.Args is { } words)
-                    actual.Add(first == 0 ? words : [(ushort)(words[0] ^ 0x8000), words[1], words[2], (words[0] & 0xFFF) == 0x33 ? (ushort)(3 - words[3]) : words[3]]); // 033's last word is the defender's side + 1
+                {
+                    ushort[] nativeWords = first == 0 ? words : [(ushort)(words[0] ^ 0x8000), words[1], words[2], (words[0] & 0xFFF) == 0x33 ? (ushort)(3 - words[3]) : words[3]]; // 033's last word is the defend
+                    actual.Add(nativeWords);
+                    host?.OnMappedRow?.Invoke(row.Sequence, nativeWords);
+                }
             return true;
         }
 

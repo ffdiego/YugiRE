@@ -262,8 +262,15 @@ static partial class Game
         using var audio = error.Length == 0 ? DuelAudioPlayer.Open(Option(args,"--voice-dat="),dataArchivePath,args.Contains("--no-audio")) : null;
         duelAudio = audio;
         bool quit = false;
+        ReplayDriver? replayDriver = null;
+        if (error.Length == 0 && Option(args, "--replay-timing=") is { } timingReplay)
+        {
+            replayDriver = StartReplayTiming(args, timingReplay, Option(args, "--timing-out=") ?? "scratch/replay-timing.json");
+            screen = "duel";
+        }
         while (!Raylib.WindowShouldClose() && !quit)
         {
+            if (replayDriver is not null && !replayDriver.BeginFrame()) break;
             const int width = 800, height = 600;
             duelAudio?.UpdateMusic(args.Contains("--no-music") ? null : screen == "duel" && duel is not null
                 ? DuelSoundAssets.DuelMusic(duel.Life[0], duel.Life[1]) : DuelSoundAssets.Music(screen));
@@ -429,13 +436,14 @@ static partial class Game
             DrawClickFeedback(origin, scale);
             if (useNativeCursor) DrawWindowCursor(scale);
             Raylib.EndDrawing();
+            replayDriver?.EndFrame();
         }
         duelAudio = null;
         audio?.Dispose();
         if (useNativeCursor) Raylib.ShowCursor();
         Raylib.UnloadRenderTexture(canvas);
         duelTheme.Dispose();
-        graphics.Dispose(); Raylib.CloseWindow(); return 0;
+        graphics.Dispose(); Raylib.CloseWindow(); return replayDriver?.ExitCode ?? 0;
     }
     static string? Option(string[] args, string prefix) =>
         args.FirstOrDefault(arg => arg.StartsWith(prefix, StringComparison.Ordinal))?[prefix.Length..];

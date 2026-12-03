@@ -19,7 +19,7 @@ class Dispatch(gdb.Breakpoint):
         key = (read(0x00a550a0), read(0x00a550a4))
         if key != state["last"]:
             state["last"] = key
-            out.write(json.dumps(dict(k="d", i=state["n"], t=round(time.time(), 3), a=key[0], b=key[1])) + "\n")
+            out.write(json.dumps(dict(k="d", i=state["n"], t=round(time.time(), 3), a=key[0], b=key[1], s=read(0x005eb618))) + "\n")
         return False
 class Enqueue(gdb.Breakpoint):
     def __init__(self): super().__init__("*0x005b9170", type=gdb.BP_HARDWARE_BREAKPOINT, internal=True)
