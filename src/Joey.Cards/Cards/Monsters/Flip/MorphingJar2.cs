@@ -19,7 +19,7 @@ public sealed class MorphingJar2 : FlipMonster
             if (ctx.SelfOnField is { } self && (self.Side, self.Slot) == (monster.Side, monster.Slot)) continue;
             var back = ctx.ReturnToDeck(monster);
             yield return back;
-            if (back.ToMainDeck) returned[back.Owner]++;
+            if (back.ToMainDeck && Summonable(monster.Card)) returned[back.Owner]++; // only the Level 4 or lower ones count (relinquished 862-926: a Level 6 returned adds nothing)
         }
         for (int side = 0; side < 2; side++)
             if (returned[side] > 0) yield return ctx.ShuffleDeck(side);

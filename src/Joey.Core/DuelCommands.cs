@@ -161,6 +161,8 @@ internal sealed record BlockZonesCommand(int Side, CardTarget Source, (int Side,
 /// opponent cannot follow which Set monster is which after a Special Summon in face-down Defense (Cyber Jar).</summary>
 public sealed record ShuffleFieldCommand(int Side) : DuelCommand(Side);
 public sealed record MoveToHandCommand(int Side, CardTarget Source) : DuelCommand(Side);
+/// <summary>A card of <paramref name="Side"/>'s Graveyard goes to <paramref name="Borrower"/>'s hand until the end of the turn (Graverobber).</summary>
+internal sealed record BorrowFromGraveyardCommand(int Side, CardTarget Source, int Borrower) : DuelCommand(Side);
 public sealed record ReturnToDeckCommand(int Side, CardTarget Target) : DuelCommand(Side), ICardRemovalCommand
 {
     /// <summary>The monster goes to the other player's Deck (Parasite Paracide).</summary>
@@ -412,6 +414,9 @@ internal static class DuelCommandValidation
                 break;
             case MoveToHandCommand move:
                 Target(move.Source, move.Side, DuelZone.Graveyard, DuelZone.Deck);
+                break;
+            case BorrowFromGraveyardCommand borrow:
+                Target(borrow.Source, borrow.Side, DuelZone.Graveyard);
                 break;
             case ResolveDeckSearchCommand search when search.Request is not null && search.Request.Owner == search.Side:
                 if (search.Target is { } searchPick) Target(searchPick, search.Side, DuelZone.Deck);

@@ -150,6 +150,7 @@ public sealed partial class DemoDuel
             return new(CommandOutcome.Rejected, "Turn advance is no longer legal.");
 
         queuedEndTurn = false;
+        ReturnBorrowedSpells();
         AdvanceTurn();
         return new(CommandOutcome.Applied, "Turn changed.");
     }

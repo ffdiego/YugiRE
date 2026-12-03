@@ -681,6 +681,15 @@ public sealed partial class DemoDuel
                     return discarded;
                 case SpecialSummonCommand specialSummon:
                     return SpecialSummonFromSource(specialSummon);
+                case BorrowFromGraveyardCommand borrow:
+                {
+                    if (!duel.TryResolveCardTarget(borrow.Source, out int graveIndex, out var lentCard))
+                        return new(CommandOutcome.Skipped, "Borrowed Graveyard card gone.");
+                    duel.graves[borrow.Source.Side].RemoveAt(graveIndex);
+                    duel.hands[borrow.Borrower].Add(lentCard);
+                    duel.borrowedCards.Add((lentCard, borrow.Borrower, duel.Turn));
+                    return new(CommandOutcome.Applied);
+                }
                 case MoveToHandCommand move:
                 {
                     var moved = MoveSelectedCardToHand(move.Source);

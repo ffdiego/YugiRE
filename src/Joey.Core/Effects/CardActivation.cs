@@ -638,9 +638,13 @@ public sealed partial class DemoDuel
                 for (int i = 0, found = 0; i < deck.Length && found < excavate.Monsters; i++)
                 {
                     if (!TryCaptureCardTarget(excavate.Side, DuelZone.Deck, i, out var picked)) continue;
-                    if (deck[i].IsMonster) found++;
+                    // The picking goes on until that many monsters that can be summoned were found: a monster that cannot (a high Level)
+                    // is discarded and does not count (relinquished 878-923: 730, 1049, 1123 shown, two summoned).
                     if (excavate.SummonIf(CardEffects.Info(deck[i])) && free.TryDequeue(out int slot))
+                    {
+                        found++;
                         commands.Add(new SpecialSummonCommand(excavate.Side, picked, slot, FaceDownDefense: true));
+                    }
                     else commands.Add(new SendToGraveyardCommand(excavate.Side, picked));
                 }
                 return new(commands, resume);
@@ -732,6 +736,8 @@ public sealed partial class DemoDuel
                 return PlanZoneCardStep(toHand.Card, banish: false);
             case Joey.Cards.Banish banish:
                 return PlanZoneCardStep(banish.Card, banish: true);
+            case BorrowSpell borrow:
+                return CaptureZoneCard(borrow.Card, out var lent) ? [new BorrowFromGraveyardCommand(borrow.Card.Side, lent, borrow.Borrower)] : [];
             case DestroyInHandAndDeck wipe:
                 return PlanHandAndDeckDestruction(wipe);
             case Joey.Cards.ChangePosition change:
@@ -1161,7 +1167,7 @@ public sealed partial class DemoDuel
                 duel.TryResolveCardTarget(link, out _, out _) && !duel.IsEquipmentSource(link)
                     ? CardRegistry.For(card.Id).ShufflesIntoDeckAfterResolving
                         ? new([new SendToGraveyardCommand(link.Side, link) { ToOwnerDeck = true }, new ShuffleDeckCommand(duel.OwnerOr(card, link.Side))], paid => Resolve(duel, index - 1))
-                        : new([new SendToGraveyardCommand(link.Side, link)], paid => Resolve(duel, index - 1))
+                        : new([new SendToGraveyardCommand(link.Side, link), .. duel.BorrowedSpellDamage(card)], paid => Resolve(duel, index - 1))
                     : Resolve(duel, index - 1));
         }
     }

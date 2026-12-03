@@ -49,6 +49,34 @@ public sealed partial class DemoDuel
 
     private int spellTrapLockUntilTurn = -1;
 
+    /// <summary>Spells taken from the opponent's Graveyard for the turn (Graverobber): the card, who holds it, the turn.</summary>
+    internal readonly List<(Card Card, int Borrower, int Turn)> borrowedCards = [];
+
+    /// <summary>The borrower takes 2000 damage once the borrowed Spell has been used (Graverobber, relinquished 801-804).</summary>
+    internal IEnumerable<DuelCommand> BorrowedSpellDamage(Card used)
+    {
+        int at = borrowedCards.FindIndex(b => ReferenceEquals(b.Card, used));
+        if (at < 0) yield break;
+        int borrower = borrowedCards[at].Borrower;
+        borrowedCards.RemoveAt(at);
+        yield return new DamageCommand(borrower, 2000);
+    }
+
+    /// <summary>At the end of the turn an unused borrowed Spell goes back to its owner's Graveyard.</summary>
+    private void ReturnBorrowedSpells()
+    {
+        foreach (var (card, borrower, _) in borrowedCards.ToList())
+        {
+            int at = hands[borrower].FindIndex(held => ReferenceEquals(held, card));
+            if (at >= 0)
+            {
+                hands[borrower].RemoveAt(at);
+                graves[OwnerOr(card, 1 - borrower)].Add(card);
+            }
+        }
+        borrowedCards.Clear();
+    }
+
     /// <summary>Neither player can Set or activate Spell/Trap Cards (Cold Wave): from its activation until its controller's next Draw Phase.</summary>
     internal bool SpellTrapsLocked => Turn < spellTrapLockUntilTurn;
 

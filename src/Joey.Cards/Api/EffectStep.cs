@@ -109,6 +109,10 @@ public sealed record ChooseFromZone(int Chooser, int Side, CardZone Zone, Func<C
 /// <summary>Move a card from a Deck or Graveyard to its owner's hand.</summary>
 public sealed record AddToHand(ZoneCard Card) : EffectStep;
 
+/// <summary>Take a card from the other player's Graveyard into <paramref name="Borrower"/>'s hand for the rest of the turn (Graverobber).
+/// It keeps its owner: it goes back to that Graveyard when used, or at the end of the turn.</summary>
+public sealed record BorrowSpell(ZoneCard Card, int Borrower) : EffectStep;
+
 /// <summary>Remove a card from play (banish) from a Deck, hand or Graveyard.</summary>
 public sealed record Banish(ZoneCard Card) : EffectStep;
 

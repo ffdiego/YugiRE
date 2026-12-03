@@ -2884,6 +2884,26 @@
       ]
     },
     {
+      "id": "trap.graverobber",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "Activated from its Set zone in the Main Phase: the owner picks a Spell in the opponent's Graveyard and takes it into hand for the turn (BorrowFromGraveyardCommand)",
+        "After the borrowed Spell has been used the borrower takes 2000 damage; an unused one returns to its owner's Graveyard at the end of the turn"
+      ],
+      "status": "Partial",
+      "resourceIds": [
+        1091
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/Graverobber.cs",
+        "src/Joey.Core/DemoSummonLock.cs"
+      ],
+      "limitations": [
+        "Any Spell may be picked; the original's restrictions (if any) are unknown. The CPU never plays it. Lab script on 2026-12-03; relinquished replay 780-806."
+      ]
+    },
+    {
       "id": "monster.kuriboh",
       "kind": "Monster",
       "mechanics": [

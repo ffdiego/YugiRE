@@ -993,7 +993,7 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 | exodia2 | **Match 1065/1065** (193 linhas) | quarto replay completo; o Kuriboh da mão cancela o dano de batalha |
 | esgota-cartas | #546 (92), inconclusivo | Tornado Bird (#353–376): o original escolhe os dois alvos (`008` ×2) na declaração do FLIP, antes da janela de resposta; a Chain Destruction então tira um deles (só um volta, um único `0C6`). O motor escolhe os alvos na resolução e devolve os dois. Escolher na declaração exige que a pergunta de alvo de um FLIP (escolha legada) termine antes de a janela abrir: tentei agendar as escolhas iniciais antes de `OfferRaisedEvents`, mas a escolha legada não bloqueia a fila e os comandos da resposta foram rejeitados; revertido |
 | perdi-por-cartas | **Match 1179/1179** (221 linhas) | segundo replay completo (o fim é o `004` da compra com deck vazio) |
-| replaycomrelinquishe | #783 de 1062 (132) | Graverobber (1091, sem classe): empresta uma Spell do cemitério do oponente (`0DF` da carta do cemitério dele para a mão de quem joga), ela é jogada (`0CF`+`072`) e volta no fim do turno; há dano de 2000 se for ativada (`086`, `08E`, `01F`). Falta um passo de mover carta entre mãos e donos diferentes |
+| replaycomrelinquishe | #987 de 1062 (155), inconclusivo | depois do Morphing Jar #2 (#862–927) o motor invoca outros monstros do deck do lado 0 (47 e 1901) e o original invoca 1049 e 1123 (mostra 730, 1049, 1123): a ordem do deck depois da embaralhada com semente (21074) difere; a causa provável é a ordem em que os monstros devolvidos entram no topo antes de embaralhar. As variantes testadas (inverter, ativo primeiro, por slot) não mudaram o resultado |
 | esgota-cartas-2 | **Match 601/601** (106 linhas) | sexto replay completo |
 | exodia | **Match 1062/1062** (196 linhas) | terceiro replay completo: vitória por Exodia `005` seguida do `004` |
 | jam | **Match 1358/1358** (266 linhas) | primeiro replay completo: termina na compra com deck vazio (`061` + `004`) |
@@ -1017,6 +1017,8 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 **Esgota-cartas-2 fecha em Match.** Morphing Jar #2 não devolve a si mesma ao deck (ela é destruída pela batalha: `07C` do seu slot, uma invocação por lado) e todo monstro devolvido a um deck entra no topo antes da embaralhada com semente.
 
 **Relinquished, de #598 a #783.** The Fiend Megacyber sem tributo é uma invocação especial inerente: não gera `0CE` e não gasta a Normal Summon do turno (`PlacementObservation.TributeWaived`). Um Equip Spell destruído enquanto espera na corrente não faz nada (Mystical Space Typhoon responde ao Snatch Steal e o controle não muda).
+
+**Graverobber (1091) é um Trap na DAT** (classe 21), ativado do campo Set na Main Phase: pega uma Spell do cemitério do oponente para a mão (`0DF`), ela é jogada (`0CF`+`072`) e depois vem o dano de 2000 (`073`, `043`). Morphing Jar #2 só conta os monstros de Level 4 ou menos devolvidos, e a retirada continua até achar essa quantidade de monstros invocáveis (os de Level alto são descartados e não contam).
 
 DNA Surgery: o mantenedor informa que o jogo tem um seletor de Tipo real, com ícones de Tipo; fica para depois.
 

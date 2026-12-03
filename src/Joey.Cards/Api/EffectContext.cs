@@ -131,6 +131,10 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
         Func<CardInfo, int> cpuPrefers) => new(side, side, CardZone.Graveyard, filter, min, max, cpuPrefers);
 
     public EffectStep AddToHand(ZoneCard card) => new AddToHand(card);
+    public EffectStep BorrowSpell(ZoneCard card) => new BorrowSpell(card, Owner);
+    /// <summary>Let this card's owner pick cards from the opponent's Graveyard.</summary>
+    public ChooseFromZone ChooseFromOpponentGraveyard(Func<CardInfo, bool> filter, int min, int max, Func<CardInfo, int> cpuPrefers) =>
+        new(Owner, Opponent, CardZone.Graveyard, filter, min, max, cpuPrefers);
     public EffectStep Banish(ZoneCard card) => new Banish(card);
 
     /// <summary>Let this card's owner pick a monster; <paramref name="cpuPrefers"/> ranks options for the CPU.</summary>
