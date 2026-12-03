@@ -58,7 +58,15 @@ def pair(rows):
     # Align the App's mapped commands with the native rows by their four words as a whole sequence (longest common
     # subsequence), so that the ambiguous draw anchors (identical words) cannot be matched greedily into the wrong place.
     import difflib
-    matcher = difflib.SequenceMatcher(None, [tuple(c["words"]) for c in cmds], [r["words"] for r in rows], autojunk=False)
+    # Key each anchor by its turn (turn advances, 0x03, seen before it) as well as its words: a repetitive stretch
+    # (jam turns 33-45) otherwise lets the matching blocks slide whole turns, pairing one turn with another.
+    def keyed(words_list):
+        turn, out = 0, []
+        for words in words_list:
+            out.append((turn, tuple(words)))
+            if (words[0] & 0xFFF) == 0x03: turn += 1
+        return out
+    matcher = difflib.SequenceMatcher(None, keyed(c["words"] for c in cmds), keyed(r["words"] for r in rows), autojunk=False)
     out = []
     for block in matcher.get_matching_blocks():
         for k in range(block.size):

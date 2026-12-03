@@ -201,10 +201,11 @@ Standby. O App mostra o aviso nesse comando e segura a fila durante o hold (16 a
 **inferida**. Padrão compra → `0x51` → `0x72` → cura: −40 → −2.
 
 **Aberto.**
-- Jam, App seq. 418–421 (Main Phase 1): um FLIP com devolução ao deck e embaralhamento (20 + 41) acontece antes da
-  Battle Phase. No original (registros 689–692 e 699–704), `0x72 1328` e `0x60` vêm depois do dano de batalha. O
-  `ydr-replay` dá Match ali, provavelmente porque o trecho fica dentro de um bloco de efeito pulado. A comparação
-  diferencial não cobre esse trecho.
+- ~~FLIP com devolução ao deck antes da Battle Phase no jam~~: não era divergência. O Parasite Paracide (762) é virado
+  na Main Phase nos turnos 35, 37 e 39 nos dois lados (registros 741–750, 809–818, 865–874). O comparador é que
+  pareava turnos diferentes num trecho repetitivo (turnos 33–45). Agora ele só pareia âncoras do mesmo turno (a
+  contagem de `0x03` faz parte da chave): 120/120 âncoras no chainlink, 257/257 no jam. Os totais passam a somar mais
+  lacunas (chainlink −1891 em 109, jam −3840 em 243) e não se comparam com os anteriores.
 - `0x91` (≈60), `0x70` (42), `0x8E`/`0x8F` (11) e o `0x72` de cartas ativadas da mão continuam sem contraparte no App.
 
 **Passo anterior (feito acima):** rodar o caminho "ao vivo" da fase (banners, giro de turno) no harness, sem deixar a apresentação
