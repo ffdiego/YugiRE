@@ -2884,6 +2884,25 @@
       ]
     },
     {
+      "id": "spell.cold-wave",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "mechanics": [
+        "Neither player can Set or activate Spell/Trap Cards until the controller's next Draw Phase (LockSpellTrapsCommand, DemoDuel.SpellTrapsLocked)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1312
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/ColdWave.cs",
+        "src/Joey.Core/DemoSummonLock.cs"
+      ],
+      "limitations": [
+        "The Main Phase 1 only restriction is not checked. Face-up continuous effects keep working. Lab script on 2026-12-02; jam replay matches through its activation and the lift (records 1092-1134)."
+      ]
+    },
+    {
       "id": "monster.the-fiend-megacyber",
       "kind": "Monster",
       "mechanics": [

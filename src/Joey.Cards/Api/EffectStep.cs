@@ -184,6 +184,8 @@ public sealed record SummonTokens(int Side, ushort Token, int? Count = null, boo
 
 /// <summary><paramref name="Side"/> cannot Normal Summon, Set, Flip Summon or Special Summon for the rest of the turn.</summary>
 public sealed record LockSummonsThisTurn(int Side) : EffectStep;
+/// <summary>Neither player can Set or activate Spell/Trap Cards until <paramref name="Side"/>'s next Draw Phase (Cold Wave).</summary>
+public sealed record LockSpellTrapsUntilNextDrawPhase(int Side) : EffectStep;
 /// <summary>A player skips the Standby Phase of their next turn (no Standby effects resolve).</summary>
 public sealed record SkipNextStandbyPhase(int Side) : EffectStep;
 

@@ -144,7 +144,7 @@ public sealed partial class DemoDuel
         ActionOrigin origin = ActionOrigin.Player)
     {
         message = "Choose a legal, migrated spell activation.";
-        if (primitiveActionQueue is not { IsBusy: false } || ActionsBlocked || Phase != DemoPhase.Main)
+        if (primitiveActionQueue is not { IsBusy: false } || ActionsBlocked || Phase != DemoPhase.Main || SpellTrapsLocked)
             return false;
         DuelZone zone = fromSet ? DuelZone.SpellTrap : DuelZone.Hand;
         if (!TryCaptureCardTarget(ActivePlayer, zone, index, out var source) ||
@@ -219,7 +219,7 @@ public sealed partial class DemoDuel
     public bool TryQueueSpellTrapSet(int index, out string message, ActionOrigin origin = ActionOrigin.Player)
     {
         message = "Choose a legal Spell/Trap Set and an idle queue.";
-        if (primitiveActionQueue is not { IsBusy: false } queue || !CanSetFromHand(index) ||
+        if (primitiveActionQueue is not { IsBusy: false } queue || !CanSetFromHand(index) || SpellTrapsLocked ||
             Hand[index].IsMonster || !TryCaptureCardTarget(ActivePlayer, DuelZone.Hand, index, out var source)) return false;
         bool field = FieldSpellRules.Supports(Hand[index].Id);
         queue.Enqueue(new SetCommand(ActivePlayer, source, field ? DuelZone.FieldSpell : DuelZone.SpellTrap,
@@ -621,6 +621,8 @@ public sealed partial class DemoDuel
                     return duel.SkipNextDrawPhase(skipDraw);
                 case PutInDeckCommand putInDeck:
                     return duel.PutInDeck(putInDeck);
+                case LockSpellTrapsCommand lockSpellTraps:
+                    return duel.LockSpellTraps(lockSpellTraps);
                 case LockSummonsCommand lockSummons:
                     return duel.LockSummons(lockSummons);
                 case TokenSummonCommand tokenSummon:

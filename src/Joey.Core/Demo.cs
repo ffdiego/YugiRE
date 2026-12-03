@@ -443,10 +443,10 @@ public sealed partial class DemoDuel
     public int FirstFreeSpellZone() => Enumerable.Range(0, 5).FirstOrDefault(z => Spells[ActivePlayer, z] == null, -1);
     public bool CanSetFromHand(int index) => index >= 0 && index < Hand.Count && (Hand[index].IsMonster
         ? CanPlaceFromHand(index, true) && !SummonsAsSpecial(index)
-        : !ActionsBlocked && Phase == DemoPhase.Main && Hand[index].ClassCode is 21 or 22 or 23 &&
+        : !ActionsBlocked && Phase == DemoPhase.Main && !SpellTrapsLocked && Hand[index].ClassCode is 21 or 22 or 23 &&
            !DestinyBoardRules.IsMessage(Hand[index].Id) &&
           (FieldSpellRules.Supports(Hand[index].Id) ? FieldSpells[ActivePlayer] is null : FirstFreeSpellZone() >= 0));
-    public bool CanActivateFromHand(int index) => !ActionsBlocked && Phase == DemoPhase.Main &&
+    public bool CanActivateFromHand(int index) => !ActionsBlocked && Phase == DemoPhase.Main && !SpellTrapsLocked &&
         index >= 0 && index < Hand.Count &&
         (FieldSpellRules.Supports(Hand[index].Id) ||
         (FirstFreeSpellZone() >= 0 && ((Hand[index].ClassCode == 22 && EquipmentRules.Supports(Hand[index].Id)) ||

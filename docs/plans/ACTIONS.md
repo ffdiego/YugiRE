@@ -996,11 +996,13 @@ pulados; `YDR_CARD=id,id` imprime nome e texto. A mão é conferida contra o rep
 | replaycomrelinquishe | #598 (110) | The Fiend Megacyber (1350): implementada como Normal Summon sem tributo (`MonsterCard.SummonsWithoutTribute`); o original a registra como invocação especial (`E6 carta,0,5` + `070` + `092`, sem CE), então o runner ainda para nessa linha |
 | esgota-cartas-2 | #460 (80) | Morphing Jar #2: o campo do motor mantém o 1163 virado e o slot 1 do original está livre |
 | exodia | #299 (54) | zona de Spell/Trap: o original põe a carta no slot 0 e o motor no 2 |
-| jam | #1092 de 1358 (220) | `activate hand` da carta 1312 (Spell em #1092) recusada pelo motor: "Choose a legal, migrated spell activation" |
+| jam | **Match 1358/1358** (266 linhas) | primeiro replay completo: termina na compra com deck vazio (`061` + `004`) |
 
 **Jam, de #364 a #842 (2026-12-02).** O playback nativo mostrou a ficha no slot 0: o Morphing Jar do slot 0 tinha sido destruído pela Torrential Tribute, mas o motor rejeitava a `DestroyCommand` de um monstro com Equip ligado quando já havia `finishScheduled` (a regra de "ação isolada" agora exige só fila vazia). Achados do original: (1) Jam Breeding Machine não impede o Set de monstro, só invocações (Set não é Summon; `SummonsLocked(lado, fonte, forSet)`); (2) Torrential Tribute responde também a Special Summon (Monster Reborn, #582); (3) a janela de resposta ao dano (Numinous Healer) abre entre `043` e `07C` (`ContinueAfterResponsesCommand`); (4) com efeito de dano depois da batalha (Drill Bug) a ordem é `031`, `03C`, `043`, `072`, `07C`; (5) trocar o Field Spell grava `079(10,1,2)` + `011` antes da nova ativação (ignorados no executor).
 
 **Parasite Paracide e Drill Bug (jam, #842 a #1092).** A carta entra no topo do deck do oponente antes da embaralhada com a semente gravada (só assim o jam a compra em #841); só age quando quem a compra não é o dono original (Drill Bug a coloca no próprio deck e a compra em #680 não dispara nada); sem zona livre ou com invocações travadas (Jam Breeding Machine) ela vai da mão ao cemitério (`072`, `04D`, `079`) e o dano de 1000 não gera `043` (`Damage.Unlogged`). A compra da fase de compra agora oferece o efeito (`OfferDrawnCardEffect` em `TurnDrawCommand`). Drill Bug embaralha o deck inteiro com a Paracide dentro e só depois a leva ao topo.
+
+**Jam fecha em Match.** Cold Wave (1312) entrou (`LockSpellTrapsUntilNextDrawPhase`: trava Set e ativação de Spell/Trap até a próxima Draw Phase de quem a jogou; o original grava `086` dos dois lados e `087` ao levantar), o seletor de alvo de campo passou a preferir o primeiro 079 do replay e não a primeira opção, e a compra com deck vazio mantém a palavra `061` (o replay a grava seguida de `004`).
 
 DNA Surgery: o mantenedor informa que o jogo tem um seletor de Tipo real, com ícones de Tipo; fica para depois.
 

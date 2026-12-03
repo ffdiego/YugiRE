@@ -8,6 +8,7 @@ internal sealed record TokenSummonCommand(int Side, ushort Token, int Slot, bool
 /// <summary>The side cannot summon for the rest of the turn (Scapegoat 0058E670 state 0x7C sets bits
 /// 0x14/0x15 of A56430[side] through 00579930).</summary>
 internal sealed record LockSummonsCommand(int Side) : DuelCommand(Side);
+internal sealed record LockSpellTrapsCommand(int Side) : DuelCommand(Side);
 
 /// <summary>
 /// Summon locks. Native: Scapegoat's availability (005821A0) needs bit 0x10 of A56430[side] clear,
@@ -45,6 +46,17 @@ public sealed partial class DemoDuel
     public bool CanTributeForSummon(int side, int slot) =>
         slot is >= 0 and < 5 && Monsters[side, slot] is Card card && !TributesForbidden(side) &&
         !(CardEffects.Behavior(card) is MonsterCard { CannotBeTributedForSummon: true });
+
+    private int spellTrapLockUntilTurn = -1;
+
+    /// <summary>Neither player can Set or activate Spell/Trap Cards (Cold Wave): from its activation until its controller's next Draw Phase.</summary>
+    internal bool SpellTrapsLocked => Turn < spellTrapLockUntilTurn;
+
+    private CommandResult LockSpellTraps(LockSpellTrapsCommand command)
+    {
+        spellTrapLockUntilTurn = Turn + 2; // the controller's next turn, whose Draw Phase lifts it
+        return new(CommandOutcome.Applied);
+    }
 
     private CommandResult LockSummons(LockSummonsCommand command)
     {

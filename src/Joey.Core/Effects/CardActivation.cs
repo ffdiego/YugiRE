@@ -694,6 +694,8 @@ public sealed partial class DemoDuel
                 return [new ShuffleHandCommand(shuffleHand.Side)];
             case SkipNextDrawPhase skip:
                 return [new SkipNextDrawPhaseCommand(skip.Side)];
+            case LockSpellTrapsUntilNextDrawPhase lockSpellTraps:
+                return [new LockSpellTrapsCommand(lockSpellTraps.Side)];
             case LockSummonsThisTurn lockSummons:
                 return [new LockSummonsCommand(lockSummons.Side)];
             case SkipNextStandbyPhase skipStandby:

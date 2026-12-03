@@ -47,7 +47,7 @@ public sealed partial class DemoDuel
     }
 
     /// <summary>Traps cannot be activated by <paramref name="side"/>.</summary>
-    internal bool TrapsCannotBeActivated(int side) => FieldRuleActive(FieldRule.CannotActivateTraps, side);
+    internal bool TrapsCannotBeActivated(int side) => SpellTrapsLocked || FieldRuleActive(FieldRule.CannotActivateTraps, side);
 
     /// <summary>The effects of <paramref name="side"/>'s face-up Traps are negated.</summary>
     internal bool TrapEffectsNegated(int side) => FieldRuleActive(FieldRule.NegateTrapEffects, side);

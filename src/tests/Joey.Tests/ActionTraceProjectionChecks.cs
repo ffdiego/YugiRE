@@ -138,8 +138,8 @@ internal static class ActionTraceProjectionChecks
         check(unobserved.Single().Mapping=="unmapped","A05.6 never invents missing placement metadata");
         var empty=DemoDuel.FromPartialObservation(1,[],new Card?[5],new Card?[5],8000);
         var eq=empty.CreatePrimitiveActionQueue();eq.Enqueue(new DrawCommand(1));eq.Tick();
-        check(ActionTraceExport.Capture(eq,"deckout").Rows.Single().Mapping=="unmapped",
-            "A05.5 deckout not counted as successful draw");
+        check(ActionTraceExport.Capture(eq,"deckout").Rows.Single().Mapping=="mapped" && empty.Winner==0,
+            "A05.5 the draw that finds the Deck empty keeps the 061 word (jam replay 1356-1357) and ends the duel");
         var unsupported=ActionTraceProjection.ReadExecuted([
             new(new(1,new HealCommand(0,70000),ActionOrigin.Test),ActionTraceStage.Executed,new(CommandOutcome.Applied)),
             new(new(2,new DrawCommand(0),ActionOrigin.Test),ActionTraceStage.Executed,new(CommandOutcome.Rejected)),

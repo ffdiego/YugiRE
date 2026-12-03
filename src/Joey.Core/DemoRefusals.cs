@@ -51,7 +51,7 @@ public sealed partial class DemoDuel
             return RefusalReason.None;
         if (side != ActivePlayer || Phase is not (DemoPhase.Main or DemoPhase.Battle))
             return RefusalReason.NotActivationTiming;
-        if (card.ClassCode == 21 && TrapsCannotBeActivated(side))
+        if (SpellTrapsLocked || card.ClassCode == 21 && TrapsCannotBeActivated(side))
             return RefusalReason.ActivationBlockedByEffect;
         if (zone == DuelZone.SpellTrap && slot is >= 0 and < 5 && SpellFaceDown[side, slot] &&
             (card.ClassCode == 21 || card.IsQuickPlay) && spellSetTurn[side, slot] >= Turn)

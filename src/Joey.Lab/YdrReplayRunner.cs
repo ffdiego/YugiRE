@@ -41,6 +41,7 @@ public static class YdrReplayRunner
         [0x1F] = "the shown card goes back to the hand (hypothesis)",
         [0x73] = "notice that a face-up card's automatic effect starts (Standby Phase: Lightforce Sword's return, a Spell's upkeep); the state change follows in its own records (hypothesis)",
         [0x8E] = "card moved between zones (key in the high byte); answers that use it consume it first, others are only notices here (hypothesis)",
+        [0x87] = "a restriction ends at a Draw Phase (Cold Wave lifted; the engine lifts its own lock); 086 starts it and is skipped inside the effect block",
         [0x91] = "player chose to activate a Set card at a prompt (always followed by 0E yes and the 72 of that card; declines are not recorded; hypothesis); the engine's own question is answered from the 72 that follows",
         [0x0E] = "response/chain prompt record (5,1,1 yes / 5,1,0 no, hypothesis)",
         [0x8B] = "notice after the End Phase marker, seen with a timed Spell on the field (hypothesis)",
@@ -276,6 +277,7 @@ public static class YdrReplayRunner
                         // own target record is not decoded yet, so the run stops.
                         var options = session.Execute("choices").Message.Split('\n').Skip(1)
                             .Select(l => l.Split(':', 2)[0].Trim()).Where(l => l.Length > 0).ToArray();
+                        if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   field options: {string.Join(" | ", options)}");
                         if (options.Length > 1)
                         {
                             // 079 records the card removed from the field: raw side, then slot (0-4 monster, 5-9 Spell/Trap, 10 field).
@@ -287,7 +289,7 @@ public static class YdrReplayRunner
                                 // 008 (side, slot*256 + kind): the card a FLIP or effect picked (kind 0 monster zone, 5 Spell/Trap zone, 10 field)
                                 .Concat(Lookahead().Where(x => x.Op == 0x08 && x.A < 2 && (x.B & 0xFF) is 0 or 5 or 10 && x.B >> 8 < 5)
                                     .Select(x => $"{x.A ^ first} " + ((x.B & 0xFF) == 0 ? $"{x.B >> 8}" : (x.B & 0xFF) == 5 ? $"st {x.B >> 8}" : "field"))).ToArray();
-                            var match = options.Where(o => removed.Contains(o.Replace(" st ", " st ") )).ToArray();
+                            var match = removed.Where(o => options.Contains(o)).Take(1).ToArray(); // the first removal the replay names, not the first option
                             if (match.Length >= 1) options = [match[0]];
                         }
                         if (options.Length != 1)
@@ -528,6 +530,10 @@ public static class YdrReplayRunner
                     continue;
                 }
                 case 0x11 when rec.A == 0 && rec.B == 0 && rec.C == 0 && cursor > 0 && r[cursor - 1].Op == 0x79: continue; // follows the replaced Field Spell's removal
+                case 0x04 when rec.Index == r[^1].Index && rec.A == 0 && rec.B == 0 && rec.C == 0:
+                    // The last record: the duel is over (the side bit names the loser or the winner; not decoded yet).
+                    if (!duel.GameOver) { divergence = new(rec.Index, "duel-end", rec.ToString(), $"the engine's duel goes on (LP {duel.Life[0]}/{duel.Life[1]}, decks {duel.DeckCount(0)}/{duel.DeckCount(1)})"); goto done; }
+                    continue;
                 case 0x79 when rec.A == 10 && rec.B == 1 && rec.C == 2: continue; // the Field Spell zone (10) replaced by a new Field Spell: the engine sends the old one itself
                 case 0x79 when cursor > 0 && r[cursor - 1].Op == 0x1F: continue; // a checked card of the hand destroyed (Crush Card): zone code 11
                 case 0x72 when (rec.B & 0xFF) == 0x1F && rec.C == 0: inEffect = true; continue; // a drawn card acts (Parasite Paracide: 072, 04D, 079); the engine ran it with the draw
