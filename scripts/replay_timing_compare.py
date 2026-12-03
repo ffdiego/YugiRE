@@ -7,7 +7,8 @@ APP_TIMING.json: `Joey.App DATA.DAT --replay-timing=X.ydr --timing-out=APP_TIMIN
 fixed 60 FPS frames; Classic profile = 30 updates/s).
 
 The two sides share "anchor" commands: the ones the engine maps to the replay's own four words (draws, LP, placements,
-attack declarations, battle removal, turn advance). Anchors are paired in order by those words. Between two anchors the
+attack declarations, battle removal, turn advance). Anchors are paired in order by those words; identical anchors run back to back are folded into one on both sides
+(the probe only sees a change of head). Between two anchors the
 original also runs commands the engine does not model as commands (phase banners, notices, shuffles...); their native
 durations are listed in the gap so that a difference can be blamed on an opcode. Everything is in 30 Hz updates: the
 original's speed word at 005EB618 is read from the probe and must be 30 (Classic) for the comparison to be valid.
@@ -34,6 +35,16 @@ app = json.loads(args.app.read_text())
 fps = app["framesPerSecond"]
 app_ups = app["updatesPerSecond"]
 cmds = [c for c in app["commands"] if c["startFrame"] >= 0]
+# Probe 92 logs a head only when its words change, so identical commands run back to back (an effect drawing two cards:
+# 0x61 1 1, 0x61 1 1) are one native row. Fold the App's back-to-back identical anchors the same way (sequence numbers
+# adjacent: nothing ran between them) so that both sides pair one row with one run.
+folded = []
+for c in cmds:
+    if folded and folded[-1]["words"] == c["words"] and c["sequence"] == folded[-1]["lastSequence"] + 1:
+        folded[-1]["lastSequence"] = c["sequence"]; folded[-1]["run"] += 1
+    else:
+        folded.append(dict(c, lastSequence=c["sequence"], run=1))
+cmds = folded
 UPS = 30.0
 
 def rows_of(segment):
