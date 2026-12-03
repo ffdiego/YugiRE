@@ -134,6 +134,24 @@ também pelo App.
 (`0x7C`/`0x61` dentro de efeitos, comandos nativos `0x72`/`0x91`/`0x0A`/`0x0B` sem contraparte); segundo replay com
 captura nova.
 
+## Validação fora da amostra: jam (03/12/2026)
+
+Nova captura do original (`native_replay_play.py jam.ydr --seconds 1500`, 1357 comandos, palavra de velocidade 30) e o
+App no mesmo replay (Match, 34 570 quadros). 219 âncoras pareadas, 191 intervalos limpos. Mediana App − original:
+
+| Âncora | n | chainlink (ajuste) | jam (fora da amostra) |
+| --- | ---: | ---: | ---: |
+| 0x03 avanço de turno | 54 | −1,0 | **−1,0** |
+| 0x33 ataque | 12 | −3,4 | **−4,5** |
+| 0xCE colocação | 23 | −2,5 | **−2,5** |
+| 0xCF fim | 14 | −3,5 | **−4,0** |
+| 0x3C snapshot | 13 | +22,5 | **+22,5** (explosão no comando errado, pendente) |
+
+LP: o `DamageCommand` de batalha com rampa preparada segura 12,5–13 atualizações no App contra 15 no original
+(intervalo `0x43` sem comandos nativos); curas 48,5–53. As medianas de `0x43` (+19,5) e `0x42` vêm de intervalos com
+efeitos (Drill Bug, Parasite Paracide, tokens) que o App executa antes do `FinishBattleRemoval` (`0x7C`) e o original
+depois, ou com comandos nativos sem contraparte (`0x72`, `0x91`, `0x8F`, `0xA5`). Isso é ordem de efeitos, não duração.
+
 **Passo anterior (feito acima):** rodar o caminho "ao vivo" da fase (banners, giro de turno) no harness, sem deixar a apresentação
 produzir comandos (compra do turno, mudança de fase); medir também comandos não mapeados do App (início/fim) para
 atribuir cada intervalo a um opcode; repetir em outro replay (jam/exodia) para separar regra de ruído.
