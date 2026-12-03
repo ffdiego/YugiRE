@@ -669,7 +669,7 @@ public sealed partial class DemoDuel
             case NegateCurrentAttack negate:
                 return [new NegateAttackCommand(ActivePlayer, negate.EndBattlePhase)];
             case Joey.Cards.Damage damage:
-                plan.ChangeLifePoints(damage.Side, -damage.Amount);
+                plan.ChangeLifePoints(damage.Side, -damage.Amount, unlogged: damage.Unlogged);
                 return plan.Commands;
             case SimultaneousDamage both:
                 plan.ChangeLifePoints(both.FirstSide, -both.FirstAmount, deferDuelResult: true);

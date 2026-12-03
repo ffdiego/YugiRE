@@ -20,8 +20,10 @@ public sealed class ParasiteParacide : FlipMonster
     public override IEnumerable<EffectStep> OnDrawn(EffectContext ctx)
     {
         if (ctx.SelfInHand is not { } self) yield break;
-        yield return ctx.SpecialSummonTo(self, ctx.Owner, defense: true);
-        yield return ctx.Damage(ctx.Owner, 1000);
+        // With no free Monster Zone (or Special Summons locked, as by Jam Breeding Machine) the card cannot be summoned and goes to the Graveyard (jam replay 842-844: 072, 04D, 079 of the hand card).
+        if (ctx.FreeMonsterZones > 0 && ctx.CanSpecialSummon) yield return ctx.SpecialSummonTo(self, ctx.Owner, defense: true);
+        else yield return ctx.Discard(self);
+        yield return ctx.UnloggedDamage(ctx.Owner, 1000); // native: 072, 04D, 079 and no 043
     }
 
     public override IReadOnlyList<FieldRuleEffect> FieldRules => [new(FieldRule.TreatMonstersAsType, RuleScope.Controller) { MonsterType = Insect }];

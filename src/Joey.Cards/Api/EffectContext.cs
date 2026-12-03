@@ -72,6 +72,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public EffectStep Draw(int side, int count = 1) => new Draw(side, count);
     public EffectStep GainLifePoints(int side, int amount) => new GainLifePoints(side, amount);
     public EffectStep Damage(int side, int amount) => new Damage(side, amount);
+    public EffectStep UnloggedDamage(int side, int amount) => new Damage(side, amount) { Unlogged = true };
     public EffectStep Destroy(FieldMonster monster) => new Destroy(monster);
     public EffectStep DestroyAndBanish(FieldMonster monster) => new Destroy(monster) { Banish = true };
     public EffectStep DestroyAndBanish(FieldSpellTrap card) => new DestroySpellTrap(card) { Banish = true };

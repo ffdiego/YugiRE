@@ -11,6 +11,8 @@ public sealed partial class DemoDuel
         int index = hands[side].Count - 1;
         var card = hands[side][index];
         if (!Overrides(card, nameof(CardBehavior.OnDrawn))) return;
+        // Only a card the opponent put in this Deck acts: its owner drawing it again does nothing (jam replay 680, a Drill Bug draw).
+        if (OriginalOwner(card) == side) return;
         var ctx = new EffectContext(CardEffects.Info(card), side, CardZone.Hand, DestroyedByBattle: false)
         {
             Board = Board(), SelfInHand = new ZoneCard(side, CardZone.Hand, index, CardEffects.Info(card)),

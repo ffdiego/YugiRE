@@ -25,6 +25,7 @@ public sealed partial class DemoDuel
 
         if (!TakeTurnDraw(out bool skipped))
             return new(CommandOutcome.Applied, "Empty deck: active player loses (demo policy).");
+        if (!skipped) OfferDrawnCardEffect(command.Side, followups); // Parasite Paracide: its 072 follows the draw (jam replay 841-842)
         if (!skipped)
             RaiseEvent(new(Joey.Cards.DuelEventKind.CardsDrawn, command.Side) { Amount = 1, DuringDrawPhase = true });
 

@@ -1330,6 +1330,11 @@ public sealed partial class DemoDuel
             duel.ClearMonsterSlot(target.Side, slot, removeEquipment: false);
             int owner = toOpponentDeck ? 1 - target.Side : duel.OwnerOr(card, target.Side);
             if (FusionRules.IsFusionMonster(card)) duel.fusionDecks[owner].Add(card);
+            else if (toOpponentDeck) // Parasite Paracide goes in at the top before the shuffle: only then does the jam replay draw it as the original did (record 841)
+            {
+                var rest = duel.decks[owner].ToArray(); duel.decks[owner].Clear(); duel.decks[owner].Enqueue(card);
+                foreach (var c in rest) duel.decks[owner].Enqueue(c);
+            }
             else duel.decks[owner].Enqueue(card);
             return new(CommandOutcome.Applied);
         }

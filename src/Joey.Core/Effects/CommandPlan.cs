@@ -25,11 +25,11 @@ internal sealed class CommandPlan
         if (count > 0) commands.Add(new CardsDrawnCommand(side, count));
     }
 
-    public void ChangeLifePoints(int side, int delta, bool deferDuelResult = false, bool paid = false)
+    public void ChangeLifePoints(int side, int delta, bool deferDuelResult = false, bool paid = false, bool unlogged = false)
     {
         if (delta > 0)
             commands.Add(new HealCommand(side, delta));
         else if (delta < 0)
-            commands.Add(new DamageCommand(side, checked(-delta)) { DeferDuelResult = deferDuelResult, Paid = paid });
+            commands.Add(new DamageCommand(side, checked(-delta)) { DeferDuelResult = deferDuelResult, Paid = paid, Unlogged = unlogged });
     }
 }

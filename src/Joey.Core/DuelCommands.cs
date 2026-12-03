@@ -123,6 +123,8 @@ public sealed record DamageCommand(int Side, int Amount) : DuelCommand(Side)
     internal bool DeferDuelResult { get; init; }
     /// <summary>Life Points paid as a cost or upkeep (native 043 argument 3 is 0 for these, 1 for damage).</summary>
     internal bool Paid { get; init; }
+    /// <summary>The original records no 043 for this damage (a drawn Parasite Paracide: its 072 is followed by 04D and 079 only).</summary>
+    internal bool Unlogged { get; init; }
     /// <summary>Battle damage (0xB9), and whether it came from a direct attack.</summary>
     internal bool Battle { get; init; }
     internal bool DirectAttack { get; init; }

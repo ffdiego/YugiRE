@@ -35,7 +35,11 @@ public sealed record Draw(int Side, int Count) : EffectStep;
 public sealed record GainLifePoints(int Side, int Amount) : EffectStep;
 
 /// <summary>A player takes direct damage.</summary>
-public sealed record Damage(int Side, int Amount) : EffectStep;
+public sealed record Damage(int Side, int Amount) : EffectStep
+{
+    /// <summary>The original writes no Life Points row for this damage.</summary>
+    public bool Unlogged { get; init; }
+}
 
 /// <summary>
 /// The chooser picks one monster on the field matching <see cref="Filter"/>. The

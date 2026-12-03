@@ -530,6 +530,7 @@ public static class YdrReplayRunner
                 case 0x11 when rec.A == 0 && rec.B == 0 && rec.C == 0 && cursor > 0 && r[cursor - 1].Op == 0x79: continue; // follows the replaced Field Spell's removal
                 case 0x79 when rec.A == 10 && rec.B == 1 && rec.C == 2: continue; // the Field Spell zone (10) replaced by a new Field Spell: the engine sends the old one itself
                 case 0x79 when cursor > 0 && r[cursor - 1].Op == 0x1F: continue; // a checked card of the hand destroyed (Crush Card): zone code 11
+                case 0x72 when (rec.B & 0xFF) == 0x1F && rec.C == 0: inEffect = true; continue; // a drawn card acts (Parasite Paracide: 072, 04D, 079); the engine ran it with the draw
                 case 0x72 when rec.B < 100 && rec.C == 0: continue; // a continuous monster effect announced on arrival (Jinzo): not an activation
                 case 0x72 when cursor > 0 && r[cursor - 1].Op == 0x88: continue; // the automatic payout of a face-up card; the engine runs its own
                 case 0x8E when usedRandomKeys.Contains(rec.Index): continue; // the card an answer above already used
@@ -568,7 +569,7 @@ public static class YdrReplayRunner
                     if (inEffect && op == 0x72 && Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   native effect #{rec.Index}: {(byId.TryGetValue(rec.A, out var en) ? en.Name : rec.A.ToString())}");
                     if (inEffect) { skippedInEffects[key] = skippedInEffects.GetValueOrDefault(key) + 1; continue; }
                     unmapped[key] = unmapped.GetValueOrDefault(key) + 1;
-                    stop = $"Opcode {rec} is not mapped yet." + (rec.A > 0 && byId.TryGetValue(rec.A, out var named) ? $" (argument 1 is {named.Name})" : "");
+                    stop = $"Opcode {rec} is not mapped yet. [engine side {duel.ActivePlayer} hand {string.Join(",", duel.Hand.Select(c => c.Id))}] " + (rec.A > 0 && byId.TryGetValue(rec.A, out var named) ? $" (argument 1 is {named.Name})" : "");
                     goto done;
             }
         }

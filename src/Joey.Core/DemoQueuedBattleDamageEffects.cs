@@ -39,13 +39,13 @@ public sealed partial class DemoDuel
             var deck = duel.decks[command.Side].ToList();
             int at = deck.FindIndex(card => card.Id == ParasiteParacide);
             if (at < 0) return new(CommandOutcome.Applied, "No Parasite Paracide in the Deck.");
+            // "Shuffle your Deck and place it on top": the whole Deck is shuffled with the Paracide still in it, then it moves to the top.
+            var all = deck.ToArray();
+            DemoDuel.ShuffleLikeNative(all, duel.NextShuffleSeed());
             var paracide = deck[at];
-            deck.RemoveAt(at);
-            var rest = deck.ToArray();
-            DemoDuel.ShuffleLikeNative(rest, duel.NextShuffleSeed());
             duel.decks[command.Side].Clear();
             duel.decks[command.Side].Enqueue(paracide);
-            foreach (var card in rest) duel.decks[command.Side].Enqueue(card);
+            foreach (var card in all.Where(card => !ReferenceEquals(card, paracide))) duel.decks[command.Side].Enqueue(card);
             duel.DeckShuffled?.Invoke(command.Side);
             return new(CommandOutcome.Applied);
         }
