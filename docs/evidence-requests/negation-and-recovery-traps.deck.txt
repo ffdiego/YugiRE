@@ -1,0 +1,22 @@
+# Deck for negation / recovery traps: one of each trap under test, triggers they react to, and distinct fillers
+[main]
+1 Gust
+1 Driving Snow
+1 Armored Glass
+1 World Suppression
+1 Mystic Probe
+1 Metal Detector
+1 Mystical Space Typhoon
+1 Dust Tornado
+1 Heavy Storm
+1 Swords of Revealing Light
+1 Sword of Dragon's Soul
+1 Mask of Brutality
+1 Gravity Bind
+1 Umi
+1 Black Pendant
+1 Hinotama
+1 Sparks
+1 Trap Hole
+1 Mirror Force
+1 Call Of The Haunted
