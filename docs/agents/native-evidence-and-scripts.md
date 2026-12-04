@@ -37,3 +37,29 @@ A pasta [`scripts/pending/`](../../scripts/pending/README.md) contém **tarefas 
 ## Capturas Windows
 
 Para capturas simples, preferir `python scripts/duelos.py` (ou `--battle-attributes`). O modo `--trace-state` documentado limita a 3 duelos/1 worker; conferir o CLI atual antes de executar. Para lotes maiores, usar `--no-state` sem fingir equivalência de cobertura. Preservar preflight, gerenciamento do PID próprio e integridade das capturas.
+
+## Evidência compartilhada — ACTIONS, CARDS, VISUALS e AI
+
+- Antes de solicitar nova coleta nativa, consultar a versão mais recente do SQLite disponível localmente e os bundles/docs já existentes. Para CARDS, efeitos claros continuam podendo partir do DAT sem investigação nativa obrigatória. Para ACTIONS e VISUALS, preservar o rigor e confirmar assembly quando necessário.
+- Preferir enriquecer uma **nova cópia do SQLite compartilhado** com funções ausentes, disassembly, decompilações, xrefs, ponteiros, tabelas e metadados recuperáveis; reutilizar exportadores/importadores existentes ou estendê-los com testes quando não suportarem o formato. Não presumir que qualquer ZIP possa ser importado pelo importador visual existente.
+- Se faltar acesso ao Windows (execução/Frida/DAT) ou Fedora (Ghidra/projeto de análise), preparar um roteiro executável em `scripts/pending/` com ID da trilha, ambiente, pré-requisitos, comando, evidência procurada, saída privada e critério de encerramento. Registrar no README e seguir para trabalho independente. Não criar pendências para coleta já concluída.
+- Após receber a saída, validar fingerprint/proveniência, preservar dados anteriores e conflitos explícitos, executar `PRAGMA integrity_check` e testes do importador; publicar o resumo/auditoria e identificar qual snapshot privado foi produzido. Uma coleta recebida não implica implementação ou Verified. Quando dados dinâmicos/frames não couberem adequadamente no SQLite, guardar artefatos privados e registrar referência/metadados; não descartar os originais.
+- O banco é um artefato **privado e compartilhado entre as quatro frentes**, mantido em `scratch/` ou transferido fora do Git. Um único escritor integra cada versão; agentes consultam cópias somente leitura. Nunca versionar SQLite, EXE, DAT, dumps integrais ou traces brutos. Ver [guia SQLite](../research/joey-knowledge-sqlite.md) e [fila de coleta](../../scripts/pending/README.md).
+
+## Captura nativa curta de estados (Windows)
+
+Na raiz do repositório, com Python e o Frida da venv já preparados:
+
+```powershell
+python scripts/duelos.py
+# ou escolha decks específicos:
+python scripts/duelos.py .\scratch\batch-A.json .\scratch\batch-B.json --battle-attributes
+```
+
+Por padrão o atalho utiliza o original em `../passion/joey_pc.exe`, os decks `native_hooks/decks/demo-A.json` e `demo-B.json`, 3 duelos/1 worker, seed 12345, velocidade 2400 e `--trace-state`. O atalho aceita `--exe`, `--duels`, `--seed`, `--speed-value`, `--output-dir`, `--workers` e `--dry-run`; detecta a venv Frida no Windows.
+
+O limite atual com estado é **até 3 duelos e 1 worker, sem --trace-ai**. Para volume sem state trace:
+
+```powershell
+python scripts/duelos.py --duels 10 --workers 2 --no-state
+```

@@ -18,7 +18,7 @@ Este arquivo contém instruções permanentes. Prioridades, estado e histórico 
 
 1. Ler [PLANS.md](PLANS.md) (Foco atual, Como despachar, Contrato da fila) e a trilha pertinente em `docs/plans/<TRILHA>.md`. Foco atual tem precedência; respeitar objetivo/ID solicitado, dependências e PRs/branches ativos.
 2. Escolher o item executável de maior ganho provável por esforço; não pedir confirmação só para desempatar. Uma fatia vertical e um agente executor por vez.
-3. Atualizar checkbox, Status e Próximo passo no PLANS; registrar relatos no bloco do ID da trilha. Novos achados viram IDs no fim; nunca renumerar. Atualizar manifestos e regenerar badges afetadas.
+3. Atualizar checkbox, Status e Próximo passo no PLANS; atualizar o estado do ID em `docs/plans/<TRILHA>.md` e registrar o relato em `docs/plans/history/<TRILHA>.md`. Novos achados viram IDs no fim; nunca renumerar. Atualizar manifestos e regenerar badges afetadas.
 4. Preferir commits pequenos e validados na main (pull --ff-only); PR por marco quando risco ou concorrência justificar. Um escritor por vez; sem force-push. Operações ordinárias de Git, testes e integração validados são autorizadas, sem confirmação adicional; respeitar permissões e proteções.
 5. Em continuidade genérica, retomar Goal compatível ou definir/criar Goal conforme capacidade do ambiente. Em missão autônoma, continuar após checkpoints, commits e PRs até concluir o objetivo ou atingir limite real; registrar bloqueio e seguir tarefa independente quando possível. Sem delegação por padrão. Não criar Goal para consulta ou mudança pontual.
 

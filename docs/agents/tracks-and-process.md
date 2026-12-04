@@ -8,7 +8,7 @@ O trabalho está organizado em quatro trilhas em [`PLANS.md`](../../PLANS.md), c
 
 1. Leia "Foco atual", "Como despachar um agente" e "Contrato da fila de ações" de `PLANS.md`, depois a trilha e os detalhes em `docs/plans/<TRILHA>.md`. O foco atual tem precedência sobre a ordem genérica.
 2. Escolha o ID citado ou o item `Pronto`/`Parcial` executável com maior ganho provável, respeitando a ordem obrigatória do foco e as dependências. Confira PRs/branches ativos para não repetir trabalho.
-3. Entregue uma fatia vertical pequena, marque `[x]` ao concluir, atualize apenas Status e Próximo passo do item em `PLANS.md`. Relato da fatia (PR, CI, evidência, limites) no bloco correspondente de `docs/plans/<TRILHA>.md`, nunca em `PLANS.md`. Achados novos viram **novos IDs no fim da trilha**; nunca reutilize nem renumere IDs.
+3. Entregue uma fatia vertical pequena, marque `[x]` ao concluir, atualize apenas Status e Próximo passo do item em `PLANS.md`. Estado atual do item em `docs/plans/<TRILHA>.md`; relato da fatia (PR, CI, evidência, limites) sob o mesmo ID em `docs/plans/history/<TRILHA>.md`, nunca em `PLANS.md`. Achados novos viram **novos IDs no fim da trilha**; nunca reutilize nem renumere IDs.
 4. Relate de forma curta: comportamento entregue, testes executados, limitações reais, próximo ID sugerido.
 5. Integrar marcos conforme [autonomia e Git](autonomy-and-git.md).
 
