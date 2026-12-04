@@ -88,7 +88,7 @@ public sealed record ActionContinuationStep(
     PendingEffectDecision? Decision = null);
 
 /// <summary>Local scheduler, one command active and at most one new command per Tick.
-/// This is infrastructure, not a player admission API or a replacement for DemoDuel yet.</summary>
+/// This is infrastructure, not a player admission API or a replacement for Duel yet.</summary>
 public sealed class ActionQueue : IActionCommandSink
 {
     private readonly Queue<QueuedDuelCommand> pending = new();
@@ -343,7 +343,7 @@ public sealed class ActionQueue : IActionCommandSink
         if (step.Next is not null) continuations.AddFirst(step.Next);
     }
 
-    // DemoDuel opts into a closed admission window once a batch starts.
+    // Duel opts into a closed admission window once a batch starts.
     // Generic scheduler tests and consumers can still use the original FIFO.
     // During Tick only the executor can call the sink. Continuations submit
     // their commands in the returned step. Presentation callbacks only observe.

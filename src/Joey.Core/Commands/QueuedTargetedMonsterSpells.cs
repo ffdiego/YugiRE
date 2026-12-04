@@ -23,13 +23,13 @@ public static class TargetedMonsterSpellRules
 public sealed record QueuedDiscardSpellCost(CardTarget Target, int Index, Card Card);
 public sealed record QueuedTargetedMonsterSpellCandidate(CardTarget Target, int Zone, Card Card, bool FaceDown);
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     private bool CanResolveTargetedMonsterSpellSource(CardTarget source, out Card card)
     {
         card = null!;
         if (LegacyActionsBlocked || PendingEndDiscards != 0 || ActivePlayer != source.Side ||
-            Phase != DemoPhase.Main || !TryResolveCardTarget(source, out int slot, out card) ||
+            Phase != DuelPhase.Main || !TryResolveCardTarget(source, out int slot, out card) ||
             !TargetedMonsterSpellRules.Supports(card)) return false;
         if (card.Id == TargetedMonsterSpellRules.ThousandKnives &&
             !Enumerable.Range(0,5).Any(z => Monsters[source.Side,z] is Card monster &&

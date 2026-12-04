@@ -1,6 +1,6 @@
 namespace Joey.Core;
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     private readonly List<Card>[] fusionDecks = [[], []];
     private readonly List<Card>[] banished = [[], []];
@@ -15,7 +15,7 @@ public sealed partial class DemoDuel
         FieldSpells[owner] is { Id: FusionRules.FusionGate, ClassCode: 22 };
 
     public bool CanUseFusionGate(int owner) =>
-        !ActionsBlocked && Phase == DemoPhase.Main && IsActiveFusionGate(owner) &&
+        !ActionsBlocked && Phase == DuelPhase.Main && IsActiveFusionGate(owner) &&
         HasFusionCombination();
 
     internal bool HasFusionCombination() => !SummonsLocked(ActivePlayer) && FusionOptions(ActivePlayer).Any();
@@ -23,7 +23,7 @@ public sealed partial class DemoDuel
     public bool BeginFusionGate(int owner, out string message)
     {
         message = "A face-up Fusion Gate can be used during Main Phase.";
-        return !ActionsBlocked && Phase == DemoPhase.Main && IsActiveFusionGate(owner) &&
+        return !ActionsBlocked && Phase == DuelPhase.Main && IsActiveFusionGate(owner) &&
             BeginFusionSummon(FieldSpells[owner]!, -1, false, out message, fieldOwner: owner);
     }
 
@@ -31,7 +31,7 @@ public sealed partial class DemoDuel
     // typed fusion producer can commit the selection in the queued duel.
     public bool CanBeginQueuedFusionSelection(DuelZone zone, int index) =>
         primitiveActionQueue is { IsBusy: false } && !ActionsBlocked &&
-        Phase == DemoPhase.Main && zone is DuelZone.Hand or DuelZone.SpellTrap &&
+        Phase == DuelPhase.Main && zone is DuelZone.Hand or DuelZone.SpellTrap &&
         TryCaptureCardTarget(ActivePlayer, zone, index, out var target) &&
         TryResolveCardTarget(target, out _, out var card) && FusionRules.Supports(card) &&
         (zone == DuelZone.Hand ? FirstFreeSpellZone() >= 0 : SpellFaceDown[ActivePlayer, index]) &&
@@ -114,7 +114,7 @@ public sealed partial class DemoDuel
         choice = null!;
         destination = -1;
         message = "Choose separate occurrences that match the recipe.";
-        if (GameOver || Phase != DemoPhase.Main || !ReferenceEquals(PendingFusionSummon, pending) ||
+        if (GameOver || Phase != DuelPhase.Main || !ReferenceEquals(PendingFusionSummon, pending) ||
             pending.Owner != ActivePlayer ||
             pending.Options.FirstOrDefault(option => option.DeckIndex == deckIndex) is not { } selected ||
             materials.Count != selected.Recipe.Count ||

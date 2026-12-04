@@ -319,7 +319,7 @@ public sealed record DestroyHandMonsters(int Side, int MinAttack) : EffectStep;
 public sealed record WatchDraws(int Side, int Turns, int MinAttack) : EffectStep;
 
 /// <summary>The chooser picks a Monster Type for the source card (DNA Surgery); its <see cref="FieldRule.TreatMonstersAsType"/> uses it.
-/// Until the App has a Type menu the duel picks one unless a chooser was installed (<c>DemoDuel.UseTypeChooser</c>).</summary>
+/// Until the App has a Type menu the duel picks one unless a chooser was installed (<c>Duel.UseTypeChooser</c>).</summary>
 public sealed record ChooseFieldMonsterType(int Chooser) : EffectStep;
 
 /// <summary>Shuffle the zones of a player's face-down monsters (native 0xAE); nothing happens with fewer than two.</summary>

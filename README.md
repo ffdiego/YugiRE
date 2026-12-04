@@ -185,7 +185,7 @@ Também existe uma primeira implementação isolada do `rand`/shuffle
 nativo em [Joey.Core/Random/NativeRng.cs](src/Joey.Core/Random/NativeRng.cs).
 Seus testes com hashes de decks capturados podem ser executados com
 `dotnet run --project .\src\tests\Joey.Tests\Joey.Tests.csproj`.
-O protótipo `DemoDuel` continua usando seu shuffle próprio.
+O protótipo `Duel` continua usando seu shuffle próprio.
 
 ## Fixtures diferenciais automáticos do YugiLab
 
@@ -201,7 +201,7 @@ A entrada no C# é opcional via `YUGIRE_DIFFERENTIAL_FIXTURES`.
 ## Primeiro teste diferencial de invocação normal (Joey → C#)
 
 `Joey.Tests` inclui dois fixtures **parciais, obtidos de
-observações do Joey original**, que inicializam `DemoDuel`,
+observações do Joey original**, que inicializam `Duel`,
 executam `Summon` e comparam o resultado observado (quantidade
 de cartas na mão, índice interno e slot do monstro, LP quando
 medidos). Uma observação também contém o contexto nativo

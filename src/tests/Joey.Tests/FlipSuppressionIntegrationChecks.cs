@@ -11,7 +11,7 @@ internal static class FlipSuppressionIntegrationChecks
         new(index, id, $"Spell {id}", "", 22u << 20);
     private static Card?[] Slots(Card? first = null) =>
         [first, null, null, null, null];
-    private static void Hide(DemoDuel duel)
+    private static void Hide(Duel duel)
     {
         duel.MonsterFaceDown[0, 0] = true;
         duel.DefensePosition[0, 0] = true;
@@ -27,7 +27,7 @@ internal static class FlipSuppressionIntegrationChecks
         var second = Spell(342, 13421);
         var striker = Monster(45, 10500, attack: 2300, defense: 1000);
 
-        var blockedGreen = DemoDuel.FromPartialObservation(0, [], Slots(green), Slots(), 8000);
+        var blockedGreen = Duel.FromPartialObservation(0, [], Slots(green), Slots(), 8000);
         Hide(blockedGreen);
         blockedGreen.Spells[1, 4] = command;
         blockedGreen.Spells[0, 1] = first;
@@ -42,7 +42,7 @@ internal static class FlipSuppressionIntegrationChecks
               blockedGreen.MonsterWasFlipped[0, 0],
               "Integration: Royal Command denies Greenkappa without undoing its Flip Summon");
 
-        var blockedBird = DemoDuel.FromPartialObservation(0, [], Slots(tornado), Slots(), 8000);
+        var blockedBird = Duel.FromPartialObservation(0, [], Slots(tornado), Slots(), 8000);
         Hide(blockedBird);
         blockedBird.Spells[1, 4] = command;
         blockedBird.Spells[0, 1] = first;
@@ -53,7 +53,7 @@ internal static class FlipSuppressionIntegrationChecks
               blockedBird.HandFor(0).Count == 0 && blockedBird.HandFor(1).Count == 0,
               "Integration: Royal Command denies Tornado Bird external reveal");
 
-        var lateGreen = DemoDuel.FromPartialObservation(0, [], Slots(green), Slots(), 8000);
+        var lateGreen = Duel.FromPartialObservation(0, [], Slots(green), Slots(), 8000);
         Hide(lateGreen);
         lateGreen.Spells[0, 1] = first;
         lateGreen.SpellFaceDown[0, 1] = true;
@@ -73,7 +73,7 @@ internal static class FlipSuppressionIntegrationChecks
               !lateGreen.SelectFlipSpellTrapTarget(1, 2, out _),
               "Integration: late Royal Command cancels Greenkappa before moving any S/T");
 
-        var lateBird = DemoDuel.FromPartialObservation(0, [], Slots(tornado), Slots(), 8000);
+        var lateBird = Duel.FromPartialObservation(0, [], Slots(tornado), Slots(), 8000);
         Hide(lateBird);
         lateBird.Spells[0, 1] = first;
         lateBird.Spells[1, 2] = second;
@@ -89,7 +89,7 @@ internal static class FlipSuppressionIntegrationChecks
               lateBird.HandFor(0).Count == 0 && lateBird.HandFor(1).Count == 0,
               "Integration: Royal Command cancels Tornado Bird after its first selection");
 
-        var decreeWins = DemoDuel.FromPartialObservation(0, [], Slots(tornado), Slots(), 8000);
+        var decreeWins = Duel.FromPartialObservation(0, [], Slots(tornado), Slots(), 8000);
         Hide(decreeWins);
         decreeWins.Spells[0, 0] = command;
         decreeWins.Spells[1, 4] = decree;
@@ -104,7 +104,7 @@ internal static class FlipSuppressionIntegrationChecks
               decreeWins.HandFor(1).SequenceEqual([second]),
               "Integration: Royal Decree negates Royal Command so Tornado Bird returns two S/T");
 
-        var battle = DemoDuel.FromPartialObservation(1, [], Slots(green), Slots(striker), 8000);
+        var battle = Duel.FromPartialObservation(1, [], Slots(green), Slots(striker), 8000);
         Hide(battle);
         battle.Spells[1, 4] = command;
         battle.Spells[0, 1] = first;

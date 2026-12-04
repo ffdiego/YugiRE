@@ -21,7 +21,7 @@ Portanto, esta bateria **não testa invocações com tributos** nem rejeições
 nativas. Os testes C# com o DAT real verificaram: (1) identidade da carta
 no comando CE; (2) gate estático `IsMonster / Level<=4 /
 !RequiresSpecialSummon`; (3) retirada da carta da mão e colocação no slot
-observado, usando `DemoDuel.Summon`. Não demonstram o gate dinâmico completo
+observado, usando `Duel.Summon`. Não demonstram o gate dinâmico completo
 nem a resposta a uma tentativa que o original não aceitou.
 
 ## Inventário de cartas reais
@@ -88,5 +88,5 @@ São alvos diferentes para captura e exportadores separados.
 **Prioridade sugerida:** construir primeiro a captura read-only
 dos resultados do gate nativo (com estado/argumentos/retorno),
 seguida de um piloto controlado de tributo; manter
-o harness `DemoDuel` existente como baseline sem normalizar
+o harness `Duel` existente como baseline sem normalizar
 resultados até a evidência do original ser observada.

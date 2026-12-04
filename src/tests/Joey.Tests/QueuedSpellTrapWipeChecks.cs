@@ -18,7 +18,7 @@ internal static class QueuedSpellTrapWipeChecks
         public bool CanComplete(QueuedDuelCommand command,CommandResult result) =>
             command.Command is not (DestroyCommand or ReturnToHandCommand) || Release;
     }
-    private static CardTarget Capture(DemoDuel d,int side,DuelZone zone,int slot)
+    private static CardTarget Capture(Duel d,int side,DuelZone zone,int slot)
     {
         if(!d.TryCaptureCardTarget(side,zone,slot,out var target)) throw new InvalidOperationException("Untracked Final Destiny fixture.");
         return target;
@@ -34,7 +34,7 @@ internal static class QueuedSpellTrapWipeChecks
             // Set/FIELD setup. Duplicate resource IDs are separate occurrences.
             Card[] deck=[Spell(1067),Spell(300),Spell(300),Spell(300),Spell(300),
                 Spell(300),Spell(301),Spell(1057,21),Spell(331)];
-            var d=DemoDuel.FromPartialObservation(enemy,[Spell(300),Spell(1056,21),Spell(332)],
+            var d=Duel.FromPartialObservation(enemy,[Spell(300),Spell(1056,21),Spell(332)],
                 Units(),Units(),8000,equipmentContextResolved:true,
                 side0Deck:side==0?deck:null,side1Deck:side==1?deck:null);
             check(d.Equip(0,side,0,out _)&&TurnFixture.SetFromHand(d, 0,out _)&&TurnFixture.SetFromHand(d, 0,out _)&&d.EndTurn(out _),
@@ -79,7 +79,7 @@ internal static class QueuedSpellTrapWipeChecks
         }
         foreach(bool afterFirst in new[]{false,true})
         {
-            var d=DemoDuel.FromPartialObservation(0,[Spell(1067),Spell(300),Spell(300),Spell(300),Spell(300),Spell(300)],
+            var d=Duel.FromPartialObservation(0,[Spell(1067),Spell(300),Spell(300),Spell(300),Spell(300),Spell(300)],
                 Units(),Units(),8000);
             var q=d.CreatePrimitiveActionQueue();
             check(d.TryQueueSpellTrapSet(0,out _),"Stale Final Destiny Set");Drain(q);
@@ -94,7 +94,7 @@ internal static class QueuedSpellTrapWipeChecks
                 "Invalid source stops remaining costs, never wipes or refunds an applied discard");
         }
         {
-            var d=DemoDuel.FromPartialObservation(0,[Spell(1067),Spell(300),Spell(300),Spell(300),Spell(300)],
+            var d=Duel.FromPartialObservation(0,[Spell(1067),Spell(300),Spell(300),Spell(300),Spell(300)],
                 Units(),Units(),8000);
             var q=d.CreatePrimitiveActionQueue();
             check(d.QueuedFinalDestinyCosts(Capture(d,0,DuelZone.Hand,0)).Count==0&&
@@ -102,7 +102,7 @@ internal static class QueuedSpellTrapWipeChecks
         }
         {
             var sangan=new Card(47,47,"Sangan","",(3u<<20)|(3u<<25)|(100u<<9));
-            var d=DemoDuel.FromPartialObservation(0,[Spell(1067),Spell(300),Spell(300),Spell(300),Spell(300),Spell(300)],
+            var d=Duel.FromPartialObservation(0,[Spell(1067),Spell(300),Spell(300),Spell(300),Spell(300),Spell(300)],
                 [sangan,null,null,null,null],Units(),8000,side0Deck:[Warrior()]);
             var q=d.CreatePrimitiveActionQueue();
             var source=Capture(d,0,DuelZone.Hand,0);
@@ -125,7 +125,7 @@ internal static class QueuedSpellTrapWipeChecks
             var equip=Spell(300);var trap=Spell(1056,21);var field=Spell(332);
             var spell=Spell(id);var ownTrap=Spell(1057,21);var ownField=Spell(331);
             Card[] deck=[spell,ownTrap,ownField];
-            var d=DemoDuel.FromPartialObservation(enemy,[equip,trap,field],Units(),Units(),8000,
+            var d=Duel.FromPartialObservation(enemy,[equip,trap,field],Units(),Units(),8000,
                 equipmentContextResolved:true,side0Deck:side==0?deck:null,side1Deck:side==1?deck:null);
             // Set up only registered occurrences through the actual APIs.
             check(d.Equip(0,side,0,out _) && TurnFixture.SetFromHand(d, 0,out _) &&
@@ -176,7 +176,7 @@ internal static class QueuedSpellTrapWipeChecks
         {
             int enemy=1-side;
             Card[] deck=[Spell(1080),Spell(1057,21),Spell(331)];
-            var d=DemoDuel.FromPartialObservation(enemy,[Spell(300),Spell(1056,21),Spell(332)],
+            var d=Duel.FromPartialObservation(enemy,[Spell(300),Spell(1056,21),Spell(332)],
                 Units(),Units(),8000,equipmentContextResolved:true,
                 side0Deck:side==0?deck:null,side1Deck:side==1?deck:null);
             check(d.Equip(0,side,0,out _)&&TurnFixture.SetFromHand(d, 0,out _)&&
@@ -215,14 +215,14 @@ internal static class QueuedSpellTrapWipeChecks
                 "Exactly one return per occurrence; never a destruction");
         }
         {
-            var d=DemoDuel.FromPartialObservation(0,[Spell(1080)],Units(),Units(),8000);
+            var d=Duel.FromPartialObservation(0,[Spell(1080)],Units(),Units(),8000);
             var q=d.CreatePrimitiveActionQueue();
             check(d.TryQueueSpellTrapSet(0,out _),"Trunade lone Set");Drain(q);
             check(!d.TryQueueActivation(0,true,out _)&&!q.IsBusy,"Trunade excludes its own source");
         }
         foreach(bool staleSource in new[]{false,true})
         {
-            var d=DemoDuel.FromPartialObservation(1,[Spell(1056,21)],Units(),Units(),8000,
+            var d=Duel.FromPartialObservation(1,[Spell(1056,21)],Units(),Units(),8000,
                 side0Deck:[Spell(1080)]);
             TurnFixture.SetFromHand(d, 0,out _);d.NextTurn();
             var q=d.CreatePrimitiveActionQueue();q.Enqueue(new DrawCommand(0));Drain(q);
@@ -237,7 +237,7 @@ internal static class QueuedSpellTrapWipeChecks
 
         // Produce F and I using the actual legacy activation/End Phase,
         // before creating the queue. Both pieces are registered occurrences.
-        var board=DemoDuel.FromPartialObservation(0,
+        var board=Duel.FromPartialObservation(0,
             [Spell(DestinyBoardRules.BoardResourceId,21),Spell(1541)],Units(),Units(),8000,
             side1Deck:[Spell(671)]);
         bool boardSet=TurnFixture.SetFromHand(board, 0,out _);
@@ -257,7 +257,7 @@ internal static class QueuedSpellTrapWipeChecks
                 x.Entry.Command is DestroyCommand)==2,
             "Destiny Board and message each receive one destruction, no double cleanup");
 
-        var returnBoard=DemoDuel.FromPartialObservation(0,
+        var returnBoard=Duel.FromPartialObservation(0,
             [Spell(DestinyBoardRules.BoardResourceId,21),Spell(1541)],Units(),Units(),8000,
             side1Deck:[Spell(1080)]);
         TurnFixture.SetFromHand(returnBoard, 0,out _);
@@ -272,13 +272,13 @@ internal static class QueuedSpellTrapWipeChecks
             returnBoard.Spells[0,0] is null&&returnBoard.Spells[0,1] is null,
             "Mass return moves both Board pieces without selective destruction cascade");
 
-        var lone=DemoDuel.FromPartialObservation(0,[Spell(1061)],Units(),Units(),8000);
+        var lone=Duel.FromPartialObservation(0,[Spell(1061)],Units(),Units(),8000);
         var lq=lone.CreatePrimitiveActionQueue();
         lone.TryQueueSpellTrapSet(0,out _);Drain(lq);
         check(!lone.TryQueueSpellTrapWipe(DuelZone.SpellTrap,0,out _) &&
             lone.Spells[0,0]?.Id==1061 && !lq.IsBusy,"Heavy Storm cannot count itself");
 
-        var stale=DemoDuel.FromPartialObservation(1,[Spell(1056,21)],Units(),Units(),8000,
+        var stale=Duel.FromPartialObservation(1,[Spell(1056,21)],Units(),Units(),8000,
             side0Deck:[Spell(671)]);
         TurnFixture.SetFromHand(stale, 0,out _);stale.NextTurn();
         var sq=stale.CreatePrimitiveActionQueue();sq.Enqueue(new DrawCommand(0));Drain(sq);
@@ -288,7 +288,7 @@ internal static class QueuedSpellTrapWipeChecks
         check(stale.Spells[1,0]?.Id==1056 && stale.Graveyard(0).Count==0 &&
             stale.Graveyard(1).Count==0,"Failed source spend cancels S/T wipe");
 
-        var replaced=DemoDuel.FromPartialObservation(1,[Spell(1056,21)],Units(),Units(),8000,
+        var replaced=Duel.FromPartialObservation(1,[Spell(1056,21)],Units(),Units(),8000,
             side0Deck:[Spell(671)]);
         TurnFixture.SetFromHand(replaced, 0,out _);replaced.NextTurn();
         var rq=replaced.CreatePrimitiveActionQueue();rq.Enqueue(new DrawCommand(0));Drain(rq);

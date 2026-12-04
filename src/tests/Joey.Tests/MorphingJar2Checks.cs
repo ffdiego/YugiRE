@@ -24,13 +24,13 @@ internal static class MorphingJar2Checks
         var large = Monster(1600, 300, level: 7);
         var opponent = Monster(1400, 301, level: 4, attack: 1300);
 
-        check(FlipEffectRules.Effect(1163) == DemoFlipEffect.ShuffleAndExcavate &&
+        check(FlipEffectRules.Effect(1163) == DuelFlipEffect.ShuffleAndExcavate &&
               FlipEffectRules.Supports(1163) &&
-              FlipEffectRules.Effect(590) == DemoFlipEffect.ReplaceHands &&
-              FlipEffectRules.Effect(1164) == DemoFlipEffect.None,
+              FlipEffectRules.Effect(590) == DuelFlipEffect.ReplaceHands &&
+              FlipEffectRules.Effect(1164) == DuelFlipEffect.None,
               "Morphing Jar #2: exact Joey resource ID; not Morphing Jar or unsupported cards");
 
-        var flip = DemoDuel.FromPartialObservation(0, [jar], Slots(), Slots(), 8000);
+        var flip = Duel.FromPartialObservation(0, [jar], Slots(), Slots(), 8000);
         check(TurnFixture.SetFromHand(flip, 0, out _) && flip.MonsterFaceDown[0, 0] &&
               !TurnFixture.ChangePosition(flip, 0, out _), "Morphing Jar #2: cannot Flip Summon in set turn");
         flip.NextTurn(); flip.NextTurn();
@@ -50,10 +50,10 @@ internal static class MorphingJar2Checks
         check(flip.DeckSnapshot(0).Count == 0 && flip.DeckSnapshot(1).Count == 0,
               "Morphing Jar #2: excavation is not a draw and zero quota consumes no deck cards");
 
-        var byEffect = DemoDuel.FromPartialObservation(0, [],
+        var byEffect = Duel.FromPartialObservation(0, [],
             Slots(jar, large), Slots(opponent), 8000);
-        var specialSummons = new List<DemoSpecialSummon>();
-        var normalSummons = new List<DemoNormalSummon>();
+        var specialSummons = new List<DuelSpecialSummon>();
+        var normalSummons = new List<DuelNormalSummon>();
         var shuffledDecks = new List<int>();
         byEffect.MonsterNormalSummoned += normalSummons.Add;
         byEffect.MonsterSpecialSummoned += specialSummons.Add;
@@ -87,7 +87,7 @@ internal static class MorphingJar2Checks
         // it was excavated; it still counts towards the monster quota.
         var specialOnlyBase = Monster(0x37, 302, level: 3);
         var specialOnly = specialOnlyBase with { Properties = specialOnlyBase.Properties | (1u << 18) };
-        var gated = DemoDuel.FromPartialObservation(0, [],
+        var gated = Duel.FromPartialObservation(0, [],
             Slots(jar, specialOnly), Slots(), 8000);
         gated.MonsterFaceDown[0, 0] = true;
         check(gated.RevealMonsterByEffect(0, 0, out _) &&
@@ -98,7 +98,7 @@ internal static class MorphingJar2Checks
 
         // In battle, a Jar already marked for destruction stays physically on
         // the field until the effect finishes; it does not return to the deck.
-        var battle = DemoDuel.FromPartialObservation(1, [],
+        var battle = Duel.FromPartialObservation(1, [],
             Slots(jar), Slots(opponent), 8000);
         battle.MonsterFaceDown[0, 0] = battle.DefensePosition[0, 0] = true;
         check(battle.BeginBattle(out _) && battle.Attack(0, 0, out _) &&
@@ -117,9 +117,9 @@ internal static class MorphingJar2Checks
         // to draw 5 or lose due to missing the draw quota.
         Card[] spells0 = Enumerable.Range(0, 40).Select(i => Spell(400 + i)).ToArray();
         Card[] spells1 = Enumerable.Range(0, 40).Select(i => Spell(500 + i)).ToArray();
-        DemoDuel Fixture(int seed)
+        Duel Fixture(int seed)
         {
-            var duel = DemoDuel.FromDecks(spells0, spells1, seed);
+            var duel = Duel.FromDecks(spells0, spells1, seed);
             duel.Monsters[0, 0] = jar;
             duel.MonsterFaceDown[0, 0] = true;
             duel.DefensePosition[0, 0] = true;
@@ -151,7 +151,7 @@ internal static class MorphingJar2Checks
               first.Monsters[1, 0] is null,
               "Morphing Jar #2: a player who returned no monsters does not excavate");
 
-        var empty = DemoDuel.FromPartialObservation(1, [],
+        var empty = Duel.FromPartialObservation(1, [],
             Slots(jar), Slots(opponent), 8000);
         empty.MonsterFaceDown[0, 0] = empty.DefensePosition[0, 0] = true;
         check(empty.BeginBattle(out _) && empty.Attack(0, 0, out _) &&

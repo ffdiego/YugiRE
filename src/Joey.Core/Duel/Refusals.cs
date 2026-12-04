@@ -26,7 +26,7 @@ public enum RefusalReason
     SummonBlockedByEffect,
 }
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     /// <summary>The current reason for a clicked occurrence, and where it is now (-1 if gone).</summary>
     public RefusalReason Refusal(CardTarget target, out int index)
@@ -49,14 +49,14 @@ public sealed partial class DemoDuel
         if (!TryCaptureCardTarget(side, zone, index, out var source) || !TryResolveCardTarget(source, out int slot, out var card) ||
             card.IsMonster)
             return RefusalReason.None;
-        if (side != ActivePlayer || Phase is not (DemoPhase.Main or DemoPhase.Battle))
+        if (side != ActivePlayer || Phase is not (DuelPhase.Main or DuelPhase.Battle))
             return RefusalReason.NotActivationTiming;
         if (SpellTrapsLocked || card.ClassCode == 21 && TrapsCannotBeActivated(side))
             return RefusalReason.ActivationBlockedByEffect;
         if (zone == DuelZone.SpellTrap && slot is >= 0 and < 5 && SpellFaceDown[side, slot] &&
             (card.ClassCode == 21 || card.IsQuickPlay) && spellSetTurn[side, slot] >= Turn)
             return RefusalReason.SetThisTurn;
-        if (Phase == DemoPhase.Battle && card.ClassCode == 22 && !card.IsQuickPlay)
+        if (Phase == DuelPhase.Battle && card.ClassCode == 22 && !card.IsQuickPlay)
             return RefusalReason.NormalSpellInBattlePhase;
         if (zone == DuelZone.Hand && !FieldSpellRules.Supports(card.Id) && FirstFreeSpellZone() < 0)
             return RefusalReason.SpellTrapZoneFull;
@@ -67,8 +67,8 @@ public sealed partial class DemoDuel
     public RefusalReason SummonRefusal(int index)
     {
         if (index < 0 || index >= Hand.Count || !Hand[index].IsMonster) return RefusalReason.None;
-        if (Phase == DemoPhase.Battle) return RefusalReason.SummonInBattlePhase;
-        if (Phase != DemoPhase.Main || NormalSummonRules.RequiresSpecialSummon(Hand[index])) return RefusalReason.None;
+        if (Phase == DuelPhase.Battle) return RefusalReason.SummonInBattlePhase;
+        if (Phase != DuelPhase.Main || NormalSummonRules.RequiresSpecialSummon(Hand[index])) return RefusalReason.None;
         if (summoned) return RefusalReason.NormalSummonUsed;
         if (SummonsLocked(ActivePlayer)) return RefusalReason.SummonBlockedByEffect;
         if (HasInsufficientNormalSummonTributes(index)) return RefusalReason.TributeRequired;
@@ -81,11 +81,11 @@ public sealed partial class DemoDuel
     {
         int side = ActivePlayer;
         if (slot is < 0 or >= 5 || Monsters[side, slot] is not Card card) return RefusalReason.None;
-        if (Phase == DemoPhase.Main)
+        if (Phase == DuelPhase.Main)
             return MonsterFaceDown[side, slot] && SummonsLocked(side) ? RefusalReason.SummonBlockedByEffect :
                 changedPosition[side, slot] ? RefusalReason.PositionAlreadyChanged :
                 IsPositionLocked(card) ? RefusalReason.PositionBlockedByEffect : RefusalReason.None;
-        if (Phase != DemoPhase.Battle) return RefusalReason.None;
+        if (Phase != DuelPhase.Battle) return RefusalReason.None;
         if (DefensePosition[side, slot] || MonsterFaceDown[side, slot]) return RefusalReason.PositionChangeInBattlePhase;
         if (HasDeclaredAttack(side, slot) && !AllowsQueuedAttackUse(side, slot, card, declared: false))
             return RefusalReason.AlreadyAttacked;

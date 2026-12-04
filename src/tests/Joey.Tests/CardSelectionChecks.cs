@@ -18,8 +18,8 @@ internal static class CardSelectionChecks
         var trap = Trap(41);
         var attacker = Monster(8, 600, 2000, 1200);
 
-        check(FlipEffectRules.Effect(427) == DemoFlipEffect.RecoverFromGraveyard &&
-              FlipEffectRules.Effect(101) == DemoFlipEffect.RecoverFromGraveyard &&
+        check(FlipEffectRules.Effect(427) == DuelFlipEffect.RecoverFromGraveyard &&
+              FlipEffectRules.Effect(101) == DuelFlipEffect.RecoverFromGraveyard &&
               !FlipEffectRules.Supports(47) && !FlipEffectRules.Supports(573) &&
               CardSelectionRules.FlipGraveyardFilter(427) == CardSelectionFilter.Spell &&
               CardSelectionRules.FlipGraveyardFilter(101) == CardSelectionFilter.Trap &&
@@ -27,7 +27,7 @@ internal static class CardSelectionChecks
               !CardSelectionRules.IsEligible(trap, CardSelectionFilter.Spell),
               "P018: exact IDs, DAT Spell=22/Trap=21, Sangan/Witch not FLIPs");
 
-        var summon = DemoDuel.FromPartialObservation(0, [faith], Slots(), Slots(), 8000,
+        var summon = Duel.FromPartialObservation(0, [faith], Slots(), Slots(), 8000,
             side0Graveyard: [trap, spell1, spell2]);
         check(TurnFixture.SetFromHand(summon, 0, out _), "Magician of Faith: Set before FLIP");
         summon.NextTurn(); summon.NextTurn();
@@ -50,7 +50,7 @@ internal static class CardSelectionChecks
               !summon.ResolveCardSelection(1, out _),
               "Magician of Faith: transfers selected instance once");
 
-        var duplicates = DemoDuel.FromPartialObservation(0, [faith], Slots(), Slots(), 8000,
+        var duplicates = Duel.FromPartialObservation(0, [faith], Slots(), Slots(), 8000,
             side0Graveyard: [spell1, spell1]);
         TurnFixture.SetFromHand(duplicates, 0, out _); duplicates.NextTurn(); duplicates.NextTurn();
         check(TurnFixture.ChangePosition(duplicates, 0, out _) &&
@@ -59,7 +59,7 @@ internal static class CardSelectionChecks
               duplicates.Graveyard(0).Count == 1,
               "P018: duplicate cards use zone positions, not catalog index");
 
-        var darkness = DemoDuel.FromPartialObservation(0, [mask], Slots(), Slots(), 8000,
+        var darkness = Duel.FromPartialObservation(0, [mask], Slots(), Slots(), 8000,
             side0Graveyard: [spell1, trap]);
         TurnFixture.SetFromHand(darkness, 0, out _); darkness.NextTurn(); darkness.NextTurn();
         check(TurnFixture.ChangePosition(darkness, 0, out _) &&
@@ -69,7 +69,7 @@ internal static class CardSelectionChecks
               darkness.HandFor(0).Single() == trap && darkness.Graveyard(0).Single() == spell1,
               "Mask of Darkness: only trap returns to owner's hand");
 
-        var empty = DemoDuel.FromPartialObservation(0, [mask], Slots(), Slots(), 8000,
+        var empty = Duel.FromPartialObservation(0, [mask], Slots(), Slots(), 8000,
             side0Graveyard: [spell1]);
         TurnFixture.SetFromHand(empty, 0, out _); empty.NextTurn(); empty.NextTurn();
         check(TurnFixture.ChangePosition(empty, 0, out _) && empty.PendingCardSelection is null &&
@@ -77,7 +77,7 @@ internal static class CardSelectionChecks
               empty.EndTurn(out _),
               "Mask of Darkness: no trap means no empty selection");
 
-        var battle = DemoDuel.FromPartialObservation(1, [], Slots(faith), Slots(attacker), 8000,
+        var battle = Duel.FromPartialObservation(1, [], Slots(faith), Slots(attacker), 8000,
             side0Graveyard: [spell1, trap]);
         battle.MonsterFaceDown[0, 0] = battle.DefensePosition[0, 0] = true;
         check(battle.BeginBattle(out _) && battle.Attack(0, 0, out _) &&
@@ -91,7 +91,7 @@ internal static class CardSelectionChecks
               battle.HandFor(1).Count == 0 && battle.Life[1] == 8000,
               "Magician of Faith: defender selects during attack, then marked monster dies");
 
-        var noneInBattle = DemoDuel.FromPartialObservation(1, [], Slots(mask), Slots(attacker), 8000,
+        var noneInBattle = Duel.FromPartialObservation(1, [], Slots(mask), Slots(attacker), 8000,
             side0Graveyard: [spell1]);
         noneInBattle.MonsterFaceDown[0, 0] = noneInBattle.DefensePosition[0, 0] = true;
         check(noneInBattle.BeginBattle(out _) && noneInBattle.Attack(0, 0, out _) &&
@@ -99,7 +99,7 @@ internal static class CardSelectionChecks
               noneInBattle.Graveyard(0).SequenceEqual([spell1, mask]),
               "Mask of Darkness: normal battle completion if no trap is eligible");
 
-        var revealed = DemoDuel.FromPartialObservation(0, [], Slots(faith), Slots(), 8000,
+        var revealed = Duel.FromPartialObservation(0, [], Slots(faith), Slots(), 8000,
             side0Graveyard: [spell2]);
         revealed.MonsterFaceDown[0, 0] = true;
         check(revealed.RevealMonsterByEffect(0, 0, out _) &&

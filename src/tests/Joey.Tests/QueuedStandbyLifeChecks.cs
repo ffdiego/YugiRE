@@ -27,7 +27,7 @@ internal static class QueuedStandbyLifeChecks
             int enemy = 1 - side;
             Card?[] own = [spirit, spirit, fairy, fairy, mermaid];
             Card?[] opposing = [spirit, mermaid, marie, null, null];
-            var duel = DemoDuel.FromPartialObservation(side, [],
+            var duel = Duel.FromPartialObservation(side, [],
                 side == 0 ? own : opposing, side == 1 ? own : opposing, 8000,
                 side0Graveyard: side == 0 ? [marie, filler, marie] : [marie],
                 side1Graveyard: side == 1 ? [marie, filler, marie] : [marie],
@@ -66,7 +66,7 @@ internal static class QueuedStandbyLifeChecks
         }
 
         var offerings = new Card(1451, TargetedMonsterSpellRules.OfferingsToTheDoomed, "Offerings", "", 22u << 20);
-        var skip = DemoDuel.FromPartialObservation(0, [offerings], [mermaid, null, null, null, null],
+        var skip = Duel.FromPartialObservation(0, [offerings], [mermaid, null, null, null, null],
             [Monster(24), null, null, null, null], 8000);
         var skipQueue = skip.CreatePrimitiveActionQueue();
         check(skip.TryCaptureCardTarget(0, DuelZone.Hand, 0, out var source) &&
@@ -82,7 +82,7 @@ internal static class QueuedStandbyLifeChecks
         check(!skip.GameOver && skip.Life[0] == 8800 && skip.Hand.Count == 0,
             "Skipped empty-deck draw still permits Cure Mermaid's Standby heal");
 
-        var deckOut = DemoDuel.FromPartialObservation(0, [], [mermaid, null, null, null, null], new Card?[5], 8000);
+        var deckOut = Duel.FromPartialObservation(0, [], [mermaid, null, null, null, null], new Card?[5], 8000);
         var deckOutQueue = deckOut.CreatePrimitiveActionQueue();
         check(deckOut.TryQueueTurnDraw(out _), "Ordinary empty-deck draw is admitted");
         Drain(deckOutQueue);
@@ -91,7 +91,7 @@ internal static class QueuedStandbyLifeChecks
             "Losing on the turn draw prevents Standby healing");
 
         var jam = Monster(RevivalJamRules.ResourceId);
-        var revival = DemoDuel.FromPartialObservation(1, [], [jam, mermaid, null, null, null],
+        var revival = Duel.FromPartialObservation(1, [], [jam, mermaid, null, null, null],
             [Monster(24), null, null, null, null], 8000, side0Deck: [filler]);
         revival.MonsterFaceDown[0, 0] = revival.DefensePosition[0, 0] = true;
         check(revival.BeginBattle(out _) && revival.Attack(0, 0, out _) &&

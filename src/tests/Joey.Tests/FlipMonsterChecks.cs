@@ -7,7 +7,7 @@ internal static class FlipMonsterChecks
             "", (1u << 20) | ((uint)level << 25) | ((uint)(attack / 10) << 9) | (uint)(defense / 10));
     private static Card?[] Slots(Card? first = null, Card? second = null) =>
         [first, second, null, null, null];
-    private static string Snapshot(DemoDuel duel) => string.Join(";", duel.Turn,
+    private static string Snapshot(Duel duel) => string.Join(";", duel.Turn,
         duel.Phase, duel.Winner, duel.IsDraw, duel.PendingFlipTarget,
         string.Join(",", duel.Life),
         string.Join(",", duel.HandFor(0).Select(c => c.Index)),
@@ -19,9 +19,9 @@ internal static class FlipMonsterChecks
     {
         RunLadybug(check);
         RunSkelengel(check);
-        check(FlipEffectRules.Effect(500) == DemoFlipEffect.DestroyMonster &&
-              FlipEffectRules.Effect(590) == DemoFlipEffect.ReplaceHands &&
-              FlipEffectRules.Effect(1163) == DemoFlipEffect.ShuffleAndExcavate &&
+        check(FlipEffectRules.Effect(500) == DuelFlipEffect.DestroyMonster &&
+              FlipEffectRules.Effect(590) == DuelFlipEffect.ReplaceHands &&
+              FlipEffectRules.Effect(1163) == DuelFlipEffect.ShuffleAndExcavate &&
               !FlipEffectRules.Supports(0),
               "FLIP: exact Man-Eater Bug and Morphing Jar resource IDs, not internal indices");
 
@@ -30,7 +30,7 @@ internal static class FlipMonsterChecks
         var enemy = Monster(110, 114, 1300, 1000);
 
         // A face-down set cannot flip on its own summon turn.
-        var flipSummon = DemoDuel.FromPartialObservation(0, [bug], Slots(), Slots(enemy), 8000);
+        var flipSummon = Duel.FromPartialObservation(0, [bug], Slots(), Slots(enemy), 8000);
         check(TurnFixture.SetFromHand(flipSummon, 0, out _) && flipSummon.MonsterFaceDown[0, 0] &&
               flipSummon.DefensePosition[0, 0] && !TurnFixture.ChangePosition(flipSummon, 0, out _) &&
               flipSummon.PendingFlipTarget is null,
@@ -61,13 +61,13 @@ internal static class FlipMonsterChecks
         check(!flipSummon.ResolveFlipTarget(1, 0, out _),
               "FLIP: one target resolves exactly once");
 
-        var self = DemoDuel.FromPartialObservation(0, [bug], Slots(), Slots(), 8000);
+        var self = Duel.FromPartialObservation(0, [bug], Slots(), Slots(), 8000);
         TurnFixture.SetFromHand(self, 0, out _); self.NextTurn(); self.NextTurn();
         check(TurnFixture.ChangePosition(self, 0, out _) && self.ResolveFlipTarget(0, 0, out _) &&
               self.Monsters[0, 0] is null && self.Graveyard(0).Single() == bug,
               "Man-Eater Bug: its mandatory selection may destroy its own monster");
 
-        var defend = DemoDuel.FromPartialObservation(1, [], Slots(bug), Slots(enemy), 8000);
+        var defend = Duel.FromPartialObservation(1, [], Slots(bug), Slots(enemy), 8000);
         defend.MonsterFaceDown[0, 0] = true; defend.DefensePosition[0, 0] = true;
         check(defend.BeginBattle(out _) && defend.Attack(0, 0, out _) &&
               defend.Monsters[0, 0] == bug && !defend.MonsterFaceDown[0, 0] &&
@@ -84,7 +84,7 @@ internal static class FlipMonsterChecks
               "Man-Eater Bug: destroys attacker after damage calculation but still dies by battle");
 
         var third = Monster(111, 115, 900, 800);
-        var continueBattle = DemoDuel.FromPartialObservation(1, [],
+        var continueBattle = Duel.FromPartialObservation(1, [],
             Slots(bug, third), Slots(enemy), 8000);
         continueBattle.MonsterFaceDown[0, 0] = true;
         continueBattle.DefensePosition[0, 0] = true;
@@ -102,14 +102,14 @@ internal static class FlipMonsterChecks
         // after the initial five-card deal. Do not rely on card names or RNG order.
         Card[] deck0 = Enumerable.Range(0, 40).Select(i => Monster(50, 100 + i)).ToArray();
         Card[] deck1 = Enumerable.Range(0, 40).Select(i => Monster(51, 200 + i)).ToArray();
-        var hands = DemoDuel.FromDecks(deck0, deck1, seed: 23);
+        var hands = Duel.FromDecks(deck0, deck1, seed: 23);
         hands.Monsters[0, 0] = jar;
         hands.MonsterFaceDown[0, 0] = true;
         hands.DefensePosition[0, 0] = true;
         var original0 = hands.HandFor(0).Select(c => c.Index).ToHashSet();
         var original1 = hands.HandFor(1).Select(c => c.Index).ToHashSet();
         hands.NextTurn(); hands.NextTurn();
-        List<DemoHandTransfer> transfers = [];
+        List<DuelHandTransfer> transfers = [];
         hands.HandTransferred += transfers.Add;
         check(TurnFixture.ChangePosition(hands, 0, out _) && hands.PendingFlipTarget is null &&
               hands.Monsters[0, 0] == jar &&
@@ -121,13 +121,13 @@ internal static class FlipMonsterChecks
               !hands.GameOver,
               "Morphing Jar: flip summon discards both hands and draws five for each side");
         var expectedTransfers = Enumerable.Range(0, 2)
-            .SelectMany(p => hands.Graveyard(p).Select(c => new DemoHandTransfer(p, 0, c, false)))
+            .SelectMany(p => hands.Graveyard(p).Select(c => new DuelHandTransfer(p, 0, c, false)))
             .Concat(Enumerable.Range(0, 2)
-                .SelectMany(p => hands.HandFor(p).Select((c, i) => new DemoHandTransfer(p, i, c, true))));
+                .SelectMany(p => hands.HandFor(p).Select((c, i) => new DuelHandTransfer(p, i, c, true))));
         check(transfers.SequenceEqual(expectedTransfers),
               "Morphing Jar: transfer events present each discard before any draw, in committed card order");
 
-        var attackedJar = DemoDuel.FromDecks(deck0, deck1, seed: 37);
+        var attackedJar = Duel.FromDecks(deck0, deck1, seed: 37);
         attackedJar.Monsters[0, 0] = jar;
         attackedJar.DefensePosition[0, 0] = true;
         attackedJar.MonsterFaceDown[0, 0] = true;
@@ -145,7 +145,7 @@ internal static class FlipMonsterChecks
         check(eventOrder.Count == 21 && eventOrder.Take(20).All(e => e == "transfer") && eventOrder[^1] == "destroy",
               "Morphing Jar: the last draw cue precedes battle destruction");
 
-        var empty = DemoDuel.FromPartialObservation(0, [jar, third],
+        var empty = Duel.FromPartialObservation(0, [jar, third],
             Slots(jar), Slots(enemy), 8000);
         empty.MonsterFaceDown[0, 0] = true;
         empty.DefensePosition[0, 0] = true;
@@ -156,17 +156,17 @@ internal static class FlipMonsterChecks
               "Morphing Jar: both empty decks end the bounded sandbox in a draw");
 
         var penguin = Monster(601, 604, 750, 500);
-        check(FlipEffectRules.Effect(601) == DemoFlipEffect.ReturnUpToTwo &&
+        check(FlipEffectRules.Effect(601) == DuelFlipEffect.ReturnUpToTwo &&
               FlipEffectRules.Supports(601),
               "Penguin Soldier: the exact Joey resource ID has optional multi-target return");
 
-        var penguinSummon = DemoDuel.FromPartialObservation(0, [penguin],
+        var penguinSummon = Duel.FromPartialObservation(0, [penguin],
             Slots(), Slots(enemy), 8000);
         check(TurnFixture.SetFromHand(penguinSummon, 0, out _),
               "Penguin Soldier: set on opening turn");
         penguinSummon.NextTurn(); penguinSummon.NextTurn();
         check(TurnFixture.ChangePosition(penguinSummon, 0, out _) &&
-              penguinSummon.PendingFlipTarget is { Effect: DemoFlipEffect.ReturnUpToTwo, Owner: 0 } &&
+              penguinSummon.PendingFlipTarget is { Effect: DuelFlipEffect.ReturnUpToTwo, Owner: 0 } &&
               penguinSummon.ResolveFlipTarget(0, 0, out _) &&
               penguinSummon.SelectedFlipTargets.Count == 1 &&
               penguinSummon.FinishFlipTargets(out _) &&
@@ -175,7 +175,7 @@ internal static class FlipMonsterChecks
               penguinSummon.Graveyard(0).Count == 0,
               "Penguin Soldier: Flip Summon may return itself to owner's hand");
 
-        var two = DemoDuel.FromPartialObservation(0, [penguin],
+        var two = Duel.FromPartialObservation(0, [penguin],
             Slots(), Slots(enemy), 8000);
         TurnFixture.SetFromHand(two, 0, out _); two.NextTurn(); two.NextTurn();
         check(TurnFixture.ChangePosition(two, 0, out _) &&
@@ -190,7 +190,7 @@ internal static class FlipMonsterChecks
               two.HandFor(1).Single() == enemy,
               "Penguin Soldier: two distinct targets automatically return to their owners");
 
-        var zero = DemoDuel.FromPartialObservation(0, [penguin],
+        var zero = Duel.FromPartialObservation(0, [penguin],
             Slots(), Slots(enemy), 8000);
         TurnFixture.SetFromHand(zero, 0, out _); zero.NextTurn(); zero.NextTurn();
         check(TurnFixture.ChangePosition(zero, 0, out _) && zero.FinishFlipTargets(out _) &&
@@ -199,7 +199,7 @@ internal static class FlipMonsterChecks
               "Penguin Soldier: optional effect may resolve with zero targets");
 
         // Attack deals damage and determines destruction BEFORE FLIP resolution.
-        var destroyedPenguin = DemoDuel.FromPartialObservation(1, [],
+        var destroyedPenguin = Duel.FromPartialObservation(1, [],
             Slots(penguin), Slots(enemy), 8000);
         destroyedPenguin.MonsterFaceDown[0, 0] = true;
         destroyedPenguin.DefensePosition[0, 0] = true;
@@ -207,7 +207,7 @@ internal static class FlipMonsterChecks
               destroyedPenguin.Attack(0, 0, out _) &&
               destroyedPenguin.IsMarkedForBattleDestruction(0, 0) &&
               destroyedPenguin.Monsters[0, 0] == penguin &&
-              destroyedPenguin.PendingFlipTarget is { Effect: DemoFlipEffect.ReturnUpToTwo } &&
+              destroyedPenguin.PendingFlipTarget is { Effect: DuelFlipEffect.ReturnUpToTwo } &&
               !destroyedPenguin.ResolveFlipTarget(0, 0, out _) &&
               destroyedPenguin.SelectedFlipTargets.Count == 0 &&
               destroyedPenguin.ResolveFlipTarget(1, 0, out _) &&
@@ -219,7 +219,7 @@ internal static class FlipMonsterChecks
               destroyedPenguin.HandFor(1).Single() == enemy,
               "Penguin Soldier: cannot target itself if destroyed by attacking monster");
 
-        var survived = DemoDuel.FromPartialObservation(1, [],
+        var survived = Duel.FromPartialObservation(1, [],
             Slots(penguin), Slots(Monster(125, 126, 400, 200)), 8000);
         survived.MonsterFaceDown[0, 0] = true;
         survived.DefensePosition[0, 0] = true;
@@ -233,18 +233,18 @@ internal static class FlipMonsterChecks
               survived.Life[1] == 7900,
               "Penguin Soldier: when it survives battle it can return itself after 100 battle damage");
 
-        var revealedByEffect = DemoDuel.FromPartialObservation(0, [],
+        var revealedByEffect = Duel.FromPartialObservation(0, [],
             Slots(penguin), Slots(), 8000);
         revealedByEffect.MonsterFaceDown[0, 0] = true;
         revealedByEffect.DefensePosition[0, 0] = true;
         check(revealedByEffect.RevealMonsterByEffect(0, 0, out _) &&
-              revealedByEffect.PendingFlipTarget is { Effect: DemoFlipEffect.ReturnUpToTwo } &&
+              revealedByEffect.PendingFlipTarget is { Effect: DuelFlipEffect.ReturnUpToTwo } &&
               revealedByEffect.DefensePosition[0, 0] &&
               revealedByEffect.FinishFlipTargets(out _) &&
               !revealedByEffect.RevealMonsterByEffect(0, 0, out _),
               "FLIP: external effect reveal triggers once without changing defense position");
 
-        var noEffect = DemoDuel.FromPartialObservation(1, [],
+        var noEffect = Duel.FromPartialObservation(1, [],
             Slots(Monster(1164, 146)), Slots(enemy), 8000);
         noEffect.MonsterFaceDown[0, 0] = true;
         noEffect.DefensePosition[0, 0] = true;
@@ -259,7 +259,7 @@ internal static class FlipMonsterChecks
         var ladybug = Monster(1338, 400, 800, 1200, level: 3);
         var four = Monster(100, 401, 1600);
         var five = Monster(102, 403, level: 5);
-        var summon = DemoDuel.FromPartialObservation(1, [],
+        var summon = Duel.FromPartialObservation(1, [],
             [four, four, four, five, null], Slots(ladybug, four), 8000);
         summon.MonsterFaceDown[1, 0] = summon.DefensePosition[1, 0] = true;
         summon.MonsterFaceDown[0, 2] = summon.DefensePosition[0, 2] = true;
@@ -272,7 +272,7 @@ internal static class FlipMonsterChecks
               summon.PendingFlipTarget is null,
             "Ladybug FLIP Summon: destroys only opposing face-up Level 4 in either position");
 
-        var battle = DemoDuel.FromPartialObservation(1, [],
+        var battle = Duel.FromPartialObservation(1, [],
             Slots(ladybug), Slots(four, five), 8000);
         battle.MonsterFaceDown[0, 0] = battle.DefensePosition[0, 0] = true;
         check(battle.BeginBattle(out _) && battle.Attack(0, 0, out _) &&
@@ -281,7 +281,7 @@ internal static class FlipMonsterChecks
               battle.Monsters[1, 1] == five && battle.Life.SequenceEqual([8000, 8000]),
             "Ladybug: destroys the attacking Level 4 after damage, then leaves by battle once");
 
-        var empty = DemoDuel.FromPartialObservation(0, [], Slots(ladybug), Slots(), 8000);
+        var empty = Duel.FromPartialObservation(0, [], Slots(ladybug), Slots(), 8000);
         empty.MonsterFaceDown[0, 0] = true;
         check(empty.RevealMonsterByEffect(0, 0, out _) &&
               empty.LastMonsterWipe is { TotalDestroyed: 0 } &&
@@ -293,7 +293,7 @@ internal static class FlipMonsterChecks
     {
         var angel = Monster(539, 500, 900, 400, level: 2);
         var attacker = Monster(110, 114, 1300, 1000);
-        var accept = DemoDuel.FromPartialObservation(1, [], Slots(angel), Slots(attacker), 8000,
+        var accept = Duel.FromPartialObservation(1, [], Slots(angel), Slots(attacker), 8000,
             side0Deck: [attacker]);
         accept.MonsterFaceDown[0, 0] = accept.DefensePosition[0, 0] = true;
         check(accept.BeginBattle(out _) && accept.Attack(0, 0, out _) &&
@@ -310,7 +310,7 @@ internal static class FlipMonsterChecks
               !accept.ResolveEffectDecision(id, EffectDecisionAnswer.Accept, out _),
             "Skelengel: accept consumes the decision exactly once, draws for the owner and completes battle");
 
-        var decline = DemoDuel.FromPartialObservation(0, [], Slots(angel), Slots(), 8000,
+        var decline = Duel.FromPartialObservation(0, [], Slots(angel), Slots(), 8000,
             side0Deck: [attacker]);
         decline.MonsterFaceDown[0, 0] = true;
         check(decline.RevealMonsterByEffect(0, 0, out _) &&
@@ -319,14 +319,14 @@ internal static class FlipMonsterChecks
               decline.DeckSnapshot(0).SequenceEqual([attacker]) && decline.Hand.Count == 0,
             "Skelengel: external reveal can be declined without changing the deck");
 
-        var empty = DemoDuel.FromPartialObservation(0, [], Slots(angel), Slots(), 8000);
+        var empty = Duel.FromPartialObservation(0, [], Slots(angel), Slots(), 8000);
         empty.MonsterFaceDown[0, 0] = true;
         check(TurnFixture.ChangePosition(empty, 0, out _) &&
               empty.PendingEffectDecision is null && !empty.GameOver,
             "Skelengel: an empty deck suppresses the optional draw");
 
         var trap = new Card(611, 1425, "Torrential Tribute", "", 21u << 20);
-        var response = DemoDuel.FromPartialObservation(0, [trap], Slots(), Slots(angel), 8000,
+        var response = Duel.FromPartialObservation(0, [trap], Slots(), Slots(angel), 8000,
             side1Deck: [attacker]);
         response.MonsterFaceDown[1, 0] = response.DefensePosition[1, 0] = true;
         check(TurnFixture.SetFromHand(response, 0, out _), "Skelengel: set summon response fixture");

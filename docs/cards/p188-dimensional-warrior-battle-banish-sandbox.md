@@ -17,7 +17,7 @@ contract, **not a dynamic test of Joey the Passion**.
 ## Design
 
 `DimensionalWarriorRules` identifies the effect by resource ID,
-not DAT index. The existing `DemoDuel.FinishDeferredBattle`
+not DAT index. The existing `Duel.FinishDeferredBattle`
 is the single post-damage point across ordinary and face-down
 defender battles. It first verifies **both original Card objects**
 are still present in their respective slots.

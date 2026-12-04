@@ -27,7 +27,7 @@ internal static class QueuedSameNameRecruitmentChecks
             var recruit=Monster(id);
             var strong=Monster(800,2200);
             Card[] deck=[recruit,Monster(24),recruit,Monster(25)];
-            DemoDuel State()=>DemoDuel.FromPartialObservation(1,[],
+            Duel State()=>Duel.FromPartialObservation(1,[],
                 owner==0?Slots(recruit):Slots(strong),owner==1?Slots(recruit):Slots(strong),8000,
                 side0Deck:owner==0?deck:null,side1Deck:owner==1?deck:null,effectShuffleSeed:71);
             var legacy=State();
@@ -54,7 +54,7 @@ internal static class QueuedSameNameRecruitmentChecks
                 !d.TryQueueSameNameRecruitment(request with {},picks,out _)&&
                 !d.TryQueueDeckRecruitment(request,candidates[0].Target,0,out _),
                 "Duplicate, stale and wrong response API reject");
-            int shuffles=0;var summons=new List<DemoSpecialSummon>();
+            int shuffles=0;var summons=new List<DuelSpecialSummon>();
             d.DeckShuffled+=_=>shuffles++;d.MonsterSpecialSummoned+=summons.Add;
             check(d.UsesQueuedFieldSelection(request)&&!d.TrySubmitQueuedFieldSelection(request,[candidates[0].Target,candidates[0].Target],false,out _),
                 "Field producer rejects duplicate batch occurrence");
@@ -86,7 +86,7 @@ internal static class QueuedSameNameRecruitmentChecks
         foreach(bool decline in new[]{false,true})
         {
             var vermin=Monster(1307);
-            var d=DemoDuel.FromPartialObservation(owner,[],owner==0?Slots(vermin):Slots(),
+            var d=Duel.FromPartialObservation(owner,[],owner==0?Slots(vermin):Slots(),
                 owner==1?Slots(vermin):Slots(),8000,
                 side0Deck:owner==0?[vermin,Monster(24),vermin]:null,
                 side1Deck:owner==1?[vermin,Monster(24),vermin]:null);
@@ -112,7 +112,7 @@ internal static class QueuedSameNameRecruitmentChecks
 
         foreach(int side in new[]{0,1})
         {
-            var d=DemoDuel.FromPartialObservation(side,[],side==0?Slots(Monster(1307)):Slots(),
+            var d=Duel.FromPartialObservation(side,[],side==0?Slots(Monster(1307)):Slots(),
                 side==1?Slots(Monster(1307)):Slots(),8000,
                 side0Deck:side==0?[Monster(1307)]:null,side1Deck:side==1?[Monster(1307)]:null);
             d.MonsterFaceDown[side,0]=d.DefensePosition[side,0]=true;
@@ -127,7 +127,7 @@ internal static class QueuedSameNameRecruitmentChecks
                 "CPU uses same queued field producer and fixed position");
         }
 
-        var suppressed=DemoDuel.FromPartialObservation(0,[],Slots(Monster(1307)),Slots(),8000,
+        var suppressed=Duel.FromPartialObservation(0,[],Slots(Monster(1307)),Slots(),8000,
             side0Deck:[Monster(1307)]);
         suppressed.MonsterFaceDown[0,0]=suppressed.DefensePosition[0,0]=true;
         var sq=suppressed.CreatePrimitiveActionQueue();suppressed.TryQueueChangePosition(0,out _);Drain(sq);
@@ -140,7 +140,7 @@ internal static class QueuedSameNameRecruitmentChecks
             !sq.Trace.Any(x=>x.Entry.Command is SpecialSummonCommand or ShuffleDeckCommand),
             "Royal Command suppresses pending Bubonic without shuffle");
 
-        var attacked=DemoDuel.FromPartialObservation(1,[],Slots(Monster(1307)),Slots(Monster(800,2200)),8000,
+        var attacked=Duel.FromPartialObservation(1,[],Slots(Monster(1307)),Slots(Monster(800,2200)),8000,
             side0Deck:[Monster(1307)]);
         attacked.MonsterFaceDown[0,0]=attacked.DefensePosition[0,0]=true;
         check(attacked.BeginBattle(out _)&&attacked.Attack(0,0,out _)&&

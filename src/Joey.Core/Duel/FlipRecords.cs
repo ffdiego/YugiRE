@@ -1,6 +1,6 @@
 namespace Joey.Core;
 
-public sealed record DemoSelectedMonster(int Player, int Zone, Card Card);
+public sealed record DuelSelectedMonster(int Player, int Zone, Card Card);
 
     
 /// <summary>
@@ -8,6 +8,6 @@ public sealed record DemoSelectedMonster(int Player, int Zone, Card Card);
 /// Excavate is not drawing, so deck exhaustion here does not automatically lose LP.
 /// Extra Deck, tokens and control changes are not modeled.
 /// </summary>
-public sealed record DemoExcavationResult(
+public sealed record DuelExcavationResult(
     int Player, int ReturnedToDeck, int Excavated, int MonstersFound,
     int SpecialSummoned, int SentToGraveyard, bool DeckExhausted);

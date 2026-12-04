@@ -24,7 +24,7 @@ cartas seguem seus textos históricos; a execução no jogo original ainda
 
 A classe `DeckFlowRules` fornece primitivas de transferência ordenada.
 É um helper reutilizável para outros efeitos de compra e descarte, **não**
-um agendador de chains. `DemoDuel.TriggerFlip` o chama no Flip Summon,
+um agendador de chains. `Duel.TriggerFlip` o chama no Flip Summon,
 na revelação por ataque ou em um efeito que vira a carta face-up.
 
 - `SendTopToGraveyard`: retira até cinco ocorrências da fila do
@@ -36,7 +36,7 @@ na revelação por ataque ou em um efeito que vira a carta face-up.
   DAT **22 (Spell)** para o GY preservando a ordem da compra. Trap=21
   não é descartada; magias que já estavam na mão, inclusive de identidade
   igual, também não.
-- `DemoDuel.LastDeckFlow` registra recurso, controlador, lado afetado,
+- `Duel.LastDeckFlow` registra recurso, controlador, lado afetado,
   quantidade solicitada, movida, retida na mão, enviada ao GY,
   magias descartadas e falha de compra. Não é um trace nativo.
 

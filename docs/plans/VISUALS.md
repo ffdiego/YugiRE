@@ -178,7 +178,7 @@ renderer aplica o hotspot do manifesto com a mesma escala do ponteiro.
 
 `NativeSelectionWindow` modela cinco slots, scroll, entrada e saída. A seleção estável `0043B280` é Partial no duelo, com fundo do manifesto, variante por total>5 e slots de 64 px. O Core valida opções e materiais. As transições, os controles de scroll e os ícones continuam provisórios, com `--legacy-selection` disponível para comparação. Os roteiros 01 e 13 foram concluídos, e V01 confirmou a tabela C em runtime. As duas rotinas de fusão têm clocks e composição próprios. `004877F0` fica em revisão isolada, com flag de liberação controlada na revisão. [Contrato](../../docs/research/native-selection-window-fusion-2026-11-22.md)
 
-A reconciliação de #143 usa o snapshot imutável `DemoSpecialSummon.FusionMaterials` entregue em #179. A fusão geral `004524F0` desenha sobre o tabuleiro com recursos do DAT e é Partial. No caminho enfileirado, sua apresentação e a invocação especial ocupam o gate do comando de invocação. O resultado fica oculto no campo e no hover durante a primeira etapa. As fases logicamente posteriores aguardam liberação do mesmo comando. A variante sem fila usa a sequência de apresentação existente. A composição intermediária, o pass `+AC`, o epílogo e a associação de áudio seguem pendentes de validação. Falta também a comparação gráfica pareada.
+A reconciliação de #143 usa o snapshot imutável `DuelSpecialSummon.FusionMaterials` entregue em #179. A fusão geral `004524F0` desenha sobre o tabuleiro com recursos do DAT e é Partial. No caminho enfileirado, sua apresentação e a invocação especial ocupam o gate do comando de invocação. O resultado fica oculto no campo e no hover durante a primeira etapa. As fases logicamente posteriores aguardam liberação do mesmo comando. A variante sem fila usa a sequência de apresentação existente. A composição intermediária, o pass `+AC`, o epílogo e a associação de áudio seguem pendentes de validação. Falta também a comparação gráfica pareada.
 
 V11/V14 (27/11/2026). No laboratório gráfico com DAT real, a seleção de cemitério para o recurso 1008 abriu `list_grave0.bmp` com uma opção elegível. O clique na miniatura resolveu a escolha e o recurso 81 apareceu no campo. O canvas F12 da lista contém 19.933 pixels RGB `00FF00`. O assembly da Draw estável em `0043B47E` chama o slot virtual `+4C` do destino. A vtable candidata `005DC6EC` aponta esse slot para `0041AB40`, que escolhe entre `+08` e `+28` pelo resultado de `+40` da superfície de origem. Falta demonstrar o receptor ativo e a origem da cor-chave antes de modificar a composição. Capturas privadas `yugire-20261127-050448-500` e `yugire-20261127-050531-688`.
 
@@ -751,7 +751,7 @@ V29.6 (30/11/2026): todas as mensagens. `NativeHelpResources.ResolveAll` resolve
 exigindo que a linha N do manifesto seja `helpNN+1_?.yga`. `NativeHelpKey` nomeia cada chave pelo
 comentário Shift-JIS do manifesto (decodificado em cp932) e pela imagem inglesa; a chave 4 é
 `help05_e.yga`, "Activation conditions have not been met.". O Core expõe motivos de recusa
-(`DemoDuel.Refusal`, `RefusalReason`) a partir do mesmo estado das regras; o App só mapeia motivo →
+(`Duel.Refusal`, `RefusalReason`) a partir do mesmo estado das regras; o App só mapeia motivo →
 chave. Um clique que não inicia nada (mão sem ação, carta setada sem comando nem seleção, monstro
 próprio sem mudança de posição ou ataque) guarda a ocorrência; o aviso fica enquanto o ponteiro está
 nela e o motivo persiste. A altura (38) é validada para todas; a largura varia por mensagem.

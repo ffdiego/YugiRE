@@ -1,7 +1,7 @@
 namespace Joey.Core;
 
 /// <summary>Joey 0055C140, shared UI/deck MT generator with legacy 0055C0E0 seeding.
-/// Separate from NativeRng (CRT). Does not connect itself to DemoDuel or the UI.</summary>
+/// Separate from NativeRng (CRT). Does not connect itself to Duel or the UI.</summary>
 public sealed class NativeDeckRng
 {
     private readonly uint[] state = new uint[624];

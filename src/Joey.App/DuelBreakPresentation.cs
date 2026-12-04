@@ -27,11 +27,11 @@ static partial class Game
         }
     }
 
-    static BreakDestruction? TryCreateLiveBreak(DemoMonsterDestruction monster) =>
+    static BreakDestruction? TryCreateLiveBreak(DuelMonsterDestruction monster) =>
         TryCreateLiveBreak(monster.Cause, monster.Card,
             NativeLiveBreak.MonsterTarget(monster.Player,monster.Zone,monster.FaceDown,monster.Defense));
 
-    static BreakDestruction? TryCreateLiveBreak(DemoSpellTrapDestruction removal) =>
+    static BreakDestruction? TryCreateLiveBreak(DuelSpellTrapDestruction removal) =>
         TryCreateLiveBreak(removal.Cause, removal.Card, NativeLiveBreak.FieldTarget(removal.Player,
             removal.Zone == SpellTrapTargetRules.FieldZone ? 10 : 5 + removal.Zone, removal.FaceDown));
 

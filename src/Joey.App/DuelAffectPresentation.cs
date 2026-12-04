@@ -68,8 +68,8 @@ static partial class Game
             foreach(var relation in duel.AffectRelations(current))
             {
                 int selector=relation.Kind switch {
-                    DemoAffectKind.Equipment=>1,DemoAffectKind.Field=>3,
-                    DemoAffectKind.Restriction=>4,DemoAffectKind.Power=>5,_=>0 };
+                    DuelAffectKind.Equipment=>1,DuelAffectKind.Field=>3,
+                    DuelAffectKind.Restriction=>4,DuelAffectKind.Power=>5,_=>0 };
                 if(selector==0)continue;
                 var center=DuelCardLayout.Center(relation.Target.Zone switch {
                     DuelZone.Monster=>DuelCardZone.Monster,DuelZone.SpellTrap=>DuelCardZone.Spell,

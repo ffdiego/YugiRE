@@ -21,7 +21,7 @@ e a base Konami TCG, que não garantem o mesmo timing do EXE histórico:
 
 ## Decisão / resolução
 
-- Reusa `DemoAttackDeclaration`, `PendingAttackResponse`,
+- Reusa `DuelAttackDeclaration`, `PendingAttackResponse`,
   `ActivateAttackTrap` e `PassAttackResponse` de Mirror Force.
   A janela nasce na declaração de ataque, **antes** de dano e FLIP.
   Somente Trap previamente Set por turno anterior e pertencente ao

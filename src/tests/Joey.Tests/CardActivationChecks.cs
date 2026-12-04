@@ -23,9 +23,9 @@ internal static class CardActivationChecks
     }
 
     // P1 Sets the trap, both players pass a turn, P1 may then activate it.
-    private static DemoDuel SetAndWait(ushort trap, Card?[] own, Card?[] enemy, out bool sameTurnRefused)
+    private static Duel SetAndWait(ushort trap, Card?[] own, Card?[] enemy, out bool sameTurnRefused)
     {
-        var duel = DemoDuel.FromPartialObservation(0, [Trap(trap)], own, enemy, 8000,
+        var duel = Duel.FromPartialObservation(0, [Trap(trap)], own, enemy, 8000,
             side0Deck: [Monster(30), Monster(31)], side1Deck: [Monster(32), Monster(33)]);
         if (!TurnFixture.SetFromHand(duel, 0, out _)) throw new InvalidOperationException("Set failed.");
         sameTurnRefused = !duel.TryQueueActivation(0, fromSet: true, out _, ActionOrigin.Test);
@@ -34,7 +34,7 @@ internal static class CardActivationChecks
         return duel;
     }
 
-    private static DuelCommand[] Activate(DemoDuel duel, Action<bool, string> check, string name)
+    private static DuelCommand[] Activate(Duel duel, Action<bool, string> check, string name)
     {
         int baseline = duel.Actions.Trace.Count;
         check(duel.CanQueueFixedSpellActivation(DuelZone.SpellTrap, 0) &&
@@ -77,9 +77,9 @@ internal static class CardActivationChecks
         // A Main Phase activation is the first chain link: the opponent is asked
         // "<card> is activated. Chain another card?", links resolve last first, and the
         // activated card goes to the Graveyard after its own resolution.
-        var main = DemoDuel.FromPartialObservation(0, [], Slots(Monster(24)), Slots(), 8000,
+        var main = Duel.FromPartialObservation(0, [], Slots(Monster(24)), Slots(), 8000,
             side0Deck: [Monster(30), Monster(31)], side1Deck: [Monster(32), Monster(33)],
-            checkpoint: new DuelCheckpoint(3, DemoPhase.Main, Side0SetSpells: Slots(Trap(Draw)),
+            checkpoint: new DuelCheckpoint(3, DuelPhase.Main, Side0SetSpells: Slots(Trap(Draw)),
                 Side1SetSpells: Slots(Trap(Positions))));
         int mainHand = main.Hand.Count;
         check(main.TryQueueActivation(0, fromSet: true, out _, ActionOrigin.Test), "C06 main chain: Set card activates");
@@ -105,9 +105,9 @@ internal static class CardActivationChecks
         // OnActivation steps: Mystical Space Typhoon picks its target when activated,
         // before the chain question. The opponent chains that very Trap, which resolves
         // first and leaves; the Typhoon then finds no target and destroys nothing.
-        var typhoon = DemoDuel.FromPartialObservation(0, [new(Typhoon, Typhoon, "Quick", "", (22u << 20) | (5u << 17))],
+        var typhoon = Duel.FromPartialObservation(0, [new(Typhoon, Typhoon, "Quick", "", (22u << 20) | (5u << 17))],
             Slots(Monster(24)), Slots(), 8000, side0Deck: [Monster(30)], side1Deck: [Monster(32)],
-            checkpoint: new DuelCheckpoint(3, DemoPhase.Main, Side1SetSpells: Slots(Trap(Positions))));
+            checkpoint: new DuelCheckpoint(3, DuelPhase.Main, Side1SetSpells: Slots(Trap(Positions))));
         check(typhoon.TryQueueActivation(0, fromSet: false, out _, ActionOrigin.Test), "C06 OnActivation: Typhoon activates");
         bool targetFirst = false, askedAfter = false;
         for (int tick = 0; tick < 200 && (typhoon.Actions.IsBusy || typhoon.PendingCardChoice is not null); tick++)
@@ -130,7 +130,7 @@ internal static class CardActivationChecks
 
         // Ignition: a face-up monster starts its own effect in its Main Phase; the
         // Tribute cost is paid on activation and the monster stays on the field.
-        var archer = DemoDuel.FromPartialObservation(0, [], Slots(Monster(Archer), Monster(24), Monster(25)), Slots(), 8000,
+        var archer = Duel.FromPartialObservation(0, [], Slots(Monster(Archer), Monster(24), Monster(25)), Slots(), 8000,
             side0Deck: [Monster(30)], side1Deck: [Monster(32)]);
         check(archer.CanQueueMonsterEffect(0) && !archer.CanQueueMonsterEffect(1) &&
               archer.TryQueueMonsterEffect(0, out _, ActionOrigin.Test), "C06 ignition: the monster effect is admitted");
@@ -144,7 +144,7 @@ internal static class CardActivationChecks
               archer.Actions.Fault is null, "C06 ignition: two Tributes paid, the effect resolves, the monster stays");
 
         // Once per turn, and a monster marked for destruction at the end of the turn.
-        var karate = DemoDuel.FromPartialObservation(0, [], Slots(Monster(1112), Monster(24)), Slots(), 8000,
+        var karate = Duel.FromPartialObservation(0, [], Slots(Monster(1112), Monster(24)), Slots(), 8000,
             side0Deck: [Monster(30)], side1Deck: [Monster(32)]);
         check(karate.TryQueueMonsterEffect(0, out _, ActionOrigin.Test), "C06 once per turn: first use admitted");
         for (int tick = 0; tick < 200 && karate.Actions.IsBusy; tick++) karate.Actions.Tick();
@@ -160,9 +160,9 @@ internal static class CardActivationChecks
 
         // A Continuous Trap stays face-up after it resolves; Skull Lair may use its effect again.
         var lairCard = new Card(1532, 1532, "Skull Lair", "", (21u << 20) | (4u << 17));
-        var lair = DemoDuel.FromPartialObservation(0, [], Slots(), Slots(Monster(24), Monster(25)), 8000,
+        var lair = Duel.FromPartialObservation(0, [], Slots(), Slots(Monster(24), Monster(25)), 8000,
             side0Graveyard: [.. Enumerable.Range(0, 8).Select(_ => Monster(30))], side0Deck: [Monster(30)], side1Deck: [Monster(32)],
-            checkpoint: new DuelCheckpoint(3, DemoPhase.Main, Side0SetSpells: Slots(lairCard)));
+            checkpoint: new DuelCheckpoint(3, DuelPhase.Main, Side0SetSpells: Slots(lairCard)));
         void RunLair()
         {
             for (int tick = 0; tick < 400 && (lair.Actions.IsBusy || lair.PendingCardChoice is not null ||
@@ -186,7 +186,7 @@ internal static class CardActivationChecks
               lair.Actions.Fault is null, "C06 continuous: the second use resolves; the Trap is still on the field");
 
         // Standby Phase: face-up field cards and the active player's Graveyard act after the turn draw.
-        var standby = DemoDuel.FromPartialObservation(0, [], Slots(Monster(1441), Monster(1437)), Slots(Monster(1441)), 8000,
+        var standby = Duel.FromPartialObservation(0, [], Slots(Monster(1441), Monster(1437)), Slots(Monster(1441)), 8000,
             side0Graveyard: [Monster(1446)], side0Deck: [Monster(30)], side1Deck: [Monster(32)]);
         standby.DefensePosition[0, 1] = true;
         check(standby.TryQueueTurnDraw(out _, ActionOrigin.Test), "C06 Standby: turn draw admitted");
@@ -195,7 +195,7 @@ internal static class CardActivationChecks
             "C06 Standby: own face-up healer and Graveyard card act; a wrong position and the opponent's card do not");
 
         // Field rules come from face-up sources: Jinzo stops Traps and switches off Royal Command.
-        var rules = DemoDuel.FromPartialObservation(0, [], Slots(Monster(751)), Slots(), 8000,
+        var rules = Duel.FromPartialObservation(0, [], Slots(Monster(751)), Slots(), 8000,
             side0Deck: [Monster(30)], side1Deck: [Monster(32)]);
         rules.Spells[1, 0] = new Card(1530, 1530, "Royal Command", "", (21u << 20) | (4u << 17));
         check(rules.ActiveFieldRules() is { Count: 2 } jinzoRules && jinzoRules.All(rule => rule.Card.Id == 751 &&
@@ -206,9 +206,9 @@ internal static class CardActivationChecks
             "C06 field rules: with Jinzo face-down the rules end and Royal Command applies");
 
         // A face-up card may forbid attacks: Messenger of Peace stops monsters with 1500 ATK or more.
-        var peace = DemoDuel.FromPartialObservation(0, [new Card(1131, 1131, "Messenger", "", (22u << 20) | (4u << 17))],
+        var peace = Duel.FromPartialObservation(0, [new Card(1131, 1131, "Messenger", "", (22u << 20) | (4u << 17))],
             Slots(Monster(30, 1500), Monster(31, 1000)), Slots(), 8000, side0Deck: [Monster(30)], side1Deck: [Monster(32)],
-            checkpoint: new DuelCheckpoint(3, DemoPhase.Main, DrawTaken: true));
+            checkpoint: new DuelCheckpoint(3, DuelPhase.Main, DrawTaken: true));
         check(peace.TryQueueActivation(0, fromSet: false, out _, ActionOrigin.Test), "C06 attack restriction: Messenger activates");
         for (int tick = 0; tick < 200 && peace.Actions.IsBusy; tick++) peace.Actions.Tick();
         check(peace.TryQueueBattlePhaseChange(true, out _, ActionOrigin.Test), "C06 attack restriction: Battle Phase");
@@ -217,7 +217,7 @@ internal static class CardActivationChecks
             "C06 attack restriction: the face-up card forbids only the matching attacker");
 
         // A face-up card reacts to a duel event: Fire Princess burns when its controller gains LP.
-        var princess = DemoDuel.FromPartialObservation(0, [new Card(1315, 1315, "Rain of Mercy", "", 22u << 20)],
+        var princess = Duel.FromPartialObservation(0, [new Card(1315, 1315, "Rain of Mercy", "", 22u << 20)],
             Slots(Monster(1434)), Slots(), 8000, side0Deck: [Monster(30)], side1Deck: [Monster(32)]);
         check(princess.TryQueueActivation(0, fromSet: false, out _, ActionOrigin.Test), "C06 event hook: heal spell activates");
         for (int tick = 0; tick < 200 && princess.Actions.IsBusy; tick++) princess.Actions.Tick();
@@ -226,9 +226,9 @@ internal static class CardActivationChecks
 
         // Negation: a Counter Trap answers the Spell's link (its single monster target
         // was recorded on activation); the Spell is destroyed and does not resolve.
-        var counter = DemoDuel.FromPartialObservation(0, [new(Offerings, Offerings, "Quick", "", (22u << 20) | (5u << 17))],
+        var counter = Duel.FromPartialObservation(0, [new(Offerings, Offerings, "Quick", "", (22u << 20) | (5u << 17))],
             Slots(Monster(24)), Slots(Monster(25)), 8000, side0Deck: [Monster(30)], side1Deck: [Monster(32)],
-            checkpoint: new DuelCheckpoint(3, DemoPhase.Main,
+            checkpoint: new DuelCheckpoint(3, DuelPhase.Main,
                 Side1SetSpells: Slots(new Card(CounterTrap, CounterTrap, "Counter", "", (21u << 20) | (1u << 17)))));
         check(counter.TryQueueActivation(0, fromSet: false, out _, ActionOrigin.Test), "C06 negation: the Spell activates");
         bool offered = false;
@@ -252,7 +252,7 @@ internal static class CardActivationChecks
     }
 
     // Run the queue, answering every "activate a card?" decision with the given answer.
-    private static int RunAnswering(DemoDuel duel, EffectDecisionAnswer answer)
+    private static int RunAnswering(Duel duel, EffectDecisionAnswer answer)
     {
         int asked = 0;
         for (int tick = 0; tick < 200 && duel.Actions.IsBusy; tick++)
@@ -278,8 +278,8 @@ internal static class CardActivationChecks
 
         // Native window: one question per player listing every candidate; the
         // player picks which Set card to activate (never the engine).
-        var pair = DemoDuel.FromPartialObservation(1, [], Slots(), Slots(Monster(40, 1000)), 8000,
-            checkpoint: new DuelCheckpoint(2, DemoPhase.Battle, Side0SetSpells: Slots(Trap(HealOnDamage), Trap(HealOnDamage))));
+        var pair = Duel.FromPartialObservation(1, [], Slots(), Slots(Monster(40, 1000)), 8000,
+            checkpoint: new DuelCheckpoint(2, DuelPhase.Battle, Side0SetSpells: Slots(Trap(HealOnDamage), Trap(HealOnDamage))));
         pair.TryQueueAttack(0, -1, out _, ActionOrigin.Test);
         PendingEffectDecision? first = null;
         bool foreignRefused = false, picked = false;
@@ -306,8 +306,8 @@ internal static class CardActivationChecks
         // then the controller are asked "<card> is activated. Chain another card?".
         // Links stay face-up on the field; they resolve last first, each card going
         // to the Graveyard after its own resolution.
-        var chained = DemoDuel.FromPartialObservation(1, [], Slots(), Slots(Monster(40, 1000)), 8000,
-            checkpoint: new DuelCheckpoint(2, DemoPhase.Battle, Side0SetSpells: Slots(Trap(HealOnDamage), Trap(HealOnDamage))));
+        var chained = Duel.FromPartialObservation(1, [], Slots(), Slots(Monster(40, 1000)), 8000,
+            checkpoint: new DuelCheckpoint(2, DuelPhase.Battle, Side0SetSpells: Slots(Trap(HealOnDamage), Trap(HealOnDamage))));
         chained.TryQueueAttack(0, -1, out _, ActionOrigin.Test);
         var questions = new List<PendingEffectDecision>();
         bool bothFaceUp = false;
@@ -339,8 +339,8 @@ internal static class CardActivationChecks
 
         // A Quick-Play Spell (data subtype 5) in the attacker's hand answers its own
         // direct damage: it is placed face-up as the link, then paid after resolving.
-        var quick = DemoDuel.FromPartialObservation(1, [new(QuickHeal, QuickHeal, "Quick", "", (22u << 20) | (5u << 17))],
-            Slots(), Slots(Monster(40, 1000)), 8000, checkpoint: new DuelCheckpoint(2, DemoPhase.Battle));
+        var quick = Duel.FromPartialObservation(1, [new(QuickHeal, QuickHeal, "Quick", "", (22u << 20) | (5u << 17))],
+            Slots(), Slots(Monster(40, 1000)), 8000, checkpoint: new DuelCheckpoint(2, DuelPhase.Battle));
         quick.TryQueueAttack(0, -1, out _, ActionOrigin.Test);
         bool placed = false;
         int quickAsked = 0;
@@ -363,9 +363,9 @@ internal static class CardActivationChecks
         check(RunAnswering(declined, EffectDecisionAnswer.Decline) == 1 && declined.Life[0] == 7000 &&
               declined.Spells[0, 0] is not null, "A10 event response: declining keeps the Trap Set");
 
-        var burn = DemoDuel.FromPartialObservation(1, [], Slots(), Slots(Monster(40, 1000)), 8000,
+        var burn = Duel.FromPartialObservation(1, [], Slots(), Slots(Monster(40, 1000)), 8000,
             side0Graveyard: [Trap(BurnOnDamage)],
-            checkpoint: new DuelCheckpoint(2, DemoPhase.Battle, Side0SetSpells: Slots(Trap(BurnOnDamage))));
+            checkpoint: new DuelCheckpoint(2, DuelPhase.Battle, Side0SetSpells: Slots(Trap(BurnOnDamage))));
         burn.TryQueueAttack(0, -1, out _, ActionOrigin.Test);
         RunAnswering(burn, EffectDecisionAnswer.Accept);
         check(burn.Life[1] == 8000 - 700 - 300, "A10 event response: additional copies in the Graveyard add to the effect");
@@ -384,10 +384,10 @@ internal static class CardActivationChecks
         CheckZoneOrderSteps(check);
     }
 
-    private static DemoDuel FlipSummon(ushort flip, Card?[] opponent, Card[] hand0, Card[] deck0, Card[] deck1)
+    private static Duel FlipSummon(ushort flip, Card?[] opponent, Card[] hand0, Card[] deck0, Card[] deck1)
     {
-        var duel = DemoDuel.FromPartialObservation(0, hand0, Slots(Monster(flip)), opponent, 8000,
-            side0Deck: deck0, side1Deck: deck1, checkpoint: new DuelCheckpoint(3, DemoPhase.Main));
+        var duel = Duel.FromPartialObservation(0, hand0, Slots(Monster(flip)), opponent, 8000,
+            side0Deck: deck0, side1Deck: deck1, checkpoint: new DuelCheckpoint(3, DuelPhase.Main));
         duel.MonsterFaceDown[0, 0] = duel.DefensePosition[0, 0] = true;
         if (!duel.TryQueueChangePosition(0, out _, ActionOrigin.Test)) throw new InvalidOperationException("Flip refused.");
         RunAnswering(duel, EffectDecisionAnswer.Decline);
@@ -414,8 +414,8 @@ internal static class CardActivationChecks
     // OnFlip by attack (A10): damage first, then the FLIP choice, then the battle removal finishes.
     private static void CheckBattleFlip(Action<bool, string> check)
     {
-        var duel = DemoDuel.FromPartialObservation(0, [], Slots(Monster(40, 1500)), Slots(Monster(500, 450)), 8000,
-            side0Deck: [Monster(30)], side1Deck: [Monster(31)], checkpoint: new DuelCheckpoint(3, DemoPhase.Battle));
+        var duel = Duel.FromPartialObservation(0, [], Slots(Monster(40, 1500)), Slots(Monster(500, 450)), 8000,
+            side0Deck: [Monster(30)], side1Deck: [Monster(31)], checkpoint: new DuelCheckpoint(3, DuelPhase.Battle));
         duel.MonsterFaceDown[1, 0] = duel.DefensePosition[1, 0] = true;
         check(duel.TryQueueAttack(0, 0, out _, ActionOrigin.Test), "A10 battle FLIP: attack admitted");
         Drain(duel.Actions);
@@ -433,9 +433,9 @@ internal static class CardActivationChecks
     {
         foreach (bool accept in new[] { true, false })
         {
-            var duel = DemoDuel.FromPartialObservation(0, [], Slots(Monster(40, 2000)), Slots(Monster(1405, 500)), 8000,
+            var duel = Duel.FromPartialObservation(0, [], Slots(Monster(40, 2000)), Slots(Monster(1405, 500)), 8000,
                 side0Deck: [Monster(30)], side1Deck: [Monster(31), Monster(32)],
-                checkpoint: new DuelCheckpoint(3, DemoPhase.Battle));
+                checkpoint: new DuelCheckpoint(3, DuelPhase.Battle));
             check(duel.TryQueueAttack(0, 0, out _, ActionOrigin.Test), "A10 LP offer: attack admitted");
             int asked = 0;
             for (int tick = 0; tick < 200 && duel.Actions.IsBusy; tick++)
@@ -463,9 +463,9 @@ internal static class CardActivationChecks
         const ushort searcher = 1122, ritualSpell = 672;
         foreach (bool accept in new[] { true, false })
         {
-            var duel = DemoDuel.FromPartialObservation(0, [Monster(searcher)], Slots(), Slots(), 8000,
+            var duel = Duel.FromPartialObservation(0, [Monster(searcher)], Slots(), Slots(), 8000,
                 side0Deck: [Monster(30), new Card(ritualSpell, ritualSpell, "Ritual", "", 22u << 20), Monster(31)],
-                checkpoint: new DuelCheckpoint(3, DemoPhase.Main));
+                checkpoint: new DuelCheckpoint(3, DuelPhase.Main));
             check(duel.TryQueueNormalPlacement(0, 0, faceDown: false, out _, origin: ActionOrigin.Test),
                 "A10 summon trigger: summon admitted");
             Drain(duel.Actions);
@@ -486,8 +486,8 @@ internal static class CardActivationChecks
         const ushort backup = 1147, lair = 1532;
         // Catalog kinds: 1, 40, 73 are Normal; 427 is Effect.
         Card[] graveyard = [Monster(1, 800), Monster(40, 1400), Monster(73, 1300), Monster(427, 300), Monster(25, 1700)];
-        DemoDuel Fixture(ushort trap, Card?[] enemy) => DemoDuel.FromPartialObservation(0, [], Slots(), enemy, 8000,
-            side0Graveyard: graveyard, checkpoint: new DuelCheckpoint(3, DemoPhase.Main, Side0SetSpells: Slots(Trap(trap))));
+        Duel Fixture(ushort trap, Card?[] enemy) => Duel.FromPartialObservation(0, [], Slots(), enemy, 8000,
+            side0Graveyard: graveyard, checkpoint: new DuelCheckpoint(3, DuelPhase.Main, Side0SetSpells: Slots(Trap(trap))));
 
         var soldier = Fixture(backup, Slots());
         check(soldier.TryQueueActivation(0, fromSet: true, out _, ActionOrigin.Test), "A10 zone choice: Graveyard pick activates");
@@ -521,11 +521,11 @@ internal static class CardActivationChecks
     // dlg 0xFB / 0x110: before the opponent ends their turn or Battle Phase, the other player is asked.
     private static void CheckPhaseChangeOffers(Action<bool, string> check)
     {
-        DemoDuel Fixture(DemoPhase phase) => DemoDuel.FromPartialObservation(1, [], Slots(), Slots(Monster(40)), 8000,
+        Duel Fixture(DuelPhase phase) => Duel.FromPartialObservation(1, [], Slots(), Slots(Monster(40)), 8000,
             side0Deck: [Monster(30)], side1Deck: [Monster(31)],
             checkpoint: new DuelCheckpoint(2, phase, Side0SetSpells: Slots(Trap(Draw))));
 
-        var endTurn = Fixture(DemoPhase.Main);
+        var endTurn = Fixture(DuelPhase.Main);
         int hand = endTurn.HandFor(0).Count;
         bool drewBeforeTurnChanged = false;
         check(endTurn.TryQueueEndTurn(out _, ActionOrigin.Test), "A10 phase offer: end of turn admitted");
@@ -541,9 +541,9 @@ internal static class CardActivationChecks
         }
         check(drewBeforeTurnChanged && endTurn.Turn == 3, "A10 phase offer: the effect runs, then the turn ends");
 
-        var battle = Fixture(DemoPhase.Battle);
+        var battle = Fixture(DuelPhase.Battle);
         check(battle.TryQueueBattlePhaseChange(false, out _, ActionOrigin.Test) &&
-              RunAnswering(battle, EffectDecisionAnswer.Decline) == 1 && battle.Phase != DemoPhase.Battle &&
+              RunAnswering(battle, EffectDecisionAnswer.Decline) == 1 && battle.Phase != DuelPhase.Battle &&
               battle.Spells[0, 0] is not null,
             "A10 phase offer: asked before the opponent's Battle Phase ends; declining keeps the Trap Set");
     }
@@ -563,23 +563,23 @@ internal static class CardActivationChecks
 
     private static void CheckNormalTrapOnEvent(Action<bool, string> check)
     {
-        var opponentTurn = DemoDuel.FromPartialObservation(1, [Monster(42)], Slots(), Slots(), 8000,
-            side0Deck: [Monster(30)], checkpoint: new DuelCheckpoint(2, DemoPhase.Main, Side0SetSpells: Slots(Trap(Draw))));
+        var opponentTurn = Duel.FromPartialObservation(1, [Monster(42)], Slots(), Slots(), 8000,
+            side0Deck: [Monster(30)], checkpoint: new DuelCheckpoint(2, DuelPhase.Main, Side0SetSpells: Slots(Trap(Draw))));
         int hand = opponentTurn.HandFor(0).Count;
         check(opponentTurn.TryQueueNormalPlacement(0, 0, faceDown: false, out _, origin: ActionOrigin.Test) &&
               RunAnswering(opponentTurn, EffectDecisionAnswer.Accept) == 1 &&
               opponentTurn.HandFor(0).Count == hand + 1 && opponentTurn.Graveyard(0).Single().Id == Draw,
             "A10 Normal Trap on event: offered in the opponent's turn and its activation steps run");
 
-        var ownTurn = DemoDuel.FromPartialObservation(0, [Monster(42)], Slots(), Slots(), 8000,
-            side0Deck: [Monster(30)], checkpoint: new DuelCheckpoint(3, DemoPhase.Main, Side0SetSpells: Slots(Trap(Draw))));
+        var ownTurn = Duel.FromPartialObservation(0, [Monster(42)], Slots(), Slots(), 8000,
+            side0Deck: [Monster(30)], checkpoint: new DuelCheckpoint(3, DuelPhase.Main, Side0SetSpells: Slots(Trap(Draw))));
         check(ownTurn.TryQueueNormalPlacement(0, 0, faceDown: false, out _, origin: ActionOrigin.Test) &&
               RunAnswering(ownTurn, EffectDecisionAnswer.Accept) == 0 && ownTurn.Spells[0, 0] is not null,
             "A10 Normal Trap on event: not offered after its owner's own summon");
 
         // In its owner's turn a Normal Trap is offered when they attack, before the battle resolves.
-        var attacking = DemoDuel.FromPartialObservation(0, [], Slots(Monster(40, 1000)), Slots(), 8000,
-            side0Deck: [Monster(30)], checkpoint: new DuelCheckpoint(3, DemoPhase.Battle, Side0SetSpells: Slots(Trap(Draw))));
+        var attacking = Duel.FromPartialObservation(0, [], Slots(Monster(40, 1000)), Slots(), 8000,
+            side0Deck: [Monster(30)], checkpoint: new DuelCheckpoint(3, DuelPhase.Battle, Side0SetSpells: Slots(Trap(Draw))));
         int before = attacking.HandFor(0).Count;
         attacking.TryQueueAttack(0, -1, out _, ActionOrigin.Test);
         check(RunAnswering(attacking, EffectDecisionAnswer.Accept) == 1 && attacking.HandFor(0).Count == before + 1 &&
@@ -613,9 +613,9 @@ internal static class CardActivationChecks
     {
         const ushort recruiter = 1123; // BattleRecruiter(Dark)
         Card Dark(ushort id, int attack) => new(id, id, $"Dark {id}", "", (2u << 29) | (1u << 20) | (4u << 25) | ((uint)attack / 10 << 9));
-        var duel = DemoDuel.FromPartialObservation(1, [], Slots(Dark(recruiter, 800)), Slots(Monster(40, 1000)), 8000,
+        var duel = Duel.FromPartialObservation(1, [], Slots(Dark(recruiter, 800)), Slots(Monster(40, 1000)), 8000,
             side0Deck: [Monster(50, 1000), Dark(51, 1600), Dark(52, 1200)],
-            checkpoint: new DuelCheckpoint(2, DemoPhase.Battle));
+            checkpoint: new DuelCheckpoint(2, DuelPhase.Battle));
         duel.TryQueueAttack(0, 0, out _, ActionOrigin.Test);
         Drain(duel.Actions);
         var request = duel.PendingCardSelection;
@@ -630,9 +630,9 @@ internal static class CardActivationChecks
     }
 
     // P2 places a monster from hand in Main Phase; P1 holds a Trap Set on an earlier turn.
-    private static DemoDuel PlacementFixture(ushort trap, Card[] hand, Card[]? deck = null) =>
-        DemoDuel.FromPartialObservation(1, hand, Slots(), Slots(), 8000, side1Deck: deck,
-            checkpoint: new DuelCheckpoint(2, DemoPhase.Main, Side0SetSpells: Slots(Trap(trap))));
+    private static Duel PlacementFixture(ushort trap, Card[] hand, Card[]? deck = null) =>
+        Duel.FromPartialObservation(1, hand, Slots(), Slots(), 8000, side1Deck: deck,
+            checkpoint: new DuelCheckpoint(2, DuelPhase.Main, Side0SetSpells: Slots(Trap(trap))));
 
     private static void CheckSummonEvents(Action<bool, string> check)
     {
@@ -678,11 +678,11 @@ internal static class CardActivationChecks
     }
 
     // P2 attacks in Battle Phase; P1 holds a Trap Set on an earlier turn.
-    private static DemoDuel AttackFixture(ushort trap, Card?[] defenders) =>
-        DemoDuel.FromPartialObservation(1, [], defenders, Slots(Monster(40, 1000)), 8000,
-            checkpoint: new DuelCheckpoint(2, DemoPhase.Battle, Side0SetSpells: Slots(Trap(trap))));
+    private static Duel AttackFixture(ushort trap, Card?[] defenders) =>
+        Duel.FromPartialObservation(1, [], defenders, Slots(Monster(40, 1000)), 8000,
+            checkpoint: new DuelCheckpoint(2, DuelPhase.Battle, Side0SetSpells: Slots(Trap(trap))));
 
-    private static ActionTraceEntry[] Respond(DemoDuel duel, int target, bool activate)
+    private static ActionTraceEntry[] Respond(Duel duel, int target, bool activate)
     {
         int baseline = duel.Actions.Trace.Count;
         duel.TryQueueAttack(0, target, out _, ActionOrigin.Test);

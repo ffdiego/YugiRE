@@ -2,7 +2,7 @@ using Joey.Cards;
 
 namespace Joey.Core;
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     private bool admittingHandManipulationAnswer;
 
@@ -18,7 +18,7 @@ public sealed partial class DemoDuel
     private bool CanResolveHandManipulationSpell(CardTarget source)
     {
         if (LegacyActionsBlocked || PendingEndDiscards != 0 || source.Side != ActivePlayer ||
-            Phase != DemoPhase.Main || !TryResolveCardTarget(source, out int index, out var card) ||
+            Phase != DuelPhase.Main || !TryResolveCardTarget(source, out int index, out var card) ||
             !IsHandManipulationSpell(card) || HandManipulationEffects.For(card.Id) is not { } effect ||
             Life[source.Side] <= effect.LifeCost) return false;
         if (source.Zone == DuelZone.Hand)
@@ -46,7 +46,7 @@ public sealed partial class DemoDuel
     }
 
     private bool CanAdmitHandManipulationAnswer() =>
-        !GameOver && Phase == DemoPhase.Main &&
+        !GameOver && Phase == DuelPhase.Main &&
         PendingCardSelection is { } request && IsHandManipulationRequest(request) &&
         PendingFusionSummon is null && !deferringFieldRemovalTriggers && PendingEndDiscards == 0;
 

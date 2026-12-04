@@ -15,7 +15,7 @@ Não se alteram anotações de cobertura nem suporte de cartas.
 | native_rules.py --observe-only + trace | Produtor005B9170, comandos, caller/thread/seq e lifePointsObserved | Sem DLL, mas Interceptor altera prólogo em memória; exige nova autorização. LP amostrado **antes de enfileirar** o comando atual |
 | joeytrace.py --card-events | ReadProcessMemory externo; mãos, LP, campo11 slots e associações ativas; manifest/snapshots/markers | Não atômico; não conhece cemitério, stats efetivos ou callbacks. Slots5..10 são other_field, sem mapear automaticamente para zonas de magia |
 | trace ai on / combat-context | Há validações reais e leitor C# de contexto | Stats de hipótese/estimativa de IA não são stats reais do campo. Não habilitar para preencher esta lacuna |
-| DirectDamageRules, EquipmentRules, NativeAiAttributes e DemoDuel | Predições C# existentes no novo comparador | Guardas externas e política de sandbox devem ser declaradas; não são observação |
+| DirectDamageRules, EquipmentRules, NativeAiAttributes e Duel | Predições C# existentes no novo comparador | Guardas externas e política de sandbox devem ser declaradas; não são observação |
 
 Referências: [LP real](duel-life-points-capture.md), [JoeyTrace](../30-joeytrace.md),
 [piloto Lab real](../evidence/joey-lab-experiment-windows-pilot-2026-11-12.md),

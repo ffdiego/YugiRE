@@ -20,11 +20,11 @@ internal static class QueuedCardDestructionChecks
         if (queue.IsBusy) throw new InvalidOperationException("Card Destruction did not finish.");
     }
 
-    private static (DemoDuel Duel, ActionQueue Queue) Setup(int side, bool set, Card[] ownHand,
+    private static (Duel Duel, ActionQueue Queue) Setup(int side, bool set, Card[] ownHand,
         Card[] opposingHand, Card[] ownDraws, Card[] opposingDraws, Gate? gate = null)
     {
         Card[] ownDeck = [Destruction, .. ownHand, .. ownDraws];
-        var duel = DemoDuel.FromPartialObservation(1 - side, opposingHand, new Card?[5], new Card?[5], 8000,
+        var duel = Duel.FromPartialObservation(1 - side, opposingHand, new Card?[5], new Card?[5], 8000,
             side0Deck: side == 0 ? ownDeck : opposingDraws, side1Deck: side == 1 ? ownDeck : opposingDraws);
         if (!duel.EndTurn(out _) || !duel.Draw(out _)) throw new InvalidOperationException("Card Destruction setup draw failed.");
         var queue = duel.CreatePrimitiveActionQueue(gate);

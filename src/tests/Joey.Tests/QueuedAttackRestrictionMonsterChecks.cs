@@ -13,13 +13,13 @@ internal static class QueuedAttackRestrictionMonsterChecks
         if (queue.IsBusy) throw new InvalidOperationException("Monster attack restriction fixture did not drain.");
     }
 
-    private static void EndTurn(DemoDuel duel, ActionQueue queue)
+    private static void EndTurn(Duel duel, ActionQueue queue)
     {
         if (!duel.TryQueueEndTurn(out _)) throw new InvalidOperationException("Fixture could not end turn.");
         Drain(queue);
     }
 
-    private static DemoFlipTarget Choice(DemoDuel duel) =>
+    private static DuelFlipTarget Choice(Duel duel) =>
         duel.PendingFlipTarget ?? throw new InvalidOperationException("Expected a monster selection.");
 
     public static void Run(Action<bool, string> check)
@@ -28,13 +28,13 @@ internal static class QueuedAttackRestrictionMonsterChecks
         var invitation = Monster(1332, 1500);
         var ordinary = Monster(24, 1600);
 
-        var flip = DemoDuel.FromPartialObservation(0, [], Slots(darkEyes, ordinary), Slots(ordinary, ordinary), 8000);
+        var flip = Duel.FromPartialObservation(0, [], Slots(darkEyes, ordinary), Slots(ordinary, ordinary), 8000);
         flip.MonsterFaceDown[0, 0] = flip.DefensePosition[0, 0] = true;
         var flipQueue = flip.CreatePrimitiveActionQueue();
         check(flip.TryQueueChangePosition(0, out _), "Dark-Eyes is Flip Summoned through the queue");
         Drain(flipQueue);
         var request = Choice(flip);
-        check(request.Trigger == DemoMonsterEffectTrigger.Flip && flip.QueuedMonsterFlipCandidates().Count == 4 &&
+        check(request.Trigger == DuelMonsterEffectTrigger.Flip && flip.QueuedMonsterFlipCandidates().Count == 4 &&
             !flip.ResolveFlipTarget(1, 0, out _) && flip.TrySelectQueuedMonsterFlipTarget(request, 1, 0, out _),
             "Dark-Eyes can designate either side through the occurrence-based queue");
         Drain(flipQueue);
@@ -52,7 +52,7 @@ internal static class QueuedAttackRestrictionMonsterChecks
 
         foreach (bool destroyed in new[] { false, true })
         {
-            var battle = DemoDuel.FromPartialObservation(1, [], Slots(darkEyes), Slots(Monster(1336, destroyed ? 1500u : 1000u)), 8000);
+            var battle = Duel.FromPartialObservation(1, [], Slots(darkEyes), Slots(Monster(1336, destroyed ? 1500u : 1000u)), 8000);
             battle.MonsterFaceDown[0, 0] = battle.DefensePosition[0, 0] = true;
             var queue = battle.CreatePrimitiveActionQueue();
             check(battle.BeginBattle(out _) && battle.TryQueueTargetedAttack(0, 0, out _), "Battle Dark-Eyes reveal is admitted");
@@ -64,12 +64,12 @@ internal static class QueuedAttackRestrictionMonsterChecks
                 "Dark-Eyes blocks Hayabusa's additional attack only while the source remains on the field");
         }
 
-        var normal = DemoDuel.FromPartialObservation(1, [invitation], Slots(ordinary, ordinary), Slots(ordinary), 8000);
+        var normal = Duel.FromPartialObservation(1, [invitation], Slots(ordinary, ordinary), Slots(ordinary), 8000);
         var normalQueue = normal.CreatePrimitiveActionQueue();
         check(normal.TryQueueNormalPlacement(0, 1, false, out _), "Invitation Normal Summon is admitted");
         Drain(normalQueue);
         var summonChoice = Choice(normal);
-        check(summonChoice.Trigger == DemoMonsterEffectTrigger.NormalOrFlipSummon &&
+        check(summonChoice.Trigger == DuelMonsterEffectTrigger.NormalOrFlipSummon &&
             normal.QueuedMonsterFlipCandidates().All(candidate => candidate.Target.Side == 0) &&
             !normal.TrySelectQueuedMonsterFlipTarget(summonChoice, 1, 0, out _) &&
             normal.TrySelectQueuedMonsterFlipTarget(summonChoice, 0, 0, out _),
@@ -82,7 +82,7 @@ internal static class QueuedAttackRestrictionMonsterChecks
         check(normal.CanAttack(0), "Invitation requires its source to remain face-up");
 
         ushort royalId = FlipEffectSuppressionRules.RoyalCommand;
-        var royal = DemoDuel.FromPartialObservation(0, [], Slots(invitation), Slots(ordinary), 8000);
+        var royal = Duel.FromPartialObservation(0, [], Slots(invitation), Slots(ordinary), 8000);
         royal.MonsterFaceDown[0, 0] = royal.DefensePosition[0, 0] = true;
         royal.Spells[1, 0] = new Card(royalId, royalId, "Royal Command", "", 21u << 20);
         var royalQueue = royal.CreatePrimitiveActionQueue();
@@ -94,7 +94,7 @@ internal static class QueuedAttackRestrictionMonsterChecks
         EndTurn(royal, royalQueue);
         check(royal.BeginBattle(out _) && !royal.CanAttack(0), "Invitation applies the binding through Royal Command");
 
-        var special = DemoDuel.FromPartialObservation(1, [], Slots(ordinary), Slots(), 8000, side1Graveyard: [invitation]);
+        var special = Duel.FromPartialObservation(1, [], Slots(ordinary), Slots(), 8000, side1Graveyard: [invitation]);
         var specialQueue = special.CreatePrimitiveActionQueue();
         check(special.TryCaptureCardTarget(1, DuelZone.Graveyard, 0, out var grave), "Capture Invitation in the Graveyard");
         specialQueue.Enqueue(new SpecialSummonCommand(1, grave, 0));
@@ -111,7 +111,7 @@ internal static class QueuedAttackRestrictionMonsterChecks
         var trap = new Card(id, id, "Trap Hole", "", 21u << 20);
         foreach (bool useTrap in new[] { false, true })
         {
-            var duel = DemoDuel.FromPartialObservation(0, [trap], Slots(ordinary), Slots(), 8000, side1Deck: [invitation]);
+            var duel = Duel.FromPartialObservation(0, [trap], Slots(ordinary), Slots(), 8000, side1Deck: [invitation]);
             var queue = duel.CreatePrimitiveActionQueue();
             check(duel.TryQueueSpellTrapSet(0, out _), "Set Trap Hole for Invitation's Summon");
             Drain(queue);

@@ -43,9 +43,9 @@ internal static class QueuedBattleRecruiterChecks
             var good=Monster(1351,attr,1500);
             Card[] deck=[Monster(901,attr,1600),good,Monster(902,attr==6?(byte)1:(byte)(attr+1)),good];
             int deadSlot=recruiterAttacks?2:3;
-            DemoDuel State()
+            Duel State()
             {
-                var d=DemoDuel.FromPartialObservation(side,[],side==0?Slots(a,2):Slots(b,3),
+                var d=Duel.FromPartialObservation(side,[],side==0?Slots(a,2):Slots(b,3),
                     side==1?Slots(a,2):Slots(b,3),8000,
                     side0Deck:owner==0?deck:null,side1Deck:owner==1?deck:null,effectShuffleSeed:77);
                 if(side==0){d.NextTurn();d.NextTurn();}
@@ -112,7 +112,7 @@ internal static class QueuedBattleRecruiterChecks
             var firstRow = Slots(Monster(1123, 2), side == 0 ? 2 : 3);
             var secondRow = Slots(Monster(1108, 5), side == 1 ? 2 : 3);
             firstRow[4] = secondRow[4] = third;
-            var both=DemoDuel.FromPartialObservation(side, [], firstRow, secondRow, 8000,
+            var both=Duel.FromPartialObservation(side, [], firstRow, secondRow, 8000,
                 side0Deck:[Monster(24,2)],side1Deck:[Monster(1351,5)]);
             if(side==0){both.NextTurn();both.NextTurn();}
             var gate=new Gate();var console=new DuelConsoleSession(both,gate);var q=console.Queue;
@@ -141,7 +141,7 @@ internal static class QueuedBattleRecruiterChecks
 
         foreach(bool faceDown in new[]{false,true})
         {
-            var d=DemoDuel.FromPartialObservation(1,[],Slots(Monster(1123),3),Slots(Monster(24,1,2200),2),8000,
+            var d=Duel.FromPartialObservation(1,[],Slots(Monster(1123),3),Slots(Monster(24,1,2200),2),8000,
                 side0Deck:[Monster(1351)]);
             d.MonsterFaceDown[0,3]=d.DefensePosition[0,3]=faceDown;
             var q=d.CreatePrimitiveActionQueue();d.BeginBattle(out _);
@@ -152,7 +152,7 @@ internal static class QueuedBattleRecruiterChecks
                 "A06 P164 face-down arrival recruits only after reveal and battle");
         }
 
-        var effect=DemoDuel.FromPartialObservation(1,[],Slots(Monster(500,2,400,600),3),
+        var effect=Duel.FromPartialObservation(1,[],Slots(Monster(500,2,400,600),3),
             Slots(Monster(1123),2),8000,side1Deck:[Monster(1351)]);
         effect.MonsterFaceDown[0,3]=effect.DefensePosition[0,3]=true;
         var ec=new DuelConsoleSession(effect);effect.BeginBattle(out _);
@@ -167,7 +167,7 @@ internal static class QueuedBattleRecruiterChecks
 
         foreach(bool lethal in new[]{false,true})
         {
-            var d=DemoDuel.FromPartialObservation(1,[],Slots(Monster(1123),3),
+            var d=Duel.FromPartialObservation(1,[],Slots(Monster(1123),3),
                 Slots(Monster(24,1,2200),2),8000,side0Deck:lethal?[Monster(1351)]:[Monster(901,1)]);
             if(lethal)d.Life[0]=100;
             var q=d.CreatePrimitiveActionQueue();d.BeginBattle(out _);

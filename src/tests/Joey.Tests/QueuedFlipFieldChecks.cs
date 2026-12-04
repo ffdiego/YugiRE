@@ -26,7 +26,7 @@ internal static class QueuedFlipFieldChecks
         foreach(ushort id in new ushort[]{585,1521})
         {
             bool bounce=id==1521;int enemy=1-side;
-            var d=DemoDuel.FromPartialObservation(enemy,[Spell(332),Spell(1056,21),Spell(300)],
+            var d=Duel.FromPartialObservation(enemy,[Spell(332),Spell(1056,21),Spell(300)],
                 side==0?Slots(Monster(id),Monster(24)):Slots(Monster(25)),
                 side==1?Slots(Monster(id),Monster(24)):Slots(Monster(25)),8000,equipmentContextResolved:true);
             check(TurnFixture.SetFromHand(d, 0,out _)&&TurnFixture.SetFromHand(d, 0,out _)&&d.Equip(0,side,1,out _),
@@ -75,7 +75,7 @@ internal static class QueuedFlipFieldChecks
         foreach(ushort id in new ushort[]{585,1521})
         {
             int enemy=1-side;
-            var d=DemoDuel.FromPartialObservation(enemy,[Spell(332),Spell(1056,21)],
+            var d=Duel.FromPartialObservation(enemy,[Spell(332),Spell(1056,21)],
                 side==0?Slots(Monster(id)):Slots(),side==1?Slots(Monster(id)):Slots(),8000);
             check(TurnFixture.SetFromHand(d, 0,out _)&&TurnFixture.SetFromHand(d, 0,out _),"CPU pair fixture");
             d.NextTurn();
@@ -94,7 +94,7 @@ internal static class QueuedFlipFieldChecks
                     t.Entry.Command.GetType().Name=="ResolveFlipSpellTrapPairCommand"),"CPU pair resolves through queue");
         }
 
-        var stale=DemoDuel.FromPartialObservation(1,[Spell(1056,21),Spell(1056,21)],
+        var stale=Duel.FromPartialObservation(1,[Spell(1056,21),Spell(1056,21)],
             Slots(Monster(585)),Slots(),8000);
         check(TurnFixture.SetFromHand(stale, 0,out _)&&TurnFixture.SetFromHand(stale, 0,out _),"Stale pair fixture");
         stale.NextTurn();
@@ -113,7 +113,7 @@ internal static class QueuedFlipFieldChecks
             int enemy=1-side;
             var own=Slots(Monster(1338),Monster(24));
             var foes=Slots(Monster(47),Monster(25),Monster(26,5),Monster(27));
-            var d=DemoDuel.FromPartialObservation(side,[],side==0?own:foes,side==1?own:foes,8000,
+            var d=Duel.FromPartialObservation(side,[],side==0?own:foes,side==1?own:foes,8000,
                 side0Deck:enemy==0?[Monster(28)]:null,side1Deck:enemy==1?[Monster(28)]:null);
             d.MonsterFaceDown[side,0]=d.DefensePosition[side,0]=true;
             d.MonsterFaceDown[enemy,1]=d.DefensePosition[enemy,1]=true;

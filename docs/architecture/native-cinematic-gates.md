@@ -45,7 +45,7 @@ aos manifests corretos. `ImplementedUpdates` retorna
 **79 somente para ExodiaOpening com dados válidos** e
 `null` para todas as outras cenas.
 
-`Joey.Core.DemoDuel` emite `MonsterNormalSummoned`
+`Joey.Core.Duel` emite `MonsterNormalSummoned`
 somente depois de uma invocação normal válida ou de um
 Set feito pela operação `Summon`; preserva jogador,
 zona, carta e `FaceDown`. Ele **não** dispara em FLIP

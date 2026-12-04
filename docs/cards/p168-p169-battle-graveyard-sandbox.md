@@ -23,7 +23,7 @@ https://www.edisonformat.com/rulings/individual-card-rulings-s-t .
 
 ## Implementação
 
-- `DemoDuel.MonsterWasFlipped[player, zone]` armazena o histórico da carta
+- `Duel.MonsterWasFlipped[player, zone]` armazena o histórico da carta
   ocupando uma zona. É marcado em Flip Summon, ataque que revela face-down
   e revelação externa. É limpo quando a carta deixa a zona ou uma nova
   carta é colocada. `TriggerFlip` não executa a ressurreição do Spear:

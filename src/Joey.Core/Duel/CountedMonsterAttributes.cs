@@ -1,8 +1,8 @@
 namespace Joey.Core;
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
-    private sealed record CountedAttributeRule(int PerCard, Func<DemoDuel, int, int> Count, bool IncludesDefense = false);
+    private sealed record CountedAttributeRule(int PerCard, Func<Duel, int, int> Count, bool IncludesDefense = false);
 
     // 0056DD30 counts the current zones. The DELTA belongs to the
     // visible occurrence and is recalculated with field and equip modifiers.

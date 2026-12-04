@@ -6,7 +6,7 @@ namespace Joey.Core;
 internal sealed record ResolveZoneChoiceCommand(int Side, IReadOnlyList<CardTarget> Targets, bool FaceDownDefense = false)
     : DuelCommand(Side);
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     // Where the paused effect resumes once the Deck/Graveyard selection is answered.
     private (Card Source, ChooseFromZone Step, IEnumerator<EffectStep> Steps, Func<ActionContinuationStep>? After)? zoneChoiceResume;

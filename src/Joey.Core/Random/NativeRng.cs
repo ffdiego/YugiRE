@@ -4,7 +4,7 @@ namespace Joey.Core;
 /// MSVC CRT RNG used by original Joey (joey_pc.exe SHA256 db8fe7b7...).
 /// Ghidra: FUN_005C3BF5 sets the per-thread RNG state; _rand @005C3C02
 /// multiplies by 0x343FD and adds 0x269EC3 (uint32 arithmetic).
-/// This class owns its state; it does not change DemoDuel's temporary
+/// This class owns its state; it does not change Duel's temporary
 /// .NET Random policy or assert that all engine behavior is reproduced.
 /// </summary>
 public sealed class NativeRng

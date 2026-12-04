@@ -37,9 +37,9 @@ internal static class QueuedBattleManEaterChecks
             int owner=1-side,targetSide=self?owner:side,targetSlot=self?3:2;
             bool battleRemoval=atk>1000&&!self;
             var a=Monster(24,atk);var b=Monster(500);
-            DemoDuel State()
+            Duel State()
             {
-                var d=DemoDuel.FromPartialObservation(side,[],side==0?Slots(a,2):Slots(b,3),
+                var d=Duel.FromPartialObservation(side,[],side==0?Slots(a,2):Slots(b,3),
                     side==1?Slots(a,2):Slots(b,3),8000);
                 if(side==0){d.NextTurn();d.NextTurn();}
                 d.MonsterFaceDown[owner,3]=d.DefensePosition[owner,3]=true;
@@ -53,7 +53,7 @@ internal static class QueuedBattleManEaterChecks
             {
                 var d=State();var gate=new Gate();var console=new DuelConsoleSession(d,delayed?gate:null);
                 var q=console.Queue;
-                var destroyed=new List<DemoMonsterDestruction>();d.MonsterDestroyed+=destroyed.Add;
+                var destroyed=new List<DuelMonsterDestruction>();d.MonsterDestroyed+=destroyed.Add;
                 d.TryCaptureCardTarget(side,DuelZone.Monster,2,out var originalA);
                 d.TryCaptureCardTarget(owner,DuelZone.Monster,3,out var originalB);
                 check(d.BeginBattle(out _)&&console.Execute("attack 2 3").Enqueued,"A06 Man-Eater battle admitted");
@@ -119,7 +119,7 @@ internal static class QueuedBattleManEaterChecks
         }
         // A fixture-only write replacing a removed combatant must not
         // redirect the reserved battle cleanup to the new occupant.
-        var stale=DemoDuel.FromPartialObservation(1,[],Slots(Monster(500),3),Slots(Monster(24,1400),2),8000);
+        var stale=Duel.FromPartialObservation(1,[],Slots(Monster(500),3),Slots(Monster(24,1400),2),8000);
         stale.MonsterFaceDown[0,3]=stale.DefensePosition[0,3]=true;
         var staleGate=new Gate();var staleConsole=new DuelConsoleSession(stale,staleGate);
         var sq=staleConsole.Queue;
@@ -137,7 +137,7 @@ internal static class QueuedBattleManEaterChecks
             !sq.Trace.Any(t=>t.Entry.Command.GetType().Name=="SnapshotBattleRemovalCommand"),
             "A06 stale post-effect replacement faults instead of receiving battle removal");
 
-        var lethal=DemoDuel.FromPartialObservation(1,[],Slots(Monster(500),3),Slots(Monster(24,600),2),100);
+        var lethal=Duel.FromPartialObservation(1,[],Slots(Monster(500),3),Slots(Monster(24,600),2),100);
         lethal.MonsterFaceDown[0,3]=lethal.DefensePosition[0,3]=true;
         var lq=lethal.CreatePrimitiveActionQueue();lethal.BeginBattle(out _);
         check(lethal.TryQueueTargetedAttack(2,3,out _),"A06 Man-Eater lethal admitted");

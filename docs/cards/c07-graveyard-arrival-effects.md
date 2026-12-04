@@ -43,7 +43,7 @@ todas as resoluções nem a ordem entre múltiplas ocorrências.
 com gate do bit 2 do registro de efeito. Não confundir o registro de
 efeito com a palavra da ocorrência.
 
-## Contrato de domínio provisório, sem alterar DemoDuel
+## Contrato de domínio provisório, sem alterar Duel
 
 GraveyardArrivalRules produz somente uma intenção após o movimento
 completado. A entrada preserva dono, lado da mão de origem quando

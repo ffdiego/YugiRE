@@ -13,10 +13,10 @@ internal static class FusionChecks
         Card baby = Monster(3), wizard = Monster(15), filler = Monster(25);
         Card thousand = Monster(68, fusion: true), dragon = Monster(424), twin = Monster(612, fusion: true);
         Card?[] empty = new Card?[5];
-        var duel = DemoDuel.FromPartialObservation(0, [baby, filler, spell], [null, wizard, null, null, null],
+        var duel = Duel.FromPartialObservation(0, [baby, filler, spell], [null, wizard, null, null, null],
             empty, 8000, side0FusionDeck: [thousand]);
         duel.MonsterFaceDown[0, 1] = true;
-        var summons = new List<DemoSpecialSummon>();
+        var summons = new List<DuelSpecialSummon>();
         duel.MonsterSpecialSummoned += summons.Add;
         duel.MonsterDestroyed += _ => throw new Exception("Fusion material must not be treated as destroyed.");
         duel.MonsterTributed += _ => throw new Exception("Fusion material must not be treated as a Tribute.");
@@ -41,7 +41,7 @@ internal static class FusionChecks
               summons.Single().Card == thousand && duel.CanSummonFromHand(0),
             "Thousand Dragon: takes one hand and one face-down field material and preserves the Normal Summon");
 
-        var repeat = DemoDuel.FromPartialObservation(0, [spell, dragon, dragon],
+        var repeat = Duel.FromPartialObservation(0, [spell, dragon, dragon],
             [filler, filler, dragon, filler, filler], empty, 8000, side0FusionDeck: [twin, twin]);
         check(TurnFixture.SetFromHand(repeat, 0, out _) && TurnFixture.ActivateSet(repeat, 0, out _) &&
               repeat.PendingFusionSummon is { FromSet: true, Options.Count: 2 },
@@ -59,23 +59,23 @@ internal static class FusionChecks
               repeat.FusionDeck(0).Single() == twin && repeat.Spells[0, 0] is null,
             "Twin-Headed Thunder Dragon: consumes two distinct copies sharing a catalog object, in face-up defense");
 
-        var onlyOpposing = DemoDuel.FromPartialObservation(0, [spell, baby], empty,
+        var onlyOpposing = Duel.FromPartialObservation(0, [spell, baby], empty,
             [wizard, null, null, null, null], 8000, side0FusionDeck: [thousand]);
         check(!onlyOpposing.CanActivateFromHand(0) && !onlyOpposing.Play(0, out _),
             "Fusion: the opponent's monsters do not supply materials");
-        var missingResult = DemoDuel.FromPartialObservation(0, [spell, baby, wizard], empty, empty, 8000);
+        var missingResult = Duel.FromPartialObservation(0, [spell, baby, wizard], empty, empty, 8000);
         check(!missingResult.CanActivateFromHand(0) && !missingResult.Play(0, out _),
             "Fusion: the result must be in the controller's Fusion Deck");
 
         Card witch = Monster(573), faith = Monster(611), king = Monster(494, fusion: true);
-        var trigger = DemoDuel.FromPartialObservation(0, [spell, faith], [witch, null, null, null, null],
+        var trigger = Duel.FromPartialObservation(0, [spell, faith], [witch, null, null, null, null],
             empty, 8000, side0Deck: [baby], side0FusionDeck: [king]);
         check(trigger.Play(0, out _) &&
               trigger.ResolveFusionSummon(0, trigger.PendingFusionSummon!.Options[0].SuggestedMaterials, out _) &&
               trigger.Monsters[0, 0] == king && trigger.PendingCardSelection?.EffectResourceId == witch.Id,
             "Fusion: Witch of the Black Forest's field-to-Graveyard effect opens after Musician King is placed");
 
-        var cpuDuel = DemoDuel.FromPartialObservation(1, [spell, baby, wizard], empty, empty, 8000,
+        var cpuDuel = Duel.FromPartialObservation(1, [spell, baby, wizard], empty, empty, 8000,
             side1Deck: [filler], side1FusionDeck: [thousand]);
         var cpu = new CpuDuelController(1);
         check(cpuDuel.Draw(out _) && cpu.Step(cpuDuel) is { Action: CpuAction.Selection, Status: CpuStepStatus.Acted } &&
@@ -85,14 +85,14 @@ internal static class FusionChecks
             "Fusion: the CPU commits both selections and reports all spent hand indices");
 
         Card penguin = Monster(601);
-        var bounce = DemoDuel.FromPartialObservation(0, [], [penguin, thousand, null, null, null], empty, 8000);
+        var bounce = Duel.FromPartialObservation(0, [], [penguin, thousand, null, null, null], empty, 8000);
         bounce.MonsterFaceDown[0, 0] = true;
         check(TurnFixture.ChangePosition(bounce, 0, out _) && bounce.ResolveFlipTarget(0, 1, out _) &&
               bounce.FinishFlipTargets(out _) && bounce.Hand.Count == 0 && bounce.FusionDeck(0).Single() == thousand,
             "Fusion: a Fusion Monster returned to the hand goes to the Fusion Deck");
 
         Card jar = Monster(1163);
-        var shuffle = DemoDuel.FromPartialObservation(0, [], [jar, null, null, null, null],
+        var shuffle = Duel.FromPartialObservation(0, [], [jar, null, null, null, null],
             [thousand, null, null, null, null], 8000, side1Deck: [filler]);
         shuffle.MonsterFaceDown[0, 0] = true;
         check(TurnFixture.ChangePosition(shuffle, 0, out _) && shuffle.FusionDeck(1).Single() == thousand &&
@@ -104,7 +104,7 @@ internal static class FusionChecks
         CheckFusionGate(check, baby, wizard, thousand, filler);
     }
 
-    private sealed class FusionGateProbe(DemoDuel duel) : ICommandPresentationGate
+    private sealed class FusionGateProbe(Duel duel) : ICommandPresentationGate
     {
         public bool Release { get; set; }
         public bool ReleasePlacement { get; set; } = true;
@@ -129,7 +129,7 @@ internal static class FusionChecks
         foreach (bool defense in new[] { false, true })
         {
             bool gate = sourceKind == 2, set = sourceKind == 1;
-            var d = DemoDuel.FromPartialObservation(side, [gate ? gateCard : spell, baby, filler],
+            var d = Duel.FromPartialObservation(side, [gate ? gateCard : spell, baby, filler],
                 side == 0 ? [wizard, null, null, null, null] : empty,
                 side == 1 ? [wizard, null, null, null, null] : empty, 8000,
                 side0FusionDeck: side == 0 ? [thousand, thousand] : null,
@@ -156,7 +156,7 @@ internal static class FusionChecks
                 q.Trace.Count == 0 && d.Hand.SequenceEqual(originalHand), "Queued Fusion rejects stale same-ID material");
             d.Monsters[side, 0] = physicalWizard;
             int destructions = 0, tributes = 0;
-            var summons = new List<DemoSpecialSummon>();
+            var summons = new List<DuelSpecialSummon>();
             d.MonsterDestroyed += _ => destructions++;
             d.MonsterTributed += _ => tributes++;
             d.MonsterSpecialSummoned += summons.Add;
@@ -208,7 +208,7 @@ internal static class FusionChecks
 
         // A source/target replacement between admission and first execution
         // must reject the reservation without spending a single card.
-        var stale = DemoDuel.FromPartialObservation(0, [spell, baby], [wizard, null, null, null, null],
+        var stale = Duel.FromPartialObservation(0, [spell, baby], [wizard, null, null, null, null],
             empty, 8000, side0FusionDeck: [thousand]);
         check(stale.Play(0, out _), "Queued Fusion stale fixture");
         var staleRequest = stale.PendingFusionSummon!;
@@ -224,7 +224,7 @@ internal static class FusionChecks
 
         foreach (int side in new[] { 0, 1 })
         {
-            var d = DemoDuel.FromPartialObservation(side, [spell, baby, wizard], empty, empty, 8000,
+            var d = Duel.FromPartialObservation(side, [spell, baby, wizard], empty, empty, 8000,
                 side0Deck: side == 0 ? [filler] : null, side1Deck: side == 1 ? [filler] : null,
                 side0FusionDeck: side == 0 ? [thousand] : null, side1FusionDeck: side == 1 ? [thousand] : null);
             var q = d.CreatePrimitiveActionQueue();
@@ -243,7 +243,7 @@ internal static class FusionChecks
         }
 
         Card witch = Monster(573), faith = Monster(611), king = Monster(494, fusion: true);
-        var trigger = DemoDuel.FromPartialObservation(0, [spell, faith], [witch, null, null, null, null],
+        var trigger = Duel.FromPartialObservation(0, [spell, faith], [witch, null, null, null, null],
             empty, 8000, side0Deck: [baby], side0FusionDeck: [king]);
         check(trigger.Play(0, out _), "Queued Fusion Witch fixture");
         var tq = trigger.CreatePrimitiveActionQueue();
@@ -267,7 +267,7 @@ internal static class FusionChecks
             Card first = Monster(159) with { Properties = 15u << 20 | 4u << 25 };
             Card second = Monster(160), result = Monster(42, fusion: true);
             Card sword = new(300, 300, "Legendary Sword", "", 22u << 20);
-            var d = DemoDuel.FromPartialObservation(enemy, [gateCard],
+            var d = Duel.FromPartialObservation(enemy, [gateCard],
                 side == 0 ? [first, null, null, null, null] : empty,
                 side == 1 ? [first, null, null, null, null] : empty, 8000,
                 equipmentContextResolved: true,
@@ -297,7 +297,7 @@ internal static class FusionChecks
 
         // No general permission to move a Fusion result or banish a field
         // monster follows from extending occurrence zones/command validation.
-        var bare = DemoDuel.FromPartialObservation(0, [], [wizard, null, null, null, null],
+        var bare = Duel.FromPartialObservation(0, [], [wizard, null, null, null, null],
             empty, 8000, side0FusionDeck: [thousand]);
         var bq = bare.CreatePrimitiveActionQueue();
         check(bare.TryCaptureCardTarget(0, DuelZone.FusionDeck, 0, out var bareResult) &&
@@ -318,7 +318,7 @@ internal static class FusionChecks
         var gate = new Card(1547, 1547, "Fusion Gate", "", 22u << 20);
         foreach (int side in new[] { 0, 1 })
         {
-            var queued = DemoDuel.FromPartialObservation(side, [gate, baby, wizard],
+            var queued = Duel.FromPartialObservation(side, [gate, baby, wizard],
                 new Card?[5], new Card?[5], 8000,
                 side0Deck: side == 0 ? [filler] : null, side1Deck: side == 1 ? [filler] : null,
                 side0FusionDeck: side == 0 ? [thousand] : null, side1FusionDeck: side == 1 ? [thousand] : null);
@@ -349,7 +349,7 @@ internal static class FusionChecks
         }
         Card witch = Monster(573), faith = Monster(611), king = Monster(494, fusion: true);
         Card?[] empty = new Card?[5];
-        var duel = DemoDuel.FromPartialObservation(0, [gate, faith, baby, wizard],
+        var duel = Duel.FromPartialObservation(0, [gate, faith, baby, wizard],
             [witch, null, null, null, null], empty, 8000, side0Deck: [filler], side0FusionDeck: [king, thousand]);
         check(TurnFixture.SetFromHand(duel, 0, out _) && !duel.CanUseFusionGate(0) &&
               !duel.BeginFusionGate(0, out _) && TurnFixture.ActivateSetField(duel, out _) &&
@@ -376,7 +376,7 @@ internal static class FusionChecks
               duel.FieldSpells[0] == gate && !duel.CanUseFusionGate(0),
             "Fusion Gate: the spell remains available for a second Fusion in the same Main Phase");
 
-        var opposing = DemoDuel.FromPartialObservation(1, [baby, wizard], empty, empty, 8000,
+        var opposing = Duel.FromPartialObservation(1, [baby, wizard], empty, empty, 8000,
             side1Deck: [filler], side1FusionDeck: [thousand]);
         opposing.FieldSpells[0] = gate;
         var cpu = new CpuDuelController(1);
@@ -387,7 +387,7 @@ internal static class FusionChecks
               opposing.Banished(0).Count == 0 && opposing.Banished(1).SequenceEqual([baby, wizard]),
             "Fusion Gate: a CPU can use the opponent's Gate with its own cards");
 
-        var handGate = DemoDuel.FromPartialObservation(0, [gate], empty, empty, 8000);
+        var handGate = Duel.FromPartialObservation(0, [gate], empty, empty, 8000);
         check(handGate.CanActivateFromHand(0) && handGate.Play(0, out _) && handGate.FieldSpells[0] == gate &&
               !handGate.CanUseFusionGate(0),
             "Fusion Gate: the Field Spell can activate before a recipe is available");
@@ -395,7 +395,7 @@ internal static class FusionChecks
         Card firstWarrior = Monster(159) with { Properties = 15u << 20 | 4u << 25 };
         Card secondWarrior = Monster(160), karbonala = Monster(42, fusion: true);
         var sword = new Card(300, 300, "Legendary Sword", "", 22u << 20);
-        var equipped = DemoDuel.FromPartialObservation(0, [sword, secondWarrior],
+        var equipped = Duel.FromPartialObservation(0, [sword, secondWarrior],
             [firstWarrior, null, null, null, null], empty, 8000, equipmentContextResolved: true,
             side0FusionDeck: [karbonala]);
         equipped.FieldSpells[0] = gate;
@@ -413,7 +413,7 @@ internal static class FusionChecks
         Card[] substitutes = [Monster(108), Monster(257), Monster(268), Monster(641)];
         foreach (Card substitute in substitutes)
         {
-            var duel = DemoDuel.FromPartialObservation(0, [spell, baby, substitute], empty, empty, 8000,
+            var duel = Duel.FromPartialObservation(0, [spell, baby, substitute], empty, empty, 8000,
                 side0FusionDeck: [thousand]);
             check(duel.CanActivateFromHand(0) && duel.Play(0, out _) &&
                   duel.ResolveFusionSummon(0, duel.PendingFusionSummon!.Options.Single().SuggestedMaterials, out _) &&
@@ -421,7 +421,7 @@ internal static class FusionChecks
                 $"Fusion substitute {substitute.Id}: fills one missing material from the hand");
         }
 
-        var full = DemoDuel.FromPartialObservation(0, [spell, baby, wizard],
+        var full = Duel.FromPartialObservation(0, [spell, baby, wizard],
             [filler, filler, substitutes[0], filler, filler], empty, 8000, side0FusionDeck: [thousand]);
         check(full.CanActivateFromHand(0) && full.Play(0, out _),
             "Fusion substitute: a field substitute can free the only zone even with exact materials in the hand");
@@ -436,13 +436,13 @@ internal static class FusionChecks
               full.Graveyard(0).Contains(substitutes[0]),
             "Fusion substitute: the suggested combination consumes the field substitute and uses its zone");
 
-        var twoSubstitutes = DemoDuel.FromPartialObservation(0, [spell, substitutes[0], substitutes[1]],
+        var twoSubstitutes = Duel.FromPartialObservation(0, [spell, substitutes[0], substitutes[1]],
             empty, empty, 8000, side0FusionDeck: [thousand]);
         check(!twoSubstitutes.CanActivateFromHand(0) && !twoSubstitutes.Play(0, out _),
             "Fusion substitute: two substitutes cannot satisfy a two-material recipe");
 
         Card blue = Monster(0), ultimate = Monster(379, fusion: true);
-        var triple = DemoDuel.FromPartialObservation(0, [spell, blue, blue, substitutes[0], substitutes[1]],
+        var triple = Duel.FromPartialObservation(0, [spell, blue, blue, substitutes[0], substitutes[1]],
             empty, empty, 8000, side0FusionDeck: [ultimate]);
         check(triple.Play(0, out _), "Fusion substitute: can open a three-material recipe with two Blue-Eyes in hand");
         var tripleOption = triple.PendingFusionSummon!.Options.Single();
@@ -480,7 +480,7 @@ internal static class FusionChecks
                 .Select(id => cards[id.GetUInt16()]).ToArray();
             var polymer = cards[materials.Length == 3 ? FusionRules.AlternatePolymerization : FusionRules.Polymerization];
             Card?[] empty = new Card?[5];
-            var duel = DemoDuel.FromPartialObservation(0, [polymer, .. materials], empty, empty, 8000,
+            var duel = Duel.FromPartialObservation(0, [polymer, .. materials], empty, empty, 8000,
                 side0FusionDeck: [fusion]);
             check(duel.Play(0, out _) &&
                   duel.ResolveFusionSummon(0, duel.PendingFusionSummon!.Options[0].SuggestedMaterials, out _) &&
@@ -490,7 +490,7 @@ internal static class FusionChecks
         }
 
         var alligator = cards[812];
-        var alligatorDuel = DemoDuel.FromPartialObservation(0, [cards[1003], cards[3], cards[760]],
+        var alligatorDuel = Duel.FromPartialObservation(0, [cards[1003], cards[3], cards[760]],
             new Card?[5], [cards[439], null, null, null, null], 8000, side0FusionDeck: [alligator]);
         check(alligatorDuel.Play(0, out _) &&
               alligatorDuel.ResolveFusionSummon(0, alligatorDuel.PendingFusionSummon!.Options[0].SuggestedMaterials, out _) &&

@@ -200,7 +200,7 @@ que raramente pode gerar um índice fora do deck quando
 em vez de acessar memória inválida. Também não foi
 implementado o outro modo de embaralhamento nativo.
 
-**Importante:** `DemoDuel.FromDecks` ainda utiliza
+**Importante:** `Duel.FromDecks` ainda utiliza
 `System.Random.Shuffle` como política do protótipo.
 A classe nativa é uma implementação de referência para
 futuras etapas da engine, **não** uma troca automática
@@ -236,8 +236,8 @@ O harness `DifferentialNormalSummonTests` lê duas observações
   O comando `0xCE` original codifica `0x4103`,
   que confirma lado 1, mão 4 e slot 1.
 
-O teste usa `DemoDuel.FromPartialObservation` para montar
-somente os campos conhecidos, **executa `DemoDuel.Summon`**
+O teste usa `Duel.FromPartialObservation` para montar
+somente os campos conhecidos, **executa `Duel.Summon`**
 e verifica mão, slot e LP quando observado. Também possui
 controle negativo para demonstrar que uma carta divergente
 seria detectada. **Não interpreta um replay inteiro** e
@@ -262,7 +262,7 @@ O teste diferencial de invocação também aceita arquivos JSON
 `auto-g*.json` gerados **somente a partir de transições
 nativas confirmadas** por `yugilab.export_summons`.
 Eles usam a mesma interface temporária de
-`DemoDuel.FromPartialObservation`, mas verificam também
+`Duel.FromPartialObservation`, mas verificam também
 a mão inteira e os cinco slots de monstro quando há
 evidência para esses campos.
 

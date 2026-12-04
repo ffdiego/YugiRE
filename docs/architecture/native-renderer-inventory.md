@@ -443,7 +443,7 @@ O Core emite `DeckShuffled` **depois** de concluir
 uma transformação de deck por buscador ou Morphing Jar #2;
 o evento não altera a ordem, seed, contagem ou aquisição
 das cartas e nunca é gerado pelos embaralhamentos iniciais
-de `DemoDuel.FromDecks`. A Alpha usa a mesma fila visual,
+de `Duel.FromDecks`. A Alpha usa a mesma fila visual,
 inclusive quando ambos os lados embaralham em sequência.
 O teste Morphing Jar #2 exige os dois eventos separados,
 além da preservação das regras já testadas.
@@ -486,7 +486,7 @@ As evidências foram **reabertas diretamente** do ZIP deconstruído
 
 O Core já distinguia monstros tributados de monstros
 destruídos (`isTribute`), mas não emitia evento visual.
-Agora `DemoMonsterTribute` preserva jogador, zona, carta,
+Agora `DuelMonsterTribute` preserva jogador, zona, carta,
 face-down e defesa depois do pagamento bem-sucedido.
 Um pagamento inválido emite zero eventos; dois tributos
 válidos geram dois eventos, na ordem selecionada, e

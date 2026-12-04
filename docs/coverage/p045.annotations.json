@@ -1162,7 +1162,7 @@
       ],
       "location": {
         "commit": "0a9b4434dd7d185b5c44c20680b11258f7f6e164",
-        "locator": "DemoDuel.Play; ActivateSetSpell; CanActivateFromHand",
+        "locator": "Duel.Play; ActivateSetSpell; CanActivateFromHand",
         "path": "src/Joey.Core/Duel/Duel.cs",
         "repository": "ffdiego/YugiRE",
         "sha256": "9c575d3b5c1d163ca2a1df14ce9c032fd93a0431b7fe0417cff4ca094c636874"

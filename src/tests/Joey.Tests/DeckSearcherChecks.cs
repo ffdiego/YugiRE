@@ -33,7 +33,7 @@ internal static class DeckSearcherChecks
               !CardSelectionRules.IsEligible(strong, CardSelectionFilter.MonsterDefenseAtMost1500),
               "P006: exact card IDs, independent inclusive ATK/DEF 1500 filters, monsters only");
 
-        var duel = DemoDuel.FromPartialObservation(1, [], Slots(sangan), Slots(attacker), 8000,
+        var duel = Duel.FromPartialObservation(1, [], Slots(sangan), Slots(attacker), 8000,
             side0Deck: [nonMonster, strong, lowAtk, lowDef, weak], effectShuffleSeed: 123);
         check(duel.BeginBattle(out _) && duel.Attack(0, 0, out _) &&
               duel.PendingFlipTarget is null &&
@@ -56,7 +56,7 @@ internal static class DeckSearcherChecks
               !duel.ResolveCardSelection(4, out _) && duel.HandFor(1).Count == 0,
               "Sangan: selected occurrence moves to defender's hand and search resolves once");
 
-        var witchDuel = DemoDuel.FromPartialObservation(0, [oneTribute], Slots(witch), Slots(), 8000,
+        var witchDuel = Duel.FromPartialObservation(0, [oneTribute], Slots(witch), Slots(), 8000,
             side0Deck: [strong, lowAtk, lowDef, nonMonster, weak]);
         check(TurnFixture.Summon(witchDuel, 0, 0, 0, true, out _, [0]) &&
               witchDuel.PendingCardSelection is { Owner: 0,
@@ -71,7 +71,7 @@ internal static class DeckSearcherChecks
               witchDuel.DeckCount(0) == 4 && witchDuel.PendingCardSelection is null,
               "Witch: DEF<=1500 monster from deck to hand; high ATK is allowed");
 
-        var noTarget = DemoDuel.FromPartialObservation(0, [oneTribute], Slots(sangan), Slots(), 8000,
+        var noTarget = Duel.FromPartialObservation(0, [oneTribute], Slots(sangan), Slots(), 8000,
             side0Deck: [strong, nonMonster]);
         check(TurnFixture.Summon(noTarget, 0, 0, 0, true, out _, [0]) &&
               noTarget.PendingCardSelection is null && noTarget.Graveyard(0).Single() == sangan &&
@@ -79,7 +79,7 @@ internal static class DeckSearcherChecks
               noTarget.EndTurn(out _),
               "Sangan: no eligible cards does not open a selection or mutate deck");
 
-        var badTribute = DemoDuel.FromPartialObservation(0, [oneTribute], Slots(sangan), Slots(), 8000,
+        var badTribute = Duel.FromPartialObservation(0, [oneTribute], Slots(sangan), Slots(), 8000,
             side0Deck: [weak]);
         check(!TurnFixture.Summon(badTribute, 0, 0, 0, true, out _, [0, 0]) &&
               badTribute.PendingCardSelection is null &&
@@ -88,7 +88,7 @@ internal static class DeckSearcherChecks
               "P006: rejected tribute never queues an effect or spends a card");
 
         var penguin = Monster(601, 10, 750, 500);
-        var bounce = DemoDuel.FromPartialObservation(0, [], Slots(penguin), Slots(sangan), 8000,
+        var bounce = Duel.FromPartialObservation(0, [], Slots(penguin), Slots(sangan), 8000,
             side1Deck: [weak]);
         bounce.MonsterFaceDown[0, 0] = true;
         check(bounce.RevealMonsterByEffect(0, 0, out _) &&
@@ -100,7 +100,7 @@ internal static class DeckSearcherChecks
               "Sangan: returning from field to hand never triggers deck search");
 
         var bug = Monster(500, 11, 450, 600);
-        var destroyedByEffect = DemoDuel.FromPartialObservation(0, [], Slots(bug), Slots(witch), 8000,
+        var destroyedByEffect = Duel.FromPartialObservation(0, [], Slots(bug), Slots(witch), 8000,
             side1Deck: [lowDef, strong]);
         destroyedByEffect.MonsterFaceDown[0, 0] = true;
         check(destroyedByEffect.RevealMonsterByEffect(0, 0, out _) &&
@@ -112,7 +112,7 @@ internal static class DeckSearcherChecks
               destroyedByEffect.HandFor(1).Single() == lowDef,
               "Witch: field destruction by an effect triggers the owner's search");
 
-        var two = DemoDuel.FromPartialObservation(0, [big], Slots(sangan, witch), Slots(), 8000,
+        var two = Duel.FromPartialObservation(0, [big], Slots(sangan, witch), Slots(), 8000,
             side0Deck: [lowAtk, lowDef, strong], effectShuffleSeed: 46);
         check(TurnFixture.Summon(two, 0, 0, 0, true, out _, [0, 1]) &&
               two.Graveyard(0).SequenceEqual([sangan, witch]) &&
@@ -133,9 +133,9 @@ internal static class DeckSearcherChecks
               two.Monsters[0, 0] == big,
               "Double tribute searches resolve serially with no duplicate or missing cards");
 
-        var repeatA = DemoDuel.FromPartialObservation(0, [oneTribute], Slots(sangan), Slots(), 8000,
+        var repeatA = Duel.FromPartialObservation(0, [oneTribute], Slots(sangan), Slots(), 8000,
             side0Deck: [lowAtk, lowDef, weak, strong], effectShuffleSeed: 71);
-        var repeatB = DemoDuel.FromPartialObservation(0, [oneTribute], Slots(sangan), Slots(), 8000,
+        var repeatB = Duel.FromPartialObservation(0, [oneTribute], Slots(sangan), Slots(), 8000,
             side0Deck: [lowAtk, lowDef, weak, strong], effectShuffleSeed: 71);
         TurnFixture.Summon(repeatA, 0, 0, 0, true, out _, [0]);
         TurnFixture.Summon(repeatB, 0, 0, 0, true, out _, [0]);

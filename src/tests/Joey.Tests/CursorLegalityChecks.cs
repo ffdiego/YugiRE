@@ -5,7 +5,7 @@ internal static class CursorLegalityChecks
 {
     public static void Run(Action<bool, string> check)
     {
-        static NativeCursorAction? ActionFor(DemoDuel duel, int index, bool requestSet) =>
+        static NativeCursorAction? ActionFor(Duel duel, int index, bool requestSet) =>
             NativeDuelCursor.HandAction(
                 duel.Hand[index].IsMonster,
                 duel.CanSummonFromHand(index),
@@ -20,7 +20,7 @@ internal static class CursorLegalityChecks
         Card boss = new(11, 121, "Tribute boss", "", (1u << 20) | (7u << 25));
         Card?[] empty = new Card?[5];
 
-        var hand = DemoDuel.FromPartialObservation(0,
+        var hand = Duel.FromPartialObservation(0,
             [destinyBoard, fieldSpell, monster, boss], empty, empty, 8000);
         check(hand.CanSetFromHand(0) && !hand.CanActivateFromHand(0) &&
               ActionFor(hand, 0, requestSet: false) == NativeCursorAction.Set &&
@@ -50,7 +50,7 @@ internal static class CursorLegalityChecks
               hand.Hand[0].Id == fieldSpell.Id,
               "Trap Set-only cursor maps to the Core's committed Set operation");
 
-        var noSpace = DemoDuel.FromPartialObservation(0,
+        var noSpace = Duel.FromPartialObservation(0,
             [destinyBoard], empty, empty, 8000);
         for (int zone = 0; zone < 5; zone++)
             noSpace.Spells[0, zone] = destinyBoard;

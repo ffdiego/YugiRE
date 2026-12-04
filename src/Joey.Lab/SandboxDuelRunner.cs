@@ -200,7 +200,7 @@ public static class SandboxDuelRunner
         for (int game = 0; game < duels; game++)
         {
             int gameSeed = unchecked(seed + game * 1009);
-            DemoDuel duel = DemoDuel.FromDecks(deck0, deck1, gameSeed);
+            Duel duel = Duel.FromDecks(deck0, deck1, gameSeed);
             var queue = duel.Actions;
             bool unsupported = false;
             int sequence = 0;
@@ -325,7 +325,7 @@ public static class SandboxDuelRunner
                 }
                 if (duel.GameOver || unsupported) break;
                 if (!Step("EndTurn", () => { bool ok = duel.TryQueueEndTurn(out string message, ActionOrigin.Cpu); return (ok, message); })) break;
-                while (duel.Phase == DemoPhase.End && !duel.GameOver && !unsupported)
+                while (duel.Phase == DuelPhase.End && !duel.GameOver && !unsupported)
                 {
                     if (duel.PendingEndDiscards == 0)
                     {

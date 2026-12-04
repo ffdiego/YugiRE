@@ -2,7 +2,7 @@ using Joey.Cards;
 
 namespace Joey.Core;
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     private Func<int, int?>? typeChooser;
 

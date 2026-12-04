@@ -19,11 +19,11 @@ internal static class QueuedTemporaryStatChecks
         if (queue.IsBusy) throw new InvalidOperationException("Temporary modifier queue did not drain.");
     }
 
-    private static DemoDuel WithMonster(int side, params Card[] hand) =>
-        DemoDuel.FromPartialObservation(side, hand, [Monster(), null, null, null, null],
+    private static Duel WithMonster(int side, params Card[] hand) =>
+        Duel.FromPartialObservation(side, hand, [Monster(), null, null, null, null],
             [Monster(), null, null, null, null], 8000);
 
-    private static CardTarget Capture(DemoDuel duel, int side, DuelZone zone, int index) =>
+    private static CardTarget Capture(Duel duel, int side, DuelZone zone, int index) =>
         duel.TryCaptureCardTarget(side, zone, index, out var target)
             ? target : throw new InvalidOperationException("Missing fixture occurrence.");
 
@@ -124,14 +124,14 @@ internal static class QueuedTemporaryStatChecks
             "P123 queued combat consumes the modified stat.");
 
         var dragon = Monster() with { Properties = (Monster().Properties & ~(31u << 20)) | (1u << 20) };
-        var protectedDragon = DemoDuel.FromPartialObservation(0, [rush], [dragon, null, null, null, null],
+        var protectedDragon = Duel.FromPartialObservation(0, [rush], [dragon, null, null, null, null],
             [Monster(740), null, null, null, null], 8000);
         protectedDragon.CreatePrimitiveActionQueue();
         check(!protectedDragon.TryQueueTemporaryStatModifier(Capture(protectedDragon, 0, DuelZone.Hand, 0),
             Capture(protectedDragon, 0, DuelZone.Monster, 0), out _), "P123 Lord of D. guards Dragons from targets");
 
         var umi = new Card(333, 333, "Field", "", 22u << 20);
-        var fisherman = DemoDuel.FromPartialObservation(0, [umi, rush], [Monster(1326), null, null, null, null],
+        var fisherman = Duel.FromPartialObservation(0, [umi, rush], [Monster(1326), null, null, null, null],
             new Card?[5], 8000);
         check(fisherman.Play(0, out _), "P123 Umi fixture activates");
         fisherman.CreatePrimitiveActionQueue();

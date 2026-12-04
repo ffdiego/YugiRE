@@ -2,7 +2,7 @@ namespace Joey.Core;
 
 public sealed record QueuedDeckSearchCandidate(CardTarget Target, int SourceIndex, Card Card);
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     private bool admittingQueuedDeckSearch;
 

@@ -11,11 +11,11 @@ internal static class NormalSummonCinematicChecks
         Card weak = Monster(140, 44, 4);
         Card redEyes = Monster(81, 1082, 7);
         // Tributes must be tracked occurrences for the queued placement.
-        var summoned = DemoDuel.FromPartialObservation(0, [redEyes], [weak, weak, null, null, null],
+        var summoned = Duel.FromPartialObservation(0, [redEyes], [weak, weak, null, null, null],
             new Card?[5], 8000);
         Card physicalRedEyes = summoned.Hand[0];
-        List<DemoNormalSummon> normalEvents = [];
-        List<DemoMonsterTribute> tributes = [];
+        List<DuelNormalSummon> normalEvents = [];
+        List<DuelMonsterTribute> tributes = [];
         summoned.MonsterNormalSummoned += normalEvents.Add;
         summoned.MonsterTributed += tributes.Add;
 
@@ -30,9 +30,9 @@ internal static class NormalSummonCinematicChecks
               summoned.Monsters[0, 2] == redEyes,
               "Signature summon: normal-summon cue fires once after committed tributes");
 
-        var faceDown = new DemoDuel([weak]);
+        var faceDown = new Duel([weak]);
         Card physicalWeak = faceDown.Hand[0];
-        List<DemoNormalSummon> sets = [];
+        List<DuelNormalSummon> sets = [];
         faceDown.MonsterNormalSummoned += sets.Add;
         check(TurnFixture.Summon(faceDown, 0, 0, 3, true, out _, faceDown: true) &&
               sets is [{ Player: 0, Zone: 3, FaceDown: true, Card: var setCard }] &&
@@ -40,8 +40,8 @@ internal static class NormalSummonCinematicChecks
               faceDown.MonsterFaceDown[0, 3],
               "Normal summon cue: an ordinary monster Set is explicitly face-down");
 
-        var cpuSide = new DemoDuel([weak]);
-        List<DemoNormalSummon> opponentEvents = [];
+        var cpuSide = new Duel([weak]);
+        List<DuelNormalSummon> opponentEvents = [];
         cpuSide.MonsterNormalSummoned += opponentEvents.Add;
         TurnFixture.Advance(cpuSide);
         check(TurnFixture.Summon(cpuSide, 0, 1, 1, true, out _) &&

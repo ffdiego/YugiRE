@@ -23,7 +23,7 @@ internal static class AttackNegationTrapChecks
         var defender = Monster(780, 1103, 1400);
         var flipped = Monster(561, 674, 750, 600);
 
-        var attack = new DemoAttackDeclaration(1, 0, attacker, 0, defender);
+        var attack = new DuelAttackDeclaration(1, 0, attacker, 0, defender);
         check(AttackTrapRules.Supports(1056) &&
               AttackTrapRules.Supports(1214) &&
               AttackTrapRules.Supports(960) &&
@@ -34,7 +34,7 @@ internal static class AttackNegationTrapChecks
               !AttackTrapRules.IsEligible(bogus, 0, attack),
               "P200/P192: closed attack-Trap IDs, correct DAT class and opponent-only response");
 
-        var cylinderDuel = DemoDuel.FromPartialObservation(0, [cylinder],
+        var cylinderDuel = Duel.FromPartialObservation(0, [cylinder],
             Slots(defender), Slots(attacker, secondAttacker), 8000);
         check(TurnFixture.SetFromHand(cylinderDuel, 0, out _) &&
               cylinderDuel.Spells[0, 0] == cylinder &&
@@ -63,7 +63,7 @@ internal static class AttackNegationTrapChecks
               cylinderDuel.Spells[0, 0] is null &&
               cylinderDuel.Graveyard(0).Single() == cylinder &&
               cylinderDuel.Graveyard(1).Count == 0 &&
-              cylinderDuel.Phase == DemoPhase.Battle &&
+              cylinderDuel.Phase == DuelPhase.Battle &&
               !cylinderDuel.Attack(0, 0, out _),
               "Magic Cylinder: negate attack, reflect current ATK to attacking player, preserve both monsters and Battle Phase");
         check(cylinderDuel.Attack(1, 0, out _) &&
@@ -72,7 +72,7 @@ internal static class AttackNegationTrapChecks
               cylinderDuel.Life.SequenceEqual([7800, 6000]),
               "Magic Cylinder: a different monster can attack afterward in the same Battle Phase");
 
-        var direct = DemoDuel.FromPartialObservation(0, [cylinder],
+        var direct = Duel.FromPartialObservation(0, [cylinder],
             Slots(), Slots(attacker), 8000);
         TurnFixture.SetFromHand(direct, 0, out _);
         direct.NextTurn();
@@ -87,7 +87,7 @@ internal static class AttackNegationTrapChecks
               direct.LastAttackTrap?.ReflectedDamage == 2000,
               "Magic Cylinder: direct attack is negated before damage and damage reflects once");
 
-        var facedown = DemoDuel.FromPartialObservation(0, [cylinder],
+        var facedown = Duel.FromPartialObservation(0, [cylinder],
             Slots(flipped), Slots(attacker), 8000);
         facedown.MonsterFaceDown[0, 0] = facedown.DefensePosition[0, 0] = true;
         TurnFixture.SetFromHand(facedown, 0, out _); facedown.NextTurn();
@@ -102,7 +102,7 @@ internal static class AttackNegationTrapChecks
         // The current attack statistic, including an already active field bonus,
         // determines reflected damage. Warriors gain 200 from Sogen.
         var warrior = Monster(303, 1303, 1900, 1200, kind: 15);
-        var buff = DemoDuel.FromPartialObservation(0, [cylinder],
+        var buff = Duel.FromPartialObservation(0, [cylinder],
             Slots(), Slots(warrior), 8000);
         TurnFixture.SetFromHand(buff, 0, out _);
         buff.FieldSpells[0] = new Card(2001, 332, "Sogen", "", 22u << 20);
@@ -114,7 +114,7 @@ internal static class AttackNegationTrapChecks
               buff.Life.SequenceEqual([8000, 5900]),
               "Magic Cylinder: use attacker current ATK with modeled Field bonus");
 
-        var negation = DemoDuel.FromPartialObservation(0, [negate],
+        var negation = Duel.FromPartialObservation(0, [negate],
             Slots(defender), Slots(attacker, secondAttacker), 8000);
         TurnFixture.SetFromHand(negation, 0, out _); negation.NextTurn();
         check(negation.BeginBattle(out _) && negation.Attack(0, 0, out _) &&
@@ -128,7 +128,7 @@ internal static class AttackNegationTrapChecks
               negation.Monsters[0, 0] == defender &&
               negation.Monsters[1, 0] == attacker &&
               negation.Monsters[1, 1] == secondAttacker &&
-              negation.Phase == DemoPhase.Main &&
+              negation.Phase == DuelPhase.Main &&
               !negation.BeginBattle(out _) &&
               !negation.Attack(1, 0, out _) &&
               negation.Graveyard(0).Single() == negate &&
@@ -140,19 +140,19 @@ internal static class AttackNegationTrapChecks
         check(negation.ActivePlayer == 1 && negation.BeginBattle(out _),
               "Negate Attack: Battle Phase gate resets on next turn of attacking player");
 
-        var directNegate = DemoDuel.FromPartialObservation(0, [negate],
+        var directNegate = Duel.FromPartialObservation(0, [negate],
             Slots(), Slots(attacker), 8000);
         TurnFixture.SetFromHand(directNegate, 0, out _); directNegate.NextTurn();
         check(directNegate.BeginBattle(out _) && directNegate.Attack(0, -1, out _) &&
               directNegate.PendingAttackResponse is { Attack: { DirectAttack: true } } &&
               directNegate.ActivateAttackTrap(0, 0, out _) &&
               directNegate.Life.SequenceEqual([8000, 8000]) &&
-              directNegate.Phase == DemoPhase.Main && !directNegate.BeginBattle(out _),
+              directNegate.Phase == DuelPhase.Main && !directNegate.BeginBattle(out _),
               "Negate Attack: direct attack canceled without damage; Battle Phase ends");
 
         // A response window lists every eligible Trap. Choosing one consumes
         // exactly that Trap, not both. This is NOT a chain implementation.
-        var options = DemoDuel.FromPartialObservation(0, [cylinder, negate, mirror],
+        var options = Duel.FromPartialObservation(0, [cylinder, negate, mirror],
             Slots(defender), Slots(attacker), 8000);
         check(TurnFixture.SetFromHand(options, 0, out _) &&
               TurnFixture.SetFromHand(options, 0, out _) &&
@@ -168,10 +168,10 @@ internal static class AttackNegationTrapChecks
               options.Spells[0, 2] == mirror &&
               options.Graveyard(0).Single() == negate &&
               options.PendingAttackResponse is null &&
-              options.Phase == DemoPhase.Main,
+              options.Phase == DuelPhase.Main,
               "P200/P192/P201: choose one response; others stay set, no phantom chain");
 
-        var passed = DemoDuel.FromPartialObservation(0, [cylinder],
+        var passed = Duel.FromPartialObservation(0, [cylinder],
             Slots(defender), Slots(attacker), 8000);
         TurnFixture.SetFromHand(passed, 0, out _); passed.NextTurn();
         check(passed.BeginBattle(out _) && passed.Attack(0, 0, out _) &&
@@ -182,7 +182,7 @@ internal static class AttackNegationTrapChecks
               !passed.Attack(0, 0, out _),
               "Magic Cylinder: Pass executes original 2000 vs 1400 combat once, preserves Trap");
 
-        var invalid = DemoDuel.FromPartialObservation(0, [bogus],
+        var invalid = Duel.FromPartialObservation(0, [bogus],
             Slots(), Slots(attacker), 8000);
         TurnFixture.SetFromHand(invalid, 0, out _); invalid.NextTurn();
         check(invalid.BeginBattle(out _) && invalid.Attack(0, -1, out _) &&
@@ -191,7 +191,7 @@ internal static class AttackNegationTrapChecks
               invalid.Spells[0, 0] == bogus,
               "P200: wrong DAT class cannot respond even with same resource ID");
 
-        var lethal = DemoDuel.FromPartialObservation(0, [cylinder],
+        var lethal = Duel.FromPartialObservation(0, [cylinder],
             Slots(), Slots(attacker), 8000);
         lethal.Life[1] = 1500;
         TurnFixture.SetFromHand(lethal, 0, out _); lethal.NextTurn();

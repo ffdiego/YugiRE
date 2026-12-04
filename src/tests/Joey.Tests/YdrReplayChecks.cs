@@ -52,7 +52,7 @@ internal static class YdrReplayChecks
               Enumerable.Range(0, 2).All(side => Enumerable.Range(0, 40).All(i =>
                   (keys[side][i] & 1) == side && mixed[(keys[side][i] >> 1) - 1] == keyedOrder[side][i])),
             "YDR opening keys identify each shuffled card by its serialized position and side");
-        var hands = DemoDuel.FromOrderedDecks(mixed.Select(i => card with { Id = i }).ToArray(), mixed.Select(i => card with { Id = i }).ToArray());
+        var hands = Duel.FromOrderedDecks(mixed.Select(i => card with { Id = i }).ToArray(), mixed.Select(i => card with { Id = i }).ToArray());
         check(hands.Hand.Select(c => (int)c.Id).SequenceEqual(new[] { 1, 2, 3, 4, 5 }) && hands.DeckCount(1) == 35, "Ordered decks deal the first five cards and keep the rest in order");
 
         var catalog = new[] { card };

@@ -170,7 +170,7 @@ balões para a mão.
 `GlobalCursorScreen.ActiveWindowCursorSprite` agora detecta hover
 nas zonas de monstros do **jogador visível/ativo** e solicita
 `NativeDuelCursor.FieldMonsterAttackAction`. O gate usa
-`DemoDuel.CanAttack(zone)`, que testa estado lógico de Battle,
+`Duel.CanAttack(zone)`, que testa estado lógico de Battle,
 monstro existente, não usado no turno, posição de ataque, face-up e
 janelas de ações bloqueadas. A nuvem não aparece enquanto já existe
 um alvo de ataque sendo escolhido (`attacker >= 0`), nem durante

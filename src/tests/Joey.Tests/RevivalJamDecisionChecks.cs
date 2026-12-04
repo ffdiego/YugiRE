@@ -10,9 +10,9 @@ internal static class RevivalJamDecisionChecks
     private static Card?[] Slots(Card? card = null) => [card, null, null, null, null];
 
     // Player 1 is attacking on turn 2; the defender belongs to player 0.
-    private static DemoDuel DestroyJam(Card jam, int life0 = 8000, Card? attacker = null)
+    private static Duel DestroyJam(Card jam, int life0 = 8000, Card? attacker = null)
     {
-        var duel = DemoDuel.FromPartialObservation(1, [], Slots(jam),
+        var duel = Duel.FromPartialObservation(1, [], Slots(jam),
             Slots(attacker ?? Monster(900, 100, attack: 2000)), 8000,
             side0Deck: [Monster(991, 1991)], side1Deck: [Monster(992, 1992)]);
         duel.Life[0] = life0;
@@ -87,7 +87,7 @@ internal static class RevivalJamDecisionChecks
         // Offerings replaces Draw, not Standby. Schedule a real revival
         // for the same owner's due turn, using existing battle/decision path.
         {
-            var d=DemoDuel.FromPartialObservation(1,[new Card(1451,1451,"Offerings","",22u<<20)],
+            var d=Duel.FromPartialObservation(1,[new Card(1451,1451,"Offerings","",22u<<20)],
                 Slots(Monster(900,100,attack:2000)),
                 [Monster(RevivalJamRules.ResourceId,1060),Monster(901,101),null,null,null],8000);
             var q=d.CreatePrimitiveActionQueue();

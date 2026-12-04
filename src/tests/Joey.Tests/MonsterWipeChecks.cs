@@ -34,9 +34,9 @@ internal static class MonsterWipeChecks
                   new Card?[2, 5], new bool[2, 5]).Count == 0,
               "P037/P039: exact resource IDs and separate all/opponent scopes");
 
-        var raigekiDuel = DemoDuel.FromPartialObservation(0, [raigeki],
+        var raigekiDuel = Duel.FromPartialObservation(0, [raigeki],
             Slots(own), Slots(attacker, worm, tomato), 8000, side1Deck: [own]);
-        List<DemoMonsterDestruction> destructions = [];
+        List<DuelMonsterDestruction> destructions = [];
         raigekiDuel.MonsterDestroyed += destructions.Add;
         raigekiDuel.MonsterFaceDown[1, 1] = true;
         check(raigekiDuel.CanActivateFromHand(0) &&
@@ -60,14 +60,14 @@ internal static class MonsterWipeChecks
                   new(1, 2, tomato, false, false)]),
               "Raigeki: emits one ordered destruction snapshot per monster");
 
-        var noEnemy = DemoDuel.FromPartialObservation(0, [raigeki], Slots(own),
+        var noEnemy = Duel.FromPartialObservation(0, [raigeki], Slots(own),
             Slots(), 8000);
         check(!noEnemy.CanActivateFromHand(0) && !noEnemy.Play(0, out _) &&
               noEnemy.Hand.Single() == raigeki && noEnemy.Graveyard(0).Count == 0 &&
               noEnemy.Monsters[0, 0] == own && noEnemy.LastMonsterWipe is null,
               "Raigeki: activation with no opponent monsters is rejected atomically");
 
-        var hole = DemoDuel.FromPartialObservation(0, [darkHole],
+        var hole = Duel.FromPartialObservation(0, [darkHole],
             Slots(sangan, own), Slots(witch, tomato), 8000,
             side0Deck: [lowAtk, lowDef], side1Deck: [lowDef, lowAtk]);
         hole.MonsterFaceDown[0, 1] = hole.MonsterFaceDown[1, 1] = true;
@@ -100,7 +100,7 @@ internal static class MonsterWipeChecks
               hole.Life.SequenceEqual([8000, 8000]),
               "Dark Hole: all graveyard searches drain once, with no LP or battle effects");
 
-        var setSpell = DemoDuel.FromPartialObservation(0, [darkHole],
+        var setSpell = Duel.FromPartialObservation(0, [darkHole],
             Slots(own), Slots(attacker), 8000);
         check(TurnFixture.SetFromHand(setSpell, 0, out _) && setSpell.Spells[0, 0] == darkHole &&
               setSpell.SpellFaceDown[0, 0] &&
@@ -115,7 +115,7 @@ internal static class MonsterWipeChecks
         check(!TurnFixture.ActivateSet(setSpell, 0, out _) && setSpell.Graveyard(0).Count == 2,
               "Dark Hole: set activation is not repeatable");
 
-        var emptyBoard = DemoDuel.FromPartialObservation(0, [darkHole],
+        var emptyBoard = Duel.FromPartialObservation(0, [darkHole],
             Slots(), Slots(), 8000);
         check(!emptyBoard.CanActivateFromHand(0) && !emptyBoard.Play(0, out _) &&
               TurnFixture.SetFromHand(emptyBoard, 0, out _) &&
@@ -125,7 +125,7 @@ internal static class MonsterWipeChecks
               emptyBoard.Graveyard(0).Count == 0,
               "Dark Hole: no monsters means no activation, even from set card");
 
-        var wrongClass = DemoDuel.FromPartialObservation(0, [invalid],
+        var wrongClass = Duel.FromPartialObservation(0, [invalid],
             Slots(), Slots(attacker), 8000);
         check(!wrongClass.CanActivateFromHand(0) &&
               !wrongClass.Play(0, out _) &&
@@ -133,7 +133,7 @@ internal static class MonsterWipeChecks
               wrongClass.Monsters[1, 0] == attacker,
               "P039: resource ID without DAT Spell class cannot invoke wipe");
 
-        var space = DemoDuel.FromPartialObservation(0, [raigeki],
+        var space = Duel.FromPartialObservation(0, [raigeki],
             Slots(), Slots(attacker), 8000);
         for (int z = 0; z < 5; z++)
         {
@@ -146,7 +146,7 @@ internal static class MonsterWipeChecks
               space.LastMonsterWipe is null,
               "Raigeki: no free Spell/Trap zone prevents hand activation");
 
-        var spearDuel = DemoDuel.FromPartialObservation(0, [darkHole],
+        var spearDuel = Duel.FromPartialObservation(0, [darkHole],
             Slots(spear), Slots(attacker), 8000,
             side0Graveyard: [own], side1Graveyard: [lowDef]);
         spearDuel.MonsterWasFlipped[0, 0] = true;
@@ -175,12 +175,12 @@ internal static class MonsterWipeChecks
             var farMatch = Monster(24, 202, type: type);
             var hiddenMatch = Monster(50, 203, type: type);
             var other = Monster(56, 204, type: type == 15 ? 7 : 15);
-            var duel = DemoDuel.FromPartialObservation(0, [spell],
+            var duel = Duel.FromPartialObservation(0, [spell],
                 Slots(nearMatch, hiddenMatch, other), Slots(farMatch, other, hiddenMatch), 8000);
             duel.MonsterFaceDown[0, 1] = duel.MonsterFaceDown[1, 2] = true;
             duel.DefensePosition[0, 1] = duel.DefensePosition[1, 2] = true;
             duel.DefensePosition[1, 0] = true;
-            List<DemoMonsterDestruction> destroyed = [];
+            List<DuelMonsterDestruction> destroyed = [];
             duel.MonsterDestroyed += destroyed.Add;
             check(duel.CanActivateFromHand(0) && duel.Play(0, out _) &&
                   duel.LastMonsterWipe is { Caster: 0, DestroyedPlayer0: 1, DestroyedPlayer1: 1, DestroyedFaceDown: 0 } wipe &&
@@ -199,7 +199,7 @@ internal static class MonsterWipeChecks
         var warriorElimination = Spell(652, 200);
         var warrior = Monster(25, 201, type: 15);
         var machine = Monster(24, 202, type: 7);
-        var set = DemoDuel.FromPartialObservation(1, [warriorElimination],
+        var set = Duel.FromPartialObservation(1, [warriorElimination],
             Slots(warrior), Slots(machine), 8000);
         set.MonsterFaceDown[0, 0] = set.DefensePosition[0, 0] = true;
         check(!set.CanActivateFromHand(0) && !set.Play(0, out _) &&
@@ -220,7 +220,7 @@ internal static class MonsterWipeChecks
         var exile = Spell(1037, 205);
         var sangan = Monster(47, 206);
         var fiend = Monster(26, 207);
-        var trigger = DemoDuel.FromPartialObservation(0, [exile], Slots(sangan), Slots(fiend),
+        var trigger = Duel.FromPartialObservation(0, [exile], Slots(sangan), Slots(fiend),
             8000, side0Deck: [warrior]);
         check(trigger.Play(0, out _) && trigger.Monsters[0, 0] is null &&
               trigger.Monsters[1, 0] is null && trigger.PendingCardSelection is { EffectResourceId: 47 },

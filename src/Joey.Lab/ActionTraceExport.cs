@@ -24,7 +24,7 @@ public static class ActionTraceExport
         ushort resource = archivedWindow ? (ushort)573 : (ushort)24;
         uint attack = archivedWindow ? 110u : 140u;
         Card monster = new(resource, resource, "Fixture monster", "", (3u << 20) | (4u << 25) | (attack << 9));
-        var duel = DemoDuel.FromPartialObservation(side, [], new Card?[5], new Card?[5], 8000,
+        var duel = Duel.FromPartialObservation(side, [], new Card?[5], new Card?[5], 8000,
             side0Deck: side == 0 ? [monster] : null, side1Deck: side == 1 ? [monster] : null,
             checkpoint: archivedWindow ? new(3) : null);
         var console = new DuelConsoleSession(duel);
@@ -59,7 +59,7 @@ public static class ActionTraceExport
         Card monster = new(24,24,"Fixture monster","",(3u<<20)|(4u<<25));
         Card upstart = new(1065,1065,"Upstart Goblin","",22u<<20);
         Card sparks = new(342,342,"Sparks","",22u<<20);
-        var duel = DemoDuel.FromPartialObservation(0,[upstart,sparks,monster],new Card?[5],new Card?[5],8000,
+        var duel = Duel.FromPartialObservation(0,[upstart,sparks,monster],new Card?[5],new Card?[5],8000,
             side0Deck:[monster]);
         var queue = duel.Actions;
         bool Drain()

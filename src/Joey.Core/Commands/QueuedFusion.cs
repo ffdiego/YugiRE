@@ -1,6 +1,6 @@
 namespace Joey.Core;
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     private bool admittingQueuedFusion;
 
@@ -8,7 +8,7 @@ public sealed partial class DemoDuel
         ReferenceEquals(PendingFusionSummon, request);
 
     private bool CanAdmitQueuedFusion() =>
-        !GameOver && Phase == DemoPhase.Main && PendingFusionSummon is { Owner: var owner } &&
+        !GameOver && Phase == DuelPhase.Main && PendingFusionSummon is { Owner: var owner } &&
         owner == ActivePlayer && PendingEndDiscards == 0 &&
         PendingCardSelection is null &&
         !deferringFieldRemovalTriggers;

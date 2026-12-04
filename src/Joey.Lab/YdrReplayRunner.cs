@@ -55,7 +55,7 @@ public static class YdrReplayRunner
     /// with its own gate, advances one frame whenever the queue is busy, and sees every mapped row (sequence, native words).</summary>
     public sealed class Host
     {
-        public Func<DemoDuel, IReadOnlyList<Card>, DuelConsoleSession>? CreateSession { get; init; }
+        public Func<Duel, IReadOnlyList<Card>, DuelConsoleSession>? CreateSession { get; init; }
         public Func<DuelConsoleSession, ActionTickResult>? Step { get; init; }
         public Action<long, ushort[]>? OnMappedRow { get; init; }
         /// <summary>True while the presentation still plays (banners, flights) though the queue is idle: the next decision waits for it, as a player would.</summary>
@@ -106,7 +106,7 @@ public static class YdrReplayRunner
         { stop = "Replay does not open with 14, 10 and two 5-card draws."; return Finish(YdrReplayStatus.Inconclusive); }
         // The engine's side 0 is the player who takes turn 1, which is native side FirstSide: native = engine ^ first.
         int first = (int)replay.FirstSide;
-        var duel = DemoDuel.FromOrderedDecks(order[first].Select(id => byId[id]).ToArray(), order[1 - first].Select(id => byId[id]).ToArray());
+        var duel = Duel.FromOrderedDecks(order[first].Select(id => byId[id]).ToArray(), order[1 - first].Select(id => byId[id]).ToArray());
         var session = host?.CreateSession?.Invoke(duel, catalog) ?? new DuelConsoleSession(duel, cards: catalog);
         var scripted = new ScriptedRandom(unchecked(1979 ^ 0x4D4A3220)); // the engine's own stream, as FromOrderedDecks seeds it
         duel.UseEffectRandom(scripted);
@@ -471,7 +471,7 @@ public static class YdrReplayRunner
             var rec = r[cursor];
             if (rec.Flags != 0) { stop = $"Record {rec} carries unexplained flag bits."; break; }
             int op = rec.Op;
-            if (Ignored.ContainsKey(op) && !(op == 0xE6 && rec.B == 0 && rec.C is 3 or 5 && duel.Phase == DemoPhase.Main)) continue;
+            if (Ignored.ContainsKey(op) && !(op == 0xE6 && rec.B == 0 && rec.C is 3 or 5 && duel.Phase == DuelPhase.Main)) continue;
             switch (op)
             {
                 case 0x01: // turn start: the engine's Draw Phase action is the turn draw.
@@ -517,7 +517,7 @@ public static class YdrReplayRunner
                 case 0xCE or 0xCF:
                 {
                     inEffect = false;
-                    if (duel.Phase == DemoPhase.Battle && !Issue(rec, "battle end", settle: true)) goto done; // Main Phase 2
+                    if (duel.Phase == DuelPhase.Battle && !Issue(rec, "battle end", settle: true)) goto done; // Main Phase 2
                     if (!Placement(rec, duel, first, out string line, out string? why))
                     {
                         if (why is not null && reshuffledAt[rec.Side ^ first] is { } shuffleRecord && why.StartsWith("hand[", StringComparison.Ordinal))
@@ -536,7 +536,7 @@ public static class YdrReplayRunner
                     continue;
                 // E6 with argument 3 is the Flip Summon (the card id, then the slot-less type: 0 normal, 3 flip, 4 special);
                 // in some replays an AD (card,0,0) follows it. Either one flips the face-down monster, the second finds it face-up.
-                case 0xE6 or 0xAD when (op == 0xE6 ? rec.B == 0 && rec.C == 3 : rec.B == 0 && rec.C == 0) && duel.Phase == DemoPhase.Main:
+                case 0xE6 or 0xAD when (op == 0xE6 ? rec.B == 0 && rec.C == 3 : rec.B == 0 && rec.C == 0) && duel.Phase == DuelPhase.Main:
                 {
                     int flipSide = rec.Side ^ first;
                     int flipSlot = Enumerable.Range(0, 5).FirstOrDefault(z => duel.Monsters[flipSide, z]?.Id == rec.A && duel.MonsterFaceDown[flipSide, z], -1);
@@ -555,7 +555,7 @@ public static class YdrReplayRunner
                     if (!Issue(rec, "battle begin")) goto done;
                     inEffect = true;
                     continue;
-                case 0xE6 when rec.B == 0 && rec.C == 5 && duel.Phase == DemoPhase.Main:
+                case 0xE6 when rec.B == 0 && rec.C == 5 && duel.Phase == DuelPhase.Main:
                 {
                     // Special Summon from the hand by banishing Graveyard cards (Soul of Purity and Light): the two 08E records before it
                     // name the banished cards, 070 after it gives the slot (A>>8) and position.
@@ -589,7 +589,7 @@ public static class YdrReplayRunner
                 }
                 // 091 + 0E (yes) + 072 that no engine question asked for: the player activates a Set card of their own in the Main Phase
                 // (Crush Card after a Special Summon). The engine's own command is `activate set SLOT`.
-                case 0x72 when !usedActivations.Contains(rec.Index) && cursor >= 3 && Enumerable.Range(2, Math.Min(3, cursor - 1)).Any(k => r[cursor - k].Op == 0x91) && Enumerable.Range(1, Math.Min(3, cursor)).Any(k => r[cursor - k].Op == 0x0E) && duel.Phase == DemoPhase.Main:
+                case 0x72 when !usedActivations.Contains(rec.Index) && cursor >= 3 && Enumerable.Range(2, Math.Min(3, cursor - 1)).Any(k => r[cursor - k].Op == 0x91) && Enumerable.Range(1, Math.Min(3, cursor)).Any(k => r[cursor - k].Op == 0x0E) && duel.Phase == DuelPhase.Main:
                 {
                     int actSide = rec.Side ^ first;
                     int actSlot = Enumerable.Range(0, 5).FirstOrDefault(z => duel.Spells[actSide, z]?.Id == rec.A && duel.SpellFaceDown[actSide, z], -1);
@@ -628,7 +628,7 @@ public static class YdrReplayRunner
                 case 0x7F when rec.B == 0 && rec.C == 1 && rec.A < 5:
                 {
                     int posSide = rec.Side ^ first;
-                    if (posSide != duel.ActivePlayer || duel.Phase != DemoPhase.Main || duel.Monsters[posSide, rec.A] is null ||
+                    if (posSide != duel.ActivePlayer || duel.Phase != DuelPhase.Main || duel.Monsters[posSide, rec.A] is null ||
                         duel.MonsterFaceDown[posSide, rec.A]) continue;
                     if (!Issue(rec, $"position {rec.A} {(duel.DefensePosition[posSide, rec.A] ? "attack" : "defense")}")) goto done;
                     continue;
@@ -637,10 +637,10 @@ public static class YdrReplayRunner
                 case 0x54: inEffect = false; if (!Issue(rec, "battle end")) goto done; continue;
                 case 0x55:
                     inEffect = false;
-                    if (duel.Phase == DemoPhase.Battle && !Issue(rec, "battle end")) goto done;
+                    if (duel.Phase == DuelPhase.Battle && !Issue(rec, "battle end")) goto done;
                     if (!Issue(rec, "turn end")) goto done;
                     inEffect = true; // End Phase effects (a timed Spell destroyed after its last turn: 08B notice + 079) follow
-                    if (duel.Phase == DemoPhase.End && !Issue(rec, "turn end", settle: false)) goto done; // second call advances the turn
+                    if (duel.Phase == DuelPhase.End && !Issue(rec, "turn end", settle: false)) goto done; // second call advances the turn
                     continue;
                 // Results: never fed in, only compared.
                 case 0x03 when rec.A == 0 && rec.B == 0 && rec.C == 0:
@@ -673,7 +673,7 @@ public static class YdrReplayRunner
 
     /// <summary>Console line for a hand placement. Returns false with <paramref name="why"/> set when the replay and the
     /// engine disagree about the card in hand, or with it null when the record is outside the mapped scope.</summary>
-    private static bool Placement(YdrRecord rec, DemoDuel duel, int first, out string line, out string? why, bool activation = false)
+    private static bool Placement(YdrRecord rec, Duel duel, int first, out string line, out string? why, bool activation = false)
     {
         line = ""; why = null;
         int index = rec.B & 0xFF, native = rec.B >> 8;

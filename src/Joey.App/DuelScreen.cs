@@ -47,7 +47,7 @@ static partial class Game
                 ? QueuedSpellTrapChoices(DuelZone.Hand, index).Count != 0
                 : queuedDuel is not null && IsQueuedEquip(ViewHand[index])
                     ? QueuedEquipChoices(DuelZone.Hand, index).Count != 0
-                    : queuedDuel is not null && DemoDuel.SupportsQueuedFixedSpell(ViewHand[index])
+                    : queuedDuel is not null && Duel.SupportsQueuedFixedSpell(ViewHand[index])
                         ? duel.CanQueueFixedSpellActivation(DuelZone.Hand, index)
                         : duel.CanBeginQueuedFusionSelection(DuelZone.Hand, index);
 
@@ -297,7 +297,7 @@ static partial class Game
         {
             if (action == NativeCursorAction.SpecialSummonAttack && TryStartBanishSummon(index)) return;
             if (!(action == NativeCursorAction.Set ? duel.CanSetFromHand(index) : duel.CanSummonFromHand(index))) return;
-            int needed = DemoDuel.NormalTributes(card);
+            int needed = Duel.NormalTributes(card);
             if (needed > 0)
             {
                 tributeZones.Clear(); choosingTributes = true;
@@ -590,7 +590,7 @@ static partial class Game
                     DrawEffectStamp(DatGraphics.AttackSword, NativeAttackFrame.SwordAnchor(zone, own),
                         0, 0x10000, 0xa0);
                 // Right-click switches an own monster between its effect and a position change.
-                if (!blockInput && own && duel.Phase == DemoPhase.Main && Hit(monsterRect) &&
+                if (!blockInput && own && duel.Phase == DuelPhase.Main && Hit(monsterRect) &&
                     PointerPressed(MouseButton.Right) && duel.CanQueueMonsterEffect(zone) && duel.CanChangePosition(zone))
                     monsterPositionRequest = monsterPositionRequest == zone ? -1 : zone;
                 if (blockInput || queuedSpellTrapSelection is not null || queuedEquipChoice is not null ||
@@ -614,7 +614,7 @@ static partial class Game
                     else if (choosingTributes && own && monster != null)
                     {
                         if (!tributeZones.Remove(zone)) tributeZones.Add(zone);
-                        int needed = DemoDuel.NormalTributes(ViewHand[hand]);
+                        int needed = Duel.NormalTributes(ViewHand[hand]);
                         if (tributeZones.Count != needed || !CommitHumanSummon(hand))
                             message = $"Choose {needed - tributeZones.Count} more tribute(s).";
                     }
@@ -623,7 +623,7 @@ static partial class Game
                         // A queued equipment choice is handled above using tracked occurrences.
                         message = "Choose a supported queued equipment target.";
                     }
-                    else if (duel.Phase == DemoPhase.Battle)
+                    else if (duel.Phase == DuelPhase.Battle)
                     {
                         if (own && duel.CanAttack(zone))
                         {
@@ -776,16 +776,16 @@ static partial class Game
 
         if (fissureSelection is { } fissure && fissure.Turn != duel.Turn ||
             queuedSpellTrapSelection is { } spellChoice &&
-                (spellChoice.Turn != duel.Turn || duel.Phase != DemoPhase.Main ||
+                (spellChoice.Turn != duel.Turn || duel.Phase != DuelPhase.Main ||
                  queuedDuel?.IsBusy != false || pendingOwner is not null) ||
             queuedEquipChoice is { } equipChoice &&
-                (equipChoice.Turn != duel.Turn || duel.Phase != DemoPhase.Main ||
+                (equipChoice.Turn != duel.Turn || duel.Phase != DuelPhase.Main ||
                  queuedDuel?.IsBusy != false || pendingOwner is not null) ||
             banishSummonChoice is { } banishChoice &&
-                (banishChoice.Turn != duel.Turn || duel.GameOver || duel.Phase != DemoPhase.Main ||
+                (banishChoice.Turn != duel.Turn || duel.GameOver || duel.Phase != DuelPhase.Main ||
                  queuedDuel?.IsBusy != false || pendingOwner is not null) ||
             ritualBoardChoice is { } ritualChoice &&
-                (ritualChoice.Turn != duel.Turn || duel.GameOver || duel.Phase != DemoPhase.Main ||
+                (ritualChoice.Turn != duel.Turn || duel.GameOver || duel.Phase != DuelPhase.Main ||
                  queuedDuel?.IsBusy != false || pendingOwner is not null) ||
             actionInput && Raylib.IsKeyPressed(KeyboardKey.Backspace)) ClearDuelSelection();
         // Refresh eligibility after any turn-changing input in this frame.

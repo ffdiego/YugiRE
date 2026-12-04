@@ -67,7 +67,7 @@ internal static class NativeP168EvidenceChecks
             Card sameName2 = Monster(id, index);
             Card attacker = Monster(900, 901, atk: 2200, def: 1800);
             var deck = new[] { sameName1, sameName2 };
-            var duel = DemoDuel.FromPartialObservation(
+            var duel = Duel.FromPartialObservation(
                 attackerSide, [],
                 Slots(owner == 0 ? original : attacker),
                 Slots(owner == 1 ? original : attacker),

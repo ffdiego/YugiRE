@@ -1,6 +1,6 @@
 # YugiRE — runner de duelos headless (protótipo C#)
 
-Este é um **laboratório de jogabilidade C#** (`Joey.Lab duel-sim`), não uma reexecução de Joey/Frida, um replay de comandos nativos ou um certificador de paridade. Seu objetivo é rodar `DemoDuel` muitas vezes com entradas explícitas, produzir transições determinísticas e revelar erros na engine do protótipo.
+Este é um **laboratório de jogabilidade C#** (`Joey.Lab duel-sim`), não uma reexecução de Joey/Frida, um replay de comandos nativos ou um certificador de paridade. Seu objetivo é rodar `Duel` muitas vezes com entradas explícitas, produzir transições determinísticas e revelar erros na engine do protótipo.
 
 O alvo futuro é um pool auditado de 100 identidades e duelos automáticos. **A primeira entrega não afirma que 100 cartas já foram auditadas ou que seus efeitos estão implementados.**
 

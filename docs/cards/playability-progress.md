@@ -88,7 +88,7 @@ O estado se baseia em `docs/cards/playability-manifest.json`, com resource IDs e
 
 - **Pending:** não há implementação específica cadastrada (monstros podem ter invocação/combate genéricos).
 - **Partial:** existe mecânica incompleta ou limitada por carta (os três equipamentos).
-- **Done:** efeito básico acionável no `DemoDuel`, coberto por testes no escopo documentado.
+- **Done:** efeito básico acionável no `Duel`, coberto por testes no escopo documentado.
 - **Verified:** carta inteira comparada com o Joey original em cenário equivalente. **Nenhum caso é promovido automaticamente**.
 
 A porcentagem de conclusão usa `(Done+Verified)/total`, e não o número de checks unitários. O CSV diferencia classificação da carta e cobertura: **264 Normals estão Done somente no escopo de ações básicas testadas**; isso não prova que os 193 monstros de efeito, fusões e rituais estejam implementados.

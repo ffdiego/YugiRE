@@ -1,10 +1,10 @@
 namespace Joey.Core;
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     public IReadOnlyList<QueuedGraveyardCandidate> QueuedGraveyardBanishSummonCandidates(CardTarget source)
     {
-        if (ActionsBlocked || Phase != DemoPhase.Main || source.Side != ActivePlayer ||
+        if (ActionsBlocked || Phase != DuelPhase.Main || source.Side != ActivePlayer ||
             source.Zone != DuelZone.Hand || !TryResolveCardTarget(source,out _,out var card) ||
             GraveyardBanishSummonRules.QueuedRequiredCount(card) == 0 || FirstFreeMonsterZone() < 0)
             return [];
@@ -34,7 +34,7 @@ public sealed partial class DemoDuel
 
     private bool TryPlanGraveyardBanishSummon(CardTarget source,int slot,IReadOnlyList<CardTarget> cost)
     {
-        if (LegacyActionsBlocked || PendingEndDiscards != 0 || Phase != DemoPhase.Main ||
+        if (LegacyActionsBlocked || PendingEndDiscards != 0 || Phase != DuelPhase.Main ||
             source.Side != ActivePlayer || source.Zone != DuelZone.Hand ||
             slot is < 0 or >= 5 || Monsters[source.Side,slot] is not null || ZoneBlocked(source.Side,slot) ||
             !TryResolveCardTarget(source,out _,out var card)) return false;

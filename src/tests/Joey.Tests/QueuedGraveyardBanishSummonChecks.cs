@@ -30,7 +30,7 @@ internal static class QueuedGraveyardBanishSummonChecks
             var spell=new Card(342,342,"Spell","",(22u<<20)|((uint)attr<<29));
             var normal=Monster(26);
             Card[] grave=[valid,wrong,valid,spell,valid];
-            var d=DemoDuel.FromPartialObservation(side,[source,normal],Slots(),Slots(),8000,
+            var d=Duel.FromPartialObservation(side,[source,normal],Slots(),Slots(),8000,
                 side0Graveyard:side==0?grave:[valid],side1Graveyard:side==1?grave:[valid]);
             var gate=new Gate();var q=d.CreatePrimitiveActionQueue(gate);
             d.TryCaptureCardTarget(side,DuelZone.Hand,0,out var hand);
@@ -68,7 +68,7 @@ internal static class QueuedGraveyardBanishSummonChecks
                 "All costs before the summon");
         }
 
-        var direct=DemoDuel.FromPartialObservation(0,[Monster(1514,2,3,1)],Slots(),Slots(),8000,
+        var direct=Duel.FromPartialObservation(0,[Monster(1514,2,3,1)],Slots(),Slots(),8000,
             side0Graveyard:[Monster(24),Monster(24),Monster(24)]);
         var dq=direct.CreatePrimitiveActionQueue();
         direct.TryCaptureCardTarget(0,DuelZone.Hand,0,out var src);
@@ -82,7 +82,7 @@ internal static class QueuedGraveyardBanishSummonChecks
         check(direct.Hand.Count==1&&direct.Banished(0).Count==0&&direct.Graveyard(0).Count==3,
             "Destination changed before execution rejects entire cost");
 
-        var after=DemoDuel.FromPartialObservation(0,[Monster(26),Monster(1517,3,14,1)],Slots(),Slots(),8000,
+        var after=Duel.FromPartialObservation(0,[Monster(26),Monster(1517,3,14,1)],Slots(),Slots(),8000,
             side0Graveyard:[Monster(24,3)]);
         check(TurnFixture.SummonLeftmost(after, 0,false,out _),"Normal Summon fixture");
         var aq=after.CreatePrimitiveActionQueue();
@@ -100,7 +100,7 @@ internal static class QueuedGraveyardBanishSummonChecks
             Card[] graveyard = [eligible, Monster(25, attr: 2), eligible];
             foreach (var origin in new[] { ActionOrigin.Console, ActionOrigin.Cpu })
             {
-                var duel = DemoDuel.FromPartialObservation(side, [source], Slots(), Slots(), 8000,
+                var duel = Duel.FromPartialObservation(side, [source], Slots(), Slots(), 8000,
                     side0Graveyard: side == 0 ? graveyard : [], side1Graveyard: side == 1 ? graveyard : [],
                     side0Deck: [filler], side1Deck: [filler]);
                 check(duel.Draw(out _), "Producer fixture draws before the CPU Main Phase");

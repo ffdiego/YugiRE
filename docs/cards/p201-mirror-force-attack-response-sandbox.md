@@ -63,7 +63,7 @@ mas uma *chain* real acrescenta:
 Neste recorte há **uma resposta opcional sem chain**. A interface
 `AttackResponseScreen.cs` é provisória, não o layout do jogo
 original, e não deve ser considerada prova de timing nativo.
-O contrato `DemoAttackDeclaration` conserva identidade do atacante,
+O contrato `DuelAttackDeclaration` conserva identidade do atacante,
 zona/alvo e se a declaração foi direta; essas informações ajudarão
 na evolução para um resolvedor de eventos e correntes.
 

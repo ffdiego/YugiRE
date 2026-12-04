@@ -73,7 +73,7 @@ reconstruídos, **nenhum dos dois interrompe ou atrasa o duelo**. O bust-up não
 ## Implementação subsequente: vitória F-I-N-A-L no sandbox
 
 `DestinyBoardRules` reutiliza os resource IDs 1528 e 1541–1544,
-sem converter os índices internos do SQLite em IDs. `DemoDuel`
+sem converter os índices internos do SQLite em IDs. `Duel`
 pode ativar Destiny Board após seu turno de Set, colocar
 uma Spirit Message da mão ou deck em cada End Phase
 adversária e encerrar o duelo quando as cinco cartas

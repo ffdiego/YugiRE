@@ -39,7 +39,7 @@ Esses episódios sustentam custo e retorno postergado; **não** registram explic
 
 ### Proposta arquitetural: escolha e política desacopladas
 
-`DemoDuel` atualmente usa `PendingCardSelection`, `PendingFlipTarget`, `PendingSummonResponse` e `PendingAttackResponse`, mas não uma escolha genérica de custo Sim/Não. `DemoPhase` só expõe Main/Battle/End e `SandboxDuelRunner` é uma política muito limitada, não a IA nativa.
+`Duel` atualmente usa `PendingCardSelection`, `PendingFlipTarget`, `PendingSummonResponse` e `PendingAttackResponse`, mas não uma escolha genérica de custo Sim/Não. `DuelPhase` só expõe Main/Battle/End e `SandboxDuelRunner` é uma política muito limitada, não a IA nativa.
 
 Sugestão (não implementada por este relatório):
 1. Emitir uma `PendingEffectDecision` tipada e imutável (`decisionId`, `controller/owner`, `sourceOccurrence`, `reason`, `kind=PayLifePoints`, `amount=1000`, `choices=Accept/Decline`).

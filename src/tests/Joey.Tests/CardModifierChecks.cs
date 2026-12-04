@@ -19,15 +19,15 @@ internal static class CardModifierChecks
         if (queue.IsBusy) throw new InvalidOperationException("Modifier fixture queue did not drain.");
     }
 
-    private static CardTarget Capture(DemoDuel duel, int side, int slot) =>
+    private static CardTarget Capture(Duel duel, int side, int slot) =>
         duel.TryCaptureCardTarget(side, DuelZone.Monster, slot, out var target)
             ? target : throw new InvalidOperationException("Untracked modifier fixture monster.");
 
     public static void Run(Action<bool, string> check)
     {
-        var duel = DemoDuel.FromPartialObservation(1, [], Slots(Monster(24)),
+        var duel = Duel.FromPartialObservation(1, [], Slots(Monster(24)),
             Slots(Monster(WhileOnFieldSource), Monster(25), Monster(26)), 8000,
-            checkpoint: new DuelCheckpoint(2, DemoPhase.Battle));
+            checkpoint: new DuelCheckpoint(2, DuelPhase.Battle));
         var queue = duel.Actions;
         Card first = duel.Monsters[1, 1]!, second = duel.Monsters[1, 2]!;
         var source = Capture(duel, 1, 0);
@@ -52,8 +52,8 @@ internal static class CardModifierChecks
         check(duel.Monsters[1, 0] is null && duel.Modifiers(second).Count == 0 && duel.CanAttack(2),
             "Modifiers: the source leaving the field clears what it applied");
 
-        var faceUp = DemoDuel.FromPartialObservation(1, [], Slots(Monster(WhileFaceUpSource), Monster(27)),
-            Slots(Monster(25), Monster(26)), 8000, checkpoint: new DuelCheckpoint(2, DemoPhase.Battle));
+        var faceUp = Duel.FromPartialObservation(1, [], Slots(Monster(WhileFaceUpSource), Monster(27)),
+            Slots(Monster(25), Monster(26)), 8000, checkpoint: new DuelCheckpoint(2, DuelPhase.Battle));
         var faceUpQueue = faceUp.Actions;
         Card bound = faceUp.Monsters[1, 0]!;
         var faceUpSource = Capture(faceUp, 0, 0);
@@ -77,7 +77,7 @@ internal static class CardModifierChecks
 
     private static void CheckStatsAndPositionLock(Action<bool, string> check)
     {
-        var duel = DemoDuel.FromPartialObservation(0, [], Slots(Monster(24, 1000)), Slots(Monster(25, 1000)), 8000,
+        var duel = Duel.FromPartialObservation(0, [], Slots(Monster(24, 1000)), Slots(Monster(25, 1000)), 8000,
             side1Deck: [Monster(26)], side0Deck: [Monster(27)]);
         Card own = duel.Monsters[0, 0]!;
         duel.AddStat(own, 300, 300, untilEndOfTurn: true);
@@ -100,7 +100,7 @@ internal static class CardModifierChecks
             "Modifiers: an expired lock no longer applies");
 
         // A stat change "until the end of the opponent's next turn" survives the owner's End Phase and ends with the next one.
-        var span = DemoDuel.FromPartialObservation(0, [], Slots(Monster(30)), Slots(), 8000,
+        var span = Duel.FromPartialObservation(0, [], Slots(Monster(30)), Slots(), 8000,
             side0Deck: Enumerable.Repeat(Monster(32), 5).ToArray(), side1Deck: Enumerable.Repeat(Monster(33), 5).ToArray());
         var spanQueue = span.Actions;
         spanQueue.Enqueue(new ApplyStatChangeCommand(0, Capture(span, 0, 0), 300, 0, false, ThroughTurn: span.Turn + 1), ActionOrigin.Test);

@@ -25,9 +25,9 @@ behavior assertion**.
 ## C# design
 
 `ImmortalThunderRules` isolates two operations:
-- `Gain3000LifePoints` in `DemoDuel.TriggerFlip`, subject to
+- `Gain3000LifePoints` in `Duel.TriggerFlip`, subject to
   the shared Royal Command gate;
-- `LosesLifeOnFieldToGraveyard` in `DemoDuel.RemoveMonster`,
+- `LosesLifeOnFieldToGraveyard` in `Duel.RemoveMonster`,
   guarded by `MonsterWasFlipped[player,zone]` for the *same*
   physical field occurrence.
 

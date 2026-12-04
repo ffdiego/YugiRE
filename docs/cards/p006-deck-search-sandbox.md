@@ -19,7 +19,7 @@ não certifica o fluxo/campos da implementação C#.
 
 ## Desenho de implementação
 
-- `DemoDuel.RemoveMonster` é a transição para o graveyard, distinguindo
+- `Duel.RemoveMonster` é a transição para o graveyard, distinguindo
   retorno à mão (`ReturnMonsterToHand`) e retorno ao deck por efeito.
 - Cada retirada de Sangan/Witch gera gatilho enfileirado, pois tributos
   simultâneos ou duas destruições de batalha podem ativar efeitos em sequência.

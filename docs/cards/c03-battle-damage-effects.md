@@ -37,7 +37,7 @@ Paracide (Drill) ou escolha opcional de até dois monstros no cemitério inimigo
 e gates; não expõem uma resolução incompleta como jogável.
 
 A02 tem PR #67 em andamento e ainda não está integrado na main. Não alterar
-DemoDuel nem executar intenções fora da fila. A classe pura é uma entrada
+Duel nem executar intenções fora da fila. A classe pura é uma entrada
 independente para A06/A08; não substituir ainda a resolução legada das duas
 compras. Testes C# registrados no runner; execução exige .NET 10.
 

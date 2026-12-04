@@ -138,7 +138,7 @@ static partial class Game
             Card?[] ownField = fullField
                 ? [fieldTribute, filler, filler, filler, filler]
                 : [fieldTribute, null, null, null, null];
-            duel = DemoDuel.FromPartialObservation(side, [spell, ritual, handTribute],
+            duel = Duel.FromPartialObservation(side, [spell, ritual, handTribute],
                 side == 0 ? ownField : new Card?[5], side == 1 ? ownField : new Card?[5],
                 8000, equipmentContextResolved: true);
             alphaCpu = null;

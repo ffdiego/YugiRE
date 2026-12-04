@@ -1,6 +1,6 @@
 namespace Joey.Core;
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     // Each imported physical copy has its own immutable Card value instance.
     // Value equality stays suitable for catalogue/recipe tests; identity is

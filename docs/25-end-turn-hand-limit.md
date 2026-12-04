@@ -28,7 +28,7 @@ e ausência de determinados bits de supressão; também exige retorno zero de
 
 ## Reimplementação e limites
 
-`DemoDuel.EndTurn` entra em `DemoPhase.End` quando há mais de seis cartas.
+`Duel.EndTurn` entra em `DuelPhase.End` quando há mais de seis cartas.
 O botão Use card passa a **Discard**; o jogador escolhe na mão e confirma.
 Outras ações ficam bloqueadas e pressionar End turn novamente não pula essa
 etapa. Cada escolha vai ao cemitério do jogador que encerra o turno. A última

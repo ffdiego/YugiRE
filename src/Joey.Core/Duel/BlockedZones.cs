@@ -1,6 +1,6 @@
 namespace Joey.Core;
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     /// <summary>Whether a face-up card keeps this Monster Card Zone from being used.</summary>
     internal bool ZoneBlocked(int side, int slot) => blockedZones.Any(zone => zone.Side == side && zone.Slot == slot && SourceStillFaceUp(zone.Source));

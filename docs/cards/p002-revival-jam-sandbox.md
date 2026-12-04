@@ -38,7 +38,7 @@ gatilho.
 
 Ao aceitar, o Core cobra o custo **imediatamente** e agenda
 `PendingDelayedRevival` para a próxima entrada no turno do dono.
-O `DemoDuel` ainda não possui uma fase Standby pública; o scheduler
+O `Duel` ainda não possui uma fase Standby pública; o scheduler
 executa um **hook provisório após a Draw**, ao completar `Draw()`
 com sucesso. Três episódios nativos no
 [experimento humano](../research/p002-revival-jam-human-yes-no-2026-11-20.md)
@@ -69,7 +69,7 @@ não se deve interpretar os resultados como política nativa.
 - Destruição **por batalha** é o único gatilho; outras remoções não
   devem solicitar custo.
 - Não há modelagem completa de **owner diferente de controller**: o
-  adapter `DemoDuel` atualmente atribui o GY ao lado do campo.
+  adapter `Duel` atualmente atribui o GY ao lado do campo.
 - LP estritamente maiores que 1000 são exigidos no sandbox, em consonância
   com as comparações estáticas nos callbacks P002 do Joey original;
   cenários de negação e controle da carta seguem sem paridade validada.

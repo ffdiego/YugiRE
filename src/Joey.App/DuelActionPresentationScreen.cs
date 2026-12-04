@@ -198,7 +198,7 @@ static partial class Game
         queuedPreviewSource is { } source && source.Side == side && source.Zone == DuelZone.Hand &&
         duel.TryCaptureCardTarget(side, DuelZone.Hand, index, out var current) && source == current;
 
-    static bool IsQueuedFixedSpell(Card card) => DemoDuel.SupportsQueuedFixedSpell(card);
+    static bool IsQueuedFixedSpell(Card card) => Duel.SupportsQueuedFixedSpell(card);
 
     static bool TryQueuedFixedSpell(DuelZone zone, int index, out string result) =>
         duel.TryQueueActivation(index, zone == DuelZone.SpellTrap, out result);

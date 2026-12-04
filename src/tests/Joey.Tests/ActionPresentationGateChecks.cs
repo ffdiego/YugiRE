@@ -3,7 +3,7 @@ using Joey.LookAndFeel;
 
 internal static class ActionPresentationGateChecks
 {
-    private sealed class Gate(DemoDuel duel, DuelLookAndFeel style) : ICommandPresentationGate
+    private sealed class Gate(Duel duel, DuelLookAndFeel style) : ICommandPresentationGate
     {
         private readonly ActiveCommandPresentation<DuelActionPresentation> active = new();
         private readonly PresentationTickClock clock = new();
@@ -32,7 +32,7 @@ internal static class ActionPresentationGateChecks
         Card spell = new(336,336,"Raigeki","",22u << 20);
         (ActionTraceEntry[] Trace, ActionPresentationKind[] Cues, int Frames) Pilot(DuelLookAndFeel style)
         {
-            var d = DemoDuel.FromPartialObservation(0,[spell,monster],new Card?[5],
+            var d = Duel.FromPartialObservation(0,[spell,monster],new Card?[5],
                 [monster,null,null,null,null],8000);
             var gate = new Gate(d,style);
             var queue = d.CreatePrimitiveActionQueue(gate);

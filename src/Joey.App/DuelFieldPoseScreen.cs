@@ -32,7 +32,7 @@ static partial class Game
         fieldPoseClock.Reset();
     }
 
-    static void BeginFieldPoseTransition(DemoMonsterPositionChange change)
+    static void BeginFieldPoseTransition(DuelMonsterPositionChange change)
     {
         if (!presentation.Style.PlayAnimations || change.Player is < 0 or > 1 || change.Zone is < 0 or >= 5) return;
         if (!FieldPoseBusy) fieldPoseClock.Reset();

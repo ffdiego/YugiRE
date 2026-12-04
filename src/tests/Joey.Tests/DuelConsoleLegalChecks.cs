@@ -24,7 +24,7 @@ internal static class DuelConsoleLegalChecks
         {
             (string State, ActionTraceEntry[] Trace) Run(bool delayed)
             {
-                var d = DemoDuel.FromPartialObservation(side, [high, pot, upstart, dian, dark, low],
+                var d = Duel.FromPartialObservation(side, [high, pot, upstart, dian, dark, low],
                     Slots(low,low), Slots(low,low), 8000,
                     side0Deck: Enumerable.Repeat(low,8).ToArray(), side1Deck: Enumerable.Repeat(low,8).ToArray());
                 var gate = new Gate();
@@ -76,7 +76,7 @@ internal static class DuelConsoleLegalChecks
         }
         var equipMonster = new Card(42,77,"Warrior","",(15u<<20)|(4u<<25)|(100u<<9)|100u);
         var sword = new Card(300,300,"Legendary Sword","",22u<<20);
-        var e = DemoDuel.FromPartialObservation(0,[sword],Slots(equipMonster),Slots(),8000,equipmentContextResolved:true);
+        var e = Duel.FromPartialObservation(0,[sword],Slots(equipMonster),Slots(),8000,equipmentContextResolved:true);
         var ec = new DuelConsoleSession(e);
         check(!ec.Execute("equip hand 0 1 0").Success && ec.Execute("equip hand 0 0 0").Enqueued &&
             e.EquipmentCards.Count == 0,"A04.3 equip admission uses C12 legality without mutation");
@@ -84,7 +84,7 @@ internal static class DuelConsoleLegalChecks
         check(e.EquipmentCards.Count==1 && e.AttackValue(0,0)==1300 &&
             ec.Queue.Trace.Any(t=>t.Entry.Command is EquipCommand && t.Entry.Origin==ActionOrigin.Console),
             "A04.3 console uses shared equipment executor");
-        var f = DemoDuel.FromPartialObservation(0, [low], Slots(jar, low), Slots(), 8000,
+        var f = Duel.FromPartialObservation(0, [low], Slots(jar, low), Slots(), 8000,
             side0Deck: Enumerable.Repeat(low,6).ToArray(), side1Deck: Enumerable.Repeat(low,6).ToArray());
         f.MonsterFaceDown[0,0] = f.DefensePosition[0,0] = true;
         var fc = new DuelConsoleSession(f);

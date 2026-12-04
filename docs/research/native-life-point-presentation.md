@@ -34,7 +34,7 @@ solicitar nova análise.
 
 ## Integração do YugiRE
 
-`Joey.Core.DemoDuel.Life` permanece como **estado lógico único**.
+`Joey.Core.Duel.Life` permanece como **estado lógico único**.
 Dano, cura, morte e condições de vitória não aguardam
 animações, efeitos nem passos da HUD.
 
@@ -200,7 +200,7 @@ ativação e espada) e `LifePresentationBusy` (valor numérico exibido
 diferente do Core ou animação/rampa ainda ativa). O `MotionBusy` global
 bloqueia novas jogadas enquanto qualquer uma das duas famílias estiver
 ativa. `AdvanceLifePresentation` não retargeta nem avança LP enquanto
-`CardMotionBusy`, mantendo `DemoDuel.Life` como valor lógico imediato.
+`CardMotionBusy`, mantendo `Duel.Life` como valor lógico imediato.
 Somente depois inicia a rampa nativa de +8 por update até 256 e a
 contagem de +/-100/10/1. Isto preserva a ordenação mesmo se o Core
 resolver dano já no clique da magia/ataque.

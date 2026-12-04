@@ -47,7 +47,7 @@ internal static class SummonSearcherChecks
               !CardSelectionRules.IsEligible(fakeRitualMonster, CardSelectionFilter.RitualMonster),
               "P165: original resource IDs and closed ritual spell/monster eligibility sets");
 
-        var normal = DemoDuel.FromPartialObservation(0, [sonic], Slots(), Slots(), 8000,
+        var normal = Duel.FromPartialObservation(0, [sonic], Slots(), Slots(), 8000,
             side0Deck: [genericSpell, blackIllusion, relinquished, blackLuster, fakeRitualSpell],
             effectShuffleSeed: 42);
         check(TurnFixture.SummonLeftmost(normal, 0, false, out _) &&
@@ -80,7 +80,7 @@ internal static class SummonSearcherChecks
               !TurnFixture.SummonLeftmost(normal, 0, false, out _),
               "Sonic Bird: chosen spell enters owner hand, remaining deck shuffles; summon spent");
 
-        var skip = DemoDuel.FromPartialObservation(0, [sonic], Slots(), Slots(), 8000,
+        var skip = Duel.FromPartialObservation(0, [sonic], Slots(), Slots(), 8000,
             side0Deck: [blackIllusion, blackLuster, genericMonster]);
         check(TurnFixture.SetFromHand(skip, 0, out _) &&
               skip.PendingCardSelection is null && skip.HandFor(0).Count == 0 &&
@@ -99,7 +99,7 @@ internal static class SummonSearcherChecks
               !skip.SkipOptionalCardSelection(out _),
               "Sonic Bird: Flip Summon activates optional search; Skip keeps deck order and field");
 
-        var senjuSummon = DemoDuel.FromPartialObservation(1, [senju], Slots(), Slots(), 8000,
+        var senjuSummon = Duel.FromPartialObservation(1, [senju], Slots(), Slots(), 8000,
             side1Deck: [genericMonster, blackIllusion, relinquished, blackLusterSoldier,
                         fakeRitualMonster, ritualCopy], effectShuffleSeed: 24);
         check(TurnFixture.SummonLeftmost(senjuSummon, 0, false, out _) &&
@@ -118,7 +118,7 @@ internal static class SummonSearcherChecks
               senjuSummon.PendingCardSelection is null,
               "Senju: Normal Summon searches Ritual MONSTER, not its Ritual Spell; side 1 owns result");
 
-        var noMatch = DemoDuel.FromPartialObservation(0, [senju], Slots(), Slots(), 8000,
+        var noMatch = Duel.FromPartialObservation(0, [senju], Slots(), Slots(), 8000,
             side0Deck: [blackIllusion, genericMonster, fakeRitualMonster]);
         check(TurnFixture.SummonLeftmost(noMatch, 0, false, out _) &&
               noMatch.PendingCardSelection is null &&
@@ -127,7 +127,7 @@ internal static class SummonSearcherChecks
               noMatch.EndTurn(out _),
               "Senju: no ritual monster means no empty modal or shuffle");
 
-        var effectReveal = DemoDuel.FromPartialObservation(0, [], Slots(senju), Slots(), 8000,
+        var effectReveal = Duel.FromPartialObservation(0, [], Slots(senju), Slots(), 8000,
             side0Deck: [relinquished]);
         effectReveal.MonsterFaceDown[0, 0] = true;
         check(effectReveal.RevealMonsterByEffect(0, 0, out _) &&
@@ -136,7 +136,7 @@ internal static class SummonSearcherChecks
               effectReveal.DeckSnapshot(0).Single() == relinquished,
               "Senju: external face-up reveal is not a Flip Summon and must NOT search");
 
-        var attacked = DemoDuel.FromPartialObservation(1, [], Slots(sonic),
+        var attacked = Duel.FromPartialObservation(1, [], Slots(sonic),
             Slots(attackMonster), 8000, side0Deck: [blackIllusion]);
         attacked.MonsterFaceDown[0, 0] = attacked.DefensePosition[0, 0] = true;
         check(attacked.BeginBattle(out _) && attacked.Attack(0, 0, out _) &&

@@ -17,7 +17,7 @@ internal static class DuelCheckpointExport
         bool MainPhase2, int? Winner, bool IsDraw, SideState[] Sides);
     private sealed record Document(string Schema, bool Complete, IReadOnlyList<Checkpoint> Checkpoints);
 
-    internal static Checkpoint Capture(DemoDuel duel, DuelScriptBoundary boundary)
+    internal static Checkpoint Capture(Duel duel, DuelScriptBoundary boundary)
     {
         CardIdentity Identity(int side, DuelZone zone, int slot, Card card) =>
             new(card.Id, card.Index, duel.TryCaptureCardTarget(side, zone, slot, out var target)

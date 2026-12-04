@@ -1,6 +1,6 @@
 namespace Joey.Core;
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     // Setup-only operations: no summon allowances, FLIP, graveyard triggers or
     // Exodia check. Gameplay movements must use the existing semantic commands.

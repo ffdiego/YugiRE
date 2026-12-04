@@ -71,7 +71,7 @@ static partial class Game
         int subtype = (int)((action.Card.Properties >> 17) & 7);
         // 00A577FA: bit 0 is the turn player (flipped by 004048C0 with the turn counter 00A577F8), bits 1..3 the
         // phase (00404920; 3 = Battle Phase). Six picks when Joey answers in the other player's Battle Phase.
-        bool sixWay = action.Source.Side != duel.ActivePlayer && duel.Phase == DemoPhase.Battle;
+        bool sixWay = action.Source.Side != duel.ActivePlayer && duel.Phase == DuelPhase.Battle;
         if (NativeReactionSelector.JoeySide(action.Card.Id, action.Card.ClassCode, subtype, sixWay,
                 () => (uint)reactionRandom.Next()) is { } request)
             StartLiveReaction(request);

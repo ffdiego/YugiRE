@@ -20,7 +20,7 @@ e chamam 005783C0/00579790. Não inferir semântica completa desses bits.
 
 ## Contrato implementado
 GraveyardBanishSummonRules valida três posições distintas, classe 3,
-identidade dos candidatos e origem. DemoDuel revalida mão e zona livre,
+identidade dos candidatos e origem. Duel revalida mão e zona livre,
 remove os custos do GY para a zona banished compartilhada, coloca
 Necrofear face-up e emite evento MonsterSpecialSummoned. Não consome
 Normal Summon. Não expõe ainda ação na UI/CPU; não é carta completa.

@@ -16,7 +16,7 @@ static class HandActionTests
         var sparks = new Card(3, 342, "Sparks", "", 21u << 20);
         var infinite = new Card(4, 0x593, "Infinite Cards", "", 21u << 20);
         var unknown = new Card(5, 500, "Unsupported spell", "", 21u << 20);
-        var duel = new DemoDuel([monster, monster, monster]);
+        var duel = new Duel([monster, monster, monster]);
         duel.Monsters[0, 0] = monster; duel.Monsters[0, 2] = monster;
         check(duel.CanSummonFromHand(0) && duel.CanSetFromHand(0) && duel.Hand.Count == 3,
             "Hover eligibility never spends a card or the normal summon");
@@ -24,7 +24,7 @@ static class HandActionTests
             "Automatic summon fills the first gap from the player's left");
         check(!duel.CanSummonFromHand(0) && !TurnFixture.SetFromHand(duel, 0, out _),
             "Setting a monster shares the normal summon limit");
-        var tribute = new DemoDuel([boss]);
+        var tribute = new Duel([boss]);
         for (int z = 0; z < 5; z++) tribute.Monsters[0, z] = monster;
         check(tribute.CanSummonFromHand(0) && !TurnFixture.SummonLeftmost(tribute, 0, false, out _) && tribute.Graveyard(0).Count == 0,
             "Tribute summon can be offered on a full field but cannot skip payment");
@@ -36,7 +36,7 @@ static class HandActionTests
         tribute.NextTurn(); tribute.NextTurn();
         check(TurnFixture.ChangePosition(tribute, 3, out _) && !tribute.MonsterFaceDown[0, 3] && !tribute.DefensePosition[0, 3],
             "A later position change reveals a set monster in attack");
-        DemoDuel WithSpell(Card card) => DemoDuel.FromDecks(Enumerable.Repeat(card, 40).ToArray(), Enumerable.Repeat(card, 40).ToArray());
+        Duel WithSpell(Card card) => Duel.FromDecks(Enumerable.Repeat(card, 40).ToArray(), Enumerable.Repeat(card, 40).ToArray());
         var spells = WithSpell(infinite);
         spells.Spells[0, 0] = unknown;
         check(TurnFixture.SetFromHand(spells, 0, out _) && spells.Spells[0, 1] == infinite &&
@@ -53,11 +53,11 @@ static class HandActionTests
         check(!spells.CanActivateFromHand(0) && spells.CanSetFromHand(0) && TurnFixture.SetFromHand(spells, 0, out _) &&
             !TurnFixture.ActivateSet(spells, 2, out _) && spells.SpellFaceDown[0, 2],
             "Unsupported effects can be set but never pretend to activate");
-        var full = new DemoDuel([sparks]);
+        var full = new Duel([sparks]);
         for (int z = 0; z < 5; z++) full.Spells[0, z] = unknown;
         check(!full.CanActivateFromHand(0) && !full.CanSetFromHand(0) && !full.Play(0, out _) && full.Hand.Count == 1,
             "A full spell field prevents activation and setting without spending the card");
-        var combat = new DemoDuel([monster]);
+        var combat = new Duel([monster]);
         TurnFixture.SetFromHand(combat, 0, out _); combat.NextTurn(); TurnFixture.SummonLeftmost(combat, 0, false, out _);
         combat.BeginBattle(out _); combat.Attack(0, 0, out _);
         check(!combat.MonsterFaceDown[0, 0], "An attacked face-down defender is revealed");

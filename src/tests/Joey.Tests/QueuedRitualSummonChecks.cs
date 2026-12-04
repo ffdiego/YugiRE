@@ -34,7 +34,7 @@ internal static class QueuedRitualSummonChecks
             Card?[] ownField = full
                 ? [fieldTribute, Monster(31, 1), Monster(32, 1), Monster(33, 1), Monster(34, 1)]
                 : [fieldTribute, null, null, null, null];
-            var duel = DemoDuel.FromPartialObservation(side, [spell, ritual, ritual, material],
+            var duel = Duel.FromPartialObservation(side, [spell, ritual, ritual, material],
                 side == 0 ? ownField : new Card?[5], side == 1 ? ownField : new Card?[5],
                 8000, equipmentContextResolved: true, side0Deck: [inert], side1Deck: [inert]);
             check(duel.Draw(out _), "Ritual CPU fixture draws before the Main Phase");
@@ -98,9 +98,9 @@ internal static class QueuedRitualSummonChecks
             Card ritual = catalog?.First(c => c.Id == monsterId) ?? Monster(monsterId, level, 3);
             Card tribute = Monster(40, level);
             var ownField = new Card?[] { tribute, Monster(41, 2), Monster(42, 2), Monster(43, 2), Monster(44, 2) };
-            var duel = DemoDuel.FromPartialObservation(side, [spell, ritual],
+            var duel = Duel.FromPartialObservation(side, [spell, ritual],
                 side == 0 ? ownField : new Card?[5], side == 1 ? ownField : new Card?[5], 8000);
-            var observedTributes = new List<DemoMonsterTribute>();
+            var observedTributes = new List<DuelMonsterTribute>();
             duel.MonsterTributed += observedTributes.Add;
             var gate = new TributeGate();
             var queue = duel.CreatePrimitiveActionQueue(gate);
@@ -135,7 +135,7 @@ internal static class QueuedRitualSummonChecks
         var summon = Monster(363, 8, 3);
         var tributeInHand = Monster(35, 4);
         var onField = Monster(36, 6);
-        var d = DemoDuel.FromPartialObservation(0, [setSpell, summon, tributeInHand],
+        var d = Duel.FromPartialObservation(0, [setSpell, summon, tributeInHand],
             [onField, null, null, null, null], new Card?[5], 8000);
         var q = d.CreatePrimitiveActionQueue();
         check(d.TryQueueSpellTrapSet(0, out _), "Set Ritual activation fixture");
@@ -156,7 +156,7 @@ internal static class QueuedRitualSummonChecks
             .SequenceEqual(new[] { setSpell.Id, tributeInHand.Id, onField.Id }),
             "Set Ritual resolves with 4+6 for level 8 and both tributes reach the graveyard");
 
-        var stale = DemoDuel.FromPartialObservation(0, [setSpell, summon, summon],
+        var stale = Duel.FromPartialObservation(0, [setSpell, summon, summon],
             new Card?[5], new Card?[5], 8000);
         var staleQueue = stale.CreatePrimitiveActionQueue();
         stale.TryCaptureCardTarget(0, DuelZone.Hand, 0, out var staleSpell);
@@ -169,7 +169,7 @@ internal static class QueuedRitualSummonChecks
         check(stale.Hand.Count == 3 && stale.Graveyard(0).Count == 0 && stale.Monsters[0, 2]?.Id == 99,
             "A destination change before execution rejects the entire Ritual reservation.");
 
-        var consoleDuel = DemoDuel.FromPartialObservation(1, [setSpell, summon, tributeInHand],
+        var consoleDuel = Duel.FromPartialObservation(1, [setSpell, summon, tributeInHand],
             new Card?[5], [onField, null, null, null, null], 8000);
         var console = new DuelConsoleSession(consoleDuel);
         check(!console.Execute("ritual hand 0 1 2 defense hand 2 field").Enqueued &&

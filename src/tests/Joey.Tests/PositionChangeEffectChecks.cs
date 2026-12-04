@@ -16,7 +16,7 @@ internal static class PositionChangeEffectChecks
         foreach (bool cpu in new[] { false, true })
         {
             int other = 1 - side;
-            var duel = DemoDuel.FromPartialObservation(side, [],
+            var duel = Duel.FromPartialObservation(side, [],
                 side == 0 ? Slots(clown, ally) : Slots(enemy),
                 side == 1 ? Slots(clown, ally) : Slots(enemy), 8000,
                 equipmentContextResolved: true);
@@ -28,7 +28,7 @@ internal static class PositionChangeEffectChecks
             for (int tick = 0; queue.IsBusy && tick < 100; tick++) queue.Tick();
 
             check(!queue.IsBusy && duel.DefensePosition[side, 0] &&
-                duel.PendingFlipTarget is { Trigger: DemoMonsterEffectTrigger.PositionChange } pending &&
+                duel.PendingFlipTarget is { Trigger: DuelMonsterEffectTrigger.PositionChange } pending &&
                 duel.UsesQueuedMonsterFlipSelection(pending) &&
                 duel.QueuedMonsterFlipCandidates().Select(c => c.Target.Side).SequenceEqual([other]),
                 "Dream Clown exposes the opposing position target through the shared selector");
@@ -59,7 +59,7 @@ internal static class PositionChangeEffectChecks
         var enemy = Monster(130, 202);
         var ally = Monster(131, 203);
         CheckQueued(check, clown, ally, enemy);
-        var position = new DemoMonsterPositionChange(0, 0, clown,
+        var position = new DuelMonsterPositionChange(0, 0, clown,
             WasFaceDown: false, WasInDefense: false, IsFaceDown: false, IsInDefense: true);
 
         check(MonsterPositionEffectRules.Trigger(position) ==
@@ -74,16 +74,16 @@ internal static class PositionChangeEffectChecks
               MonsterPositionTriggeredEffect.None,
               "Position trigger: hidden start, reverse start and other IDs do not match");
 
-        var duel = DemoDuel.FromPartialObservation(0, [], Slots(clown, ally), Slots(enemy), 8000);
-        DemoMonsterPositionChange? observed = null;
+        var duel = Duel.FromPartialObservation(0, [], Slots(clown, ally), Slots(enemy), 8000);
+        DuelMonsterPositionChange? observed = null;
         int notices = 0;
         duel.MonsterPositionChanged += change => { notices++; observed = change; };
         check(TurnFixture.ChangePosition(duel, 0, out string prompt) &&
               prompt.Contains("opposing monster", StringComparison.OrdinalIgnoreCase) &&
               duel.DefensePosition[0, 0] && !duel.MonsterFaceDown[0, 0] &&
               !duel.MonsterWasFlipped[0, 0] &&
-              duel.PendingFlipTarget is { Owner: 0, Effect: DemoFlipEffect.DestroyOpponentMonster,
-                  Trigger: DemoMonsterEffectTrigger.PositionChange, SourceCard.Id: 119 } &&
+              duel.PendingFlipTarget is { Owner: 0, Effect: DuelFlipEffect.DestroyOpponentMonster,
+                  Trigger: DuelMonsterEffectTrigger.PositionChange, SourceCard.Id: 119 } &&
               observed == position && notices == 1,
               "Dream Clown: position event and pending target are not FLIP");
         check(!TurnFixture.ChangePosition(duel, 0, out _) && notices == 1 &&
@@ -102,30 +102,30 @@ internal static class PositionChangeEffectChecks
               !duel.ResolveFlipTarget(1, 0, out _),
               "Dream Clown: destroys exactly one opposing occurrence and completes selection");
 
-        var noEnemy = DemoDuel.FromPartialObservation(0, [], Slots(clown), Slots(), 8000);
+        var noEnemy = Duel.FromPartialObservation(0, [], Slots(clown), Slots(), 8000);
         check(TurnFixture.ChangePosition(noEnemy, 0, out _) && noEnemy.DefensePosition[0, 0] &&
               noEnemy.PendingFlipTarget is null && !noEnemy.MonsterWasFlipped[0, 0],
               "Dream Clown: no opposing monster does not block position change");
 
-        var reverse = DemoDuel.FromPartialObservation(0, [], Slots(clown), Slots(enemy), 8000);
+        var reverse = Duel.FromPartialObservation(0, [], Slots(clown), Slots(enemy), 8000);
         reverse.DefensePosition[0, 0] = true;
         check(TurnFixture.ChangePosition(reverse, 0, out _) && !reverse.DefensePosition[0, 0] &&
               reverse.PendingFlipTarget is null,
               "Dream Clown: defense to attack has no destruction trigger");
 
         var bug = Monster(500, 204);
-        var flip = DemoDuel.FromPartialObservation(0, [], Slots(bug), Slots(enemy), 8000);
+        var flip = Duel.FromPartialObservation(0, [], Slots(bug), Slots(enemy), 8000);
         flip.DefensePosition[0, 0] = flip.MonsterFaceDown[0, 0] = true;
         int flipNotices = 0;
         flip.MonsterPositionChanged += _ => flipNotices++;
         check(TurnFixture.ChangePosition(flip, 0, out _) && flipNotices == 1 &&
               flip.MonsterWasFlipped[0, 0] &&
-              flip.PendingFlipTarget is { Effect: DemoFlipEffect.DestroyMonster,
-                  Trigger: DemoMonsterEffectTrigger.Flip } &&
+              flip.PendingFlipTarget is { Effect: DuelFlipEffect.DestroyMonster,
+                  Trigger: DuelMonsterEffectTrigger.Flip } &&
               flip.ResolveFlipTarget(1, 0, out _) && flip.Graveyard(1).SequenceEqual([enemy]),
               "Man-Eater Bug preserves existing Flip Summon and shared destruction resolver");
 
-        var cpu = DemoDuel.FromPartialObservation(0, [], Slots(clown, ally), Slots(enemy), 8000);
+        var cpu = Duel.FromPartialObservation(0, [], Slots(clown, ally), Slots(enemy), 8000);
         check(TurnFixture.ChangePosition(cpu, 0, out _) &&
               new CpuDuelController(0).Step(cpu) is
                   { Status: CpuStepStatus.Acted, Action: CpuAction.Selection } &&

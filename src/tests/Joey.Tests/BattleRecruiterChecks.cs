@@ -36,7 +36,7 @@ internal static class BattleRecruiterChecks
                   !CardSelectionRules.IsEligible(legal, CardSelectionFilter.MonsterAttributeAttackAtMost1500),
                   $"P164 card {resource}: only matching-attribute monsters ATK <=1500, never missing-attribute");
 
-            var duel = DemoDuel.FromPartialObservation(1, [], Slots(recruiter), Slots(attacker), 8000,
+            var duel = Duel.FromPartialObservation(1, [], Slots(recruiter), Slots(attacker), 8000,
                 side0Deck: [tooStrong, different, legal, spell], effectShuffleSeed: 77);
             check(duel.BeginBattle(out _) && duel.Attack(0, 0, out _) &&
                   duel.PendingCardSelection is { Owner: 0,
@@ -64,7 +64,7 @@ internal static class BattleRecruiterChecks
         var tomato = Monster(1123, 501, 2, 1400, 1100);
         var dark = Monster(204, 503, 2, 1000, 1000);
         var big = Monster(206, 504, 1, 2000, 1600);
-        var optional = DemoDuel.FromPartialObservation(1, [], Slots(tomato), Slots(attacker), 8000,
+        var optional = Duel.FromPartialObservation(1, [], Slots(tomato), Slots(attacker), 8000,
             side0Deck: [dark, big]);
         check(optional.BeginBattle(out _) && optional.Attack(0, 0, out _) &&
               optional.PendingCardSelection is { MinSelections: 0 } &&
@@ -78,7 +78,7 @@ internal static class BattleRecruiterChecks
               !optional.SkipOptionalCardSelection(out _),
               "P164: owner may skip without deck shuffle or special summon");
 
-        var noTarget = DemoDuel.FromPartialObservation(1, [], Slots(tomato), Slots(attacker), 8000,
+        var noTarget = Duel.FromPartialObservation(1, [], Slots(tomato), Slots(attacker), 8000,
             side0Deck: [big]);
         check(noTarget.BeginBattle(out _) && noTarget.Attack(0, 0, out _) &&
               noTarget.PendingCardSelection is null &&
@@ -86,7 +86,7 @@ internal static class BattleRecruiterChecks
               noTarget.DeckSnapshot(0).Single() == big,
               "P164: no matching monster means no pending selection");
 
-        var allFull = DemoDuel.FromPartialObservation(1, [],
+        var allFull = Duel.FromPartialObservation(1, [],
             Slots(tomato, big, big, big, big), Slots(attacker), 8000, side0Deck: [dark]);
         check(allFull.BeginBattle(out _) && allFull.Attack(0, 0, out _) &&
               allFull.PendingCardSelection is { Destination: CardSelectionDestination.Field } &&
@@ -95,7 +95,7 @@ internal static class BattleRecruiterChecks
               allFull.Monsters[0, 1] == big,
               "P164: destroyed recruiter's slot becomes free and can be chosen explicitly");
 
-        var wrongSlot = DemoDuel.FromPartialObservation(1, [],
+        var wrongSlot = Duel.FromPartialObservation(1, [],
             Slots(tomato, big), Slots(attacker), 8000, side0Deck: [dark]);
         check(wrongSlot.BeginBattle(out _) && wrongSlot.Attack(0, 0, out _) &&
               !wrongSlot.ResolveCardSelection(0, 1, out _) &&
@@ -106,7 +106,7 @@ internal static class BattleRecruiterChecks
               wrongSlot.Monsters[0, 4] == dark,
               "P164: invalid/occupied target zone never consumes card; valid explicit zone honored");
 
-        var effect = DemoDuel.FromPartialObservation(0, [],
+        var effect = Duel.FromPartialObservation(0, [],
             Slots(Monster(500, 505, 1)), Slots(tomato), 8000, side1Deck: [dark]);
         effect.MonsterFaceDown[0, 0] = true;
         check(effect.RevealMonsterByEffect(0, 0, out _) &&
@@ -116,7 +116,7 @@ internal static class BattleRecruiterChecks
               effect.Monsters[1, 0] is null,
               "P164: destruction by Man-Eater Bug does not recruit (battle only)");
 
-        var tribute = DemoDuel.FromPartialObservation(0, [Monster(202, 507, 1, 2400, 1800) with
+        var tribute = Duel.FromPartialObservation(0, [Monster(202, 507, 1, 2400, 1800) with
             { Properties = (1u << 20) | (6u << 25) | (1u << 29) | (240u << 9) | 180u }],
             Slots(tomato), Slots(), 8000, side0Deck: [dark]);
         check(TurnFixture.Summon(tribute, 0, 0, 0, true, out _, [0]) &&
@@ -130,7 +130,7 @@ internal static class BattleRecruiterChecks
         var first = Monster(1108, 509, 5, 1400, 900);
         var second = Monster(1123, 510, 2, 1400, 900);
         var earthTarget = Monster(208, 512, 5, 1200, 900);
-        var both = DemoDuel.FromPartialObservation(1, [], Slots(second), Slots(first), 8000,
+        var both = Duel.FromPartialObservation(1, [], Slots(second), Slots(first), 8000,
             side0Deck: [dark], side1Deck: [earthTarget]);
         check(both.BeginBattle(out _) && both.Attack(0, 0, out _) &&
               both.Monsters[0, 0] is null && both.Monsters[1, 0] is null &&

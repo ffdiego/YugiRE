@@ -16,7 +16,7 @@ internal static class SpellTrapWipeChecks
         var warrior = new Card(77, 77, "Warrior", "", (15u << 20) | (4u << 25) | (100u << 9) | 80u);
         Card?[] units = [warrior, null, null, null, null];
 
-        var dusterDuel = DemoDuel.FromPartialObservation(0, [equip],
+        var dusterDuel = Duel.FromPartialObservation(0, [equip],
             units, units, 8000, equipmentContextResolved: true);
         check(dusterDuel.Equip(0, 1, 0, out _) && dusterDuel.AttackValue(1, 0) == 1300,
             "Duster fixture: equipment affects a monster across the field");
@@ -42,7 +42,7 @@ internal static class SpellTrapWipeChecks
               dusterDuel.Monsters[0, 0] == warrior && dusterDuel.Monsters[1, 0] == warrior,
             "Duster: clears only the opponent's Spell/Trap and field zones, including hidden cards and equipment");
 
-        var stormDuel = DemoDuel.FromPartialObservation(0, [storm], units, units, 8000);
+        var stormDuel = Duel.FromPartialObservation(0, [storm], units, units, 8000);
         stormDuel.FieldSpells[0] = field;
         stormDuel.FieldSpells[1] = otherField;
         stormDuel.FieldSpellFaceDown[1] = true;
@@ -58,7 +58,7 @@ internal static class SpellTrapWipeChecks
               stormDuel.Monsters[0, 0] == warrior && stormDuel.Monsters[1, 0] == warrior,
             "Heavy Storm: hand activation clears both fields without touching monsters");
 
-        var lonely = DemoDuel.FromPartialObservation(0, [storm], units, units, 8000);
+        var lonely = Duel.FromPartialObservation(0, [storm], units, units, 8000);
         check(!lonely.CanActivateFromHand(0) && !lonely.Play(0, out _) &&
               lonely.Hand.Single() == storm && TurnFixture.SetFromHand(lonely, 0, out _) &&
               !TurnFixture.ActivateSet(lonely, 0, out _) && lonely.Spells[0, 0] == storm &&
@@ -69,7 +69,7 @@ internal static class SpellTrapWipeChecks
               lonely.Graveyard(0).SequenceEqual([storm, field]),
             "Heavy Storm: a Field Spell on the caster's side alone is enough");
 
-        var cpu = DemoDuel.FromPartialObservation(1, [duster], units, units, 8000, side1Deck: [warrior]);
+        var cpu = Duel.FromPartialObservation(1, [duster], units, units, 8000, side1Deck: [warrior]);
         cpu.FieldSpells[0] = field;
         check(cpu.Draw(out _) &&
               new CpuDuelController(1).Step(cpu) is { Status: CpuStepStatus.Acted, Action: CpuAction.Spell } &&
@@ -77,7 +77,7 @@ internal static class SpellTrapWipeChecks
               cpu.Graveyard(1).Single() == duster,
             "Duster: opponent Field Spell alone is eligible for CPU activation");
 
-        var onlyOwn = DemoDuel.FromPartialObservation(0, [duster], units, units, 8000);
+        var onlyOwn = Duel.FromPartialObservation(0, [duster], units, units, 8000);
         onlyOwn.FieldSpells[0] = field;
         check(!onlyOwn.CanActivateFromHand(0) && !onlyOwn.Play(0, out _) &&
               onlyOwn.Hand.Single() == duster && onlyOwn.FieldSpells[0] == field,
@@ -91,7 +91,7 @@ internal static class SpellTrapWipeChecks
     {
         var typhoon = CardOfType(SpellTrapTargetRules.MysticalSpaceTyphoon);
         var removeTrap = CardOfType(SpellTrapTargetRules.RemoveTrap);
-        var duel = DemoDuel.FromPartialObservation(0, [equip, typhoon], units, units, 8000,
+        var duel = Duel.FromPartialObservation(0, [equip, typhoon], units, units, 8000,
             equipmentContextResolved: true);
         check(duel.Equip(0, 1, 0, out _), "Targeted destruction fixture: attached equip");
         duel.FieldSpells[1] = field;
@@ -115,7 +115,7 @@ internal static class SpellTrapWipeChecks
               duel.Spells[1, 4] == trap && duel.Spells[0, 0] == equip && duel.PendingSpellTrapTarget is null,
             "Typhoon: destroys just the chosen set card in the field zone");
 
-        var ownEquip = DemoDuel.FromPartialObservation(0, [equip, typhoon], units, units, 8000,
+        var ownEquip = Duel.FromPartialObservation(0, [equip, typhoon], units, units, 8000,
             equipmentContextResolved: true);
         check(ownEquip.Equip(0, 1, 0, out _) && ownEquip.AttackValue(1, 0) == 1300 &&
               ownEquip.Play(0, out _) && ownEquip.ResolveSpellTrapTarget(0, 0, out _) &&
@@ -123,7 +123,7 @@ internal static class SpellTrapWipeChecks
               ownEquip.Graveyard(0).SequenceEqual([typhoon, equip]),
             "Typhoon: destroying its own side's equipped Spell clears the stat modifier");
 
-        var set = DemoDuel.FromPartialObservation(0, [typhoon], units, units, 8000,
+        var set = Duel.FromPartialObservation(0, [typhoon], units, units, 8000,
             equipmentContextResolved: true);
         set.Spells[1, 0] = trap;
         set.SpellFaceDown[1, 0] = true;
@@ -138,7 +138,7 @@ internal static class SpellTrapWipeChecks
               !set.SpellFaceDown[0, 0] && !set.SpellFaceDown[1, 0],
             "Typhoon: after the Set turn it can destroy an opposing hidden Trap but cannot target itself");
 
-        var linked = DemoDuel.FromPartialObservation(0, [removeTrap], units, units, 8000);
+        var linked = Duel.FromPartialObservation(0, [removeTrap], units, units, 8000);
         var board = CardOfType(DestinyBoardRules.BoardResourceId, 21);
         var message = CardOfType(1541);
         var hiddenPiece = CardOfType(1542);
@@ -166,7 +166,7 @@ internal static class SpellTrapWipeChecks
               linked.Spells[0, 1] == trap && linked.Spells[0, 2] == trap && linked.FieldSpells[1] == field,
             "Remove Trap: destroying an active Destiny Board also destroys its side's face-up Spirit Messages");
 
-        var cpuDuel = DemoDuel.FromPartialObservation(1, [typhoon], units, units, 8000, side1Deck: [warrior]);
+        var cpuDuel = Duel.FromPartialObservation(1, [typhoon], units, units, 8000, side1Deck: [warrior]);
         cpuDuel.Spells[0, 0] = trap;
         cpuDuel.SpellFaceDown[0, 0] = true;
         cpuDuel.FieldSpells[1] = field;

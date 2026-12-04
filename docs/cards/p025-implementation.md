@@ -50,7 +50,7 @@ Nenhuma execução nativa independente foi observada nesta implementação.
   Apaga vínculo/fonte, evitando herança ao reutilizar slots. Remoção repetida não
   duplica cemitério. Sem troca de controle, outros destinos ou movimentos.
 
-Desconhecidos externos continuam Unsupported no contrato. A classe DemoDuel,
+Desconhecidos externos continuam Unsupported no contrato. A classe Duel,
 como antes, não representa estado nativo parcialmente observado de forma completa.
 As flags e temporização nativas, as mudanças dinâmicas posteriores, a ordem de
 movimentos simultâneos e as exceções de limpeza não são implementadas.

@@ -6,22 +6,22 @@ using Joey.Core;
 // migrated; the active suite must use explicit typed admission instead.
 internal static class HistoricalTurnDrawFixture
 {
-    internal static void NextTurn(this DemoDuel duel) => EndTurn(duel, out _);
+    internal static void NextTurn(this Duel duel) => EndTurn(duel, out _);
 
-    internal static bool EndTurn(this DemoDuel duel, out string message)
+    internal static bool EndTurn(this Duel duel, out string message)
     {
         if (Environment.GetEnvironmentVariable("YUGIRE_HISTORICAL_CARD_TESTS") != "1")
             throw new InvalidOperationException("Use explicit queued end-turn admission in active fixtures.");
         return TurnFixture.End(duel, out message);
     }
 
-    internal static bool BeginBattle(this DemoDuel duel, out string message) =>
+    internal static bool BeginBattle(this Duel duel, out string message) =>
         HistoricalBattle(duel, true, out message);
 
-    internal static bool EndBattle(this DemoDuel duel, out string message) =>
+    internal static bool EndBattle(this Duel duel, out string message) =>
         HistoricalBattle(duel, false, out message);
 
-    private static bool HistoricalBattle(DemoDuel duel, bool enterBattle, out string message)
+    private static bool HistoricalBattle(Duel duel, bool enterBattle, out string message)
     {
         if (Environment.GetEnvironmentVariable("YUGIRE_HISTORICAL_CARD_TESTS") != "1")
             throw new InvalidOperationException("Use explicit queued phase admission or an observed checkpoint.");
@@ -29,20 +29,20 @@ internal static class HistoricalTurnDrawFixture
     }
 
     // Historical source compatibility only; no parallel combat or response execution.
-    internal static bool Attack(this DemoDuel duel, int source, int target, out string message)
+    internal static bool Attack(this Duel duel, int source, int target, out string message)
     {
         RequireHistoricalCombat();
         return DrainCombat(duel, duel.TryQueueAttack(source, target, out message, ActionOrigin.Test));
     }
 
-    internal static bool PassAttackResponse(this DemoDuel duel, out string message)
+    internal static bool PassAttackResponse(this Duel duel, out string message)
     {
         RequireHistoricalCombat();
         message = "No queued attack response.";
         return DrainCombat(duel, AttackWindowFixture.Pass(duel.Actions));
     }
 
-    internal static bool ActivateAttackTrap(this DemoDuel duel, int owner, int zone, out string message)
+    internal static bool ActivateAttackTrap(this Duel duel, int owner, int zone, out string message)
     {
         RequireHistoricalCombat();
         message = "No matching queued attack Trap.";
@@ -57,7 +57,7 @@ internal static class HistoricalTurnDrawFixture
             throw new InvalidOperationException("Use explicit queued attack admission in active fixtures.");
     }
 
-    private static bool DrainCombat(DemoDuel duel, bool admitted)
+    private static bool DrainCombat(Duel duel, bool admitted)
     {
         if (!admitted) return false;
         var queue = duel.Actions;
@@ -67,7 +67,7 @@ internal static class HistoricalTurnDrawFixture
         return true;
     }
 
-    internal static bool Draw(this DemoDuel duel, out string message)
+    internal static bool Draw(this Duel duel, out string message)
     {
         if (Environment.GetEnvironmentVariable("YUGIRE_HISTORICAL_CARD_TESTS") != "1")
             throw new InvalidOperationException("Use explicit queued turn-draw admission in active fixtures.");

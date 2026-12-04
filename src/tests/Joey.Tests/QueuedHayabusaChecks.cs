@@ -17,7 +17,7 @@ internal static class QueuedHayabusaChecks
     {
         var knight = Warrior(1336, 1400);
         var weaker = Warrior(77, 1000);
-        var duel = DemoDuel.FromPartialObservation(1, [], Slots(weaker), Slots(knight), 8000);
+        var duel = Duel.FromPartialObservation(1, [], Slots(weaker), Slots(knight), 8000);
         var queue = duel.CreatePrimitiveActionQueue();
         var cpu = new CpuDuelController(1);
         check(duel.BeginBattle(out _) &&
@@ -47,7 +47,7 @@ internal static class QueuedHayabusaChecks
 
         ushort id = 1214; // Magic Cylinder
         var cylinder = new Card(id, id, "Magic Cylinder", "", 21u << 20);
-        var response = DemoDuel.FromPartialObservation(0, [cylinder], Slots(), Slots(knight), 8000);
+        var response = Duel.FromPartialObservation(0, [cylinder], Slots(), Slots(knight), 8000);
         var responseQueue = response.CreatePrimitiveActionQueue();
         check(response.TryQueueSpellTrapSet(0, out _), "Hayabusa response fixture Sets Magic Cylinder");
         Drain(responseQueue);
@@ -66,7 +66,7 @@ internal static class QueuedHayabusaChecks
             "Negated declaration consumes one of Hayabusa Knight's two attacks");
 
         var infinite = new Card(0x593, 0x593, "Infinite Cards", "", 22u << 20);
-        var mixed = DemoDuel.FromPartialObservation(0, [infinite], Slots(), Slots(knight), 8000);
+        var mixed = Duel.FromPartialObservation(0, [infinite], Slots(), Slots(knight), 8000);
         var mixedQueue = mixed.CreatePrimitiveActionQueue();
         check(mixed.TryQueueActivation(0, false, out _), "Mixed battle fixture activates an unsupported face-up Spell");
         Drain(mixedQueue);

@@ -1,6 +1,6 @@
 namespace Joey.Core;
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     // During C12 the queue may coexist with a legacy deferred battle.
     // Do not route that battle's choices to manual-FLIP/search executors.

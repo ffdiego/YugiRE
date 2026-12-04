@@ -43,19 +43,19 @@ internal static class NativeEquipmentTravelChecks
             var spell=new Card(300,300,"Sword","",22u<<20);
             var unit=new Card(77,77,"Warrior","",(15u<<20)|(2u<<29)|(4u<<25)|(100u<<9)|100u);
             Card?[] own=[unit,null,null,null,null];
-            var d=DemoDuel.FromPartialObservation(owner,[spell],targetSide==0?own:new Card?[5],
+            var d=Duel.FromPartialObservation(owner,[spell],targetSide==0?own:new Card?[5],
                 targetSide==1?own:new Card?[5],8000,equipmentContextResolved:true);
-            var observed=new List<DemoEquipmentActivation>();
+            var observed=new List<DuelEquipmentActivation>();
             d.EquipmentActivated+=observed.Add;
             var q=d.CreatePrimitiveActionQueue();
             check(d.TryQueueEquipment(DuelZone.Hand,0,targetSide,0,out _) && observed.Count==0,
                 "B2: no visual observation at admission");
             for(int i=0;i<100&&q.IsBusy;i++)q.Tick();
-            check(!q.IsBusy && observed.SequenceEqual([new DemoEquipmentActivation(spell,owner,0,targetSide,0)]) &&
+            check(!q.IsBusy && observed.SequenceEqual([new DuelEquipmentActivation(spell,owner,0,targetSide,0)]) &&
                 d.EquipmentCards.Count==1 && d.AttackValue(targetSide,0)==1300,
                 "B2: exactly one successful queued equip observation");
         }
-        var stale=DemoDuel.FromPartialObservation(0,[new Card(300,300,"Sword","",22u<<20)],
+        var stale=Duel.FromPartialObservation(0,[new Card(300,300,"Sword","",22u<<20)],
             [new Card(77,77,"Warrior","",(15u<<20)|(2u<<29)|(4u<<25)|(100u<<9)|100u),null,null,null,null],
             new Card?[5],8000,equipmentContextResolved:true);
         int count=0;stale.EquipmentActivated+=_=>count++;

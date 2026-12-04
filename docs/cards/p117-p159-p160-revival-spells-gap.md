@@ -14,7 +14,7 @@ O cumulativo passa quick_check. Não é prova de ausência no executável.
 | 1160 Premature Burial | P160 | 00581C90 | 0057C5C0 | 0058A4A0 | 00593530 |
 
 Nenhuma das três consta em grupos do manifesto de jogabilidade atual;
-não há resolvedor específico em DemoDuel. Portanto não são uma
+não há resolvedor específico em Duel. Portanto não são uma
 migração C12 de cartas Done. Não habilitar por analogia a Spear Cretin.
 
 Problema estrutural: CardTarget.Side localiza a ocorrência, mas não

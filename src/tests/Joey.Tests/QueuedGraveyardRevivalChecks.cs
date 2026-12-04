@@ -27,7 +27,7 @@ internal static class QueuedGraveyardRevivalChecks
         {
             int enemy=1-owner;
             var spear=Monster(1116,500);var ally=Monster(24);var other=Monster(25);
-            var d=DemoDuel.FromPartialObservation(enemy,[Spell(336)],
+            var d=Duel.FromPartialObservation(enemy,[Spell(336)],
                 owner==0?Slots(spear):Slots(other),owner==1?Slots(spear):Slots(other),8000,
                 side0Graveyard:owner==0?[ally,Spell(342),spear]:[other],
                 side1Graveyard:owner==1?[ally,Spell(342),spear]:[other]);
@@ -56,7 +56,7 @@ internal static class QueuedGraveyardRevivalChecks
                 "Reject self, opponent GY, spell, invalid zone and obsolete request");
             try{q.Enqueue(new DrawCommand(enemy));check(false,"Pending revival blocks unrelated commands");}
             catch(InvalidOperationException){check(true,"Pending revival blocks unrelated commands");}
-            int shuffles=0;var summons=new List<DemoSpecialSummon>();
+            int shuffles=0;var summons=new List<DuelSpecialSummon>();
             d.DeckShuffled+=_=>shuffles++;d.MonsterSpecialSummoned+=summons.Add;
             check(d.UsesQueuedFieldSelection(first)&&d.TryCaptureQueuedFieldSelection(first,pick.SourceIndex,out var captured)&&
                 captured==pick.Target&&!d.TryCaptureQueuedFieldSelection(first,1,out _),"Field producer captures exact eligible GY occurrence");
@@ -85,7 +85,7 @@ internal static class QueuedGraveyardRevivalChecks
                 "Both revivals preserve identity and position, no deck shuffle");
         }
 
-        var battle=DemoDuel.FromPartialObservation(1,[],Slots(Monster(1116,500)),
+        var battle=Duel.FromPartialObservation(1,[],Slots(Monster(1116,500)),
             Slots(Monster(800,2200)),8000,side0Graveyard:[Monster(24)],side1Graveyard:[Monster(25)]);
         battle.MonsterFaceDown[0,0]=battle.DefensePosition[0,0]=true;
         check(battle.BeginBattle(out _)&&battle.Attack(0,0,out _)&&battle.Monsters[0,0] is null,
@@ -98,7 +98,7 @@ internal static class QueuedGraveyardRevivalChecks
         check(battle.PendingCardSelection is {Owner:1}&&battle.Monsters[0,0]?.Id==24,
             "Second request after battle revival");
 
-        var primitive=DemoDuel.FromPartialObservation(0,[],Slots(),Slots(),8000,
+        var primitive=Duel.FromPartialObservation(0,[],Slots(),Slots(),8000,
             side0Graveyard:[Monster(24),Monster(24),Spell(342)]);
         var pq=primitive.CreatePrimitiveActionQueue();
         primitive.TryCaptureCardTarget(0,DuelZone.Graveyard,0,out var a);

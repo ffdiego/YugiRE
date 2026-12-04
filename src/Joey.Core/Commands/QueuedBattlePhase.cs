@@ -1,6 +1,6 @@
 namespace Joey.Core;
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     private const ushort GoblinAttackForce = Joey.Cards.TurnPhaseEffects.GoblinAttackForce;
 
@@ -74,7 +74,7 @@ public sealed partial class DemoDuel
 
     private CommandResult ExecuteGoblinAttackForceDefense(GoblinAttackForceDefenseCommand command)
     {
-        if (command.Side != ActivePlayer || command.ExpectedTurn != Turn || Phase != DemoPhase.Battle ||
+        if (command.Side != ActivePlayer || command.ExpectedTurn != Turn || Phase != DuelPhase.Battle ||
             !TryResolveCardTarget(command.Source, out int slot, out var card) || !IsGoblinForcedDefenseSource(command.Side, slot))
             return new(CommandOutcome.Skipped, "Goblin Attack Force is no longer eligible.");
 

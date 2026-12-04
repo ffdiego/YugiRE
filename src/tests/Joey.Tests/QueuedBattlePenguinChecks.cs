@@ -38,9 +38,9 @@ internal static class QueuedBattlePenguinChecks
             var a=Monster(24,atk);var b=Monster(601);
             bool returnAttacker=(choice&1)!=0,returnDefender=(choice&2)!=0;
             bool destroyed=atk>1000;
-            DemoDuel State()
+            Duel State()
             {
-                var d=DemoDuel.FromPartialObservation(side,[],side==0?Slots(a,2):Slots(b,3),
+                var d=Duel.FromPartialObservation(side,[],side==0?Slots(a,2):Slots(b,3),
                     side==1?Slots(a,2):Slots(b,3),8000);
                 if(side==0){d.NextTurn();d.NextTurn();}
                 d.MonsterFaceDown[owner,3]=d.DefensePosition[owner,3]=true;
@@ -132,13 +132,13 @@ internal static class QueuedBattlePenguinChecks
             var bouncer = Monster(601);
             var attacker = Monster(24, 1400);
             var bystander = Monster(1351);
-            DemoDuel State()
+            Duel State()
             {
                 var attackers = Slots(attacker, 2);
                 attackers[0] = bystander;
                 var defenders = Slots(bouncer, 3);
                 defenders[1] = bystander;
-                var d = DemoDuel.FromPartialObservation(side, [], side == 0 ? attackers : defenders,
+                var d = Duel.FromPartialObservation(side, [], side == 0 ? attackers : defenders,
                     side == 1 ? attackers : defenders, 8000);
                 if (side == 0) { d.NextTurn(); d.NextTurn(); }
                 d.MonsterFaceDown[owner, 3] = d.DefensePosition[owner, 3] = true;
@@ -177,7 +177,7 @@ internal static class QueuedBattlePenguinChecks
                 "A06 Penguin moves both extra identities before battle cleanup and matches legacy");
         }
 
-        var lethal=DemoDuel.FromPartialObservation(1,[],Slots(Monster(601),3),Slots(Monster(24,600),2),100);
+        var lethal=Duel.FromPartialObservation(1,[],Slots(Monster(601),3),Slots(Monster(24,600),2),100);
         lethal.MonsterFaceDown[0,3]=lethal.DefensePosition[0,3]=true;
         var lq=lethal.CreatePrimitiveActionQueue();lethal.BeginBattle(out _);
         check(lethal.TryQueueTargetedAttack(2,3,out _),"A06 Penguin lethal fixture admitted");
@@ -186,7 +186,7 @@ internal static class QueuedBattlePenguinChecks
             lq.Trace.Where(t=>t.Stage==ActionTraceStage.Executed).All(t=>t.Result?.Outcome==CommandOutcome.Applied),
             "A06 lethal damage skips target prompt (bounded terminal policy)");
 
-        var other=DemoDuel.FromPartialObservation(1,[],Slots(Monster(461),3),Slots(Monster(24),2),8000);
+        var other=Duel.FromPartialObservation(1,[],Slots(Monster(461),3),Slots(Monster(24),2),8000);
         other.MonsterFaceDown[0,3]=other.DefensePosition[0,3]=true;
         var oq=other.CreatePrimitiveActionQueue();other.BeginBattle(out _);
         check(!other.TryQueueTargetedAttack(2,3,out _)&&oq.Trace.Count==0,"A06 other FLIPs still fail closed");

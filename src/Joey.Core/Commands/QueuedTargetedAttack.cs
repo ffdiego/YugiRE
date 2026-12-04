@@ -1,7 +1,7 @@
 using Joey.Cards;
 namespace Joey.Core;
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     private const ushort KineticSoldier = 1253;
     private const ushort MadSwordBeast = 1341;
@@ -77,7 +77,7 @@ public sealed partial class DemoDuel
         unsupported=false;
         int p=attacker.Side, e=defender.Side;
         if (p!=ActivePlayer || e!=1-p || attacker.Zone!=DuelZone.Monster || defender.Zone!=DuelZone.Monster ||
-            GameOver || Phase!=DemoPhase.Battle || queuedBattleReveal is not null || queuedBattleRemoved.Any(x=>x is not null) ||
+            GameOver || Phase!=DuelPhase.Battle || queuedBattleReveal is not null || queuedBattleRemoved.Any(x=>x is not null) ||
             !TryResolveCardTarget(attacker,out int s,out var ac) ||
             !TryResolveCardTarget(defender,out int t,out var bc) ||
             !AllowsQueuedAttackUse(p, s, ac, declared) || MonsterFaceDown[p,s] || DefensePosition[p,s] ||
@@ -130,7 +130,7 @@ public sealed partial class DemoDuel
     {
         var a=reserved.Attacker; var b=reserved.Defender;
         int p=a.Target.Side,e=b.Target.Side;
-        return Turn==reserved.Turn && ActivePlayer==p && Phase==DemoPhase.Battle && (allowEnded || !GameOver) &&
+        return Turn==reserved.Turn && ActivePlayer==p && Phase==DuelPhase.Battle && (allowEnded || !GameOver) &&
             TryResolveCardTarget(a.Target,out int source,out var ac) && source==a.Slot && ReferenceEquals(ac,a.Card) &&
             TryResolveCardTarget(b.Target,out int target,out var bc) && target==b.Slot && ReferenceEquals(bc,b.Card) &&
             HasDeclaredAttack(p, source) && !MonsterFaceDown[p,source] && !DefensePosition[p,source] &&

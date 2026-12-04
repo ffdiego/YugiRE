@@ -17,7 +17,7 @@ internal sealed record LockSpellTrapsCommand(int Side) : DuelCommand(Side);
 /// Here one lock covers Normal Summon/Set, Flip Summon and Special Summon (the card texts say
 /// "including Flip Summon and Special Summon"); whether the native Set check reads bit 0x14 is inferred.
 /// </summary>
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     private readonly int[] summonLockTurn = [-1, -1];
     private readonly int[] summonedTurn = [-1, -1];

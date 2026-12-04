@@ -25,7 +25,7 @@ internal static class DuelConsoleTargetedChecks
         {
             var targetZone = fromSet ? DuelZone.SpellTrap : DuelZone.FieldSpell;
             var targetCard = fromSet ? Spell(1056, 21) : Spell(332);
-            var duel = DemoDuel.FromPartialObservation(side, [Spell(1079), targetCard], new Card?[5], new Card?[5], 8000);
+            var duel = Duel.FromPartialObservation(side, [Spell(1079), targetCard], new Card?[5], new Card?[5], 8000);
             // Configure the shared gate before preparation; release only the preparation.
             var gate = new Gate { Release = true };
             var session = new DuelConsoleSession(duel, gate);
@@ -63,7 +63,7 @@ internal static class DuelConsoleTargetedChecks
         }
 
         var original = Spell(332);
-        var stale = DemoDuel.FromPartialObservation(0, [Spell(1079), original], new Card?[5], new Card?[5], 8000);
+        var stale = Duel.FromPartialObservation(0, [Spell(1079), original], new Card?[5], new Card?[5], 8000);
         var console = new DuelConsoleSession(stale);
         check(TurnFixture.SetFromHand(stale, 1, out _), "A06 stale-target setup");
         check(console.Execute("activate hand 0 0 field").Enqueued, "A06 targeted command admitted before replacement");

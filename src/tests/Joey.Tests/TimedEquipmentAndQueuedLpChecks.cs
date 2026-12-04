@@ -24,7 +24,7 @@ internal static class TimedEquipmentAndQueuedLpChecks
         foreach (bool set in new[] { false, true })
         foreach ((int own, int enemy) in new[] { (8000, 8000), (500, 8000), (8000, 1000), (500, 1000) })
         {
-            var duel = DemoDuel.FromPartialObservation(side, [Spell(id)], new Card?[5], new Card?[5], own);
+            var duel = Duel.FromPartialObservation(side, [Spell(id)], new Card?[5], new Card?[5], own);
             duel.Life[1 - side] = enemy;
             var gate = new Gate();
             var queue = duel.CreatePrimitiveActionQueue(gate);
@@ -94,7 +94,7 @@ internal static class TimedEquipmentAndQueuedLpChecks
         foreach (int side in new[] {0,1})
         foreach (bool set in new[] {false,true})
         {
-            var duel = DemoDuel.FromPartialObservation(side,[Spell(id)],new Card?[5],new Card?[5],8000);
+            var duel = Duel.FromPartialObservation(side,[Spell(id)],new Card?[5],new Card?[5],8000);
             var gate = new Gate();
             var q = duel.CreatePrimitiveActionQueue(gate);
             if (set)
@@ -133,7 +133,7 @@ internal static class TimedEquipmentAndQueuedLpChecks
         foreach(int side in new[]{0,1})
         foreach(bool set in new[]{false,true})
         {
-            var blue=DemoDuel.FromPartialObservation(side,[Spell(1006)],new Card?[5],new Card?[5],8000);
+            var blue=Duel.FromPartialObservation(side,[Spell(1006)],new Card?[5],new Card?[5],8000);
             var bq=blue.CreatePrimitiveActionQueue();
             if(set){check(blue.TryQueueSpellTrapSet(0,out _),"Blue Medicine Set");Drain(bq);}
             check(!(set?TurnFixture.ActivateSet(blue, 0,out _):blue.Play(0,out _))&&
@@ -146,7 +146,7 @@ internal static class TimedEquipmentAndQueuedLpChecks
                 spent.Occurrence==source.Occurrence&&blue.Life[side]==8400&&blue.Life[1-side]==8000,
                 "Blue Medicine preserves the spent occurrence and heals exactly 400");
         }
-        var stale = DemoDuel.FromPartialObservation(0,[Spell(342)],new Card?[5],new Card?[5],8000);
+        var stale = Duel.FromPartialObservation(0,[Spell(342)],new Card?[5],new Card?[5],8000);
         var sq=stale.CreatePrimitiveActionQueue();
         stale.TryQueueSpellTrapSet(0,out _); Drain(sq);
         check(stale.TryQueueLifePointSpell(DuelZone.SpellTrap,0,out _),"LP stale source initially admitted");
@@ -155,7 +155,7 @@ internal static class TimedEquipmentAndQueuedLpChecks
         check(stale.Life.SequenceEqual([8000,8000]) && stale.Graveyard(0).Count==0 &&
             sq.Trace.Last().Result?.Outcome==CommandOutcome.Skipped,
             "LP stale same-ID replacement does not resolve");
-        var lethal=DemoDuel.FromPartialObservation(0,[Spell(345)],new Card?[5],new Card?[5],8000);
+        var lethal=Duel.FromPartialObservation(0,[Spell(345)],new Card?[5],new Card?[5],8000);
         lethal.Life[1]=100;
         var lq=lethal.CreatePrimitiveActionQueue();
         check(lethal.TryQueueLifePointSpell(DuelZone.Hand,0,out _),"Lethal LP admitted");

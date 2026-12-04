@@ -26,7 +26,7 @@ Royal Command suprime FLIP quando há uma cópia face-up e
 **não** há Jinzo/Royal Decree face-up. Não é uma implementação
 universal dos bits globais nativos.
 
-`DemoDuel.TriggerFlip` impede criação e execução imediata de
+`Duel.TriggerFlip` impede criação e execução imediata de
 efeitos FLIP enquanto a supressão está efetiva. A revelação,
 Flip Summon, dano calculado e remoção de batalha seguem seu
 caminho habitual.

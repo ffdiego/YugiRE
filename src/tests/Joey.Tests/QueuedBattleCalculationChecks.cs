@@ -9,9 +9,9 @@ internal static class QueuedBattleCalculationChecks
         new(id, id, "Battle fixture", "", ((uint)type << 20) | (4u << 25) |
             ((uint)(attack / 10) << 9) | (uint)(defense / 10) | (attribute << 29));
 
-    private static DemoDuel Battle(Card attacker, Card defender, bool defense = false, bool faceDown = false)
+    private static Duel Battle(Card attacker, Card defender, bool defense = false, bool faceDown = false)
     {
-        var duel = DemoDuel.FromPartialObservation(1, [], [defender, null, null, null, null],
+        var duel = Duel.FromPartialObservation(1, [], [defender, null, null, null, null],
             [attacker, null, null, null, null], 8000);
         duel.DefensePosition[0, 0] = defense;
         duel.MonsterFaceDown[0, 0] = faceDown;
@@ -143,7 +143,7 @@ internal static class QueuedBattleCalculationChecks
     {
         var zombyra = Monster(1523, 15, 2100, 500);
         var weaker = Monster(77, 15, 1300, 1000);
-        var duel = DemoDuel.FromPartialObservation(1, [], [weaker, weaker, null, null, null],
+        var duel = Duel.FromPartialObservation(1, [], [weaker, weaker, null, null, null],
             [zombyra, null, null, null, null], 8000);
         var queue = duel.CreatePrimitiveActionQueue();
         void NextOwnTurn()
@@ -214,7 +214,7 @@ internal static class QueuedBattleCalculationChecks
         Card?[] field = [slate, null, null, null, null];
         foreach (bool suppressed in new[] { false, true })
         {
-            var duel = DemoDuel.FromPartialObservation(1, [], empty, field, 8000, side1Deck: [weak]);
+            var duel = Duel.FromPartialObservation(1, [], empty, field, 8000, side1Deck: [weak]);
             duel.MonsterFaceDown[1, 0] = duel.DefensePosition[1, 0] = true;
             if (suppressed)
             {

@@ -32,7 +32,7 @@ https://www.goatformat.com/rulings7.html
   monstro seja do adversário e tenha ATK atual (com Field/equipamento
   modelado) de pelo menos 1000. Torrential aceita invocação de ambos
   os jogadores neste recorte.
-- `DemoDuel.PendingSummonResponse`: janela explícita após invocação
+- `Duel.PendingSummonResponse`: janela explícita após invocação
   bem-sucedida. Exibe somente armadilhas previamente viradas para baixo
   e colocadas em turno anterior; bloqueia Draw/EndTurn/ações normais.
   Opções são indexadas pela ocorrência da carta em sua zona de Spell/Trap

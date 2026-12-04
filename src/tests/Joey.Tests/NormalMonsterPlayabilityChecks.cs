@@ -61,16 +61,16 @@ internal static class NormalMonsterPlayabilityChecks
 
     private static void RunCard(Card card, Action<bool, string> check, string label)
     {
-        int required = DemoDuel.NormalTributes(card);
+        int required = Duel.NormalTributes(card);
         int[] paid = Enumerable.Range(0, required).ToArray();
-        var noTributes = DemoDuel.FromPartialObservation(0, [card], new Card?[5],
+        var noTributes = Duel.FromPartialObservation(0, [card], new Card?[5],
             new Card?[5], 8000);
         if (required > 0)
             check(!noTributes.CanSummonFromHand(0) &&
                   !TurnFixture.Summon(noTributes, 0, 0, 0, true, out _) &&
                   noTributes.Hand.Single() == card && noTributes.Graveyard(0).Count == 0,
                   $"{label}: high-level monster never bypasses tributes");
-        var duel = DemoDuel.FromPartialObservation(0, [card], Tributes(required),
+        var duel = Duel.FromPartialObservation(0, [card], Tributes(required),
             new Card?[5], 8000);
         Card physical = duel.Hand[0];
         int zone = required == 2 ? 1 : 0;
@@ -81,13 +81,13 @@ internal static class NormalMonsterPlayabilityChecks
               duel.AttackValue(0, zone) == card.Attack &&
               duel.DefenseValue(0, zone) == card.Defense,
               $"{label}: normal summon, tributes, and original base attributes");
-        // DemoDuel intentionally disallows Battle Phase on turn 1.
+        // Duel intentionally disallows Battle Phase on turn 1.
         duel.NextTurn();
         duel.NextTurn();
         check(duel.BeginBattle(out _) && duel.Attack(zone, -1, out _) &&
               duel.Life[1] == 8000 - card.Attack && duel.Monsters[0, zone] == card,
               $"{label}: normal monster can declare a direct attack");
-        var set = DemoDuel.FromPartialObservation(0, [card], Tributes(required),
+        var set = Duel.FromPartialObservation(0, [card], Tributes(required),
             new Card?[5], 8000);
         check(set.CanSetFromHand(0) && TurnFixture.SetFromHand(set, 0, out _, paid) &&
               set.Monsters[0, 0] == card && set.DefensePosition[0, 0] &&
@@ -108,11 +108,11 @@ internal static class NormalMonsterPlayabilityChecks
         {
             bool direct = defender is null;
             int defenderSide = 1 - side;
-            DemoDuel State()
+            Duel State()
             {
                 Card?[] attackingField = [attacker, direct ? card : null, null, null, null];
                 Card?[] defendingField = [defender, null, null, null, null];
-                var duel = DemoDuel.FromPartialObservation(side, [],
+                var duel = Duel.FromPartialObservation(side, [],
                     side == 0 ? attackingField : defendingField,
                     side == 1 ? attackingField : defendingField, 8000);
                 if (side == 0)

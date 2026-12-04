@@ -5,13 +5,13 @@ using Raylib_cs;
 static partial class Game
 {
     abstract record CardEffect;
-    sealed record Destruction(DemoMonsterDestruction Monster) : CardEffect;
+    sealed record Destruction(DuelMonsterDestruction Monster) : CardEffect;
     sealed record EquipmentTravelVisual(string Artwork, CardPoint Source, CardPoint Target,
         int RotationIndex) : CardEffect
     {
         public bool TerminalDrawn { get; set; }
     }
-    sealed record DisabledChainVisual(DemoSuppressedTrap Trap,NativeDisabledChainTarget Target,int Perspective) : CardEffect;
+    sealed record DisabledChainVisual(DuelSuppressedTrap Trap,NativeDisabledChainTarget Target,int Perspective) : CardEffect;
     sealed record CoinResultVisual(NativeCoinTimeline Timeline, int Highlight, NativeDiceTexture[] Textures) : CardEffect;
     sealed record DiceResultVisual(NativeDiceTimeline Timeline, NativeDiceTexture[] Textures) : CardEffect
     {
@@ -19,23 +19,23 @@ static partial class Game
     }
     sealed record BreakDestruction(Card Card, NativeBreakFieldTarget Target,
         int Perspective, string CardPath, string ShinePath, NativeBreakTimeline Timeline) : CardEffect;
-    sealed record TributePlacement(DemoMonsterTribute Tribute, CardPoint[] ParticleOrigins) : CardEffect;
+    sealed record TributePlacement(DuelMonsterTribute Tribute, CardPoint[] ParticleOrigins) : CardEffect;
     // Capture the departure before Joey.Core's committed hand is reflowed.
     // The moving card is drawn independently while its neighbours shift.
-    sealed record HandTransfer(DemoHandTransfer Transfer, CardBounds? Departure = null) : CardEffect;
+    sealed record HandTransfer(DuelHandTransfer Transfer, CardBounds? Departure = null) : CardEffect;
     sealed record ControlTravel(MonsterControlTransfer Transfer, CardTravelPose From, CardTravelPose To) : CardEffect;
     sealed record GraveyardTravel(Card Card, CardTravelPose From, CardTravelPose To, int GraveyardSide) : CardEffect;
     sealed record SetPlacement(int Player, int Zone, bool Spell, CardPoint[] ParticleOrigins, bool Field = false) : CardEffect;
     sealed record NormalSummonPlacement(Card Card, int Player, int Zone) : CardEffect;
-    sealed record SpecialSummonPlacement(DemoSpecialSummon Summon, bool RevealDetailOnStart) : CardEffect;
-    sealed record GeneralFusionPlacement(DemoSpecialSummon Summon, NativeFusionPlayback Playback,
+    sealed record SpecialSummonPlacement(DuelSpecialSummon Summon, bool RevealDetailOnStart) : CardEffect;
+    sealed record GeneralFusionPlacement(DuelSpecialSummon Summon, NativeFusionPlayback Playback,
         string[] Miniatures, CardBounds[] Sizes) : CardEffect;
     sealed record DuelOpening : CardEffect;
     sealed record ShuffleDeck(int Player) : CardEffect;
     sealed record HandRoulette(int Player, int Count) : CardEffect;
     // Use the same FIFO as card animations. A cinematic with unknown Draw
     // has no duration, cannot enter the queue and cannot lock input.
-    sealed record CinematicScene(NativeCinematicCue Cue, DemoExodiaCompletion? Completion) : CardEffect;
+    sealed record CinematicScene(NativeCinematicCue Cue, DuelExodiaCompletion? Completion) : CardEffect;
 
     static readonly PresentationSequence<CardEffect> legacyCardEffects = new();
     static readonly CommandPresentationSteps<CardEffect> commandCardEffects = new();
@@ -162,7 +162,7 @@ static partial class Game
         cardEffects.Enqueue(effect, updates);
     }
 
-    static void QueueTributeEffect(DemoMonsterTribute tribute)
+    static void QueueTributeEffect(DuelMonsterTribute tribute)
     {
         if (!presentation.Style.PlayAnimations) return;
         Span<int> radii = stackalloc int[NativeSetFrame.ParticleCount];
@@ -204,7 +204,7 @@ static partial class Game
         QueueJinzoSuppression(card,player,zone);
     }
 
-    static void QueueExodiaOpening(DemoExodiaCompletion completion)
+    static void QueueExodiaOpening(DuelExodiaCompletion completion)
     {
         if (completion.Pieces.Count != NativeExodiaOpeningFrame.CardCount)
             throw new ArgumentException("Expected five Exodia pieces.", nameof(completion));
@@ -214,7 +214,7 @@ static partial class Game
         QueueCinematic(cue, completion);
     }
 
-    static bool QueueCinematic(NativeCinematicCue cue, DemoExodiaCompletion? completion)
+    static bool QueueCinematic(NativeCinematicCue cue, DuelExodiaCompletion? completion)
     {
         int? updates = NativeCinematicRouting.ImplementedUpdates(cue);
         if (updates is not int count || !presentation.Style.PlayAnimations)
@@ -232,7 +232,7 @@ static partial class Game
         if (duel.ExodiaWinner is not int winner) return;
         var pieces = ExodiaRules.CompleteHand(duel.HandFor(winner));
         if (pieces is not null)
-            QueueExodiaOpening(new DemoExodiaCompletion(winner, pieces));
+            QueueExodiaOpening(new DuelExodiaCompletion(winner, pieces));
     }
 
     static void QueueDuelOpening()
@@ -344,10 +344,10 @@ static partial class Game
 
     static int VisibleGraveCount(int player) => Math.Max(0, duel.Graveyard(player).Count -
         // A token never reaches the Graveyard, so its explosion or tribute holds nothing back.
-        cardEffects.Pending.Count(step => step.Kind is Destruction { Monster: var monster } && !DemoDuel.IsToken(monster.Card) &&
+        cardEffects.Pending.Count(step => step.Kind is Destruction { Monster: var monster } && !Duel.IsToken(monster.Card) &&
                 (duel.OriginalOwner(monster.Card) ?? monster.Player) == player ||
             step.Kind is BreakDestruction broken && (duel.OriginalOwner(broken.Card) ?? broken.Target.Side) == player ||
-            step.Kind is TributePlacement { Tribute: var tribute } && !DemoDuel.IsToken(tribute.Card) &&
+            step.Kind is TributePlacement { Tribute: var tribute } && !Duel.IsToken(tribute.Card) &&
                 (duel.OriginalOwner(tribute.Card) ?? tribute.Player) == player ||
             step.Kind is GraveyardTravel { GraveyardSide: var destination } && destination == player ||
             step.Kind is HandTransfer { Transfer: { Player: var side, FromDeck: false } } && side == player));
@@ -550,7 +550,7 @@ static partial class Game
         DrawHandSelectionFrame(near ? HandBounds(index) : CpuHandBounds(index, roulette.Count), near);
     }
 
-    static void DrawExodiaOpening(DemoExodiaCompletion completion, int elapsedUpdates)
+    static void DrawExodiaOpening(DuelExodiaCompletion completion, int elapsedUpdates)
     {
         var frame = NativeExodiaOpeningFrame.FromUpdate(elapsedUpdates, effectCosine);
         foreach (var pose in frame.Cards)
@@ -694,7 +694,7 @@ static partial class Game
                 System.Numerics.Vector2.Zero,0,tint);
     }
 
-    static void DrawSpecialSummon(DemoSpecialSummon summon, int elapsedUpdates)
+    static void DrawSpecialSummon(DuelSpecialSummon summon, int elapsedUpdates)
     {
         var frame = NativeSpecialSummonFrame.FromUpdate(elapsedUpdates, effectCosine);
         var center = DuelCardLayout.Center(DuelCardZone.Monster, summon.Player == ViewPlayer, summon.Zone);
@@ -760,7 +760,7 @@ static partial class Game
                 faceDown: !near, upsideDown: !near);
     }
 
-    static void DrawDestruction(DemoMonsterDestruction monster, int elapsedUpdates)
+    static void DrawDestruction(DuelMonsterDestruction monster, int elapsedUpdates)
     {
         bool near = monster.Player == ViewPlayer;
         var center = DuelCardLayout.Center(DuelCardZone.Monster, near, monster.Zone);
@@ -774,7 +774,7 @@ static partial class Game
         DrawExplosionSprite(frame.Initial, center);
     }
 
-    static void DrawDestructionCard(DemoMonsterDestruction monster) =>
+    static void DrawDestructionCard(DuelMonsterDestruction monster) =>
         DrawDuelCard(monster.Card, DuelCardLayout.OnBoard(DuelCardZone.Monster, monster.Player == ViewPlayer,
             monster.Zone, monster.Defense, monster.FaceDown));
 

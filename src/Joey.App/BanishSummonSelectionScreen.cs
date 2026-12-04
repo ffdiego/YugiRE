@@ -145,7 +145,7 @@ static partial class Game
             Card source = new(id, id, "Special Summon", "", FiendProperties | (1u << 18));
             Card material = new(24, 24, "Material", "", FiendProperties);
             Card[] graveyard = [material, material, material, material, material, material];
-            duel = DemoDuel.FromPartialObservation(side, [source], new Card?[5], new Card?[5], 8000,
+            duel = Duel.FromPartialObservation(side, [source], new Card?[5], new Card?[5], 8000,
                 side0Graveyard: side == 0 ? graveyard : [], side1Graveyard: side == 1 ? graveyard : []);
             alphaCpu = null;
             ClearDuelSelection();

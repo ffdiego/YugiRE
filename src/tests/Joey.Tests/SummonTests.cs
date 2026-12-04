@@ -6,7 +6,7 @@ static class SummonTests
     {
         var fusion = cards.Single(c => c.Id == 812);
         var cerebrus = cards.Single(c => c.Id == 528);
-        var duel = new DemoDuel([cerebrus]); duel.NextTurn();
+        var duel = new Duel([cerebrus]); duel.NextTurn();
         duel.Life[1] = 400; duel.Monsters[1, 0] = fusion;
         check(TurnFixture.Summon(duel, 0, 1, 0, true, out _, [0]) && duel.Monsters[1, 0] == cerebrus &&
             duel.Graveyard(1).SequenceEqual([fusion]) && duel.Hand.Count == 0 && duel.Life[1] == 400,
@@ -15,7 +15,7 @@ static class SummonTests
     public static void Run(Action<bool, string> check)
     {
         Card Monster(int level, ushort id = 1) => new(id, id, "Level " + level, "", (1u << 20) | ((uint)level << 25));
-        check(Enumerable.Range(1, 8).Select(level => DemoDuel.NormalTributes(Monster(level))).SequenceEqual(new[] { 0, 0, 0, 0, 1, 1, 2, 2 }),
+        check(Enumerable.Range(1, 8).Select(level => Duel.NormalTributes(Monster(level))).SequenceEqual(new[] { 0, 0, 0, 0, 1, 1, 2, 2 }),
             "Native normal tribute counts at level boundaries");
         check(!new Card(0, 0, "Unused", "", 0).IsMonster && Monster(4).IsMonster,
             "Native monster classification excludes zero class");
@@ -23,9 +23,9 @@ static class SummonTests
         foreach (int level in new[] { 5, 6 })
         {
             var high = Monster(level, 2);
-            var duel = new DemoDuel([high]); duel.Monsters[0, 0] = low;
-            var tributeEvents = new List<DemoMonsterTribute>();
-            var destructionEvents = new List<DemoMonsterDestruction>();
+            var duel = new Duel([high]); duel.Monsters[0, 0] = low;
+            var tributeEvents = new List<DuelMonsterTribute>();
+            var destructionEvents = new List<DuelMonsterDestruction>();
             duel.MonsterTributed += tributeEvents.Add;
             duel.MonsterDestroyed += destructionEvents.Add;
             check(!TurnFixture.Summon(duel, 0, 0, 1, true, out _) && duel.Hand.Count == 1 && duel.Monsters[0, 0] == low,
@@ -39,9 +39,9 @@ static class SummonTests
                 $"Level {level}: committed tribute emits one source snapshot, not a destruction event");
         }
         var boss = Monster(7, 3);
-        var full = new DemoDuel([boss, boss]);
-        var fullTributes = new List<DemoMonsterTribute>();
-        var fullDestructions = new List<DemoMonsterDestruction>();
+        var full = new Duel([boss, boss]);
+        var fullTributes = new List<DuelMonsterTribute>();
+        var fullDestructions = new List<DuelMonsterDestruction>();
         full.MonsterTributed += fullTributes.Add;
         full.MonsterDestroyed += fullDestructions.Add;
         for (int zone = 0; zone < 5; zone++) full.Monsters[0, zone] = low;
@@ -61,12 +61,12 @@ static class SummonTests
               "Two committed tributes produce two ordered visual events without explosions");
         check(!TurnFixture.Summon(full, 0, 0, 2, true, out _, [2, 3]) && full.Monsters[0, 2] == low && full.Graveyard(0).Count == 2,
             "Second normal summon is rejected before spending additional tributes");
-        var wrong = new DemoDuel([boss]); wrong.Monsters[1, 0] = low; wrong.Monsters[1, 1] = low;
+        var wrong = new Duel([boss]); wrong.Monsters[1, 0] = low; wrong.Monsters[1, 1] = low;
         check(!TurnFixture.Summon(wrong, 0, 0, 0, true, out _, [0, 1]) && !TurnFixture.Summon(wrong, 0, 1, 0, true, out _, [0, 1]) &&
             wrong.Monsters[1, 0] == low && wrong.Hand.Count == 1, "Opponent monsters cannot be used as ordinary demo tributes");
         var warrior = new Card(4, 4, "Warrior", "", (15u << 20) | (4u << 25));
         var sword = new Card(5, 300, "Legendary Sword", "", 22u << 20);
-        var equipped = new DemoDuel([warrior, boss, sword]);
+        var equipped = new Duel([warrior, boss, sword]);
         TurnFixture.Summon(equipped, 0, 0, 0, true, out _); equipped.Equip(1, 0, 0, out _);
         equipped.NextTurn(); equipped.NextTurn();
         check(!TurnFixture.Summon(equipped, 0, 0, 0, true, out _, [0, 1]) && equipped.Graveyard(0).Count == 0 && equipped.EquipmentCards.Count == 1,
@@ -77,7 +77,7 @@ static class SummonTests
         foreach (uint category in new[] { 2u, 3u })
         {
             var special = Monster(8, 9) with { Properties = (1u << 20) | (8u << 25) | (category << 18) };
-            var blocked = new DemoDuel([special]); blocked.Monsters[0, 0] = low; blocked.Monsters[0, 1] = low;
+            var blocked = new Duel([special]); blocked.Monsters[0, 0] = low; blocked.Monsters[0, 1] = low;
             check(!TurnFixture.Summon(blocked, 0, 0, 0, true, out _, [0, 1]) && blocked.Hand.Count == 1 && blocked.Graveyard(0).Count == 0,
                 $"Category {category} cannot use a normal summon even with sufficient tributes");
         }
@@ -88,12 +88,12 @@ static class SummonTests
             NormalSummonRules.Category(new Card(0, 0x777, "Slifer metadata", "", 0)) == 1 &&
             NormalSummonRules.Category(new Card(0, 1, "Spell", "", (21u << 20) | (3u << 18))) == 8,
             "Derived categories retain native Egyptian God and non-monster overrides");
-        var fresh = new DemoDuel([low]);
+        var fresh = new Duel([low]);
         TurnFixture.Summon(fresh, 0, 0, 0, true, out _);
         check(!TurnFixture.ChangePosition(fresh, 0, out _) && !fresh.DefensePosition[0, 0], "Newly summoned monster cannot change position immediately");
         fresh.NextTurn(); fresh.NextTurn();
         check(TurnFixture.ChangePosition(fresh, 0, out _) && !TurnFixture.ChangePosition(fresh, 0, out _), "Position lock expires before the next own turn; once-per-turn limit remains");
-        var attacker = new DemoDuel([low]); attacker.NextTurn(); TurnFixture.Summon(attacker, 0, 1, 0, true, out _);
+        var attacker = new Duel([low]); attacker.NextTurn(); TurnFixture.Summon(attacker, 0, 1, 0, true, out _);
         check(attacker.BeginBattle(out _) && attacker.Attack(0, -1, out _), "Summon-turn position lock does not create summoning sickness for attacks");
     }
 }

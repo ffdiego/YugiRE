@@ -27,15 +27,15 @@ internal static class ActionQueueRemovalChecks
         foreach (int caster in new[] { 0, 1 })
         {
             int opponent = 1 - caster;
-            DemoDuel State() => DemoDuel.FromPartialObservation(caster, [raigeki, raigeki],
+            Duel State() => Duel.FromPartialObservation(caster, [raigeki, raigeki],
                 caster == 0 ? Slots(normal) : Slots(normal, sangan, normal),
                 caster == 1 ? Slots(normal) : Slots(normal, sangan, normal), 8000,
                 side0Deck: [normal], side1Deck: [normal]);
-            (DemoDuel Duel, ActionTraceEntry[] WipeTrace, List<DemoMonsterDestruction> Events) RunPilot(bool delayed)
+            (Duel Duel, ActionTraceEntry[] WipeTrace, List<DuelMonsterDestruction> Events) RunPilot(bool delayed)
             {
                 var duel = State();
                 duel.MonsterFaceDown[opponent, 2] = true;
-                List<DemoMonsterDestruction> events = [];
+                List<DuelMonsterDestruction> events = [];
                 duel.MonsterDestroyed += events.Add;
                 var gate = new Gate();
                 var queue = duel.CreatePrimitiveActionQueue(delayed ? gate : null);
@@ -96,7 +96,7 @@ internal static class ActionQueueRemovalChecks
 
         // Source identities survive real hand-to-field movement; catalogue
         // equality is unchanged and identical copies cannot alias in the duel.
-        var movement = DemoDuel.FromPartialObservation(0, [normal, normal], Slots(), Slots(), 8000);
+        var movement = Duel.FromPartialObservation(0, [normal, normal], Slots(), Slots(), 8000);
         check(movement.TryCaptureCardTarget(0, DuelZone.Hand, 1, out var before) &&
             TurnFixture.Summon(movement, 1, 0, 0, true, out _) &&
             movement.TryCaptureCardTarget(0, DuelZone.Monster, 0, out var after) &&
@@ -105,7 +105,7 @@ internal static class ActionQueueRemovalChecks
             remaining.Occurrence != before.Occurrence,
             "A02 occurrence survives hand to field; identical copy keeps separate ID");
 
-        var stale = DemoDuel.FromPartialObservation(0, [], Slots(), Slots(normal, normal), 8000);
+        var stale = Duel.FromPartialObservation(0, [], Slots(), Slots(normal, normal), 8000);
         var staleQueue = stale.CreatePrimitiveActionQueue();
         bool capturedDoomed = stale.TryCaptureCardTarget(1, DuelZone.Monster, 0, out var doomed);
         bool capturedReplacement = stale.TryCaptureCardTarget(1, DuelZone.Monster, 1, out var replacement);
@@ -125,13 +125,13 @@ internal static class ActionQueueRemovalChecks
                 t.Result?.Outcome == CommandOutcome.Skipped),
             "A02 duplicate destruction skips stale target, preserves replacement in same slot");
 
-        var aliased = DemoDuel.FromPartialObservation(0, [], Slots(normal), Slots(), 8000);
+        var aliased = Duel.FromPartialObservation(0, [], Slots(normal), Slots(), 8000);
         aliased.Monsters[0, 1] = aliased.Monsters[0, 0];
         check(!aliased.TryCaptureCardTarget(0, DuelZone.Monster, 0, out _) &&
             !aliased.TryCaptureCardTarget(0, DuelZone.Monster, 1, out _),
             "A02 direct fixture alias fails closed");
 
-        var discard = DemoDuel.FromPartialObservation(0, [normal, normal], Slots(), Slots(), 8000);
+        var discard = Duel.FromPartialObservation(0, [normal, normal], Slots(), Slots(), 8000);
         var discardQueue = discard.CreatePrimitiveActionQueue();
         discard.TryCaptureCardTarget(0, DuelZone.Hand, 0, out var discardFirst);
         discard.TryCaptureCardTarget(0, DuelZone.Hand, 1, out var sendSecond);

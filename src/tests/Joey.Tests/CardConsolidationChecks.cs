@@ -15,21 +15,21 @@ internal static class CardConsolidationChecks
         var copy = Monster(1307,1588);
         var warrior = Monster(255,46,1200,1000);
 
-        var position = DemoDuel.FromPartialObservation(0,[],Slots(clown),Slots(enemy),8000);
+        var position = Duel.FromPartialObservation(0,[],Slots(clown),Slots(enemy),8000);
         position.Spells[1,0] = command;
         check(position.FlipEffectsNegated && TurnFixture.ChangePosition(position, 0,out _) &&
-              position.PendingFlipTarget is { Trigger: DemoMonsterEffectTrigger.PositionChange } &&
+              position.PendingFlipTarget is { Trigger: DuelMonsterEffectTrigger.PositionChange } &&
               position.ResolveFlipTarget(1,0,out _) && position.Graveyard(1).SequenceEqual([enemy]),
               "Consolidation: Royal Command does not negate Dream Clown position trigger");
 
-        var initial = DemoDuel.FromPartialObservation(0,[],Slots(vermin),Slots(),8000,side0Deck:[copy]);
+        var initial = Duel.FromPartialObservation(0,[],Slots(vermin),Slots(),8000,side0Deck:[copy]);
         initial.MonsterFaceDown[0,0] = initial.DefensePosition[0,0] = true;
         initial.Spells[1,0] = command;
         check(TurnFixture.ChangePosition(initial, 0,out _) && initial.PendingCardSelection is null &&
               initial.DeckSnapshot(0).SequenceEqual([copy]) && initial.MonsterWasFlipped[0,0],
               "Consolidation: Royal Command denies Bubonic Vermin at FLIP admission");
 
-        var late = DemoDuel.FromPartialObservation(0,[],Slots(vermin),Slots(),8000,side0Deck:[copy]);
+        var late = Duel.FromPartialObservation(0,[],Slots(vermin),Slots(),8000,side0Deck:[copy]);
         late.MonsterFaceDown[0,0] = late.DefensePosition[0,0] = true;
         check(TurnFixture.ChangePosition(late, 0,out _) && late.PendingCardSelection is { EffectResourceId: 1307 },
               "Consolidation: Bubonic Vermin opens optional recruit");
@@ -38,7 +38,7 @@ internal static class CardConsolidationChecks
               late.DeckSnapshot(0).SequenceEqual([copy]) && late.Monsters[0,1] is null,
               "Consolidation: late Royal Command cancels Bubonic Vermin without paying/moving a card");
 
-        var battle = DemoDuel.FromPartialObservation(1,[],Slots(vermin),Slots(warrior),8000,side0Deck:[copy]);
+        var battle = Duel.FromPartialObservation(1,[],Slots(vermin),Slots(warrior),8000,side0Deck:[copy]);
         battle.MonsterFaceDown[0,0] = battle.DefensePosition[0,0] = true;
         check(battle.BeginBattle(out _) && battle.Attack(0,0,out _) &&
               battle.PendingCardSelection is { EffectResourceId: 1307 } &&

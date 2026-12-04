@@ -31,7 +31,7 @@ static partial class Game
         { Console.Error.WriteLine("[exclusion] "+ex.Message); }
     }
 
-    static void QueueLiveExclusion(DemoBanishment movement)
+    static void QueueLiveExclusion(DuelBanishment movement)
     {
         if(!presentation.Style.PlayAnimations || liveExclusionResources.Length!=8)return;
         try

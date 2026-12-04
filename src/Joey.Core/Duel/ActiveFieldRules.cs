@@ -5,7 +5,7 @@ namespace Joey.Core;
 /// <summary>A field rule in effect, with the face-up card it comes from.</summary>
 public sealed record ActiveFieldRule(FieldRule Rule, RuleScope Affects, int Owner, DuelZone Zone, int Slot, Card Card);
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     /// <summary>Every field rule in effect now, each with its source card.</summary>
     public IReadOnlyList<ActiveFieldRule> ActiveFieldRules()

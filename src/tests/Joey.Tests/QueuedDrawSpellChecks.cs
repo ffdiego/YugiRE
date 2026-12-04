@@ -17,8 +17,8 @@ internal static class QueuedDrawSpellChecks
         if (q.IsBusy) throw new InvalidOperationException("Draw spell queue did not drain.");
     }
 
-    private static DemoDuel Duel(int side, IReadOnlyList<Card> hand, params Card[] deck) =>
-        DemoDuel.FromPartialObservation(side, hand, new Card?[5], new Card?[5], 8000,
+    private static Duel NewDuel(int side, IReadOnlyList<Card> hand, params Card[] deck) =>
+        Joey.Core.Duel.FromPartialObservation(side, hand, new Card?[5], new Card?[5], 8000,
             side0Deck: side == 0 ? deck : null, side1Deck: side == 1 ? deck : null);
 
     public static void Run(Action<bool,string> check)
@@ -30,11 +30,11 @@ internal static class QueuedDrawSpellChecks
         {
             var spell = Spell(id);
             int count = id == 1010 ? 2 : 1;
-            var d = Duel(side,[spell], count == 2 ? [first,second] : [first]);
+            var d = NewDuel(side,[spell], count == 2 ? [first,second] : [first]);
             var gate = new Gate();
             var q = d.CreatePrimitiveActionQueue(gate);
             if (set) { check(d.TryQueueSpellTrapSet(0,out _),"Draw spell Set admitted"); Drain(q); }
-            var transfers = new List<DemoHandTransfer>();
+            var transfers = new List<DuelHandTransfer>();
             d.HandTransferred += transfers.Add;
             int before = q.Trace.Count;
             gate.Release = false;
@@ -62,7 +62,7 @@ internal static class QueuedDrawSpellChecks
 
         foreach (bool set in new[] {false,true})
         {
-            var insufficient=Duel(0,[Spell(1010)],first);
+            var insufficient=NewDuel(0,[Spell(1010)],first);
             var q=insufficient.CreatePrimitiveActionQueue();
             if(set){insufficient.TryQueueSpellTrapSet(0,out _); Drain(q);}
             int before=q.Trace.Count;
@@ -70,7 +70,7 @@ internal static class QueuedDrawSpellChecks
                 q.Trace.Count==before && insufficient.Graveyard(0).Count==0 && insufficient.DeckCount(0)==1,
                 "Pot requires two cards before admission");
         }
-        var stale=Duel(0,[Spell(1010)],first,second);
+        var stale=NewDuel(0,[Spell(1010)],first,second);
         var sq=stale.CreatePrimitiveActionQueue();
         stale.TryQueueSpellTrapSet(0,out _); Drain(sq);
         check(stale.TryQueueDrawSpell(DuelZone.SpellTrap,0,out _),"Stale draw source initially admitted");
@@ -87,7 +87,7 @@ internal static class QueuedDrawSpellChecks
             var pieces = ExodiaRules.RequiredNames.Select((name,i)=>
                 new Card(100+i,(ushort)(100+i),name,"",1u<<20)).ToArray();
             var hand=pieces.Take(4).Append(Spell(id)).ToArray();
-            var d=Duel(0,hand,id==1010 ? [pieces[4],second] : [pieces[4]]);
+            var d=NewDuel(0,hand,id==1010 ? [pieces[4],second] : [pieces[4]]);
             var q=d.CreatePrimitiveActionQueue();
             check(d.TryQueueDrawSpell(DuelZone.Hand,4,out _),"Exodia draw spell admitted");
             Drain(q);

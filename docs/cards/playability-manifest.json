@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "Playability in Joey.Core/DemoDuel, NOT native RE parity. Resource IDs are exact and are not normalized.",
+  "description": "Playability in Joey.Core/Duel, NOT native RE parity. Resource IDs are exact and are not normalized.",
   "statuses": [
     "Pending",
     "Partial",
@@ -2996,7 +2996,7 @@
       "kind": "Spell",
       "subtype": "Normal",
       "mechanics": [
-        "Neither player can Set or activate Spell/Trap Cards until the controller's next Draw Phase (LockSpellTrapsCommand, DemoDuel.SpellTrapsLocked)"
+        "Neither player can Set or activate Spell/Trap Cards until the controller's next Draw Phase (LockSpellTrapsCommand, Duel.SpellTrapsLocked)"
       ],
       "status": "Done",
       "resourceIds": [

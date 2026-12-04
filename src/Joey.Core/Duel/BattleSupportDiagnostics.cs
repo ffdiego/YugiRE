@@ -1,6 +1,6 @@
 namespace Joey.Core;
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     // Names why a declaration falls outside the queued battle denylist (A06).
     // Diagnostic only; mirrors TryPlanTargetedAttack/IsConsistentBattleField.

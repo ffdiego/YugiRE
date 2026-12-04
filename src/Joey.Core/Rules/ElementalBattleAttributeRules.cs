@@ -1,7 +1,7 @@
 namespace Joey.Core;
 
 /// <summary>Bounded phase-dependent ATK modifiers from native 0056DD30.
-/// Native battle phase mask is 6; DemoPhase.Battle is the sandbox equivalent.
+/// Native battle phase mask is 6; DuelPhase.Battle is the sandbox equivalent.
 /// Source suppression beyond face-up/marked removal is not modeled here.</summary>
 public static class ElementalBattleAttributeRules
 {

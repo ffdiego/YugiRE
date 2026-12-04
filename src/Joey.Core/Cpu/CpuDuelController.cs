@@ -20,7 +20,7 @@ public sealed class CpuDuelController
     public int ActionsThisTurn { get; private set; }
     private int observedTurn = -1;
     private int tacticalActions;
-    private DemoDuel? observedDuel;
+    private Duel? observedDuel;
 
     public CpuDuelController(int player)
     {
@@ -28,7 +28,7 @@ public sealed class CpuDuelController
         Player = player;
     }
 
-    private static (CardTarget Source, CardTarget Target)? FindTargetedMonsterSpell(DemoDuel duel, int player)
+    private static (CardTarget Source, CardTarget Target)? FindTargetedMonsterSpell(Duel duel, int player)
     {
         foreach (var zone in new[] { DuelZone.Hand, DuelZone.SpellTrap })
         {
@@ -49,7 +49,7 @@ public sealed class CpuDuelController
     }
 
     /// <summary>Who owns the current blocking choice; null means ordinary turn play.</summary>
-    public static int? PendingOwner(DemoDuel duel) =>
+    public static int? PendingOwner(Duel duel) =>
         duel.PendingCardChoice?.Owner ?? duel.PendingCardSelection?.Owner ??
         duel.PendingFusionSummon?.Owner;
 
@@ -60,7 +60,7 @@ public sealed class CpuDuelController
     /// compare the monster's ATK with the opponent's strongest (not ported): Defense for a monster
     /// that is weaker than a visible enemy attacker and defends better than it attacks.
     /// </summary>
-    public static bool PrefersDefense(DemoDuel duel, int side, Card card) =>
+    public static bool PrefersDefense(Duel duel, int side, Card card) =>
         card.Attack < Enumerable.Range(0, 5).Where(z => duel.Monsters[1 - side, z] is not null)
             .Select(z => duel.MonsterFaceDown[1 - side, z] ? 1200 : duel.AttackValue(1 - side, z)).DefaultIfEmpty(0).Max() &&
         card.Defense > card.Attack;
@@ -68,7 +68,7 @@ public sealed class CpuDuelController
     // A CPU-owned queue decision must not wait for a human preference or click.
     // A coin call is Heads (native CPU calls at random: 005835F0 state 0x80).
     // It answers the opponent's activations but does not chain onto its own.
-    public static EffectDecisionAnswer DecideOptionalEffect(DemoDuel duel, PendingEffectDecision request) =>
+    public static EffectDecisionAnswer DecideOptionalEffect(Duel duel, PendingEffectDecision request) =>
         request.CpuAnswer is { } fixedAnswer ? fixedAnswer :
         request.Kind == EffectDecisionKind.SummonPosition
             ? (PrefersDefense(duel, request.Owner, request.Source) ? EffectDecisionAnswer.Decline : EffectDecisionAnswer.Accept) :
@@ -82,7 +82,7 @@ public sealed class CpuDuelController
     /// The CPU's answer with the card it picks: an activation offer is accepted only
     /// for a card whose class wants to be activated now (first such choice).
     /// </summary>
-    public static (EffectDecisionAnswer Answer, CardTarget? Choice) DecideActivation(DemoDuel duel,
+    public static (EffectDecisionAnswer Answer, CardTarget? Choice) DecideActivation(Duel duel,
         PendingEffectDecision request)
     {
         var answer = DecideOptionalEffect(duel, request);
@@ -97,11 +97,11 @@ public sealed class CpuDuelController
 
     // Historical source compatibility only: false cannot select an executor.
     [Obsolete("Use Step(duel); the typed action queue is mandatory.")]
-    internal CpuStep Step(DemoDuel duel, bool queueTurnActions) =>
+    internal CpuStep Step(Duel duel, bool queueTurnActions) =>
         queueTurnActions ? Step(duel) : new(CpuStepStatus.Blocked, CpuAction.None, Player,
             "Legacy CPU execution has been removed.");
 
-    public CpuStep Step(DemoDuel duel)
+    public CpuStep Step(Duel duel)
     {
         ArgumentNullException.ThrowIfNull(duel);
         if (!ReferenceEquals(duel, observedDuel) || observedTurn != duel.Turn)
@@ -193,7 +193,7 @@ public sealed class CpuDuelController
         if (tacticalActions >= TacticalActionLimit)
             return Act(CpuAction.EndTurn, EndTurn);
         if (duel.CanDraw) return Act(CpuAction.Draw, DrawTurnCard);
-        if (duel.Phase == DemoPhase.Main)
+        if (duel.Phase == DuelPhase.Main)
         {
             int gate = Enumerable.Range(0, 2).FirstOrDefault(duel.CanUseFusionGate, -1);
             if (gate >= 0)
@@ -302,9 +302,9 @@ public sealed class CpuDuelController
                 }
             }
             int summonIndex = Enumerable.Range(0, duel.Hand.Count).Where(duel.CanSummonFromHand)
-                .Where(i => DemoDuel.NormalTributes(duel.Hand[i]) == 0 ||
+                .Where(i => Duel.NormalTributes(duel.Hand[i]) == 0 ||
                     duel.Hand[i].Attack > Enumerable.Range(0, 5).Where(z => duel.CanTributeForSummon(Player, z))
-                        .OrderBy(z => duel.AttackValue(Player, z)).Take(DemoDuel.NormalTributes(duel.Hand[i]))
+                        .OrderBy(z => duel.AttackValue(Player, z)).Take(Duel.NormalTributes(duel.Hand[i]))
                         .Sum(z => duel.AttackValue(Player, z)))
                 .OrderByDescending(i => Math.Max(duel.Hand[i].Attack, duel.Hand[i].Defense) +
                     (FlipUseful(duel, duel.Hand[i]) ? 1400 : 0)).ThenBy(i => i).FirstOrDefault(-1);
@@ -312,7 +312,7 @@ public sealed class CpuDuelController
             {
                 var card = duel.Hand[summonIndex];
                 int[] tributes = Enumerable.Range(0, 5).Where(z => duel.CanTributeForSummon(Player, z))
-                    .OrderBy(z => duel.AttackValue(Player, z)).ThenBy(z => z).Take(DemoDuel.NormalTributes(card)).ToArray();
+                    .OrderBy(z => duel.AttackValue(Player, z)).ThenBy(z => z).Take(Duel.NormalTributes(card)).ToArray();
                 // A Toon goes to face-up Defense on the same weak-attacker test (native 005AE270 is not ported).
                 bool set = duel.SummonsAsSpecial(summonIndex)
                     ? PrefersDefense(duel, Player, card)
@@ -367,12 +367,12 @@ public sealed class CpuDuelController
             }
             int trapIndex = Enumerable.Range(0, duel.Hand.Count).FirstOrDefault(i =>
                 (IsResponseTrap(duel.Hand[i]) ||
-                 duel.Hand[i].ClassCode == 21 && DemoDuel.SupportsQueuedFixedSpell(duel.Hand[i])) && duel.CanSetFromHand(i), -1);
+                 duel.Hand[i].ClassCode == 21 && Duel.SupportsQueuedFixedSpell(duel.Hand[i])) && duel.CanSetFromHand(i), -1);
             if (trapIndex >= 0)
                 return Act(CpuAction.Set, (out string m) => duel.TryQueueSpellTrapSet(trapIndex, out m, ActionOrigin.Cpu), duel.Hand[trapIndex], target: duel.FirstFreeSpellZone(), handIndex: trapIndex);
             if (duel.CanBeginBattle) return Act(CpuAction.BeginBattle, EnterBattle);
         }
-        if (duel.Phase == DemoPhase.Battle)
+        if (duel.Phase == DuelPhase.Battle)
         {
             int enemy = 1 - Player;
             foreach (int source in Enumerable.Range(0, 5).Where(duel.CanAttack)
@@ -408,7 +408,7 @@ public sealed class CpuDuelController
         return Act(CpuAction.EndTurn, EndTurn);
     }
 
-    private bool ShouldClearSpellTraps(DemoDuel duel, ushort resourceId, int excludedSlot = -1)
+    private bool ShouldClearSpellTraps(Duel duel, ushort resourceId, int excludedSlot = -1)
     {
         if (!SpellTrapWipeRules.SupportsQueued(resourceId))
             return false;
@@ -424,15 +424,15 @@ public sealed class CpuDuelController
     // Traps that answer an attack or a summon are worth Setting early.
     private static bool IsResponseTrap(Card c) => c.ClassCode == 21 &&
         Joey.Cards.CardRegistry.For(c.Id) is Joey.Cards.AttackResponseTrap or Joey.Cards.EventResponseTrap;
-    private static int KnownPower(DemoDuel d, int p, int z) => d.MonsterFaceDown[p, z] ? 1200 :
+    private static int KnownPower(Duel d, int p, int z) => d.MonsterFaceDown[p, z] ? 1200 :
         d.DefensePosition[p, z] ? d.DefenseValue(p, z) : d.AttackValue(p, z);
-    private static int BoardPower(DemoDuel d, int p) => Enumerable.Range(0, 5)
+    private static int BoardPower(Duel d, int p) => Enumerable.Range(0, 5)
         .Where(z => d.Monsters[p, z] is not null).Sum(z => KnownPower(d, p, z));
-    private int MaxVisibleEnemyAttack(DemoDuel d) => Enumerable.Range(0, 5)
+    private int MaxVisibleEnemyAttack(Duel d) => Enumerable.Range(0, 5)
         .Where(z => d.Monsters[1 - Player, z] is not null)
         .Select(z => d.MonsterFaceDown[1 - Player, z] ? 1200 : d.AttackValue(1 - Player, z)).DefaultIfEmpty(0).Max();
     private static bool HasFlip(Card c) => CardRegistry.For(c.Id) is FlipMonster;
 
-    private bool FlipUseful(DemoDuel d, Card c) =>
+    private bool FlipUseful(Duel d, Card c) =>
         CardRegistry.For(c.Id) is FlipMonster flip && flip.CpuWantsToFlip(d.ActivationContext(c, Player));
 }

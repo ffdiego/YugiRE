@@ -47,7 +47,7 @@ internal static class FixedEquipmentLifecycleChecks
                 attr==0?validAttr:attr==1?2:1,4000);
             var targets=Slots(valid,wrong,hidden);
             var foes=Slots(attacker);
-            var d=DemoDuel.FromPartialObservation(owner,[Spell(id)],
+            var d=Duel.FromPartialObservation(owner,[Spell(id)],
                 side==0?targets:foes,side==1?targets:foes,8000,equipmentContextResolved:true);
             d.MonsterFaceDown[side,2]=d.DefensePosition[side,2]=true;
             var gate=new Gate();var q=d.CreatePrimitiveActionQueue(gate);
@@ -96,14 +96,14 @@ internal static class FixedEquipmentLifecycleChecks
                     "Target departure: correct zone and no lingering equip");
         }
 
-        var stale=DemoDuel.FromPartialObservation(0,[Spell(300)],Slots(Monster(42,15,2)),Slots(),8000,equipmentContextResolved:true);
+        var stale=Duel.FromPartialObservation(0,[Spell(300)],Slots(Monster(42,15,2)),Slots(),8000,equipmentContextResolved:true);
         var sq=stale.CreatePrimitiveActionQueue();
         stale.TryCaptureCardTarget(0,DuelZone.Hand,0,out var e);
         var selected=stale.QueuedEquipmentCandidates(e).Single().Target;
         stale.Monsters[0,0]=Monster(42,15,2);
         check(!stale.TryQueueEquipment(e,selected,out _)&&!sq.IsBusy&&stale.Hand.Count==1,
             "Replacement before admission cannot inherit selected target");
-        var spoof=DemoDuel.FromPartialObservation(0,[Spell(300,21)],Slots(Monster(42,15,2)),Slots(),8000,equipmentContextResolved:true);
+        var spoof=Duel.FromPartialObservation(0,[Spell(300,21)],Slots(Monster(42,15,2)),Slots(),8000,equipmentContextResolved:true);
         var tq=spoof.CreatePrimitiveActionQueue();
         spoof.TryCaptureCardTarget(0,DuelZone.Hand,0,out var fake);
         spoof.TryCaptureCardTarget(0,DuelZone.Monster,0,out var tgt);

@@ -16,7 +16,7 @@ internal static class QueuedDarkDoorChecks
         if (queue.IsBusy) throw new InvalidOperationException("The Dark Door fixture did not drain.");
     }
 
-    private static void EndTurn(DemoDuel duel, ActionQueue queue)
+    private static void EndTurn(Duel duel, ActionQueue queue)
     {
         if (!duel.TryQueueEndTurn(out _)) throw new InvalidOperationException("Fixture could not end turn.");
         Drain(queue);
@@ -31,7 +31,7 @@ internal static class QueuedDarkDoorChecks
             int enemy = 1 - owner;
             var attackers = Slots(knight, knight);
             var defender = Slots(weaker);
-            var duel = DemoDuel.FromPartialObservation(owner, [Door], owner == 0 ? defender : attackers,
+            var duel = Duel.FromPartialObservation(owner, [Door], owner == 0 ? defender : attackers,
                 owner == 1 ? defender : attackers, 8000);
             var queue = duel.CreatePrimitiveActionQueue();
             bool fromSet = owner == 1;
@@ -64,7 +64,7 @@ internal static class QueuedDarkDoorChecks
             Drain(queue);
         }
 
-        var controller = DemoDuel.FromPartialObservation(1, [Door], Slots(), Slots(weaker, weaker), 8000);
+        var controller = Duel.FromPartialObservation(1, [Door], Slots(), Slots(weaker, weaker), 8000);
         var controllerQueue = controller.CreatePrimitiveActionQueue();
         check(controller.TryQueueActivation(0, false, out _), "Activate The Dark Door on the attacking side");
         Drain(controllerQueue);
@@ -73,7 +73,7 @@ internal static class QueuedDarkDoorChecks
         Drain(controllerQueue);
         check(!controller.CanAttack(1), "The Dark Door also limits the side that controls it");
 
-        var copies = DemoDuel.FromPartialObservation(0, [Door, Door], Slots(), Slots(weaker, weaker), 8000,
+        var copies = Duel.FromPartialObservation(0, [Door, Door], Slots(), Slots(weaker, weaker), 8000,
             side1Deck: [Typhoon, Typhoon]);
         var copyQueue = copies.CreatePrimitiveActionQueue();
         for (int copy = 0; copy < 2; copy++)
@@ -101,7 +101,7 @@ internal static class QueuedDarkDoorChecks
             EndTurn(copies, copyQueue);
         }
 
-        var ai = DemoDuel.FromPartialObservation(1, [Door], Slots(weaker, weaker), Slots(knight), 8000,
+        var ai = Duel.FromPartialObservation(1, [Door], Slots(weaker, weaker), Slots(knight), 8000,
             side1Deck: [weaker]);
         var aiQueue = ai.CreatePrimitiveActionQueue();
         var cpu = new CpuDuelController(1);

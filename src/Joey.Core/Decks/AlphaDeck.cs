@@ -35,8 +35,8 @@ public static class AlphaDeck
             var card = matching[0];
             bool supported = card.ClassCode switch
             {
-                21 => DemoDuel.HasCardActivation(card),
-                22 => DemoDuel.HasCardActivation(card) || LifePointSpellRules.Supports(id) || EquipmentRules.Supports(id) ||
+                21 => Duel.HasCardActivation(card),
+                22 => Duel.HasCardActivation(card) || LifePointSpellRules.Supports(id) || EquipmentRules.Supports(id) ||
                     SpellTrapWipeRules.Supports(id) || SpellTrapTargetRules.Supports(id) ||
                     DrawSpellRules.Effect(card) is not null || FusionRules.Supports(card) || id == FusionRules.FusionGate ||
                     id == Joey.Cards.DiceSpellEffects.GracefulDice,

@@ -156,7 +156,7 @@ static partial class Game
             foreach (DuelLookAndFeel style in new DuelLookAndFeel[]
                      { new InstantLookAndFeel(), new(), new FastLookAndFeel(), new SilentLookAndFeel() })
             {
-                duel = DemoDuel.FromPartialObservation(0, fromSet ? [] : [spell],
+                duel = Duel.FromPartialObservation(0, fromSet ? [] : [spell],
                     new Card?[5], new Card?[5], 8000,
                     checkpoint: new(3, DrawTaken: true,
                         Side0SetSpells: fromSet ? [spell, null, null, null, null] : null));
@@ -218,7 +218,7 @@ static partial class Game
         foreach (bool pass in new[] { false, true })
         {
             Card?[] monsters = flip ? [null, null, monster, null, null] : new Card?[5];
-            duel = DemoDuel.FromPartialObservation(1, [monster], new Card?[5], monsters, 8000,
+            duel = Duel.FromPartialObservation(1, [monster], new Card?[5], monsters, 8000,
                 checkpoint: new(2, DrawTaken: true, Side0SetSpells: [trap, null, null, null, null]));
             if (flip) duel.MonsterFaceDown[1, 2] = duel.DefensePosition[1, 2] = true;
             presentation.SetStyle(style);
@@ -264,8 +264,8 @@ static partial class Game
     {
         Card card = new(24, 24, "Draw fixture", "", (3u << 20) | (4u << 25));
         Card inert = new(25, 25, "Inert CPU fixture", "", 22u << 20);
-        int handLimit = DemoDuel.EndTurnHandLimit;
-        duel = DemoDuel.FromPartialObservation(0, Enumerable.Repeat(card, handLimit).ToArray(),
+        int handLimit = Duel.EndTurnHandLimit;
+        duel = Duel.FromPartialObservation(0, Enumerable.Repeat(card, handLimit).ToArray(),
             new Card?[5], new Card?[5], 8000,
             side0Deck: [card], side1Deck: [inert]);
         alphaCpu = new(1);
@@ -385,7 +385,7 @@ static partial class Game
                 }
                 // Start on turn 2, then advance legally to turn 3 for the near-side case.
                 int enemy = 1 - side;
-                duel = DemoDuel.FromPartialObservation(1, [], side == 0 ? attackers : defenders,
+                duel = Duel.FromPartialObservation(1, [], side == 0 ? attackers : defenders,
                     side == 1 ? attackers : defenders, 8000);
                 alphaCpu = new(1);
                 alphaBlocked = false;
@@ -468,9 +468,9 @@ static partial class Game
         Card defender = new(1351, 1351, "CPU defense fixture", "", (3u << 20) | (4u << 25) | (100u << 9));
         Card other = new(24, 24, "Other monster fixture", "", (3u << 20) | (4u << 25) | (200u << 9));
         Card?[] enemies = targeted ? [null, other, null, defender, null] : new Card?[5];
-        DemoDuel Setup() => DemoDuel.FromPartialObservation(1, [], enemies,
+        Duel Setup() => Duel.FromPartialObservation(1, [], enemies,
             [null, null, card, null, null], 8000,
-            checkpoint: new(2, DemoPhase.Battle, DrawTaken: true));
+            checkpoint: new(2, DuelPhase.Battle, DrawTaken: true));
 
         bool Failed(string stage)
         {

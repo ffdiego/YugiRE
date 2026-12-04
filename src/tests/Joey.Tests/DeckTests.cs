@@ -2,7 +2,7 @@ using Joey.Core;
 
 static class DeckTests
 {
-    private static bool DrawThroughQueue(DemoDuel duel)
+    private static bool DrawThroughQueue(Duel duel)
     {
         if (!duel.TryQueueTurnDraw(out _, ActionOrigin.Test)) return false;
         var queue = duel.Actions;
@@ -46,7 +46,7 @@ static class DeckTests
         }
         var first = Enumerable.Repeat(blue, 40).ToArray();
         var second = Enumerable.Repeat(gaia, 80).ToArray();
-        var duel = DemoDuel.FromDecks(first, second);
+        var duel = Duel.FromDecks(first, second);
         check(duel.Hand.Count == 5 && duel.DeckCount(0) == 35 && duel.Hand.All(c => c == blue) && first.Length == 40,
             "Imported demo deals five cards and conserves player one's main deck");
         TurnFixture.Advance(duel);
@@ -55,7 +55,7 @@ static class DeckTests
         check(DrawThroughQueue(duel) && duel.Hand.Count == 6 && duel.DeckCount(1) == 74,
             "Imported demo draw conserves hand and deck cards");
         bool rejected = false;
-        try { DemoDuel.FromDecks([], second); } catch (ArgumentException) { rejected = true; }
+        try { Duel.FromDecks([], second); } catch (ArgumentException) { rejected = true; }
         check(rejected, "Imported demo rejects undersized main decks");
     }
     public static void Original(string path, IReadOnlyList<Card> cards, Action<bool, string> check)
@@ -68,7 +68,7 @@ static class DeckTests
         check(main.Count(c => c.Id == 531) == 2, "Reference YDC preserves both Gemini Elf copies");
         check(deck.Resolve(1, cards).Single().Name == "Alligator's Sword Dragon" && deck.HasDuelSize,
             "Reference YDC secondary list resolves its original card");
-        var duel = DemoDuel.FromDecks(main, main);
+        var duel = Duel.FromDecks(main, main);
         check(duel.Hand.Count == 5 && duel.DeckCount(0) == 37 && duel.DeckCount(1) == 37 &&
             duel.Hand.All(card => main.Contains(card)), "Reference YDC starts a local demo using its real main deck");
         check(DrawThroughQueue(duel) && duel.Hand.Count == 6 && duel.DeckCount(0) == 36,

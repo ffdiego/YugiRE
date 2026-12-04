@@ -40,7 +40,7 @@ public static class DuelConsoleRunner
         }
         try
         {
-            DemoDuel duel;
+            Duel duel;
             IReadOnlyList<Card> catalog;
             if (fixture) { duel = Fixture(); catalog = [FixtureCard()]; }
             else
@@ -112,16 +112,16 @@ public static class DuelConsoleRunner
 
     public static Card FixtureCard() => new(24, 24, "Console fixture monster", "", (3u << 20) | (4u << 25));
 
-    public static DemoDuel Fixture()
+    public static Duel Fixture()
     {
         var monster = FixtureCard();
         Card?[] slots = [monster, null, null, null, null];
-        return DemoDuel.FromPartialObservation(0, [], slots, slots, 8000,
+        return Duel.FromPartialObservation(0, [], slots, slots, 8000,
             side0Deck: Enumerable.Repeat(monster, 10).ToArray(),
             side1Deck: Enumerable.Repeat(monster, 10).ToArray());
     }
 
-    private static int RunLines(DemoDuel duel, IReadOnlyList<Card> catalog, TextReader input, TextWriter output, TextWriter error)
+    private static int RunLines(Duel duel, IReadOnlyList<Card> catalog, TextReader input, TextWriter output, TextWriter error)
     {
         var session = new DuelConsoleSession(duel, cards: catalog);
         output.WriteLine("YugiRE laboratory console (zero-based sides/slots; spawn/move are setup edits).");

@@ -44,7 +44,7 @@ internal static class DuelConsoleFlipSelectionChecks
             int enemy=1-side;
             var own=Slots(Monster(id),Monster(24));
             var foe=Slots(Monster(25));
-            var d=DemoDuel.FromPartialObservation(side,[],side==0?own:foe,side==1?own:foe,8000);
+            var d=Duel.FromPartialObservation(side,[],side==0?own:foe,side==1?own:foe,8000);
             d.MonsterFaceDown[side,0]=d.DefensePosition[side,0]=true;
             var console=new DuelConsoleSession(d,new Gate());
             var waiting=Run(console,"flip 0","damage 200 1");
@@ -67,7 +67,7 @@ internal static class DuelConsoleFlipSelectionChecks
             check(Run(console,"damage 200 1","state").Status==DuelScriptStatus.Completed && d.Life[1]==7800,"A06 script resumes");
         }
 
-        var optional=DemoDuel.FromPartialObservation(0,[],Slots(Monster(601)),Slots(Monster(24)),8000);
+        var optional=Duel.FromPartialObservation(0,[],Slots(Monster(601)),Slots(Monster(24)),8000);
         optional.MonsterFaceDown[0,0]=optional.DefensePosition[0,0]=true;
         var optionalConsole=new DuelConsoleSession(optional);
         check(Run(optionalConsole,"flip 0","select-flip decline").Status==DuelScriptStatus.Completed &&
@@ -77,7 +77,7 @@ internal static class DuelConsoleFlipSelectionChecks
         foreach (int side in new[]{0,1})
         {
             int enemy=1-side;
-            var d=DemoDuel.FromPartialObservation(enemy,[Spell(332),Spell(1056,21)],
+            var d=Duel.FromPartialObservation(enemy,[Spell(332),Spell(1056,21)],
                 side==0?Slots(Monster(id)):Slots(),side==1?Slots(Monster(id)):Slots(),8000);
             var console=new DuelConsoleSession(d);
             check(TurnFixture.SetFromHand(d, 0,out _) && TurnFixture.SetFromHand(d, 0,out _),"A06 pair setup");

@@ -35,7 +35,7 @@ internal static class QueuedBattleFlipChecks
             var attacker = Monster(24, atk: 1200);
             var defender = Monster(id, def: 1500);
             var draw = Monster(1351);
-            var duel = DemoDuel.FromPartialObservation(owner, [magePower],
+            var duel = Duel.FromPartialObservation(owner, [magePower],
                 owner == 0 ? Slots(defender, 3) : Slots(attacker, 2),
                 owner == 1 ? Slots(defender, 3) : Slots(attacker, 2), 8000,
                 equipmentContextResolved: true, side0Deck: owner == 0 ? [draw] : [],
@@ -90,7 +90,7 @@ internal static class QueuedBattleFlipChecks
             int owner = 1 - side;
             var attacker = Monster(24, atk: 1000);
             var defender = Monster(540, def: 1200);
-            var duel = DemoDuel.FromPartialObservation(owner, [],
+            var duel = Duel.FromPartialObservation(owner, [],
                 owner == 0 ? Slots(defender, 3) : Slots(attacker, 2),
                 owner == 1 ? Slots(defender, 3) : Slots(attacker, 2), 8000);
             duel.MonsterFaceDown[owner, 3] = duel.DefensePosition[owner, 3] = true;
@@ -104,7 +104,7 @@ internal static class QueuedBattleFlipChecks
                 "Reflected battle damage reaches its gate before Hane-Hane offers a target");
             gate.Release = true;
             Drain(queue);
-            check(duel.PendingFlipTarget is { Effect: DemoFlipEffect.ReturnOne } &&
+            check(duel.PendingFlipTarget is { Effect: DuelFlipEffect.ReturnOne } &&
                 !duel.IsMarkedForBattleDestruction(owner, 3) &&
                 console.Execute($"select-flip {owner} 3").Enqueued,
                 "An unmarked Hane-Hane can return itself");
@@ -126,9 +126,9 @@ internal static class QueuedBattleFlipChecks
             int owner=1-side;
             var a=Monster(24,atk);var b=Monster(539);
             var pick=Monster(1351);
-            DemoDuel State()
+            Duel State()
             {
-                var d=DemoDuel.FromPartialObservation(side,[],side==0?Slots(a,2):Slots(b,3),
+                var d=Duel.FromPartialObservation(side,[],side==0?Slots(a,2):Slots(b,3),
                     side==1?Slots(a,2):Slots(b,3),8000,
                     side0Deck:owner==0?[pick]:null,side1Deck:owner==1?[pick]:null);
                 if(side==0){d.NextTurn();d.NextTurn();}
@@ -141,7 +141,7 @@ internal static class QueuedBattleFlipChecks
                 "A06 Skelengel legacy battle fixture");
             check(legacy.ResolveEffectDecision(legacy.PendingEffectDecision!.Id,answer,out _),"A06 legacy FLIP answer");
 
-            (DemoDuel Duel,ActionTraceEntry[] Trace) Pilot(bool delayed)
+            (Duel Duel,ActionTraceEntry[] Trace) Pilot(bool delayed)
             {
                 var d=State();var gate=new Gate();var console=new DuelConsoleSession(d,delayed?gate:null);
                 var q=console.Queue;
@@ -206,7 +206,7 @@ internal static class QueuedBattleFlipChecks
 
         foreach(bool lethal in new[]{false,true})
         {
-            var d=DemoDuel.FromPartialObservation(1,[],Slots(Monster(539),3),
+            var d=Duel.FromPartialObservation(1,[],Slots(Monster(539),3),
                 Slots(Monster(24,lethal?600:1400),2),lethal?100:8000,
                 side0Deck:lethal?[Monster(1351)]:[]);
             d.MonsterFaceDown[0,3]=d.DefensePosition[0,3]=true;
@@ -221,7 +221,7 @@ internal static class QueuedBattleFlipChecks
         }
 
         Card[] pieces=ExodiaRules.RequiredNames.Select((name,i)=>Monster((ushort)(800+i),name:name)).ToArray();
-        var exodia=DemoDuel.FromPartialObservation(0,pieces[..4],Slots(Monster(539),3),
+        var exodia=Duel.FromPartialObservation(0,pieces[..4],Slots(Monster(539),3),
             Slots(Monster(24,1400),2),8000,side0Deck:[pieces[4]]);
         exodia.NextTurn();
         exodia.MonsterFaceDown[0,3]=exodia.DefensePosition[0,3]=true;
@@ -234,7 +234,7 @@ internal static class QueuedBattleFlipChecks
             eq.Trace.Where(t=>t.Stage==ActionTraceStage.Executed).All(t=>t.Result?.Outcome==CommandOutcome.Applied),
             "A06 cleanup completes after Exodia win");
 
-        var faceup=DemoDuel.FromPartialObservation(1,[],Slots(Monster(539),3),Slots(Monster(24),2),8000);
+        var faceup=Duel.FromPartialObservation(1,[],Slots(Monster(539),3),Slots(Monster(24),2),8000);
         var fq=faceup.CreatePrimitiveActionQueue();faceup.BeginBattle(out _);
         check(!faceup.TryQueueTargetedAttack(2,3,out _)&&fq.Trace.Count==0,
             "A06 Skelengel pilot restricted to hidden defense");

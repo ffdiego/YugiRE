@@ -4,7 +4,7 @@
 
 ## Objetivo
 
-Fazer a implementação própria `DemoDuel.Summon` executar uma
+Fazer a implementação própria `Duel.Summon` executar uma
 invocação normal a partir de um estado **parcialmente observado**
 no executável original e confrontar somente os campos que
 foram realmente capturados. Esse é um **primeiro teste
@@ -61,7 +61,7 @@ Fixture versionado:
 ## Implementação
 
 - `src/Joey.Core/Duel/Duel.cs` agora oferece
-  `DemoDuel.FromPartialObservation(...)`.
+  `Duel.FromPartialObservation(...)`.
   Essa rotina configura explicitamente: lado em turno,
   mão conhecida, cinco posições de monstro por lado
   e LP ativo quando observado. **Não é restore/savestate
@@ -70,7 +70,7 @@ Fixture versionado:
 - `src/tests/Joey.Tests/DifferentialNormalSummonTests.cs`
   lê os dois fixtures, garante consistência do evento
   com a mão inicial e do `CE context` opcional,
-  chama efetivamente `DemoDuel.Summon` e testa:
+  chama efetivamente `Duel.Summon` e testa:
   1. mão reduziu em uma carta;
   2. quantidade posterior corresponde à observada;
   3. índice da carta na posição de campo corresponde;

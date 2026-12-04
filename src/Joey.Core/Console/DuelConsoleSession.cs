@@ -9,7 +9,7 @@ public sealed record DuelConsoleResult(bool Success, string Message, bool Enqueu
 public sealed partial class DuelConsoleSession
 {
     public const string Help = "coin SIDE REGION COUNT BITS HIGHLIGHT | dice SIDE REGION INDEX | draw N [side] | damage N [side] | heal N [side] | destroy side slot | spawn ID side zone [slot [attack|defense|set]] | give NAME|ID | give-to SIDE NAME|ID | reset-summon | move side zone index dest [slot [attack|defense|set]] | move-id ID side zone index dest [slot [attack|defense|set]] | summon INDEX SLOT [tribute...] | summon-banish HAND SLOT attack|defense GRAVE [GRAVE [GRAVE]] | set INDEX [SLOT [tribute...]] | flip SLOT | position SLOT attack|defense | activate hand|set INDEX [SIDE field|SIDE spell SLOT|SIDE monster SLOT] | activate field | equip hand|set INDEX SIDE SLOT | ritual hand|set SPELL MONSTER SLOT attack|defense (hand|field INDEX)... | battle begin|end | turn draw|end | discard-end INDEX | attack SLOT direct|TARGET_SLOT | discard SIDE INDEX | send SIDE INDEX | state | diff | trace | decision ID accept [SIDE SLOT]|decline | choices | select-hand INDEX|decline | select-flip SIDE SLOT|SIDE st SLOT|SIDE field|decline | help";
-    private readonly DemoDuel duel;
+    private readonly Duel duel;
     private readonly Dictionary<ushort, Card> catalog;
     private string[]? baseline;
     public ActionQueue Queue { get; }
@@ -29,18 +29,18 @@ public sealed partial class DuelConsoleSession
             ? request
             : null;
 
-    public static DemoDuel EmptyLabDuel() => DemoDuel.FromPartialObservation(0, [], new Card?[5],
+    public static Duel EmptyLabDuel() => Duel.FromPartialObservation(0, [], new Card?[5],
         new Card?[5], 8000, equipmentContextResolved: true);
 
-    public DuelConsoleSession(DemoDuel duel, IPresentationGate? gate = null, IEnumerable<Card>? cards = null)
+    public DuelConsoleSession(Duel duel, IPresentationGate? gate = null, IEnumerable<Card>? cards = null)
         : this(duel, gate, cards, attach: false) { }
 
     // Attachment never configures an existing duel. The optional gate argument
     // is retained for source compatibility; configure the duel before attaching.
-    public static DuelConsoleSession Attach(DemoDuel duel, IPresentationGate? gate = null, IEnumerable<Card>? cards = null) =>
+    public static DuelConsoleSession Attach(Duel duel, IPresentationGate? gate = null, IEnumerable<Card>? cards = null) =>
         new(duel, gate, cards, attach: true);
 
-    private DuelConsoleSession(DemoDuel duel, IPresentationGate? gate, IEnumerable<Card>? cards, bool attach)
+    private DuelConsoleSession(Duel duel, IPresentationGate? gate, IEnumerable<Card>? cards, bool attach)
     {
         this.duel = duel ?? throw new ArgumentNullException(nameof(duel));
         catalog = (cards ?? []).GroupBy(c => c.Id).Where(g => g.Count() == 1).ToDictionary(g => g.Key, g => g.Single());

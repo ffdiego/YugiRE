@@ -2,7 +2,7 @@ using Joey.Cards;
 
 namespace Joey.Core;
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     // A card that acts the moment it is drawn (Parasite Paracide): its steps run as the effect of that card, for the player who drew it.
     internal void OfferDrawnCardEffect(int side, IActionCommandSink followups)

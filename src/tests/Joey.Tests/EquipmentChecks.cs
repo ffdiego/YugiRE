@@ -6,14 +6,14 @@ internal static class EquipmentChecks
         new(42, 77, "Synthetic target", "", ((uint)type << 20) | ((uint)attribute << 29) |
             (100u << 9) | (uint)(defense / 10));
     private static Card EquipCard(ushort id) => new(500 + id, id, $"Synthetic equipment {id}", "", 22u << 20);
-    private static DemoDuel Duel(ushort id, Card target, int owner = 0, int targetSide = 0, bool resolved = true) 
+    private static Duel Duel(ushort id, Card target, int owner = 0, int targetSide = 0, bool resolved = true) 
     {
         var sides = new[] { new Card?[5], new Card?[5] };
         sides[targetSide][0] = target;
-        return DemoDuel.FromPartialObservation(owner, [EquipCard(id)], sides[0], sides[1], 8000,
+        return Duel.FromPartialObservation(owner, [EquipCard(id)], sides[0], sides[1], 8000,
             equipmentContextResolved: resolved);
     }
-    private static string State(DemoDuel d) => string.Join(";", d.Turn, d.Phase, d.Winner,
+    private static string State(Duel d) => string.Join(";", d.Turn, d.Phase, d.Winner,
         string.Join(",", d.Hand.Select(c => c.Id)), string.Join(",", d.Life),
         string.Join(",", d.Spells.Cast<Card?>().Select(c => c?.Id.ToString() ?? "null")),
         string.Join(",", d.Monsters.Cast<Card?>().Select(c => c?.Index.ToString() ?? "null")),
@@ -98,7 +98,7 @@ internal static class EquipmentChecks
 
             // Real demo destruction path, equipment owned by both sides; reuse the vacated monster slot.
             var target=Monster(type); var e=EquipCard(id);
-            var destruction=new DemoDuel([target,target,target,e]);
+            var destruction=new Duel([target,target,target,e]);
             check(TurnFixture.Summon(destruction, 0,0,0,true,out _) && destruction.Equip(2,0,0,out _), $"P025 {id}: destruction setup own equip");
             destruction.NextTurn();
             check(destruction.Equip(3,0,0,out _), $"P025 {id}: destruction setup enemy equip");
@@ -181,7 +181,7 @@ internal static class EquipmentChecks
         {
             var cards=new[] { EquipCard(301),EquipCard(symmetric) };
             if (!darkFirst) Array.Reverse(cards);
-            var d=DemoDuel.FromPartialObservation(0,cards,[Monster(symmetric==300?15:11,defense:100),null,null,null,null],
+            var d=Duel.FromPartialObservation(0,cards,[Monster(symmetric==300?15:11,defense:100),null,null,null,null],
                 new Card?[5],8000,equipmentContextResolved:true);
             check(d.Equip(0,0,0,out _) && d.Equip(0,0,0,out _) && d.AttackValue(0,0)==1700 && d.DefenseValue(0,0)==200,
                 $"P025 {symmetric}+301 order {darkFirst}: sum before clamp, distinct ATK/DEF");

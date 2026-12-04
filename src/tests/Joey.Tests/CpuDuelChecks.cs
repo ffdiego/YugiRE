@@ -8,15 +8,15 @@ internal static class CpuDuelChecks
             ((uint)(attack / 10) << 9) | (uint)(defense / 10));
     private static Card Spell(ushort id, int type = 22) => new(id + 2000, id, "Fixture " + id, "", (uint)type << 20);
     private static Card?[] Slots(Card? first = null) => [first, null, null, null, null];
-    private static DemoDuel State(int side, IReadOnlyList<Card> hand, Card? own = null, Card? enemy = null,
-        IReadOnlyList<Card>? grave = null, IReadOnlyList<Card>? deck = null, DemoPhase phase = DemoPhase.Main) =>
-        DemoDuel.FromPartialObservation(side, hand, Slots(side == 0 ? own : enemy),
+    private static Duel State(int side, IReadOnlyList<Card> hand, Card? own = null, Card? enemy = null,
+        IReadOnlyList<Card>? grave = null, IReadOnlyList<Card>? deck = null, DuelPhase phase = DuelPhase.Main) =>
+        Duel.FromPartialObservation(side, hand, Slots(side == 0 ? own : enemy),
             Slots(side == 1 ? own : enemy), 8000, true,
             side == 0 ? grave : null, side == 1 ? grave : null,
             side == 0 ? deck : null, side == 1 ? deck : null,
             checkpoint: new DuelCheckpoint(side + 1, phase));
 
-    private static bool DrawThroughQueue(DemoDuel duel)
+    private static bool DrawThroughQueue(Duel duel)
     {
         if (!duel.TryQueueTurnDraw(out _, ActionOrigin.Test)) return false;
         var queue = duel.Actions;
@@ -33,7 +33,7 @@ internal static class CpuDuelChecks
         {
             Card fissure = Spell(TargetedMonsterSpellRules.Fissure);
             Card?[] enemy = [Monster(24, 700), Monster(24, 700), Monster(1351, 900), Monster(24, 100), null];
-            var duel = DemoDuel.FromPartialObservation(side, [fissure], side == 0 ? Slots() : enemy,
+            var duel = Duel.FromPartialObservation(side, [fissure], side == 0 ? Slots() : enemy,
                 side == 0 ? enemy : Slots(), 8000, side0Deck: [Monster(24)], side1Deck: [Monster(24)]);
             duel.MonsterFaceDown[1 - side, 3] = true;
             duel.DefensePosition[1 - side, 3] = true;
@@ -85,7 +85,7 @@ internal static class CpuDuelChecks
             int enemy = 1 - side;
             Card spell = Spell(id), trap = Spell(1056, 21);
             Card[] deck = [spell, Monster(24), Monster(25), Monster(26), Monster(27)];
-            var duel = DemoDuel.FromPartialObservation(enemy, [trap], Slots(), Slots(), 8000,
+            var duel = Duel.FromPartialObservation(enemy, [trap], Slots(), Slots(), 8000,
                 equipmentContextResolved: true, side0Deck: side == 0 ? deck : null,
                 side1Deck: side == 1 ? deck : null);
             var gate = new FixedSpellGate { Release = true };
@@ -103,7 +103,7 @@ internal static class CpuDuelChecks
                 check(!duel.CanQueueFixedSpellActivation(zone, 0), "Face-up source cannot activate again");
                 duel.SpellFaceDown[side, 0] = true;
             }
-            check(DemoDuel.SupportsQueuedFixedSpell(spell) &&
+            check(Duel.SupportsQueuedFixedSpell(spell) &&
                 duel.CanQueueFixedSpellActivation(zone, 0) && !queue.IsBusy &&
                 queue.Trace.Count == baseline && duel.Graveyard(side).Count == 0 &&
                 duel.DeckCount(side) == 4 && duel.Life.All(lp => lp == 8000),
@@ -185,7 +185,7 @@ internal static class CpuDuelChecks
             int enemy = 1 - side;
             Card spell = Spell(id), targetCard = field ? Spell(332) : Spell(1056, 21);
             Card[] deck = [spell, Monster(24), Monster(25)];
-            var duel = DemoDuel.FromPartialObservation(enemy, [targetCard], Slots(), Slots(), 8000,
+            var duel = Duel.FromPartialObservation(enemy, [targetCard], Slots(), Slots(), 8000,
                 equipmentContextResolved: true, side0Deck: side == 0 ? deck : null,
                 side1Deck: side == 1 ? deck : null);
             var gate = new FixedSpellGate { Release = true };
@@ -230,7 +230,7 @@ internal static class CpuDuelChecks
                 "C12 targeted S/T returns or destroys the selected occurrence after source spend");
         }
 
-        var stale = DemoDuel.FromPartialObservation(1, [Spell(1056, 21)], Slots(), Slots(), 8000,
+        var stale = Duel.FromPartialObservation(1, [Spell(1056, 21)], Slots(), Slots(), 8000,
             side0Deck: [Spell(SpellTrapTargetRules.Spiritualism)]);
         check(TurnFixture.SetFromHand(stale, 0, out _) && TurnFixture.End(stale, out _) && DrawThroughQueue(stale),
             "C12 stale S/T fixture");
@@ -283,7 +283,7 @@ internal static class CpuDuelChecks
                 "CPU: Tremendous Fire can tie the duel and is skipped when only its own damage is lethal");
         }
 
-        var direct = State(1, [], own: strong, phase: DemoPhase.Battle);
+        var direct = State(1, [], own: strong, phase: DuelPhase.Battle);
         var directQueue = direct.CreatePrimitiveActionQueue();
         check(cpu.Step(direct) is { Status: CpuStepStatus.Acted, Action: CpuAction.Attack, TargetZone: -1 } &&
             direct.Life[0] == 8000 && directQueue.IsBusy,
@@ -307,7 +307,7 @@ internal static class CpuDuelChecks
             unsupportedQueue.Trace.Skip(unsupportedBaseline).Any(entry => entry.Entry.Command is DeclareDirectAttackCommand),
             "CPU: a face-up continuous card does not block the queued attack");
 
-        var rejectedAttack = State(1, [], own: strong, phase: DemoPhase.Battle);
+        var rejectedAttack = State(1, [], own: strong, phase: DuelPhase.Battle);
         var rejectedQueue = rejectedAttack.CreatePrimitiveActionQueue();
         check(!rejectedAttack.TryQueueAttack(0, 0, out _, out bool missingTarget) && !missingTarget &&
             rejectedAttack.TryQueueAttack(0, -1, out _) &&
@@ -318,9 +318,9 @@ internal static class CpuDuelChecks
         check(!rejectedAttack.TryQueueAttack(0, -1, out _, out bool alreadyAttacked) && !alreadyAttacked,
             "CPU: an already used attacker cannot authorize compatibility execution");
 
-        var untrackedAttack = State(1, [], own: strong, phase: DemoPhase.Battle);
+        var untrackedAttack = State(1, [], own: strong, phase: DuelPhase.Battle);
         var untrackedQueue = untrackedAttack.CreatePrimitiveActionQueue();
-        check(untrackedAttack.Phase == DemoPhase.Battle, "CPU: untracked attack is tested in Battle Phase");
+        check(untrackedAttack.Phase == DuelPhase.Battle, "CPU: untracked attack is tested in Battle Phase");
         untrackedAttack.Monsters[1, 0] = strong with { };
         check(untrackedAttack.CanAttack(0) &&
             cpu.Step(untrackedAttack) is { Status: CpuStepStatus.Acted, Action: CpuAction.EndBattle } &&

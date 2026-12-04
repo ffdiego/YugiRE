@@ -715,7 +715,7 @@
     },
     {
       "capture": null,
-      "claim": "DemoDuel implementa dano Sparks e equipamento Legendary Sword em um subconjunto.",
+      "claim": "Duel implementa dano Sparks e equipamento Legendary Sword em um subconjunto.",
       "id": "demo",
       "kind": "SourceInspection",
       "limitations": [

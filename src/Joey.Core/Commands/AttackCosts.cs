@@ -5,7 +5,7 @@ namespace Joey.Core;
 /// <summary>Paid before an attack with a cost is declared; then the declaration follows.</summary>
 internal sealed record PayAttackCostCommand(int Side, CardTarget Attacker, DuelCommand Declaration) : DuelCommand(Side);
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     // Native 0056B7D0: the attacker's own cost plus 500 per face-up Toll, paid in LP.
     private int AttackLifeCost(int side, int slot, Card attacker)
@@ -61,7 +61,7 @@ public sealed partial class DemoDuel
     // an unpaid Tribute cancels the attack.
     private CommandResult PayAttackCost(PayAttackCostCommand command, IActionCommandSink followups)
     {
-        if (!TryResolveCardTarget(command.Attacker, out int slot, out var attacker) || Phase != DemoPhase.Battle ||
+        if (!TryResolveCardTarget(command.Attacker, out int slot, out var attacker) || Phase != DuelPhase.Battle ||
             !CanPayAttackCost(command.Side, slot, attacker))
             return new(CommandOutcome.Skipped, "The attack cost can no longer be paid.");
         bool tributed = !TributesToAttack(attacker);

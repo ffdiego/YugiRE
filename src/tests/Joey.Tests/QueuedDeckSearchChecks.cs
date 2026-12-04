@@ -25,7 +25,7 @@ internal static class QueuedDeckSearchChecks
         foreach (bool set in new[] { false, true })
         {
             Card[] deck = [Monster(24), Spell(1003), Monster(25)];
-            var duel = DemoDuel.FromPartialObservation(side, [Spell(DeckSearchSpellRules.FusionSage)],
+            var duel = Duel.FromPartialObservation(side, [Spell(DeckSearchSpellRules.FusionSage)],
                 Slots(), Slots(), 8000, side0Deck: side == 0 ? deck : null, side1Deck: side == 1 ? deck : null);
             if (set) check(TurnFixture.SetFromHand(duel, 0, out _), "CPU Fusion Sage Set fixture");
             check(duel.Draw(out _), "CPU Fusion Sage Draw fixture");
@@ -62,7 +62,7 @@ internal static class QueuedDeckSearchChecks
         foreach (int side in new[] { 0, 1 })
         {
             int defender = 1 - side;
-            var duel = DemoDuel.FromPartialObservation(defender, [],
+            var duel = Duel.FromPartialObservation(defender, [],
                 side == 0 ? Slots(sangan) : Slots(witch), side == 1 ? Slots(sangan) : Slots(witch), 8000,
                 side0Deck: deck, side1Deck: deck);
             var gate = new Gate();
@@ -111,7 +111,7 @@ internal static class QueuedDeckSearchChecks
             int other=1-side;
             var low=Monster(24);
             Card[] deck=[low,Monster(25,1900,1000),low,Monster(26,1000,1900),Spell(342),Monster(27,1900,1900)];
-            DemoDuel State()=>DemoDuel.FromPartialObservation(other,[Spell(336)],
+            Duel State()=>Duel.FromPartialObservation(other,[Spell(336)],
                 side==0?Slots(Monster(effect)):Slots(),side==1?Slots(Monster(effect)):Slots(),8000,
                 side0Deck:side==0?deck:[Monster(29)],side1Deck:side==1?deck:[Monster(29)],
                 effectShuffleSeed:1979);
@@ -158,7 +158,7 @@ internal static class QueuedDeckSearchChecks
         foreach (bool set in new[]{false,true})
         {
             Card[] deck=[Spell(1003),Spell(1034),Spell(1003),Spell(1547),Monster(1003)];
-            var d=DemoDuel.FromPartialObservation(side,[Spell(1040)],Slots(),Slots(),8000,
+            var d=Duel.FromPartialObservation(side,[Spell(1040)],Slots(),Slots(),8000,
                 side0Deck:side==0?deck:[Monster(24)],side1Deck:side==1?deck:[Monster(24)]);
             var gate=new Gate();
             var q=d.CreatePrimitiveActionQueue(gate);
@@ -199,14 +199,14 @@ internal static class QueuedDeckSearchChecks
                 !d.TryQueueDeckSearch(request,chosen.Target,out _),"Fusion Sage transfer once, shuffle once, no draw");
         }
         {
-            var d=DemoDuel.FromPartialObservation(0,[Spell(1040)],Slots(),Slots(),8000,
+            var d=Duel.FromPartialObservation(0,[Spell(1040)],Slots(),Slots(),8000,
                 side0Deck:[Spell(1547),Monster(1003)]);
             var q=d.CreatePrimitiveActionQueue();
             check(!d.CanQueueDeckSearchSpell(DuelZone.Hand, 0)&&!d.TryQueueActivation(0,false,out _)&&!q.IsBusy&&d.Hand.Count==1,
                 "No matching Spell: activation rejected");
         }
         {
-            var d=DemoDuel.FromPartialObservation(0,[Spell(1040)],Slots(),Slots(),8000,
+            var d=Duel.FromPartialObservation(0,[Spell(1040)],Slots(),Slots(),8000,
                 side0Deck:[Spell(1003)]);
             var q=d.CreatePrimitiveActionQueue();
             check(d.TryQueueSpellTrapSet(0,out _),"Stale Sage Set");Drain(q);
@@ -220,7 +220,7 @@ internal static class QueuedDeckSearchChecks
 
         foreach(int side in new[]{0,1})
         {
-            var d=DemoDuel.FromPartialObservation(side,[Spell(1040)],Slots(),Slots(),8000,
+            var d=Duel.FromPartialObservation(side,[Spell(1040)],Slots(),Slots(),8000,
                 side0Deck:side==0?[Spell(1003),Spell(1003)]:[Monster(24)],
                 side1Deck:side==1?[Spell(1003),Spell(1003)]:[Monster(24)]);
             var q=d.CreatePrimitiveActionQueue();
@@ -239,7 +239,7 @@ internal static class QueuedDeckSearchChecks
                 "CPU answer is queued, exact occurrence and origin preserved");
         }
 
-        var chain=DemoDuel.FromPartialObservation(0,[Spell(335)],Slots(Monster(47)),Slots(Monster(573)),8000,
+        var chain=Duel.FromPartialObservation(0,[Spell(335)],Slots(Monster(47)),Slots(Monster(573)),8000,
             side0Deck:[Monster(24)],side1Deck:[Monster(25)]);
         var cq=chain.CreatePrimitiveActionQueue();chain.TryQueueMonsterWipe(DuelZone.Hand,0,out _);Drain(cq);
         var r0=chain.PendingCardSelection!;
@@ -254,7 +254,7 @@ internal static class QueuedDeckSearchChecks
             chain.HandFor(1).Single().Id==25&&chain.DeckCount(0)==0&&chain.DeckCount(1)==0&&!chain.GameOver,
             "Searches can take the last card without deck-out");
 
-        var primitive=DemoDuel.FromPartialObservation(0,[],Slots(),Slots(),8000,
+        var primitive=Duel.FromPartialObservation(0,[],Slots(),Slots(),8000,
             side0Deck:[Monster(24),Monster(24),Monster(25)]);
         var pq=primitive.CreatePrimitiveActionQueue();
         primitive.TryCaptureCardTarget(0,DuelZone.Deck,0,out var a);

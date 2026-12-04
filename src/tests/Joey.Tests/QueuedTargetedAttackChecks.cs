@@ -24,7 +24,7 @@ internal static class QueuedTargetedAttackChecks
             var setSpell = new Card(1010, 1010, "Pot of Greed", "", 22u << 20);
             var attacker = Monster(24, 1400, 1000);
             var defender = Monster(1351, 1000, 1000);
-            var duel = DemoDuel.FromPartialObservation(responder, [trap, setSpell],
+            var duel = Duel.FromPartialObservation(responder, [trap, setSpell],
                 side == 0 ? Slots(attacker, 2) : Slots(defender, 3),
                 side == 1 ? Slots(attacker, 2) : Slots(defender, 3), 8000);
             duel.DefensePosition[responder, 3] = duel.MonsterFaceDown[responder, 3] = true;
@@ -77,7 +77,7 @@ internal static class QueuedTargetedAttackChecks
             check(!console.HasPendingChoice && duel.Spells[responder, 1] == setSpell &&
                 duel.SpellFaceDown[responder, 1] && duel.Life[responder] == 8000 &&
                 duel.Life[side] == (answer == MagicCylinder ? 6600 : 8000) &&
-                duel.Phase == (answer == NegateAttack ? DemoPhase.Main : DemoPhase.Battle) &&
+                duel.Phase == (answer == NegateAttack ? DuelPhase.Main : DuelPhase.Battle) &&
                 (pass ? duel.Spells[responder, 0] == trap &&
                     duel.Graveyard(responder).SequenceEqual([defender]) && duel.Monsters[responder, 3] is null
                     : duel.Graveyard(responder).SequenceEqual([trap]) && duel.Monsters[responder, 3] == defender &&
@@ -98,7 +98,7 @@ internal static class QueuedTargetedAttackChecks
             int responder = 1 - side;
             var attacker = Monster(24, 1400, 1000);
             var defender = Monster(1351, 1000, 1000);
-            var duel = DemoDuel.FromPartialObservation(responder, [chorus],
+            var duel = Duel.FromPartialObservation(responder, [chorus],
                 side == 0 ? Slots(attacker, 2) : Slots(defender, 3),
                 side == 1 ? Slots(attacker, 2) : Slots(defender, 3), 8000);
             duel.DefensePosition[responder, 3] = duel.MonsterFaceDown[responder, 3] = true;
@@ -130,7 +130,7 @@ internal static class QueuedTargetedAttackChecks
             int responder = 1 - side;
             var attacker = Monster(24, lethal ? 1800 : 1400, 1000);
             var defender = Monster(1350, 1400, 1000); // not Gearfried (1351), which destroys equipment
-            var duel = DemoDuel.FromPartialObservation(responder, [magePower],
+            var duel = Duel.FromPartialObservation(responder, [magePower],
                 side == 0 ? Slots(attacker, 2) : Slots(defender, 3),
                 side == 1 ? Slots(attacker, 2) : Slots(defender, 3), 8000,
                 equipmentContextResolved: true, side0Deck: side == 0 ? [magePower] : [],
@@ -190,9 +190,9 @@ internal static class QueuedTargetedAttackChecks
             (1000,1400,true,false,false,400,0)})
         {
             var a=Monster(24,atk,500);var b=Monster(1351,other,other);
-            var d=DemoDuel.FromPartialObservation(side,[],side==0?Slots(a,2):Slots(b,3),
+            var d=Duel.FromPartialObservation(side,[],side==0?Slots(a,2):Slots(b,3),
                 side==1?Slots(a,2):Slots(b,3),8000,
-                checkpoint: new DuelCheckpoint(side == 0 ? 3 : 2, DemoPhase.Battle));
+                checkpoint: new DuelCheckpoint(side == 0 ? 3 : 2, DuelPhase.Battle));
             d.DefensePosition[1-side,3]=defense;
             var gate=new Gate();var q=d.CreatePrimitiveActionQueue(gate);
             check(d.TryCaptureCardTarget(side,DuelZone.Monster,2,out var at) &&
@@ -252,11 +252,11 @@ internal static class QueuedTargetedAttackChecks
             (1400,1000,true,0),(1000,1000,false,0),(1000,1400,false,400)})
         {
             var a=Monster(24,atk,500);var b=Monster(1351,2300,def);
-            DemoDuel State()
+            Duel State()
             {
-                var d=DemoDuel.FromPartialObservation(side,[],side==0?Slots(a,2):Slots(b,3),
+                var d=Duel.FromPartialObservation(side,[],side==0?Slots(a,2):Slots(b,3),
                     side==1?Slots(a,2):Slots(b,3),8000,
-                    checkpoint: new DuelCheckpoint(side == 0 ? 3 : 2, DemoPhase.Battle));
+                    checkpoint: new DuelCheckpoint(side == 0 ? 3 : 2, DuelPhase.Battle));
                 d.MonsterFaceDown[1-side,3]=d.DefensePosition[1-side,3]=true;
                 return d;
             }
@@ -306,8 +306,8 @@ internal static class QueuedTargetedAttackChecks
 
         foreach(bool afterReveal in new[]{false,true})
         {
-            var stale=DemoDuel.FromPartialObservation(1,[],Slots(Monster(1351,500,500),3),
-                Slots(Monster(24,1400,500),2),8000, checkpoint: new DuelCheckpoint(2, DemoPhase.Battle));
+            var stale=Duel.FromPartialObservation(1,[],Slots(Monster(1351,500,500),3),
+                Slots(Monster(24,1400,500),2),8000, checkpoint: new DuelCheckpoint(2, DuelPhase.Battle));
             stale.MonsterFaceDown[0,3]=stale.DefensePosition[0,3]=true;
             var gate=new Gate();var sq=stale.CreatePrimitiveActionQueue(gate);
             check(stale.TryQueueTargetedAttack(2,3,out _),"A06 stale fixture admitted");
@@ -326,22 +326,22 @@ internal static class QueuedTargetedAttackChecks
         }
 
 
-        var withUnsupportedExtra = DemoDuel.FromPartialObservation(1, [], Slots(Monster(1351, 500, 500), 3),
-            Slots(Monster(24, 1400, 500), 2), 8000, checkpoint: new DuelCheckpoint(2, DemoPhase.Battle));
+        var withUnsupportedExtra = Duel.FromPartialObservation(1, [], Slots(Monster(1351, 500, 500), 3),
+            Slots(Monster(24, 1400, 500), 2), 8000, checkpoint: new DuelCheckpoint(2, DuelPhase.Battle));
         withUnsupportedExtra.Monsters[1, 0] = Monster(540, 500, 500);
         var unsupportedQueue = withUnsupportedExtra.CreatePrimitiveActionQueue();
         check(!withUnsupportedExtra.TryQueueTargetedAttack(2, 3, out _) &&
             unsupportedQueue.Trace.Count == 0 && withUnsupportedExtra.CanAttack(2),
             "A06 an untracked extra monster keeps the battle out of the queue");
 
-        var d2=DemoDuel.FromPartialObservation(1,[],Slots(Monster(1351,500,500),3),Slots(Monster(24,1400,500),2),8000, checkpoint: new DuelCheckpoint(2, DemoPhase.Battle));
+        var d2=Duel.FromPartialObservation(1,[],Slots(Monster(1351,500,500),3),Slots(Monster(24,1400,500),2),8000, checkpoint: new DuelCheckpoint(2, DuelPhase.Battle));
         d2.Life[0]=100;var q2=d2.CreatePrimitiveActionQueue();
         d2.TryQueueTargetedAttack(2,3,out _);for(int i=0;i<30 && q2.IsBusy;i++)q2.Tick();
         check(d2.Winner==1 && d2.Graveyard(0).Count==1 && !q2.IsBusy,"A05.8 reserved cleanup after lethal (sandbox policy)");
-        var d3=DemoDuel.FromPartialObservation(1,[],Slots(Monster(1163,500,500),3),Slots(Monster(24,1400,500),2),8000, checkpoint: new DuelCheckpoint(2, DemoPhase.Battle));
+        var d3=Duel.FromPartialObservation(1,[],Slots(Monster(1163,500,500),3),Slots(Monster(24,1400,500),2),8000, checkpoint: new DuelCheckpoint(2, DuelPhase.Battle));
         var q3=d3.CreatePrimitiveActionQueue();
         check(d3.TryQueueTargetedAttack(2,3,out _),"A06 a face-up FLIP monster is an ordinary defender");
-        var d4=DemoDuel.FromPartialObservation(1,[],Slots(Monster(1163,500,500),3),Slots(Monster(24,1400,500),2),8000, checkpoint: new DuelCheckpoint(2, DemoPhase.Battle));
+        var d4=Duel.FromPartialObservation(1,[],Slots(Monster(1163,500,500),3),Slots(Monster(24,1400,500),2),8000, checkpoint: new DuelCheckpoint(2, DuelPhase.Battle));
         d4.MonsterFaceDown[0,3]=d4.DefensePosition[0,3]=true;
         var q4=d4.CreatePrimitiveActionQueue();
         check(d4.TryQueueTargetedAttack(2,3,out _),"A06 every face-down FLIP monster can be attacked (card-class route)");

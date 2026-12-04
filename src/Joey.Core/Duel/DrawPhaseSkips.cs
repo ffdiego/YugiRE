@@ -1,6 +1,6 @@
 namespace Joey.Core;
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     // A single due turn per player, not a number of draws to suppress.
     // Several effects that skip the same next Draw Phase coalesce.

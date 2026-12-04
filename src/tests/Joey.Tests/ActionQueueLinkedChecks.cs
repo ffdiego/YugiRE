@@ -28,9 +28,9 @@ internal static class ActionQueueLinkedChecks
         foreach (int life in new[] { 8000, 4000 })
         {
             // Configure the gate before the queued equip; it holds only destruction.
-            (DemoDuel Duel, ActionQueue Queue) State(IPresentationGate? gate)
+            (Duel Duel, ActionQueue Queue) State(IPresentationGate? gate)
             {
-                var d = DemoDuel.FromPartialObservation(0, [sword, raigeki], Slots(),
+                var d = Duel.FromPartialObservation(0, [sword, raigeki], Slots(),
                     Slots(normal, immortal, normal), 8000, equipmentContextResolved: true);
                 d.MonsterWasFlipped[1, 1] = true;
                 d.Life[1] = life;
@@ -42,7 +42,7 @@ internal static class ActionQueueLinkedChecks
             }
             // Immortal of Thunder was flipped: leaving the field costs 5000 LP.
             int expectedLife = Math.Max(0, life - 5000);
-            (DemoDuel Duel, ActionQueue Queue) Run(bool delayed)
+            (Duel Duel, ActionQueue Queue) Run(bool delayed)
             {
                 var gate = new Gate();
                 var (d, q) = State(delayed ? gate : null);
@@ -82,7 +82,7 @@ internal static class ActionQueueLinkedChecks
         foreach (var answer in new[] { EffectDecisionAnswer.Accept, EffectDecisionAnswer.Decline })
         {
             var skelengel = Monster(539);
-            var d = DemoDuel.FromPartialObservation(0, [], Slots(skelengel), Slots(), 8000, side0Deck: [normal]);
+            var d = Duel.FromPartialObservation(0, [], Slots(skelengel), Slots(), 8000, side0Deck: [normal]);
             d.MonsterFaceDown[0, 0] = d.DefensePosition[0, 0] = true;
             var q = d.CreatePrimitiveActionQueue();
             check(d.TryQueueChangePosition(0, out _), "A02 Skelengel admitted");
@@ -104,7 +104,7 @@ internal static class ActionQueueLinkedChecks
 
 
         var sangan = Monster(47);
-        var search = DemoDuel.FromPartialObservation(0, [raigeki], Slots(), Slots(sangan), 8000, side1Deck: [normal]);
+        var search = Duel.FromPartialObservation(0, [raigeki], Slots(), Slots(sangan), 8000, side1Deck: [normal]);
         var sq = search.CreatePrimitiveActionQueue();
         search.TryQueueRaigekiFromHand(0, out _);
         Drain(sq);

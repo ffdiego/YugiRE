@@ -59,7 +59,7 @@ internal static class DifferentialNormalSummonTests
         return result;
     }
 
-    private static PartialOutcome Project(DemoDuel duel, bool accepted) =>
+    private static PartialOutcome Project(Duel duel, bool accepted) =>
         new(duel.ActivePlayer,
             duel.Hand.Select(card => card.Index).ToArray(),
             Enumerable.Range(0, 5).Select(slot =>
@@ -114,7 +114,7 @@ internal static class DifferentialNormalSummonTests
                      observedLp.ValueKind == JsonValueKind.Number;
         int life = hasLp ? observedLp.GetInt32() : 8000; // unobserved default; excluded from parity
 
-        DemoDuel duel = DemoDuel.FromPartialObservation(
+        Duel duel = Duel.FromPartialObservation(
             side, cards,
             side == 0 ? activeZones : opponentZones,
             side == 1 ? activeZones : opponentZones, life);
@@ -233,9 +233,9 @@ internal static class DifferentialNormalSummonTests
             string name = Path.GetFileNameWithoutExtension(path);
             var (before, after, expected, hasLp) = Replay(path);
             check(before.HandIndices.Length == after.HandIndices.Length + 1,
-                name + ": hand lost exactly one card in DemoDuel");
+                name + ": hand lost exactly one card in Duel");
             check(SameObservedFields(after, expected, hasLp),
-                name + ": native-observed hand count and placed index/slot agree with DemoDuel");
+                name + ": native-observed hand count and placed index/slot agree with Duel");
 
             // Negative control: the parity predicate MUST reject a different
             // native-observed card/slot, rather than always reporting success.

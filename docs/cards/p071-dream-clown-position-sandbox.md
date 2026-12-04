@@ -6,7 +6,7 @@ e pode encaminhar a criação do pedido via `005BA490`. O callback primário
 usa preparação de alvo `00593970`, ausente das decompilações do SQLite.
 
 Este recorte implementa **ataque face-up → defesa face-up** como gatilho.
-A mudança registrada por `DemoMonsterPositionChange` gera uma seleção de
+A mudança registrada por `DuelMonsterPositionChange` gera uma seleção de
 monstro adversário, reutiliza o resolvedor de destruição já empregado por
 Man-Eater Bug e preserva seus gatilhos FLIP independentes.
 

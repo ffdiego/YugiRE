@@ -15,7 +15,7 @@ internal static class TemporaryStatRules
     };
 }
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
 
     public bool TryQueueTemporaryStatModifier(CardTarget source, CardTarget target, out string message,
@@ -34,7 +34,7 @@ public sealed partial class DemoDuel
         out TemporaryStatRules.Modifier modifier)
     {
         modifier = default;
-        if (LegacyActionsBlocked || PendingEndDiscards != 0 || Phase is not (DemoPhase.Main or DemoPhase.Battle) ||
+        if (LegacyActionsBlocked || PendingEndDiscards != 0 || Phase is not (DuelPhase.Main or DuelPhase.Battle) ||
             source.Zone is not (DuelZone.Hand or DuelZone.SpellTrap) ||
             !TryResolveCardTarget(source, out int index, out var card) ||
             TemporaryStatRules.For(card.Id) is not { } found || found.ClassCode != card.ClassCode ||

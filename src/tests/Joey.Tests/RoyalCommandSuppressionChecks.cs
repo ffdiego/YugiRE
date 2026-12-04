@@ -16,7 +16,7 @@ internal static class RoyalCommandSuppressionChecks
     private static Card?[] Slots(Card? a = null, Card? b = null) =>
         [a, b, null, null, null];
 
-    private static void PrepareFaceDown(DemoDuel duel, int player, int zone)
+    private static void PrepareFaceDown(Duel duel, int player, int zone)
     {
         duel.MonsterFaceDown[player, zone] = true;
         duel.DefensePosition[player, zone] = true;
@@ -35,7 +35,7 @@ internal static class RoyalCommandSuppressionChecks
         var skelengel = Monster(539, 440);
         var spell = Spell(342, 1755);
 
-        var set = DemoDuel.FromPartialObservation(0, [command], Slots(bug),
+        var set = Duel.FromPartialObservation(0, [command], Slots(bug),
             Slots(enemy), 8000);
         PrepareFaceDown(set, 0, 0);
         check(set.CanSetFromHand(0) && !set.CanActivateFromHand(0) &&
@@ -53,7 +53,7 @@ internal static class RoyalCommandSuppressionChecks
               set.PendingFlipTarget is null && set.Monsters[1, 0] == enemy,
               "Royal Command: Flip Summon reveals Man-Eater Bug without executing destruction");
 
-        var own = DemoDuel.FromPartialObservation(0, [], Slots(bug), Slots(enemy), 8000);
+        var own = Duel.FromPartialObservation(0, [], Slots(bug), Slots(enemy), 8000);
         PrepareFaceDown(own, 0, 0);
         own.Spells[1, 3] = command;
         own.SpellFaceDown[1, 3] = true;
@@ -63,7 +63,7 @@ internal static class RoyalCommandSuppressionChecks
               own.ResolveFlipTarget(1, 0, out _) && own.Monsters[1, 0] is null,
               "Royal Command: opponent's Set Trap does not negate FLIP");
 
-        var on = DemoDuel.FromPartialObservation(0, [], Slots(bug, bug2), Slots(enemy), 8000);
+        var on = Duel.FromPartialObservation(0, [], Slots(bug, bug2), Slots(enemy), 8000);
         PrepareFaceDown(on, 0, 0);
         PrepareFaceDown(on, 0, 1);
         on.Spells[1, 1] = command;
@@ -78,7 +78,7 @@ internal static class RoyalCommandSuppressionChecks
               on.ResolveFlipTarget(1, 0, out _) && on.Monsters[1, 0] is null,
               "Royal Command: removing active Trap restores FLIP activation for a new occurrence");
 
-        var jinzoFixture = DemoDuel.FromPartialObservation(0, [],
+        var jinzoFixture = Duel.FromPartialObservation(0, [],
             Slots(bug), Slots(jinzo), 8000);
         PrepareFaceDown(jinzoFixture, 0, 0);
         jinzoFixture.Spells[0, 2] = command;
@@ -86,7 +86,7 @@ internal static class RoyalCommandSuppressionChecks
               jinzoFixture.RevealMonsterByEffect(0, 0, out _) &&
               jinzoFixture.PendingFlipTarget is not null,
               "Jinzo: face-up monster suppresses Royal Command instead of suppressing FLIP");
-        var hiddenJinzo = DemoDuel.FromPartialObservation(0, [],
+        var hiddenJinzo = Duel.FromPartialObservation(0, [],
             Slots(bug), Slots(jinzo), 8000);
         PrepareFaceDown(hiddenJinzo, 0, 0);
         hiddenJinzo.MonsterFaceDown[1, 0] = true;
@@ -96,7 +96,7 @@ internal static class RoyalCommandSuppressionChecks
               hiddenJinzo.PendingFlipTarget is null,
               "Jinzo: face-down Jinzo cannot negate active Royal Command");
 
-        var decreeFixture = DemoDuel.FromPartialObservation(0, [], Slots(bug),
+        var decreeFixture = Duel.FromPartialObservation(0, [], Slots(bug),
             Slots(enemy), 8000);
         PrepareFaceDown(decreeFixture, 0, 0);
         decreeFixture.Spells[0, 0] = command;
@@ -105,7 +105,7 @@ internal static class RoyalCommandSuppressionChecks
               decreeFixture.RevealMonsterByEffect(0, 0, out _) &&
               decreeFixture.PendingFlipTarget is not null,
               "Royal Decree: face-up trap suppresses Royal Command and FLIP remains available");
-        var setDecree = DemoDuel.FromPartialObservation(0, [], Slots(bug),
+        var setDecree = Duel.FromPartialObservation(0, [], Slots(bug),
             Slots(enemy), 8000);
         PrepareFaceDown(setDecree, 0, 0);
         setDecree.Spells[0, 0] = command;
@@ -116,7 +116,7 @@ internal static class RoyalCommandSuppressionChecks
               setDecree.PendingFlipTarget is null,
               "Royal Decree: Set Royal Decree does not suppress active Royal Command");
 
-        var cannotActivateUnderJinzo = DemoDuel.FromPartialObservation(0, [command],
+        var cannotActivateUnderJinzo = Duel.FromPartialObservation(0, [command],
             Slots(), Slots(jinzo), 8000);
         check(TurnFixture.SetFromHand(cannotActivateUnderJinzo, 0, out _),
               "Royal Command: set fixture with Jinzo");
@@ -130,7 +130,7 @@ internal static class RoyalCommandSuppressionChecks
               cannotActivateUnderJinzo.FlipEffectsNegated,
               "Jinzo: removing Jinzo allows later Royal Command activation");
 
-        var jarDuel = DemoDuel.FromPartialObservation(0, [], Slots(jar),
+        var jarDuel = Duel.FromPartialObservation(0, [], Slots(jar),
             Slots(enemy), 8000);
         PrepareFaceDown(jarDuel, 0, 0);
         jarDuel.Spells[0, 0] = command;
@@ -140,7 +140,7 @@ internal static class RoyalCommandSuppressionChecks
               jarDuel.Graveyard(0).Count == 0 && jarDuel.Graveyard(1).Count == 0,
               "Royal Command: Morphing Jar reveal does not discard hands or draw five");
 
-        var battle = DemoDuel.FromPartialObservation(1, [], Slots(bug),
+        var battle = Duel.FromPartialObservation(1, [], Slots(bug),
             Slots(enemy), 8000);
         PrepareFaceDown(battle, 0, 0);
         battle.Spells[1, 0] = command;
@@ -152,7 +152,7 @@ internal static class RoyalCommandSuppressionChecks
               battle.Life.SequenceEqual([8000, 8000]),
               "Royal Command: negated battle FLIP still calculates and completes battle destruction");
 
-        var lateTarget = DemoDuel.FromPartialObservation(0, [],
+        var lateTarget = Duel.FromPartialObservation(0, [],
             Slots(bug), Slots(enemy), 8000);
         PrepareFaceDown(lateTarget, 0, 0);
         check(lateTarget.RevealMonsterByEffect(0, 0, out _) &&
@@ -167,7 +167,7 @@ internal static class RoyalCommandSuppressionChecks
               !lateTarget.ResolveFlipTarget(1, 0, out _),
               "Royal Command: revalidation cancels already pending FLIP monster target");
 
-        var faithDuel = DemoDuel.FromPartialObservation(0, [],
+        var faithDuel = Duel.FromPartialObservation(0, [],
             Slots(faith), Slots(enemy), 8000, side0Graveyard: [spell]);
         PrepareFaceDown(faithDuel, 0, 0);
         check(faithDuel.RevealMonsterByEffect(0, 0, out _) &&
@@ -181,7 +181,7 @@ internal static class RoyalCommandSuppressionChecks
               faithDuel.HandFor(0).Count == 0,
               "Royal Command: pending FLIP Graveyard selection cancels without moving a card");
 
-        var decisionDuel = DemoDuel.FromPartialObservation(0, [], Slots(skelengel),
+        var decisionDuel = Duel.FromPartialObservation(0, [], Slots(skelengel),
             Slots(enemy), 8000, side0Deck: [spell]);
         PrepareFaceDown(decisionDuel, 0, 0);
         check(decisionDuel.RevealMonsterByEffect(0, 0, out _) &&
@@ -197,7 +197,7 @@ internal static class RoyalCommandSuppressionChecks
               "Royal Command: pending Skelengel draw cancels even when player accepts");
 
         var storm = Spell(1061, 1661);
-        var remove = DemoDuel.FromPartialObservation(0, [storm],
+        var remove = Duel.FromPartialObservation(0, [storm],
             Slots(), Slots(enemy), 8000);
         remove.Spells[1, 0] = command;
         check(remove.FlipEffectsNegated && remove.Play(0, out _) &&
@@ -206,7 +206,7 @@ internal static class RoyalCommandSuppressionChecks
               "Royal Command: global suppression recalculates when Heavy Storm removes its source");
 
         var duplicate = Trap(1530, 1108);
-        var multiple = DemoDuel.FromPartialObservation(0, [],
+        var multiple = Duel.FromPartialObservation(0, [],
             Slots(bug), Slots(enemy), 8000);
         multiple.Spells[0, 0] = command;
         multiple.Spells[1, 3] = duplicate;
@@ -220,7 +220,7 @@ internal static class RoyalCommandSuppressionChecks
         var sangan = Monster(47, 1747, atk: 1000);
         var searchCopy = Monster(48, 1748, atk: 1400);
         var hole = Spell(335, 1335);
-        var nonFlip = DemoDuel.FromPartialObservation(0, [hole],
+        var nonFlip = Duel.FromPartialObservation(0, [hole],
             Slots(sangan), Slots(enemy), 8000, side0Deck: [searchCopy]);
         nonFlip.Spells[1, 0] = command;
         check(nonFlip.FlipEffectsNegated &&
@@ -233,7 +233,7 @@ internal static class RoyalCommandSuppressionChecks
               nonFlip.DeckCount(0) == 0,
               "Royal Command: Sangan's non-FLIP Graveyard search remains eligible");
 
-        var underDecree = DemoDuel.FromPartialObservation(0, [command],
+        var underDecree = Duel.FromPartialObservation(0, [command],
             Slots(), Slots(), 8000);
         underDecree.Spells[1, 4] = decree;
         check(TurnFixture.SetFromHand(underDecree, 0, out _), "Royal Command: set under active Royal Decree");

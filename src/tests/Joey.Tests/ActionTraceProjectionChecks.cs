@@ -23,10 +23,10 @@ internal static class ActionTraceProjectionChecks
                 var defender = new Card(77, 77, "Fixture", "", (15u<<20)|(4u<<25)|(200u<<9)|150u);
                 Card?[] a = [null, attacker, null, null, null];
                 Card?[] b = direct ? new Card?[5] : [null, null, null, defender, null];
-                var duel = DemoDuel.FromPartialObservation(1, [], b, a, 8000,
-                    checkpoint: new DuelCheckpoint(2, DemoPhase.Battle));
+                var duel = Duel.FromPartialObservation(1, [], b, a, 8000,
+                    checkpoint: new DuelCheckpoint(2, DuelPhase.Battle));
                 duel.DefensePosition[0,3] = duel.MonsterFaceDown[0,3] = hidden;
-                check(duel.Phase == DemoPhase.Battle, "A09 calculation fixture starts in observed Battle Phase");
+                check(duel.Phase == DuelPhase.Battle, "A09 calculation fixture starts in observed Battle Phase");
                 var gate = new Gate();
                 var queue = duel.CreatePrimitiveActionQueue(delayed ? gate : null);
                 check(duel.TryCaptureCardTarget(1, DuelZone.Monster, 1, out var source) &&
@@ -77,7 +77,7 @@ internal static class ActionTraceProjectionChecks
         Card sparks = new(342,342,"Sparks","",22u<<20);
         string Pilot(bool delayed)
         {
-            var d=DemoDuel.FromPartialObservation(0,[upstart,sparks,monster],new Card?[5],new Card?[5],8000,side0Deck:[monster]);
+            var d=Duel.FromPartialObservation(0,[upstart,sparks,monster],new Card?[5],new Card?[5],8000,side0Deck:[monster]);
             var gate=new Gate();var q=d.CreatePrimitiveActionQueue(delayed?gate:null);
             void Drain()
             {
@@ -117,7 +117,7 @@ internal static class ActionTraceProjectionChecks
         foreach(int side in new[]{0,1})
         foreach(bool set in new[]{false,true})
         {
-            var d=DemoDuel.FromPartialObservation(side,[monster,monster,sparks],new Card?[5],new Card?[5],8000);
+            var d=Duel.FromPartialObservation(side,[monster,monster,sparks],new Card?[5],new Card?[5],8000);
             var q=d.CreatePrimitiveActionQueue();
             check(d.TryCaptureCardTarget(side,DuelZone.Hand,1,out var occurrence),"A05.6 source occurrence");
             check(d.TryQueueNormalPlacement(1,3,set,out _),"A05.6 placement admitted");
@@ -136,7 +136,7 @@ internal static class ActionTraceProjectionChecks
             new(new(1,new SummonCommand(0,new(new(1),0,DuelZone.Hand),0),ActionOrigin.Test),
                 ActionTraceStage.Executed,new(CommandOutcome.Applied))]);
         check(unobserved.Single().Mapping=="unmapped","A05.6 never invents missing placement metadata");
-        var empty=DemoDuel.FromPartialObservation(1,[],new Card?[5],new Card?[5],8000);
+        var empty=Duel.FromPartialObservation(1,[],new Card?[5],new Card?[5],8000);
         var eq=empty.CreatePrimitiveActionQueue();eq.Enqueue(new DrawCommand(1));eq.Tick();
         check(ActionTraceExport.Capture(eq,"deckout").Rows.Single().Mapping=="mapped" && empty.Winner==0,
             "A05.5 the draw that finds the Deck empty keeps the 061 word (jam replay 1356-1357) and ends the duel");

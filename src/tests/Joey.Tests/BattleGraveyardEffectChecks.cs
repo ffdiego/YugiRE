@@ -33,7 +33,7 @@ internal static class BattleGraveyardEffectChecks
         foreach (int side in new[] { 0, 1 })
         {
             int defender = 1 - side;
-            var duel = DemoDuel.FromPartialObservation(defender, [],
+            var duel = Duel.FromPartialObservation(defender, [],
                 side == 0 ? Slots(momonga) : Slots(germ),
                 side == 1 ? Slots(momonga) : Slots(germ), 8000,
                 side0Deck: side == 0 ? [momonga, momonga] : [germ, germ],
@@ -68,7 +68,7 @@ internal static class BattleGraveyardEffectChecks
 
             foreach (bool lethal in new[] { false, true })
             {
-                var single = DemoDuel.FromPartialObservation(defender, [],
+                var single = Duel.FromPartialObservation(defender, [],
                     side == 0 ? Slots(normal) : Slots(germ), side == 1 ? Slots(normal) : Slots(germ),
                     lethal ? 100 : 8000,
                     side0Deck: defender == 0 ? [germ, germ] : [], side1Deck: defender == 1 ? [germ, germ] : []);
@@ -99,7 +99,7 @@ internal static class BattleGraveyardEffectChecks
         foreach ((bool set, bool previouslyFlipped) in new[] { (false, false), (true, false), (false, true) })
         {
             int attacker = 1 - owner;
-            var duel = DemoDuel.FromPartialObservation(1, [],
+            var duel = Duel.FromPartialObservation(1, [],
                 owner == 0 ? Slots(spear) : Slots(opponent), owner == 1 ? Slots(spear) : Slots(opponent), 8000,
                 side0Graveyard: owner == 0 ? [opponent, spear] : [opponent],
                 side1Graveyard: owner == 1 ? [opponent, spear] : [opponent]);
@@ -185,7 +185,7 @@ internal static class BattleGraveyardEffectChecks
               CardSelectionRules.IsEligible(ally, CardSelectionFilter.AnyMonster),
               "P168/P169: catalogued IDs, same resource ID duplicates, and generic Graveyard monster filter");
 
-        var momongaDuel = DemoDuel.FromPartialObservation(1, [], Slots(momonga),
+        var momongaDuel = Duel.FromPartialObservation(1, [], Slots(momonga),
             Slots(opponent), 8000,
             side0Deck: [duplicate1, irrelevant, duplicate2], effectShuffleSeed: 1984);
         momongaDuel.MonsterFaceDown[0, 0] = momongaDuel.DefensePosition[0, 0] = true;
@@ -217,7 +217,7 @@ internal static class BattleGraveyardEffectChecks
               momongaDuel.SelectedBatchIndices.Count == 0,
               "Nimble Momonga: finish after one selected copy, summon set DEF and shuffle once");
 
-        var bothMomonga = DemoDuel.FromPartialObservation(1, [], Slots(momonga),
+        var bothMomonga = Duel.FromPartialObservation(1, [], Slots(momonga),
             Slots(opponent), 8000, side0Deck: [duplicate1, irrelevant, duplicate2]);
         bothMomonga.DefensePosition[0, 0] = true;
         check(bothMomonga.BeginBattle(out _) && bothMomonga.Attack(0, 0, out _) &&
@@ -231,7 +231,7 @@ internal static class BattleGraveyardEffectChecks
               bothMomonga.MonsterFaceDown[0, 1],
               "Nimble Momonga: selecting two copies commits together with face-down DEF");
 
-        var declined = DemoDuel.FromPartialObservation(1, [], Slots(momonga),
+        var declined = Duel.FromPartialObservation(1, [], Slots(momonga),
             Slots(opponent), 8000, side0Deck: [duplicate1, duplicate2, irrelevant]);
         declined.DefensePosition[0, 0] = true;
         check(declined.BeginBattle(out _) && declined.Attack(0, 0, out _) &&
@@ -241,7 +241,7 @@ internal static class BattleGraveyardEffectChecks
               declined.Monsters[0, 0] is null && declined.Life[0] == 9000,
               "Nimble Momonga: skipping optional summons preserves mandatory heal and deck order");
 
-        var germDuel = DemoDuel.FromPartialObservation(1, [], Slots(germ),
+        var germDuel = Duel.FromPartialObservation(1, [], Slots(germ),
             Slots(opponent), 8000, side0Deck: [germ1, germ2]);
         germDuel.MonsterFaceDown[0, 0] = germDuel.DefensePosition[0, 0] = true;
         check(germDuel.BeginBattle(out _) && germDuel.Attack(0, 0, out _) &&
@@ -254,7 +254,7 @@ internal static class BattleGraveyardEffectChecks
               germDuel.DeckCount(0) == 0,
               "Giant Germ: opponent suffers mandatory 500 and 2 copies summon face-up attack");
 
-        var empty = DemoDuel.FromPartialObservation(1, [], Slots(germ),
+        var empty = Duel.FromPartialObservation(1, [], Slots(germ),
             Slots(opponent), 8000, side0Deck: [irrelevant]);
         empty.DefensePosition[0, 0] = true;
         check(empty.BeginBattle(out _) && empty.Attack(0, 0, out _) &&
@@ -262,7 +262,7 @@ internal static class BattleGraveyardEffectChecks
               empty.DeckSnapshot(0).Single() == irrelevant,
               "Giant Germ: mandatory damage applies even without extra copies");
 
-        var oneSlot = DemoDuel.FromPartialObservation(1, [],
+        var oneSlot = Duel.FromPartialObservation(1, [],
             Slots(momonga, irrelevant, irrelevant, irrelevant, irrelevant),
             Slots(opponent), 8000, side0Deck: [duplicate1, duplicate2]);
         oneSlot.DefensePosition[0, 0] = true;
@@ -274,7 +274,7 @@ internal static class BattleGraveyardEffectChecks
               oneSlot.Monsters[0, 4] == irrelevant,
               "P168: available monster zones cap same-name summons to one");
 
-        var tributeNoEffect = DemoDuel.FromPartialObservation(0, [tribute],
+        var tributeNoEffect = Duel.FromPartialObservation(0, [tribute],
             Slots(germ), Slots(), 8000, side0Deck: [germ1]);
         check(TurnFixture.Summon(tributeNoEffect, 0, 0, 0, true, out _, [0]) &&
               tributeNoEffect.Graveyard(0).Single() == germ &&
@@ -283,7 +283,7 @@ internal static class BattleGraveyardEffectChecks
               tributeNoEffect.DeckSnapshot(0).Single() == germ1,
               "Giant Germ: tribute is not battle destruction, no damage or summon");
 
-        var flipThenRemoved = DemoDuel.FromPartialObservation(0, [],
+        var flipThenRemoved = Duel.FromPartialObservation(0, [],
             Slots(spear), Slots(bug), 8000,
             side0Graveyard: [ally, anotherSpear], side1Graveyard: [enemyGrave]);
         flipThenRemoved.MonsterFaceDown[0, 0] = flipThenRemoved.DefensePosition[0, 0] = true;
@@ -321,7 +321,7 @@ internal static class BattleGraveyardEffectChecks
               flipThenRemoved.Graveyard(0).SequenceEqual([ally, spear]),
               "Spear Cretin: both owners choose separately; allow set DEF and attack; no self-revive");
 
-        var unflipped = DemoDuel.FromPartialObservation(0, [],
+        var unflipped = Duel.FromPartialObservation(0, [],
             Slots(spear), Slots(bug), 8000,
             side0Graveyard: [ally], side1Graveyard: [enemyGrave]);
         unflipped.MonsterFaceDown[1, 0] = true;
@@ -331,7 +331,7 @@ internal static class BattleGraveyardEffectChecks
               unflipped.PendingCardSelection is null,
               "Spear Cretin: face-up without previous FLIP does not trigger on destruction");
 
-        var battleSpear = DemoDuel.FromPartialObservation(1, [], Slots(spear),
+        var battleSpear = Duel.FromPartialObservation(1, [], Slots(spear),
             Slots(opponent), 8000, side0Graveyard: [ally], side1Graveyard: [enemyGrave]);
         battleSpear.MonsterFaceDown[0, 0] = battleSpear.DefensePosition[0, 0] = true;
         check(battleSpear.BeginBattle(out _) && battleSpear.Attack(0, 0, out _) &&
@@ -343,7 +343,7 @@ internal static class BattleGraveyardEffectChecks
               battleSpear.Monsters[0, 0] == ally && battleSpear.Monsters[1, 1] == enemyGrave,
               "Spear Cretin: revealing during battle triggers only after destruction and offers both sides");
 
-        var nothingToRevive = DemoDuel.FromPartialObservation(1, [], Slots(spear),
+        var nothingToRevive = Duel.FromPartialObservation(1, [], Slots(spear),
             Slots(opponent), 8000);
         nothingToRevive.MonsterFaceDown[0, 0] = nothingToRevive.DefensePosition[0, 0] = true;
         check(nothingToRevive.BeginBattle(out _) && nothingToRevive.Attack(0, 0, out _) &&

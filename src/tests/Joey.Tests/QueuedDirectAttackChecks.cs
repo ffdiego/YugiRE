@@ -23,7 +23,7 @@ internal static class QueuedDirectAttackChecks
             var trap = new Card(id, id, "Attack Trap", "", 21u << 20);
             bool endsBattle = !pass && id == NegateAttack;
             int side = 1 - responder;
-            var duel = DemoDuel.FromPartialObservation(responder, [trap, trap],
+            var duel = Duel.FromPartialObservation(responder, [trap, trap],
                 side == 0 ? Slots(attacker) : Slots(), side == 1 ? Slots(attacker) : Slots(), 8000);
             var gate = new Gate { Release = true };
             var console = new DuelConsoleSession(duel, gate);
@@ -81,7 +81,7 @@ internal static class QueuedDirectAttackChecks
             int expectedDamage = endsBattle ? 0 : 1400;
             check(duel.Life[pass ? responder : side] == 8000 - expectedDamage &&
                 duel.Life[pass ? side : responder] == 8000 &&
-                duel.Phase == (endsBattle ? DemoPhase.Main : DemoPhase.Battle) &&
+                duel.Phase == (endsBattle ? DuelPhase.Main : DuelPhase.Battle) &&
                 duel.Monsters[side, 2] == attacker && duel.Spells[responder, 1] == trap &&
                 (pass ? duel.Spells[responder, 0] == trap
                     : duel.Spells[responder, 0] is null && duel.Graveyard(responder).SequenceEqual([trap])) &&
@@ -109,7 +109,7 @@ internal static class QueuedDirectAttackChecks
         {
             int responder = 1 - side;
             var attacker = Monster(1400);
-            var duel = DemoDuel.FromPartialObservation(responder, [setSpell, setTrap],
+            var duel = Duel.FromPartialObservation(responder, [setSpell, setTrap],
                 side == 0 ? Slots(attacker) : Slots(), side == 1 ? Slots(attacker) : Slots(), 8000,
                 side0Deck: side == 0 ? [attackingSideTrap] : [],
                 side1Deck: side == 1 ? [attackingSideTrap] : []);
@@ -140,7 +140,7 @@ internal static class QueuedDirectAttackChecks
         {
             int responder = 1 - side;
             var attacker = Monster(1400);
-            var duel = DemoDuel.FromPartialObservation(responder, [yami],
+            var duel = Duel.FromPartialObservation(responder, [yami],
                 side == 0 ? Slots(attacker) : Slots(), side == 1 ? Slots(attacker) : Slots(), 8000);
             var console = new DuelConsoleSession(duel);
             var queue = console.Queue;
@@ -174,7 +174,7 @@ internal static class QueuedDirectAttackChecks
             ushort trapId = pass ? MagicCylinder : response;
             var trap = new Card(trapId, trapId, "Attack Trap", "", 21u << 20);
             var attacker = Monster(1400);
-            var duel = DemoDuel.FromPartialObservation(responder, [magePower, trap],
+            var duel = Duel.FromPartialObservation(responder, [magePower, trap],
                 side == 0 ? Slots(attacker) : Slots(), side == 1 ? Slots(attacker) : Slots(), 8000,
                 equipmentContextResolved: true);
             var console = new DuelConsoleSession(duel);
@@ -209,7 +209,7 @@ internal static class QueuedDirectAttackChecks
         CheckSetBackRow(check);
         CheckFieldSpellDamage(check);
         CheckEquippedDirectAttack(check);
-        var d=DemoDuel.FromPartialObservation(1,[],Slots(),Slots(Monster(1400)),8000);
+        var d=Duel.FromPartialObservation(1,[],Slots(),Slots(Monster(1400)),8000);
         var gate=new Gate();var q=d.CreatePrimitiveActionQueue(gate);
         check(!d.TryQueueDirectAttack(2,out _),"A05.7 Main Phase rejects attack");
         gate.Release=true;
@@ -232,27 +232,27 @@ internal static class QueuedDirectAttackChecks
             !d.TryQueueDirectAttack(2,out _),"A05.7 declaration/damage and once-per-turn");
         foreach(var enemy in new[]{false,true})
         {
-            var blocked=DemoDuel.FromPartialObservation(1,[],Slots(enemy?Monster(1000):null),
-                Slots(Monster(1000,BattleDamageEffectRules.DrillBug)),8000, checkpoint: new DuelCheckpoint(2, DemoPhase.Battle));
+            var blocked=Duel.FromPartialObservation(1,[],Slots(enemy?Monster(1000):null),
+                Slots(Monster(1000,BattleDamageEffectRules.DrillBug)),8000, checkpoint: new DuelCheckpoint(2, DuelPhase.Battle));
             var bq=blocked.CreatePrimitiveActionQueue();
             // A06 denylist: an effect monster attacks; an unqueued after-damage effect just does not occur.
             check(blocked.TryQueueDirectAttack(2,out _) != enemy && (enemy ? bq.Trace.Count==0 : bq.IsBusy),
                 "A05.7 opposing monster blocks the direct attack; the effect monster itself does not");
         }
-        var stale=DemoDuel.FromPartialObservation(1,[],Slots(),Slots(Monster(1000)),8000, checkpoint: new DuelCheckpoint(2, DemoPhase.Battle));
+        var stale=Duel.FromPartialObservation(1,[],Slots(),Slots(Monster(1000)),8000, checkpoint: new DuelCheckpoint(2, DuelPhase.Battle));
         var sq=stale.CreatePrimitiveActionQueue();
         check(stale.TryQueueDirectAttack(2,out _),"A05.7 stale admitted");
         stale.Monsters[1,2]=null; // fixture-only invalidation
         sq.Tick();
         check(stale.Life[0]==8000 && sq.Trace.Last().Result?.Outcome==CommandOutcome.Skipped &&
             ActionTraceProjection.ReadExecuted(sq.Trace).Single().Mapping=="non_applied","A05.7 stale attack not projected");
-        var zero=DemoDuel.FromPartialObservation(1,[],Slots(),Slots(Monster(0)),8000, checkpoint: new DuelCheckpoint(2, DemoPhase.Battle));
+        var zero=Duel.FromPartialObservation(1,[],Slots(),Slots(Monster(0)),8000, checkpoint: new DuelCheckpoint(2, DuelPhase.Battle));
         var zq=zero.CreatePrimitiveActionQueue();
         check(zero.TryQueueDirectAttack(2,out _),"A05.7 zero ATK declaration");
         zq.Tick();
         check(!zq.IsBusy && zero.Life[0]==8000 && ActionTraceProjection.ReadExecuted(zq.Trace).Count==1,
             "A05.7 zero damage emits no LP command");
-        var lethal=DemoDuel.FromPartialObservation(1,[],Slots(),Slots(Monster(1400)),8000, checkpoint: new DuelCheckpoint(2, DemoPhase.Battle));
+        var lethal=Duel.FromPartialObservation(1,[],Slots(),Slots(Monster(1400)),8000, checkpoint: new DuelCheckpoint(2, DuelPhase.Battle));
         lethal.Life[0]=1000;var lq=lethal.CreatePrimitiveActionQueue();
         lethal.TryQueueDirectAttack(2,out _);lq.Tick();lq.Tick();
         check(lethal.Winner==1 && lethal.Life[0]==0 && !lq.IsBusy,"A05.7 lethal attack completes");

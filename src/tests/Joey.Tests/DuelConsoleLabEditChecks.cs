@@ -8,7 +8,7 @@ internal static class DuelConsoleLabEditChecks
         var monster = DuelConsoleRunner.FixtureCard();
         var sangan = monster with { Id = 47 };
         var spell = new Card(336,336,"Fixture Spell","",22u << 20);
-        var d = DemoDuel.FromPartialObservation(0, [], new Card?[5], new Card?[5], 8000);
+        var d = Duel.FromPartialObservation(0, [], new Card?[5], new Card?[5], 8000);
         var console = new DuelConsoleSession(d, cards: [monster, sangan, spell]);
         void Drain()
         {

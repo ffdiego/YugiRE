@@ -24,7 +24,7 @@ internal static class DuelConsoleHandSelectionChecks
     public static void Run(Action<bool, string> check)
     {
         var valid = Monster(24);
-        var search = DemoDuel.FromPartialObservation(0, [Spell(336)], Slots(), Slots(Monster(47)), 8000,
+        var search = Duel.FromPartialObservation(0, [Spell(336)], Slots(), Slots(Monster(47)), 8000,
             side1Deck: [valid, Monster(25, 190), valid]);
         var deckConsole = new DuelConsoleSession(search);
         check(search.TryCaptureCardTarget(1, DuelZone.Deck, 2, out var chosen), "A06 capture the second deck occurrence");
@@ -35,7 +35,7 @@ internal static class DuelConsoleHandSelectionChecks
                 row.Entry.Command is ShuffleDeckCommand) == 1,
             "A06 one script answers the opponent-owned deck request and preserves the selected occurrence and shuffle");
 
-        var recovery = DemoDuel.FromPartialObservation(0, [], Slots(Monster(427)), Slots(), 8000,
+        var recovery = Duel.FromPartialObservation(0, [], Slots(Monster(427)), Slots(), 8000,
             side0Graveyard: [Monster(24), Spell(342)]);
         recovery.MonsterFaceDown[0, 0] = recovery.DefensePosition[0, 0] = true;
         var graveConsole = new DuelConsoleSession(recovery);
@@ -57,7 +57,7 @@ internal static class DuelConsoleHandSelectionChecks
             recovery.Graveyard(0).Single().Id == 24 && !graveConsole.HasPendingChoice,
             "A06 console queues and completes the graveyard-to-hand movement");
 
-        var optional = DemoDuel.FromPartialObservation(0, [Monster(RitualSearchRules.SonicBird)], Slots(), Slots(), 8000,
+        var optional = Duel.FromPartialObservation(0, [Monster(RitualSearchRules.SonicBird)], Slots(), Slots(), 8000,
             side0Deck: [Spell(669)]);
         var optionalConsole = new DuelConsoleSession(optional);
         var declined = Run(optionalConsole, "summon 0 0", "select-hand decline");

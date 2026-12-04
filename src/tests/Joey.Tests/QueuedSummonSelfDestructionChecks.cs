@@ -21,7 +21,7 @@ internal static class QueuedSummonSelfDestructionChecks
         if (queue.IsBusy) throw new InvalidOperationException("Normal Summon fixture did not drain.");
     }
 
-    private static void EndTurn(DemoDuel duel, ActionQueue queue)
+    private static void EndTurn(Duel duel, ActionQueue queue)
     {
         if (!duel.TryQueueEndTurn(out _)) throw new InvalidOperationException("Fixture could not end turn.");
         Drain(queue);
@@ -35,7 +35,7 @@ internal static class QueuedSummonSelfDestructionChecks
 
         foreach (var card in new[] { boar, nuvia })
         {
-            var summoned = DemoDuel.FromPartialObservation(1, [card], Slots(), Slots(), 8000);
+            var summoned = Duel.FromPartialObservation(1, [card], Slots(), Slots(), 8000);
             var gate = new SummonGate();
             var queue = summoned.CreatePrimitiveActionQueue(gate);
             check(summoned.TryQueueNormalPlacement(0, 0, false, out _) && summoned.Monsters[1, 0] is null,
@@ -51,7 +51,7 @@ internal static class QueuedSummonSelfDestructionChecks
                     entry.Entry.Command is DestroyCommand) == 1,
                 "Normal Summon schedules exactly one typed self-destruction");
 
-            var set = DemoDuel.FromPartialObservation(1, [card], Slots(ordinary, ordinary), Slots(), 8000,
+            var set = Duel.FromPartialObservation(1, [card], Slots(ordinary, ordinary), Slots(), 8000,
                 side1Deck: [new Card(0, 0, "Draw fixture", "", 22u << 20)]);
             set.MonsterFaceDown[0, 1] = set.DefensePosition[0, 1] = true;
             var setQueue = set.CreatePrimitiveActionQueue();
@@ -83,7 +83,7 @@ internal static class QueuedSummonSelfDestructionChecks
         var trapHole = new Card(0, 1002, "Trap Hole", "", 21u << 20);
         foreach (bool useTrap in new[] { false, true })
         {
-            var duel = DemoDuel.FromPartialObservation(0, [trapHole], Slots(), Slots(), 8000, side1Deck: [nuvia]);
+            var duel = Duel.FromPartialObservation(0, [trapHole], Slots(), Slots(), 8000, side1Deck: [nuvia]);
             var queue = duel.CreatePrimitiveActionQueue();
             check(duel.TryQueueSpellTrapSet(0, out _), "Self-destruction response fixture Sets Trap Hole");
             Drain(queue);
@@ -103,7 +103,7 @@ internal static class QueuedSummonSelfDestructionChecks
                 "Passing triggers self-destruction and Trap Hole prevents a duplicate destruction");
         }
 
-        var revival = DemoDuel.FromPartialObservation(1, [], Slots(ordinary), Slots(), 8000,
+        var revival = Duel.FromPartialObservation(1, [], Slots(ordinary), Slots(), 8000,
             side1Graveyard: [boar, nuvia], side1Deck: [boar]);
         var revivalQueue = revival.CreatePrimitiveActionQueue();
         check(revival.TryCaptureCardTarget(1, DuelZone.Graveyard, 0, out var boarGrave),

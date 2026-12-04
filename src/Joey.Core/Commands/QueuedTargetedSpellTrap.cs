@@ -4,7 +4,7 @@ namespace Joey.Core;
 /// coordinate or catalogue ID, is the value submitted to the queue.</summary>
 public sealed record QueuedSpellTrapCandidate(CardTarget Target, int Zone, Card Card, bool FaceDown);
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     public IReadOnlyList<QueuedSpellTrapCandidate> QueuedSpellTrapTargetCandidates(CardTarget source)
     {
@@ -44,7 +44,7 @@ public sealed partial class DemoDuel
     {
         spell = null!;
         index = -1;
-        if (ActivePlayer != source.Side || Phase != DemoPhase.Main ||
+        if (ActivePlayer != source.Side || Phase != DuelPhase.Main ||
             !TryResolveCardTarget(source, out index, out spell) || spell.ClassCode != 22 ||
             !SpellTrapTargetRules.SupportsQueued(spell.Id))
             return false;

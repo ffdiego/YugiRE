@@ -16,7 +16,7 @@ internal static class GraveyardBanishSummonChecks
         var d = Monster(400, 1400, type: 15);
         var spell = new Card(1000, 335, "Dark Hole", "", 22u << 20);
         var normal = Monster(500, 1500, type: 15);
-        var duel = DemoDuel.FromPartialObservation(0, [necro,normal], Slots(), Slots(), 8000,
+        var duel = Duel.FromPartialObservation(0, [necro,normal], Slots(), Slots(), 8000,
             side0Graveyard:[a,d,b,spell,c]);
         Card physicalNecro = duel.Hand[0];
         var candidates = duel.GraveyardBanishSummonCandidates(0);
@@ -43,7 +43,7 @@ internal static class GraveyardBanishSummonChecks
               duel.CanSummonFromHand(0),
               "P252: banishes exactly three occurrences and preserves Normal Summon allowance");
 
-        var afterNormal = DemoDuel.FromPartialObservation(0,[normal,necro],Slots(),Slots(),8000,
+        var afterNormal = Duel.FromPartialObservation(0,[normal,necro],Slots(),Slots(),8000,
             side0Graveyard:[a,b,c]);
         check(TurnFixture.Summon(afterNormal, 0,0,0,true,out _) &&
               afterNormal.CanSpecialSummonByGraveyardBanish(0) &&
@@ -52,26 +52,26 @@ internal static class GraveyardBanishSummonChecks
               afterNormal.DefensePosition[0,1] && !afterNormal.MonsterFaceDown[0,1],
               "P252: Special Summon after Normal Summon, face-up Defense allowed");
 
-        var wrongSide = DemoDuel.FromPartialObservation(1,[necro],Slots(),Slots(),8000,
+        var wrongSide = Duel.FromPartialObservation(1,[necro],Slots(),Slots(),8000,
             side0Graveyard:[a,b,c],side1Graveyard:[a,b]);
         check(!wrongSide.CanSpecialSummonByGraveyardBanish(0) &&
               wrongSide.GraveyardBanishSummonCandidates(0).Count==0 &&
               wrongSide.Banished(1).Count==0,
               "P252: opponent Graveyard cannot pay cost");
 
-        var full = DemoDuel.FromPartialObservation(0,[necro],[normal,normal,normal,normal,normal],
+        var full = Duel.FromPartialObservation(0,[necro],[normal,normal,normal,normal,normal],
             Slots(),8000,side0Graveyard:[a,b,c]);
         check(!full.CanSpecialSummonByGraveyardBanish(0) &&
               full.Graveyard(0).Count==3 && full.Banished(0).Count==0,
               "P252: full Monster Zone blocks payment");
 
-        var stale = DemoDuel.FromPartialObservation(0,[necro],Slots(),Slots(),8000,
+        var stale = Duel.FromPartialObservation(0,[necro],Slots(),Slots(),8000,
             side0Graveyard:[a,b,c]);
         check(!stale.SpecialSummonByGraveyardBanish(0,0,stale.Hand[0],[new(0,b),new(1,a),new(2,c)],false,out _) &&
               stale.Graveyard(0).SequenceEqual([a,b,c]),
               "P252: stale candidate identity at original index cannot mutate zones");
 
-        var copy = DemoDuel.FromPartialObservation(1,[necro],Slots(),Slots(),8000,
+        var copy = Duel.FromPartialObservation(1,[necro],Slots(),Slots(),8000,
             side1Graveyard:[a,a,a]);
         check(copy.SpecialSummonByGraveyardBanish(0,0,copy.Hand[0],
                 copy.GraveyardBanishSummonCandidates(0),false,out _) &&

@@ -20,7 +20,7 @@ static partial class Game
         }
     }
 
-    static bool TryQueueGeneralFusion(DemoSpecialSummon summon)
+    static bool TryQueueGeneralFusion(DuelSpecialSummon summon)
     {
         if (!presentation.Style.PlayAnimations || liveFusionResources.Length == 0 ||
             summon.FusionMaterials is not { Count: 2 or 3 } materials) return false;

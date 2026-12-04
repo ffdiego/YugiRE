@@ -31,7 +31,7 @@ internal static class QueuedDeckRecruitmentChecks
             var wrong=Monster(902,attribute==6?(byte)1:(byte)(attribute+1));
             var spell=new Card(342,342,"Spell","",(22u<<20)|((uint)attribute<<29));
             Card[] deck=[filler,good,wrong,good,spell];
-            DemoDuel State()=>DemoDuel.FromPartialObservation(1,[],
+            Duel State()=>Duel.FromPartialObservation(1,[],
                 owner==0?Slots(recruiter,strong):Slots(strong),
                 owner==1?Slots(recruiter,strong):Slots(strong),8000,
                 side0Deck:owner==0?deck:null,side1Deck:owner==1?deck:null,effectShuffleSeed:77);
@@ -53,7 +53,7 @@ internal static class QueuedDeckRecruitmentChecks
                 !d.TryQueueDeckRecruitment(request with {},pick.Target,4,out _)&&
                 !d.TryQueueDeckRecruitment(request,pick.Target with {Side=1-owner},4,out _),
                 "Recruitment rejects occupied/invalid zone, mismatched decline, stale request and owner");
-            int shuffles=0;var summons=new List<DemoSpecialSummon>();
+            int shuffles=0;var summons=new List<DuelSpecialSummon>();
             d.DeckShuffled+=_=>shuffles++;d.MonsterSpecialSummoned+=summons.Add;
             check(d.UsesQueuedFieldSelection(request)&&d.TryCaptureQueuedFieldSelection(request,pick.SourceIndex,out var captured)&&
                 captured==pick.Target&&!d.TryCaptureQueuedFieldSelection(request,0,out _),"Field producer captures exact legal copy");
@@ -85,7 +85,7 @@ internal static class QueuedDeckRecruitmentChecks
                 "Decline neither moves nor shuffles");
         }
 
-        var both=DemoDuel.FromPartialObservation(1,[],Slots(Monster(1123,2,1400)),
+        var both=Duel.FromPartialObservation(1,[],Slots(Monster(1123,2,1400)),
             Slots(Monster(1108,5,1400)),8000,side0Deck:[Monster(24,2)],side1Deck:[Monster(25,5)]);
         both.BeginBattle(out _);both.Attack(0,0,out _);
         var bq=both.CreatePrimitiveActionQueue();var first=both.PendingCardSelection!;
@@ -99,7 +99,7 @@ internal static class QueuedDeckRecruitmentChecks
             both.Monsters[1,0] is null&&both.DeckCount(1)==1&&both.DeckCount(0)==0&&!both.GameOver,
             "Recruitment processes both requests and last deck card is not deck-out");
 
-        var stale=DemoDuel.FromPartialObservation(1,[],Slots(Monster(1123,2,1400)),
+        var stale=Duel.FromPartialObservation(1,[],Slots(Monster(1123,2,1400)),
             Slots(Monster(800,1,2200)),8000,side0Deck:[Monster(24,2)]);
         stale.BeginBattle(out _);stale.Attack(0,0,out _);
         var sq=stale.CreatePrimitiveActionQueue();var requestStale=stale.PendingCardSelection!;

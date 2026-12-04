@@ -19,12 +19,12 @@ internal static class TypeFieldSpellChecks
             ((uint)type << 20) | (4u << 25) |
             ((uint)(attack / 10) << 9) | (uint)(defense / 10));
     private static Card?[] Slots(Card? card = null) => [card, null, null, null, null];
-    private static DemoDuel Fixture(int active, ushort field, int type = 15) =>
-        DemoDuel.FromPartialObservation(active, [Spell(field)],
+    private static Duel Fixture(int active, ushort field, int type = 15) =>
+        Duel.FromPartialObservation(active, [Spell(field)],
             Slots(Monster(type)), Slots(Monster(type, 91)),
             8000, equipmentContextResolved: true);
 
-    private static string Snapshot(DemoDuel d) => string.Join(";", d.Turn, d.Phase, d.Winner,
+    private static string Snapshot(Duel d) => string.Join(";", d.Turn, d.Phase, d.Winner,
         string.Join(",", d.Life), string.Join(",", d.Hand.Select(c => c.Id)),
         string.Join(",", d.FieldSpells.Select(c => c?.Id)),
         string.Join(",", d.FieldSpellFaceDown),
@@ -128,7 +128,7 @@ internal static class TypeFieldSpellChecks
               FieldSpellRules.Bonus(329, 11) == new NativeAiAttributeDelta(200, 200),
               "Sogen/Forest: Beast type 11 differs from Beast-Warrior 12");
 
-        var change = DemoDuel.FromPartialObservation(0, [Spell(329), Spell(334)],
+        var change = Duel.FromPartialObservation(0, [Spell(329), Spell(334)],
             Slots(Monster(10)), Slots(Monster(18, 91)), 8000);
         check(change.Play(0, out _) && change.AttackValue(0, 0) == 1400 &&
               change.AttackValue(1, 0) == 1200 && change.Play(0, out _) &&
@@ -137,7 +137,7 @@ internal static class TypeFieldSpellChecks
               change.Graveyard(0).Single().Id == 329,
               "Forest -> Yami: immediate replacement with no additive ghost buff");
 
-        var opponent = DemoDuel.FromDecks(
+        var opponent = Duel.FromDecks(
             Enumerable.Repeat(Spell(333), 40).ToArray(),
             Enumerable.Repeat(Spell(334), 40).ToArray());
         opponent.Monsters[0, 0] = Monster(7);
@@ -174,7 +174,7 @@ internal static class TypeFieldSpellChecks
                   $"Chorus side {side}: position/removal adjusts DEF dynamically");
         }
 
-        var combat = DemoDuel.FromPartialObservation(1, [Spell(1069)],
+        var combat = Duel.FromPartialObservation(1, [Spell(1069)],
             Slots(Monster(11, attack: 500, defense: 1000)),
             Slots(Monster(15, 91, attack: 1200, defense: 1000)), 8000);
         combat.DefensePosition[0, 0] = true;

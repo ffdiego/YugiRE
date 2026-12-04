@@ -7,7 +7,7 @@ internal static class QueuedMonsterFlipTargetChecks
     private static Card Spell(ushort id,int type=22) => new(id,id,"Spell/Trap","",(uint)type<<20);
     private static Card?[] Slots(params Card[] cards) =>
         Enumerable.Range(0,5).Select(i=>i<cards.Length?cards[i]:null).ToArray();
-    private static CardTarget Capture(DemoDuel d,int side,int zone)
+    private static CardTarget Capture(Duel d,int side,int zone)
     {
         if(!d.TryCaptureCardTarget(side,DuelZone.Monster,zone,out var target))
             throw new InvalidOperationException("Untracked test monster.");
@@ -35,11 +35,11 @@ internal static class QueuedMonsterFlipTargetChecks
             int enemy=1-side;
             var flip=Monster(id);var normal=Monster(24);var other=Monster(25);
             var own=Slots(flip,normal);var opposing=Slots(other);
-            var d=DemoDuel.FromPartialObservation(side,[Spell(300)],side==0?own:opposing,
+            var d=Duel.FromPartialObservation(side,[Spell(300)],side==0?own:opposing,
                 side==1?own:opposing,8000,equipmentContextResolved:true);
             check(d.Equip(0,enemy,0,out _)&&d.AttackValue(enemy,0)==1300,"FLIP setup: opposing equipment target");
             d.MonsterFaceDown[side,0]=d.DefensePosition[side,0]=true;
-            var removals=new List<DemoMonsterDestruction>();
+            var removals=new List<DuelMonsterDestruction>();
             d.MonsterDestroyed+=removals.Add;
             var gate=new Gate();var q=d.CreatePrimitiveActionQueue(gate);
             check(d.TryQueueChangePosition(0,out _),"FLIP summon admitted");
@@ -77,7 +77,7 @@ internal static class QueuedMonsterFlipTargetChecks
         {
             int enemy=1-side;
             var own=Slots(Monster(id));var opposing=Slots(Monster(24),Monster(25));
-            var d=DemoDuel.FromPartialObservation(side,[],side==0?own:opposing,side==1?own:opposing,8000);
+            var d=Duel.FromPartialObservation(side,[],side==0?own:opposing,side==1?own:opposing,8000);
             d.MonsterFaceDown[side,0]=d.DefensePosition[side,0]=true;
             var q=d.CreatePrimitiveActionQueue();d.TryQueueChangePosition(0,out _);Drain(q);
             var request=d.PendingFlipTarget!;
@@ -106,7 +106,7 @@ internal static class QueuedMonsterFlipTargetChecks
                 "CPU choice uses same queued answer and origin");
         }
 
-        var one=DemoDuel.FromPartialObservation(0,[],Slots(Monster(601)),Slots(Monster(24)),8000);
+        var one=Duel.FromPartialObservation(0,[],Slots(Monster(601)),Slots(Monster(24)),8000);
         one.MonsterFaceDown[0,0]=one.DefensePosition[0,0]=true;
         var oq=one.CreatePrimitiveActionQueue();one.TryQueueChangePosition(0,out _);Drain(oq);
         var op=one.PendingFlipTarget!;
@@ -117,7 +117,7 @@ internal static class QueuedMonsterFlipTargetChecks
         check(one.PendingFlipTarget is null&&one.HandFor(1).Single().Id==24&&one.Monsters[0,0] is not null,
             "One-target player answer completes through queue");
 
-        var replace=DemoDuel.FromPartialObservation(0,[],Slots(Monster(601)),Slots(Monster(24)),8000);
+        var replace=Duel.FromPartialObservation(0,[],Slots(Monster(601)),Slots(Monster(24)),8000);
         replace.MonsterFaceDown[0,0]=replace.DefensePosition[0,0]=true;
         var rq=replace.CreatePrimitiveActionQueue();replace.TryQueueChangePosition(0,out _);Drain(rq);
         var rp=replace.PendingFlipTarget!;
@@ -129,7 +129,7 @@ internal static class QueuedMonsterFlipTargetChecks
         check(replace.TryFinishQueuedMonsterFlipSelection(rp,out _),"Player can recover with zero targets");
         Drain(rq);
 
-        var zero=DemoDuel.FromPartialObservation(0,[],Slots(Monster(601)),Slots(Monster(24)),8000);
+        var zero=Duel.FromPartialObservation(0,[],Slots(Monster(601)),Slots(Monster(24)),8000);
         zero.MonsterFaceDown[0,0]=zero.DefensePosition[0,0]=true;
         var zq=zero.CreatePrimitiveActionQueue();zero.TryQueueChangePosition(0,out _);Drain(zq);
         check(zero.TryFinishQueuedMonsterFlipSelection(zero.PendingFlipTarget!,out _),"Penguin may select zero");
@@ -137,7 +137,7 @@ internal static class QueuedMonsterFlipTargetChecks
         check(zero.PendingFlipTarget is null&&zero.Monsters[0,0] is not null&&zero.Monsters[1,0] is not null,
             "Empty Penguin answer moves nothing");
 
-        var stale=DemoDuel.FromPartialObservation(0,[],Slots(Monster(540)),Slots(Monster(24)),8000);
+        var stale=Duel.FromPartialObservation(0,[],Slots(Monster(540)),Slots(Monster(24)),8000);
         stale.MonsterFaceDown[0,0]=stale.DefensePosition[0,0]=true;
         var sq=stale.CreatePrimitiveActionQueue();stale.TryQueueChangePosition(0,out _);Drain(sq);
         var ss=Capture(stale,0,0);var st=Capture(stale,1,0);
@@ -145,7 +145,7 @@ internal static class QueuedMonsterFlipTargetChecks
         check(!stale.TryQueueMonsterFlipAnswer(ss,[st],out _)&&stale.PendingFlipTarget is not null,
             "Same-ID replacement rejected before resolution");
 
-        var thunder=DemoDuel.FromPartialObservation(0,[],Slots(Monster(540)),Slots(Monster(461)),8000);
+        var thunder=Duel.FromPartialObservation(0,[],Slots(Monster(540)),Slots(Monster(461)),8000);
         thunder.MonsterFaceDown[0,0]=thunder.DefensePosition[0,0]=true;
         thunder.MonsterWasFlipped[1,0]=true;
         var tq=thunder.CreatePrimitiveActionQueue();thunder.TryQueueChangePosition(0,out _);Drain(tq);
@@ -155,7 +155,7 @@ internal static class QueuedMonsterFlipTargetChecks
         check(thunder.Life[1]==8000&&thunder.HandFor(1).Single().Id==461&&thunder.Graveyard(1).Count==0,
             "Bounce never triggers field-to-graveyard LP loss");
 
-        var search=DemoDuel.FromPartialObservation(0,[],Slots(Monster(500)),Slots(Monster(47)),8000,
+        var search=Duel.FromPartialObservation(0,[],Slots(Monster(500)),Slots(Monster(47)),8000,
             side1Deck:[Monster(24)]);
         search.MonsterFaceDown[0,0]=search.DefensePosition[0,0]=true;
         var g=new Gate();var fq=search.CreatePrimitiveActionQueue(g);
@@ -168,11 +168,11 @@ internal static class QueuedMonsterFlipTargetChecks
         g.Release=true;Drain(fq);
         check(search.PendingCardSelection is {Owner:1,EffectResourceId:47},"Sangan choice exposed after gate");
 
-        var battle=DemoDuel.FromPartialObservation(1,[],Slots(Monster(601,def:500)),
+        var battle=Duel.FromPartialObservation(1,[],Slots(Monster(601,def:500)),
             Slots(Monster(24,atk:2000)),8000);
         battle.MonsterFaceDown[0,0]=battle.DefensePosition[0,0]=true;
         check(battle.BeginBattle(out _)&&battle.Attack(0,0,out _)&&
-            battle.PendingFlipTarget is {Effect:DemoFlipEffect.ReturnUpToTwo}&&
+            battle.PendingFlipTarget is {Effect:DuelFlipEffect.ReturnUpToTwo}&&
             battle.IsMarkedForBattleDestruction(0,0),"Battle FLIP fixture");
         var bq=battle.CreatePrimitiveActionQueue();
         check(battle.QueuedMonsterFlipCandidates().All(c=>c.Target.Side!=0)&&
@@ -192,7 +192,7 @@ internal static class QueuedMonsterFlipTargetChecks
             int enemy = 1 - side;
             var own = Slots(bite, normal);
             var opposing = Slots(normal, normal);
-            var duel = DemoDuel.FromPartialObservation(side, [], side == 0 ? own : opposing,
+            var duel = Duel.FromPartialObservation(side, [], side == 0 ? own : opposing,
                 side == 1 ? own : opposing, 8000);
             duel.MonsterFaceDown[side, 0] = duel.DefensePosition[side, 0] = true;
             duel.MonsterFaceDown[enemy, 0] = duel.DefensePosition[enemy, 0] = true;
@@ -223,10 +223,10 @@ internal static class QueuedMonsterFlipTargetChecks
 
         foreach (bool targetsSelf in new[] { false, true })
         {
-            var duel = DemoDuel.FromPartialObservation(1, [], Slots(bite), Slots(Monster(24, atk: 1500)), 8000);
+            var duel = Duel.FromPartialObservation(1, [], Slots(bite), Slots(Monster(24, atk: 1500)), 8000);
             duel.MonsterFaceDown[0, 0] = duel.DefensePosition[0, 0] = true;
             var queue = duel.CreatePrimitiveActionQueue();
-            DemoMonsterDestruction? destroyed = null;
+            DuelMonsterDestruction? destroyed = null;
             duel.MonsterDestroyed += item => destroyed = item;
             check(duel.BeginBattle(out _) && duel.TryQueueTargetedAttack(0, 0, out _), "Battle Bite Shoes is admitted");
             Drain(queue);
@@ -242,7 +242,7 @@ internal static class QueuedMonsterFlipTargetChecks
                 "Bite Shoes position changes do not recalculate damage or undo marked destruction");
         }
 
-        var stale = DemoDuel.FromPartialObservation(0, [], Slots(bite), Slots(normal), 8000);
+        var stale = Duel.FromPartialObservation(0, [], Slots(bite), Slots(normal), 8000);
         stale.MonsterFaceDown[0, 0] = stale.DefensePosition[0, 0] = true;
         var staleQueue = stale.CreatePrimitiveActionQueue();
         check(stale.TryQueueChangePosition(0, out _), "Bite Shoes stale target fixture flips");

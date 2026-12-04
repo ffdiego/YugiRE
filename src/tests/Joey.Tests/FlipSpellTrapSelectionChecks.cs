@@ -20,8 +20,8 @@ internal static class FlipSpellTrapSelectionChecks
         var spellC = Spell(702, 1702);
         var field = Spell(332, 1703);
 
-        check(FlipEffectRules.Effect(kappa.Id) == DemoFlipEffect.DestroyTwoSetSpellTraps &&
-              FlipEffectRules.Effect(bird.Id) == DemoFlipEffect.ReturnTwoSpellTraps &&
+        check(FlipEffectRules.Effect(kappa.Id) == DuelFlipEffect.DestroyTwoSetSpellTraps &&
+              FlipEffectRules.Effect(bird.Id) == DuelFlipEffect.ReturnTwoSpellTraps &&
               FlipSpellTrapSelectionRules.IsEligible(585, trapA, true) &&
               !FlipSpellTrapSelectionRules.IsEligible(585, trapA, false) &&
               FlipSpellTrapSelectionRules.IsEligible(1521, trapA, false) &&
@@ -29,7 +29,7 @@ internal static class FlipSpellTrapSelectionChecks
               !FlipSpellTrapSelectionRules.IsEligible(900, trapA, true),
               "P085/P255: IDs dispatch to distinct operations and filters");
 
-        var k = DemoDuel.FromPartialObservation(0, [], Slots(kappa), Slots(), 8000);
+        var k = Duel.FromPartialObservation(0, [], Slots(kappa), Slots(), 8000);
         k.MonsterFaceDown[0, 0] = k.DefensePosition[0, 0] = true;
         k.Spells[0, 1] = trapA;
         k.SpellFaceDown[0, 1] = true;
@@ -60,7 +60,7 @@ internal static class FlipSpellTrapSelectionChecks
               k.Graveyard(1).SequenceEqual([trapB]),
               "Greenkappa: two Set targets are destroyed atomically; other cards survive");
 
-        var one = DemoDuel.FromPartialObservation(0, [], Slots(kappa), Slots(), 8000);
+        var one = Duel.FromPartialObservation(0, [], Slots(kappa), Slots(), 8000);
         one.MonsterFaceDown[0, 0] = one.DefensePosition[0, 0] = true;
         one.Spells[1, 0] = trapA;
         one.SpellFaceDown[1, 0] = true;
@@ -71,7 +71,7 @@ internal static class FlipSpellTrapSelectionChecks
               one.Graveyard(1).Count == 0,
               "Greenkappa: fewer than two Set S/T never destroys the solitary Set card");
 
-        var toggle = DemoDuel.FromPartialObservation(0, [], Slots(kappa), Slots(), 8000);
+        var toggle = Duel.FromPartialObservation(0, [], Slots(kappa), Slots(), 8000);
         toggle.MonsterFaceDown[0, 0] = toggle.DefensePosition[0, 0] = true;
         toggle.Spells[1, 0] = trapA;
         toggle.SpellFaceDown[1, 0] = true;
@@ -89,7 +89,7 @@ internal static class FlipSpellTrapSelectionChecks
               toggle.Graveyard(1).SequenceEqual([trapA]),
               "Greenkappa: duplicate toggles off and a set Field Spell is a valid target");
 
-        var b = DemoDuel.FromPartialObservation(0, [], Slots(bird), Slots(), 8000);
+        var b = Duel.FromPartialObservation(0, [], Slots(bird), Slots(), 8000);
         b.MonsterFaceDown[0, 0] = b.DefensePosition[0, 0] = true;
         b.Spells[0, 1] = trapA;
         b.SpellFaceDown[0, 1] = true;
@@ -106,7 +106,7 @@ internal static class FlipSpellTrapSelectionChecks
               b.Graveyard(0).Count == 0 && b.Graveyard(1).Count == 0,
               "Tornado Bird: Set and face-up S/T return to original owners, not Graveyard");
 
-        var oneBird = DemoDuel.FromPartialObservation(0, [], Slots(bird), Slots(), 8000);
+        var oneBird = Duel.FromPartialObservation(0, [], Slots(bird), Slots(), 8000);
         oneBird.MonsterFaceDown[0, 0] = oneBird.DefensePosition[0, 0] = true;
         oneBird.Spells[1, 1] = trapA;
         check(TurnFixture.ChangePosition(oneBird, 0, out _) &&
@@ -116,7 +116,7 @@ internal static class FlipSpellTrapSelectionChecks
 
         var warrior = Monster(400, 1810, type: 15);
         var sword = Spell(300, 1811);
-        var equipment = DemoDuel.FromPartialObservation(0, [sword],
+        var equipment = Duel.FromPartialObservation(0, [sword],
             Slots(bird, warrior), Slots(), 8000, equipmentContextResolved: true);
         equipment.MonsterFaceDown[0, 0] = equipment.DefensePosition[0, 0] = true;
         check(equipment.Equip(0, 0, 1, out _) && equipment.EquipmentCards.Count == 1 &&
@@ -135,7 +135,7 @@ internal static class FlipSpellTrapSelectionChecks
               equipment.FieldSpells[1] is null,
               "Tornado Bird: bounced equip detaches without going to Graveyard; Field Spell returns");
 
-        var stale = DemoDuel.FromPartialObservation(0, [], Slots(kappa), Slots(), 8000);
+        var stale = Duel.FromPartialObservation(0, [], Slots(kappa), Slots(), 8000);
         stale.MonsterFaceDown[0, 0] = stale.DefensePosition[0, 0] = true;
         stale.Spells[1, 0] = trapA; stale.SpellFaceDown[1, 0] = true;
         stale.Spells[1, 1] = trapB; stale.SpellFaceDown[1, 1] = true;
@@ -152,7 +152,7 @@ internal static class FlipSpellTrapSelectionChecks
               stale.SelectedFlipSpellTrapTargets.Count == 0,
               "Selection: replacement invalidates first target, no partial destruction");
 
-        var ai = DemoDuel.FromPartialObservation(0, [], Slots(bird), Slots(), 8000);
+        var ai = Duel.FromPartialObservation(0, [], Slots(bird), Slots(), 8000);
         ai.MonsterFaceDown[0, 0] = ai.DefensePosition[0, 0] = true;
         ai.Spells[0, 2] = trapA;
         ai.Spells[1, 3] = trapB;
@@ -168,7 +168,7 @@ internal static class FlipSpellTrapSelectionChecks
               "CPU: chooses exactly two S/T for Tornado Bird, including own when needed");
 
         var attacker = Monster(50, 1850, type: 1, atk: 2400);
-        var battle = DemoDuel.FromPartialObservation(1, [], Slots(kappa),
+        var battle = Duel.FromPartialObservation(1, [], Slots(kappa),
             Slots(attacker), 8000);
         battle.MonsterFaceDown[0, 0] = battle.DefensePosition[0, 0] = true;
         battle.Spells[1, 1] = trapA;
@@ -187,7 +187,7 @@ internal static class FlipSpellTrapSelectionChecks
               battle.PendingFlipSpellTrapTargets is null,
               "Greenkappa: combat reveal destroys two S/T before marking defender to Graveyard");
 
-        var external = DemoDuel.FromPartialObservation(0, [], Slots(bird), Slots(), 8000);
+        var external = Duel.FromPartialObservation(0, [], Slots(bird), Slots(), 8000);
         external.MonsterFaceDown[0, 0] = external.DefensePosition[0, 0] = true;
         external.Spells[0, 0] = trapA; external.Spells[0, 1] = trapB;
         check(external.RevealMonsterByEffect(0, 0, out _) &&

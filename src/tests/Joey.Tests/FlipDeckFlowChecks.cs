@@ -24,14 +24,14 @@ internal static class FlipDeckFlowChecks
         var trap = Trap(12);
         var next = Monster(202, 403);
 
-        check(FlipEffectRules.Effect(561) == DemoFlipEffect.MillOpponentDeck &&
-              FlipEffectRules.Effect(610) == DemoFlipEffect.DrawAndDiscardOpponentSpells &&
+        check(FlipEffectRules.Effect(561) == DuelFlipEffect.MillOpponentDeck &&
+              FlipEffectRules.Effect(610) == DuelFlipEffect.DrawAndDiscardOpponentSpells &&
               FlipEffectRules.Supports(561) && FlipEffectRules.Supports(610) &&
-              FlipEffectRules.Effect(674) == DemoFlipEffect.None &&
-              FlipEffectRules.Effect(18) == DemoFlipEffect.None,
+              FlipEffectRules.Effect(674) == DuelFlipEffect.None &&
+              FlipEffectRules.Effect(18) == DuelFlipEffect.None,
               "P082/P088: dispatch original resource IDs, not internal card indexes");
 
-        var summon = DemoDuel.FromPartialObservation(0, [worm], Slots(), Slots(), 8000,
+        var summon = Duel.FromPartialObservation(0, [worm], Slots(), Slots(), 8000,
             side0Deck: [monsterB], side1Deck: [monsterA, spellA, trap, monsterB, spellB, next]);
         check(TurnFixture.SetFromHand(summon, 0, out _) && summon.MonsterFaceDown[0, 0] &&
               summon.LastDeckFlow is null,
@@ -50,7 +50,7 @@ internal static class FlipDeckFlowChecks
               summon.Life.SequenceEqual([8000, 8000]) && !TurnFixture.ChangePosition(summon, 0, out _),
               "Needle Worm: FLIP summon mills five ordered cards, not draws; no hand/LP change");
 
-        var shortDeck = DemoDuel.FromPartialObservation(1, [], Slots(worm),
+        var shortDeck = Duel.FromPartialObservation(1, [], Slots(worm),
             Slots(attacker), 8000, side0Deck: [next], side1Deck: [monsterA, spellA]);
         shortDeck.MonsterFaceDown[0, 0] = shortDeck.DefensePosition[0, 0] = true;
         check(shortDeck.BeginBattle(out _) && shortDeck.Attack(0, 0, out _) &&
@@ -67,7 +67,7 @@ internal static class FlipDeckFlowChecks
               shortDeck.Draw(out _) && shortDeck.Winner == 0 && shortDeck.GameOver,
               "Needle Worm: after milling to zero, mandatory later draw causes deck-out");
 
-        var reveal = DemoDuel.FromPartialObservation(0, [], Slots(worm), Slots(), 8000,
+        var reveal = Duel.FromPartialObservation(0, [], Slots(worm), Slots(), 8000,
             side1Deck: [monsterA, spellA, trap]);
         reveal.MonsterFaceDown[0, 0] = true;
         check(reveal.RevealMonsterByEffect(0, 0, out _) &&
@@ -77,7 +77,7 @@ internal static class FlipDeckFlowChecks
               reveal.Graveyard(1).Count == 3,
               "Needle Worm: external reveal mills only once and cannot retrigger face-up monster");
 
-        var hiro = DemoDuel.FromPartialObservation(1, [spellA, monsterB],
+        var hiro = Duel.FromPartialObservation(1, [spellA, monsterB],
             Slots(scout), Slots(attacker), 8000,
             side1Deck: [spellA, trap, spellB, next]);
         hiro.MonsterFaceDown[0, 0] = hiro.DefensePosition[0, 0] = true;
@@ -94,7 +94,7 @@ internal static class FlipDeckFlowChecks
               hiro.Life.SequenceEqual([8000, 8000]),
               "Hiro's Shadow Scout: enemy draws 3, discards only newly drawn Spells, preserves existing identical Spell");
 
-        var noSpells = DemoDuel.FromPartialObservation(0, [], Slots(), Slots(scout), 8000,
+        var noSpells = Duel.FromPartialObservation(0, [], Slots(), Slots(scout), 8000,
             side0Deck: [monsterA, trap, monsterB, next]);
         noSpells.MonsterFaceDown[1, 0] = true;
         check(noSpells.RevealMonsterByEffect(1, 0, out _) &&
@@ -106,7 +106,7 @@ internal static class FlipDeckFlowChecks
               !noSpells.RevealMonsterByEffect(1, 0, out _),
               "Hiro's Shadow Scout: non-Spells stay in affected player's hand, works in opposite direction");
 
-        var lowDeck = DemoDuel.FromPartialObservation(1, [monsterB],
+        var lowDeck = Duel.FromPartialObservation(1, [monsterB],
             Slots(scout), Slots(attacker), 8000, side1Deck: [spellA, trap]);
         lowDeck.MonsterFaceDown[0, 0] = lowDeck.DefensePosition[0, 0] = true;
         check(lowDeck.BeginBattle(out _) && lowDeck.Attack(0, 0, out _) &&
@@ -120,7 +120,7 @@ internal static class FlipDeckFlowChecks
               !lowDeck.Draw(out _) && !lowDeck.EndTurn(out _),
               "Hiro's Shadow Scout: insufficient forced draw loses for drawer (explicit sandbox policy)");
 
-        var emptyHiro = DemoDuel.FromPartialObservation(0, [],
+        var emptyHiro = Duel.FromPartialObservation(0, [],
             Slots(), Slots(scout), 8000);
         emptyHiro.MonsterFaceDown[1, 0] = true;
         check(emptyHiro.RevealMonsterByEffect(1, 0, out _) &&
@@ -132,7 +132,7 @@ internal static class FlipDeckFlowChecks
         // Regression: moved cards become part of each owner's physical GY and
         // remain eligible to existing graveyard-recovery effects.
         var faith = Monster(427, 471);
-        var composition = DemoDuel.FromPartialObservation(0, [faith], Slots(),
+        var composition = Duel.FromPartialObservation(0, [faith], Slots(),
             Slots(scout), 8000, side0Deck: [spellA, monsterA, trap]);
         composition.MonsterFaceDown[1, 0] = true;
         check(composition.RevealMonsterByEffect(1, 0, out _) &&

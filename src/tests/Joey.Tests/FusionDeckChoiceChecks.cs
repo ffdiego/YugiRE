@@ -12,7 +12,7 @@ internal static class FusionDeckChoiceChecks
     {
         // 812 is a Fusion Monster of the sample deck.ydc; category 2 = Fusion in the property bits 18-19.
         var fusion = new Card(651, 812, "Fusion Monster", "", (1u << 20) | (2u << 18) | (4u << 25) | (250u << 9));
-        var duel = DemoDuel.FromPartialObservation(0, [], Slots(Monster(419)), Slots(), 8000,
+        var duel = Duel.FromPartialObservation(0, [], Slots(Monster(419)), Slots(), 8000,
             side0Deck: [Monster(30)], side1Deck: [Monster(32)], side0FusionDeck: [fusion]);
         bool started = duel.TryQueueMonsterEffect(0, out string why, ActionOrigin.Test);
         for (int tick = 0; tick < 200 && duel.Actions.IsBusy; tick++) duel.Actions.Tick();
@@ -26,7 +26,7 @@ internal static class FusionDeckChoiceChecks
             $"Fusion Deck choice: Cyber-Stein pays 5000 Life Points and Special Summons the picked Fusion Monster ({why})");
 
         // Summoner of Illusions (1512): the FLIP offers another monster, summons a Fusion Monster, which dies in the End Phase.
-        var flip = DemoDuel.FromPartialObservation(0, [], Slots(Monster(1512), Monster(24)), Slots(), 8000,
+        var flip = Duel.FromPartialObservation(0, [], Slots(Monster(1512), Monster(24)), Slots(), 8000,
             side0Deck: [Monster(30), Monster(30)], side1Deck: [Monster(32), Monster(32)], side0FusionDeck: [fusion]);
         flip.MonsterFaceDown[0, 0] = true; flip.DefensePosition[0, 0] = true;
         bool flipped = TurnFixture.ChangePosition(flip, 0, out _);

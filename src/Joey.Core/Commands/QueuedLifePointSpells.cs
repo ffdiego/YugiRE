@@ -1,6 +1,6 @@
 namespace Joey.Core;
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     /// <summary>Opt-in queue admission for fixed LP spells.
     /// Source identity and legality are rechecked at execution.</summary>
@@ -23,7 +23,7 @@ public sealed partial class DemoDuel
     private bool CanResolveQueuedLifePointSpell(CardTarget source, out LifePointSpellChange change)
     {
         change = default;
-        if (ActivePlayer != source.Side || Phase != DemoPhase.Main ||
+        if (ActivePlayer != source.Side || Phase != DuelPhase.Main ||
             !TryResolveCardTarget(source, out int index, out var card) || !LifePointSpellRules.SupportsQueued(card) ||
             card.ClassCode == 21 && !CanActivateOwnMainTrap(source, index) ||
             ResolveQueuedLifePoints(card.Id, source.Side) is not { } plan ||

@@ -23,7 +23,7 @@ internal static class QueuedInsectBarrierChecks
             int enemy = 1 - owner;
             var ownField = Slots(Insect);
             var enemyField = Slots(Insect, Warrior);
-            var duel = DemoDuel.FromPartialObservation(owner, [Barrier], owner == 0 ? ownField : enemyField,
+            var duel = Duel.FromPartialObservation(owner, [Barrier], owner == 0 ? ownField : enemyField,
                 owner == 1 ? ownField : enemyField, 8000,
                 side0Deck: enemy == 0 ? [Typhoon] : [], side1Deck: enemy == 1 ? [Typhoon] : []);
             duel.DefensePosition[owner, 0] = true;
@@ -77,7 +77,7 @@ internal static class QueuedInsectBarrierChecks
 
         foreach (bool activate in new[] { false, true })
         {
-            var direct = DemoDuel.FromPartialObservation(0, [Barrier], Slots(), Slots(Insect), 8000);
+            var direct = Duel.FromPartialObservation(0, [Barrier], Slots(), Slots(Insect), 8000);
             var queue = direct.CreatePrimitiveActionQueue();
             check(activate ? direct.TryQueueActivation(0, false, out _) : direct.TryQueueSpellTrapSet(0, out _),
                 "Direct attack fixture places Insect Barrier");
@@ -91,7 +91,7 @@ internal static class QueuedInsectBarrierChecks
             check(direct.Life[0] == (activate ? 8000 : 6200), "Only legal direct attack changes LP");
         }
 
-        var cpuDuel = DemoDuel.FromPartialObservation(1, [Barrier], Slots(Insect), Slots(Insect), 8000,
+        var cpuDuel = Duel.FromPartialObservation(1, [Barrier], Slots(Insect), Slots(Insect), 8000,
             side1Deck: [Warrior]);
         var cpuQueue = cpuDuel.CreatePrimitiveActionQueue();
         var cpu = new CpuDuelController(1);

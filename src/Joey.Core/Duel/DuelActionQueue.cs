@@ -1,12 +1,12 @@
 using Joey.Cards;
 namespace Joey.Core;
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     private readonly ActionQueue primitiveActionQueue;
     public event Action<LabCoinResult>? LabCoinResultReported;
     public event Action<LabDiceResult>? LabDiceResultReported;
-    public event Action<DemoBanishment>? CardBanished;
+    public event Action<DuelBanishment>? CardBanished;
     internal bool ActionQueueBusy => primitiveActionQueue.IsBusy;
 
     /// <summary>One queue, owned by the duel from construction.
@@ -81,7 +81,7 @@ public sealed partial class DemoDuel
     {
         spell = null!;
         targets = [];
-        if (ActivePlayer != source.Side || Phase != DemoPhase.Main ||
+        if (ActivePlayer != source.Side || Phase != DuelPhase.Main ||
             !TryResolveCardTarget(source, out int index, out spell) || spell.ClassCode != 22 ||
             !MonsterWipeRules.SupportsLegacyPilot(spell.Id))
             return false;
@@ -119,7 +119,7 @@ public sealed partial class DemoDuel
     public bool CanQueueFixedSpellActivation(DuelZone sourceZone, int index)
     {
         if (primitiveActionQueue is not { IsBusy: false } || ActionsBlocked ||
-            PendingEndDiscards != 0 || Phase != DemoPhase.Main ||
+            PendingEndDiscards != 0 || Phase != DuelPhase.Main ||
             sourceZone is not (DuelZone.Hand or DuelZone.SpellTrap or DuelZone.FieldSpell) ||
             !TryCaptureCardTarget(ActivePlayer, sourceZone, index, out var source) ||
             !TryResolveCardTarget(source, out _, out var card) || !SupportsQueuedFixedSpell(card))
@@ -144,7 +144,7 @@ public sealed partial class DemoDuel
         ActionOrigin origin = ActionOrigin.Player)
     {
         message = "Choose a legal, migrated spell activation.";
-        if (primitiveActionQueue is not { IsBusy: false } || ActionsBlocked || Phase != DemoPhase.Main || SpellTrapsLocked)
+        if (primitiveActionQueue is not { IsBusy: false } || ActionsBlocked || Phase != DuelPhase.Main || SpellTrapsLocked)
             return false;
         DuelZone zone = fromSet ? DuelZone.SpellTrap : DuelZone.Hand;
         if (!TryCaptureCardTarget(ActivePlayer, zone, index, out var source) ||
@@ -266,7 +266,7 @@ public sealed partial class DemoDuel
     private bool CanQueueMonsterRemoval(int player, int slot) =>
         TryPlanRemovalLinks(player, slot, out _);
 
-    private sealed partial class PrimitiveActionExecutor(DemoDuel duel) : IDuelCommandExecutor
+    private sealed partial class PrimitiveActionExecutor(Duel duel) : IDuelCommandExecutor
     {
         private sealed class Wipe(int caster, ushort resourceId, CardTarget source, IEnumerable<CardTarget> targets, bool monsterWipe = true)
         {
@@ -756,7 +756,7 @@ public sealed partial class DemoDuel
                 case DestroyCommand destroy when destroy.Target.Zone is DuelZone.SpellTrap or DuelZone.FieldSpell:
                     return DestroyQueuedSpellTrap(destroy.Target, destroy.Cause, destroy.Banish);
                 default:
-                    return new(CommandOutcome.Rejected, "Command not migrated to DemoDuel.");
+                    return new(CommandOutcome.Rejected, "Command not migrated to Duel.");
             }
         }
 
@@ -1165,7 +1165,7 @@ public sealed partial class DemoDuel
                 .OfType<CardTarget>().ToArray();
 
         private bool CanPlaceSpecial(PrepareNormalPlacementCommand prepare, Card card) =>
-            duel.ActivePlayer == prepare.Side && duel.Phase == DemoPhase.Main && !prepare.FaceDown &&
+            duel.ActivePlayer == prepare.Side && duel.Phase == DuelPhase.Main && !prepare.FaceDown &&
             duel.HandSpecialSummonAllowed(prepare.Side, card);
 
         // The Special Summon that ends a reserved hand placement with paid Tributes (Toons).
@@ -1174,7 +1174,7 @@ public sealed partial class DemoDuel
             !summon.FaceDownDefense && summon.FaceUpDefense == special.Defense && paidTributes.SetEquals(Tributes(special));
 
         private bool CanPlace(int side, Card card, bool faceDown = false) =>
-            duel.ActivePlayer == side && duel.Phase == DemoPhase.Main && !duel.summoned && !duel.SummonsLocked(side, null, faceDown) &&
+            duel.ActivePlayer == side && duel.Phase == DuelPhase.Main && !duel.summoned && !duel.SummonsLocked(side, null, faceDown) &&
             card.IsMonster && !NormalSummonRules.RequiresSpecialSummon(card);
 
         private CommandResult PreparePlacement(PrepareNormalPlacementCommand prepare, IActionCommandSink followups)
@@ -1262,7 +1262,7 @@ public sealed partial class DemoDuel
             // Direct, unprepared commands may only place level 1–4 monsters.
             // A response/choice is opened on a later pass, after the summon gate.
             var observation = new PlacementObservation(source, card.Id, index, DuelZone.Monster,
-                slot, faceDown, faceDown, paidTributes.Count, TributeWaived: DemoDuel.NormalTributes(card) > 0 && paidTributes.Count == 0);
+                slot, faceDown, faceDown, paidTributes.Count, TributeWaived: Duel.NormalTributes(card) > 0 && paidTributes.Count == 0);
             duel.CommitNormalPlacement(index, source.Side, slot, faceDown);
             // A summon that waived its Tribute is an inherent Special Summon: the turn's Normal Summon stays available (relinquished 598-618).
             if (observation.TributeWaived) duel.summoned = false;
@@ -1294,7 +1294,7 @@ public sealed partial class DemoDuel
         {
             if (!duel.TryResolveCardTarget(set.Source, out int index, out var card))
                 return new(CommandOutcome.Skipped, "Hand occurrence gone.");
-            if (!set.ByCardEffect && (duel.ActivePlayer != set.Side || duel.Phase != DemoPhase.Main) ||
+            if (!set.ByCardEffect && (duel.ActivePlayer != set.Side || duel.Phase != DuelPhase.Main) ||
                 card.ClassCode is not (21 or 22 or 23) || DestinyBoardRules.IsMessage(card.Id))
                 return new(CommandOutcome.Rejected, "Illegal Spell/Trap Set.");
             bool field = FieldSpellRules.Supports(card.Id);
@@ -1322,7 +1322,7 @@ public sealed partial class DemoDuel
             if (!duel.TryResolveCardTarget(target, out int slot, out var card))
                 return new(CommandOutcome.Skipped, "Monster occurrence gone.");
             int side = target.Side;
-            if (side != duel.ActivePlayer || duel.Phase != DemoPhase.Main || duel.IsManualPositionLocked(side, slot, card) ||
+            if (side != duel.ActivePlayer || duel.Phase != DuelPhase.Main || duel.IsManualPositionLocked(side, slot, card) ||
                 duel.MonsterFaceDown[side, slot] != flip ||
                 (!flip && defense != !duel.DefensePosition[side, slot]))
                 return new(CommandOutcome.Rejected, "Illegal position change.");
@@ -1337,7 +1337,7 @@ public sealed partial class DemoDuel
             if (!duel.TryResolveCardTarget(position.Target, out int slot, out var card))
                 return new(CommandOutcome.Skipped, "Position occurrence gone.");
             int side = position.Side;
-            var change = new DemoMonsterPositionChange(side, slot, card, position.WasFaceDown,
+            var change = new DuelMonsterPositionChange(side, slot, card, position.WasFaceDown,
                 position.WasInDefense, duel.MonsterFaceDown[side, slot], duel.DefensePosition[side, slot]);
             if (!change.FlipSummoned || duel.FlipEffectsNegated || CardRegistry.For(card.Id) is not FlipMonster flipper)
             {
@@ -1358,7 +1358,7 @@ public sealed partial class DemoDuel
             bool hasStep = steps.MoveNext();
             if (hasStep && steps.Current.AtActivation)
             {
-                var declaration = new DemoDuel.ActivationSteps(steps);
+                var declaration = new Duel.ActivationSteps(steps);
                 var held = duel.HoldRaisedEvents();
                 followups.ScheduleContinuation(_ => duel.RunSteps(card, declaration, () =>
                 {
@@ -1368,7 +1368,7 @@ public sealed partial class DemoDuel
                 return new(CommandOutcome.Applied, flipMessage);
             }
             // The first step was read and is not a declaration: put it back.
-            if (hasStep) steps = DemoDuel.PrependStep(steps.Current, steps);
+            if (hasStep) steps = Duel.PrependStep(steps.Current, steps);
             duel.OfferRaisedEvents(followups);
             followups.ScheduleContinuation(next => ResolveEffect());
             return new(CommandOutcome.Applied, flipMessage);
@@ -1617,7 +1617,7 @@ public sealed partial class DemoDuel
             var moving = zones.Select(z => (Card: duel.Monsters[side, z]!, Defense: duel.DefensePosition[side, z],
                 Flipped: duel.MonsterWasFlipped[side, z], Turn: duel.MonsterSummonTurn[side, z],
                 Changed: duel.changedPosition[side, z], Attacks: duel.attackDeclarations[side, z])).ToArray();
-            DemoDuel.ShuffleLikeNative(moving, duel.NextShuffleSeed());
+            Duel.ShuffleLikeNative(moving, duel.NextShuffleSeed());
             for (int i = 0; i < zones.Length; i++)
             {
                 int z = zones[i];
@@ -1635,7 +1635,7 @@ public sealed partial class DemoDuel
         private CommandResult ShuffleHand(int side)
         {
             Card[] cards = duel.hands[side].ToArray();
-            DemoDuel.ShuffleLikeNative(cards, duel.NextShuffleSeed());
+            Duel.ShuffleLikeNative(cards, duel.NextShuffleSeed());
             duel.hands[side].Clear();
             duel.hands[side].AddRange(cards);
             duel.HandShuffled?.Invoke(side);
@@ -1645,7 +1645,7 @@ public sealed partial class DemoDuel
         private CommandResult ShuffleDeck(int side)
         {
             Card[] cards = duel.decks[side].ToArray();
-            DemoDuel.ShuffleLikeNative(cards, duel.NextShuffleSeed());
+            Duel.ShuffleLikeNative(cards, duel.NextShuffleSeed());
             duel.decks[side].Clear();
             foreach (var card in cards) duel.decks[side].Enqueue(card);
             duel.DeckShuffled?.Invoke(side);
@@ -1730,7 +1730,7 @@ public sealed partial class DemoDuel
 
         private CommandResult ReturnMonsterControl(ReturnMonsterControlCommand command, IActionCommandSink followups)
         {
-            if (!duel.queuedEndTurn || duel.Phase != DemoPhase.End ||
+            if (!duel.queuedEndTurn || duel.Phase != DuelPhase.End ||
                 command.Side != duel.ActivePlayer || command.ExpectedTurn != duel.Turn ||
                 !duel.TryResolveCardTarget(command.Source, out _, out var card) ||
                 duel.Modifier<ControlReturnModifier>(card) is not { } pending ||
@@ -1748,7 +1748,7 @@ public sealed partial class DemoDuel
 
         private CommandResult EndPhaseDestroy(EndPhaseDestroyCommand command, IActionCommandSink followups)
         {
-            if (!duel.queuedEndTurn || duel.Phase != DemoPhase.End ||
+            if (!duel.queuedEndTurn || duel.Phase != DuelPhase.End ||
                 command.Side != duel.ActivePlayer || command.ExpectedTurn != duel.Turn ||
                 !duel.TryResolveCardTarget(command.Target, out _, out var card) ||
                 duel.Modifier<EndPhaseDestructionModifier>(card) is not { } due || due.Turn != command.ExpectedTurn)

@@ -11,7 +11,7 @@ internal static class LiveDisabledChainChecks
         foreach(int side in new[]{0,1})
         {
             Card?[] monsters=[jinzo,null,null,null,null];
-            var d=DemoDuel.FromPartialObservation(side,[],side==0?monsters:new Card?[5],
+            var d=Duel.FromPartialObservation(side,[],side==0?monsters:new Card?[5],
                 side==1?monsters:new Card?[5],8000);
             var session=new DuelConsoleSession(d,cards:[jinzo,trap,spell]);
             void Spawn(ushort id,int p,int z)

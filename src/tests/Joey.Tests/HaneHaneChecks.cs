@@ -18,19 +18,19 @@ internal static class HaneHaneChecks
         Card enemy = Monster(111, 300, 1300, 1000, "Attacker");
         Card weaker = Monster(112, 301, 400, 200, "Weaker");
 
-        check(FlipEffectRules.Effect(540) == DemoFlipEffect.ReturnOne &&
+        check(FlipEffectRules.Effect(540) == DuelFlipEffect.ReturnOne &&
               FlipEffectRules.Supports(540) &&
-              FlipEffectRules.Effect(1163) == DemoFlipEffect.ShuffleAndExcavate &&
-              FlipEffectRules.Effect(601) == DemoFlipEffect.ReturnUpToTwo,
+              FlipEffectRules.Effect(1163) == DuelFlipEffect.ShuffleAndExcavate &&
+              FlipEffectRules.Effect(601) == DuelFlipEffect.ReturnUpToTwo,
               "Hane-Hane: exact resource ID 540 has mandatory single return, not Penguin or Morphing Jar #2");
 
-        var self = DemoDuel.FromPartialObservation(0, [hane], Slots(), Slots(), 8000);
+        var self = Duel.FromPartialObservation(0, [hane], Slots(), Slots(), 8000);
         check(TurnFixture.SetFromHand(self, 0, out _) && self.MonsterFaceDown[0, 0] &&
               !TurnFixture.ChangePosition(self, 0, out _),
               "Hane-Hane: a newly set monster cannot Flip Summon on its summon turn");
         self.NextTurn(); self.NextTurn();
         check(TurnFixture.ChangePosition(self, 0, out string prompt) &&
-              self.PendingFlipTarget is { Effect: DemoFlipEffect.ReturnOne, Owner: 0 } &&
+              self.PendingFlipTarget is { Effect: DuelFlipEffect.ReturnOne, Owner: 0 } &&
               prompt.Contains("exactly one", StringComparison.OrdinalIgnoreCase) &&
               self.SelectedFlipTargets.Count == 0 && self.Monsters[0, 0] == hane,
               "Hane-Hane: Flip Summon pauses for exactly one legal target");
@@ -46,7 +46,7 @@ internal static class HaneHaneChecks
               !self.FinishFlipTargets(out _) && !self.ResolveFlipTarget(0, 0, out _),
               "Hane-Hane: after Flip Summon, itself may be the single monster returned");
 
-        var other = DemoDuel.FromPartialObservation(0, [hane], Slots(), Slots(enemy), 8000);
+        var other = Duel.FromPartialObservation(0, [hane], Slots(), Slots(enemy), 8000);
         TurnFixture.SetFromHand(other, 0, out _); other.NextTurn(); other.NextTurn();
         check(TurnFixture.ChangePosition(other, 0, out _) && other.ResolveFlipTarget(1, 0, out _) &&
               other.HandFor(1).Single() == enemy &&
@@ -55,12 +55,12 @@ internal static class HaneHaneChecks
               other.SelectedFlipTargets.Count == 0,
               "Hane-Hane: selecting the opposing monster returns it to its owner's hand");
 
-        var dying = DemoDuel.FromPartialObservation(1, [],
+        var dying = Duel.FromPartialObservation(1, [],
             Slots(hane), Slots(enemy), 8000);
         dying.MonsterFaceDown[0, 0] = dying.DefensePosition[0, 0] = true;
         check(dying.BeginBattle(out _) && dying.Attack(0, 0, out _) &&
               dying.IsMarkedForBattleDestruction(0, 0) &&
-              dying.PendingFlipTarget is { Effect: DemoFlipEffect.ReturnOne } &&
+              dying.PendingFlipTarget is { Effect: DuelFlipEffect.ReturnOne } &&
               !dying.ResolveFlipTarget(0, 0, out string rejection) &&
               rejection.Contains("battle-destroyed", StringComparison.OrdinalIgnoreCase) &&
               dying.Monsters[0, 0] == hane,
@@ -74,7 +74,7 @@ internal static class HaneHaneChecks
               dying.Life.SequenceEqual([8000, 8000]),
               "Hane-Hane: can bounce surviving attacker then be sent to graveyard by battle");
 
-        var survived = DemoDuel.FromPartialObservation(1, [],
+        var survived = Duel.FromPartialObservation(1, [],
             Slots(hane), Slots(weaker), 8000);
         survived.MonsterFaceDown[0, 0] = survived.DefensePosition[0, 0] = true;
         check(survived.BeginBattle(out _) && survived.Attack(0, 0, out _) &&
@@ -87,7 +87,7 @@ internal static class HaneHaneChecks
               survived.Life[1] == 7900,
               "Hane-Hane: surviving battle permits self-return after battle damage");
 
-        var doubleDestruction = DemoDuel.FromPartialObservation(1, [],
+        var doubleDestruction = Duel.FromPartialObservation(1, [],
             Slots(Monster(540, 724, 1300, 1000, "Hane-Hane")),
             Slots(enemy), 8000);
         doubleDestruction.MonsterFaceDown[0, 0] = true;
@@ -103,10 +103,10 @@ internal static class HaneHaneChecks
               doubleDestruction.Graveyard(1).Count == 1,
               "Hane-Hane: no eligible targets cannot leave a deadlocked pending FLIP");
 
-        var byEffect = DemoDuel.FromPartialObservation(0, [], Slots(hane), Slots(), 8000);
+        var byEffect = Duel.FromPartialObservation(0, [], Slots(hane), Slots(), 8000);
         byEffect.MonsterFaceDown[0, 0] = byEffect.DefensePosition[0, 0] = true;
         check(byEffect.RevealMonsterByEffect(0, 0, out _) &&
-              byEffect.PendingFlipTarget is { Effect: DemoFlipEffect.ReturnOne } &&
+              byEffect.PendingFlipTarget is { Effect: DuelFlipEffect.ReturnOne } &&
               !byEffect.MonsterFaceDown[0, 0] &&
               byEffect.DefensePosition[0, 0] &&
               byEffect.ResolveFlipTarget(0, 0, out _) &&

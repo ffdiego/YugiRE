@@ -1,7 +1,7 @@
 using Joey.Cards;
 namespace Joey.Core;
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     /// <summary>Admit an attack against a field slot or -1 for a direct attack.
     /// Both pilots preserve their individual eligibility and revalidation.</summary>
@@ -53,7 +53,7 @@ public sealed partial class DemoDuel
         unsupported=false;
         if (!TryResolveCardTarget(source,out slot,out card)) return false;
         int side=source.Side;
-        if (source.Zone!=DuelZone.Monster || side!=ActivePlayer || Phase!=DemoPhase.Battle ||
+        if (source.Zone!=DuelZone.Monster || side!=ActivePlayer || Phase!=DuelPhase.Battle ||
             GameOver || !AllowsQueuedAttackUse(side, slot, card, declared) ||
             MonsterFaceDown[side,slot] || DefensePosition[side,slot] ||
             !card.IsMonster || AttackRestrictedByContinuousSpells(side, card) || CannotAttack(card) ||

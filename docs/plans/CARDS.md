@@ -360,7 +360,7 @@ seguem as políticas do sandbox e aguardam comparação dinâmica.
 
 <a id="c04"></a>
 
-Expandir `EquipmentRules`/`DemoDuel` por famílias de filtros e bônus, além dos três recursos modelados (Legendary Sword, Beast Fangs, Sword of Dark Destruction). O perfil `P025` tem 41 callbacks catalogados; **não assumir** que os 41 tenham a mesma regra. Fatia de 18 IDs dos packs com bônus fixos implementada no fluxo de mão existente; ver [contrato C04](../../docs/cards/c04-fixed-equipment.md). Testes C# aprovados. Set e fila: fatia C04.2 com EquipCommand, 21 IDs fixos e 3 dinâmicos no sandbox opt-in, sem novo caminho legado. C04.4: 21 fixos Done no escopo sandbox após CI de ciclo completo mão/Set, ambos lados e quatro saídas; seleção por ocorrência. C04.5: três dinâmicos Done no escopo sandbox após CI, composição e ciclo de vida; [contrato](../../docs/cards/c04-dynamic-equipment-lifecycle.md). [Ciclo fixo](../../docs/cards/c04-fixed-equipment-lifecycle.md). UI/CPU, supressões e demais efeitos continuam pendentes. Ver [contrato](../../docs/cards/c04-queued-dynamic-equipment.md). Stim-Pack/Germ Infection: aritmética estática fechada, produtor de avanço temporal não localizado; depende de A07. [Evidência e limites](../../docs/cards/c04-timed-equipment.md).
+Expandir `EquipmentRules`/`Duel` por famílias de filtros e bônus, além dos três recursos modelados (Legendary Sword, Beast Fangs, Sword of Dark Destruction). O perfil `P025` tem 41 callbacks catalogados; **não assumir** que os 41 tenham a mesma regra. Fatia de 18 IDs dos packs com bônus fixos implementada no fluxo de mão existente; ver [contrato C04](../../docs/cards/c04-fixed-equipment.md). Testes C# aprovados. Set e fila: fatia C04.2 com EquipCommand, 21 IDs fixos e 3 dinâmicos no sandbox opt-in, sem novo caminho legado. C04.4: 21 fixos Done no escopo sandbox após CI de ciclo completo mão/Set, ambos lados e quatro saídas; seleção por ocorrência. C04.5: três dinâmicos Done no escopo sandbox após CI, composição e ciclo de vida; [contrato](../../docs/cards/c04-dynamic-equipment-lifecycle.md). [Ciclo fixo](../../docs/cards/c04-fixed-equipment-lifecycle.md). UI/CPU, supressões e demais efeitos continuam pendentes. Ver [contrato](../../docs/cards/c04-queued-dynamic-equipment.md). Stim-Pack/Germ Infection: aritmética estática fechada, produtor de avanço temporal não localizado; depende de A07. [Evidência e limites](../../docs/cards/c04-timed-equipment.md).
 
 ### C04.6 — Equipamentos de dano perfurante
 
@@ -777,11 +777,11 @@ de ação.
   equipamento. Dragonic Attack entra como Parcial (+500/+500 só Warrior): falta o tipo "tratado como Dragon".
   Imperial Order, The Emperor's Holiday (regras de campo `NegateSpellEffects`/`NegateEquipEffects`, `CardEffectsNegated`) Infinite Dismissal, Copycat e Last Will e Return of the Doomed (Magias Normais que ficam no campo no turno), Skull Invitation e Banisher of the Light (evento `CardSentToGraveyard`, `SendToOwnerGraveyard`, regra `BanishInsteadOfGraveyard`); Type Zero Magic Crusher, Magic Thorn e Forced Requisition (flags `Discarded`/`ByHandLimit` no evento).
 - Causa nos eventos de cemitério (02/12/2026): `DuelCommand.EffectOfSide` é carimbado por `RunSteps` com o lado
-  que controla a carta do efeito; `DemoDuel.currentEffectSide` vale durante a execução do comando e vai para
+  que controla a carta do efeito; `Duel.currentEffectSide` vale durante a execução do comando e vai para
   `DuelEventView.EffectOfSide`. Fairy Guardian (`OnlySentByOpponentEffectThisTurn`, `SpellsSentByOpponentEffectThisTurn`)
   e Magic Thorn (descarte por efeito) usam. Caminhos fora de `RunSteps` não carimbam.
 - Shift (02/12/2026): passo `RedirectAttack` (comando `RedirectAttackCommand` na janela de resposta de ataque;
-  `DemoDuel.attackRedirect` troca o defensor antes do `ContinueAttackCommand`) e `AttackResponseTrap.RespondsToAttack`
+  `Duel.attackRedirect` troca o defensor antes do `ContinueAttackCommand`) e `AttackResponseTrap.RespondsToAttack`
   como condição. Magic-Arm Shield (o atacante ataca um monstro do próprio lado) fica pendente: o planejamento
   de batalha supõe defensor no lado oposto (`TargetedBattleStats`, `TryPlanTargetedAttack`, dano e remoção).
 - Chosen One (02/12/2026): passo `PickAtRandom` (sorteio do motor, `effectRandom`) no lugar da escolha aleatória
@@ -857,7 +857,7 @@ fusões; migram para classes em A10.
 
 ### C12 — Descarte obrigatório somente por comando (28/11/2026)
 
-Removido `DemoDuel.DiscardForEndTurn`, que movimentava cartas, emitia
+Removido `Duel.DiscardForEndTurn`, que movimentava cartas, emitia
 evento e avançava o turno imediatamente. O único resolvedor de descarte
 obrigatório passa a ser `EndTurnDiscardCommand` no executor tipado,
 seguido pela resolução de End Phase/avanço e pelos gates existentes.
@@ -881,7 +881,7 @@ trace/reconfigurar gate. C12 segue parcial.
 
 ### C12 — Compra de turno e Standby por uma única fila (28/11/2026)
 
-Removidos do Core `DemoDuel.Draw` e `ResolvePostDrawStandbyEffects`.
+Removidos do Core `Duel.Draw` e `ResolvePostDrawStandbyEffects`.
 `TakeTurnDraw` continua como primitivo privado do executor de
 `TurnDrawCommand`; a oportunidade de Standby subsequente é composta
 por `ResolveStandbyRevivalCommand`, invocação especial, continuação
@@ -907,7 +907,7 @@ C12 permanece parcial.
 
 ### C12 — Encerramento e avanço de turno somente pela fila (28/11/2026)
 
-Removidos `DemoDuel.EndTurn`, `NextTurn` e
+Removidos `Duel.EndTurn`, `NextTurn` e
 `ResolveDestinyBoardEndPhase`. Os primitivos privados `AdvanceTurn`
 e `PlaceEndPhaseMessage` permanecem sob os comandos tipados.
 `EndTurnCommand` abre a fase, resolve retornos/limite de mão e
@@ -935,7 +935,7 @@ pelo executor. C12 permanece parcial.
 
 ### C12 — Transições da Battle Phase pela fila (28/11/2026)
 
-Removidos `DemoDuel.BeginBattle` e `EndBattle`. A entrada/saída
+Removidos `Duel.BeginBattle` e `EndBattle`. A entrada/saída
 normal é admitida por `TryQueueBattlePhaseChange` e executada por
 `ChangeBattlePhaseCommand`, incluindo os comandos de defesa e
 `FinishBattlePhaseCommand` já existentes. Preservados os primitivos
@@ -1015,7 +1015,7 @@ Validação: suíte ativa 51604 checks, 0 falhas; `scripts/alpha_smoke.sh 1 60`:
 
 ### C12 — Últimas entradas diretas retiradas (28/11/2026)
 
-Removidos de `DemoDuel` os 11 resolvedores internos que só testes
+Removidos de `Duel` os 11 resolvedores internos que só testes
 chamavam: `Equip`, `Play`, `ResolveCardSelection` (3 sobrecargas),
 `SelectBatchCard`, `SelectFlipSpellTrapTarget`, `ResolveSpellTrapTarget`,
 `PassSummonResponse`, `ActivateSummonTrap`, `ResolveFlipTarget`,
@@ -1040,7 +1040,7 @@ real da fila (cartas Done cujo efeito só existia no caminho removido).
 
 ### C12 — Posição manual e ativação de Set somente pela fila (28/11/2026)
 
-Removidos `DemoDuel.ChangePosition`, `ActivateSetSpell` e
+Removidos `Duel.ChangePosition`, `ActivateSetSpell` e
 `ActivateSetFieldSpell`. App e CPU já usavam `TryQueueChangePosition`,
 `TryQueueActivation(fromSet)`, `TryBeginQueuedFusionSelection` e
 `TryQueueFieldSpellActivation`; Destiny Board e Royal Command têm o
@@ -1060,7 +1060,7 @@ na mesma limpeza. C12 permanece parcial.
 
 ### C12 — Invocação Normal e Set somente pela fila (28/11/2026)
 
-Removidos `DemoDuel.Summon`, `SummonLeftmost` e `SetFromHand`. App e CPU
+Removidos `Duel.Summon`, `SummonLeftmost` e `SetFromHand`. App e CPU
 já usavam `TryQueueNormalPlacement`/`TryQueueSpellTrapSet`; o único
 resolvedor de invocação/Set normal passa a ser `PrepareNormalPlacementCommand`,
 `SummonCommand`/`SetCommand` e `FinishNormalPlacementCommand`. Preservados
@@ -1107,7 +1107,7 @@ cartas sem equivalente jogável continuam nos IDs próprios.
 
 ### C12 — Posse intrínseca da fila (28/11/2026)
 
-Cada `DemoDuel` constrói uma única `ActionQueue`, imediata e sem
+Cada `Duel` constrói uma única `ActionQueue`, imediata e sem
 privilégios de laboratório por padrão. `Actions` devolve essa referência;
 `ConfigureActionQueue` permite ao host escolher gate e privilégios uma
 vez antes da exposição/admissão/continuação/Tick. O alias histórico
@@ -1345,7 +1345,7 @@ Base `a975b26` (#178 integrado). A janela existente continua produzindo escolha 
 
 Regressões: 12 combinações fonte/lado/posição com resultado duplicado, campo oculto, gate antes de gasto, stale antes/depois de admissão, trace, CPU nos dois lados, gatilho Witch após colocação. Demo.cs 2615 → 2618 (contrato de snapshot V11); DemoFusion conserva comparador legado e compartilha validação. Sem cartas novas, sem alteração de cobertura/default. Não afirma timings nativos nem integração V11; validação gráfica e reconciliar PR #143 pendentes. CI obrigatório. Próximo: ritual/C16, respostas de armadilhas/combate, inventário de bypass restante antes do gate C12.1.
 
-Complemento: primeira CI 45678471983 verde. Caso de Gate adversário/equipamento falhou na fixture (contexto de equipamento omitido); corrigido sem alterar elegibilidade. Incluído contrato `DemoSpecialSummon.FusionMaterials` do #143 em ambos os caminhos, com materiais imutáveis na ordem escolhida e teste por referência no executor. Facilita reconciliação V11 sem depender do resolvedor legado. Ainda não integra a camada Draw/áudio de #143; sem claim de fidelidade. Regressões de comandos nus e vínculo de equipamento separado. Novo CI obrigatório.
+Complemento: primeira CI 45678471983 verde. Caso de Gate adversário/equipamento falhou na fixture (contexto de equipamento omitido); corrigido sem alterar elegibilidade. Incluído contrato `DuelSpecialSummon.FusionMaterials` do #143 em ambos os caminhos, com materiais imutáveis na ordem escolhida e teste por referência no executor. Facilita reconciliação V11 sem depender do resolvedor legado. Ainda não integra a camada Draw/áudio de #143; sem claim de fidelidade. Regressões de comandos nus e vínculo de equipamento separado. Novo CI obrigatório.
 
 ### C12.1 — Invocação inerente de C16 pela CPU e pelo console
 
@@ -1416,7 +1416,7 @@ SandboxDuelRunner agora admite compra, dano, invocação, combate e fim de turno
 
 ### C12 — Fechar a fronteira dos mutadores diretos
 
-Mutadores antigos de DemoDuel deixam de ser API pública; apenas Joey.Tests tem acesso interno transitório para preparação e consultas históricas. App e Lab não usam esses métodos. Checkpoints de observação hidratam turno/fase/Set anteriores explicitamente, sem reproduzir a velha execução para preparar testes; EffectPilotComparison usa ativação/equip/destruição tipadas. Isto fecha acesso externo, não apaga o código interno ainda: a próxima fatia deve tornar ActionQueue intrínseca ao duelo, retirar friend access após arquivar testes restantes, apagar resolvedores/estados antigos e reclassificar o manifesto. A fila continua com gate configurável e os checkpoints não são prova de save/load nativo.
+Mutadores antigos de Duel deixam de ser API pública; apenas Joey.Tests tem acesso interno transitório para preparação e consultas históricas. App e Lab não usam esses métodos. Checkpoints de observação hidratam turno/fase/Set anteriores explicitamente, sem reproduzir a velha execução para preparar testes; EffectPilotComparison usa ativação/equip/destruição tipadas. Isto fecha acesso externo, não apaga o código interno ainda: a próxima fatia deve tornar ActionQueue intrínseca ao duelo, retirar friend access após arquivar testes restantes, apagar resolvedores/estados antigos e reclassificar o manifesto. A fila continua com gate configurável e os checkpoints não são prova de save/load nativo.
 
 ### C12 — Reclassificação inicial da cobertura
 

@@ -7,7 +7,7 @@ public static class DeckSearchSpellRules
         resourceId == FusionSage ? CardSelectionFilter.Polymerization : null;
 }
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     public bool TryQueueDeckSearchSpell(DuelZone sourceZone, int index, out string message,
         ActionOrigin origin = ActionOrigin.Player)
@@ -35,7 +35,7 @@ public sealed partial class DemoDuel
     private bool CanResolveDeckSearchSpell(CardTarget source, out CardSelectionFilter filter)
     {
         filter = default;
-        if (ActivePlayer != source.Side || Phase != DemoPhase.Main ||
+        if (ActivePlayer != source.Side || Phase != DuelPhase.Main ||
             !TryResolveCardTarget(source, out int slot, out var card) || card.ClassCode != 22 ||
             DeckSearchSpellRules.Filter(card.Id) is not { } required) return false;
         if (source.Zone == DuelZone.Hand)

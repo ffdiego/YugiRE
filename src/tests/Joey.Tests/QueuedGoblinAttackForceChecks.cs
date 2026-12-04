@@ -21,7 +21,7 @@ internal static class QueuedGoblinAttackForceChecks
         if (queue.IsBusy) throw new InvalidOperationException("Goblin Attack Force fixture did not drain.");
     }
 
-    private static void EndTurn(DemoDuel duel, ActionQueue queue)
+    private static void EndTurn(Duel duel, ActionQueue queue)
     {
         if (!duel.TryQueueEndTurn(out _)) throw new InvalidOperationException("Fixture could not end turn.");
         Drain(queue);
@@ -32,7 +32,7 @@ internal static class QueuedGoblinAttackForceChecks
         var goblin = Monster(1344, 2300);
         foreach (int side in new[] { 0, 1 })
         {
-            var duel = DemoDuel.FromPartialObservation(side, [], side == 0 ? Slots(goblin, goblin) : Slots(),
+            var duel = Duel.FromPartialObservation(side, [], side == 0 ? Slots(goblin, goblin) : Slots(),
                 side == 1 ? Slots(goblin, goblin) : Slots(), 8000);
             var gate = new DefenseGate();
             var queue = duel.CreatePrimitiveActionQueue(gate);
@@ -47,11 +47,11 @@ internal static class QueuedGoblinAttackForceChecks
                 "Goblin Attack Force remains in attack until Battle Phase ends");
             for (int i = 0; i < 25 && !duel.DefensePosition[side, 0]; i++) queue.Tick();
             queue.Tick();
-            check(duel.DefensePosition[side, 0] && !duel.DefensePosition[side, 1] && duel.Phase == DemoPhase.Battle &&
+            check(duel.DefensePosition[side, 0] && !duel.DefensePosition[side, 1] && duel.Phase == DuelPhase.Battle &&
                 queue.IsBusy, "Only the attacking occurrence turns and its gate precedes Main Phase 2");
             gate.Release = true;
             Drain(queue);
-            check(duel.Phase == DemoPhase.Main && !duel.TryQueueChangePosition(0, out _) && duel.CanChangePosition(1),
+            check(duel.Phase == DuelPhase.Main && !duel.TryQueueChangePosition(0, out _) && duel.CanChangePosition(1),
                 "Goblin's position is locked in Main Phase 2");
             EndTurn(duel, queue);
             EndTurn(duel, queue);
@@ -65,7 +65,7 @@ internal static class QueuedGoblinAttackForceChecks
         }
 
         var worm = Monster(22, 1400);
-        var end = DemoDuel.FromPartialObservation(1, [], Slots(), Slots(goblin, worm), 8000);
+        var end = Duel.FromPartialObservation(1, [], Slots(), Slots(goblin, worm), 8000);
         var endQueue = end.CreatePrimitiveActionQueue();
         check(end.BeginBattle(out _) && end.TryQueueDirectAttack(0, out _), "End Turn shortcut fixture attacks");
         Drain(endQueue);
@@ -79,7 +79,7 @@ internal static class QueuedGoblinAttackForceChecks
 
         ushort id = 960; // Negate Attack
         var trap = new Card(id, id, "Negate Attack", "", 21u << 20);
-        var negated = DemoDuel.FromPartialObservation(0, [trap], Slots(), Slots(goblin), 8000);
+        var negated = Duel.FromPartialObservation(0, [trap], Slots(), Slots(goblin), 8000);
         var negateQueue = negated.CreatePrimitiveActionQueue();
         check(negated.TryQueueSpellTrapSet(0, out _), "Negate Attack is Set for Goblin's declaration");
         Drain(negateQueue);
@@ -89,7 +89,7 @@ internal static class QueuedGoblinAttackForceChecks
         check(AttackWindowFixture.ActivateOnly(negateQueue),
             "Negate Attack ends Battle Phase using the same queue");
         Drain(negateQueue);
-        check(negated.Phase == DemoPhase.Main && negated.DefensePosition[1, 0] && negated.Life[0] == 8000,
+        check(negated.Phase == DuelPhase.Main && negated.DefensePosition[1, 0] && negated.Life[0] == 8000,
             "A negated declaration counts for Goblin's position change under the sandbox policy");
     }
 }

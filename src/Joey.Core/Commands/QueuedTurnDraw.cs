@@ -1,6 +1,6 @@
 namespace Joey.Core;
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     // Shared aliases for the partial-class combat eligibility checks.
     private const ushort DarkZebra = Joey.Cards.TurnPhaseEffects.DarkZebra;
@@ -81,7 +81,7 @@ public sealed partial class DemoDuel
 
     private CommandResult ExecuteStandbyDefense(StandbyDefenseCommand command)
     {
-        if (command.Side != ActivePlayer || command.ExpectedTurn != Turn || Phase != DemoPhase.Main || !drawn ||
+        if (command.Side != ActivePlayer || command.ExpectedTurn != Turn || Phase != DuelPhase.Main || !drawn ||
             !TryResolveCardTarget(command.Source, out int slot, out _) || slot != DarkZebraStandbySlot(command.Side))
             return new(CommandOutcome.Skipped, "The Standby monster or its field is no longer eligible.");
 
@@ -92,7 +92,7 @@ public sealed partial class DemoDuel
 
     private CommandResult ExecuteQueuedStandbyRevival(ResolveStandbyRevivalCommand command, IActionCommandSink followups)
     {
-        if (command.Side != ActivePlayer || command.ExpectedTurn != Turn || Phase != DemoPhase.Main || !drawn)
+        if (command.Side != ActivePlayer || command.ExpectedTurn != Turn || Phase != DuelPhase.Main || !drawn)
             return new(CommandOutcome.Rejected, "Standby revival is no longer due for this turn.");
 
         int index = FindDueStandbyRevival();

@@ -138,10 +138,10 @@ incluí-la neste incremento. Nenhum dos outros 38 registros entra por callback.
 | Componente | Reutilizar | Limite e mudança futura proposta |
 | --- | --- | --- |
 | Elegibilidade | Seleção do demo e APIs com Unsupported | Whitelist explícita {300,301,307}; predicados T15/A2/T11; separar ocupação/face/lado e contexto resolvido de regra de contribuição. Dados dinâmicos ausentes => Unsupported/null, sem admitir alvo por default. |
-| Vínculo | DemoDuel.Equipment, dono/zona fonte/alvo | Preservar os campos separados e a ocupação de zona; validar alvo novamente ao resolver. Não criar fila nativa nem generalizar metadados1 para outros tipos. |
+| Vínculo | Duel.Equipment, dono/zona fonte/alvo | Preservar os campos separados e a ocupação de zona; validar alvo novamente ao resolver. Não criar fila nativa nem generalizar metadados1 para outros tipos. |
 | ATK/DEF | NativeAiAttributes.EquipmentDelta | Já contém **os três deltas** (type300Both e attribute400Minus200). Reutilizar; não criar tabela duplicada. Demo.Bonus atualmente conta todos os equipamentos ×300: separar Attack/Defense e consumir o delta, sob manifesto explícito. |
 | Revalidação | Predicado comum de elegibilidade | Revalidar resolução e contribuição com contexto atual conhecido; não afirmar que recálculo zero exige retirar carta. A política de desvincular ao mudar tipo ainda precisa de evidência. |
-| Limpeza | DemoDuel.RemoveMonster e Equipment.Owner | Reutilizar destruição comum por dono; especificar retirada isolada do equipamento e teste de reutilização de slot. Sem implementar troca de controle/Banisher ou gatilhos sem contrato. |
+| Limpeza | Duel.RemoveMonster e Equipment.Owner | Reutilizar destruição comum por dono; especificar retirada isolada do equipamento e teste de reutilização de slot. Sem implementar troca de controle/Banisher ou gatilhos sem contrato. |
 | Interface | Seleção existente em Joey.App/DuelScreen.cs | Hoje fixa ID300/Warrior; futuro texto e seleção apenas para whitelist. Não decidir suporte de carta por descrição. |
 
 NativeAiAttributes.FromPlainCard já extrai atributo estático de Properties>>29;

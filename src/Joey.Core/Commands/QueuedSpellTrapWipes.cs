@@ -1,6 +1,6 @@
 namespace Joey.Core;
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     /// <summary>Opt-in normal Spell activation; same queue for hand and Set.</summary>
     public bool TryQueueSpellTrapWipe(DuelZone sourceZone, int index, out string message,
@@ -26,7 +26,7 @@ public sealed partial class DemoDuel
     {
         spell = null!;
         targets = [];
-        if (ActivePlayer != source.Side || Phase != DemoPhase.Main ||
+        if (ActivePlayer != source.Side || Phase != DuelPhase.Main ||
             !TryResolveCardTarget(source, out int sourceIndex, out spell) ||
             spell.ClassCode != 22 || !SpellTrapWipeRules.SupportsQueued(spell.Id))
             return false;

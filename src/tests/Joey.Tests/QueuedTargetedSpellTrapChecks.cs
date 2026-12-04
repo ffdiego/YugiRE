@@ -5,7 +5,7 @@ internal static class QueuedTargetedSpellTrapChecks
     private static Card Spell(ushort id,int type=22) => new(id,id,"Spell/Trap","",(uint)type<<20);
     private static Card?[] Units() => [new Card(77,77,"Warrior","",
         (15u<<20)|(4u<<25)|(100u<<9)|80u),null,null,null,null];
-    private static CardTarget Capture(DemoDuel d,int side,DuelZone zone,int index)
+    private static CardTarget Capture(Duel d,int side,DuelZone zone,int index)
     {
         if(!d.TryCaptureCardTarget(side,zone,index,out var t))
             throw new InvalidOperationException("Untracked test occurrence.");
@@ -27,13 +27,13 @@ internal static class QueuedTargetedSpellTrapChecks
         foreach(int side in new[]{0,1})
         {
             int enemy=1-side;
-            var d=DemoDuel.FromPartialObservation(enemy,[Spell(300),Spell(332),Spell(1056,21)],
+            var d=Duel.FromPartialObservation(enemy,[Spell(300),Spell(332),Spell(1056,21)],
                 Units(),Units(),8000,equipmentContextResolved:true,
                 side0Deck:side==0?[Spell(1079)]:null,side1Deck:side==1?[Spell(1079)]:null);
             check(d.Equip(0,side,0,out _)&&TurnFixture.SetFromHand(d, 0,out _)&&TurnFixture.SetFromHand(d, 0,out _),
                 "MST setup: real equip, FIELD and hidden trap");
             d.NextTurn();
-            var removed=new List<DemoSpellTrapDestruction>();
+            var removed=new List<DuelSpellTrapDestruction>();
             d.SpellTrapDestroyed+=removed.Add;
             var gate=new Gate();var q=d.CreatePrimitiveActionQueue(gate);
             q.Enqueue(new DrawCommand(side));Drain(q);
@@ -58,7 +58,7 @@ internal static class QueuedTargetedSpellTrapChecks
                 "MST preserves unrelated cards");
         }
 
-        var set=DemoDuel.FromPartialObservation(0,[Spell(1079),Spell(332)],Units(),Units(),8000);
+        var set=Duel.FromPartialObservation(0,[Spell(1079),Spell(332)],Units(),Units(),8000);
         TurnFixture.SetFromHand(set, 1,out _);TurnFixture.SetFromHand(set, 0,out _);
         var sourceSet=Capture(set,0,DuelZone.SpellTrap,0);
         var field=Capture(set,0,DuelZone.FieldSpell,0);
@@ -77,7 +77,7 @@ internal static class QueuedTargetedSpellTrapChecks
         foreach(bool replace in new[]{false,true})
         {
             ushort spellId=chooseMessage?(ushort)1079:(ushort)1004;
-            var board=DemoDuel.FromPartialObservation(0,
+            var board=Duel.FromPartialObservation(0,
                 [Spell(1528,21),Spell(1541),Spell(1056,21)],Units(),Units(),8000,
                 side1Deck:[Spell(spellId)]);
             TurnFixture.SetFromHand(board, 0,out _);TurnFixture.SetFromHand(board, 1,out _);
@@ -113,7 +113,7 @@ internal static class QueuedTargetedSpellTrapChecks
         foreach(int targetKind in new[]{0,1,2})
         {
             int enemy=1-side;
-            var d=DemoDuel.FromPartialObservation(enemy,[Spell(300),Spell(332),Spell(1056,21)],
+            var d=Duel.FromPartialObservation(enemy,[Spell(300),Spell(332),Spell(1056,21)],
                 Units(),Units(),8000,equipmentContextResolved:true,
                 side0Deck:side==0?[Spell(1539),Spell(331)]:null,
                 side1Deck:side==1?[Spell(1539),Spell(331)]:null);
@@ -154,7 +154,7 @@ internal static class QueuedTargetedSpellTrapChecks
         foreach(bool chooseMessage in new[]{false,true})
         foreach(bool replace in new[]{false,true})
         {
-            var board=DemoDuel.FromPartialObservation(0,
+            var board=Duel.FromPartialObservation(0,
                 [Spell(1528,21),Spell(1541)],Units(),Units(),8000,side1Deck:[Spell(1539)]);
             TurnFixture.SetFromHand(board, 0,out _);board.NextTurn();board.NextTurn();
             check(TurnFixture.ActivateSet(board, 0,out _),"Spiritualism Board activates");
@@ -179,7 +179,7 @@ internal static class QueuedTargetedSpellTrapChecks
         }
 
         {
-            var d=DemoDuel.FromPartialObservation(0,[Spell(1539),Spell(332)],Units(),Units(),8000);
+            var d=Duel.FromPartialObservation(0,[Spell(1539),Spell(332)],Units(),Units(),8000);
             TurnFixture.SetFromHand(d, 1,out _);var q=d.CreatePrimitiveActionQueue();
             var source=Capture(d,0,DuelZone.Hand,0);
             check(d.QueuedSpellTrapTargetCandidates(source).Count==0&&
@@ -187,7 +187,7 @@ internal static class QueuedTargetedSpellTrapChecks
                 !q.IsBusy,"Own-only board is not a valid Spiritualism activation");
         }
 
-        var stale=DemoDuel.FromPartialObservation(0,[Spell(1079),Spell(332)],Units(),Units(),8000);
+        var stale=Duel.FromPartialObservation(0,[Spell(1079),Spell(332)],Units(),Units(),8000);
         TurnFixture.SetFromHand(stale, 1,out _);
         var stq=stale.CreatePrimitiveActionQueue();
         var src=Capture(stale,0,DuelZone.Hand,0);var old=Capture(stale,0,DuelZone.FieldSpell,0);

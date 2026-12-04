@@ -52,7 +52,7 @@ public sealed record FaceUpSinceModifier(int Turn) : CardModifier;
 /// <summary>The monster started its own effect in <see cref="Turn"/> (for "once per turn").</summary>
 public sealed record MonsterEffectUsedModifier(int Turn) : CardModifier;
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     private readonly Dictionary<Card, List<CardModifier>> modifiers = new(ReferenceEqualityComparer.Instance);
 

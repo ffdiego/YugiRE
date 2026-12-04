@@ -65,7 +65,7 @@ Standby** (a Standby vem após a Draw nas regras do jogo). O coletor
 não registra o início/fim da fase em si, então a associação exata à
 transição de fase ainda pode ser confirmada por instrumentação de comandos.
 
-**Correção necessária:** o `DemoDuel` do PR #25 resolvia efeitos
+**Correção necessária:** o `Duel` do PR #25 resolvia efeitos
 diferidos dentro de `AdvanceTurn()`, **antes** de `Draw()`. O contrato
 experimental de Revival Jam deve aplicar o efeito somente depois da
 compra bem-sucedida do dono. Isso não requer uma fase Standby pública

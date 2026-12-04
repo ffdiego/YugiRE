@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare a bounded, effect-heavy pilot for native YugiLab and C# DemoDuel.
+"""Prepare a bounded, effect-heavy pilot for native YugiLab and C# Duel.
 
 The same two 40-card main decks are exported in native internal-index form
 and sandbox-manifest form. No native execution, hook changes or auto-validation.
@@ -77,7 +77,7 @@ def prepare(pool: dict, registry: dict, attributes: dict) -> dict[str, object]:
         # resources in the Joey demo.
         if a["availability"]["Joey"]:
             # DAT class codes 21..23 are non-monster card categories handled
-            # by DemoDuel's spell/trap zone; a numeric category alone does
+            # by Duel's spell/trap zone; a numeric category alone does
             # not prove a full native spell/activation contract.
             native_class = a["classCode"]
             if native_class not in (21, 22, 23) or ((a["properties"] >> 20) & 31) != native_class:

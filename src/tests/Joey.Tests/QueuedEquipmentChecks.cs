@@ -26,7 +26,7 @@ internal static class QueuedEquipmentChecks
         {
             Card?[][] fields = [[Monster(42), Monster(43), null, null, null],
                                 [Monster(44), Monster(45), null, null, null]];
-            var duel = DemoDuel.FromPartialObservation(owner, [Spell(id)], fields[0], fields[1], 8000,
+            var duel = Duel.FromPartialObservation(owner, [Spell(id)], fields[0], fields[1], 8000,
                 equipmentContextResolved: true);
             var gate = new Gate { Release = true };
             var q = duel.CreatePrimitiveActionQueue(gate);
@@ -92,7 +92,7 @@ internal static class QueuedEquipmentChecks
             var target = Monster(42) with { Properties =
                 ((uint)fixture.Type << 20) | ((uint)fixture.Attribute << 29) |
                 (4u << 25) | (100u << 9) | 100u };
-            DemoDuel Setup() => DemoDuel.FromPartialObservation(owner, [equip],
+            Duel Setup() => Duel.FromPartialObservation(owner, [equip],
                 targetSide == 0 ? [target,null,null,null,null] : new Card?[5],
                 targetSide == 1 ? [target,null,null,null,null] : new Card?[5],
                 8000, equipmentContextResolved: true);
@@ -122,7 +122,7 @@ internal static class QueuedEquipmentChecks
         foreach (int side in new[] { 0, 1 })
         {
             var target = Monster(42);
-            var d = DemoDuel.FromPartialObservation(side, [Spell(300)],
+            var d = Duel.FromPartialObservation(side, [Spell(300)],
                 side == 0 ? [target,null,null,null,null] : new Card?[5],
                 side == 1 ? [target,null,null,null,null] : new Card?[5], 8000,
                 equipmentContextResolved: true,
@@ -146,7 +146,7 @@ internal static class QueuedEquipmentChecks
                 "C12 CPU equipment: existing selection and bonus preserved");
         }
 
-        var mage = DemoDuel.FromPartialObservation(0, [Spell(1450), Spell(300), Spell(FieldSpellRules.SogenId)],
+        var mage = Duel.FromPartialObservation(0, [Spell(1450), Spell(300), Spell(FieldSpellRules.SogenId)],
             [Monster(42), null, null, null, null], new Card?[5], 8000, equipmentContextResolved:true);
         var mq = mage.CreatePrimitiveActionQueue();
         check(mage.TryQueueEquipment(DuelZone.Hand,0,0,0,out _), "Mage Power admitted");
@@ -161,7 +161,7 @@ internal static class QueuedEquipmentChecks
         check(mage.FieldSpells[0] is not null && mage.FieldSpellFaceDown[0] &&
             mage.AttackValue(0,0) == 2500, "Mage Power counts set FIELD too");
 
-        var stale = DemoDuel.FromPartialObservation(0,[Spell(1449)],
+        var stale = Duel.FromPartialObservation(0,[Spell(1449)],
             [Monster(42),null,null,null,null],new Card?[5],8000,equipmentContextResolved:true);
         var sq = stale.CreatePrimitiveActionQueue();
         check(stale.TryQueueEquipment(DuelZone.Hand,0,0,0,out _), "Stale equipment initially admitted");
@@ -186,7 +186,7 @@ internal static class QueuedEquipmentChecks
         foreach (int owner in new[] { 0, 1 })
         foreach (bool fromSet in new[] { false, true })
         {
-            var duel = DemoDuel.FromPartialObservation(owner, [Spell(id)], defenderField, attackerField, 8000,
+            var duel = Duel.FromPartialObservation(owner, [Spell(id)], defenderField, attackerField, 8000,
                 equipmentContextResolved: true);
             duel.DefensePosition[0, 0] = true;
             var queue = duel.CreatePrimitiveActionQueue();
@@ -222,7 +222,7 @@ internal static class QueuedEquipmentChecks
         foreach (bool lethal in new[] { false, true })
         {
             var worm = defender with { Id = 561 };
-            var duel = DemoDuel.FromPartialObservation(0, [Spell(fairy), Spell(fairy)],
+            var duel = Duel.FromPartialObservation(0, [Spell(fairy), Spell(fairy)],
                 [worm, null, null, null, null], attackerField, 8000, equipmentContextResolved: true,
                 side1Deck: [Spell(cyclon), Monster(77)]);
             var queue = duel.CreatePrimitiveActionQueue();
@@ -249,7 +249,7 @@ internal static class QueuedEquipmentChecks
                 "Either side takes the positive difference once; joint lethal ends the duel before FLIP");
         }
 
-        var cpu = DemoDuel.FromPartialObservation(1, [Spell(cyclon)], defenderField, attackerField, 8000,
+        var cpu = Duel.FromPartialObservation(1, [Spell(cyclon)], defenderField, attackerField, 8000,
             equipmentContextResolved: true, side1Deck: [Spell(0)]);
         var cpuQueue = cpu.CreatePrimitiveActionQueue();
         var controller = new CpuDuelController(1);

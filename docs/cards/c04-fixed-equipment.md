@@ -38,7 +38,7 @@ entram nesta fatia. Não generalizar para 316/667 (escopo a revisar),
 Metalmorph, Megamorph, Sword of Dragon's Soul, Lightning Blade ou efeitos
 com upkeep, restrição de ataque ou contagens contextuais.
 
-A mudança em EquipmentRules permite que DemoDuel.EquipmentEligibility e
+A mudança em EquipmentRules permite que Duel.EquipmentEligibility e
 Equip, a seleção existente no DuelScreen e a CPU reconheçam esses IDs.
 O fluxo de mão existente valida alvo face-up e guarda genérica declarada,
 mantém vínculo e calcula ATK/DEF a cada leitura. A retirada comum reutiliza

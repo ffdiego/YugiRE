@@ -29,7 +29,7 @@ internal static class QueuedStandbyPositionChecks
         {
             Card?[] own = [null, zebra, companion ? normal : null, null, null];
             Card?[] other = [normal, null, null, null, null];
-            var duel = DemoDuel.FromPartialObservation(owner, [], owner == 0 ? own : other, owner == 1 ? own : other,
+            var duel = Duel.FromPartialObservation(owner, [], owner == 0 ? own : other, owner == 1 ? own : other,
                 8000, side0Deck: owner == 0 ? [normal, normal] : [], side1Deck: owner == 1 ? [normal, normal] : []);
             duel.DefensePosition[owner, 1] = defense;
             duel.MonsterFaceDown[owner, 1] = hidden;

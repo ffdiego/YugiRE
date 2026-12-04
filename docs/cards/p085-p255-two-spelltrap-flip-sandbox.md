@@ -26,7 +26,7 @@ Status: **Done no escopo sandbox**. A solução .NET 10 compilou e
 ## Contrato C#
 
 `FlipSpellTrapSelectionRules` seleciona S/T nas cinco posições comuns
-e na zona FIELD, dos dois lados. `DemoDuel.PendingFlipSpellTrapTargets`
+e na zona FIELD, dos dois lados. `Duel.PendingFlipSpellTrapTargets`
 exige duas ocorrências distintas e suspende outras ações e o combate.
 `SelectFlipSpellTrapTarget` permite escolher/desmarcar e revalida
 identidade por `ReferenceEquals`, posição e face antes de aplicar

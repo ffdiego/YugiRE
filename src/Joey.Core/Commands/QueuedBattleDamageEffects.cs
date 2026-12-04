@@ -1,6 +1,6 @@
 namespace Joey.Core;
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     /// <summary>A random hand pick is shown on this side before the chosen card leaves.</summary>
     public event Action<int>? HandRouletteShown;
@@ -43,7 +43,7 @@ public sealed partial class DemoDuel
             if (at < 0) return new(CommandOutcome.Applied, "No Parasite Paracide in the Deck.");
             // "Shuffle your Deck and place it on top": the whole Deck is shuffled with the Paracide still in it, then it moves to the top.
             var all = deck.ToArray();
-            DemoDuel.ShuffleLikeNative(all, duel.NextShuffleSeed());
+            Duel.ShuffleLikeNative(all, duel.NextShuffleSeed());
             var paracide = deck[at];
             duel.decks[command.Side].Clear();
             duel.decks[command.Side].Enqueue(paracide);

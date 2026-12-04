@@ -50,7 +50,7 @@ internal sealed record TurnFaceDownCommand(int Side, CardTarget Target) : DuelCo
 /// <summary>The face-up Spell/Trap stays linked to the monster like an Equip Card (no stat change).</summary>
 internal sealed record LinkEquipmentCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     /// <summary>A Set Trap whose effect is written as a card class.</summary>
     internal static bool HasCardActivation(Card card) =>
@@ -164,7 +164,7 @@ public sealed partial class DemoDuel
     // A face-up monster's own effect, in its controller's Main Phase: 005A0530 offers
     // the activate action (bit 8) for a face-up monster when 005A0800 allows it.
     private bool CanIgniteMonster(CardTarget source, int slot, Card card) =>
-        source.Side == ActivePlayer && Phase == DemoPhase.Main && slot is >= 0 and < 5 &&
+        source.Side == ActivePlayer && Phase == DuelPhase.Main && slot is >= 0 and < 5 &&
         !MonsterFaceDown[source.Side, slot] && CardRegistry.For(card.Id) is EffectMonster monster &&
         !(monster.OncePerTurn && Modifier<MonsterEffectUsedModifier>(card)?.Turn == Turn);
 
@@ -190,7 +190,7 @@ public sealed partial class DemoDuel
     // A Normal Spell: its owner's Main Phase, from the hand (a free zone shows it) or Set.
     // A Set Quick-Play Spell only from the turn after it was Set.
     private bool CanActivateOwnSpell(CardTarget source, int slot) =>
-        source.Side == ActivePlayer && Phase == DemoPhase.Main &&
+        source.Side == ActivePlayer && Phase == DuelPhase.Main &&
         (source.Zone == DuelZone.Hand && FirstFreeSpellZone() >= 0 ||
          source.Zone == DuelZone.SpellTrap && slot is >= 0 and < 5 && SpellFaceDown[source.Side, slot] &&
          !(Spells[source.Side, slot] is { IsQuickPlay: true } && spellSetTurn[source.Side, slot] >= Turn));
@@ -1044,7 +1044,7 @@ public sealed partial class DemoDuel
         }
 
         /// <summary>The link does not resolve; its card is destroyed when it is on the field.</summary>
-        public IReadOnlyList<DuelCommand> Negate(DemoDuel duel, ChainLinkView link)
+        public IReadOnlyList<DuelCommand> Negate(Duel duel, ChainLinkView link)
         {
             int index = link.Number - 1;
             if (index < 0 || index >= links.Count || !negated.Add(index)) return [];
@@ -1053,7 +1053,7 @@ public sealed partial class DemoDuel
                 ? [new DestroyCommand(target.Side, target)] : [];
         }
 
-        public ActionContinuationStep Activate(DemoDuel duel, CardTarget picked)
+        public ActionContinuationStep Activate(Duel duel, CardTarget picked)
         {
             if (!duel.TryResolveCardTarget(picked, out _, out var card)) return links.Count == 0
                 ? after?.Invoke() ?? new([]) : Ask(duel, opponent: true);
@@ -1072,7 +1072,7 @@ public sealed partial class DemoDuel
         /// Face-up cards that trigger together become links in turn; an optional effect its
         /// player declines on activation leaves the chain. Then the chain question is asked.
         /// </summary>
-        public ActionContinuationStep BeginTriggers(DemoDuel duel,
+        public ActionContinuationStep BeginTriggers(Duel duel,
             IReadOnlyList<(CardTarget At, Card Card, Func<IEnumerable<EffectStep>> Steps)> triggers, int next = 0)
         {
             if (next < triggers.Count)
@@ -1084,7 +1084,7 @@ public sealed partial class DemoDuel
         }
 
         /// <summary>Start from a card already activated as the first link (Main Phase activation).</summary>
-        public ActionContinuationStep Begin(DemoDuel duel, CardTarget link, Card card) =>
+        public ActionContinuationStep Begin(Duel duel, CardTarget link, Card card) =>
             Link(duel, link, card, () => Ask(duel, opponent: true));
 
         // A new link performs its leading OnActivation steps (targets, costs) now, before
@@ -1093,7 +1093,7 @@ public sealed partial class DemoDuel
         // A link's own steps (a card triggered twice answers two events); default: the chain's.
         private readonly List<Func<IEnumerable<EffectStep>>?> linkSteps = [];
 
-        private ActionContinuationStep Link(DemoDuel duel, CardTarget link, Card card, Func<ActionContinuationStep> then,
+        private ActionContinuationStep Link(Duel duel, CardTarget link, Card card, Func<ActionContinuationStep> then,
             Func<IEnumerable<EffectStep>>? own = null)
         {
             int index = links.Count;
@@ -1125,7 +1125,7 @@ public sealed partial class DemoDuel
                     : next();
         }
 
-        private ActionContinuationStep Ask(DemoDuel duel, bool opponent)
+        private ActionContinuationStep Ask(Duel duel, bool opponent)
         {
             var (lastTarget, last, _) = links[^1];
             int controller = lastTarget.Side;
@@ -1148,11 +1148,11 @@ public sealed partial class DemoDuel
         // still there goes to the Graveyard (rule of the time; the native resolver
         // 005BB720 releases one link at a time, V23.2).
         // 005BAFD0 state 7: one link resolves without numbers; state 8 shows them all.
-        private ActionContinuationStep Close(DemoDuel duel) => links.Count < 2 ? Resolve(duel, links.Count - 1)
+        private ActionContinuationStep Close(Duel duel) => links.Count < 2 ? Resolve(duel, links.Count - 1)
             : new([new ShowChainLinksCommand(links[0].Target.Side, [.. links.Select(link => link.Target)])],
                 shown => Resolve(duel, links.Count - 1));
 
-        private ActionContinuationStep Resolve(DemoDuel duel, int index)
+        private ActionContinuationStep Resolve(Duel duel, int index)
         {
             if (index < 0 || duel.GameOver)
             {
@@ -1218,7 +1218,7 @@ public sealed partial class DemoDuel
         public void Dispose() { }
     }
 
-    internal AttackView DescribeAttack(DemoAttackDeclaration attack) =>
+    internal AttackView DescribeAttack(DuelAttackDeclaration attack) =>
         new(Monster(attack.AttackingPlayer, attack.AttackerZone, attack.Attacker),
             attack.Defender is { } defender ? Monster(1 - attack.AttackingPlayer, attack.TargetZone, defender) : null);
 
@@ -1367,7 +1367,7 @@ public sealed partial class DemoDuel
     // A new token instance, face-up in Attack Position (5ADA20 with position 0); the mark is cleared.
     internal CommandResult SummonEndPhaseToken(EndPhaseTokenCommand command)
     {
-        if (!queuedEndTurn || Phase != DemoPhase.End || command.Side != ActivePlayer || command.ExpectedTurn != Turn ||
+        if (!queuedEndTurn || Phase != DuelPhase.End || command.Side != ActivePlayer || command.ExpectedTurn != Turn ||
             !TryResolveCardTarget(command.Source, out int sourceSlot, out var source) ||
             MonsterFaceDown[command.Source.Side, sourceSlot] ||
             Modifier<BattleWinTokenModifier>(source) is not { } mark || Catalog.Find(mark.Token) is not { } token)

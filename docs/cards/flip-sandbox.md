@@ -1,6 +1,6 @@
 # FLIP jogável — nove monstros (incluindo P018, P082/P088)
 
-Escopo: engine C# do `DemoDuel` com teste sintético e interface hot-seat raylib.
+Escopo: engine C# do `Duel` com teste sintético e interface hot-seat raylib.
 **Não** equivale a callbacks nativos idênticos, nem modela correntes e negação.
 
 | Carta | Resource ID | Efeito sandbox |
@@ -23,7 +23,7 @@ Escopo: engine C# do `DemoDuel` com teste sintético e interface hot-seat raylib
 - **Ataque a monstro face-down:** revelar, **calcular dano e determinar quem será destruído**, então resolver FLIP, finalmente enviar ao cemitério os monstros ainda marcados para destruição no fim do Damage Step.
 - **Revelação por efeito:** existe um hook `RevealMonsterByEffect(player,zone)` para futuros efeitos que virem monstros para cima; não é uma magia de revelação jogável ainda.
 
-`DemoDuel.IsMarkedForBattleDestruction(player,zone)` permite ao resolver saber
+`Duel.IsMarkedForBattleDestruction(player,zone)` permite ao resolver saber
 se uma carta ainda está fisicamente na zona, mas não pode ser devolvida à mão.
 
 ### Penguin Soldier
@@ -61,7 +61,7 @@ da infraestrutura de Penguin Soldier. A verificação original de
 
 ### Morphing Jar #2 (P182)
 
-O novo resolver `DemoDuel.ResolveMorphingJar2` movimenta monstros entre
+O novo resolver `Duel.ResolveMorphingJar2` movimenta monstros entre
 campo e deck, com quotas independentes para cada lado, sem reutilizar
 `Morphing Jar`:
 
@@ -81,7 +81,7 @@ campo e deck, com quotas independentes para cada lado, sem reutilizar
 5. Os combatentes ainda marcados são enviados ao cemitério ao encerrar
    a fase de dano simplificada.
 
-Os resultados auditáveis ficam em `DemoDuel.LastMorphingJar2` por jogador,
+Os resultados auditáveis ficam em `Duel.LastMorphingJar2` por jogador,
 e `DeckSnapshot(player)` permite à suíte inspecionar as cartas remanescentes
 sem alterá-las. A UI raylib aciona o efeito automaticamente quando revelado;
 não há janela de seleção de cartas nessa escavação.
@@ -112,7 +112,7 @@ insuficientes geram `IsDraw`. Não afirmar paridade histórica dessa política.
 ## Motor e limites
 
 - `FlipEffectRules`: dispatch por resource ID exato, não por nome/índice.
-- `DemoDuel.Attack`: `CalculateBattle` calcula o dano e os marcadores de
+- `Duel.Attack`: `CalculateBattle` calcula o dano e os marcadores de
   destruição; `TriggerFlip` emite efeito; `FinishDeferredBattle` envia
   os combatentes marcados ao cemitério se ainda ocuparem a mesma zona.
 - `ResolveFlipTarget` seleciona monstros; `FinishFlipTargets` conclui

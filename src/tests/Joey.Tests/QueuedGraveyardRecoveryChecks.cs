@@ -30,7 +30,7 @@ internal static class QueuedGraveyardRecoveryChecks
                 id == 427 ? 22 : 21);
             var wrong = Spell(999, desired.ClassCode == 22 ? 21 : 22);
             Card[] grave = hasCandidate ? [desired, wrong, desired] : [wrong];
-            var duel = DemoDuel.FromPartialObservation(1, [],
+            var duel = Duel.FromPartialObservation(1, [],
                 owner == 0 ? Slots(Monster(id)) : Slots(attacker),
                 owner == 1 ? Slots(Monster(id)) : Slots(attacker), 8000,
                 side0Graveyard: owner == 0 ? grave : [desired], side1Graveyard: owner == 1 ? grave : [desired]);
@@ -82,7 +82,7 @@ internal static class QueuedGraveyardRecoveryChecks
             var desired=Spell(id==427?(ushort)342:(ushort)1056,id==427?22:21);
             var wrong=Spell(999,id==427?21:22);
             Card[] grave=[desired,wrong,desired,Monster(24)];
-            var d=DemoDuel.FromPartialObservation(side,[],
+            var d=Duel.FromPartialObservation(side,[],
                 side==0?Slots(Monster(id)):Slots(),side==1?Slots(Monster(id)):Slots(),8000,
                 side0Graveyard:side==0?grave:[desired],side1Graveyard:side==1?grave:[desired]);
             d.MonsterFaceDown[side,0]=d.DefensePosition[side,0]=true;
@@ -124,7 +124,7 @@ internal static class QueuedGraveyardRecoveryChecks
 
         foreach(int side in new[]{0,1})
         {
-            var d=DemoDuel.FromPartialObservation(side,[],side==0?Slots(Monster(427)):Slots(),
+            var d=Duel.FromPartialObservation(side,[],side==0?Slots(Monster(427)):Slots(),
                 side==1?Slots(Monster(427)):Slots(),8000,
                 side0Graveyard:side==0?[Spell(342)]:[],side1Graveyard:side==1?[Spell(342)]:[]);
             d.MonsterFaceDown[side,0]=d.DefensePosition[side,0]=true;
@@ -139,13 +139,13 @@ internal static class QueuedGraveyardRecoveryChecks
                 "CPU recovery uses same queue and origin");
         }
 
-        var empty=DemoDuel.FromPartialObservation(0,[],Slots(Monster(427)),Slots(),8000,
+        var empty=Duel.FromPartialObservation(0,[],Slots(Monster(427)),Slots(),8000,
             side0Graveyard:[Spell(1056,21)]);
         empty.MonsterFaceDown[0,0]=empty.DefensePosition[0,0]=true;
         var eq=empty.CreatePrimitiveActionQueue();empty.TryQueueChangePosition(0,out _);Drain(eq);
         check(empty.PendingCardSelection is null&&empty.Hand.Count==0,"No matching class, no recovery prompt");
 
-        var stale=DemoDuel.FromPartialObservation(0,[],Slots(Monster(427)),Slots(),8000,
+        var stale=Duel.FromPartialObservation(0,[],Slots(Monster(427)),Slots(),8000,
             side0Graveyard:[Spell(342),Spell(342)]);
         stale.MonsterFaceDown[0,0]=stale.DefensePosition[0,0]=true;
         var sq=stale.CreatePrimitiveActionQueue();stale.TryQueueChangePosition(0,out _);Drain(sq);
@@ -158,7 +158,7 @@ internal static class QueuedGraveyardRecoveryChecks
             !sq.Trace.Any(t=>t.Entry.Command is MoveToHandCommand),
             "Royal Command becoming effective before response prevents movement");
 
-        var direct=DemoDuel.FromPartialObservation(0,[],Slots(),Slots(),8000,
+        var direct=Duel.FromPartialObservation(0,[],Slots(),Slots(),8000,
             side0Graveyard:[Spell(342),Spell(342)]);
         var dq=direct.CreatePrimitiveActionQueue();
         check(direct.TryCaptureCardTarget(0,DuelZone.Graveyard,0,out var a)&&

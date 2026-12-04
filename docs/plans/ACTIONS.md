@@ -14,7 +14,7 @@ No Joey original, **os comandos examinados de mudanças visíveis do duelo passa
 
 O estado atual do C# **não segue esse modelo**:
 
-- `DemoDuel` (`Demo.cs`, mais de 2.000 linhas) resolve as regras diretamente e bloqueia ações com vários campos de estado pendente (`ActionsBlocked` combina nove condições: sete campos `Pending*`, `GameOver` e um flag de remoção adiada). Existe uma fila apenas para decisões de efeito (`queuedEffectDecisions`), não para ações.
+- `Duel` (`Demo.cs`, mais de 2.000 linhas) resolve as regras diretamente e bloqueia ações com vários campos de estado pendente (`ActionsBlocked` combina nove condições: sete campos `Pending*`, `GameOver` e um flag de remoção adiada). Existe uma fila apenas para decisões de efeito (`queuedEffectDecisions`), não para ações.
 - A apresentação vive em outra fila independente (`PresentationSequence` no `Joey.LookAndFeel`), que "o Core nunca espera".
 - Consequência: a ordem e a granularidade das ações podem divergir do original, e cada carta nova implementada fora da fila aumenta a **dívida de migração** (ver `C12`).
 
@@ -88,7 +88,7 @@ O comando ativo expõe a apresentação que precisa terminar; `Joey.LookAndFeel`
   *A05.13:* o roteiro headless executa compra, invocação, entrada em batalha, ataque e saída pelo console e pela fila. O comando revalida lado e turno e mantém as regras de fase do sandbox. A projeção preserva essas linhas como `unmapped`. A07 segue aberto para o ciclo completo e a comparação nativa.
   *Aceitação A05.14:* o CI executa o Lab e compara sua saída com a janela arquivada 281–301. Compra, invocação, ataque direto e dano concordam nos quatro registros projetáveis. O relatório mantém 17 registros do arquivo e quatro comandos C# sem mapeamento e classifica a janela como inconclusiva. Outro roteiro produz quatro divergências no relatório. O PR #81 fecha geração e comparação de traces no escopo do piloto. Estado equivalente no executável e apresentação do combate seguem em A09.
 
-## A06 — Quebrar `DemoDuel` em motor + fila
+## A06 — Quebrar `Duel` em motor + fila
 
 <a id="a06"></a>
 
@@ -508,7 +508,7 @@ mutação no Draw, V26 Update vazio e 24 Draws; V30 Draw incrementa +4 e flag fi
 efeitos ao consultar gates nem inventar timeout; (3) remoções/transferências
 precisam de snapshot visível por ocorrência e geometria antes da execução
 (ActionQueue executa antes de CanComplete); (4) ao migrar, impedir emissão
-dupla pelos eventos DemoDuel e pelo comando ativo. A03 define a política de
+dupla pelos eventos Duel e pelo comando ativo. A03 define a política de
 cancelamento/Instant e identidade por Sequence, inclusive comandos Skipped/
 Rejected, sem obrigar LookAndFeel a conhecer tipos do Core. Não bloquear
 comando por objeto que ainda não tem Draw/contrato de conclusão.
@@ -891,7 +891,7 @@ de zona planejados na hora de rodar: `MillDeck`, `DiscardHand`, `BanishTopOfDeck
 `BanishRandomFromHand`, `DrawAndDiscard`, `ReturnToDeck`, `ExcavateUntilMonsters`,
 e `PreventAttack` (modifier com duração explícita).
 
-Apagados: `FlipEffectRules`/`DemoFlipEffect`, `PendingFlipTarget`,
+Apagados: `FlipEffectRules`/`DuelFlipEffect`, `PendingFlipTarget`,
 `PendingFlipSpellTrapTargets`, `DemoQueuedMonsterFlipTargets`,
 `DemoQueuedFlipSpellTrapPair`, `FlipSpellTrapSelectionRules`, `FlipBanishBurnRules`,
 `ImmortalThunderRules`, `MonsterPositionEffectRules`, `TargetModifierEffects`,
@@ -949,7 +949,7 @@ exato) e `YdrReplayRunner`. Comando: `dotnet run --project src/Joey.Lab -- ydr-r
 saída 0 coincide, 1 diverge, 2 entrada inválida, 3 inconclusivo.
 
 - **Abertura:** a ordem dos decks vem da reconstrução estática (seed do cabeçalho, `NativeRng.ShuffleHighMode`, lado inicial primeiro), igual
-  a `reconstruct_joey_replay_opening.py`. `DemoDuel.FromOrderedDecks` distribui as 5 primeiras cartas sem embaralhar. O relatório traz `openingSha256`; as duas ordens completas coincidem com a saída do script Python. Antes de cada
+  a `reconstruct_joey_replay_opening.py`. `Duel.FromOrderedDecks` distribui as 5 primeiras cartas sem embaralhar. O relatório traz `openingSha256`; as duas ordens completas coincidem com a saída do script Python. Antes de cada
   colocação (mesmo fora do escopo mapeado), o executor confere que a carta na mão do C# é o resource ID gravado: primeira verificação em execução da reconstrução, já nos dois lados (lado 0 no #12/#15, lado 1 no #25).
 - **Decisões (alimentadas pelo console):** 0x01 (compra do turno), CE (`summon`/`set`), CF Set de S/T, 0x33/0x34 (`attack`),
   0x53/0x54 (`battle begin/end`, hipótese: marcadores de fase), 0x55 (`turn end`, duas vezes se a End Phase ficar pendente).
@@ -1032,7 +1032,7 @@ Crush Card (660), Solemn Judgment (1028) e Gryphon Wing (1062) saíram do relinq
 
 **Revival Jam: pagamento na resolução, não na declaração.** No chainlink o pagamento `043 1000 (última palavra 0)` vem logo depois do `072` quando ninguém responde (#415–416), e não vem quando a Time Machine devolve o Jam primeiro (#377–393, #510–526, #564–579): a declaração resolve depois da janela e o efeito falha se o monstro já saiu do cemitério. O motor pagava ao aceitar; agora a pergunta continua na destruição, mas o pagamento e o agendamento do revival rodam depois da janela de resposta (`ResolveDeclaredRevivals`). O executor também escolhe, numa janela com várias armadilhas, a que o replay ativa (0x72) e cada ativação responde uma pergunta só.
 
-**Ground Collapse (1320).** Correção do mantenedor: o jogador não escolhe as zonas; elas saem na mesma ordem de prioridade das invocações (chainlink 444–451: zonas 0 e 1 do oponente). `BlockFreeMonsterZones(lado, 2)` bloqueia as duas primeiras zonas livres do oponente enquanto a carta estiver face-up; `DemoDuel.ZoneBlocked/ZoneFree` entram em todas as buscas de zona livre (invocações, tokens, controle, revival, ritual). Desconhecido: o comportamento com 4 ou 5 monstros do oponente (aqui exige 2 zonas livres para ativar). O seletor de zonas e o `UseZoneChooser` foram removidos.
+**Ground Collapse (1320).** Correção do mantenedor: o jogador não escolhe as zonas; elas saem na mesma ordem de prioridade das invocações (chainlink 444–451: zonas 0 e 1 do oponente). `BlockFreeMonsterZones(lado, 2)` bloqueia as duas primeiras zonas livres do oponente enquanto a carta estiver face-up; `Duel.ZoneBlocked/ZoneFree` entram em todas as buscas de zona livre (invocações, tokens, controle, revival, ritual). Desconhecido: o comportamento com 4 ou 5 monstros do oponente (aqui exige 2 zonas livres para ativar). O seletor de zonas e o `UseZoneChooser` foram removidos.
 
 **Embaralhar o campo (0xAE).** Depois do Cyber Jar o original grava `0xAE (semente, 0, máscara)` para o lado que ficou com 2 ou mais monstros virados: a máscara tem um bit por zona (3 = zonas 0 e 1, 5, 7, 15) e a semente alimenta o mesmo embaralhamento do gerador MSVC. Conferido no chainlink 189: o Jar (zona 0) e o Jam (zona 1) trocam, e o Jam fica na zona 0 como no screenshot. O mantenedor observou que o jogo embaralha os monstros em Set depois de Special Summon virado para baixo. Core: `ShuffleFieldCommand` (só com 2 ou mais monstros virados), usado pelo Cyber Jar e pelo Morphing Jar #2 (esse sem AE nos replays, onde só havia um monstro virado por lado). O pagamento de PV do Revival Jam e das magias de mão passa a sair como `043` com última palavra 0.
 
@@ -1042,9 +1042,9 @@ Cartas feitas por pedido dos replays (02/12): Cyber Jar, Lightforce Sword (volta
 
 Novos mapeamentos do executor (02/12): tributo (0x57 slot → `summon … tributos`, 0x95 ignorado), Flip Summon por `E6 (carta,0,3)` ou `AD (carta,0,0)`, Spell de campo da mão (CF slot 10), alvo de troca de controle (0x83: slot×256+lado), posição de Special Summon ligada ao 0x70 pela segunda palavra do DF, tributos no CE da projeção (as palavras do CE são as mesmas). Core: um monstro FLIP atacado registra 03C antes do dano e do FLIP (`SnapshotBattleRemovalCommand.RecordOnly`) e sai do campo depois (`DetachBattleRemovalCommand`), e o 07C ainda é registrado quando o próprio FLIP o tirou do campo (Morphing Jar #2).
 
-**Embaralhadas (decifradas):** o 0xC6 é o embaralhamento da mão e o 0x60 o do deck; o primeiro argumento de cada um é a semente (15 bits) do gerador MSVC (`NativeRng`, passada para trás: a mesma do embaralhamento da abertura). Conferido nos dois casos de mão (Sinister Serpent, Wall of Illusion) e confirmado pelos replays avançarem (exodia2 de #151 a #452). O jogador observou: toda carta que volta à mão embaralha a mão (com efeito visual), e cartas que viram Set embaralham as Set do campo (Morphing Jar; ainda não implementado). Core: `ShuffleHandCommand` depois de `ReturnToHand` (campo→mão) e de `MoveToHand` (cemitério→mão; do deck, depois do embaralhamento do deck) e `DemoDuel.ShuffleLikeNative`; o evento `HandShuffled` existe, **o App ainda não anima o embaralhamento da mão**. O executor entrega as sementes gravadas ao motor.
+**Embaralhadas (decifradas):** o 0xC6 é o embaralhamento da mão e o 0x60 o do deck; o primeiro argumento de cada um é a semente (15 bits) do gerador MSVC (`NativeRng`, passada para trás: a mesma do embaralhamento da abertura). Conferido nos dois casos de mão (Sinister Serpent, Wall of Illusion) e confirmado pelos replays avançarem (exodia2 de #151 a #452). O jogador observou: toda carta que volta à mão embaralha a mão (com efeito visual), e cartas que viram Set embaralham as Set do campo (Morphing Jar; ainda não implementado). Core: `ShuffleHandCommand` depois de `ReturnToHand` (campo→mão) e de `MoveToHand` (cemitério→mão; do deck, depois do embaralhamento do deck) e `Duel.ShuffleLikeNative`; o evento `HandShuffled` existe, **o App ainda não anima o embaralhamento da mão**. O executor entrega as sementes gravadas ao motor.
 
-Sorteios: o executor injeta no motor o descarte aleatório gravado (Delinquent Duo: a chave 8E do primeiro registro vira o índice da mão, via `DemoDuel.UseEffectRandom`); isso fez o relinquished passar do #76 ao #119. Embaralhadas de efeito (recrutadores) ainda usam o RNG do motor: o 0x60 que as segue (`17226`) não está decodificado, e uma diferença de mão depois delas sai como inconclusiva, não como divergência. Swords of Revealing Light (347) foi implementada por causa do relinquished (#76).
+Sorteios: o executor injeta no motor o descarte aleatório gravado (Delinquent Duo: a chave 8E do primeiro registro vira o índice da mão, via `Duel.UseEffectRandom`); isso fez o relinquished passar do #76 ao #119. Embaralhadas de efeito (recrutadores) ainda usam o RNG do motor: o 0x60 que as segue (`17226`) não está decodificado, e uma diferença de mão depois delas sai como inconclusiva, não como divergência. Swords of Revealing Light (347) foi implementada por causa do relinquished (#76).
 
 Resumo: até 164 registros e 30 linhas comparadas por replay. A concordância cobre só o que foi comparado; opcodes pulados dentro de blocos
 aparecem como `skippedInEffects` e o resumo imprime o total. Validação: build, 51367 checks, 60/60 duelos do `alpha_smoke.sh` (964 ataques,
@@ -1058,7 +1058,7 @@ Próximos passos: (1) decodificar o 0x60 e reproduzir as embaralhadas do origina
 
 ### Battle Phase só com atacante (02/12/2026)
 
-`DemoDuel.CanBeginBattle` exige ao menos um monstro do jogador da vez que possa declarar ataque
+`Duel.CanBeginBattle` exige ao menos um monstro do jogador da vez que possa declarar ataque
 (face-up, em Ataque, sem trava de carta, custo pagável: `MayAttackInBattle`). A Main Phase 2 só se alcança
 saindo da Battle Phase, então sem atacante nenhuma das duas é oferecida (botões, CPU e console). Regra
 pedida pelo mantenedor; a evidência nativa do gate do botão ainda não foi extraída (conferir no replay).

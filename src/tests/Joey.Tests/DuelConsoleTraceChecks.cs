@@ -116,7 +116,7 @@ internal static class DuelConsoleTraceChecks
 
         var attacker = new Card(24, 24, "Attacker", "", (3u << 20) | (4u << 25) | (140u << 9));
         var defender = new Card(25, 1351, "Defender", "", (3u << 20) | (4u << 25) | (100u << 9));
-        var duel = DemoDuel.FromPartialObservation(1, [], [defender, null, null, null, null],
+        var duel = Duel.FromPartialObservation(1, [], [defender, null, null, null, null],
             [null, attacker, null, null, null], 8000);
         var gate = new Gate();
         var console = new DuelConsoleSession(duel, gate);
@@ -124,15 +124,15 @@ internal static class DuelConsoleTraceChecks
             console.Queue.Trace.Count == 0, "A05 rejects attack or battle exit outside Battle Phase");
         console.Queue.Enqueue(new ChangeBattlePhaseCommand(1, duel.Turn - 1, EnterBattle: true));
         console.Queue.Tick();
-        check(duel.Phase == DemoPhase.Main && console.Queue.ActiveResult?.Outcome == CommandOutcome.Rejected,
+        check(duel.Phase == DuelPhase.Main && console.Queue.ActiveResult?.Outcome == CommandOutcome.Rejected,
             "A05 stale turn cannot begin Battle Phase");
         gate.Open = true;
         console.Queue.Tick();
         gate.Open = false;
-        check(console.Execute("battle begin").Enqueued && duel.Phase == DemoPhase.Main,
+        check(console.Execute("battle begin").Enqueued && duel.Phase == DuelPhase.Main,
             "A05 phase admission leaves the duel unchanged");
         console.Queue.Tick();
-        check(duel.Phase == DemoPhase.Battle && console.Queue.IsBusy && !console.Execute("attack 1 0").Success,
+        check(duel.Phase == DuelPhase.Battle && console.Queue.IsBusy && !console.Execute("attack 1 0").Success,
             "A05 phase mutation applies once and attack waits for its gate");
         gate.Open = true;
         console.Queue.Tick();

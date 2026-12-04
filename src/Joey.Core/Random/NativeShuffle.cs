@@ -1,6 +1,6 @@
 namespace Joey.Core;
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     /// <summary>Shuffles like the original: one CRT rand() value (15 bits) seeds the MSVC generator, then the
     /// backward pass of <see cref="NativeRng.ShuffleHighMode"/>. The native records carry that seed (0x60 for a Deck,

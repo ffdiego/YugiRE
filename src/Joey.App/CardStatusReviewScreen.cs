@@ -16,7 +16,7 @@ static partial class Game
     static NativeStatusResource[] statusReviewResources = [];
     static NativeCardStatusPass[] statusReviewPasses = [];
 
-    // Synthetic visual-state input, not a mutation of DemoDuel or a claim
+    // Synthetic visual-state input, not a mutation of Duel or a claim
     // that these effects belong to the selected card. All artwork is local DAT.
     static void ConfigureCardStatusReview(string[] args, Archive archive)
     {

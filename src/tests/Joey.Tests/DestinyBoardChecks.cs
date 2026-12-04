@@ -54,7 +54,7 @@ internal static class DestinyBoardChecks
         check(DestinyBoardRules.NextMessage(0, outOfOrder, new bool[2, 5]) is null,
               "Destiny Board: do not silently reorder Spirit Messages on an inconsistent board");
 
-        var alone = DemoDuel.FromPartialObservation(0, [letters[0]],
+        var alone = Duel.FromPartialObservation(0, [letters[0]],
             new Card?[5], new Card?[5], 8000);
         check(!alone.CanSetFromHand(0) && !TurnFixture.SetFromHand(alone, 0, out _) &&
               alone.Hand.Count == 1,
@@ -62,12 +62,12 @@ internal static class DestinyBoardChecks
 
         foreach (int owner in new[] { 0, 1 })
         {
-            var duel = DemoDuel.FromPartialObservation(owner, [board],
+            var duel = Duel.FromPartialObservation(owner, [board],
                 new Card?[5], new Card?[5], 8000,
                 side0Deck: owner == 0 ? [dummy, letters[0], letters[1], letters[2], letters[3]] : [dummy],
                 side1Deck: owner == 1 ? [dummy, letters[0], letters[1], letters[2], letters[3]] : [dummy]);
-            List<DemoDestinyBoardMessagePlaced> placements = [];
-            List<DemoDestinyBoardCompletion> completions = [];
+            List<DuelDestinyBoardMessagePlaced> placements = [];
+            List<DuelDestinyBoardCompletion> completions = [];
             duel.DestinyBoardMessagePlaced += placements.Add;
             duel.DestinyBoardCompleted += completions.Add;
 
@@ -118,10 +118,10 @@ internal static class DestinyBoardChecks
                   $"Destiny Board P{owner}: selecting messages preserves unrelated deck card order");
         }
 
-        var handFirst = DemoDuel.FromPartialObservation(0, [board, letters[0]],
+        var handFirst = Duel.FromPartialObservation(0, [board, letters[0]],
             new Card?[5], new Card?[5], 8000, side0Deck: [letters[0], letters[1]]);
         Card physicalLetter = handFirst.Hand[1];
-        List<DemoDestinyBoardMessagePlaced> fromHandEvents = [];
+        List<DuelDestinyBoardMessagePlaced> fromHandEvents = [];
         handFirst.DestinyBoardMessagePlaced += fromHandEvents.Add;
         TurnFixture.SetFromHand(handFirst, 0, out _);
         handFirst.NextTurn(); handFirst.NextTurn();
@@ -135,7 +135,7 @@ internal static class DestinyBoardChecks
               handFirst.DeckSnapshot(0).SequenceEqual([letters[0], letters[1]]),
               "Destiny Board: own hand supplies the first letter before Deck without changing Deck order");
 
-        var unavailable = DemoDuel.FromPartialObservation(0, [board],
+        var unavailable = Duel.FromPartialObservation(0, [board],
             new Card?[5], new Card?[5], 8000, side0Deck: [dummy]);
         TurnFixture.SetFromHand(unavailable, 0, out _);
         unavailable.NextTurn(); unavailable.NextTurn();
@@ -145,7 +145,7 @@ internal static class DestinyBoardChecks
               unavailable.DestinyBoardWinner is null,
               "Destiny Board: no matching Spirit Message means no placement or win");
 
-        var blocked = DemoDuel.FromPartialObservation(0, [board],
+        var blocked = Duel.FromPartialObservation(0, [board],
             new Card?[5], new Card?[5], 8000, side0Deck: letters);
         TurnFixture.SetFromHand(blocked, 0, out _);
         blocked.NextTurn(); blocked.NextTurn();

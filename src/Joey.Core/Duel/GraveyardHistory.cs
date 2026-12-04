@@ -5,7 +5,7 @@ namespace Joey.Core;
 /// <summary>Put a Graveyard card on the top or at the bottom of its owner's Deck (no shuffle).</summary>
 internal sealed record PutInDeckCommand(int Side, CardTarget Source, bool OnTop) : DuelCommand(Side);
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     // The turn each occurrence was last destroyed in battle and sent to the Graveyard.
     private readonly Dictionary<Card, int> battleDestroyedTurn = new(ReferenceEqualityComparer.Instance);

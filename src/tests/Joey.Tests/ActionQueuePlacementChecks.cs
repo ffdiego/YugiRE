@@ -25,14 +25,14 @@ internal static class ActionQueuePlacementChecks
         {
             Card?[] occupied = [low, low, low, low, low];
             Card?[] empty = new Card?[5];
-            (DemoDuel Duel, ActionQueue Queue, List<DemoMonsterTribute> Paid, List<DemoNormalSummon> Placed) Run(bool delayed)
+            (Duel Duel, ActionQueue Queue, List<DuelMonsterTribute> Paid, List<DuelNormalSummon> Placed) Run(bool delayed)
             {
-                var duel = DemoDuel.FromPartialObservation(side, [high, low],
+                var duel = Duel.FromPartialObservation(side, [high, low],
                     side == 0 ? occupied : empty, side == 1 ? occupied : empty, 8000);
                 var gate = new Gate();
                 var queue = duel.CreatePrimitiveActionQueue(delayed ? gate : null);
-                List<DemoMonsterTribute> paid = [];
-                List<DemoNormalSummon> placed = [];
+                List<DuelMonsterTribute> paid = [];
+                List<DuelNormalSummon> placed = [];
                 duel.MonsterTributed += paid.Add;
                 duel.MonsterNormalSummoned += placed.Add;
                 Card physical = duel.Hand[0];
@@ -82,8 +82,8 @@ internal static class ActionQueuePlacementChecks
         foreach (int side in new[] { 0, 1 })
         {
             Card field = new(332, 332, "Sogen", "", 22u << 20);
-            var legacy = DemoDuel.FromPartialObservation(side, [spell, field], new Card?[5], new Card?[5], 8000);
-            var queued = DemoDuel.FromPartialObservation(side, [spell, field], new Card?[5], new Card?[5], 8000);
+            var legacy = Duel.FromPartialObservation(side, [spell, field], new Card?[5], new Card?[5], 8000);
+            var queued = Duel.FromPartialObservation(side, [spell, field], new Card?[5], new Card?[5], 8000);
             var queue = queued.CreatePrimitiveActionQueue();
             foreach (var zone in new[] { DuelZone.SpellTrap, DuelZone.FieldSpell })
             {
@@ -102,7 +102,7 @@ internal static class ActionQueuePlacementChecks
                     "C12 Set: same committed state");
             }
         }
-        var simple = DemoDuel.FromPartialObservation(0, [low, spell], new Card?[5], new Card?[5], 8000);
+        var simple = Duel.FromPartialObservation(0, [low, spell], new Card?[5], new Card?[5], 8000);
         var simpleQueue = simple.CreatePrimitiveActionQueue();
         check(simple.TryQueueNormalPlacement(0, 2, false, out _), "A02 no-tribute normal summon admitted");
         Drain(simpleQueue);

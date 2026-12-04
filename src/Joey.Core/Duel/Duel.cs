@@ -1,32 +1,32 @@
 using Joey.Cards;
 namespace Joey.Core;
 
-public enum DemoPhase { Main, Battle, End }
+public enum DuelPhase { Main, Battle, End }
 
 /// <summary>Explicit observed setup, not a gameplay action or full save-state.
 /// Set cards here are assumed to have been set on an earlier turn.</summary>
-public sealed record DuelCheckpoint(int Turn, DemoPhase Phase = DemoPhase.Main,
+public sealed record DuelCheckpoint(int Turn, DuelPhase Phase = DuelPhase.Main,
     bool DrawTaken = false, IReadOnlyList<Card?>? Side0SetSpells = null,
     IReadOnlyList<Card?>? Side1SetSpells = null);
 
-public sealed record DemoMonsterDestruction(int Player, int Zone, Card Card, bool FaceDown, bool Defense)
+public sealed record DuelMonsterDestruction(int Player, int Zone, Card Card, bool FaceDown, bool Defense)
 {
     public RemovalCause Cause { get; init; } = RemovalCause.EffectDestruction;
 }
 /// <summary>A normal or ritual tribute, distinct from destruction.</summary>
-public sealed record DemoMonsterTribute(int Player, int Zone, Card Card, bool FaceDown, bool Defense)
+public sealed record DuelMonsterTribute(int Player, int Zone, Card Card, bool FaceDown, bool Defense)
 {
     public RemovalCause Cause { get; init; } = RemovalCause.Tribute;
 }
 /// <summary>Successfully destroyed S/T or FIELD; snapshot from before slot mutation.
 /// Zone uses SpellTrapTargetRules.FieldZone for a Field Spell.</summary>
-public sealed record DemoSpellTrapDestruction(int Player, int Zone, Card Card, bool FaceDown)
+public sealed record DuelSpellTrapDestruction(int Player, int Zone, Card Card, bool FaceDown)
 {
     public RemovalCause Cause => RemovalCause.EffectDestruction;
 }
-public sealed record DemoHandTransfer(int Player, int Index, Card Card, bool FromDeck);
+public sealed record DuelHandTransfer(int Player, int Index, Card Card, bool FromDeck);
 /// <summary>Presentation-only notification, emitted after an effect places a monster.</summary>
-public sealed record DemoSpecialSummon(int Player, int Zone, Card Card, bool FaceDownDefense,
+public sealed record DuelSpecialSummon(int Player, int Zone, Card Card, bool FaceDownDefense,
     bool FaceUpDefense = false)
 {
     public bool InDefense => FaceDownDefense || FaceUpDefense;
@@ -34,32 +34,32 @@ public sealed record DemoSpecialSummon(int Player, int Zone, Card Card, bool Fac
     public IReadOnlyList<Card>? FusionMaterials { get; init; }
 }
 /// <summary>Committed normal summon or face-down Set; not a special summon or FLIP.</summary>
-public sealed record DemoNormalSummon(int Player, int Zone, Card Card, bool FaceDown);
+public sealed record DuelNormalSummon(int Player, int Zone, Card Card, bool FaceDown);
 /// <summary>Observable Exodia win; five card snapshots in head, arms, legs order.</summary>
-public sealed record DemoExodiaCompletion(int Player, IReadOnlyList<Card> Pieces);
+public sealed record DuelExodiaCompletion(int Player, IReadOnlyList<Card> Pieces);
 /// <summary>Observed field placement of a Spirit Message during an opponent End Phase.</summary>
-public sealed record DemoDestinyBoardMessagePlaced(int Player, int Zone, Card Card, bool FromDeck);
+public sealed record DuelDestinyBoardMessagePlaced(int Player, int Zone, Card Card, bool FromDeck);
 /// <summary>Five face-up field cards satisfy Destiny Board's F-I-N-A-L condition.</summary>
-public sealed record DemoDestinyBoardCompletion(int Player, IReadOnlyList<Card> Pieces);
+public sealed record DuelDestinyBoardCompletion(int Player, IReadOnlyList<Card> Pieces);
 
 // Temporary local two-player turn engine. Deck order and progression are demo policy.
 // Selected RE-backed battle/spell rules are marked individually; see src/README.md.
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
-    public event Action<DemoMonsterDestruction>? MonsterDestroyed;
-    public event Action<DemoSpellTrapDestruction>? SpellTrapDestroyed;
+    public event Action<DuelMonsterDestruction>? MonsterDestroyed;
+    public event Action<DuelSpellTrapDestruction>? SpellTrapDestroyed;
     /// <summary>Fired once after a player completes all five unique Exodia pieces.</summary>
-    public event Action<DemoExodiaCompletion>? ExodiaCompleted;
-    public event Action<DemoDestinyBoardMessagePlaced>? DestinyBoardMessagePlaced;
-    public event Action<DemoDestinyBoardCompletion>? DestinyBoardCompleted;
+    public event Action<DuelExodiaCompletion>? ExodiaCompleted;
+    public event Action<DuelDestinyBoardMessagePlaced>? DestinyBoardMessagePlaced;
+    public event Action<DuelDestinyBoardCompletion>? DestinyBoardCompleted;
     /// <summary>Observational visual event after a valid tribute reaches the Graveyard.</summary>
-    public event Action<DemoMonsterTribute>? MonsterTributed;
-    public event Action<DemoHandTransfer>? HandTransferred;
-    public event Action<DemoSpecialSummon>? MonsterSpecialSummoned;
+    public event Action<DuelMonsterTribute>? MonsterTributed;
+    public event Action<DuelHandTransfer>? HandTransferred;
+    public event Action<DuelSpecialSummon>? MonsterSpecialSummoned;
     /// <summary>Presentation-only notice of a successful normal summon or Set.</summary>
-    public event Action<DemoNormalSummon>? MonsterNormalSummoned;
+    public event Action<DuelNormalSummon>? MonsterNormalSummoned;
     /// <summary>Committed manual position change, not an attack reveal.</summary>
-    public event Action<DemoMonsterPositionChange>? MonsterPositionChanged;
+    public event Action<DuelMonsterPositionChange>? MonsterPositionChanged;
     /// <summary>Presentation-only: an effect has already changed a deck's order.</summary>
     public event Action<int>? DeckShuffled;
     public event Action<int>? HandShuffled;
@@ -73,7 +73,7 @@ public sealed partial class DemoDuel
     // Seeded sandbox-only effect shuffling; separate from initial deck randomization.
     private Random effectRandom = new(1979);
     /// <summary>Last P082/P088 deck-effect audit (sandbox, not native transcript).</summary>
-    public DemoDeckFlowResult? LastDeckFlow { get; private set; }
+    public DuelDeckFlowResult? LastDeckFlow { get; private set; }
     public MonsterWipeResult? LastMonsterWipe { get; private set; }
     // Keep Graveyard choices behind a complete board wipe or Fusion transaction.
     private bool deferringFieldRemovalTriggers;
@@ -155,8 +155,8 @@ public sealed partial class DemoDuel
     public int[] Life { get; } = [8000, 8000];
     public int Turn { get; private set; } = 1;
     public int ActivePlayer => (Turn - 1) % 2;
-    public DemoPhase Phase { get; private set; }
-    public bool IsMainPhase2 => Phase == DemoPhase.Main && battlePhaseEndedThisTurn;
+    public DuelPhase Phase { get; private set; }
+    public bool IsMainPhase2 => Phase == DuelPhase.Main && battlePhaseEndedThisTurn;
     public int? Winner { get; private set; }
     public int? ExodiaWinner { get; private set; }
     public int? DestinyBoardWinner { get; private set; }
@@ -225,16 +225,16 @@ public sealed partial class DemoDuel
     // Native suppression/negation is not modeled; setting a spell does not activate it.
     public bool HandLimitDisabled => Enumerable.Range(0, 2).Any(p =>
         Enumerable.Range(0, 5).Any(z => Spells[p, z]?.Id == 0x593 && !SpellFaceDown[p, z]));
-    public int PendingEndDiscards => Phase == DemoPhase.End && queuedEndReturn is null && !endPhaseEffectsRunning ? ExcessEndTurnCards : 0;
+    public int PendingEndDiscards => Phase == DuelPhase.End && queuedEndReturn is null && !endPhaseEffectsRunning ? ExcessEndTurnCards : 0;
     private int ExcessEndTurnCards => HandLimitDisabled ? 0 : Math.Max(0, Hand.Count - EndTurnHandLimit);
-    private DemoDuel() { primitiveActionQueue = BuildActionQueue(); }
+    private Duel() { primitiveActionQueue = BuildActionQueue(); }
     // Demo orchestration: seeded shuffle and identical-deck local matches are not native RE claims.
-    public static DemoDuel FromDecks(IReadOnlyList<Card> first, IReadOnlyList<Card> second, int seed = 1979,
+    public static Duel FromDecks(IReadOnlyList<Card> first, IReadOnlyList<Card> second, int seed = 1979,
         IReadOnlyList<Card>? firstFusionDeck = null, IReadOnlyList<Card>? secondFusionDeck = null, bool shuffle = true)
     {
         if (first.Count is < 40 or > 80 || second.Count is < 40 or > 80)
             throw new ArgumentException("Imported main decks must contain 40 to 80 cards");
-        var duel = new DemoDuel { effectRandom = new Random(unchecked(seed ^ 0x4D4A3220)) };
+        var duel = new Duel { effectRandom = new Random(unchecked(seed ^ 0x4D4A3220)) };
         duel.LoadFusionDeck(0, firstFusionDeck);
         duel.LoadFusionDeck(1, secondFusionDeck);
         var random = new Random(seed);
@@ -259,7 +259,7 @@ public sealed partial class DemoDuel
     /// Only use fixtures that explicitly bound which fields are compared. Equipment
     /// context stays unknown unless the caller explicitly opts into closed sandbox policy.
     /// </summary>
-    public static DemoDuel FromPartialObservation(
+    public static Duel FromPartialObservation(
         int activeSide,
         IReadOnlyList<Card> activeHand,
         IReadOnlyList<Card?> side0Monsters,
@@ -289,12 +289,12 @@ public sealed partial class DemoDuel
             throw new ArgumentException("Active hand must not contain null cards.", nameof(activeHand));
 
         int turn = checkpoint?.Turn ?? activeSide + 1;
-        var phase = checkpoint?.Phase ?? DemoPhase.Main;
+        var phase = checkpoint?.Phase ?? DuelPhase.Main;
         if (turn < 1 || (turn - 1) % 2 != activeSide ||
-            phase is not (DemoPhase.Main or DemoPhase.Battle) ||
-            phase == DemoPhase.Battle && turn == 1)
+            phase is not (DuelPhase.Main or DuelPhase.Battle) ||
+            phase == DuelPhase.Battle && turn == 1)
             throw new ArgumentException("Checkpoint turn, side or phase is inconsistent.", nameof(checkpoint));
-        var duel = new DemoDuel
+        var duel = new Duel
         {
             Turn = turn,
             Phase = phase,
@@ -335,7 +335,7 @@ public sealed partial class DemoDuel
         return duel;
     }
 
-    public DemoDuel(IEnumerable<Card> cards) : this()
+    public Duel(IEnumerable<Card> cards) : this()
     {
         var all = cards.Where(c => c.Name.Length > 0).ToList();
         var monsters = all.Where(c => c.IsMonster).Take(12).ToList();
@@ -373,7 +373,7 @@ public sealed partial class DemoDuel
     internal int NormalTributesFor(int side, Card card) =>
         NormalTributes(card) > 0 && card.IsMonster && CardRegistry.For(card.Id) is MonsterCard monster &&
         monster.SummonsWithoutTribute(ActivationContext(card, side)) ? 0 : NormalTributes(card);
-    private bool CanAttemptNormalSummon(int index, bool forSet = false) => !ActionsBlocked && Phase == DemoPhase.Main &&
+    private bool CanAttemptNormalSummon(int index, bool forSet = false) => !ActionsBlocked && Phase == DuelPhase.Main &&
         !SummonsLocked(ActivePlayer, null, forSet) && index >= 0 && index < Hand.Count && Hand[index].IsMonster &&
         (SummonsAsSpecial(index) || !summoned && !NormalSummonRules.RequiresSpecialSummon(Hand[index]));
 
@@ -403,7 +403,7 @@ public sealed partial class DemoDuel
     /// <summary>Inherent Special Summon: P252 cost only. This does not grant
     /// the delayed Equip/control effect or model summon negation chains.</summary>
     public bool CanSpecialSummonByGraveyardBanish(int handIndex) =>
-        !ActionsBlocked && Phase == DemoPhase.Main && !SummonsLocked(ActivePlayer) &&
+        !ActionsBlocked && Phase == DuelPhase.Main && !SummonsLocked(ActivePlayer) &&
         handIndex >= 0 && handIndex < Hand.Count &&
         Hand[handIndex].IsMonster &&
         GraveyardBanishSummonRules.RequiredCount(Hand[handIndex].Id) is int required &&
@@ -443,10 +443,10 @@ public sealed partial class DemoDuel
     public int FirstFreeSpellZone() => Enumerable.Range(0, 5).FirstOrDefault(z => Spells[ActivePlayer, z] == null, -1);
     public bool CanSetFromHand(int index) => index >= 0 && index < Hand.Count && (Hand[index].IsMonster
         ? CanPlaceFromHand(index, true) && !SummonsAsSpecial(index)
-        : !ActionsBlocked && Phase == DemoPhase.Main && !SpellTrapsLocked && Hand[index].ClassCode is 21 or 22 or 23 &&
+        : !ActionsBlocked && Phase == DuelPhase.Main && !SpellTrapsLocked && Hand[index].ClassCode is 21 or 22 or 23 &&
            !DestinyBoardRules.IsMessage(Hand[index].Id) &&
           (FieldSpellRules.Supports(Hand[index].Id) ? FieldSpells[ActivePlayer] is null : FirstFreeSpellZone() >= 0));
-    public bool CanActivateFromHand(int index) => !ActionsBlocked && Phase == DemoPhase.Main && !SpellTrapsLocked &&
+    public bool CanActivateFromHand(int index) => !ActionsBlocked && Phase == DuelPhase.Main && !SpellTrapsLocked &&
         index >= 0 && index < Hand.Count &&
         (FieldSpellRules.Supports(Hand[index].Id) ||
         (FirstFreeSpellZone() >= 0 && ((Hand[index].ClassCode == 22 && EquipmentRules.Supports(Hand[index].Id)) ||
@@ -483,16 +483,16 @@ public sealed partial class DemoDuel
         }
     }
     public bool CanDraw => !ActionsBlocked && AllowsTurnDraw;
-    private bool AllowsTurnDraw => Phase == DemoPhase.Main && !battlePhaseEndedThisTurn && !drawn;
+    private bool AllowsTurnDraw => Phase == DuelPhase.Main && !battlePhaseEndedThisTurn && !drawn;
     /// <summary>The Battle Phase can be entered only when one of the active player's monsters could attack in it
     /// (face-up, in Attack Position, not barred by a card, with its cost payable). Main Phase 2 is reachable
     /// only from the Battle Phase, so without an attacker neither phase is offered.</summary>
     public bool CanBeginBattle => !ActionsBlocked && AllowsBattlePhaseChange(enterBattle: true);
-    public bool CanChangePosition(int zone) => !ActionsBlocked && Phase == DemoPhase.Main &&
+    public bool CanChangePosition(int zone) => !ActionsBlocked && Phase == DuelPhase.Main &&
         zone is >= 0 and < 5 && Monsters[ActivePlayer, zone] is { } card &&
         !IsManualPositionLocked(ActivePlayer, zone, card) &&
         !(MonsterFaceDown[ActivePlayer, zone] && SummonsLocked(ActivePlayer)); // Flip Summon
-    public bool CanAttack(int zone) => !ActionsBlocked && Phase == DemoPhase.Battle && MayAttackInBattle(zone);
+    public bool CanAttack(int zone) => !ActionsBlocked && Phase == DuelPhase.Battle && MayAttackInBattle(zone);
 
     // Whether the monster could declare an attack in a Battle Phase, whatever the current phase.
     private bool MayAttackInBattle(int zone) =>
@@ -544,7 +544,7 @@ public sealed partial class DemoDuel
         return true;
     }
 
-    internal IEnumerable<DemoSpellTrapTarget> SpellTrapTargets(ushort resourceId, int sourceZone = -1)
+    internal IEnumerable<DuelSpellTrapTarget> SpellTrapTargets(ushort resourceId, int sourceZone = -1)
     {
         for (int player = 0; player < 2; player++)
         for (int zone = 0; zone <= SpellTrapTargetRules.FieldZone; zone++)
@@ -758,7 +758,7 @@ public sealed partial class DemoDuel
             Monsters[1-p,slot]?.Id == ElementalBattleAttributeRules.SoulOfPurityAndLight &&
             !MonsterFaceDown[1-p,slot] && !IsMarkedForBattleDestruction(1-p,slot));
         sum = new(sum.Attack + ElementalBattleAttributeRules.AttackDelta(
-            monster.Id, p, ActivePlayer, Phase == DemoPhase.Battle, opposingSouls), sum.Defense);
+            monster.Id, p, ActivePlayer, Phase == DuelPhase.Battle, opposingSouls), sum.Defense);
         var continuous = ContinuousStatBonus(p, z);
         sum = new(sum.Attack + continuous.Attack, sum.Defense + continuous.Defense);
         var modified = StatDelta(monster);
@@ -767,7 +767,7 @@ public sealed partial class DemoDuel
         // Accumulate all contributions and clamp once. Other native stages are absent.
         return NativeAiAttributes.ApplyResolvedTail(stats, sum, 0, AttackHalvings(monster));
     }
-    private EquipmentTargetContext DemoEquipmentTarget(int player, int zone)
+    private EquipmentTargetContext DuelEquipmentTarget(int player, int zone)
     {
         if (player is < 0 or > 1 || zone is < 0 or >= 5)
             return new(Player: player, Zone: zone);
@@ -779,11 +779,11 @@ public sealed partial class DemoDuel
     }
     public NativeAiResult<bool> EquipmentEligibility(int index, int targetPlayer, int targetZone)
     {
-        if (ActionsBlocked || Phase != DemoPhase.Main || index < 0 || index >= Hand.Count ||
+        if (ActionsBlocked || Phase != DuelPhase.Main || index < 0 || index >= Hand.Count ||
             targetPlayer is < 0 or > 1 || targetZone is < 0 or >= 5 || FirstFreeSpellZone() < 0 ||
             Hand[index].ClassCode != 22 || Monsters[targetPlayer,targetZone] is not { IsMonster: true })
             return NativeAiResult<bool>.Supported(false);
-        return EquipmentRules.Eligibility(Hand[index].Id, DemoEquipmentTarget(targetPlayer, targetZone));
+        return EquipmentRules.Eligibility(Hand[index].Id, DuelEquipmentTarget(targetPlayer, targetZone));
     }
     /// <summary>Explicit sandbox removal, not an activation, native movement rule or trigger.</summary>
     internal bool RemoveEquipment(int owner, int sourceZone) =>
@@ -807,7 +807,7 @@ public sealed partial class DemoDuel
         return true;
     }
 
-    private DemoMonsterPositionChange CommitManualPosition(int owner, int zone, bool countsAsManualChange = true)
+    private DuelMonsterPositionChange CommitManualPosition(int owner, int zone, bool countsAsManualChange = true)
     {
         var monster = Monsters[owner, zone]!;
         bool flipped = MonsterFaceDown[owner, zone];
@@ -816,13 +816,13 @@ public sealed partial class DemoDuel
         MonsterFaceDown[owner, zone] = false;
         if (countsAsManualChange) changedPosition[owner, zone] = true;
         if (flipped) MonsterWasFlipped[owner, zone] = true;
-        var change = new DemoMonsterPositionChange(owner, zone, monster,
+        var change = new DuelMonsterPositionChange(owner, zone, monster,
             flipped, oldDefense, false, DefensePosition[owner, zone]);
         MonsterPositionChanged?.Invoke(change);
         return change;
     }
 
-    private void FinishManualPosition(DemoMonsterPositionChange change, out string message)
+    private void FinishManualPosition(DuelMonsterPositionChange change, out string message)
     {
         int owner = change.Player, zone = change.Zone;
         Card monster = change.Card;
@@ -844,18 +844,18 @@ public sealed partial class DemoDuel
         }
     }
     private bool AllowsBattlePhaseChange(bool enterBattle) => enterBattle
-        ? Turn > 1 && Phase == DemoPhase.Main && !battlePhaseEndedThisTurn && Enumerable.Range(0, 5).Any(MayAttackInBattle)
-        : Phase == DemoPhase.Battle;
+        ? Turn > 1 && Phase == DuelPhase.Main && !battlePhaseEndedThisTurn && Enumerable.Range(0, 5).Any(MayAttackInBattle)
+        : Phase == DuelPhase.Battle;
 
     private void ApplyBattlePhaseChange(bool enterBattle)
     {
-        if (enterBattle) Phase = DemoPhase.Battle;
+        if (enterBattle) Phase = DuelPhase.Battle;
         else EnterMainPhase2();
     }
 
     private void EnterMainPhase2()
     {
-        Phase = DemoPhase.Main;
+        Phase = DuelPhase.Main;
         battlePhaseEndedThisTurn = true;
         firstBattleAttacker = null;
     }
@@ -983,7 +983,7 @@ public sealed partial class DemoDuel
         ExpireDrawPhaseSkipOnTurnExit();
         ExpireStandbyPhaseSkipOnTurnExit();
         ExpireTurnModifiers();
-        Turn++; Phase = DemoPhase.Main; summoned = drawn = false;
+        Turn++; Phase = DuelPhase.Main; summoned = drawn = false;
         battlePhaseEndedThisTurn = false;
         firstBattleAttacker = null;
         Array.Clear(attackDeclarations); Array.Clear(changedPosition);

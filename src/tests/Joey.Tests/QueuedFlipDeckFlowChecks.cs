@@ -31,9 +31,9 @@ internal static class QueuedFlipDeckFlowChecks
             var oldSpell=Spell(342);
             Card[] deck=[oldSpell,Spell(1056,21),Spell(343),Monster(24),Monster(25),Spell(344)];
             Card[] initial=[oldSpell,Monster(27)];
-            DemoDuel State()
+            Duel State()
             {
-                var d=DemoDuel.FromPartialObservation(enemy,initial,
+                var d=Duel.FromPartialObservation(enemy,initial,
                     side==0?Slots(Monster(effect)):Slots(),side==1?Slots(Monster(effect)):Slots(),8000,
                     side0Deck:side==0?[Monster(30)]:deck.Take(size).ToArray(),
                     side1Deck:side==1?[Monster(30)]:deck.Take(size).ToArray());
@@ -99,9 +99,9 @@ internal static class QueuedFlipDeckFlowChecks
         // discards. Completing Exodia wins even if the forced draw is short.
         Card[] pieces=ExodiaRules.RequiredNames.Select((name,i)=>
             Monster((ushort)(3100+i)) with {Name=name}).ToArray();
-        DemoDuel ExodiaState()
+        Duel ExodiaState()
         {
-            var d=DemoDuel.FromPartialObservation(1,pieces.Take(4).ToArray(),
+            var d=Duel.FromPartialObservation(1,pieces.Take(4).ToArray(),
                 Slots(Monster(610)),Slots(),8000,side1Deck:[pieces[4],Spell(342)]);
             d.NextTurn();
             d.MonsterFaceDown[0,0]=d.DefensePosition[0,0]=true;
@@ -122,14 +122,14 @@ internal static class QueuedFlipDeckFlowChecks
             ex.HandFor(1).SequenceEqual(exLegacy.HandFor(1)),
             "Scout completes all draws and discard; Exodia takes precedence over shortfall");
 
-        var suppressed=DemoDuel.FromPartialObservation(0,[],Slots(Monster(561)),Slots(),8000,side1Deck:[Monster(24)]);
+        var suppressed=Duel.FromPartialObservation(0,[],Slots(Monster(561)),Slots(),8000,side1Deck:[Monster(24)]);
         suppressed.MonsterFaceDown[0,0]=suppressed.DefensePosition[0,0]=true;
         suppressed.Spells[1,0]=Spell(FlipEffectSuppressionRules.RoyalCommand,21);
         var sq=suppressed.CreatePrimitiveActionQueue();suppressed.TryQueueChangePosition(0,out _);Drain(sq);
         check(suppressed.LastDeckFlow is null&&suppressed.DeckCount(1)==1&&
             !sq.Trace.Any(t=>t.Entry.Command is SendToGraveyardCommand),"Royal Command suppresses mill");
 
-        var primitive=DemoDuel.FromPartialObservation(0,[],Slots(),Slots(),8000,side0Deck:[Monster(24),Monster(24)]);
+        var primitive=Duel.FromPartialObservation(0,[],Slots(),Slots(),8000,side0Deck:[Monster(24),Monster(24)]);
         var pq=primitive.CreatePrimitiveActionQueue();
         primitive.TryCaptureCardTarget(0,DuelZone.Deck,0,out var a);
         primitive.TryCaptureCardTarget(0,DuelZone.Deck,1,out var b);
@@ -154,7 +154,7 @@ internal static class QueuedFlipDeckFlowChecks
             var oldSpell = Spell(342);
             Card[] deck = [oldSpell, Monster(25), Spell(343), Monster(26), Monster(27), Monster(28)];
             var effectDeck = deck.Take(size).ToArray();
-            var duel = DemoDuel.FromPartialObservation(attackerSide, [oldSpell],
+            var duel = Duel.FromPartialObservation(attackerSide, [oldSpell],
                 Slots(attackerSide == 0 ? attacker : defender), Slots(attackerSide == 1 ? attacker : defender), 8000,
                 side0Deck: attackerSide == 0 ? effectDeck : [],
                 side1Deck: attackerSide == 1 ? effectDeck : []);

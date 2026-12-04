@@ -66,8 +66,8 @@ static partial class Game
 
     static DuelPhaseDisplay LogicalPhase() => duel.Phase switch
     {
-        DemoPhase.Battle => DuelPhaseDisplay.Battle,
-        DemoPhase.End => DuelPhaseDisplay.End,
+        DuelPhase.Battle => DuelPhaseDisplay.Battle,
+        DuelPhase.End => DuelPhaseDisplay.End,
         _ => duel.IsMainPhase2 ? DuelPhaseDisplay.Main2 : DuelPhaseDisplay.Main1
     };
 
@@ -167,8 +167,8 @@ static partial class Game
             bool enabled = canChoosePhase && (phase switch
             {
                 DuelPhaseDisplay.Battle => duel.CanBeginBattle,
-                DuelPhaseDisplay.Main2 => duel.Phase == DemoPhase.Battle,
-                DuelPhaseDisplay.End => duel.Phase is DemoPhase.Main or DemoPhase.Battle,
+                DuelPhaseDisplay.Main2 => duel.Phase == DuelPhase.Battle,
+                DuelPhaseDisplay.End => duel.Phase is DuelPhase.Main or DuelPhase.Battle,
                 _ => false
             });
             var bounds = ToRectangle(DuelSurfaceLayout.PhaseButton(i));

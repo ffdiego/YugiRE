@@ -35,7 +35,7 @@ internal static class ElementalBattleAttributeChecks
             var source=Monster(id,attr,1000,1);
             var enemy=Monster(24,2,1200);
             Card[] costs=[Monster(25,attr),Monster(26,attr)];
-            var d=DemoDuel.FromPartialObservation(owner,[source],
+            var d=Duel.FromPartialObservation(owner,[source],
                 owner==0?Slots():Slots(enemy),owner==1?Slots():Slots(enemy),8000,
                 side0Graveyard:owner==0?costs:null,side1Graveyard:owner==1?costs:null);
             var q=d.CreatePrimitiveActionQueue();
@@ -72,7 +72,7 @@ internal static class ElementalBattleAttributeChecks
             }
         }
 
-        var stack=DemoDuel.FromPartialObservation(1,[],Slots(Monster(1515),Monster(1515),Monster(1515)),
+        var stack=Duel.FromPartialObservation(1,[],Slots(Monster(1515),Monster(1515),Monster(1515)),
             Slots(Monster(1516,4,100),Monster(24,1,200)),8000);
         stack.MonsterFaceDown[0,2]=stack.DefensePosition[0,2]=true;
         check(stack.BeginBattle(out _)&&stack.AttackValue(1,0)==0&&stack.AttackValue(1,1)==0&&
@@ -83,7 +83,7 @@ internal static class ElementalBattleAttributeChecks
         stack.MonsterFaceDown[1,0]=stack.DefensePosition[1,0]=true;
         check(stack.AttackValue(1,0)==100,"Face-down target returns base ATK");
 
-        var combine=DemoDuel.FromPartialObservation(1,[],Slots(Monster(1515)),Slots(Monster(1516,4,1000)),8000);
+        var combine=Duel.FromPartialObservation(1,[],Slots(Monster(1515)),Slots(Monster(1516,4,1000)),8000);
         check(combine.BeginBattle(out _)&&combine.AttackValue(1,0)==1000,
             "Spirit boost and Soul penalty combine before clamp");
     }

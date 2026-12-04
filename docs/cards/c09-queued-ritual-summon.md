@@ -1,6 +1,6 @@
 # C09 — Invocação Ritual P269 pela fila
 
-A admissão `DemoDuel.TryQueueRitualSummon` recebe a ocorrência da magia na mão ou Set, o monstro correspondente na mão, os materiais escolhidos, o destino e a posição face-up. A tabela compartilhada com P165 usa os 16 pares e níveis recuperados em `005ED060`. Oito pares constam do índice de 771 recursos.
+A admissão `Duel.TryQueueRitualSummon` recebe a ocorrência da magia na mão ou Set, o monstro correspondente na mão, os materiais escolhidos, o destino e a posição face-up. A tabela compartilhada com P165 usa os 16 pares e níveis recuperados em `005ED060`. Oito pares constam do índice de 771 recursos.
 
 O sandbox aceita materiais próprios da mão e do campo. A soma precisa atingir o nível da receita. Remover qualquer material escolhido deve deixar a soma abaixo do requisito, conforme o critério em `00599570` e `005995E0`. Excluir apenas a ocorrência preservada permite usar outra cópia. Com o campo cheio, o destino deve ser liberado por um dos materiais e o primeiro tributo precisa sair do campo.
 

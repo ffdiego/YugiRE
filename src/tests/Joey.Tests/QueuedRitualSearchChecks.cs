@@ -23,9 +23,9 @@ internal static class QueuedRitualSearchChecks
             var wrong=id==1122?Monster(730):Spell(958);
             var fake=id==1122?Spell(958,21):Spell(730);
             Card[] deck=[wrong,valid,fake,valid,Monster(24)];
-            DemoDuel State()
+            Duel State()
             {
-                var d=DemoDuel.FromPartialObservation(side,flip?[]:[source],
+                var d=Duel.FromPartialObservation(side,flip?[]:[source],
                     side==0&&flip?Slots(source):Slots(),side==1&&flip?Slots(source):Slots(),8000,
                     side0Deck:side==0?deck:null,side1Deck:side==1?deck:null,effectShuffleSeed:42);
                 if(flip)d.MonsterFaceDown[side,0]=d.DefensePosition[side,0]=true;
@@ -56,7 +56,7 @@ internal static class QueuedRitualSearchChecks
             if(accept)check(d.TryCaptureCardTarget(side,DuelZone.Hand,0,out var chosen)&&chosen.Occurrence==options[1].Target.Occurrence,
                 "P165 preserves occurrence");
         }
-        var mandatory=DemoDuel.FromPartialObservation(0,[Spell(336)],Slots(),Slots(Monster(47)),8000,side1Deck:[Monster(24)]);
+        var mandatory=Duel.FromPartialObservation(0,[Spell(336)],Slots(),Slots(Monster(47)),8000,side1Deck:[Monster(24)]);
         var mq=mandatory.CreatePrimitiveActionQueue();mandatory.TryQueueRaigekiFromHand(0,out _);Drain(mq);
         check(mandatory.PendingCardSelection is {MinSelections:1} required &&
             !mandatory.TryQueueDeckSearch(required,null,out _)&&!mq.IsBusy,

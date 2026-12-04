@@ -5,7 +5,7 @@ public sealed record QueuedRitualMaterial(CardTarget Target, int Index, int Leve
 public sealed record QueuedRitualSelection(CardTarget Monster, int RemainingLevel,
     int? Destination, IReadOnlyList<QueuedRitualMaterial> Choices);
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     /// <summary>Admits an explicit Ritual choice from the active player's hand and field.</summary>
     public bool TryQueueRitualSummon(CardTarget spell, CardTarget monster, int slot,
@@ -27,7 +27,7 @@ public sealed partial class DemoDuel
     {
         var (side, spell, monster, slot, _, materials) = prepare;
         if (side != ActivePlayer || LegacyActionsBlocked || PendingEndDiscards != 0 ||
-            Phase != DemoPhase.Main || slot is < 0 or >= 5 ||
+            Phase != DuelPhase.Main || slot is < 0 or >= 5 ||
             monster.Side != side ||
             monster.Zone != DuelZone.Hand || materials.Count == 0 ||
             materials.Distinct().Count() != materials.Count ||
@@ -65,7 +65,7 @@ public sealed partial class DemoDuel
 
     internal PrepareRitualSummonCommand? SuggestQueuedRitualSummon()
     {
-        if (primitiveActionQueue is not { IsBusy: false } || ActionsBlocked || Phase != DemoPhase.Main)
+        if (primitiveActionQueue is not { IsBusy: false } || ActionsBlocked || Phase != DuelPhase.Main)
             return null;
 
         int side = ActivePlayer;
@@ -140,7 +140,7 @@ public sealed partial class DemoDuel
     {
         binding = default;
         monster = default;
-        if (primitiveActionQueue is not { IsBusy: false } || ActionsBlocked || Phase != DemoPhase.Main ||
+        if (primitiveActionQueue is not { IsBusy: false } || ActionsBlocked || Phase != DuelPhase.Main ||
             !TryGetQueuedRitualBinding(spell, out binding)) return false;
         if (expectedMonster is { } preserved)
         {

@@ -1,6 +1,6 @@
 namespace Joey.Core;
 
-public sealed record DemoSpellTrapTarget(int Player, int Zone, Card Card)
+public sealed record DuelSpellTrapTarget(int Player, int Zone, Card Card)
 {
     public bool IsFieldZone => Zone == SpellTrapTargetRules.FieldZone;
 }

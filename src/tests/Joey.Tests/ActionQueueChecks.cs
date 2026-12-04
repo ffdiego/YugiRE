@@ -27,7 +27,7 @@ internal static class ActionQueueChecks
     }
 
     // Deliberately isolated queue test, not a second implementation of card rules.
-    // The production adapter is exercised separately on DemoDuel below.
+    // The production adapter is exercised separately on Duel below.
     private sealed class RecordingExecutor : IDuelCommandExecutor
     {
         public List<DuelCommand> Executed { get; } = [];
@@ -90,8 +90,8 @@ internal static class ActionQueueChecks
 
     private static void OwnedQueueChecks(Action<bool, string> check)
     {
-        DemoDuel Fresh() => DuelConsoleSession.EmptyLabDuel();
-        bool RejectConfiguration(DemoDuel duel)
+        Duel Fresh() => DuelConsoleSession.EmptyLabDuel();
+        bool RejectConfiguration(Duel duel)
         {
             try { duel.ConfigureActionQueue(new Gate(), allowLabEdits: true); }
             catch (InvalidOperationException) { return true; }
@@ -281,13 +281,13 @@ internal static class ActionQueueChecks
             "A02 faults instead of retrying possibly applied command");
 
         // Same admitted operations and initial state, different gate and origin.
-        // Use actual DemoDuel helpers, including the observable draw notifications.
-        (DemoDuel Duel, ActionQueue Queue, List<DemoHandTransfer> Draws) RunPilot(bool delayed)
+        // Use actual Duel helpers, including the observable draw notifications.
+        (Duel Duel, ActionQueue Queue, List<DuelHandTransfer> Draws) RunPilot(bool delayed)
         {
             Card?[] empty = [null, null, null, null, null];
-            var duel = DemoDuel.FromPartialObservation(0, [], empty, empty, 8000,
+            var duel = Duel.FromPartialObservation(0, [], empty, empty, 8000,
                 side0Deck: [source, source], side1Deck: [source]);
-            List<DemoHandTransfer> draws = [];
+            List<DuelHandTransfer> draws = [];
             duel.HandTransferred += draws.Add;
             var manual = new Gate();
             var q = duel.CreatePrimitiveActionQueue(delayed ? manual : null);

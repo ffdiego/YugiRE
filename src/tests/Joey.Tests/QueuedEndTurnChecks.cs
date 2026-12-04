@@ -30,16 +30,16 @@ internal static class QueuedEndTurnChecks
         Card card = new(24, 24, "Turn fixture", "", (3u << 20) | (4u << 25));
         foreach (int side in new[] { 0, 1 })
         {
-            var duel = DemoDuel.FromPartialObservation(side, Enumerable.Repeat(card, 8).ToArray(),
+            var duel = Duel.FromPartialObservation(side, Enumerable.Repeat(card, 8).ToArray(),
                 new Card?[5], new Card?[5], 8000);
             int turn = duel.Turn;
             var gate = new DiscardGate();
             var session = new DuelConsoleSession(duel, gate);
             check(duel.TryCaptureCardTarget(side, DuelZone.Hand, 7, out var last) &&
-                session.Execute("turn end").Enqueued && duel.Phase == DemoPhase.Main,
+                session.Execute("turn end").Enqueued && duel.Phase == DuelPhase.Main,
                 "A07 end-turn admission captures the turn without mutation");
             Drain(session.Queue);
-            check(duel.Turn == turn && duel.Phase == DemoPhase.End && duel.PendingEndDiscards == 2 &&
+            check(duel.Turn == turn && duel.Phase == DuelPhase.End && duel.PendingEndDiscards == 2 &&
                 !duel.TryQueueEndTurn(out _) && !duel.TryQueueTurnDraw(out _) &&
                 !duel.TryQueueEndTurnDiscard(-1, out _) && !duel.TryQueueEndTurnDiscard(8, out _) &&
                 !session.Execute("discard 0 0").Success && duel.Hand.Count == 8 &&
@@ -63,7 +63,7 @@ internal static class QueuedEndTurnChecks
             gate.Release = false;
             check(session.Execute("discard-end 0").Enqueued, "A07 accept the last required discard");
             session.Queue.Tick();
-            check(duel.Turn == turn && duel.Phase == DemoPhase.End &&
+            check(duel.Turn == turn && duel.Phase == DuelPhase.End &&
                 duel.Hand.Count == 6 && session.Queue.PendingCount == 1,
                 "A07 hand reaches the limit before the queued turn advance");
             gate.Release = true;
@@ -72,7 +72,7 @@ internal static class QueuedEndTurnChecks
                 ActionTraceProjection.ReadExecuted(session.Queue.Trace).All(row => row.Mapping == "unmapped"),
                 "A07 releasing discard leaves the native turn advance for another tick");
             Drain(session.Queue);
-            check(duel.Turn == turn + 1 && duel.ActivePlayer == 1 - side && duel.Phase == DemoPhase.Main &&
+            check(duel.Turn == turn + 1 && duel.ActivePlayer == 1 - side && duel.Phase == DuelPhase.Main &&
                 !duel.HasQueuedEndDiscard && duel.CanDraw,
                 "A07 turn advance releases the next player's actions");
             var advance = ActionTraceProjection.ReadExecuted(session.Queue.Trace).Single(row => row.Mapping == "mapped");
@@ -81,7 +81,7 @@ internal static class QueuedEndTurnChecks
                 "A07 opcode 03 uses the side ending its turn and zero operands");
         }
 
-        var draws = DemoDuel.FromPartialObservation(0, [], new Card?[5], new Card?[5], 8000,
+        var draws = Duel.FromPartialObservation(0, [], new Card?[5], new Card?[5], 8000,
             side0Deck: [card, card], side1Deck: [card]);
         var drawSession = new DuelConsoleSession(draws);
         check(drawSession.Execute("draw 1").Enqueued, "A07 privileged draw remains available");
@@ -104,7 +104,7 @@ internal static class QueuedEndTurnChecks
         check(draws.Winner == 1 && drawSession.Queue.Trace.Last().Result?.Outcome == CommandOutcome.Applied,
             "A07 a legal empty deck draw applies the sandbox loss");
 
-        var plain = DemoDuel.FromPartialObservation(0, [card], new Card?[5], new Card?[5], 8000);
+        var plain = Duel.FromPartialObservation(0, [card], new Card?[5], new Card?[5], 8000);
         var plainQueue = plain.CreatePrimitiveActionQueue();
         plainQueue.Enqueue(new EndTurnCommand(1, 1));
         Drain(plainQueue);
@@ -112,10 +112,10 @@ internal static class QueuedEndTurnChecks
             "A07 wrong side cannot enter End Phase");
         check(plain.TryQueueEndTurn(out _), "A07 admit an ordinary end turn");
         plainQueue.Tick();
-        check(plain.Turn == 1 && plain.Phase == DemoPhase.End && plainQueue.PendingCount == 1,
+        check(plain.Turn == 1 && plain.Phase == DuelPhase.End && plainQueue.PendingCount == 1,
             "A07 ordinary end turn keeps phase entry and side change separate");
         Drain(plainQueue);
-        check(plain.Turn == 2 && plain.ActivePlayer == 1 && plain.Phase == DemoPhase.Main,
+        check(plain.Turn == 2 && plain.ActivePlayer == 1 && plain.Phase == DuelPhase.Main,
             "A07 ordinary end turn advances through the second command");
 
         CheckEndPhaseMessage(check, card);
@@ -132,7 +132,7 @@ internal static class QueuedEndTurnChecks
             int opponent = 1 - side;
             Card?[] own = [beast, beast, beast, null, null];
             Card?[] enemy = [beast, null, null, null, null];
-            var duel = DemoDuel.FromPartialObservation(side, [filler, filler, filler, filler, filler, equip],
+            var duel = Duel.FromPartialObservation(side, [filler, filler, filler, filler, filler, equip],
                 side == 0 ? own : enemy, side == 1 ? own : enemy, 8000, equipmentContextResolved: true);
             duel.DefensePosition[side, 1] = true;
             duel.MonsterFaceDown[side, 2] = duel.DefensePosition[side, 2] = true;
@@ -153,7 +153,7 @@ internal static class QueuedEndTurnChecks
                 "The first return waits with its occurrence moved, before linked equipment and the next return");
             gate.Release = true;
             Drain(queue);
-            check(duel.Phase == DemoPhase.End && duel.ActivePlayer == side && duel.PendingEndDiscards == 1 &&
+            check(duel.Phase == DuelPhase.End && duel.ActivePlayer == side && duel.PendingEndDiscards == 1 &&
                 duel.HandFor(side).Count == 7 && duel.Graveyard(side).Single().Id == equip.Id &&
                 duel.Spells[side, 0] is null && duel.MonsterFaceDown[side, 2] &&
                 duel.Monsters[opponent, 0]?.Id == beast.Id,
@@ -169,7 +169,7 @@ internal static class QueuedEndTurnChecks
                 "Turn advance waits until the return and hand-limit discard finish");
         }
 
-        var stale = DemoDuel.FromPartialObservation(0, [], [beast, null, null, null, null], new Card?[5], 8000);
+        var stale = Duel.FromPartialObservation(0, [], [beast, null, null, null, null], new Card?[5], 8000);
         var staleQueue = stale.CreatePrimitiveActionQueue();
         check(stale.TryQueueEndTurn(out _), "End Phase reserves a tracked return");
         staleQueue.Tick();
@@ -187,7 +187,7 @@ internal static class QueuedEndTurnChecks
         Card inert = new(25, 25, "Inert CPU fixture", "", 22u << 20);
         // The Battle Phase is offered only with a monster able to attack, so the CPU owns one.
         Card attacker = new(26, 26, "Attacker CPU fixture", "", (11u << 20) | (3u << 25) | (140u << 9));
-        var duel = DemoDuel.FromPartialObservation(1, Enumerable.Repeat(inert, 7).ToArray(),
+        var duel = Duel.FromPartialObservation(1, Enumerable.Repeat(inert, 7).ToArray(),
             new Card?[5], [attacker, null, null, null, null], 8000, side1Deck: [inert]);
         var queue = duel.CreatePrimitiveActionQueue();
         var cpu = new CpuDuelController(1);
@@ -202,7 +202,7 @@ internal static class QueuedEndTurnChecks
             Drain(queue);
         }
         check(duel.Turn == 3 && duel.ActivePlayer == 0 &&
-            duel.HandFor(1).Count == DemoDuel.EndTurnHandLimit && duel.Graveyard(1).Count == 2,
+            duel.HandFor(1).Count == Duel.EndTurnHandLimit && duel.Graveyard(1).Count == 2,
             "A07 CPU finishes its turn after the actual discards and advances exactly once");
     }
 
@@ -212,7 +212,7 @@ internal static class QueuedEndTurnChecks
         Card board = new(boardId, boardId, "End effect fixture", "", 21u << 20);
         var messages = DestinyBoardRules.MessageResourceIds
             .Select(id => new Card(id, id, $"Message {id}", "", 22u << 20)).ToArray();
-        var duel = DemoDuel.FromPartialObservation(0, Enumerable.Repeat(filler, 7).ToArray(),
+        var duel = Duel.FromPartialObservation(0, Enumerable.Repeat(filler, 7).ToArray(),
             new Card?[5], new Card?[5], 8000, side1Deck: [filler, messages[0], filler, messages[3]]);
         duel.Spells[1, 0] = board;
         var gate = new DiscardGate();

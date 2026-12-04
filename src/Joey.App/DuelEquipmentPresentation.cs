@@ -5,7 +5,7 @@ using System.Numerics;
 
 static partial class Game
 {
-    static void QueueEquipmentTravel(DemoEquipmentActivation equip)
+    static void QueueEquipmentTravel(DuelEquipmentActivation equip)
     {
         if(!presentation.Style.PlayAnimations)return;
         // Source is the revealed equipment already committed to its S/T slot.

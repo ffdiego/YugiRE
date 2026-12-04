@@ -31,7 +31,7 @@ internal static class LiveAffectChecks
             var spell=new Card(300,300,"Sword","",22u<<20);
             var unit=new Card(77,77,"Warrior","",(15u<<20)|(2u<<29)|(4u<<25)|(100u<<9)|100u);
             Card?[] field=[unit,null,null,null,null];
-            var d=DemoDuel.FromPartialObservation(owner,[spell],targetSide==0?field:new Card?[5],
+            var d=Duel.FromPartialObservation(owner,[spell],targetSide==0?field:new Card?[5],
                 targetSide==1?field:new Card?[5],8000,equipmentContextResolved:true);
             var q=d.CreatePrimitiveActionQueue();
             check(d.TryCaptureCardTarget(targetSide,DuelZone.Monster,0,out var monster) &&
@@ -41,8 +41,8 @@ internal static class LiveAffectChecks
             check(!q.IsBusy && d.TryCaptureCardTarget(owner,DuelZone.SpellTrap,0,out var equip),
                 "Affect: committed equip occurrence");
             d.TryCaptureCardTarget(owner,DuelZone.SpellTrap,0,out var source);
-            check(d.AffectRelations(monster).SequenceEqual([new DemoAffectRelation(source,0,DemoAffectKind.Equipment)]) &&
-                  d.AffectRelations(source).SequenceEqual([new DemoAffectRelation(monster,0,DemoAffectKind.Equipment)]),
+            check(d.AffectRelations(monster).SequenceEqual([new DuelAffectRelation(source,0,DuelAffectKind.Equipment)]) &&
+                  d.AffectRelations(source).SequenceEqual([new DuelAffectRelation(monster,0,DuelAffectKind.Equipment)]),
                 "Affect: actual link both directions, both sides");
             d.MonsterFaceDown[targetSide,0]=true;
             check(d.AffectRelations(monster).Count==0 && d.AffectRelations(source).Count==0,

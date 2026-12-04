@@ -27,12 +27,12 @@
 precondition: if the required number of cards is unavailable,
 the sandbox does not banish anything or inflict damage.
 
-`DemoDuel.Banished(player)` retains original Card occurrences
+`Duel.Banished(player)` retains original Card occurrences
 in a distinct out-of-play zone. A banish is not a draw, discard,
 mill, or Graveyard transfer. The deterministic `effectRandom`
 provides stable synthetic tests, **not native RNG parity**.
 
-`DemoDuel.TriggerFlip` uses the existing FLIP dispatcher and
+`Duel.TriggerFlip` uses the existing FLIP dispatcher and
 Royal Command gate. When a valid cost exists, it resolves the
 banishment then applies 800 damage through the existing LP path.
 The effect is synchronous within sandbox; request chains,

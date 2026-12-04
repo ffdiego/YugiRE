@@ -43,7 +43,7 @@ Decomposição auditável na própria saída:
 - **67 fixtures automáticos distintos × 3 checks = 201** checks novos;
 - total **351** checks.
 
-Os três checks por fixture são: `DemoDuel` remove exatamente uma carta da mão; projeção do resultado coincide com os campos nativos observados (ordem de mão, slot e cartão, LP se disponível); controle negativo (trocar a carta esperada) falha como deveria.
+Os três checks por fixture são: `Duel` remove exatamente uma carta da mão; projeção do resultado coincide com os campos nativos observados (ordem de mão, slot e cartão, LP se disponível); controle negativo (trocar a carta esperada) falha como deveria.
 
 ### Cobertura por índice global do duelo
 

@@ -31,9 +31,9 @@ internal static class QueuedFlipBanishBurnChecks
             var selected=pool.Take(count).ToArray();
             Card[] ownDeck=deck?selected:[Monster(29),Monster(30),Monster(31),Monster(32),Monster(33)];
             Card[] hand=deck?[Spell(344)]:selected;
-            DemoDuel State()
+            Duel State()
             {
-                var d=DemoDuel.FromPartialObservation(side,hand,side==0?Slots(Monster(effect)):Slots(),
+                var d=Duel.FromPartialObservation(side,hand,side==0?Slots(Monster(effect)):Slots(),
                     side==1?Slots(Monster(effect)):Slots(),8000,
                     side0Deck:side==0?ownDeck:[Monster(28)],
                     side1Deck:side==1?ownDeck:[Monster(28)],effectShuffleSeed:1122);
@@ -93,7 +93,7 @@ internal static class QueuedFlipBanishBurnChecks
             }
         }
 
-        var suppressed=DemoDuel.FromPartialObservation(0,[Spell(342),Spell(343)],
+        var suppressed=Duel.FromPartialObservation(0,[Spell(342),Spell(343)],
             Slots(Monster(1436)),Slots(),8000);
         suppressed.MonsterFaceDown[0,0]=suppressed.DefensePosition[0,0]=true;
         suppressed.Spells[1,0]=new Card(1530,1530,"Royal Command","",21u<<20);
@@ -102,7 +102,7 @@ internal static class QueuedFlipBanishBurnChecks
             suppressed.Banished(0).Count==0&&!sq.Trace.Any(t=>t.Entry.Command is BanishCommand or DamageCommand),
             "Royal Command prevents cost and damage");
 
-        var primitive=DemoDuel.FromPartialObservation(0,[Spell(342),Spell(342)],Slots(),Slots(),8000,
+        var primitive=Duel.FromPartialObservation(0,[Spell(342),Spell(342)],Slots(),Slots(),8000,
             side0Deck:[Monster(24),Monster(24)]);
         var pq=primitive.CreatePrimitiveActionQueue();
         primitive.TryCaptureCardTarget(0,DuelZone.Deck,0,out var top);

@@ -159,11 +159,11 @@ public static class EffectPilotComparison
                     var result = DirectDamageRules.Resolve(342, Byte("requestFlags"), Byte("preparedTarget"));
                     return result.Command ?? throw new InvalidDataException("Sparks did not produce a modeled command");
                 }
-                DemoDuel SparksDemo()
+                Duel SparksDemo()
                 {
                     Bound(B("sandboxApplicable") && I("requestFlags") == 0 && I("preparedTarget") == DirectDamageRules.PrepareTarget((byte)I("sourcePlayer")));
                     Bound(I("lifeBefore0") is > 0 and <= 65535 && I("lifeBefore1") is > 0 and <= 65535);
-                    var d = DemoDuel.FromPartialObservation(I("sourcePlayer"), [new Card(755,342,"Sparks","",22u<<20)],new Card?[5],new Card?[5],8000);
+                    var d = Duel.FromPartialObservation(I("sourcePlayer"), [new Card(755,342,"Sparks","",22u<<20)],new Card?[5],new Card?[5],8000);
                     d.Life[0]=I("lifeBefore0"); d.Life[1]=I("lifeBefore1");
                     var queue = d.Actions;
                     Bound(d.TryQueueActivation(0, false, out _, ActionOrigin.Test));
@@ -192,13 +192,13 @@ public static class EffectPilotComparison
                     Bound(EquipmentRules.Eligibility(300,Target()).Value);
                     return NativeAiAttributes.ApplyResolvedTail(before,delta.Value,0,0);
                 }
-                DemoDuel SwordDemo(bool remove)
+                Duel SwordDemo(bool remove)
                 {
                     Bound(B("sandboxApplicable") && B("noOtherModifiers"));
                     Bound(EquipmentRules.Eligibility(300,Target()).Value);
                     var sides = new[] { new Card?[5],new Card?[5] };
                     sides[I("targetPlayer")][I("targetZone")]=new Card(I("targetInternalIndex"),Word("targetResourceId"),"Projected target","",((uint)I("dynamicType")<<20)|((uint)I("dynamicAttribute")<<29));
-                    var d=DemoDuel.FromPartialObservation(I("sourcePlayer"),[new Card(614,300,"Legendary Sword","",22u<<20)],sides[0],sides[1],8000,equipmentContextResolved:true);
+                    var d=Duel.FromPartialObservation(I("sourcePlayer"),[new Card(614,300,"Legendary Sword","",22u<<20)],sides[0],sides[1],8000,equipmentContextResolved:true);
                     var queue = d.Actions;
                     Bound(d.TryQueueEquipment(DuelZone.Hand, 0, I("targetPlayer"), I("targetZone"), out _, ActionOrigin.Test));
                     Drain(queue);

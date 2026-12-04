@@ -62,7 +62,7 @@ static partial class Game
                 // Do not advertise a position change over a pending target
                 // selection: the click would be consumed by that selection.
                 bool choosingTarget = attacker >= 0;
-                var action = duel.Phase == DemoPhase.Battle
+                var action = duel.Phase == DuelPhase.Battle
                     ? NativeDuelCursor.FieldMonsterAttackAction(
                         own, duel.CanAttack(zone), choosingTarget)
                     : own && !choosingTarget && UsesMonsterEffect(zone) ? NativeCursorAction.Activate

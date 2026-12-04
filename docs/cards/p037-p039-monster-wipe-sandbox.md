@@ -26,7 +26,7 @@ https://www.db.yugioh-card.com/yugiohdb/card_search.action?cid=4343&ope=2&reques
 - `MonsterWipeRules.Scope` identifica o efeito pelo **resource ID**, não
   pelo índice DAT. `Targets` apenas cria snapshot de ocorrências no
   campo, sem implementar target selection ou condições de imunidade.
-- `DemoDuel.Play` e `ActivateSetSpell` validam se há monstro afetável.
+- `Duel.Play` e `ActivateSetSpell` validam se há monstro afetável.
   Sem candidato ou sem espaço para ativar magia da mão, não consomem carta.
   Carta Set fica na zona até ativar; depois vai ao GY do dono.
 - `ResolveMonsterWipe` percorre todos os ocupantes coletados, chama o

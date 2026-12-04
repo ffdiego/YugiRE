@@ -3,7 +3,7 @@ namespace Joey.Core;
 public sealed record MonsterControlTransfer(Card Card, CardOccurrenceId Occurrence, int OriginalOwner,
     int FromSide, int FromSlot, int ToSide, int ToSlot, bool FaceDown, bool Defense);
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     public event Action<MonsterControlTransfer>? MonsterControlTransferred;
 

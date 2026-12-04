@@ -17,7 +17,7 @@ internal static class BubonicVerminChecks
         var unrelated = Monster(1310, 1600);
         var attacker = Monster(50, 1601, atk: 2100);
 
-        check(FlipEffectRules.Effect(1307) == DemoFlipEffect.RecruitSameNameFaceDown &&
+        check(FlipEffectRules.Effect(1307) == DuelFlipEffect.RecruitSameNameFaceDown &&
               FlipEffectRules.Supports(1307) &&
               CardSelectionRules.IsEligible(copy1, CardSelectionFilter.SameNameMonster,
                   requiredResourceId: 1307) &&
@@ -26,11 +26,11 @@ internal static class BubonicVerminChecks
               !CardSelectionRules.BattleSameNameRecruiter(1307),
               "Bubonic Vermin: correct resource ID, FLIP trigger and shared same-name filter");
 
-        var summon = DemoDuel.FromPartialObservation(0, [], Slots(vermin), Slots(),
+        var summon = Duel.FromPartialObservation(0, [], Slots(vermin), Slots(),
             8000, side0Deck: [copy1, unrelated, copy2], effectShuffleSeed: 71);
         summon.MonsterFaceDown[0, 0] = summon.DefensePosition[0, 0] = true;
         int shuffles = 0, specials = 0;
-        DemoSpecialSummon? placement = null;
+        DuelSpecialSummon? placement = null;
         summon.DeckShuffled += player => { if (player == 0) shuffles++; };
         summon.MonsterSpecialSummoned += e => { specials++; placement = e; };
         check(TurnFixture.ChangePosition(summon, 0, out _) &&
@@ -65,7 +65,7 @@ internal static class BubonicVerminChecks
               !summon.ResolveCardSelection(0, out _),
               "Bubonic Vermin: one chosen copy summons face-down DEF, shuffles once, and resolves once");
 
-        var declined = DemoDuel.FromPartialObservation(0, [], Slots(vermin), Slots(),
+        var declined = Duel.FromPartialObservation(0, [], Slots(vermin), Slots(),
             8000, side0Deck: [copy1, unrelated]);
         declined.MonsterFaceDown[0, 0] = declined.DefensePosition[0, 0] = true;
         int declineShuffles = 0;
@@ -78,7 +78,7 @@ internal static class BubonicVerminChecks
               !declined.SkipOptionalCardSelection(out _),
               "Bubonic Vermin: optional decline leaves Deck unchanged and closes request");
 
-        var noCopies = DemoDuel.FromPartialObservation(0, [], Slots(vermin), Slots(),
+        var noCopies = Duel.FromPartialObservation(0, [], Slots(vermin), Slots(),
             8000, side0Deck: [unrelated]);
         noCopies.MonsterFaceDown[0, 0] = noCopies.DefensePosition[0, 0] = true;
         check(TurnFixture.ChangePosition(noCopies, 0, out _) &&
@@ -87,7 +87,7 @@ internal static class BubonicVerminChecks
               noCopies.Monsters[0, 0] == vermin,
               "Bubonic Vermin: Flip Summon without a same-name copy never queues a selection");
 
-        var full = DemoDuel.FromPartialObservation(0, [],
+        var full = Duel.FromPartialObservation(0, [],
             Slots(vermin, unrelated, unrelated, unrelated, unrelated), Slots(), 8000,
             side0Deck: [copy1, copy2]);
         full.MonsterFaceDown[0, 0] = full.DefensePosition[0, 0] = true;
@@ -96,13 +96,13 @@ internal static class BubonicVerminChecks
               full.Monsters[0, 1] == unrelated,
               "Bubonic Vermin: no free monster zone suppresses recruitment without blocking Flip Summon");
 
-        var faceUp = DemoDuel.FromPartialObservation(0, [], Slots(vermin), Slots(),
+        var faceUp = Duel.FromPartialObservation(0, [], Slots(vermin), Slots(),
             8000, side0Deck: [copy1]);
         check(TurnFixture.ChangePosition(faceUp, 0, out _) &&
               faceUp.PendingCardSelection is null && faceUp.DeckCount(0) == 1,
               "Bubonic Vermin: an ordinary face-up position change does not activate FLIP");
 
-        var cpu = DemoDuel.FromPartialObservation(0, [], Slots(vermin), Slots(),
+        var cpu = Duel.FromPartialObservation(0, [], Slots(vermin), Slots(),
             8000, side0Deck: [copy1, unrelated]);
         cpu.MonsterFaceDown[0, 0] = cpu.DefensePosition[0, 0] = true;
         check(TurnFixture.ChangePosition(cpu, 0, out _) &&
@@ -113,7 +113,7 @@ internal static class BubonicVerminChecks
               cpu.DefensePosition[0, 1] && cpu.DeckCount(0) == 1,
               "CPU: optional single-card selection places Bubonic Vermin face-down, not in attack");
 
-        var battle = DemoDuel.FromPartialObservation(1, [], Slots(vermin),
+        var battle = Duel.FromPartialObservation(1, [], Slots(vermin),
             Slots(attacker), 8000, side0Deck: [copy1, unrelated]);
         battle.MonsterFaceDown[0, 0] = battle.DefensePosition[0, 0] = true;
         int battleShuffles = 0;
@@ -135,7 +135,7 @@ internal static class BubonicVerminChecks
               battleShuffles == 1 && battle.Life.SequenceEqual([8000, 8000]),
               "Bubonic Vermin: recruit resolves before marked source enters Graveyard");
 
-        var battleDecline = DemoDuel.FromPartialObservation(1, [], Slots(vermin),
+        var battleDecline = Duel.FromPartialObservation(1, [], Slots(vermin),
             Slots(attacker), 8000, side0Deck: [copy1, unrelated]);
         battleDecline.MonsterFaceDown[0, 0] = battleDecline.DefensePosition[0, 0] = true;
         check(battleDecline.BeginBattle(out _) && battleDecline.Attack(0, 0, out _) &&
@@ -146,7 +146,7 @@ internal static class BubonicVerminChecks
               battleDecline.PendingCardSelection is null,
               "Bubonic Vermin: skipping the optional battle FLIP continues original destruction");
 
-        var external = DemoDuel.FromPartialObservation(0, [], Slots(vermin), Slots(),
+        var external = Duel.FromPartialObservation(0, [], Slots(vermin), Slots(),
             8000, side0Deck: [copy1]);
         external.MonsterFaceDown[0, 0] = external.DefensePosition[0, 0] = true;
         check(external.RevealMonsterByEffect(0, 0, out _) &&

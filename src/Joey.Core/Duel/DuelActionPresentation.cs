@@ -10,7 +10,7 @@ public sealed record DuelActionPresentation(ActionPresentationKind Kind, Card Ca
     public ActionOrigin? DeclarationOrigin { get; init; }
 }
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     public DuelActionPresentation? DescribeActionPresentation(DuelCommand command)
     {

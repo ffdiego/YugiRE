@@ -61,7 +61,7 @@ static partial class Game
         }
         return 0;
     }
-    static DemoDuel NewDemo()
+    static Duel NewDemo()
     {
         if (useDemoFixture) return new(cards);
         if (useImportedDeck && importedDeck?.HasDuelSize == true)
@@ -69,17 +69,17 @@ static partial class Game
             var other = secondDeckGroups ?? deckGroups;
             var fusion = deckGroups[DeckFile.FusionGroup].Where(FusionRules.IsFusionMonster).ToArray();
             var otherFusion = other[DeckFile.FusionGroup].Where(FusionRules.IsFusionMonster).ToArray();
-            return DemoDuel.FromDecks(deckGroups[0], other[0], demoSeed ?? 1979,
+            return Duel.FromDecks(deckGroups[0], other[0], demoSeed ?? 1979,
                 firstFusionDeck: fusion, secondFusionDeck: otherFusion, shuffle: !orderedDemoDeck);
         }
         // Same playable 40-card pool as Alpha, but no CPU controller.
         var deck = AlphaDeck.Create(playableCards);
         var extra = AlphaDeck.CreateFusionDeck(playableCards);
-        return DemoDuel.FromDecks(deck, deck, Random.Shared.Next(), extra, extra);
+        return Duel.FromDecks(deck, deck, Random.Shared.Next(), extra, extra);
     }
     static void StartDemo()
     {
-        DemoDuel next;
+        Duel next;
         try { next = NewDemo(); }
         catch (InvalidDataException ex) { alphaError = ex.Message; return; }
         alphaError = "";

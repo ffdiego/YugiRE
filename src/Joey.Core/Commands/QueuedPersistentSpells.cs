@@ -2,7 +2,7 @@ using Joey.Cards;
 
 namespace Joey.Core;
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     private const ushort InfiniteCardsId = 0x593;
     private const ushort TheDarkDoorId = 1538;
@@ -29,7 +29,7 @@ public sealed partial class DemoDuel
 
     // Bounded window; do not simulate a negated chain.
     private bool CanActivateOwnMainTrap(CardTarget source, int slot) =>
-        source.Side == ActivePlayer && Phase == DemoPhase.Main &&
+        source.Side == ActivePlayer && Phase == DuelPhase.Main &&
         source.Zone == DuelZone.SpellTrap && slot is >= 0 and < 5 &&
         (SpellFaceDown[source.Side, slot] && spellSetTurn[source.Side, slot] < Turn || ActivatesAgain(source.Side, slot)) &&
         !TrapsCannotBeActivated(source.Side);
@@ -115,7 +115,7 @@ public sealed partial class DemoDuel
     {
         replaced=[];
         if (LegacyActionsBlocked || PendingEndDiscards!=0 || source.Side!=ActivePlayer ||
-            Phase!=DemoPhase.Main || source.Zone is not (DuelZone.Hand or DuelZone.FieldSpell) ||
+            Phase!=DuelPhase.Main || source.Zone is not (DuelZone.Hand or DuelZone.FieldSpell) ||
             !TryResolveCardTarget(source,out _,out var card) || !FieldSpellRules.Supports(card.Id) ||
             source.Zone==DuelZone.FieldSpell && !FieldSpellFaceDown[source.Side]) return false;
         var targets=new List<CardTarget>();
@@ -149,7 +149,7 @@ public sealed partial class DemoDuel
     {
         slot=-1;
         if(LegacyActionsBlocked || PendingEndDiscards!=0 || source.Side!=ActivePlayer ||
-            Phase!=DemoPhase.Main || source.Zone is not (DuelZone.Hand or DuelZone.SpellTrap) ||
+            Phase!=DuelPhase.Main || source.Zone is not (DuelZone.Hand or DuelZone.SpellTrap) ||
             !TryResolveCardTarget(source,out int index,out var card) || !SupportsQueuedContinuousSpell(card) ||
             card.ClassCode == 21 && !CanActivateOwnMainTrap(source, index)) return false;
         slot=source.Zone==DuelZone.Hand?FirstFreeSpellZone():index;

@@ -7,7 +7,7 @@ internal static class QueuedMonsterWipeChecks
     private static Card Spell(ushort id) => new(id,id,"Wipe","",22u << 20);
     private static Card?[] Slots(params Card[] cards) =>
         Enumerable.Range(0,5).Select(i=>i<cards.Length?cards[i]:null).ToArray();
-    private static CardTarget Capture(DemoDuel d,int side,DuelZone zone,int index)
+    private static CardTarget Capture(Duel d,int side,DuelZone zone,int index)
     {
         if(!d.TryCaptureCardTarget(side,zone,index,out var target)) throw new InvalidOperationException("Untracked test occurrence.");
         return target;
@@ -34,7 +34,7 @@ internal static class QueuedMonsterWipeChecks
         {
             var matching=Monster(24,type==0?15:type);
             var other=Monster(25,type==15?7:15);
-            var d=DemoDuel.FromPartialObservation(side,[Spell(id)],Slots(matching,matching,other),
+            var d=Duel.FromPartialObservation(side,[Spell(id)],Slots(matching,matching,other),
                 Slots(matching,matching,other),8000);
             d.MonsterFaceDown[0,1]=d.MonsterFaceDown[1,1]=true;
             d.DefensePosition[1,0]=true;
@@ -42,7 +42,7 @@ internal static class QueuedMonsterWipeChecks
             var gate=new Gate();
             var q=d.CreatePrimitiveActionQueue(gate);
             if(set){check(d.TryQueueSpellTrapSet(0,out _),"Wipe Set admission");Drain(q);}
-            var events=new List<DemoMonsterDestruction>();
+            var events=new List<DuelMonsterDestruction>();
             d.MonsterDestroyed+=events.Add;
             int before=q.Trace.Count;
             check(d.TryQueueMonsterWipe(set?DuelZone.SpellTrap:DuelZone.Hand,0,out _) &&
@@ -76,7 +76,7 @@ internal static class QueuedMonsterWipeChecks
         foreach (bool set in new[] {false,true})
         {
             var warrior=Monster(24,15);
-            var d=DemoDuel.FromPartialObservation(side,
+            var d=Duel.FromPartialObservation(side,
                 [Spell(300),Spell(300),Spell(300),Spell(655)],
                 Slots(warrior,warrior),Slots(warrior,warrior),8000,
                 equipmentContextResolved:true);
@@ -113,7 +113,7 @@ internal static class QueuedMonsterWipeChecks
         }
         {
             var warrior=Monster(24,15);
-            var d=DemoDuel.FromPartialObservation(0,[Spell(300),Spell(655)],
+            var d=Duel.FromPartialObservation(0,[Spell(300),Spell(655)],
                 Slots(warrior),Slots(warrior),8000,equipmentContextResolved:true);
             var q=d.CreatePrimitiveActionQueue();
             check(!d.TryQueueActivation(1,false,out _)&&!q.IsBusy,
@@ -135,7 +135,7 @@ internal static class QueuedMonsterWipeChecks
         {
             int targetSide=own?side:1-side;
             var warrior=Monster(24,15);
-            var d=DemoDuel.FromPartialObservation(side,
+            var d=Duel.FromPartialObservation(side,
                 [Spell(300),Spell(1023),Spell(1023),Monster(25,15,25)],
                 Slots(warrior,warrior),Slots(warrior,warrior),8000,
                 equipmentContextResolved:true);
@@ -179,7 +179,7 @@ internal static class QueuedMonsterWipeChecks
         }
         foreach(bool staleBeforeCost in new[]{false,true})
         {
-            var d=DemoDuel.FromPartialObservation(0,[Spell(1023),Spell(300)],
+            var d=Duel.FromPartialObservation(0,[Spell(1023),Spell(300)],
                 Slots(),Slots(Monster(24,15)),8000);
             var q=d.CreatePrimitiveActionQueue();
             check(d.TryQueueSpellTrapSet(0,out _),"Tribute stale Set");Drain(q);
@@ -197,7 +197,7 @@ internal static class QueuedMonsterWipeChecks
                 "Invalid spellSource before payment costs nothing; stale target after payment never retargets");
         }
         {
-            var d=DemoDuel.FromPartialObservation(0,[Spell(1023)],Slots(),Slots(Monster(24,15)),8000);
+            var d=Duel.FromPartialObservation(0,[Spell(1023)],Slots(),Slots(Monster(24,15)),8000);
             var q=d.CreatePrimitiveActionQueue();
             var spellSource=Capture(d,0,DuelZone.Hand,0);
             check(d.QueuedDiscardSpellCosts(spellSource).Count==0&&d.QueuedTargetedMonsterSpellCandidates(spellSource).Count==0&&
@@ -206,7 +206,7 @@ internal static class QueuedMonsterWipeChecks
         }
 
         {
-            var d=DemoDuel.FromPartialObservation(0,[Spell(1023),Spell(300)],
+            var d=Duel.FromPartialObservation(0,[Spell(1023),Spell(300)],
                 Slots(),Slots(Monster(47,3,47)),8000,side1Deck:[Monster(24,15)]);
             d.MonsterFaceDown[1,0]=true;
             var q=d.CreatePrimitiveActionQueue();
@@ -234,7 +234,7 @@ internal static class QueuedMonsterWipeChecks
             int enemy=1-side;
             var magician=Monster(magicianId,18,magicianId);
             var victim=Monster(24,15);
-            var d=DemoDuel.FromPartialObservation(side,[Spell(1211)],
+            var d=Duel.FromPartialObservation(side,[Spell(1211)],
                 side==0?Slots(magician):Slots(victim,victim),
                 side==1?Slots(magician):Slots(victim,victim),8000);
             d.MonsterFaceDown[enemy,1]=true;
@@ -269,7 +269,7 @@ internal static class QueuedMonsterWipeChecks
             // Absent, face-down, opponent-only.
             var magician=Monster(34,18,34);
             var victim=Monster(24,15);
-            var d=DemoDuel.FromPartialObservation(0,[Spell(1211)],
+            var d=Duel.FromPartialObservation(0,[Spell(1211)],
                 condition==1?Slots(magician):Slots(victim),
                 condition==2?Slots(magician):Slots(victim),8000);
             if(condition==1)d.MonsterFaceDown[0,0]=true;
@@ -282,7 +282,7 @@ internal static class QueuedMonsterWipeChecks
         }
         foreach(bool beforeSpend in new[]{false,true})
         {
-            var d=DemoDuel.FromPartialObservation(0,[Spell(1211)],
+            var d=Duel.FromPartialObservation(0,[Spell(1211)],
                 Slots(Monster(34,18,34)),Slots(Monster(24,15)),8000);
             var q=d.CreatePrimitiveActionQueue();
             var knivesSource=Capture(d,0,DuelZone.Hand,0);
@@ -306,7 +306,7 @@ internal static class QueuedMonsterWipeChecks
             var weak=new Card(70,70,"weak","",(15u<<20)|(4u<<25)|(90u<<9));
             var middle=Monster(24,15);
             var hidden=new Card(71,71,"hidden","",(15u<<20)|(4u<<25)|(10u<<9));
-            var d=DemoDuel.FromPartialObservation(fissureSide,[Spell(300),Spell(1001)],
+            var d=Duel.FromPartialObservation(fissureSide,[Spell(300),Spell(1001)],
                 fissureSide==0?Slots(Monster(24,15)):Slots(weak,middle,hidden),
                 fissureSide==1?Slots(Monster(24,15)):Slots(weak,middle,hidden),
                 8000,equipmentContextResolved:true);
@@ -339,7 +339,7 @@ internal static class QueuedMonsterWipeChecks
         }
         foreach(int chosen in new[]{0,1})
         {
-            var d=DemoDuel.FromPartialObservation(0,[Spell(1001)],Slots(),
+            var d=Duel.FromPartialObservation(0,[Spell(1001)],Slots(),
                 Slots(Monster(24,15),Monster(25,15,25)),8000);
             var q=d.CreatePrimitiveActionQueue();
             var fissureSource=Capture(d,0,DuelZone.Hand,0);
@@ -353,7 +353,7 @@ internal static class QueuedMonsterWipeChecks
                 d.Graveyard(0).Single().Id==1001,"Fissure destroys only chosen tied occurrence");
         }
         {
-            var d=DemoDuel.FromPartialObservation(0,[Spell(1001)],Slots(Monster(24,15)),
+            var d=Duel.FromPartialObservation(0,[Spell(1001)],Slots(Monster(24,15)),
                 Slots(Monster(24,15)),8000);
             d.MonsterFaceDown[1,0]=true;
             var q=d.CreatePrimitiveActionQueue();
@@ -362,7 +362,7 @@ internal static class QueuedMonsterWipeChecks
         }
         foreach(bool beforeSpend in new[]{false,true})
         {
-            var d=DemoDuel.FromPartialObservation(0,[Spell(1001)],Slots(),
+            var d=Duel.FromPartialObservation(0,[Spell(1001)],Slots(),
                 Slots(Monster(24,15)),8000);
             var q=d.CreatePrimitiveActionQueue();
             check(d.TryQueueActivation(0,false,out _),"Fissure stale setup");q.Tick();
@@ -381,7 +381,7 @@ internal static class QueuedMonsterWipeChecks
         {
             int enemy=1-offeringsSide;
             int victimSide=offeringsOwn?offeringsSide:enemy;
-            var d=DemoDuel.FromPartialObservation(offeringsSide,[Spell(1451)],
+            var d=Duel.FromPartialObservation(offeringsSide,[Spell(1451)],
                 Slots(Monster(24,15),Monster(25,15,25)),Slots(Monster(24,15),Monster(25,15,25)),
                 8000,side0Deck:[Monster(80,15,80),Monster(81,15,81)],
                 side1Deck:[Monster(80,15,80),Monster(81,15,81)]);
@@ -428,7 +428,7 @@ internal static class QueuedMonsterWipeChecks
         }
         foreach(bool offeringsHide in new[]{false,true})
         {
-            var d=DemoDuel.FromPartialObservation(0,[Spell(1451),Spell(1451)],Slots(),
+            var d=Duel.FromPartialObservation(0,[Spell(1451),Spell(1451)],Slots(),
                 Slots(Monster(24,15),Monster(25,15,25)),8000);
             var q=d.CreatePrimitiveActionQueue();
             var first=Capture(d,0,DuelZone.Hand,0);
@@ -450,7 +450,7 @@ internal static class QueuedMonsterWipeChecks
         }
         foreach(bool staleOfferings in new[]{false,true})
         {
-            var d=DemoDuel.FromPartialObservation(0,[Spell(1451)],Slots(),Slots(Monster(24,15)),8000);
+            var d=Duel.FromPartialObservation(0,[Spell(1451)],Slots(),Slots(Monster(24,15)),8000);
             var q=d.CreatePrimitiveActionQueue();
             check(d.TryQueueTargetedMonsterSpell(Capture(d,0,DuelZone.Hand,0),
                 Capture(d,1,DuelZone.Monster,0),out _),"Offerings stale test");q.Tick();
@@ -465,7 +465,7 @@ internal static class QueuedMonsterWipeChecks
         var sangan=Monster(47,3,47);
         var witch=Monster(573,18,573);
         var normal=Monster(24,15);
-        var trigger=DemoDuel.FromPartialObservation(0,[Spell(335)],Slots(sangan),Slots(witch),
+        var trigger=Duel.FromPartialObservation(0,[Spell(335)],Slots(sangan),Slots(witch),
             8000,side0Deck:[normal],side1Deck:[normal]);
         var tq=trigger.CreatePrimitiveActionQueue();
         check(trigger.TryQueueMonsterWipe(DuelZone.Hand,0,out _),"Dark Hole trigger batch admitted");
@@ -476,7 +476,7 @@ internal static class QueuedMonsterWipeChecks
             trigger.PendingCardSelection is {Owner:1,EffectResourceId:573},
             "Dark Hole opens Sangan then Witch only after all destruction");
 
-        var stale=DemoDuel.FromPartialObservation(0,[Spell(335)],Slots(normal),Slots(normal),8000);
+        var stale=Duel.FromPartialObservation(0,[Spell(335)],Slots(normal),Slots(normal),8000);
         var sq=stale.CreatePrimitiveActionQueue();
         stale.TryQueueSpellTrapSet(0,out _);Drain(sq);
         check(stale.TryQueueMonsterWipe(DuelZone.SpellTrap,0,out _),"Stale source admitted");
@@ -487,13 +487,13 @@ internal static class QueuedMonsterWipeChecks
             stale.LastMonsterWipe is null && stale.Graveyard(0).Count==0,
             "Failed source spend cancels entire reserved wipe");
 
-        var empty=DemoDuel.FromPartialObservation(0,[Spell(652)],Slots(normal),Slots(),8000);
+        var empty=Duel.FromPartialObservation(0,[Spell(652)],Slots(normal),Slots(),8000);
         empty.MonsterFaceDown[0,0]=true;
         var eq=empty.CreatePrimitiveActionQueue();
         check(!empty.TryQueueMonsterWipe(DuelZone.Hand,0,out _) && !eq.IsBusy &&
             empty.Hand.Count==1,"Type wipe cannot target a hidden-only match");
 
-        var linked=DemoDuel.FromPartialObservation(0,[Spell(300),Spell(335)],Slots(normal),Slots(normal),
+        var linked=Duel.FromPartialObservation(0,[Spell(300),Spell(335)],Slots(normal),Slots(normal),
             8000,equipmentContextResolved:true);
         var lq=linked.CreatePrimitiveActionQueue();
         check(linked.TryQueueEquipment(DuelZone.Hand,0,0,0,out _),"Wipe linked equipment setup");

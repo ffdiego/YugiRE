@@ -22,7 +22,7 @@ internal static class DynamicEquipmentLifecycleChecks
             Card[] hand=[.. ids.Select(Spell),Spell(FieldSpellRules.SogenId),Spell(1079)];
             Card?[][] fields=[[Monster(42),null,null,null,null],[Monster(43),null,null,null,null]];
             fields[owner][1]=Monster(44);
-            var d=DemoDuel.FromPartialObservation(owner,hand,fields[0],fields[1],8000,equipmentContextResolved:true);
+            var d=Duel.FromPartialObservation(owner,hand,fields[0],fields[1],8000,equipmentContextResolved:true);
             d.MonsterFaceDown[owner,1]=d.DefensePosition[owner,1]=true;
             var q=d.CreatePrimitiveActionQueue();
             d.TryCaptureCardTarget(targetSide,DuelZone.Monster,0,out var target);
@@ -90,7 +90,7 @@ internal static class DynamicEquipmentLifecycleChecks
                 mage.BaseAttack is null&&mage.Delta.Attack==500*spells&&mage.Delta.Defense==500*spells,
                 "Complete native counter domain");
         }
-        var copies=DemoDuel.FromPartialObservation(0,[Spell(656),Spell(656)],
+        var copies=Duel.FromPartialObservation(0,[Spell(656),Spell(656)],
             [Monster(42),null,null,null,null],new Card?[5],8000,equipmentContextResolved:true);
         var cq=copies.CreatePrimitiveActionQueue();
         for(int i=0;i<2;i++){check(copies.TryQueueEquipment(DuelZone.Hand,0,0,0,out _),"Two Megamorph copies");Drain(cq);}

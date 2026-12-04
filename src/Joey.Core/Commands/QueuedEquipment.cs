@@ -3,12 +3,12 @@ namespace Joey.Core;
 public sealed record QueuedEquipmentCandidate(CardTarget Target, int Slot, Card Card);
 
 // Observation of the one committed link, not an additional rule command.
-public sealed record DemoEquipmentActivation(Card Card, int Owner, int SourceSlot,
+public sealed record DuelEquipmentActivation(Card Card, int Owner, int SourceSlot,
     int TargetSide, int TargetSlot);
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
-    public event Action<DemoEquipmentActivation>? EquipmentActivated;
+    public event Action<DuelEquipmentActivation>? EquipmentActivated;
     // A read-only projection for A06/UI/CPU. Hold the occurrence token,
     // not a slot or a catalogue ID, from selection through admission.
     public IReadOnlyList<QueuedEquipmentCandidate> QueuedEquipmentCandidates(CardTarget source)
@@ -55,7 +55,7 @@ public sealed partial class DemoDuel
     private bool TryResolveEquipmentSourceSlot(CardTarget source,out int slot)
     {
         slot = -1;
-        if (source.Side != ActivePlayer || Phase != DemoPhase.Main ||
+        if (source.Side != ActivePlayer || Phase != DuelPhase.Main ||
             source.Zone is not (DuelZone.Hand or DuelZone.SpellTrap) ||
             !TryResolveCardTarget(source,out int index,out var card) ||
             card.ClassCode != 22 || !EquipmentRules.SupportsQueued(card.Id)) return false;
@@ -68,13 +68,13 @@ public sealed partial class DemoDuel
     {
         sourceIndex = targetIndex = -1;
         card = monster = null!;
-        if (ActivePlayer != source.Side || Phase != DemoPhase.Main || slot is < 0 or >= 5 ||
+        if (ActivePlayer != source.Side || Phase != DuelPhase.Main || slot is < 0 or >= 5 ||
             source.Zone is not (DuelZone.Hand or DuelZone.SpellTrap) || target.Zone != DuelZone.Monster ||
             !TryResolveCardTarget(source, out sourceIndex, out card) ||
             !TryResolveCardTarget(target, out targetIndex, out monster) ||
             card.ClassCode != 22 || !monster.IsMonster ||
             card.Id == 1058 && target.Side != source.Side ||
-            EquipmentRules.QueuedEligibility(card.Id, DemoEquipmentTarget(target.Side, targetIndex))
+            EquipmentRules.QueuedEligibility(card.Id, DuelEquipmentTarget(target.Side, targetIndex))
                 is not { IsSupported: true, Value: true }) return false;
 
         // No duplicate source link, no overwriting unrelated cards.

@@ -12,10 +12,10 @@ internal static class LiveExclusionChecks
         foreach(int side in new[]{0,1})
         {
             var template=new Card(77,77,"Warrior","",(15u<<20)|(2u<<29)|(4u<<25)|(100u<<9)|100u);
-            var d=DemoDuel.FromPartialObservation(side,[template],new Card?[5],new Card?[5],8000,
+            var d=Duel.FromPartialObservation(side,[template],new Card?[5],new Card?[5],8000,
                 side0Deck:side==0?[template]:[],side1Deck:side==1?[template]:[],
                 side0Graveyard:side==0?[template]:[],side1Graveyard:side==1?[template]:[]);
-            var events=new List<DemoBanishment>();
+            var events=new List<DuelBanishment>();
             d.CardBanished+=events.Add;
             var q=d.CreatePrimitiveActionQueue();
             d.TryCaptureCardTarget(side,DuelZone.Deck,0,out var deck);
@@ -26,8 +26,8 @@ internal static class LiveExclusionChecks
             check(events.Count==0,"V26: no event before execution");
             for(int i=0;i<100&&q.IsBusy;i++)q.Tick();
             check(!q.IsBusy && d.Banished(side).Count==3 && events.Count==3 &&
-                events[0]==new DemoBanishment(side,DuelZone.Deck,null) &&
-                events[1]==new DemoBanishment(side,DuelZone.Hand,null) &&
+                events[0]==new DuelBanishment(side,DuelZone.Deck,null) &&
+                events[1]==new DuelBanishment(side,DuelZone.Hand,null) &&
                 events[2].Side==side && events[2].Source==DuelZone.Graveyard &&
                 events[2].VisibleCard==template,
                 "V26: applied only, public grave source, masked private sources");

@@ -3,7 +3,7 @@ using Joey.LookAndFeel;
 
 internal static class CommandScopedPresentationChecks
 {
-    private sealed class Gate(DemoDuel d) : ICommandPresentationGate
+    private sealed class Gate(Duel d) : ICommandPresentationGate
     {
         private readonly CommandPresentationSteps<string> steps = new();
         private readonly ActiveCommandPresentation<DuelActionPresentation> active = new();
@@ -20,7 +20,7 @@ internal static class CommandScopedPresentationChecks
             steps.Begin(c.Sequence);
             active.Capture(c.Sequence,d.DescribeActionPresentation(c.Command));
         }
-        public void Transfer(DemoHandTransfer move)
+        public void Transfer(DuelHandTransfer move)
         {
             long seq=steps.Sequence ?? throw new Exception("No active command for transfer.");
             Transfers.Add(seq);
@@ -62,7 +62,7 @@ internal static class CommandScopedPresentationChecks
         Card upstart=new(1065,1065,"Upstart","",22u<<20);
         Card sparks=new(342,342,"Sparks","",22u<<20);
         Card?[] empty=new Card?[5];
-        var d=DemoDuel.FromPartialObservation(0,[upstart,sparks],empty,empty,8000,side0Deck:[low]);
+        var d=Duel.FromPartialObservation(0,[upstart,sparks],empty,empty,8000,side0Deck:[low]);
         var gate=new Gate(d);d.HandTransferred+=gate.Transfer;
         var q=d.CreatePrimitiveActionQueue(gate);
         check(d.TryQueueDrawSpell(DuelZone.Hand,0,out _),"A03.2 Upstart admitted");

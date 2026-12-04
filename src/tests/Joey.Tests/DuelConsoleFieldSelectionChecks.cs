@@ -55,7 +55,7 @@ internal static class DuelConsoleFieldSelectionChecks
         {
             var vermin=Monster(1307);
             var own=Slots(vermin);
-            var d=DemoDuel.FromPartialObservation(owner,[],owner==0?own:Slots(),owner==1?own:Slots(),8000,
+            var d=Duel.FromPartialObservation(owner,[],owner==0?own:Slots(),owner==1?own:Slots(),8000,
                 side0Deck:owner==0?[vermin,Monster(24),vermin]:null,
                 side1Deck:owner==1?[vermin,Monster(24),vermin]:null);
             d.MonsterFaceDown[owner,0]=d.DefensePosition[owner,0]=true;
@@ -87,8 +87,8 @@ internal static class DuelConsoleFieldSelectionChecks
         {
             var recruit=Monster(id,1400);
             var good=id==1123?Monster(24,1000):recruit;
-            var d=DemoDuel.FromPartialObservation(1,[],Slots(recruit),Slots(Monster(24,2200,1)),8000,
-                side0Deck:[good,Monster(25,1600),good], checkpoint: new DuelCheckpoint(2, DemoPhase.Battle));
+            var d=Duel.FromPartialObservation(1,[],Slots(recruit),Slots(Monster(24,2200,1)),8000,
+                side0Deck:[good,Monster(25,1600),good], checkpoint: new DuelCheckpoint(2, DuelPhase.Battle));
             var gate=new Gate(); var console=new DuelConsoleSession(d,gate);
             check(d.TryQueueTargetedAttack(0,0,out _,ActionOrigin.Test), "A06 battle admitted");
             DrainToDecision(console.Queue);
@@ -129,7 +129,7 @@ internal static class DuelConsoleFieldSelectionChecks
         {
             int enemy=1-owner;
             var spear=Monster(1116,500); var ally=Monster(24); var other=Monster(25);
-            var d=DemoDuel.FromPartialObservation(enemy,[Spell(336)],owner==0?Slots(spear):Slots(other),
+            var d=Duel.FromPartialObservation(enemy,[Spell(336)],owner==0?Slots(spear):Slots(other),
                 owner==1?Slots(spear):Slots(other),8000,
                 side0Graveyard:owner==0?[ally,Spell(342),spear]:[other],
                 side1Graveyard:owner==1?[ally,Spell(342),spear]:[other]);

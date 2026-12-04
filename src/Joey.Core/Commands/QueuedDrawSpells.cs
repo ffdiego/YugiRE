@@ -1,6 +1,6 @@
 namespace Joey.Core;
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     /// <summary>Opt-in legal admission; no draw or movement until Tick.</summary>
     public bool TryQueueDrawSpell(DuelZone sourceZone, int index, out string message,
@@ -19,7 +19,7 @@ public sealed partial class DemoDuel
     private bool CanResolveQueuedDrawSpell(CardTarget source, out Card card)
     {
         card = null!;
-        if (ActivePlayer != source.Side || Phase != DemoPhase.Main ||
+        if (ActivePlayer != source.Side || Phase != DuelPhase.Main ||
             !TryResolveCardTarget(source, out int index, out card) ||
             !DrawSpellRules.SupportsQueued(card) ||
             card.ClassCode == 21 && !CanActivateOwnMainTrap(source, index)) return false;

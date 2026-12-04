@@ -1,6 +1,6 @@
 namespace Joey.Core;
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     private const ushort WickedWormBeast = Joey.Cards.TurnPhaseEffects.WickedWormBeast;
     private bool queuedEndTurn;
@@ -16,7 +16,7 @@ public sealed partial class DemoDuel
     {
         message = "Turn end requires an idle duel.";
         if (primitiveActionQueue is not { IsBusy: false } queue || ActionsBlocked ||
-            Phase == DemoPhase.End && (!queuedEndTurn || PendingEndDiscards != 0))
+            Phase == DuelPhase.End && (!queuedEndTurn || PendingEndDiscards != 0))
             return false;
 
         DuelCommand command = queuedEndTurn
@@ -60,7 +60,7 @@ public sealed partial class DemoDuel
 
     private CommandResult ExecuteQueuedEndMessage(PlaceEndPhaseMessageCommand command, IActionCommandSink followups)
     {
-        if (!queuedEndTurn || Phase != DemoPhase.End || PendingEndDiscards != 0 ||
+        if (!queuedEndTurn || Phase != DuelPhase.End || PendingEndDiscards != 0 ||
             command.Side == ActivePlayer || command.ExpectedTurn != Turn)
             return new(CommandOutcome.Rejected, "End Phase placement is no longer legal.");
 
@@ -81,10 +81,10 @@ public sealed partial class DemoDuel
     private CommandResult ExecuteQueuedEndTurn(EndTurnCommand command, IActionCommandSink followups)
     {
         if (primitiveActionQueue is not { PendingCount: 0 } || command.Side != ActivePlayer ||
-            command.ExpectedTurn != Turn || Phase == DemoPhase.End)
+            command.ExpectedTurn != Turn || Phase == DuelPhase.End)
             return new(CommandOutcome.Rejected, "End Phase is no longer legal for this side and turn.");
 
-        if (Phase == DemoPhase.Battle && HasBattlePhaseEndWork(command.Side))
+        if (Phase == DuelPhase.Battle && HasBattlePhaseEndWork(command.Side))
         {
             followups.Enqueue(new ChangeBattlePhaseCommand(command.Side, command.ExpectedTurn, EnterBattle: false));
             followups.ScheduleContinuation(_ => new([command]));
@@ -92,7 +92,7 @@ public sealed partial class DemoDuel
         }
 
         queuedEndTurn = true;
-        Phase = DemoPhase.End;
+        Phase = DuelPhase.End;
         for (int slot = 0; slot < 5; slot++)
             if (IsEndPhaseReturnMonster(command.Side, slot) &&
                 TryCaptureCardTarget(command.Side, DuelZone.Monster, slot, out var target))
@@ -112,7 +112,7 @@ public sealed partial class DemoDuel
     private CommandResult ContinueEndPhase(ContinueEndPhaseCommand command, IActionCommandSink followups)
     {
         endPhaseEffectsRunning = false;
-        if (!queuedEndTurn || Phase != DemoPhase.End || command.Side != ActivePlayer || command.ExpectedTurn != Turn)
+        if (!queuedEndTurn || Phase != DuelPhase.End || command.Side != ActivePlayer || command.ExpectedTurn != Turn)
             return new(CommandOutcome.Skipped, "The End Phase is over.");
         ContinueQueuedEndTurn(followups);
         return new(CommandOutcome.Applied);
@@ -134,7 +134,7 @@ public sealed partial class DemoDuel
 
     private CommandResult FinishQueuedEndReturn(FinishEndPhaseReturnCommand command, IActionCommandSink followups)
     {
-        if (!queuedEndTurn || Phase != DemoPhase.End || command.Side != ActivePlayer ||
+        if (!queuedEndTurn || Phase != DuelPhase.End || command.Side != ActivePlayer ||
             command.ExpectedTurn != Turn || queuedEndReturn != command.Source)
             return new(CommandOutcome.Rejected, "No matching End Phase return.");
 
@@ -145,7 +145,7 @@ public sealed partial class DemoDuel
 
     private CommandResult ExecuteQueuedTurnAdvance(AdvanceTurnCommand command)
     {
-        if (!queuedEndTurn || Phase != DemoPhase.End || PendingEndDiscards != 0 ||
+        if (!queuedEndTurn || Phase != DuelPhase.End || PendingEndDiscards != 0 ||
             command.Side != ActivePlayer || command.ExpectedTurn != Turn)
             return new(CommandOutcome.Rejected, "Turn advance is no longer legal.");
 

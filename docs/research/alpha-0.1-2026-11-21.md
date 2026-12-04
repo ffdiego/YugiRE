@@ -28,7 +28,7 @@ O anúncio central de cada fase e a espada de ataque usam imagens do DAT. Na bat
 
 ## Regras e decisões
 
-A lista inclui oito monstros normais, Man-Eater Bug, Morphing Jar, Magician of Faith, Mask of Darkness, cinco magias de LP, Pot of Greed, Upstart Goblin, Legendary Sword, Trap Hole e Mirror Force. As regras de invocação, batalha, FLIP, recuperação, descarte e respostas vêm de `DemoDuel`. A vitória ocorre por LP zero ou falha de compra. O sandbox pode declarar empate se nenhum lado consegue completar a compra do Morphing Jar.
+A lista inclui oito monstros normais, Man-Eater Bug, Morphing Jar, Magician of Faith, Mask of Darkness, cinco magias de LP, Pot of Greed, Upstart Goblin, Legendary Sword, Trap Hole e Mirror Force. As regras de invocação, batalha, FLIP, recuperação, descarte e respostas vêm de `Duel`. A vitória ocorre por LP zero ou falha de compra. O sandbox pode declarar empate se nenhum lado consegue completar a compra do Morphing Jar.
 
 Os cemitérios ficam no fim das fileiras de monstros, espelhados entre os dois lados. A fila visual apresenta uma destruição por vez, inclusive quando Raigeki limpa o campo no duelo local. Morphing Jar mostra os descartes individuais antes das compras, sem revelar a mão da CPU. O motor resolve os efeitos de forma síncrona e o cliente reproduz os eventos na ordem em que os recebeu. A ordem visual por lado segue o motor C#. Os avisos de fase usam 32 updates (40 para Battle), com posicionamento e composição do cliente. A Standby exibida acompanha o gancho existente após a compra. [Contadores recuperados](../architecture/native-visual-contract.md#contadores-do-executável-e-efeito-de--speedy).
 

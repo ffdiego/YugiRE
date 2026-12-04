@@ -21,7 +21,7 @@ internal sealed record NegateAttackCommand(int Side, bool EndBattlePhase) : Duel
 /// <summary>The attack in the current window now aims at <see cref="NewTarget"/>.</summary>
 internal sealed record RedirectAttackCommand(int Side, CardTarget NewTarget) : DuelCommand(Side);
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     // Set by a NegateAttack step while an attack's response window is open.
     private bool attackNegated;
@@ -79,7 +79,7 @@ public sealed partial class DemoDuel
 
     private bool HasAttackOffers(int attacker) => HasAttackerTrapOffers(attacker) || HasDefenderAttackOffers(attacker);
 
-    private DemoAttackDeclaration? DescribeQueuedAttack(CardTarget attacker, CardTarget? defender)
+    private DuelAttackDeclaration? DescribeQueuedAttack(CardTarget attacker, CardTarget? defender)
     {
         if (defender is { } target)
             return TryPlanTargetedAttack(attacker, target, out var a, out var b, out _, declared: true)
@@ -141,7 +141,7 @@ public sealed partial class DemoDuel
     private CommandResult NegateAttack(NegateAttackCommand command, IActionCommandSink followups)
     {
         attackNegated = true;
-        if (command.EndBattlePhase && !GameOver && Phase == DemoPhase.Battle)
+        if (command.EndBattlePhase && !GameOver && Phase == DuelPhase.Battle)
             followups.Enqueue(new ChangeBattlePhaseCommand(ActivePlayer, Turn, EnterBattle: false));
         return new(CommandOutcome.Applied);
     }

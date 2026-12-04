@@ -715,7 +715,7 @@ superfície e a passagem dos operandos nesse trecho.
 
 ## V11 integração geral no duelo
 
-`DemoSpecialSummon.FusionMaterials` transporta o snapshot imutável dos materiais após o commit de Polymerization ou Fusion Gate. Na fila de ações, `GeneralFusionPlacement` e `SpecialSummonPlacement` são etapas do gate do mesmo `SpecialSummonCommand`. O resultado fica oculto no campo e no hover até a etapa de invocação especial. O perfil Instant descarta ambas as etapas, e a falta de recursos no modo animado preserva a apresentação de invocação especial. O código de regras e a ordem dos comandos vêm de #179.
+`DuelSpecialSummon.FusionMaterials` transporta o snapshot imutável dos materiais após o commit de Polymerization ou Fusion Gate. Na fila de ações, `GeneralFusionPlacement` e `SpecialSummonPlacement` são etapas do gate do mesmo `SpecialSummonCommand`. O resultado fica oculto no campo e no hover até a etapa de invocação especial. O perfil Instant descarta ambas as etapas, e a falta de recursos no modo animado preserva a apresentação de invocação especial. O código de regras e a ordem dos comandos vêm de #179.
 
 `NativeFusionPlayback` processa 161 amostras do contador 0 a 640. Essa é uma política de apresentação do cliente que usa o epílogo candidato da decompilação. Frames longos avançam o modelo em ordem, com requests de áudio em 4 e 384. O compositor Raylib e a associação de áudio são provisórios. O pass de superfície intermediária e `+AC` estão pendentes. Testes C# exercitam duas e três miniaturas no modelo e a retenção da continuação até liberar a invocação enfileirada, com ambos os lados e posições de ataque e defesa. `004524F0` é Partial no inventário. Falta comparar no desktop com o EXE em estado equivalente.
 

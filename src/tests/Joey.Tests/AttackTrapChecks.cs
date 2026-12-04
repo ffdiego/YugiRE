@@ -26,7 +26,7 @@ internal static class AttackTrapChecks
         var facedown = Monster(561, 674, 750, 600);
         var tomato = Monster(1123, 940, 1400, 1100);
 
-        var declaration = new DemoAttackDeclaration(1, 0, attacker, 0, own);
+        var declaration = new DuelAttackDeclaration(1, 0, attacker, 0, own);
         check(AttackTrapRules.Supports(1056) &&
               !AttackTrapRules.Supports(1055) &&
               AttackTrapRules.IsEligible(mirror, 0, declaration) &&
@@ -39,7 +39,7 @@ internal static class AttackTrapChecks
 
         // Mirror Force must resolve BEFORE damage calculation and before the
         // defender is flipped face-up by a battle.
-        var wipe = DemoDuel.FromPartialObservation(0, [mirror],
+        var wipe = Duel.FromPartialObservation(0, [mirror],
             Slots(facedown, own), Slots(attacker, tomato, defense, attacker2), 8000,
             side1Deck: [tomato]);
         wipe.MonsterFaceDown[0, 0] = wipe.DefensePosition[0, 0] = true;
@@ -94,7 +94,7 @@ internal static class AttackTrapChecks
         // declaration/window, then performs Damage Step and FLIP as usual.
         var mask = Monster(101, 306, 900, 400);
         var trapInGrave = Trap(109, 512);
-        var passed = DemoDuel.FromPartialObservation(0, [mirror],
+        var passed = Duel.FromPartialObservation(0, [mirror],
             Slots(mask), Slots(attacker), 8000,
             side0Graveyard: [trapInGrave]);
         passed.MonsterFaceDown[0, 0] = passed.DefensePosition[0, 0] = true;
@@ -120,7 +120,7 @@ internal static class AttackTrapChecks
               "Mirror Force Pass: same attack resumes once, defender FLIP occurs, no Trap spent or repeated attack");
 
         // Response also applies to direct attack, before LP is touched.
-        var direct = DemoDuel.FromPartialObservation(0, [mirror],
+        var direct = Duel.FromPartialObservation(0, [mirror],
             Slots(), Slots(attacker), 8000);
         TurnFixture.SetFromHand(direct, 0, out _); direct.NextTurn();
         check(direct.BeginBattle(out _) && direct.Attack(0, -1, out _) &&
@@ -133,7 +133,7 @@ internal static class AttackTrapChecks
               direct.Graveyard(0).Single() == mirror,
               "Mirror Force: direct attack declaration offers Trap before damage; activation prevents damage");
 
-        var directPass = DemoDuel.FromPartialObservation(0, [mirror],
+        var directPass = Duel.FromPartialObservation(0, [mirror],
             Slots(), Slots(attacker), 8000);
         TurnFixture.SetFromHand(directPass, 0, out _); directPass.NextTurn();
         check(directPass.BeginBattle(out _) && directPass.Attack(0, -1, out _) &&
@@ -145,7 +145,7 @@ internal static class AttackTrapChecks
               "Mirror Force: passing direct attack applies exactly one hit and consumes attack");
 
         // A Trap with the right resource ID but wrong DAT class cannot react.
-        var wrong = DemoDuel.FromPartialObservation(0, [wrongClass],
+        var wrong = Duel.FromPartialObservation(0, [wrongClass],
             Slots(own), Slots(attacker), 8000);
         TurnFixture.SetFromHand(wrong, 0, out _); wrong.NextTurn();
         check(wrong.BeginBattle(out _) && wrong.Attack(0, 0, out _) &&
@@ -161,7 +161,7 @@ internal static class AttackTrapChecks
         var witch = Monster(573, 308, 1100, 1200);
         var lowAtk = Monster(310, 309, 1200, 1900);
         var lowDef = Monster(311, 310, 1900, 1200);
-        var triggers = DemoDuel.FromPartialObservation(0, [mirror],
+        var triggers = Duel.FromPartialObservation(0, [mirror],
             Slots(own), Slots(attacker, sangan, witch), 8000,
             side1Deck: [lowAtk, lowDef]);
         TurnFixture.SetFromHand(triggers, 0, out _); triggers.NextTurn();
@@ -181,7 +181,7 @@ internal static class AttackTrapChecks
               "Mirror Force: field-to-grave Sangan/Witch effects remain queued after wipe and resolve serially");
 
         // Absent eligible Trap: normal attack should still resolve immediately.
-        var noTrap = DemoDuel.FromPartialObservation(1, [],
+        var noTrap = Duel.FromPartialObservation(1, [],
             Slots(own), Slots(attacker), 8000);
         check(noTrap.BeginBattle(out _) && noTrap.Attack(0, 0, out _) &&
               noTrap.PendingAttackResponse is null &&

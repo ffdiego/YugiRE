@@ -25,7 +25,7 @@ internal static class ExodiaChecks
                   five[4] with { Properties = 22u << 20 }]) is null,
               "Exodia: duplicates, other Exodia cards and non-monster impostors do not count");
 
-        var snapshot = DemoDuel.FromPartialObservation(0, five, emptyField,
+        var snapshot = Duel.FromPartialObservation(0, five, emptyField,
             emptyField, 8000);
         check(snapshot.Winner == 0 && snapshot.ExodiaWinner == 0 &&
               snapshot.GameOver && !snapshot.CanDraw &&
@@ -34,11 +34,11 @@ internal static class ExodiaChecks
 
         for (int player = 0; player < 2; player++)
         {
-            var duel = DemoDuel.FromPartialObservation(player, five.Take(4).ToArray(),
+            var duel = Duel.FromPartialObservation(player, five.Take(4).ToArray(),
                 emptyField, emptyField, 8000,
                 side0Deck: player == 0 ? [five[4]] : null,
                 side1Deck: player == 1 ? [five[4]] : null);
-            var events = new List<DemoExodiaCompletion>();
+            var events = new List<DuelExodiaCompletion>();
             List<string> eventOrder = [];
             duel.HandTransferred += _ => eventOrder.Add("draw");
             duel.ExodiaCompleted += completed =>
@@ -67,11 +67,11 @@ internal static class ExodiaChecks
             (1u << 20) | (3u << 25) | (100u << 9) | 60u);
         Card tributeSummon = new(501, 2000, "Tribute test monster", "",
             (1u << 20) | (5u << 25));
-        var searched = DemoDuel.FromPartialObservation(0,
+        var searched = Duel.FromPartialObservation(0,
             [tributeSummon, .. five.Take(4)],
             [sangan, null, null, null, null], emptyField, 8000,
             side0Deck: [five[4], filler]);
-        var searchEvents = new List<DemoExodiaCompletion>();
+        var searchEvents = new List<DuelExodiaCompletion>();
         searched.ExodiaCompleted += searchEvents.Add;
         check(TurnFixture.Summon(searched, 0, 0, 0, true, out _, [0]) &&
               searched.PendingCardSelection is { Owner: 0,
@@ -89,7 +89,7 @@ internal static class ExodiaChecks
         // opponent's monster during the opponent's own turn.
         Card hane = new(502, 540, "Hane-Hane", "",
             (11u << 20) | (4u << 25));
-        var bounced = DemoDuel.FromPartialObservation(0,
+        var bounced = Duel.FromPartialObservation(0,
             five.Take(4).ToArray(),
             [five[4], null, null, null, null],
             [hane, null, null, null, null], 8000);
@@ -97,14 +97,14 @@ internal static class ExodiaChecks
         bounced.NextTurn();
         check(bounced.ExodiaWinner is null && bounced.ActivePlayer == 1 &&
               TurnFixture.ChangePosition(bounced, 0, out _) &&
-              bounced.PendingFlipTarget is { Effect: DemoFlipEffect.ReturnOne },
+              bounced.PendingFlipTarget is { Effect: DuelFlipEffect.ReturnOne },
               "Exodia: an Exodia piece on the field does not win before being returned");
         check(bounced.ResolveFlipTarget(0, 0, out _) &&
               bounced.ExodiaWinner == 0 && bounced.Winner == 0 &&
               bounced.Monsters[0, 0] is null && bounced.HandFor(0).Count == 5,
               "Exodia: Hane-Hane returning the fifth piece to the opponent's hand triggers the owner's win");
 
-        var notAllInHand = DemoDuel.FromPartialObservation(0, five.Take(4).ToArray(),
+        var notAllInHand = Duel.FromPartialObservation(0, five.Take(4).ToArray(),
             [five[4], null, null, null, null], emptyField, 8000,
             side0Deck: [filler]);
         check(notAllInHand.Draw(out _) && notAllInHand.ExodiaWinner is null &&

@@ -117,7 +117,7 @@ verifica:
   `resourceId` gravado pelo CE nativo;
 - o gate normal do protótipo (monstro, nível 1–4,
   não requer special summon);
-- o resultado de `DemoDuel.Summon` usando **as cartas
+- o resultado de `Duel.Summon` usando **as cartas
   originais** em toda a mão e slots conhecidos.
 
 Esses checks **ainda não foram executados no Windows**.

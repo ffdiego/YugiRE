@@ -31,9 +31,9 @@ internal static class QueuedMorphingJar2Checks
             var foes=Slots(Monster(24),Monster(25,6),Monster(706,6,2));
             Card[] deck0=withDeck?[Spell(342),Monster(26),Spell(343),Monster(27,5),Spell(344)]:[];
             Card[] deck1=withDeck?[Spell(345),Monster(28),Spell(346),Monster(29),Spell(347)]:[];
-            DemoDuel State()
+            Duel State()
             {
-                var d=DemoDuel.FromPartialObservation(side,[],side==0?own:foes,side==1?own:foes,8000,
+                var d=Duel.FromPartialObservation(side,[],side==0?own:foes,side==1?own:foes,8000,
                     side0Deck:deck0,side1Deck:deck1,effectShuffleSeed:seed);
                 d.MonsterFaceDown[side,0]=d.DefensePosition[side,0]=true;
                 return d;
@@ -41,7 +41,7 @@ internal static class QueuedMorphingJar2Checks
             var legacy=State();var ls=new List<int>();legacy.DeckShuffled+=ls.Add;
             check(TurnFixture.ChangePosition(legacy, 0,out _),"Legacy Jar #2 comparator");
             var d=State();var gate=new Gate();var q=d.CreatePrimitiveActionQueue(gate);
-            var shuffles=new List<int>();var summons=new List<DemoSpecialSummon>();int draws=0,normal=0;
+            var shuffles=new List<int>();var summons=new List<DuelSpecialSummon>();int draws=0,normal=0;
             d.DeckShuffled+=shuffles.Add;d.MonsterSpecialSummoned+=summons.Add;
             d.HandTransferred+=_=>draws++;d.MonsterNormalSummoned+=_=>normal++;
             check(d.TryQueueChangePosition(0,out _)&&d.MonsterFaceDown[side,0]&&d.LastMorphingJar2.Count==0,
@@ -74,7 +74,7 @@ internal static class QueuedMorphingJar2Checks
                 "Jar #2 individual returns and excavation movements after shuffles");
         }
 
-        var solo=DemoDuel.FromPartialObservation(0,[],Slots(Monster(1163)),Slots(Monster(706,6,2)),8000,
+        var solo=Duel.FromPartialObservation(0,[],Slots(Monster(1163)),Slots(Monster(706,6,2)),8000,
             side1Deck:[Monster(24),Spell(342)]);
         solo.MonsterFaceDown[0,0]=solo.DefensePosition[0,0]=true;
         var sq=solo.CreatePrimitiveActionQueue();
@@ -87,7 +87,7 @@ internal static class QueuedMorphingJar2Checks
             sq.Trace.Count(t=>t.Stage==ActionTraceStage.Executed&&t.Entry.Command is ShuffleDeckCommand)==1&&
             !solo.TryQueueChangePosition(0,out _),"Self returns same occurrence face-down, Fusion-only side does not shuffle");
 
-        var equipped=DemoDuel.FromPartialObservation(0,[Spell(300)],Slots(Monster(1163),
+        var equipped=Duel.FromPartialObservation(0,[Spell(300)],Slots(Monster(1163),
             new Card(24,24,"Warrior","",(15u<<20)|(4u<<25)|(100u<<9)|80u)),Slots(),8000,equipmentContextResolved:true);
         check(equipped.Equip(0,0,1,out _),"Jar #2 linked equipment fixture");
         equipped.MonsterFaceDown[0,0]=equipped.DefensePosition[0,0]=true;
@@ -96,7 +96,7 @@ internal static class QueuedMorphingJar2Checks
             eq.Trace.Count(t=>t.Stage==ActionTraceStage.Executed&&t.Entry.Command is DestroyCommand)==1&&
             equipped.LastMorphingJar2[0].SpecialSummoned==2,"Returning monster separately destroys linked equip");
 
-        var suppressed=DemoDuel.FromPartialObservation(0,[],Slots(Monster(1163)),Slots(Monster(24)),8000);
+        var suppressed=Duel.FromPartialObservation(0,[],Slots(Monster(1163)),Slots(Monster(24)),8000);
         suppressed.MonsterFaceDown[0,0]=suppressed.DefensePosition[0,0]=true;
         suppressed.Spells[1,0]=new Card(1530,1530,"Royal Command","",21u<<20);
         var nq=suppressed.CreatePrimitiveActionQueue();suppressed.TryQueueChangePosition(0,out _);Drain(nq);

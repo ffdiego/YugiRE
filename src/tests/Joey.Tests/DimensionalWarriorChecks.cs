@@ -32,7 +32,7 @@ internal static class DimensionalWarriorChecks
               !DimensionalWarriorRules.BanishBothAfterDamageCalculation(700, 701),
               "P188: physical resource ID 255 not internal DAT index 46, either combatant");
 
-        var attacking = DemoDuel.FromPartialObservation(1, [],
+        var attacking = Duel.FromPartialObservation(1, [],
             Slots(stronger), Slots(dimensional), 8000);
         check(attacking.BeginBattle(out _) && attacking.Attack(0, 0, out _) &&
               attacking.Life.SequenceEqual([8000, 6800]) &&
@@ -42,7 +42,7 @@ internal static class DimensionalWarriorChecks
               attacking.Graveyard(0).Count == 0 && attacking.Graveyard(1).Count == 0,
               "P188: weaker attacking Warrior suffers normal battle damage, then both banished");
 
-        var defending = DemoDuel.FromPartialObservation(1, [],
+        var defending = Duel.FromPartialObservation(1, [],
             Slots(dimensional), Slots(stronger), 8000);
         defending.DefensePosition[0, 0] = defending.MonsterFaceDown[0, 0] = true;
         check(defending.BeginBattle(out _) && defending.Attack(0, 0, out _) &&
@@ -54,7 +54,7 @@ internal static class DimensionalWarriorChecks
               "P188: face-down Defense Warrior is revealed and banishes both, even if battle-destroyed");
 
         var weakerDefenseAttacker = Monster(702, 1702, 800, 700);
-        var defenseDamage = DemoDuel.FromPartialObservation(1, [],
+        var defenseDamage = Duel.FromPartialObservation(1, [],
             Slots(dimensional), Slots(weakerDefenseAttacker), 8000);
         defenseDamage.DefensePosition[0, 0] = true;
         check(defenseDamage.BeginBattle(out _) && defenseDamage.Attack(0, 0, out _) &&
@@ -63,7 +63,7 @@ internal static class DimensionalWarriorChecks
               defenseDamage.Banished(1).Single() == weakerDefenseAttacker,
               "P188: defense stat check and reflected battle damage occur before banishing both");
 
-        var defenderAttack = DemoDuel.FromPartialObservation(1, [],
+        var defenderAttack = Duel.FromPartialObservation(1, [],
             Slots(dimensional), Slots(weaker), 8000);
         check(defenderAttack.BeginBattle(out _) && defenderAttack.Attack(0, 0, out _) &&
               defenderAttack.Life.SequenceEqual([8000, 7800]) &&
@@ -71,7 +71,7 @@ internal static class DimensionalWarriorChecks
               defenderAttack.Banished(1).Single() == weaker,
               "P188: attacking weaker monster takes battle damage against defending Warrior");
 
-        var twoWarriors = DemoDuel.FromPartialObservation(1, [],
+        var twoWarriors = Duel.FromPartialObservation(1, [],
             Slots(dimensional2), Slots(dimensional), 8000);
         check(twoWarriors.BeginBattle(out _) && twoWarriors.Attack(0, 0, out _) &&
               twoWarriors.Banished(0).SequenceEqual([dimensional2]) &&
@@ -79,7 +79,7 @@ internal static class DimensionalWarriorChecks
               twoWarriors.Graveyard(0).Count == 0 && twoWarriors.Graveyard(1).Count == 0,
               "P188: when both cards are Dimensional Warrior, each physical occurrence banishes once");
 
-        var againstGerm = DemoDuel.FromPartialObservation(1, [],
+        var againstGerm = Duel.FromPartialObservation(1, [],
             Slots(germ), Slots(dimensional), 8000);
         againstGerm.DefensePosition[0, 0] = true;
         check(againstGerm.BeginBattle(out _) && againstGerm.Attack(0, 0, out _) &&
@@ -89,7 +89,7 @@ internal static class DimensionalWarriorChecks
               againstGerm.Life.SequenceEqual([8000,8000]),
               "P188: banished Giant Germ cannot trigger its battle-to-Graveyard 500 burn or recruit");
 
-        var againstSangan = DemoDuel.FromPartialObservation(1, [],
+        var againstSangan = Duel.FromPartialObservation(1, [],
             Slots(sangan), Slots(dimensional), 8000, side0Deck: [searched]);
         check(againstSangan.BeginBattle(out _) && againstSangan.Attack(0, 0, out _) &&
               againstSangan.Banished(0).SequenceEqual([sangan]) &&
@@ -98,7 +98,7 @@ internal static class DimensionalWarriorChecks
               againstSangan.Graveyard(0).Count == 0,
               "P188: banished Sangan never enters the field-to-Graveyard search pipeline");
 
-        var againstSpear = DemoDuel.FromPartialObservation(1, [],
+        var againstSpear = Duel.FromPartialObservation(1, [],
             Slots(spear), Slots(dimensional), 8000);
         againstSpear.DefensePosition[0,0] = againstSpear.MonsterFaceDown[0,0] = true;
         check(againstSpear.RevealMonsterByEffect(0,0,out _) &&
@@ -109,7 +109,7 @@ internal static class DimensionalWarriorChecks
               againstSpear.PendingCardSelection is null,
               "P188: flipped Spear Cretin banished in battle does not revive from Graveyard");
 
-        var againstImmortal = DemoDuel.FromPartialObservation(1, [],
+        var againstImmortal = Duel.FromPartialObservation(1, [],
             Slots(immortal), Slots(dimensional), 8000);
         againstImmortal.DefensePosition[0, 0] = againstImmortal.MonsterFaceDown[0, 0] = true;
         check(againstImmortal.RevealMonsterByEffect(0, 0, out _) &&
@@ -120,7 +120,7 @@ internal static class DimensionalWarriorChecks
               againstImmortal.Life.SequenceEqual([11000, 8000]),
               "P188: previously flipped Immortal Thunder is banished, no 5000 LP loss");
 
-        var direct = DemoDuel.FromPartialObservation(1, [],
+        var direct = Duel.FromPartialObservation(1, [],
             Slots(), Slots(dimensional), 8000);
         check(direct.BeginBattle(out _) && direct.Attack(0, -1, out _) &&
               direct.Life.SequenceEqual([6800,8000]) &&
@@ -128,7 +128,7 @@ internal static class DimensionalWarriorChecks
               direct.Banished(0).Count == 0 && direct.Banished(1).Count == 0,
               "P188: direct attack damages player but does not activate two-monster banishment");
 
-        var ordinary = DemoDuel.FromPartialObservation(1, [],
+        var ordinary = Duel.FromPartialObservation(1, [],
             Slots(weaker), Slots(stronger), 8000);
         check(ordinary.BeginBattle(out _) && ordinary.Attack(0,0,out _) &&
               ordinary.Monsters[1,0] == stronger &&
@@ -136,7 +136,7 @@ internal static class DimensionalWarriorChecks
               ordinary.Banished(0).Count == 0 && ordinary.Banished(1).Count == 0,
               "P188 regression: battles without the resource ID still use Graveyard destruction");
 
-        var royal = DemoDuel.FromPartialObservation(1, [],
+        var royal = Duel.FromPartialObservation(1, [],
             Slots(stronger), Slots(dimensional), 8000);
         royal.Spells[0,0] = Trap(1530, 11530);
         check(royal.FlipEffectsNegated &&
@@ -145,7 +145,7 @@ internal static class DimensionalWarriorChecks
               royal.Banished(1).SequenceEqual([dimensional]),
               "P188: Royal Command only suppresses FLIP effects, not Dimensional Warrior battle rule");
 
-        var mirror = DemoDuel.FromPartialObservation(1, [],
+        var mirror = Duel.FromPartialObservation(1, [],
             Slots(stronger), Slots(dimensional), 8000);
         var mirrorForce = Trap(AttackTrapRules.MirrorForce, 445);
         mirror.Spells[0,0] = mirrorForce;
@@ -159,7 +159,7 @@ internal static class DimensionalWarriorChecks
               mirror.Monsters[1,0] is null && mirror.Monsters[0,0] == stronger,
               "P188: Mirror Force ends attack before damage calculation; no banish");
 
-        var hiddenSangan = DemoDuel.FromPartialObservation(1, [],
+        var hiddenSangan = Duel.FromPartialObservation(1, [],
             Slots(sangan), Slots(dimensional), 8000, side0Deck: [searched]);
         hiddenSangan.DefensePosition[0,0] = hiddenSangan.MonsterFaceDown[0,0] = true;
         check(hiddenSangan.BeginBattle(out _) && hiddenSangan.Attack(0,0,out _) &&

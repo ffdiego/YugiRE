@@ -19,7 +19,7 @@
 ## Escopo implementado no sandbox
 
 - `FlipEffectRules` classifica Bubonic Vermin como FLIP de recrutamento.
-- `DemoDuel.TriggerFlip` monta `PendingCardSelection` com origem Deck,
+- `Duel.TriggerFlip` monta `PendingCardSelection` com origem Deck,
   destino Field, filtro `SameNameMonster`, `MinSelections=0`,
   `MaxSelections=1`, `RequiredResourceId=1307`,
   `SummonPosition=FaceDownDefense`.

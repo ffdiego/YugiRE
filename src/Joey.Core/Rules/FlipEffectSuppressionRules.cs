@@ -2,7 +2,7 @@ namespace Joey.Core;
 
 /// <summary>
 /// Resource IDs kept for decks and test fixtures. The rules themselves are field rules declared by
-/// the card classes (Joey.Cards FieldRuleCards) and derived in <see cref="DemoDuel.FieldRuleActive"/>.
+/// the card classes (Joey.Cards FieldRuleCards) and derived in <see cref="Duel.FieldRuleActive"/>.
 /// </summary>
 public static class FlipEffectSuppressionRules
 {

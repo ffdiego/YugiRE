@@ -39,11 +39,11 @@ monstro genérica ou semelhança do card text.
 
 ## Disparo e resolução
 
-- `DemoDuel.Summon(..., faceDown:false)` registra o gatilho depois
+- `Duel.Summon(..., faceDown:false)` registra o gatilho depois
   de completar a invocação normal e eventuais tributos.
-- `DemoDuel.ChangePosition`, quando a mudança é uma **Flip Summon
+- `Duel.ChangePosition`, quando a mudança é uma **Flip Summon
   voluntária**, registra o gatilho após a revelação.
-- `DemoDuel.Attack` e `RevealMonsterByEffect` não enfileiram P165;
+- `Duel.Attack` e `RevealMonsterByEffect` não enfileiram P165;
   tampouco `Summon(...,faceDown:true)` ou `PlaceSelectedMonster`.
 - A fila compartilhada guarda o evento de invocação separado dos de
   campo→cemitério, impedindo que um gatilho anterior seja perdido.

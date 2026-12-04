@@ -4,7 +4,7 @@ namespace Joey.Core;
 /// Audit of an automatic, non-targeting Deck movement effect. The current
 /// sandbox has no chain, draw-response triggers or native card-move events.
 /// </summary>
-public sealed record DemoDeckFlowResult(
+public sealed record DuelDeckFlowResult(
     ushort EffectResourceId, int Controller, int AffectedPlayer,
     int Requested, int MovedFromDeck, int KeptInHand,
     int SentToGraveyard, int NewlyDrawnSpellsDiscarded, bool DrawFailed);
@@ -19,7 +19,7 @@ public static class DeckFlowRules
     /// A mill is not a draw. Running out of cards while milling does not
     /// itself cause deck-out; the next mandatory draw will still check.
     /// </summary>
-    public static DemoDeckFlowResult SendTopToGraveyard(
+    public static DuelDeckFlowResult SendTopToGraveyard(
         ushort effectResourceId, int controller, int target,
         Queue<Card> deck, IList<Card> graveyard, int count)
     {
@@ -39,7 +39,7 @@ public static class DeckFlowRules
     /// Spell=22 and Trap=21 in the original DAT, even though other sandbox
     /// test fixtures can contain deliberately synthetic class codes.
     /// </summary>
-    public static DemoDeckFlowResult DrawThenDiscardNewSpells(
+    public static DuelDeckFlowResult DrawThenDiscardNewSpells(
         ushort effectResourceId, int controller, int target,
         Queue<Card> deck, IList<Card> hand, IList<Card> graveyard, int count)
     {

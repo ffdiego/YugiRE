@@ -4,7 +4,7 @@ Branch: `feature/headless-duel-sandbox-v1`, criada a partir de `main` após PR #
 
 ## Arquivos e limites
 
-- `src/Joey.Lab/SandboxDuelRunner.cs`: `duel-sim` headless que usa apenas `DemoDuel`, política simples, opção fixture sem DAT, execução com manifesto revisado e trilha JSONL determinística. Identificadores, slots, LP e hashes; nenhum hook/injeção nativa.
+- `src/Joey.Lab/SandboxDuelRunner.cs`: `duel-sim` headless que usa apenas `Duel`, política simples, opção fixture sem DAT, execução com manifesto revisado e trilha JSONL determinística. Identificadores, slots, LP e hashes; nenhum hook/injeção nativa.
 - `src/Joey.Lab/SandboxPoolCandidates.cs`: `pool-candidates` gera arquivo local não executável com até N candidatos estruturais do DAT. Não aprova efeitos ou cartas por inferência.
 - `src/Joey.Lab/Program.cs`: comandos adicionais no CLI; não modifica subcomandos anteriores.
 - `src/tests/Joey.Tests/SandboxDuelChecks.cs` e registro em `Program.cs`: repetibilidade, eventos, escopos e rejeições de manifesto.
@@ -23,7 +23,7 @@ Sem alterações em `Joey.Core`, `native_hooks/`, `yugilab/`, `PLANS.md` ou regi
 
 ## Validação executada versus pendente
 
-A revisão em tempo de autoria inspecionou as assinaturas públicas de `DemoDuel`, `Card`, `Catalog`, `NormalSummonRules`, `DirectDamageRules` e os caminhos do CLI/testes no GitHub. **Não foi possível executar .NET neste ambiente**, que não tem SDK, DAT local ou clone Git acessível para build. Não declarar qualquer teste PASS ou existência de 100 cartas aprovadas.
+A revisão em tempo de autoria inspecionou as assinaturas públicas de `Duel`, `Card`, `Catalog`, `NormalSummonRules`, `DirectDamageRules` e os caminhos do CLI/testes no GitHub. **Não foi possível executar .NET neste ambiente**, que não tem SDK, DAT local ou clone Git acessível para build. Não declarar qualquer teste PASS ou existência de 100 cartas aprovadas.
 
 Validação requerida no Windows (pelo operador):
 

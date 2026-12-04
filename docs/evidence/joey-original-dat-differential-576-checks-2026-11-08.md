@@ -40,7 +40,7 @@ substitutas para cartas da mão/campo naquele segundo passe.
 O código confrontou `Card.Id`, o gate
 `Card.IsMonster && Level in 1..4 &&
 !NormalSummonRules.RequiresSpecialSummon(card)`, e a projeção
-depois de `DemoDuel.Summon`.
+depois de `Duel.Summon`.
 
 O log também confirmou os hashes de recursos originais
 `card_id.bin` e `card_nameeng.bin`, e verificações de arte,
@@ -49,7 +49,7 @@ decks, paginação e propriedades básicas.
 ## Conclusão e limites
 
 **Demonstrado pelo experimento:** o pipeline
-Joey nativo → YugiLab/Frida → fixtures JSON → `DemoDuel` C#
+Joey nativo → YugiLab/Frida → fixtures JSON → `Duel` C#
 → observações de mão/campo/LP funciona em dez duelos;
 todos os 67 episódios de invocação aceitos coincidiram
 usando os registros originais do catálogo.
@@ -78,7 +78,7 @@ Antes de aumentar o volume de duelos idênticos:
    caller, estado observado e negativas explícitas.
 4. Só considerar paridade nativa negativa quando ela tiver
    sido observada no executável original, nunca deduzida
-   de um teste negativo sintético em `DemoDuel`.
+   de um teste negativo sintético em `Duel`.
 
 ## Proveniência
 

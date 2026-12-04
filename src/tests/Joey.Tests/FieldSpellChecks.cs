@@ -10,11 +10,11 @@ internal static class FieldSpellChecks
     private static Card Equipment() => new(614, 300, "Legendary Sword", "", 22u << 20);
     private static Card?[] Field(Card? monster = null) => [monster, null, null, null, null];
 
-    private static DemoDuel Duel(int side, params Card[] hand) =>
-        DemoDuel.FromPartialObservation(side, hand, Field(Warrior()), Field(NonWarrior()),
+    private static Duel Duel(int side, params Card[] hand) =>
+        Duel.FromPartialObservation(side, hand, Field(Warrior()), Field(NonWarrior()),
                                         8000, equipmentContextResolved: true);
 
-    private static string State(DemoDuel duel) => string.Join(";",
+    private static string State(Duel duel) => string.Join(";",
         duel.Turn, duel.Phase, duel.Winner, string.Join(",", duel.Life),
         string.Join(",", duel.Hand.Select(c => c.Id)),
         string.Join(",", duel.FieldSpells.Select(c => c?.Id)),
@@ -30,7 +30,7 @@ internal static class FieldSpellChecks
         public bool CanComplete(QueuedDuelCommand command,CommandResult result)=>
             command.Command is not SendToGraveyardCommand {Target.Zone:DuelZone.FieldSpell}||Release;
     }
-    private sealed class ProjectionGate(DemoDuel duel) : ICommandPresentationGate
+    private sealed class ProjectionGate(Duel duel) : ICommandPresentationGate
     {
         public List<DuelActionPresentation> Cues { get; } = [];
         public bool CanAdvance => true;
@@ -86,7 +86,7 @@ internal static class FieldSpellChecks
         }
         foreach(bool set in new[]{false,true})
         {
-            var d=DemoDuel.FromPartialObservation(0,[Sogen()],Field(Warrior()),Field(Warrior()),
+            var d=Duel.FromPartialObservation(0,[Sogen()],Field(Warrior()),Field(Warrior()),
                 8000,side1Deck:[Sogen()]);
             var gate=new ReplacementGate();var q=d.CreatePrimitiveActionQueue(gate);
             check(d.TryQueueActivation(0,false,out _),"Initial queued FIELD");Drain(q);
@@ -109,7 +109,7 @@ internal static class FieldSpellChecks
             check(d.Graveyard(0).Single().Id==332&&d.ActiveFieldSpell?.Id==332,"Own Set replaced exactly once");
         }
         {
-            var d=DemoDuel.FromPartialObservation(0,[Sogen()],Field(Warrior()),Field(Warrior()),
+            var d=Duel.FromPartialObservation(0,[Sogen()],Field(Warrior()),Field(Warrior()),
                 8000,side1Deck:[Sogen()]);
             var q=d.CreatePrimitiveActionQueue();
             check(d.TryQueueSpellTrapSet(0,out _),"Opposite Set remains");Drain(q);
@@ -209,13 +209,13 @@ internal static class FieldSpellChecks
               "Sogen: hand activation replaces own set field in its zone");
 
         // Both sides have a Warrior: a Field Spell affects both players, not just its owner.
-        var twoWarriors = DemoDuel.FromPartialObservation(0, [Sogen()],
+        var twoWarriors = Duel.FromPartialObservation(0, [Sogen()],
             Field(Warrior()), Field(Warrior()), 8000);
         check(twoWarriors.Play(0, out _) && twoWarriors.AttackValue(0, 0) == 1000 &&
               twoWarriors.AttackValue(1, 0) == 1000,
               "Sogen: active field gives the observed Warrior bonus to both duelists");
 
-        var enemy = new DemoDuel([Warrior(), Warrior(), Warrior(), Sogen()]);
+        var enemy = new Duel([Warrior(), Warrior(), Warrior(), Sogen()]);
         check(enemy.Play(3, out _) && enemy.FieldSpells[0] is not null,
               "Sogen: first player activates field before opponent's turn");
         enemy.NextTurn();
@@ -228,7 +228,7 @@ internal static class FieldSpellChecks
               enemy.Graveyard(1).Count == 0 && enemy.ActiveFieldSpell?.Id == 332,
               "Sogen: activating opposing set field sends prior field to its owner's graveyard");
 
-        var equip = DemoDuel.FromPartialObservation(0, [Sogen(), Equipment()],
+        var equip = Duel.FromPartialObservation(0, [Sogen(), Equipment()],
             Field(Warrior()), Field(), 8000, equipmentContextResolved: true);
         check(equip.Play(0, out _) && equip.Equip(0, 0, 0, out _) &&
               equip.AttackValue(0, 0) == 1300 && equip.DefenseValue(0, 0) == 1300,
@@ -238,7 +238,7 @@ internal static class FieldSpellChecks
               equip.RemoveEquipment(0, 0) && equip.AttackValue(0, 0) == 800,
               "Sogen: removing each modifier recalculates attributes independently");
 
-        var battle = DemoDuel.FromPartialObservation(1, [Sogen()],
+        var battle = Duel.FromPartialObservation(1, [Sogen()],
             Field(Warrior()), Field(NonWarrior()), 8000);
         check(battle.Play(0, out _) && battle.BeginBattle(out _) &&
               battle.Attack(0, 0, out _) && battle.Life[1] == 7800 &&

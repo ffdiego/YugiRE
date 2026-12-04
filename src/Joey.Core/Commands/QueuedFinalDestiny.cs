@@ -1,6 +1,6 @@
 namespace Joey.Core;
 
-public sealed partial class DemoDuel
+public sealed partial class Duel
 {
     public const ushort FinalDestiny = 1067;
     private const int FinalDestinyCost = 5;
@@ -8,7 +8,7 @@ public sealed partial class DemoDuel
     private bool IsFinalDestinySource(CardTarget source)
     {
         if (LegacyActionsBlocked || PendingEndDiscards != 0 || ActivePlayer != source.Side ||
-            Phase != DemoPhase.Main || !TryResolveCardTarget(source,out int slot,out var spell) ||
+            Phase != DuelPhase.Main || !TryResolveCardTarget(source,out int slot,out var spell) ||
             spell.ClassCode != 22 || spell.Id != FinalDestiny) return false;
         return source.Zone == DuelZone.Hand ? FirstFreeSpellZone() >= 0 :
             source.Zone == DuelZone.SpellTrap && SpellFaceDown[source.Side,slot] &&

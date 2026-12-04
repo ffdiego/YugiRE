@@ -27,9 +27,9 @@ internal static class ActionQueueFlipChecks
         foreach (int side in new[] { 0, 1 })
         foreach (var sizes in new[] { (6, 6), (2, 6), (6, 2), (2, 2) })
         {
-            DemoDuel State(Gate? gate = null)
+            Duel State(Gate? gate = null)
             {
-                var d = DemoDuel.FromPartialObservation(side, [ordinary, ordinary],
+                var d = Duel.FromPartialObservation(side, [ordinary, ordinary],
                     side == 0 ? Slots(jar) : Slots(), side == 1 ? Slots(jar) : Slots(), 8000,
                     side0Deck: Deck(sizes.Item1 + (side == 1 ? 1 : 0)),
                     side1Deck: Deck(sizes.Item2 + (side == 0 ? 1 : 0)));
@@ -46,15 +46,15 @@ internal static class ActionQueueFlipChecks
                 return d;
             }
             var legacy = State();
-            List<DemoHandTransfer> legacyEvents = [];
+            List<DuelHandTransfer> legacyEvents = [];
             legacy.HandTransferred += legacyEvents.Add;
             check(TurnFixture.ChangePosition(legacy, 0, out _), "A02 legacy Morphing Jar comparison fixture");
-            (DemoDuel Duel, ActionQueue Queue, List<DemoHandTransfer> Events) RunPilot(bool delayed)
+            (Duel Duel, ActionQueue Queue, List<DuelHandTransfer> Events) RunPilot(bool delayed)
             {
                 var gate = new Gate();
                 var d = State(delayed ? gate : null);
                 var q = d.Actions;
-                List<DemoHandTransfer> events = [];
+                List<DuelHandTransfer> events = [];
                 d.HandTransferred += events.Add;
                 check(d.TryQueueChangePosition(0, out _) && d.MonsterFaceDown[side, 0] &&
                     events.Count == 0 && !d.TryQueueEndTurn(out _), "A02 FLIP admission leaves state unchanged");
@@ -99,14 +99,14 @@ internal static class ActionQueueFlipChecks
                 immediate.Events.SequenceEqual(delayed.Events), "A02 Morphing Jar gate-independent trace");
         }
 
-        var normal = DemoDuel.FromPartialObservation(0, [], Slots(ordinary), Slots(), 8000);
+        var normal = Duel.FromPartialObservation(0, [], Slots(ordinary), Slots(), 8000);
         var normalQueue = normal.CreatePrimitiveActionQueue();
         check(normal.TryQueueChangePosition(0, out _), "A02 ordinary face-up position admitted");
         Drain(normalQueue);
         check(normal.DefensePosition[0, 0] && !normal.TryQueueChangePosition(0, out _) &&
             normalQueue.Trace.Any(t => t.Entry.Command is ChangePositionCommand), "A02 position lock enforced");
 
-        var immortal = DemoDuel.FromPartialObservation(0, [], Slots(Monster(461)), Slots(), 8000);
+        var immortal = Duel.FromPartialObservation(0, [], Slots(Monster(461)), Slots(), 8000);
         immortal.MonsterFaceDown[0, 0] = immortal.DefensePosition[0, 0] = true;
         var iq = immortal.CreatePrimitiveActionQueue();
         check(immortal.TryQueueChangePosition(0, out _), "A02 Immortal FLIP admitted");
@@ -114,7 +114,7 @@ internal static class ActionQueueFlipChecks
         check(immortal.Life[0] == 11000 && iq.Trace.Count(t => t.Stage == ActionTraceStage.Executed &&
             t.Entry.Command is HealCommand) == 1, "A02 Immortal FLIP gain is its own command");
 
-        var jar2 = DemoDuel.FromPartialObservation(0, [], Slots(Monster(1163)), Slots(), 8000);
+        var jar2 = Duel.FromPartialObservation(0, [], Slots(Monster(1163)), Slots(), 8000);
         jar2.MonsterFaceDown[0, 0] = jar2.DefensePosition[0, 0] = true;
         var jq2 = jar2.CreatePrimitiveActionQueue();
         check(jar2.TryQueueChangePosition(0, out _) && jar2.MonsterFaceDown[0, 0],
@@ -135,7 +135,7 @@ internal static class ActionQueueFlipChecks
             int owner = 1 - attackingSide;
             Card[] Deck(int side, int count) => Enumerable.Range(0, count + (side == owner ? 1 : 0))
                 .Select(index => Monster((ushort)(3000 + 10 * side + index))).ToArray();
-            var duel = DemoDuel.FromPartialObservation(attackingSide, [ordinary, ordinary],
+            var duel = Duel.FromPartialObservation(attackingSide, [ordinary, ordinary],
                 Slots(attackingSide == 0 ? attacker : jar), Slots(attackingSide == 1 ? attacker : jar), 8000,
                 side0Deck: Deck(0, size0), side1Deck: Deck(1, size1));
             var gate = new Gate(transfersOnly: true) { Release = true };
@@ -147,7 +147,7 @@ internal static class ActionQueueFlipChecks
             if (!TurnFixture.Battle(duel, true, out _)) throw new InvalidOperationException("FLIP battle setup rejected.");
             gate.Release = false;
             duel.MonsterFaceDown[owner, 0] = duel.DefensePosition[owner, 0] = true;
-            List<DemoHandTransfer> transfers = [];
+            List<DuelHandTransfer> transfers = [];
             duel.HandTransferred += transfers.Add;
             check(duel.TryQueueTargetedAttack(0, 0, out _) &&
                 duel.MonsterFaceDown[owner, 0] && transfers.Count == 0, "Morphing Jar battle admission is nonmutating");
@@ -177,8 +177,8 @@ internal static class ActionQueueFlipChecks
 
         var exodia = ExodiaRules.RequiredNames.Select((name, index) =>
             Monster((ushort)(3100 + index)) with { Name = name }).ToArray();
-        var ending = DemoDuel.FromPartialObservation(1, [], Slots(jar), Slots(attacker), 8000,
-            side0Deck: exodia, side1Deck: [ordinary, ordinary], checkpoint: new DuelCheckpoint(2, DemoPhase.Battle));
+        var ending = Duel.FromPartialObservation(1, [], Slots(jar), Slots(attacker), 8000,
+            side0Deck: exodia, side1Deck: [ordinary, ordinary], checkpoint: new DuelCheckpoint(2, DuelPhase.Battle));
         ending.MonsterFaceDown[0, 0] = ending.DefensePosition[0, 0] = true;
         var endingQueue = ending.CreatePrimitiveActionQueue();
         check(ending.TryQueueTargetedAttack(0, 0, out _), "Battle Jar Exodia fixture");

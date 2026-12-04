@@ -20,12 +20,12 @@ internal static class AttributeFieldSpellChecks
     private static Card?[] Field(Card? monster = null) =>
         [monster, null, null, null, null];
 
-    private static DemoDuel Duel(ushort id, byte attribute, int activeSide = 0) =>
-        DemoDuel.FromPartialObservation(activeSide, [Spell(id)],
+    private static Duel Duel(ushort id, byte attribute, int activeSide = 0) =>
+        Duel.FromPartialObservation(activeSide, [Spell(id)],
             Field(Warrior(attribute)), Field(Warrior(0, 148)),
             8000, equipmentContextResolved: true);
 
-    private static string Snapshot(DemoDuel duel) => string.Join(";", duel.Turn, duel.Phase,
+    private static string Snapshot(Duel duel) => string.Join(";", duel.Turn, duel.Phase,
         duel.Winner, string.Join(",", duel.Life),
         string.Join(",", duel.Hand.Select(c => c.Id)),
         string.Join(",", duel.FieldSpells.Select(c => c?.Id)),
@@ -96,7 +96,7 @@ internal static class AttributeFieldSpellChecks
         }
 
         // A field on either side affects matching monsters on both sides.
-        var global = DemoDuel.FromPartialObservation(0, [Spell(1125)],
+        var global = Duel.FromPartialObservation(0, [Spell(1125)],
             Field(Warrior(5)), Field(Warrior(5, 148)), 8000);
         check(global.Play(0, out _) && global.AttackValue(0, 0) == 1700 &&
               global.AttackValue(1, 0) == 1700 &&
@@ -105,7 +105,7 @@ internal static class AttributeFieldSpellChecks
 
         // Field replacement changes both sides immediately and tracks the old owner.
         var earth = Spell(1125); var water = Spell(1126);
-        var cross = DemoDuel.FromDecks(Enumerable.Repeat(earth, 40).ToArray(),
+        var cross = Duel.FromDecks(Enumerable.Repeat(earth, 40).ToArray(),
                                        Enumerable.Repeat(water, 40).ToArray());
         cross.Monsters[0, 0] = Warrior(5);
         cross.Monsters[1, 0] = Warrior(3, 148);
@@ -120,7 +120,7 @@ internal static class AttributeFieldSpellChecks
               "Attribute Field: WATER from opponent replaces EARTH without stacking");
 
         // Field + equip are accumulated before clamp, independently removable.
-        var combo = DemoDuel.FromPartialObservation(0,
+        var combo = Duel.FromPartialObservation(0,
             [Spell(1130), new Card(614, 301, "Sword of Dark Destruction", "", 22u << 20)],
             Field(Warrior(2)), Field(), 8000, equipmentContextResolved: true);
         check(combo.Play(0, out _) && combo.AttackValue(0, 0) == 1700 &&
@@ -134,7 +134,7 @@ internal static class AttributeFieldSpellChecks
               combo.DefenseValue(0, 0) == 500,
               "DARK field removal leaves equipment contribution intact");
 
-        var combat = DemoDuel.FromPartialObservation(1, [Spell(1125)],
+        var combat = Duel.FromPartialObservation(1, [Spell(1125)],
             Field(Warrior(3)), Field(Warrior(5, 148)), 8000);
         check(combat.Play(0, out _) && combat.BeginBattle(out _) &&
               combat.Attack(0, 0, out _) && combat.Life[0] == 7500 &&

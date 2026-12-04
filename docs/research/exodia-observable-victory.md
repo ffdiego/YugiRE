@@ -44,7 +44,7 @@ nessa tabela.
 
 ## Integração com o Core
 
-`DemoDuel.ExodiaWinner` distingue esse motivo dos duelos
+`Duel.ExodiaWinner` distingue esse motivo dos duelos
 vencidos por dano ou deck-out. Ao completar a mão,
 `Winner` é definido imediatamente e
 `ExodiaCompleted` é emitido **uma única vez**, levando

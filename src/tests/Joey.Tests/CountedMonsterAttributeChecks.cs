@@ -46,7 +46,7 @@ internal static class CountedMonsterAttributeChecks
             int opponent = 1 - side;
             Card?[] own = [Monster(scenario.Id, scenario.Type), scenario.Ally, null, null, null];
             Card?[] enemy = [Dragon, scenario.Enemy, scenario.Hidden, null, null];
-            var duel = DemoDuel.FromPartialObservation(side, Enumerable.Repeat(Spell, scenario.Hand).ToArray(),
+            var duel = Duel.FromPartialObservation(side, Enumerable.Repeat(Spell, scenario.Hand).ToArray(),
                 side == 0 ? own : enemy, side == 1 ? own : enemy, 8000,
                 side0Graveyard: side == 0 ? scenario.OwnGrave : scenario.EnemyGrave,
                 side1Graveyard: side == 1 ? scenario.OwnGrave : scenario.EnemyGrave);
@@ -77,7 +77,7 @@ internal static class CountedMonsterAttributeChecks
             int attacker = 1 - defender;
             Card?[] own = [Monster(515), null, null, null, null];
             Card?[] enemy = [Monster(24, attack: 1400), null, null, null, null];
-            var duel = DemoDuel.FromPartialObservation(defender, [Spell],
+            var duel = Duel.FromPartialObservation(defender, [Spell],
                 defender == 0 ? own : enemy, defender == 1 ? own : enemy, 8000,
                 side0Deck: defender == 0 ? [Spell] : [], side1Deck: defender == 1 ? [Spell] : []);
             duel.MonsterFaceDown[defender, 0] = duel.DefensePosition[defender, 0] = true;
@@ -105,10 +105,10 @@ internal static class CountedMonsterAttributeChecks
         foreach (ushort id in new ushort[] { 11, 234, 367, 385, 406, 515, 553, 759, 808, 1111 })
         {
             Card card = catalog[id];
-            var duel = DemoDuel.FromPartialObservation(1, [card], new Card?[5],
+            var duel = Duel.FromPartialObservation(1, [card], new Card?[5],
                 [tribute, tribute, null, null, null], 8000);
             var queue = duel.CreatePrimitiveActionQueue();
-            int[] costs = Enumerable.Range(0, DemoDuel.NormalTributes(card)).ToArray();
+            int[] costs = Enumerable.Range(0, Duel.NormalTributes(card)).ToArray();
             check(card.IsMonster && duel.TryQueueNormalPlacement(0, 2, false, out _, costs),
                 $"Counted attributes {id}: the DAT occurrence can be Normal Summoned with its required tributes");
             Drain(queue);

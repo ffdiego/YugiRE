@@ -4,7 +4,7 @@ namespace Joey.Core;
 /// Manual position transition. Preserves previous face/defense flags so rules
 /// do not confuse Flip Summon, battle revelation and ordinary repositioning.
 /// </summary>
-public sealed record DemoMonsterPositionChange(
+public sealed record DuelMonsterPositionChange(
     int Player, int Zone, Card Card,
     bool WasFaceDown, bool WasInDefense, bool IsFaceDown, bool IsInDefense)
 {

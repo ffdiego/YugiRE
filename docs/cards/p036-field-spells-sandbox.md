@@ -43,7 +43,7 @@ O DAT de referência confirma `classCode=5` nas entradas dos packs: Takriminos (
 Os códigos de atributo vêm de `Properties >> 29` e dos filtros de equipamentos em `NativeAiAttributes.cs`:
 LIGHT=1 (Elf's Light), DARK=2 (Sword of Dark Destruction), WATER=3 (Steel Shell), FIRE=4 (Burning Spear), EARTH=5 (Invigoration), WIND=6 (Gust Fan).
 
-## Semântica de jogo no DemoDuel
+## Semântica de jogo no Duel
 
 - Uma zona FIELD por lado, independente dos cinco slots comuns de magia/armadilha. Só um campo permanece ativo globalmente; quando outro ativa, o anterior vai ao cemitério do proprietário.
 - Qualquer um dos 13 campos pode ser ativado da mão ou setado e ativado durante a Main Phase. A UI raylib já usa a zona FIELD para ativar campos setados.

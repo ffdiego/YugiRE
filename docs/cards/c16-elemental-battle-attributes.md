@@ -10,7 +10,7 @@ SQLite cumulativo v2, decompilation 0056DD30:
   0056b440 para supressão. Sandbox limita às fontes face-up
   não marcadas para destruição; não reproduz toda supressão.
 
-A fase é DemoPhase.Battle, modificador calculado junto com aura,
+A fase é DuelPhase.Battle, modificador calculado junto com aura,
 campo/equipamento e clamp final. Sem mutação de atributos
 ou segundo produtor de comandos. Defesa inalterada. O código
 de combate existente usa AttackValue, logo os efeitos afetam

@@ -5,7 +5,7 @@
 A implementação produz atributos, eventos hipotéticos, sequências, score e
 ranking **sem chamar o Joey nem receber scores nativos** no subconjunto
 fechado de Axe Raider (índice interno24, recurso004D) e Gemini Elf
-(índice550, recurso0213). Não está integrada ao DemoDuel: avaliação da IA e
+(índice550, recurso0213). Não está integrada ao Duel: avaliação da IA e
 regras que alteram o duelo permanecem separadas.
 
 A implementação escalar aceita atributos já calculados e predicados de
