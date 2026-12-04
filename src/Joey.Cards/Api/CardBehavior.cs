@@ -93,6 +93,10 @@ public abstract class CardBehavior
     public virtual (int Attack, int Defense) StatBonus(int owner, IReadOnlyList<StatTarget> monsters, StatTarget monster,
         StatTarget? self) => default;
 
+    /// <summary>An Equip Card's battle rider: ATK the equipped monster gains while it attacks a monster whose
+    /// current ATK is <paramref name="targetAttack"/>, during that damage calculation (Metalmorph).</summary>
+    public virtual int EquippedAttackerBonus(int targetAttack) => 0;
+
     /// <summary>An Equip Spell's battle rider: the monster that battles the equipped monster is destroyed
     /// at the end of that Battle Phase when this is true for it (Sword of Dragon's Soul). Damage is
     /// calculated normally.</summary>

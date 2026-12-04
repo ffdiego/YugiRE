@@ -242,7 +242,14 @@ public sealed partial class Duel
         if (CardEffects.Behavior(attacker).AttackedMonsterAttackReduction is > 0 and int cut && !FlipEffectsNegated &&
             Modifier<AttackCutModifier>(defender)?.Turn != Turn)
             defenderStats = defenderStats with { Attack = Math.Max(0, defenderStats.Attack - cut) };
-        return (EquipmentStats(attackerSide, source, BattleStatBonus(attacker, defender, attacking: true)), defenderStats);
+        var attackerStats = EquipmentStats(attackerSide, source, BattleStatBonus(attacker, defender, attacking: true));
+        // An Equip Card rider adds part of the target's ATK while the equipped monster attacks (Metalmorph).
+        foreach (var link in equipment)
+            if (ReferenceEquals(link.TargetCard, attacker) && ReferenceEquals(Spells[link.Owner, link.SourceZone], link.Card) &&
+                !SpellFaceDown[link.Owner, link.SourceZone] && !CardEffectsNegated(link.Card, link.Owner) &&
+                CardRegistry.For(link.Card.Id).EquippedAttackerBonus(defenderStats.Attack) is not 0 and int gain)
+                attackerStats = attackerStats with { Attack = Math.Max(0, attackerStats.Attack + gain) };
+        return (attackerStats, defenderStats);
     }
 
     internal (int Attack, int Difference) QueuedTargetedBattlePower(int attackerSide, int source, int target)

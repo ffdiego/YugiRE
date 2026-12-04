@@ -3010,6 +3010,46 @@
       ]
     },
     {
+      "id": "trap.metalmorph",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "Activated from the Set zone, it equips a face-up monster (EquipSelfTo) for +300 ATK/DEF (EquipmentEffects 657); while the equipped monster attacks a monster it gains half of that monster's current ATK (CardBehavior.EquippedAttackerBonus)",
+        "Equipped to its controller's Zoa or Red-Eyes B. Dragon, it can be activated again (TrapCard.ActivatesAgainWhileFaceUp): the monster is Tributed at activation and Metalzoa or Red-Eyes Black Metal Dragon is Special Summoned from the Deck with the position window, then the Deck is shuffled"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        657
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/Metalmorph.cs",
+        "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
+        "src/Joey.Cards/Data/EquipmentEffects.cs"
+      ],
+      "limitations": [
+        "Native activation 00584500, availability 0057A470, metal summon 0057F360, CPU target 005B0150. The half-ATK bonus is always applied (the text says \"you can\"; there is no reason to decline). Console-validated in the Lab on 2026-12-04 (Zoa 2900 attacking a 2400 monster deals 1700)."
+      ]
+    },
+    {
+      "id": "monster.metal-forms",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Cannot be Normal Summoned or Set; Special Summoned from the Deck by Metalmorph equipped to Zoa (Metalzoa) or Red-Eyes B. Dragon (Red-Eyes Black Metal Dragon)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        391,
+        741
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/Metalmorph.cs"
+      ],
+      "limitations": [
+        "Their only way to the field is Metalmorph's effect (native 0057F360); console-validated in the Lab on 2026-12-04."
+      ]
+    },
+    {
       "id": "monster.big-shield-gardna",
       "kind": "Monster",
       "subtype": "Effect",

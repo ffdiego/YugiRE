@@ -1356,7 +1356,8 @@ public sealed partial class Duel
                         : CardEffects.Info(monster) with { MonsterType = EffectiveMonsterType(side, monster) },
                     MonsterFaceDown[side, slot], DefensePosition[side, slot])
                 {
-                    EquipCount = equipment.Count(e => ReferenceEquals(e.TargetCard, monster) && !e.LinkOnly &&
+                    EquipCount = equipment.Count(e => ReferenceEquals(e.TargetCard, monster) &&
+                        (!e.LinkOnly || Joey.Cards.EquipmentEffects.For(e.Card.Id) is not null) &&
                         ReferenceEquals(Spells[e.Owner, e.SourceZone], e.Card) && !SpellFaceDown[e.Owner, e.SourceZone]),
                     Counters = Counters(monster),
                 });

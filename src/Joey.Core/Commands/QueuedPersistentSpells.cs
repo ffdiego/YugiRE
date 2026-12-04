@@ -54,9 +54,9 @@ public sealed partial class Duel
         (SpellFaceDown[source.Side, slot] && spellSetTurn[source.Side, slot] < Turn || ActivatesAgain(source.Side, slot)) &&
         !TrapsCannotBeActivated(source.Side);
 
-    // A face-up Continuous Trap with a class that may use its effect again (not while it is a link).
+    // A face-up Trap (Continuous, or an Equip Trap) with a class that may use its effect again (not while it is a link).
     private bool ActivatesAgain(int side, int slot) =>
-        Spells[side, slot] is { ClassCode: 21, IsContinuous: true } card && !SpellFaceDown[side, slot] &&
+        Spells[side, slot] is { ClassCode: 21 } card && !SpellFaceDown[side, slot] &&
         CardRegistry.For(card.Id) is Joey.Cards.TrapCard { ActivatesAgainWhileFaceUp: true } &&
         !chainLinks.Any(link => link.Zone == DuelZone.SpellTrap && link.Side == side &&
             TryResolveCardTarget(link, out int at, out _) && at == slot);

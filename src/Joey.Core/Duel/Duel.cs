@@ -759,7 +759,7 @@ public sealed partial class Duel
         {
             // A sandbox identity check, not a reconstruction of the native selection key.
             if (!ReferenceEquals(e.TargetCard, monster) || !ReferenceEquals(Spells[e.Owner, e.SourceZone], e.Card) ||
-                SpellFaceDown[e.Owner, e.SourceZone] || e.LinkOnly ||
+                SpellFaceDown[e.Owner, e.SourceZone] || e.LinkOnly && Joey.Cards.EquipmentEffects.For(e.Card.Id) is null ||
                 CardEffectsNegated(e.Card, e.Owner)) continue;
             if (DynamicEquipmentRules.Supports(e.Card.Id))
             {

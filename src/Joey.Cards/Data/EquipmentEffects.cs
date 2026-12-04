@@ -18,6 +18,7 @@ public static class EquipmentEffects
     public static EquipmentEffect? For(ushort id) => id switch
     {
         303 => new(1000, 0), // Axe of Despair
+        657 => new(300, 300), // Metalmorph (an Equip Trap linked by its class: Cards/Traps/Metalmorph.cs)
         310 => new(500, 0), // Black Pendant
         312 => new(0, 800), // Horn of Light
         313 => new(700, 700), // Horn of the Unicorn

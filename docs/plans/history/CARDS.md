@@ -264,6 +264,20 @@ janela de posição. O link reativado é marcado para não cair na regra de
 virada tenta essa ativação antes da escolha de equipamento. Ambos Done, validados
 no console do Lab; testes C# e `scripts/duel_smoke.sh` 60/60.
 
+### C02.27 — Metalmorph, Metalzoa e Red-Eyes Black Metal Dragon (04/12/2026)
+
+Metalmorph (657) é uma armadilha de equipamento: ativada do campo, escolhe um
+monstro virado para cima (nativo 00584500/0057A470) e fica ligada a ele com
++300/+300. Um vínculo `EquipSelfTo` de carta com definição em `EquipmentEffects`
+agora soma atributos e conta como equipamento (Maha Vailo). Novo gancho
+`CardBehavior.EquippedAttackerBonus`: ao atacar um monstro, o equipado ganha
+metade do ATK atual do alvo. `TrapCard.ActivatesAgainWhileFaceUp` vale também
+para armadilhas não contínuas: equipada em Zoa ou Red-Eyes B. Dragon, a
+Metalmorph é ativada de novo (0057F360), tributa o monstro e invoca Metalzoa
+(391) ou Red-Eyes Black Metal Dragon (741) do Deck, embaralhando-o. Todos Done,
+validados no console do Lab; testes C#, `scripts/duel_smoke.sh` 60/60 e
+replays sem mudança (7 Match, relinquished 987).
+
 ## C03 — Monstros de efeito restantes (193 Effect)
 
 <a id="c03"></a>
