@@ -291,6 +291,15 @@ Petit Moth com o casulo há 2, 4 ou 6 turnos do controlador (nativo 00579A00).
 Done, validados no console do Lab; testes C#, `scripts/duel_smoke.sh` 60/60 e
 replays sem mudança.
 
+### C02.29 — Curse of Fiend (04/12/2026)
+
+Curse of Fiend (1064): todos os monstros trocam de posição, primeiro os do
+jogador que ativou (nativo 00589860). Monstros virados para baixo em Defesa
+ficam virados para cima em Ataque com o efeito FLIP ativado, e as posições
+ficam travadas no turno (`FlipFaceUpAttack.LocksForTurn`, como o já existente
+`ChangePosition.LocksForTurn`). Done, validado no console do Lab; testes C#,
+`scripts/duel_smoke.sh` 60/60 e replays sem mudança.
+
 ## C03 — Monstros de efeito restantes (193 Effect)
 
 <a id="c03"></a>

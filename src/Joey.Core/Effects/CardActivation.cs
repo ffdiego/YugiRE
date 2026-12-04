@@ -48,7 +48,11 @@ internal sealed record OfferPhaseTrapsCommand(int Side, DuelCommand Then) : Duel
 
 /// <summary>Turn a face-down monster face-up without its FLIP effect, in Attack Position or in place.</summary>
 internal sealed record RevealFaceUpAttackCommand(int Side, CardTarget Target, bool ToAttack = true,
-    bool ActivateFlip = false) : DuelCommand(Side);
+    bool ActivateFlip = false) : DuelCommand(Side)
+{
+    /// <summary>The monster must keep this position for the rest of the turn.</summary>
+    public bool LocksForTurn { get; init; }
+}
 
 /// <summary>No state change: the presentation holds while the monster is shown.</summary>
 internal sealed record ShowMonsterCommand(int Side, CardTarget Target) : DuelCommand(Side);
@@ -782,7 +786,8 @@ public sealed partial class Duel
                     : [];
             case FlipFaceUpAttack reveal:
                 return TryCaptureCardTarget(reveal.Monster.Side, DuelZone.Monster, reveal.Monster.Slot, out var hidden)
-                    ? [new RevealFaceUpAttackCommand(reveal.Monster.Side, hidden, ActivateFlip: reveal.ActivateFlip)] : [];
+                    ? [new RevealFaceUpAttackCommand(reveal.Monster.Side, hidden, ActivateFlip: reveal.ActivateFlip)
+                        { LocksForTurn = reveal.LocksForTurn }] : [];
             case RevealFaceUp inPlace:
                 return TryCaptureCardTarget(inPlace.Monster.Side, DuelZone.Monster, inPlace.Monster.Slot, out var faceDown)
                     ? [new RevealFaceUpAttackCommand(inPlace.Monster.Side, faceDown, ToAttack: false, ActivateFlip: inPlace.ActivateFlip)] : [];
@@ -1524,6 +1529,7 @@ public sealed partial class Duel
         if (command.ToAttack)
         {
             CommitManualPosition(command.Side, slot, countsAsManualChange: false);
+            if (command.LocksForTurn) changedPosition[command.Side, slot] = true;
             // Stop Defense: the flipped monster's FLIP effect is activated immediately.
             if (command.ActivateFlip && !FlipEffectsNegated && CardRegistry.For(monster.Id) is FlipMonster flipper)
             {

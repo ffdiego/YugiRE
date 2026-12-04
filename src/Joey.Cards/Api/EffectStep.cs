@@ -167,7 +167,11 @@ public sealed record Discard(ZoneCard Card) : EffectStep;
 
 /// <summary>Turn a face-down monster face-up in Attack Position; its FLIP effect is activated
 /// immediately only when <paramref name="ActivateFlip"/> is set.</summary>
-public sealed record FlipFaceUpAttack(FieldMonster Monster, bool ActivateFlip = false) : EffectStep;
+public sealed record FlipFaceUpAttack(FieldMonster Monster, bool ActivateFlip = false) : EffectStep
+{
+    /// <summary>The monster must keep this position for the rest of the turn.</summary>
+    public bool LocksForTurn { get; init; }
+}
 
 /// <summary>Turn a face-down monster face-up in its current position; its FLIP effect is activated immediately
 /// only when <paramref name="ActivateFlip"/> is set (Swords of Revealing Light).</summary>

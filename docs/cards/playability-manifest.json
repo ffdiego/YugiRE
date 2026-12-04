@@ -3091,6 +3091,25 @@
       ]
     },
     {
+      "id": "spell.curse-of-fiend",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "mechanics": [
+        "Every monster changes position, the activating player's first (zone 0 to 4): face-up ones switch Attack/Defense (ChangePosition.LocksForTurn), face-down Defense ones become face-up Attack and their FLIP effect is activated (FlipFaceUpAttack.LocksForTurn); none can change position manually for the rest of the turn"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1064
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/CurseOfFiend.cs",
+        "src/Joey.Core/Effects/CardActivation.cs"
+      ],
+      "limitations": [
+        "Native primary 00589860 (00575210 with the FLIP flag, then flag 0x11), availability 00581370. The FLIP effects run after the Spell resolves (queued continuations), not interleaved; not compared with a native capture. Console-validated in the Lab on 2026-12-04."
+      ]
+    },
+    {
       "id": "monster.big-shield-gardna",
       "kind": "Monster",
       "subtype": "Effect",
