@@ -530,3 +530,74 @@ superfície temporária e a transição do letreiro aguardam
 captura. Nenhum objeto chegou ao seletor em 95 segundos de
 demonstração sob GDB. O roteiro 74 aguarda um replay dirigido.
 [Cenário de coleta](../../scripts/pending/README.md#v31--invocação-característica-de-red-eyes-74).
+
+## V31.11 — revelação de carta baixada: seletores, duração e Draw 00416BC0 (03/12/2026)
+
+**Seletores** (SQLite `decompilations`; probe 93 confirma os pedidos no jam).
+
+`00402BE0(lado, id)` responde só no lado `(~00A54E5C)&1`, o lado do Joey. Os IDs especiais saem antes. Pela classe
+(`004025D0`):
+
+- **Armadilha (`0x15`):** sorteio `0055C140() % n`. `n` = 3, ou 6 quando `A577FA&1 != lado` e `A577FA&0xE == 6`.
+  - 0: (2, 0x33)
+  - 1: (0, 0x36), só som
+  - 2: (2, 0x38)
+  - 3: (1, 0x34)
+  - 4: (5, 0x37)
+  - 5: (10, 0x39)
+- **Magia (`0x16`):** (7, 0x3A), ou (7, 0x51) quando o subtipo `00402700` é 2.
+
+`004030F0(lado, id)`:
+
+- **No lado do Joey:** só IDs especiais (0x14F, 0x28A, 0x3C7, 0x3DE, 0x3EA, 0x3F0, 0x403, 0x420, 0x438, 0x443, 0x4B3,
+  0x4B4, 0x4DE, 0x76E).
+- **No outro lado:**
+  - Armadilha: (4, 0x52 + `0055C140()&1`).
+  - Magia: (4, 0x57).
+
+`0x91` chama `00402BE0` no subestado 0, antes da virada, e `004030F0` no subestado 2, depois. O `CF` da mão usa os
+mesmos dois.
+
+**Duração.** A fila espera a reação por max(32, duração do WAV) + ~3 atualizações:
+- Joey_46 (45) → 49;
+- Joey_47 (54) → 57;
+- Joey_51 (21) → 34;
+- Joey_20 (111) → ~112;
+- Joey_21 (206) → ~208.
+
+O contador soma 8 por Update. O epílogo do Draw pede o som principal no contador 8. Ele passa ao segundo som quando
+`005C0490(principal)` termina, e desliga o objeto com contador ≥ 0x100 e som terminado.
+
+**Draw `00416BC0`** (Ghidra, `docs/evidence/reaction-draw-416bc0.txt`):
+
+- **Estrutura do manifesto:**
+  - Linhas 0–4: base e cantos.
+  - Dois grupos com cabeçalho nas linhas 5 e 8 e camadas a partir de 6 e 9.
+  - Valor do cabeçalho = `flag*1000 + código`.
+- **Variáveis:** `t = contador/8`. `d = 00416B80()`, a duração da fala em atualizações (fallback 32).
+  `s = min(d/2, 16)`.
+- **Código por caso:**
+  - **1, 2, 9:** estado de cena `005F2FB4` bits 1..2 → [−1, 0, 1, 0]. O 2 some com bits 0x18; o 9 inverte. Com flag ≠ 0,
+    o desenho passa por `00417F40`.
+  - **3, 8:** boca. A partir de `t ≥ s`, camada `min((t−s)/2, max(2, linha/1000) − 1)`.
+  - **10:** igual ao 3/8 com deslocamento +2, e depois cai no 3/8.
+  - **4:** desenha a camada seguinte quando `d/2 ≤ t`.
+  - **5:** 8 cópias com cosseno (`00A52EE8`).
+  - **6:** com contador < 0x200 usa `00422E30`.
+  - **7:** quadro `(t−8)/3` até o último.
+  - **11:** interpola posição entre duas linhas com peso `(t<<8)/s`.
+  - **12:** ciclo `(t/3) % (k+1)` sobre as k camadas do grupo; 0 não desenha.
+  - **13:** máscara e fundo com mistura `(contador<<8)/max(0x100, 8d)` via `004AD9C0`.
+- **Cabeçalhos dos bustos da revelação:**
+  - reaction02: 2, 1
+  - reaction04: 1, 12
+  - reaction05: 11, 10
+  - reaction07: 1, 2
+  - reaction10: 1001, 13
+
+**Para portar:**
+- generalizar `NativeReaction07` para esses grupos;
+- ligar os seletores à revelação (`0x91`) e à ativação da mão;
+- segurar a fila como o subestado 1 (antes da virada) e o 3 (depois).
+
+O RNG `0055C140` é de apresentação; o App usa o seu, sem consumir o RNG das regras.
