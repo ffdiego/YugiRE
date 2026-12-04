@@ -82,7 +82,7 @@ public sealed partial class Duel
         return new(monsters, [decks[0].Count, decks[1].Count], graveyards)
         {
             SpellTraps = spellTraps, BlockedMonsterZones = BlockedMonsterZones, LifePoints = [Life[0], Life[1]], HandCounts = [hands[0].Count, hands[1].Count],
-            ActivePlayer = ActivePlayer, Turn = Turn, IsMainPhase1 = Phase == DuelPhase.Main && !battlePhaseEndedThisTurn,
+            ActivePlayer = ActivePlayer, Turn = Turn, IsMainPhase1 = Phase == DuelPhase.Main && !battlePhaseEndedThisTurn, IsBattlePhase = Phase == DuelPhase.Battle,
             SummonedThisTurn = [SummonedThisTurn(0), SummonedThisTurn(1)], SummonsLocked = [SummonsLocked(0), SummonsLocked(1)],
             DestroyedInBattleThisTurn = [DestroyedInBattleThisTurnCount(0), DestroyedInBattleThisTurnCount(1)],
             SpellsSentByOpponentEffectThisTurn = [SpellsSentByOpponentEffectThisTurnCount(0), SpellsSentByOpponentEffectThisTurnCount(1)],
@@ -469,7 +469,7 @@ public sealed partial class Duel
                     // (a Time Machine that returns the monster first makes it fizzle: chainlink 377-393 vs 414-416).
                     declaredRevivals.Add((revive.Side, source, revive.Cost));
                     break;
-                case DiscardHand or MillDeck or BanishTopOfDeck or BanishRandomFromHand or DiscardRandomFromHand or SetAsideRandomFromHand or DrawAndDiscard
+                case DiscardHand or ReturnHandToDeck or MillDeck or BanishTopOfDeck or BanishRandomFromHand or DiscardRandomFromHand or SetAsideRandomFromHand or DrawAndDiscard
                     or ExcavateUntilMonsters or PickUpTopCard or ReturnToDeck:
                     // Index-based plans: earlier commands must change the zones first.
                     if (commands.Count > 0) return new(commands, flushed => RunSteps(source, Prepend(steps.Current, steps), after));
@@ -602,6 +602,10 @@ public sealed partial class Duel
             case DiscardHand discard:
                 return new([.. Captured(discard.Side, DuelZone.Hand, Enumerable.Range(0, hands[discard.Side].Count))
                     .Select(target => new DiscardCommand(discard.Side, target))], resume);
+            case ReturnHandToDeck handBack:
+                handBack.Count = hands[handBack.Side].Count;
+                return new([.. Captured(handBack.Side, DuelZone.Hand, Enumerable.Range(0, hands[handBack.Side].Count))
+                    .Select(target => new ReturnToDeckCommand(handBack.Side, target))], resume);
             case MillDeck mill:
                 return new([.. Captured(mill.Side, DuelZone.Deck, Enumerable.Range(0, Math.Min(mill.Count, decks[mill.Side].Count)))
                     .Select(target => new SendToGraveyardCommand(mill.Side, target))], resume);

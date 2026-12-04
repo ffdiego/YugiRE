@@ -273,6 +273,13 @@ public sealed record ReturnToHand(FieldMonster Monster) : EffectStep;
 /// <summary>Discard a player's whole hand.</summary>
 public sealed record DiscardHand(int Side) : EffectStep;
 
+/// <summary>Return a player's whole hand to the bottom of their Deck, one card at a time (Monster Recovery);
+/// <see cref="Count"/> is how many cards it held.</summary>
+public sealed record ReturnHandToDeck(int Side) : EffectStep
+{
+    public int Count { get; internal set; }
+}
+
 /// <summary>Send the top <paramref name="Count"/> cards of a Deck to the Graveyard.</summary>
 public sealed record MillDeck(int Side, int Count) : EffectStep;
 

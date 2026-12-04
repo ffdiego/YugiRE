@@ -65,6 +65,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public ReturnSpellTrapToHand ReturnToHand(FieldSpellTrap card) => new(card);
     public LoseLifePoints LoseLifePoints(int amount) => new(Owner, amount);
     public DiscardHand DiscardHand(int side) => new(side);
+    public ReturnHandToDeck ReturnHandToDeck(int side) => new(side);
     public MillDeck MillDeck(int side, int count) => new(side, count);
     public BanishTopOfDeck BanishTopOfDeck(int count) => new(Owner, count);
     public BanishRandomFromHand BanishRandomFromHand(int count) => new(Owner, count);

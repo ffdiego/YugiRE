@@ -63,6 +63,9 @@ public sealed record BoardView(IReadOnlyList<FieldMonster> Monsters, IReadOnlyLi
     /// <summary>The active player is in Main Phase 1 (the Battle Phase is still ahead).</summary>
     public bool IsMainPhase1 { get; init; }
 
+    /// <summary>The duel is in a Battle Phase.</summary>
+    public bool IsBattlePhase { get; init; }
+
     /// <summary>The current turn number (the first turn is 1).</summary>
     public int Turn { get; init; }
 

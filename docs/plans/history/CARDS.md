@@ -150,6 +150,18 @@ no nativo (00585B10). Robbin' Goblin (1045) descarta uma carta aleatória do
 oponente a cada dano de batalha (005842E0). Validado no console do Lab; testes
 C# e `scripts/duel_smoke.sh` 60/60. Cobertura 650/771.
 
+### C02.17 — Blast Juggler, Invader of the Throne, Darkness Approaches e Monster Recovery (04/12/2026)
+
+Quatro cartas Done. Blast Juggler (416) pergunta no Standby do dono e, aceito,
+escolhe 2 monstros virados para cima com ATK ≤ 1000, tributa a si mesmo e os
+destrói (0057F810/005853B0/0057CB50). Invader of the Throne (640) troca o
+controle com um monstro do oponente fora da Battle Phase (`BoardView.IsBattlePhase`
+novo; 0057FAC0/00586330). Darkness Approaches (1072) descarta 2 como custo e
+vira um monstro face para baixo na posição atual. Monster Recovery (1316) usa o
+passo novo `ReturnHandToDeck` (conta a mão) para devolver monstro e mão ao Deck,
+embaralhar e comprar o mesmo número. Validado no console do Lab; testes C# e
+`scripts/duel_smoke.sh` 60/60. Cobertura 654/771.
+
 ## C03 — Monstros de efeito restantes (193 Effect)
 
 <a id="c03"></a>

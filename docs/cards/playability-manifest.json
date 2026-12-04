@@ -5742,6 +5742,78 @@
       "limitations": [
         "Offered in each phase like other Continuous Traps; the CPU activates it in its own turn. Console-validated in the Lab on 2026-12-04; no native differential validation."
       ]
+    },
+    {
+      "id": "monster.blast-juggler",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "In its owner's Standby Phase, if face-up, may Tribute itself to destroy 2 face-up monsters with ATK <= 1000 (either side, targetable)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        416
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/BlastJuggler.cs"
+      ],
+      "limitations": [
+        "Asked as a yes/no question at the Standby Phase rather than an activation window; the CPU uses it when both targets can be opposing monsters. Console-validated in the Lab on 2026-12-04; no native differential validation."
+      ]
+    },
+    {
+      "id": "monster.invader-of-the-throne",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "FLIP outside the Battle Phase: swaps control of this card and 1 opposing monster for good"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        640
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/Flip/InvaderOfTheThrone.cs"
+      ],
+      "limitations": [
+        "The swap is two control changes; when both fields are full it does not happen (the native swaps the two zones directly). Console-validated in the Lab on 2026-12-04; no native differential validation."
+      ]
+    },
+    {
+      "id": "spell.darkness-approaches",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "mechanics": [
+        "Discard 2 as a cost; turn 1 face-up non-token monster face-down in its current position"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1072
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/DarknessApproaches.cs"
+      ],
+      "limitations": [
+        "Light of Intervention's block is not modelled (that card is not implemented). Console-validated in the Lab on 2026-12-04; no native differential validation."
+      ]
+    },
+    {
+      "id": "spell.monster-recovery",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "mechanics": [
+        "1 own monster and the whole hand return to the Deck (new step ReturnHandToDeck), the Deck is shuffled, and as many cards as the hand held are drawn"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1316
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/MonsterRecovery.cs"
+      ],
+      "limitations": [
+        "The CPU never plays it. Console-validated in the Lab on 2026-12-04; no native differential validation."
+      ]
     }
   ]
 }
