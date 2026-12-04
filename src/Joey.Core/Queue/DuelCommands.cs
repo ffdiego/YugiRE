@@ -585,7 +585,8 @@ internal static class DuelCommandValidation
             case ActivateCardCommand activateCard:
                 Target(activateCard.Source, activateCard.Side, DuelZone.SpellTrap, DuelZone.Hand, DuelZone.Monster);
                 break;
-            case SkipNextDrawPhaseCommand or SkipNextStandbyPhaseCommand or LockSummonsCommand or LockSpellTrapsCommand or SkipBattlePhaseCommand or PreventBattleDamageCommand:
+            case SkipNextDrawPhaseCommand or SkipNextStandbyPhaseCommand or LockSummonsCommand or LockSpellTrapsCommand or SkipBattlePhaseCommand or PreventBattleDamageCommand or
+                EndBattlePhaseCommand or LockPositionsCommand:
                 break;
             case AdvanceEquipStandbyCommand advance:
                 Target(advance.Equip, advance.Side, DuelZone.SpellTrap);

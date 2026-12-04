@@ -95,6 +95,26 @@ public sealed partial class Duel
         return new(CommandOutcome.Applied);
     }
 
+    // The Unhappy Maiden: the turn's Battle Phase ends at once (Main Phase 2 follows).
+    private CommandResult EndBattlePhase(EndBattlePhaseCommand command, IActionCommandSink followups)
+    {
+        if (GameOver || Phase != DuelPhase.Battle) return new(CommandOutcome.Skipped, "Not in the Battle Phase.");
+        followups.Enqueue(new ChangeBattlePhaseCommand(ActivePlayer, Turn, EnterBattle: false));
+        return new(CommandOutcome.Applied);
+    }
+
+    private readonly int[] positionLockThroughTurn = [-1, -1];
+
+    /// <summary>The side cannot change its monsters' battle positions (Mesmeric Control).</summary>
+    internal bool PositionsLocked(int side) => positionLockThroughTurn[side] >= Turn;
+
+    // Played in its owner's turn, so the opponent's next turn is the following one.
+    private CommandResult LockPositions(LockPositionsCommand command)
+    {
+        positionLockThroughTurn[command.Side] = Turn + 1;
+        return new(CommandOutcome.Applied);
+    }
+
     private readonly int[] noBattleDamageTurn = [-1, -1];
 
     /// <summary>The side takes no Battle Damage this turn (Waboku): every Battle Damage it would take comes

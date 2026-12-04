@@ -5834,6 +5834,67 @@
       "limitations": [
         "No native callback is catalogued for them. 'Only once while face-up' is approximated: a later return to the owner and a new shift triggers again. Console-validated in the Lab on 2026-12-04; no native differential validation."
       ]
+    },
+    {
+      "id": "monster.attack-zero-guardians",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Offered in the attack window when the opponent attacks this face-up monster (new AttackedMonsterEffect base): the attacker's ATK becomes 0 until end of turn; usable once while on the field"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        370,
+        371,
+        372
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/AttackZeroGuardians.cs",
+        "src/Joey.Core/Commands/AttackWindow.cs",
+        "docs/evidence/card-callback-catalog.csv"
+      ],
+      "limitations": [
+        "Native 00585310 / 0057F6F0. The ATK change lasts until end of turn rather than only during damage calculation. Console-validated in the Lab on 2026-12-04 (second attack not offered); no native differential validation."
+      ]
+    },
+    {
+      "id": "spell.mesmeric-control",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "mechanics": [
+        "The opponent cannot change battle positions through their next turn (new step LockPositionsThroughNextTurn)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        970
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/MesmericControl.cs",
+        "src/Joey.Core/Duel/SummonLock.cs",
+        "docs/evidence/card-callback-catalog.csv"
+      ],
+      "limitations": [
+        "Native 00588380 -> 00579790 flags 3. Flip Summons are blocked too, like the existing per-monster position lock; whether the native flag stops them is inferred. Console-validated in the Lab on 2026-12-04."
+      ]
+    },
+    {
+      "id": "monster.unhappy-maiden",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Sent to the Graveyard by battle: the Battle Phase ends at once (new step EndBattlePhase)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1044
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/TheUnhappyMaiden.cs",
+        "docs/evidence/card-callback-catalog.csv"
+      ],
+      "limitations": [
+        "Native 0058CFA0 opcode 0x37. Console-validated in the Lab on 2026-12-04; no native differential validation."
+      ]
     }
   ]
 }

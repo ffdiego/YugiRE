@@ -18,6 +18,8 @@ public sealed record ReleaseChainLinkCommand(int Side, CardTarget Link, int Numb
 internal sealed record SkipNextDrawPhaseCommand(int Side) : DuelCommand(Side);
 internal sealed record SkipNextStandbyPhaseCommand(int Side) : DuelCommand(Side);
 internal sealed record SkipBattlePhaseCommand(int Side) : DuelCommand(Side);
+internal sealed record EndBattlePhaseCommand(int Side) : DuelCommand(Side);
+internal sealed record LockPositionsCommand(int Side) : DuelCommand(Side);
 internal sealed record PreventBattleDamageCommand(int Side) : DuelCommand(Side);
 /// <summary>Counts one more Standby Phase on an Equip Card's link (Germ Infection, Stim-Pack).</summary>
 internal sealed record AdvanceEquipStandbyCommand(int Side, CardTarget Equip) : DuelCommand(Side);
@@ -736,6 +738,10 @@ public sealed partial class Duel
                 return [new SkipNextStandbyPhaseCommand(skipStandby.Side)];
             case SkipBattlePhase skipBattle:
                 return [new SkipBattlePhaseCommand(skipBattle.Side)];
+            case EndBattlePhase endBattle:
+                return [new EndBattlePhaseCommand(endBattle.Side)];
+            case LockPositionsThroughNextTurn lockPositions:
+                return [new LockPositionsCommand(lockPositions.Side)];
             case PreventBattleDamageThisTurn noDamage:
                 return [new PreventBattleDamageCommand(noDamage.Side)];
             case AdvanceEquipStandby advance:

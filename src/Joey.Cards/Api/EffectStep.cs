@@ -198,6 +198,11 @@ public sealed record SkipNextStandbyPhase(int Side) : EffectStep;
 /// <summary><paramref name="Side"/> skips the Battle Phase of the current turn (Makiu): when it is that
 /// side's Main Phase 1, the Battle Phase can no longer be entered.</summary>
 public sealed record SkipBattlePhase(int Side) : EffectStep;
+/// <summary>The current Battle Phase ends now (The Unhappy Maiden, native opcode 0x37); nothing happens outside it.</summary>
+public sealed record EndBattlePhase(int Side) : EffectStep;
+/// <summary><paramref name="Side"/> cannot change its monsters' battle positions through its next turn
+/// (Mesmeric Control, native 00579790 flags |3).</summary>
+public sealed record LockPositionsThroughNextTurn(int Side) : EffectStep;
 /// <summary><paramref name="Side"/> takes no Battle Damage for the rest of the turn (Waboku, native flag 0x16 via 00579930).</summary>
 public sealed record PreventBattleDamageThisTurn(int Side) : EffectStep;
 /// <summary>One more Standby Phase has passed for the monster this Equip Card is linked to; the card's

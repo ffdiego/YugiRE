@@ -645,6 +645,10 @@ public sealed partial class Duel
                     return duel.PreventBattleDamage(noDamage);
                 case SkipBattlePhaseCommand skipBattle:
                     return duel.SkipBattlePhase(skipBattle);
+                case EndBattlePhaseCommand endBattle:
+                    return duel.EndBattlePhase(endBattle, followups);
+                case LockPositionsCommand lockPositions:
+                    return duel.LockPositions(lockPositions);
                 case AdvanceEquipStandbyCommand advanceEquip:
                     return duel.AdvanceEquipStandby(advanceEquip);
                 case TokenSummonCommand tokenSummon:

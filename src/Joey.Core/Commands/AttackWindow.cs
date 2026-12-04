@@ -72,12 +72,22 @@ public sealed partial class Duel
                 } &&
                 TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var target))
                 yield return target;
+        // Face-up monsters whose effect answers this attack (Kazejin); only with the attack known.
+        if (attack is null) yield break;
+        for (int slot = 0; slot < 5; slot++)
+            if (Monsters[side, slot] is { } monster && !MonsterFaceDown[side, slot] &&
+                CardRegistry.For(monster.Id) is AttackedMonsterEffect effect &&
+                !(effect.OnceWhileOnField && Modifier<MonsterEffectUsedModifier>(monster) is not null) &&
+                TryCaptureCardTarget(side, DuelZone.Monster, slot, out var faceUp) &&
+                effect.RespondsToAttack(ActivationContext(monster, side, faceUp), attack))
+                yield return faceUp;
     }
 
     /// <summary>The defender could respond, so the attack is shown when it resolves.</summary>
-    private bool HasDefenderAttackOffers(int attacker) => DefenderAttackOffers(attacker).Any();
+    private bool HasDefenderAttackOffers(int attacker, AttackView? attack = null) => DefenderAttackOffers(attacker, attack).Any();
 
-    private bool HasAttackOffers(int attacker) => HasAttackerTrapOffers(attacker) || HasDefenderAttackOffers(attacker);
+    private bool HasAttackOffers(int attacker, AttackView? attack = null) =>
+        HasAttackerTrapOffers(attacker) || HasDefenderAttackOffers(attacker, attack);
 
     private DuelAttackDeclaration? DescribeQueuedAttack(CardTarget attacker, CardTarget? defender)
     {
@@ -91,8 +101,9 @@ public sealed partial class Duel
     /// <summary>Open the window right after a declaration, when anybody has a card to offer.</summary>
     private bool TryOpenAttackWindow(int side, CardTarget attacker, CardTarget? defender, IActionCommandSink followups)
     {
-        if (!HasAttackOffers(side)) return false;
-        ActionOrigin? presentAs = HasDefenderAttackOffers(side)
+        var attack = DescribeQueuedAttack(attacker, defender) is { } declared ? DescribeAttack(declared) : null;
+        if (!HasAttackOffers(side, attack)) return false;
+        ActionOrigin? presentAs = HasDefenderAttackOffers(side, attack)
             ? primitiveActionQueue?.Active?.Origin ?? ActionOrigin.Effect : null;
         followups.Enqueue(new OfferAttackResponsesCommand(side, attacker, defender, presentAs));
         return true;
@@ -115,7 +126,8 @@ public sealed partial class Duel
         IEnumerable<EffectStep> Steps(Card card, CardTarget at)
         {
             var ctx = ActivationContext(card, at.Side, at);
-            if (CardRegistry.For(card.Id) is not AttackResponseTrap response) return CardRegistry.For(card.Id).OnActivate(ctx);
+            if (CardRegistry.For(card.Id) is not IAttackResponse response) return CardRegistry.For(card.Id).OnActivate(ctx);
+            if (at.Zone == DuelZone.Monster) SetModifier(card, new MonsterEffectUsedModifier(Turn));
             return atActivation.GetValueOrDefault(card) is { } attack ? response.OnOpponentAttack(ctx, attack) : [];
         }
         ActionContinuationStep Resolve()

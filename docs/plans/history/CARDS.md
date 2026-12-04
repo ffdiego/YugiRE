@@ -173,6 +173,19 @@ catalogado; "uma vez enquanto virado para cima" é aproximado. Validado no
 console do Lab com Change of Heart; testes C# e `scripts/duel_smoke.sh` 60/60.
 Cobertura 656/771.
 
+### C02.19 — Kazejin, Suijin, Sanga, Mesmeric Control e The Unhappy Maiden (04/12/2026)
+
+Cinco cartas Done. A janela de ataque agora oferece também efeitos de monstros
+virados para cima do defensor (interface `IAttackResponse`, base
+`AttackedMonsterEffect`, com `OnceWhileOnField`). Kazejin (371), Suijin (372) e
+Sanga of the Thunder (370) zeram o ATK do atacante até o fim do turno, uma vez
+enquanto estão no campo (nativo 00585310/0057F6F0, opcode 0x3A). Mesmeric
+Control (970) usa o passo novo `LockPositionsThroughNextTurn` (nativo 00588380 →
+00579790); o bloqueio também impede Flip Summon, o que é inferido. The Unhappy
+Maiden (1044) usa o passo novo `EndBattlePhase` quando vai ao Cemitério por
+batalha (nativo 0058CFA0, opcode 0x37). Validado no console do Lab; testes C# e
+`scripts/duel_smoke.sh` 60/60. Cobertura 661/771.
+
 ## C03 — Monstros de efeito restantes (193 Effect)
 
 <a id="c03"></a>

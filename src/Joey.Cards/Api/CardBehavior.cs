@@ -234,7 +234,7 @@ public abstract class TrapCard : CardBehavior
 /// declaration. After its steps, the attack continues and battle is calculated
 /// with the values current at that point.
 /// </summary>
-public abstract class AttackResponseTrap : TrapCard
+public abstract class AttackResponseTrap : TrapCard, IAttackResponse
 {
     public sealed override bool CanActivate(EffectContext ctx) => false;
 
@@ -278,4 +278,28 @@ public abstract class EventResponseSpell : SpellCard, IEventResponse
     public abstract bool RespondsTo(EffectContext ctx, DuelEventView e);
 
     public abstract IEnumerable<EffectStep> OnEvent(EffectContext ctx, DuelEventView e);
+}
+
+/// <summary>A card offered in the window after an opponent's attack declaration (Traps and monster effects).</summary>
+public interface IAttackResponse
+{
+    bool RespondsToAttack(EffectContext ctx, AttackView attack);
+
+    IEnumerable<EffectStep> OnOpponentAttack(EffectContext ctx, AttackView attack);
+}
+
+/// <summary>
+/// A face-up monster whose effect is offered when the opponent attacks it (Kazejin): it becomes a chain link in the
+/// attack window, and the attack continues with the values current after it. With <see cref="OnceWhileOnField"/>
+/// the effect is used up until the monster leaves the field.
+/// </summary>
+public abstract class AttackedMonsterEffect : EffectMonster, IAttackResponse
+{
+    public virtual bool OnceWhileOnField => false;
+
+    public virtual bool RespondsToAttack(EffectContext ctx, AttackView attack) =>
+        ctx.SelfOnField is { FaceDown: false } self && attack.Target is { } target &&
+        target.Side == self.Side && target.Slot == self.Slot;
+
+    public abstract IEnumerable<EffectStep> OnOpponentAttack(EffectContext ctx, AttackView attack);
 }

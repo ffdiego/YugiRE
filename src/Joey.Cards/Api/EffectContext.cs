@@ -185,6 +185,8 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public bool CanSpecialSummon => !Board.SummonsLocked[Owner];
     public EffectStep SkipNextStandbyPhase(int side) => new SkipNextStandbyPhase(side);
     public EffectStep SkipBattlePhase() => new SkipBattlePhase(Owner);
+    public EffectStep EndBattlePhase() => new EndBattlePhase(Owner);
+    public EffectStep LockPositionsThroughNextTurn(int side) => new LockPositionsThroughNextTurn(side);
     public EffectStep PreventBattleDamageThisTurn() => new PreventBattleDamageThisTurn(Owner);
 
     /// <summary>For <see cref="CardBehavior.OnArrivedInGraveyard"/>: the event of this arrival (discard, the side whose effect did it).</summary>

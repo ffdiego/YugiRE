@@ -70,7 +70,7 @@ public sealed partial class Duel
         !MonsterFaceDown[side, slot] && HasDeclaredAttack(side, slot);
 
     private bool IsManualPositionLocked(int side, int slot, Card card) =>
-        changedPosition[side, slot] || IsPositionLocked(card);
+        changedPosition[side, slot] || IsPositionLocked(card) || PositionsLocked(side);
 
     private CommandResult ExecuteGoblinAttackForceDefense(GoblinAttackForceDefenseCommand command)
     {
