@@ -27,7 +27,7 @@ public sealed partial class Duel
 
     private void EnqueueDirectBattleDamage(Card source, int controller, int damage, IActionBatchSink queue)
     {
-        if (damage <= 0) return;
+        if (damage <= 0 || BattleDamagePrevented(1 - controller)) return;
         queue.EnqueueBatch([new DamageCommand(1 - controller, damage) { Battle = true, DirectAttack = true }, .. BattleEffectAfterDamage(source, controller, damage)]);
     }
 

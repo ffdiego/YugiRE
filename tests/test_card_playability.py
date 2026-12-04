@@ -24,7 +24,7 @@ def fixture():
         row(1, 342, 22, 7),    # Sparks Done in every game
         row(2, 332, 22, 7),    # Sogen Done
         row(3, 651, 22, 4),    # Magical Labyrinth Partial (Wall Shadow rider pending)
-        row(4, 684, 21, 4),    # Acid Trap Hole Pending
+        row(4, 1134, 21, 4),   # Gust Pending
         row(5, 3999, 15, 1),     # Generic Monster Pending
         row(6, 1427, 22, 0),  # Infinite Cards implemented, outside the scope
     ], "fingerprints": {"datSha256": "a" * 64}}

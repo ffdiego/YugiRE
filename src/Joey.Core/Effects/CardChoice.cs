@@ -37,7 +37,8 @@ public sealed partial class Duel
         return held;
     }
 
-    private ActionContinuationStep RunOwnTriggers(Queue<(Card Card, int Side, IEnumerator<EffectStep> Steps)> pending)
+    private ActionContinuationStep RunOwnTriggers(Queue<(Card Card, int Side, IEnumerator<EffectStep> Steps)> pending,
+        Func<ActionContinuationStep>? after = null)
     {
         while (pending.Count > 0 && !GameOver)
         {
@@ -45,10 +46,10 @@ public sealed partial class Duel
             if (!steps.MoveNext()) continue;
             var started = Prepend(steps.Current, steps);
             return CardEffectShown(card, side) is { } show
-                ? new([show], shown => RunSteps(card, started, () => RunOwnTriggers(pending)))
-                : RunSteps(card, started, () => RunOwnTriggers(pending));
+                ? new([show], shown => RunSteps(card, started, () => RunOwnTriggers(pending, after)))
+                : RunSteps(card, started, () => RunOwnTriggers(pending, after));
         }
-        return new([]);
+        return after?.Invoke() ?? new([]);
     }
 
     internal void RestoreRaisedEvents((DuelEventView View, Card? Card)[] held) => raisedEvents.InsertRange(0, held);
@@ -121,9 +122,15 @@ public sealed partial class Duel
             if (card is not null && e.Kind == DuelEventKind.CardSentToGraveyard &&
                 Overrides(card, nameof(CardBehavior.OnArrivedInGraveyard)))
             {
-                var ctx = new Joey.Cards.EffectContext(CardEffects.Info(card), e.Side, CardZone.Graveyard, false) { Board = Board() };
-                if (ownTriggers.Count == 0) followups.ScheduleContinuation(_ => RunOwnTriggers(ownTriggers));
-                ownTriggers.Enqueue((card, e.Side, CardRegistry.For(card.Id).OnArrivedInGraveyard(ctx).GetEnumerator()));
+                var ctx = new Joey.Cards.EffectContext(CardEffects.Info(card), e.Side, CardZone.Graveyard, false) { Board = Board(), Arrival = e };
+                var arrival = (card, e.Side, CardRegistry.For(card.Id).OnArrivedInGraveyard(ctx).GetEnumerator());
+                // Sent there in the middle of an effect or chain (Delinquent Duo's random discard): it waits for it to finish.
+                if (TriggersWait) deferredArrivals.Enqueue(arrival);
+                else
+                {
+                    if (ownTriggers.Count == 0) followups.ScheduleContinuation(_ => RunOwnTriggers(ownTriggers));
+                    ownTriggers.Enqueue(arrival);
+                }
             }
             // Face-up cards that react to the event (continuous triggers): together, one chain.
             var watchers = EventWatchers().Select(watcher => (watcher.Card, watcher.At, e)).ToList();
@@ -221,8 +228,19 @@ public sealed partial class Duel
         return chain.BeginTriggers(this, links);
     }
 
+    // OnArrivedInGraveyard triggers raised while an effect was paused or a chain open; they run before the waiting face-up triggers.
+    private readonly Queue<(Card Card, int Side, IEnumerator<EffectStep> Steps)> deferredArrivals = new();
+
+    private bool HasDeferredTriggers => deferredTriggers.Count > 0 || deferredArrivals.Count > 0;
+
     private ActionContinuationStep FlushDeferredTriggers(Func<ActionContinuationStep>? after)
     {
+        if (deferredArrivals.Count > 0)
+        {
+            var arrivals = new Queue<(Card Card, int Side, IEnumerator<EffectStep> Steps)>(deferredArrivals);
+            deferredArrivals.Clear();
+            return RunOwnTriggers(arrivals, () => FlushDeferredTriggers(after));
+        }
         var pending = deferredTriggers.ToList();
         deferredTriggers.Clear();
         return RunTriggers(pending, after);

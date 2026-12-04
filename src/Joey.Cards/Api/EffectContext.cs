@@ -184,6 +184,10 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public bool CanSpecialSummon => !Board.SummonsLocked[Owner];
     public EffectStep SkipNextStandbyPhase(int side) => new SkipNextStandbyPhase(side);
     public EffectStep SkipBattlePhase() => new SkipBattlePhase(Owner);
+    public EffectStep PreventBattleDamageThisTurn() => new PreventBattleDamageThisTurn(Owner);
+
+    /// <summary>For <see cref="CardBehavior.OnArrivedInGraveyard"/>: the event of this arrival (discard, the side whose effect did it).</summary>
+    public DuelEventView? Arrival { get; init; }
     public EffectStep AdvanceEquipStandby(FieldSpellTrap equip) => new AdvanceEquipStandby(equip);
     public RollDie RollDie() => new(Owner);
 

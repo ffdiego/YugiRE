@@ -38,3 +38,29 @@ public sealed class TaintedWisdom : EffectMonster
         yield return ctx.ShuffleDeck(ctx.Owner);
     }
 }
+
+// "When this card is sent directly from your hand to the Graveyard by your opponent's card effect, ..."
+// The shared native callback 00584E60 (Minar: 1000 damage) and 005859C0 (Electric Snake: draw 2). A discard is a
+// card sent from the hand; other hand-to-Graveyard moves (Chain Destruction) are not counted yet.
+public abstract class DiscardedByOpponentTrigger : EffectMonster
+{
+    public override IEnumerable<EffectStep> OnArrivedInGraveyard(EffectContext ctx) =>
+        ctx.Arrival is { Discarded: true, ByHandLimit: false } arrival && arrival.EffectOfSide == ctx.Opponent
+            ? Effect(ctx) : [];
+
+    protected abstract IEnumerable<EffectStep> Effect(EffectContext ctx);
+}
+
+// "... inflict 1000 points of Direct Damage to your opponent's Life Points."
+[CardId(533)]
+public sealed class Minar : DiscardedByOpponentTrigger
+{
+    protected override IEnumerable<EffectStep> Effect(EffectContext ctx) => [ctx.Damage(ctx.Opponent, 1000)];
+}
+
+// "... you can draw 2 cards from your Deck." The native callback draws without asking.
+[CardId(462)]
+public sealed class ElectricSnake : DiscardedByOpponentTrigger
+{
+    protected override IEnumerable<EffectStep> Effect(EffectContext ctx) => [ctx.Draw(ctx.Owner, 2)];
+}

@@ -5612,6 +5612,81 @@
       "limitations": [
         "The count advances only while the monster is face-up. Console-validated in the Lab on 2026-12-04; no native differential validation."
       ]
+    },
+    {
+      "id": "trap.waboku",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "Activated when the opponent declares an attack; its controller takes no Battle Damage for the rest of the turn (new step PreventBattleDamageThisTurn, native flag 0x16)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1055
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/Waboku.cs",
+        "src/Joey.Core/Duel/SummonLock.cs"
+      ],
+      "limitations": [
+        "Offered only in the attack response window, not in other phases. Effect damage from an opposing monster's effect is not prevented. Console-validated in the Lab on 2026-12-04; no native differential validation."
+      ]
+    },
+    {
+      "id": "spell.share-the-pain",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "mechanics": [
+        "Tribute 1 own monster on activation; on resolution the opponent picks and Tributes 1 of theirs"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1059
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/ShareThePain.cs"
+      ],
+      "limitations": [
+        "Console-validated in the Lab on 2026-12-04; no native differential validation."
+      ]
+    },
+    {
+      "id": "monster.goddess-of-whim",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Once per turn ignition: call a coin; right doubles its ATK, wrong halves it, until the end of the turn"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        428
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/GoddessOfWhim.cs"
+      ],
+      "limitations": [
+        "The CPU uses it in its Main Phase 1 while in Attack Position. Console-validated in the Lab on 2026-12-04; no native differential validation."
+      ]
+    },
+    {
+      "id": "monster.discarded-by-opponent",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "When discarded from the hand by the opponent's card effect: Minar deals 1000, Electric Snake draws 2. Graveyard-arrival triggers raised during an effect or chain now wait for it to finish"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        533,
+        462
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/SmallTriggers.cs",
+        "src/Joey.Core/Effects/CardChoice.cs"
+      ],
+      "limitations": [
+        "Only discards count; other moves from the hand to the Graveyard (Chain Destruction) do not trigger them yet. Console-validated in the Lab on 2026-12-04; no native differential validation."
+      ]
     }
   ]
 }

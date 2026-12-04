@@ -121,6 +121,23 @@ efeito some quando o equipamento sai. O `state` do console passou a mostrar
 ATK/DEF dos monstros. Validado no console do Lab; testes C# e
 `scripts/duel_smoke.sh` 60/60. Cobertura 641/771.
 
+### C02.15 — Waboku, Share the Pain, Goddess of Whim, Minar e Electric Snake (04/12/2026)
+
+Cinco cartas Done. Waboku (1055) responde à declaração de ataque e liga o
+passo novo `PreventBattleDamageThisTurn` (flag 0x16 nativa de 005897B0): o
+lado não recebe dano de batalha no turno, e os monstros ainda são destruídos.
+Share the Pain (1059) tributa um monstro próprio na ativação e o oponente
+escolhe e tributa o dele na resolução (00581330/0057C660/005897E0). Goddess of
+Whim (428) é ignição uma vez por turno com moeda: dobra ou reduz pela metade o
+ATK até o fim do turno. Minar (533) e Electric Snake (462) usam a base
+`DiscardedByOpponentTrigger` sobre `OnArrivedInGraveyard`, que agora recebe o
+evento (`ctx.Arrival`). Correção de engine: gatilhos de chegada ao cemitério
+levantados no meio de um efeito pausado ou de uma corrente aberta (o descarte
+aleatório do Delinquent Duo) esperam o fim dela, como os gatilhos de cartas
+face-up; antes o Electric Snake tentava comprar com a escolha do Duo pendente.
+Validado no console do Lab; testes C# e `scripts/duel_smoke.sh` 60/60. A partir
+daqui a cobertura é medida só sobre as 771 cartas. Cobertura 646/771.
+
 ## C03 — Monstros de efeito restantes (193 Effect)
 
 <a id="c03"></a>

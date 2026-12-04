@@ -284,8 +284,9 @@ public sealed partial class Duel
     {
         bool noAttackerDamage = CardEffects.Behavior(attacker.Card).TakesNoBattleDamage, noDefenderDamage = CardEffects.Behavior(defender.Card).TakesNoBattleDamage;
         var raw = RawTargetedBattleDamage(attacker, defender, difference);
-        return noAttackerDamage || noDefenderDamage
-            ? [.. raw.Where(c => c is not DamageCommand d || !(d.Side == attacker.Target.Side && noAttackerDamage || d.Side == defender.Target.Side && noDefenderDamage))]
+        return noAttackerDamage || noDefenderDamage || BattleDamagePrevented(0) || BattleDamagePrevented(1)
+            ? [.. raw.Where(c => c is not DamageCommand d || !(d.Side == attacker.Target.Side && noAttackerDamage ||
+                d.Side == defender.Target.Side && noDefenderDamage || BattleDamagePrevented(d.Side)))]
             : raw;
     }
 

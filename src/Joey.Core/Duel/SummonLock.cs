@@ -95,6 +95,18 @@ public sealed partial class Duel
         return new(CommandOutcome.Applied);
     }
 
+    private readonly int[] noBattleDamageTurn = [-1, -1];
+
+    /// <summary>The side takes no Battle Damage this turn (Waboku): every Battle Damage it would take comes
+    /// from an opposing monster.</summary>
+    internal bool BattleDamagePrevented(int side) => noBattleDamageTurn[side] == Turn;
+
+    private CommandResult PreventBattleDamage(PreventBattleDamageCommand command)
+    {
+        noBattleDamageTurn[command.Side] = Turn;
+        return new(CommandOutcome.Applied);
+    }
+
     private CommandResult AdvanceEquipStandby(AdvanceEquipStandbyCommand command)
     {
         if (!TryResolveCardTarget(command.Equip, out _, out var card) ||

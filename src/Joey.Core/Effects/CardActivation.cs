@@ -18,6 +18,7 @@ public sealed record ReleaseChainLinkCommand(int Side, CardTarget Link, int Numb
 internal sealed record SkipNextDrawPhaseCommand(int Side) : DuelCommand(Side);
 internal sealed record SkipNextStandbyPhaseCommand(int Side) : DuelCommand(Side);
 internal sealed record SkipBattlePhaseCommand(int Side) : DuelCommand(Side);
+internal sealed record PreventBattleDamageCommand(int Side) : DuelCommand(Side);
 /// <summary>Counts one more Standby Phase on an Equip Card's link (Germ Infection, Stim-Pack).</summary>
 internal sealed record AdvanceEquipStandbyCommand(int Side, CardTarget Equip) : DuelCommand(Side);
 /// <summary>Closes a draw of one or more cards: raises a single "cards drawn" event (no visible change).</summary>
@@ -503,7 +504,7 @@ public sealed partial class Duel
                     break;
             }
         }
-        if (deferredTriggers.Count > 0 && !TriggersWait)
+        if (HasDeferredTriggers && !TriggersWait)
             return new(commands, finished => FlushDeferredTriggers(after));
         return new(commands, after is null ? null : finished => after());
     }
@@ -712,6 +713,8 @@ public sealed partial class Duel
                 return [new SkipNextStandbyPhaseCommand(skipStandby.Side)];
             case SkipBattlePhase skipBattle:
                 return [new SkipBattlePhaseCommand(skipBattle.Side)];
+            case PreventBattleDamageThisTurn noDamage:
+                return [new PreventBattleDamageCommand(noDamage.Side)];
             case AdvanceEquipStandby advance:
                 return TryCaptureCardTarget(advance.Equip.Side, DuelZone.SpellTrap, advance.Equip.Slot, out var ticking)
                     ? [new AdvanceEquipStandbyCommand(advance.Equip.Side, ticking)] : [];
@@ -1167,7 +1170,7 @@ public sealed partial class Duel
                 foreach (var (target, _, _) in links) duel.chainLinks.Remove(target);
                 if (ReferenceEquals(duel.openChain, this)) duel.openChain = outer;
                 // Triggers that waited for this chain now form the next one.
-                return duel.deferredTriggers.Count > 0 && !duel.TriggersWait
+                return duel.HasDeferredTriggers && !duel.TriggersWait
                     ? duel.FlushDeferredTriggers(after) : after?.Invoke() ?? new([]);
             }
             var (link, card, rest) = links[index];
