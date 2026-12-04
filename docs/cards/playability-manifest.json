@@ -4186,6 +4186,65 @@
       ]
     },
     {
+      "id": "trap.named-spell-answers",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "Chained to the opponent's activation of one named Spell: Call of the Grave negates Monster Reborn; Anti Raigeki destroys the Raigeki player's monsters and negates Raigeki; White Hole destroys the Dark Hole player's monsters and negates Dark Hole"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1021,
+        1022,
+        1019
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/NamedSpellAnswers.cs"
+      ],
+      "limitations": [
+        "White Hole reaches the same field as the text, but the destruction is credited to the Trap and Dark Hole is shown as negated."
+      ]
+    },
+    {
+      "id": "trap.counter-traps",
+      "kind": "Trap",
+      "subtype": "Counter",
+      "mechanics": [
+        "Seven Tools of the Bandit: pay 1000 LP on activation to negate a Trap's activation (chain link) and destroy it",
+        "Horn of Heaven: tribute 1 own monster to destroy a monster the opponent summoned"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1030,
+        1031
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/CounterTraps.cs"
+      ],
+      "limitations": [
+        "Horn of Heaven destroys the monster after it arrived instead of preventing the summon (as Solemn Judgment) and answers only the opponent's summons."
+      ]
+    },
+    {
+      "id": "trap.summon-trap-holes",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "Eatgaboon (ATK <= 500) and House of Adhesive Tape (DEF <= 500) destroy a monster the opponent Normal/Flip Summoned, as Trap Hole (shared base SummonTrapHole)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        681,
+        680
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/TrapHole.cs"
+      ],
+      "limitations": [
+        "The value read is the monster's current ATK/DEF after the summon, as Trap Hole."
+      ]
+    },
+    {
       "id": "monster.quick.maryokutai",
       "kind": "Monster",
       "subtype": "Effect",

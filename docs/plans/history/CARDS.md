@@ -787,6 +787,16 @@ de ação.
     no original, armadilhas normais também podem.
 - Smoke: 60/60 duelos, 1028 ataques (a CPU agora encadeia na Main Phase do
   oponente).
+
+### C06 — Respostas a invocação e a magias nomeadas (04/12/2026)
+
+Sete armadilhas pelo texto do DAT, sem passo novo:
+- Eatgaboon (681) e House of Adhesive Tape (680) compartilham com o Trap Hole a base `SummonTrapHole(filtro)`.
+- Seven Tools of the Bandit (1030): paga 1000 LP na ativação e anula um elo de Armadilha. Horn of Heaven (1031): tributa um monstro próprio e destrói o monstro invocado pelo oponente, como o ramo de invocação do Solemn Judgment.
+- `NamedSpellAnswer(nome)`: Call of the Grave (Monster Reborn), Anti Raigeki (Raigeki) e White Hole (Dark Hole). As duas últimas destroem os monstros de quem jogou a magia e anulam a magia. No White Hole o campo final é o do texto, mas a destruição sai pela armadilha.
+
+Validação: roteiros do console no Lab com o DAT local (Raigeki/Dark Hole/Monster Reborn respondidos; Kuriboh destruído por Eatgaboon e Adhesive Tape; Axe Raider sobrevive ao Trap Hole anulado pelo Seven Tools; Horn of Heaven com tributo). Build, 51398 checks e `scripts/duel_smoke.sh 1 20` (20/20). Manifesto: 615/771.
+
 ## C07 — Gatilhos de cemitério/batalha e refinamento de FLIP
 
 <a id="c07"></a>
