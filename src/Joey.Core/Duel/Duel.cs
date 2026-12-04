@@ -462,12 +462,15 @@ public sealed partial class Duel
                 SpellTrapTargets(Hand[index].Id).Any()) ||
             (Hand[index].ClassCode == 22 && MonsterWipeRules.Targets(
                 Hand[index].Id, ActivePlayer, Monsters, MonsterFaceDown).Count > 0))));
+    private static bool SummonedInDefense(Card monster) =>
+        CardEffects.Behavior(monster) is MonsterCard { SummonedInDefense: true };
+
     private void CommitNormalPlacement(int index, int player, int zone, bool faceDown)
     {
         Monsters[player, zone] = hands[player][index];
         hands[player].RemoveAt(index);
         summoned = true;
-        DefensePosition[player, zone] = faceDown;
+        DefensePosition[player, zone] = faceDown || SummonedInDefense(Monsters[player, zone]!);
         MonsterFaceDown[player, zone] = faceDown;
         MonsterWasFlipped[player, zone] = false;
         MonsterSummonTurn[player, zone] = faceDown ? 0 : Turn;
@@ -500,12 +503,16 @@ public sealed partial class Duel
     // Whether the monster could declare an attack in a Battle Phase, whatever the current phase.
     private bool MayAttackInBattle(int zone) =>
         zone is >= 0 and < 5 && Monsters[ActivePlayer, zone] is { } attacker &&
-        !DefensePosition[ActivePlayer, zone] && !MonsterFaceDown[ActivePlayer, zone] &&
+        !BlockedByDefense(ActivePlayer, zone, attacker) && !MonsterFaceDown[ActivePlayer, zone] &&
         (!HasDeclaredAttack(ActivePlayer, zone) ||
             AllowsQueuedAttackUse(ActivePlayer, zone, attacker, declared: false)) &&
         (!CardEffects.Behavior(attacker).CannotAttackDirectly || CountOccupiedMonsters(1 - ActivePlayer) > 0) &&
         !AttackRestrictedByContinuousSpells(ActivePlayer, attacker) && !CannotAttack(attacker) &&
         !AttacksTooSoon(attacker) && CanPayAttackCost(ActivePlayer, zone, attacker);
+    // A monster in Defense Position cannot attack, unless its card says it can (Total Defense Shogun).
+    private bool BlockedByDefense(int side, int slot, Card attacker) =>
+        DefensePosition[side, slot] && !(CardEffects.Behavior(attacker) is MonsterCard { AttacksFromDefense: true });
+
     public bool CanAttackDirectly(int zone) => CanAttack(zone) &&
         DirectAttackAllowed(ActivePlayer, Monsters[ActivePlayer, zone]!);
 
@@ -817,7 +824,8 @@ public sealed partial class Duel
         var monster = Monsters[owner, zone]!;
         bool flipped = MonsterFaceDown[owner, zone];
         bool oldDefense = DefensePosition[owner, zone];
-        DefensePosition[owner, zone] = !oldDefense;
+        // A Flip Summon of a card summoned in Defense Position keeps it there.
+        DefensePosition[owner, zone] = flipped && SummonedInDefense(monster) || !oldDefense;
         MonsterFaceDown[owner, zone] = false;
         if (countsAsManualChange) changedPosition[owner, zone] = true;
         if (flipped) MonsterWasFlipped[owner, zone] = true;

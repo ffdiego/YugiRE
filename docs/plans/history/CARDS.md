@@ -209,6 +209,15 @@ bônus contínuo de 200 (Zumbis) e 100 (Pumpking) por contador, até quatro Stan
 Phases. Validado no console do Lab; testes C# e `scripts/duel_smoke.sh` 60/60.
 Cobertura 670/771.
 
+### C02.22 — Total Defense Shogun (04/12/2026)
+
+Total Defense Shogun (796) Done com duas propriedades novas de `MonsterCard`:
+`SummonedInDefense` (Normal ou Flip Summon em Defesa virado para cima) e
+`AttacksFromDefense` (`Duel.BlockedByDefense` substitui o teste de posição nas
+verificações de ataque, inclusive na recusa da interface). A batalha usa o ATK.
+Sem callback nativo catalogado. Validado no console do Lab; testes C# e
+`scripts/duel_smoke.sh` 60/60. Cobertura 671/771.
+
 ## C03 — Monstros de efeito restantes (193 Effect)
 
 <a id="c03"></a>

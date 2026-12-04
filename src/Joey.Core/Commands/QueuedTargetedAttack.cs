@@ -80,7 +80,7 @@ public sealed partial class Duel
             GameOver || Phase!=DuelPhase.Battle || queuedBattleReveal is not null || queuedBattleRemoved.Any(x=>x is not null) ||
             !TryResolveCardTarget(attacker,out int s,out var ac) ||
             !TryResolveCardTarget(defender,out int t,out var bc) ||
-            !AllowsQueuedAttackUse(p, s, ac, declared) || MonsterFaceDown[p,s] || DefensePosition[p,s] ||
+            !AllowsQueuedAttackUse(p, s, ac, declared) || MonsterFaceDown[p,s] || BlockedByDefense(p,s,ac) ||
             AttackRestrictedByContinuousSpells(p, ac) || CannotAttack(ac) || !declared && AttacksTooSoon(ac) ||
             !MayAttackTarget(p, s, ac, e, t) || checkCost && !declared && !CanPayAttackCost(p, s, ac))
             return false;
@@ -133,7 +133,7 @@ public sealed partial class Duel
         return Turn==reserved.Turn && ActivePlayer==p && Phase==DuelPhase.Battle && (allowEnded || !GameOver) &&
             TryResolveCardTarget(a.Target,out int source,out var ac) && source==a.Slot && ReferenceEquals(ac,a.Card) &&
             TryResolveCardTarget(b.Target,out int target,out var bc) && target==b.Slot && ReferenceEquals(bc,b.Card) &&
-            HasDeclaredAttack(p, source) && !MonsterFaceDown[p,source] && !DefensePosition[p,source] &&
+            HasDeclaredAttack(p, source) && !MonsterFaceDown[p,source] && !BlockedByDefense(p,source,ac) &&
             MonsterFaceDown[e,target]==faceDown && DefensePosition[e,target] &&
             IsSupportedBattleField(p,source,target);
     }

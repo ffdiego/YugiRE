@@ -145,6 +145,12 @@ public class MonsterCard : CardBehavior
     /// <summary>It cannot attack in the turn it was summoned.</summary>
     public virtual bool CannotAttackTurnSummoned => false;
 
+    /// <summary>It may attack while in face-up Defense Position; battle uses its ATK (Total Defense Shogun).</summary>
+    public virtual bool AttacksFromDefense => false;
+
+    /// <summary>A Normal or Flip Summon places it in face-up Defense Position (Total Defense Shogun).</summary>
+    public virtual bool SummonedInDefense => false;
+
     /// <summary>Steps this monster runs when it declares an attack, before the declaration goes on (Jirai Gumo's
     /// coin). They resolve with the attack costs; the attack continues while this monster stays on the field.</summary>
     public virtual IEnumerable<EffectStep> OnDeclaringAttack(EffectContext ctx) => [];

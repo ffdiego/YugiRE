@@ -6032,6 +6032,25 @@
       "limitations": [
         "Castle native 00584040; Pumpking has no catalogued callback. The growth is a continuous bonus that ends when Castle leaves or turns face-down; the four-Standby cap is read from the text. Console-validated in the Lab on 2026-12-04 (Pumpking 2100 -> 3300)."
       ]
+    },
+    {
+      "id": "monster.total-defense-shogun",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "A Normal or Flip Summon leaves it in face-up Defense Position (MonsterCard.SummonedInDefense); it may attack from Defense Position and battles with its ATK (MonsterCard.AttacksFromDefense)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        796
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/TotalDefenseShogun.cs",
+        "src/Joey.Core/Duel/Duel.cs"
+      ],
+      "limitations": [
+        "No native callback is catalogued; the summon and attack presentation reuse the ordinary ones. Console-validated in the Lab on 2026-12-04 (Tribute Summon in Defense, 1550 ATK attack)."
+      ]
     }
   ]
 }

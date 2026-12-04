@@ -86,7 +86,7 @@ public sealed partial class Duel
                 changedPosition[side, slot] ? RefusalReason.PositionAlreadyChanged :
                 IsPositionLocked(card) || PositionsLocked(side) ? RefusalReason.PositionBlockedByEffect : RefusalReason.None;
         if (Phase != DuelPhase.Battle) return RefusalReason.None;
-        if (DefensePosition[side, slot] || MonsterFaceDown[side, slot]) return RefusalReason.PositionChangeInBattlePhase;
+        if (BlockedByDefense(side, slot, card) || MonsterFaceDown[side, slot]) return RefusalReason.PositionChangeInBattlePhase;
         if (HasDeclaredAttack(side, slot) && !AllowsQueuedAttackUse(side, slot, card, declared: false))
             return RefusalReason.AlreadyAttacked;
         if (AttackRestrictedByContinuousSpells(side, card) || CannotAttack(card))

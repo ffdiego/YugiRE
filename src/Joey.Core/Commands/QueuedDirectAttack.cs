@@ -55,7 +55,7 @@ public sealed partial class Duel
         int side=source.Side;
         if (source.Zone!=DuelZone.Monster || side!=ActivePlayer || Phase!=DuelPhase.Battle ||
             GameOver || !AllowsQueuedAttackUse(side, slot, card, declared) ||
-            MonsterFaceDown[side,slot] || DefensePosition[side,slot] ||
+            MonsterFaceDown[side,slot] || BlockedByDefense(side,slot,card) ||
             !card.IsMonster || AttackRestrictedByContinuousSpells(side, card) || CannotAttack(card) ||
             checkCost && !declared && !CanPayAttackCost(side, slot, card) ||
             !DirectAttackAllowed(side,card))
