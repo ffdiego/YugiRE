@@ -2623,9 +2623,10 @@
       "subtype": "Equip",
       "mechanics": [
         "Axe of Despair: +1000 ATK",
-        "Tracked Hand/Set equip, additive modifier and linked removal through existing queue"
+        "Tracked Hand/Set equip, additive modifier and linked removal through existing queue",
+        "When sent from the field to the Graveyard: optional Tribute of 1 own monster returns it to the top of the Deck (CPU declines)"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         303
       ],
@@ -2633,11 +2634,11 @@
         "src/Joey.Cards/Data/EquipmentEffects.cs",
         "src/Joey.Core/Rules/EquipmentRules.cs",
         "src/Joey.Core/Commands/QueuedEquipment.cs",
-        "src/Joey.Core/Duel/Duel.cs"
+        "src/Joey.Core/Duel/Duel.cs",
+        "src/Joey.Cards/Cards/Spells/EquipmentRiders.cs"
       ],
       "limitations": [
-        "Pending: Optional Tribute to return the card from Graveyard to top of Deck. CPU intentionally does not activate this partial effect.",
-        "No general suppression, ownership change or native differential validation. DAT resource identity confirmed; full historical DAT text not available."
+        "Tribute limited to the controller's own monsters (conservative reading of '1 monster from the field'). Console-validated in the Lab on 2026-12-04; no native differential validation."
       ]
     },
     {
@@ -2646,9 +2647,10 @@
       "subtype": "Equip",
       "mechanics": [
         "Black Pendant: +500 ATK",
-        "Tracked Hand/Set equip, additive modifier and linked removal through existing queue"
+        "Tracked Hand/Set equip, additive modifier and linked removal through existing queue",
+        "When sent from the field to the Graveyard: 500 damage to the opponent"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         310
       ],
@@ -2656,11 +2658,11 @@
         "src/Joey.Cards/Data/EquipmentEffects.cs",
         "src/Joey.Core/Rules/EquipmentRules.cs",
         "src/Joey.Core/Commands/QueuedEquipment.cs",
-        "src/Joey.Core/Duel/Duel.cs"
+        "src/Joey.Core/Duel/Duel.cs",
+        "src/Joey.Cards/Cards/Spells/EquipmentRiders.cs"
       ],
       "limitations": [
-        "Pending: 500 damage when sent from field to Graveyard. CPU intentionally does not activate this partial effect.",
-        "No general suppression, ownership change or native differential validation. DAT resource identity confirmed; full historical DAT text not available."
+        "Console-validated in the Lab on 2026-12-04; no native differential validation."
       ]
     },
     {
@@ -2669,9 +2671,10 @@
       "subtype": "Equip",
       "mechanics": [
         "Horn of Light: +800 DEF",
-        "Tracked Hand/Set equip, additive modifier and linked removal through existing queue"
+        "Tracked Hand/Set equip, additive modifier and linked removal through existing queue",
+        "When sent from the field to the Graveyard: optional 500 LP payment returns it to the top of the Deck (needs LP > 500)"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         312
       ],
@@ -2679,11 +2682,11 @@
         "src/Joey.Cards/Data/EquipmentEffects.cs",
         "src/Joey.Core/Rules/EquipmentRules.cs",
         "src/Joey.Core/Commands/QueuedEquipment.cs",
-        "src/Joey.Core/Duel/Duel.cs"
+        "src/Joey.Core/Duel/Duel.cs",
+        "src/Joey.Cards/Cards/Spells/EquipmentRiders.cs"
       ],
       "limitations": [
-        "Pending: Optional 500 LP payment for return to top of Deck. CPU intentionally does not activate this partial effect.",
-        "No general suppression, ownership change or native differential validation. DAT resource identity confirmed; full historical DAT text not available."
+        "Console-validated in the Lab on 2026-12-04; no native differential validation."
       ]
     },
     {
@@ -2692,9 +2695,10 @@
       "subtype": "Equip",
       "mechanics": [
         "Horn of the Unicorn: +700 ATK/DEF",
-        "Tracked Hand/Set equip, additive modifier and linked removal through existing queue"
+        "Tracked Hand/Set equip, additive modifier and linked removal through existing queue",
+        "When sent from the field to the Graveyard: returns to the top of the Deck"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         313
       ],
@@ -2702,11 +2706,11 @@
         "src/Joey.Cards/Data/EquipmentEffects.cs",
         "src/Joey.Core/Rules/EquipmentRules.cs",
         "src/Joey.Core/Commands/QueuedEquipment.cs",
-        "src/Joey.Core/Duel/Duel.cs"
+        "src/Joey.Core/Duel/Duel.cs",
+        "src/Joey.Cards/Cards/Spells/EquipmentRiders.cs"
       ],
       "limitations": [
-        "Pending: Mandatory return to top of Deck when sent from field to Graveyard. CPU intentionally does not activate this partial effect.",
-        "No general suppression, ownership change or native differential validation. DAT resource identity confirmed; full historical DAT text not available."
+        "Console-validated in the Lab on 2026-12-04; no native differential validation."
       ]
     },
     {
@@ -2715,9 +2719,10 @@
       "subtype": "Equip",
       "mechanics": [
         "Malevolent Nuzzler: +700 ATK",
-        "Tracked Hand/Set equip, additive modifier and linked removal through existing queue"
+        "Tracked Hand/Set equip, additive modifier and linked removal through existing queue",
+        "When sent from the field to the Graveyard: optional 500 LP payment returns it to the top of the Deck (needs LP > 500)"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         320
       ],
@@ -2725,11 +2730,11 @@
         "src/Joey.Cards/Data/EquipmentEffects.cs",
         "src/Joey.Core/Rules/EquipmentRules.cs",
         "src/Joey.Core/Commands/QueuedEquipment.cs",
-        "src/Joey.Core/Duel/Duel.cs"
+        "src/Joey.Core/Duel/Duel.cs",
+        "src/Joey.Cards/Cards/Spells/EquipmentRiders.cs"
       ],
       "limitations": [
-        "Pending: Optional 500 LP payment for return to top of Deck. CPU intentionally does not activate this partial effect.",
-        "No general suppression, ownership change or native differential validation. DAT resource identity confirmed; full historical DAT text not available."
+        "Console-validated in the Lab on 2026-12-04; no native differential validation."
       ]
     },
     {
@@ -2738,9 +2743,10 @@
       "subtype": "Equip",
       "mechanics": [
         "Sword of Deep-Seated: +500 ATK/DEF",
-        "Tracked Hand/Set equip, additive modifier and linked removal through existing queue"
+        "Tracked Hand/Set equip, additive modifier and linked removal through existing queue",
+        "When sent from the field to the Graveyard: placed on top of the Deck"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         1042
       ],
@@ -2748,11 +2754,11 @@
         "src/Joey.Cards/Data/EquipmentEffects.cs",
         "src/Joey.Core/Rules/EquipmentRules.cs",
         "src/Joey.Core/Commands/QueuedEquipment.cs",
-        "src/Joey.Core/Duel/Duel.cs"
+        "src/Joey.Core/Duel/Duel.cs",
+        "src/Joey.Cards/Cards/Spells/EquipmentRiders.cs"
       ],
       "limitations": [
-        "Pending: Mandatory top-of-Deck placement when sent to Graveyard. CPU intentionally does not activate this partial effect.",
-        "No general suppression, ownership change or native differential validation. DAT resource identity confirmed; full historical DAT text not available."
+        "Only a departure from the field triggers it; a copy discarded from the hand stays in the Graveyard. Console-validated in the Lab on 2026-12-04; no native differential validation."
       ]
     },
     {

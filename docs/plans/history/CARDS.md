@@ -359,6 +359,21 @@ Empate em dano letal duplo, supressão e ordem exata dos LP
 aguardam comparação dinâmica com Joey.
 [Inventário P025](../../../docs/cards/p025-preliminary.md).
 
+### C04.7 — Riders de equipamento ao ir do campo ao cemitério (04/12/2026)
+
+Seis equipamentos Partial viraram Done com classes em
+`Joey.Cards/Cards/Spells/EquipmentRiders.cs` (base `EquipGraveyardRider`
+sobre `OnLeftField`, que só age se a carta chegou ao cemitério do dono):
+Black Pendant (310) causa 500 ao oponente; Horn of the Unicorn (313) e
+Sword of Deep-Seated (1042) voltam ao topo do Deck; Horn of Light (312) e
+Malevolent Nuzzler (320) perguntam se pagam 500 LP para voltar ao topo
+(só com LP > 500); Axe of Despair (303) pergunta se oferece 1 monstro
+próprio como Tributo para voltar ao topo (CPU recusa). `HasPendingRider`
+removido, então a CPU volta a equipá-los. Validado no console do Lab
+(destruir o monstro equipado: dano, PutInDeck, decisão aceita com custo e
+Tributo). Limitações: Tributo só entre monstros do controlador; Sword não
+reage a descarte da mão. Sem comparação nativa. Cobertura 621/771.
+
 ## C05 — Curas/danos adicionais em tabelas de efeitos
 
 <a id="c05"></a>

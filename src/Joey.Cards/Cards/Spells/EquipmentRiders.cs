@@ -1,0 +1,90 @@
+namespace Joey.Cards;
+
+// Equip Spells with an effect when they are sent from the field to the Graveyard. The bonus itself is the
+// EquipmentEffects entry; these classes add the rider. OnLeftField runs for any way out of the field, so each
+// rider first checks that the card did reach its Graveyard.
+public abstract class EquipGraveyardRider : CardBehavior
+{
+    public sealed override IEnumerable<EffectStep> OnLeftField(EffectContext ctx) =>
+        InGraveyard(ctx) is { } self ? OnSentToGraveyardFromField(ctx, self) : [];
+
+    protected abstract IEnumerable<EffectStep> OnSentToGraveyardFromField(EffectContext ctx, ZoneCard self);
+
+    private static ZoneCard? InGraveyard(EffectContext ctx)
+    {
+        var grave = ctx.Board.GraveyardOf(ctx.Owner);
+        for (int i = grave.Count - 1; i >= 0; i--)
+            if (grave[i].Id == ctx.Self.Id) return new(ctx.Owner, CardZone.Graveyard, i, grave[i]);
+        return null;
+    }
+}
+
+// "A monster equipped with this card increases its ATK by 500 points. When this card is sent from the field to
+// the Graveyard, inflict 500 points of Direct Damage to your opponent's Life Points."
+[CardId(310)]
+public sealed class BlackPendant : EquipGraveyardRider
+{
+    protected override IEnumerable<EffectStep> OnSentToGraveyardFromField(EffectContext ctx, ZoneCard self)
+    {
+        yield return ctx.Damage(ctx.Opponent, 500);
+    }
+}
+
+// "... When this card is sent from the field to the Graveyard, it returns to the top of your Deck."
+[CardId(313)]
+public sealed class HornOfTheUnicorn : EquipGraveyardRider
+{
+    protected override IEnumerable<EffectStep> OnSentToGraveyardFromField(EffectContext ctx, ZoneCard self)
+    {
+        yield return ctx.PutInDeck(self, onTop: true);
+    }
+}
+
+// "... When this card is sent to the Graveyard, place it on top of your Deck."
+// Only from the field (a discarded copy stays in the Graveyard: conservative reading).
+[CardId(1042)]
+public sealed class SwordOfDeepSeated : EquipGraveyardRider
+{
+    protected override IEnumerable<EffectStep> OnSentToGraveyardFromField(EffectContext ctx, ZoneCard self)
+    {
+        yield return ctx.PutInDeck(self, onTop: true);
+    }
+}
+
+// "... When this card is sent from the field to the Graveyard, you can pay 500 Life Points to place it on top of
+// your Deck." (Horn of Light, Malevolent Nuzzler)
+public abstract class PaidReturnToDeck : EquipGraveyardRider
+{
+    protected override IEnumerable<EffectStep> OnSentToGraveyardFromField(EffectContext ctx, ZoneCard self)
+    {
+        if (ctx.Board.LifePoints[ctx.Owner] <= 500) yield break;
+        var ask = ctx.Confirm();
+        yield return ask;
+        if (!ask.Accepted) yield break;
+        yield return ctx.LoseLifePoints(500);
+        yield return ctx.PutInDeck(self, onTop: true);
+    }
+}
+
+[CardId(312)] public sealed class HornOfLight : PaidReturnToDeck;
+[CardId(320)] public sealed class MalevolentNuzzler : PaidReturnToDeck;
+
+// "A monster equipped with this card increases its ATK by 1000 points. When this card is sent from the field to
+// the Graveyard, you can offer 1 monster from the field as a Tribute to place it on top of your Deck."
+// The Tribute is one of your own monsters. The CPU keeps its monsters.
+[CardId(303)]
+public sealed class AxeOfDespair : EquipGraveyardRider
+{
+    protected override IEnumerable<EffectStep> OnSentToGraveyardFromField(EffectContext ctx, ZoneCard self)
+    {
+        if (!ctx.Board.MonstersOf(ctx.Owner).Any()) yield break;
+        var ask = ctx.Confirm() with { CpuAccepts = false };
+        yield return ask;
+        if (!ask.Accepted) yield break;
+        var pick = ctx.ChooseMonster(monster => monster.Side == ctx.Owner, monster => -monster.Attack);
+        yield return pick;
+        if (pick.Chosen is not { } tribute) yield break;
+        yield return ctx.Tribute(tribute);
+        yield return ctx.PutInDeck(self, onTop: true);
+    }
+}

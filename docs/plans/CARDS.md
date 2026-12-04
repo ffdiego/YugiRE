@@ -48,7 +48,7 @@ Status: `Parcial`. Priorizar gatilhos independentes com comandos disponíveis. D
 
 <a id="c04"></a>
 
-Status: `Parcial`. Migrar fluxos legados de mão dos equipamentos P025 (C12); demais efeitos depois.
+Status: `Parcial`. Riders de cemitério feitos (C04.7); restam Ring of Magnetism (1058), Dragonic Attack (1550) e fluxos legados de mão (C12).
 
 [Histórico](history/CARDS.md#c04--equipamentos-p025)
 

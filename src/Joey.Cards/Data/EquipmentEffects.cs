@@ -12,12 +12,12 @@ public static class EquipmentEffects
 
     public static EquipmentEffect? For(ushort id) => id switch
     {
-        303 => new(1000, 0, HasPendingRider: true), // Axe of Despair
-        310 => new(500, 0, HasPendingRider: true), // Black Pendant
-        312 => new(0, 800, HasPendingRider: true), // Horn of Light
-        313 => new(700, 700, HasPendingRider: true), // Horn of the Unicorn
-        320 => new(700, 0, HasPendingRider: true), // Malevolent Nuzzler
-        1042 => new(500, 500, HasPendingRider: true), // Sword of Deep-Seated
+        303 => new(1000, 0), // Axe of Despair
+        310 => new(500, 0), // Black Pendant
+        312 => new(0, 800), // Horn of Light
+        313 => new(700, 700), // Horn of the Unicorn
+        320 => new(700, 0), // Malevolent Nuzzler
+        1042 => new(500, 500), // Sword of Deep-Seated
         1058 => new(-500, -500, HasPendingRider: true), // Ring of Magnetism
         1182 => new(700, 0, RequiredType: 15), // Sword of Dragon's Soul (rider: Cards/Spells/SwordOfDragonsSoul.cs)
         1550 => new(500, 500, RequiredType: 15, HasPendingRider: true), // Dragonic Attack (rider pending: treated as Dragon-Type)
