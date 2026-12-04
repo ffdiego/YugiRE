@@ -916,7 +916,7 @@ static partial class Game
         if (debugOverlay.PressedControl == DebugOverlayControl.Reset)
         {
             if (labSession is not null) StartConsoleLab(labOriginalLines);
-            else if (alphaCpu is null) StartDemo(); else StartAlpha();
+            else if (alphaCpu is null) StartDebugDuel(); else StartAlpha();
         }
         if (alphaCpu is null)
         {

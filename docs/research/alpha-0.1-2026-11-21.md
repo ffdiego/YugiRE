@@ -1,6 +1,6 @@
 # YugiRE Alpha 0.1 — 2026-11-21
 
-Abra **Alpha - vs CPU** no menu ou inicie com `--alpha`. O jogador fica embaixo e a CPU em cima. O campo mantém essa perspectiva após cada troca de turno. Ambos começam com cinco cartas e decks de 40 cartas da mesma lista, embaralhados separadamente. A mão rival mostra apenas quantidade e versos. O modo usa a tela de duelo existente com um campo próprio. O DAT local fornece os dados e recursos que o app já sabe ler.
+Abra **Duel** (botão principal do menu) ou inicie com `--alpha`. O jogador fica embaixo e a CPU em cima. O campo mantém essa perspectiva após cada troca de turno. Ambos começam com cinco cartas e decks de 40 cartas da mesma lista, embaralhados separadamente. A mão rival mostra apenas quantidade e versos. O modo usa a tela de duelo existente com um campo próprio. O DAT local fornece os dados e recursos que o app já sabe ler.
 
 ```bash
 dotnet run --project src/Joey.App -- ../passion/data.dat --alpha

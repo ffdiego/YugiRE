@@ -7,14 +7,14 @@ static partial class Game
     static IReadOnlyList<Card>[] deckGroups = [];
     static string deckPath = "", deckError = "";
     static int deckGroup, deckPage, deckSelected;
-    static bool useImportedDeck, useDemoFixture;
+    static bool useImportedDeck, useTestFixture;
 
     static void InitializeDeck(string[] args, string archivePath)
     {
         string? option = args.FirstOrDefault(a => a.StartsWith("--deck=", StringComparison.OrdinalIgnoreCase));
         deckPath = option == null ? Path.Combine(Path.GetDirectoryName(Path.GetFullPath(archivePath))!, "deck.ydc") : option[7..];
         LoadDeck();
-        // An explicit --deck= makes the demo duel (menu "Duel") use it; --deck-1= is the opponent's deck.
+        // An explicit --deck= makes the debug hotseat duel (menu "Debug - hotseat") use it; --deck-1= is the opponent's deck.
         useImportedDeck = option != null && importedDeck?.HasDuelSize == true;
         string? second = Option(args, "--deck-1=");
         if (second != null)
@@ -28,12 +28,12 @@ static partial class Game
             catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
             { deckError = ex.Message; Console.Error.WriteLine(deckError); }
         }
-        orderedDemoDeck = args.Contains("--deck-ordered");
-        if (int.TryParse(Option(args, "--seed="), out int seed)) demoSeed = seed;
+        orderedDebugDeck = args.Contains("--deck-ordered");
+        if (int.TryParse(Option(args, "--seed="), out int seed)) debugSeed = seed;
     }
     static IReadOnlyList<Card>[]? secondDeckGroups;
-    static bool orderedDemoDeck;
-    static int? demoSeed;
+    static bool orderedDebugDeck;
+    static int? debugSeed;
     static void LoadDeck()
     {
         try
@@ -61,26 +61,26 @@ static partial class Game
         }
         return 0;
     }
-    static Duel NewDemo()
+    static Duel NewDebugDuel()
     {
-        if (useDemoFixture) return new(cards);
+        if (useTestFixture) return new(cards);
         if (useImportedDeck && importedDeck?.HasDuelSize == true)
         {
             var other = secondDeckGroups ?? deckGroups;
             var fusion = deckGroups[DeckFile.FusionGroup].Where(FusionRules.IsFusionMonster).ToArray();
             var otherFusion = other[DeckFile.FusionGroup].Where(FusionRules.IsFusionMonster).ToArray();
-            return Duel.FromDecks(deckGroups[0], other[0], demoSeed ?? 1979,
-                firstFusionDeck: fusion, secondFusionDeck: otherFusion, shuffle: !orderedDemoDeck);
+            return Duel.FromDecks(deckGroups[0], other[0], debugSeed ?? 1979,
+                firstFusionDeck: fusion, secondFusionDeck: otherFusion, shuffle: !orderedDebugDeck);
         }
         // Same playable 40-card pool as Alpha, but no CPU controller.
         var deck = AlphaDeck.Create(playableCards);
         var extra = AlphaDeck.CreateFusionDeck(playableCards);
         return Duel.FromDecks(deck, deck, Random.Shared.Next(), extra, extra);
     }
-    static void StartDemo()
+    static void StartDebugDuel()
     {
         Duel next;
-        try { next = NewDemo(); }
+        try { next = NewDebugDuel(); }
         catch (InvalidDataException ex) { alphaError = ex.Message; return; }
         alphaError = "";
         alphaCpu = null;
@@ -88,10 +88,10 @@ static partial class Game
         duel = next;
         StartDuelPresentation();
         QueueDuelOpening();
-        if (!useDemoFixture) QueueOpeningDeal();
+        if (!useTestFixture) QueueOpeningDeal();
         QueueInitialExodiaOpening();
         message = useImportedDeck ? secondDeckGroups != null ? "Imported decks: --deck for player 1, --deck-1 for player 2." : "Imported Main and Fusion Deck for both local players." :
-            useDemoFixture ? "Local test fixture (expanded starting hands)." : "Local two-player duel. Five opening cards per side.";
+            useTestFixture ? "Local test fixture (expanded starting hands)." : "Local two-player duel. Five opening cards per side.";
     }
     static void DrawDeck()
     {
@@ -106,7 +106,7 @@ static partial class Game
         {
             Wrap("Open the deck through --deck=path/to/deck.ydc, or place deck.ydc beside data.dat and press Reload.", 225, 120, 530, 20);
             Wrap(deckError, 225, 260, 530, 18);
-            if (Button("Demo fixture", 600, 532, 175, 28)) { useImportedDeck = false; useDemoFixture = true; StartDemo(); }
+            if (Button("Test fixture", 600, 532, 175, 28)) { useImportedDeck = false; useTestFixture = true; StartDebugDuel(); }
             Label("Read-only deck viewer / temporary interface", 225, 540, 14, Color.Black);
             return;
         }
@@ -142,8 +142,8 @@ static partial class Game
             var lines = TextLines(card.Name + "\n" + card.Description, 170, 14);
             for (int i = 0; i < Math.Min(10, lines.Count); i++) Label(lines[i], 16, 397 + i * 18, 14, Color.Black);
         }
-        if (Button("Play this deck", 225, 532, 165, 28, importedDeck.HasDuelSize)) { useImportedDeck = true; useDemoFixture = false; StartDemo(); }
-        if (Button("Demo fixture", 600, 532, 175, 28)) { useImportedDeck = false; useDemoFixture = true; StartDemo(); }
+        if (Button("Play this deck", 225, 532, 165, 28, importedDeck.HasDuelSize)) { useImportedDeck = true; useTestFixture = false; StartDebugDuel(); }
+        if (Button("Test fixture", 600, 532, 175, 28)) { useImportedDeck = false; useTestFixture = true; StartDebugDuel(); }
         Label("Both players use the Main Deck and Fusion Monsters from List 1", 225, 590, 12, Color.Black);
     }
 }

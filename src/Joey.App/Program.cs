@@ -366,13 +366,14 @@ static partial class Game
                     }
                     if (Button("Console lab (\u0027 / F10)", 535, 488, 240, 38) || ConsoleTogglePressed())
                         StartConsoleLab(null);
-                    if (screen == "menu" && Button("Alpha - vs CPU", 535, 532, 240, 42)) StartAlpha();
+                    // The native "Duel" row is the duel against the CPU; the local two-player hotseat is the debug mode.
+                    if (screen == "menu" && Button("Debug - hotseat", 535, 532, 240, 42)) { useTestFixture = false; StartDebugDuel(); }
                     bool debugMenuClicked = screen == "menu" && Button(duelDebug ? "Ocultar debug" : "Ativar debug", 535, 576, 175, 22);
                     if (debugMenuClicked) debugOverlay.Toggle();
                     if (alphaError.Length > 0) Wrap(alphaError, 535, 475, 240, 13);
                     if (!debugMenuClicked && screen == "menu" && Raylib.IsMouseButtonPressed(MouseButton.Left))
                     {
-                        if (hover == 0) { useDemoFixture = false; StartDemo(); }
+                        if (hover == 0) StartAlpha();
                         if (hover == 1) screen = "deck";
                         if (hover == 2) screen = "cards";
                         if (hover == 4) quit = true;
