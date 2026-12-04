@@ -184,10 +184,11 @@ static partial class Game
                     string? stage = playerActivationReaction ? "Reaction" :
                         activationReactionPending && activation.Current?.Kind == ActivationStage.Glow ? null :
                         activation.Current?.Kind.ToString();
+                    // The chain resolves first (the callback's damage, native 43), then the resolved Spell travels.
                     if (cardEffects.Current?.Kind is GraveyardTravel)
                     {
                         if (stage is not null || VisibleGraveCount(0) != 0 || VisibleGraveCount(1) != 0 ||
-                            duel.Spells[0, 0] is not null || duel.Life[1] != 8000)
+                            duel.Spells[0, 0] is not null || duel.Life[1] != 7800)
                             return false;
                         stage = "Graveyard";
                     }
@@ -233,6 +234,8 @@ static partial class Game
             {
                 for (int frame = 0; frame < 600 && queue.IsBusy && (answered || queue.PendingDecision is null); frame++)
                 {
+                    // Field poses carry the seated flip (V43) that the Flip Summon waits for.
+                    AdvanceFieldPoses(elapsed);
                     AdvanceSpellActivation(elapsed);
                     if (CanPlayCardEffects) AdvanceCardEffects(elapsed);
                     AdvanceDuelPhases(elapsed);
