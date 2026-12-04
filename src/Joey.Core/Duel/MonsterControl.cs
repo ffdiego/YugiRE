@@ -49,6 +49,9 @@ public sealed partial class Duel
 
         MonsterControlTransferred?.Invoke(new(card, source.Occurrence, OwnerOr(card, from),
             from, slot, to, destination, hidden, defense));
+        var view = Monster(to, destination, card);
+        RaiseEvent(new(Joey.Cards.DuelEventKind.MonsterControlChanged, to)
+            { Card = view.Card, Monster = view, FieldSide = from, CardOwner = OwnerOr(card, from) }, card);
         return new(CommandOutcome.Applied);
     }
 

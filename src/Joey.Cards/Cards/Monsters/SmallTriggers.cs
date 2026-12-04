@@ -64,3 +64,29 @@ public sealed class ElectricSnake : DiscardedByOpponentTrigger
 {
     protected override IEnumerable<EffectStep> Effect(EffectContext ctx) => [ctx.Draw(ctx.Owner, 2)];
 }
+
+// "When this card is face-up on the field and control shifts to your opponent, ..." The trigger is its owner losing
+// it face-up to the other player. No native callback is catalogued for these two. "Only once as long as this card
+// remains face-up" is approximated: control coming back to the owner and going again triggers again.
+public abstract class ControlShiftTrigger : EffectMonster
+{
+    public override IEnumerable<EffectStep> OnControlChanged(EffectContext ctx, DuelEventView e) =>
+        e is { Monster.FaceDown: false, CardOwner: int owner } && e.FieldSide == owner && ctx.Owner != owner
+            ? Effect(ctx, owner) : [];
+
+    protected abstract IEnumerable<EffectStep> Effect(EffectContext ctx, int owner);
+}
+
+// "... inflict 2000 points of Direct Damage to your opponent's Life Points. This effect can only be used once ..."
+[CardId(483)]
+public sealed class Ameba : ControlShiftTrigger
+{
+    protected override IEnumerable<EffectStep> Effect(EffectContext ctx, int owner) => [ctx.Damage(1 - owner, 2000)];
+}
+
+// "... you gain 3000 Life Points. This effect can only be used once ..."
+[CardId(546)]
+public sealed class Griggle : ControlShiftTrigger
+{
+    protected override IEnumerable<EffectStep> Effect(EffectContext ctx, int owner) => [ctx.GainLifePoints(owner, 3000)];
+}

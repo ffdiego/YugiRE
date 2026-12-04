@@ -39,6 +39,10 @@ public enum DuelEventKind
 
     /// <summary>A face-up monster was changed from Defense to Attack Position.</summary>
     MonsterChangedToAttack,
+
+    /// <summary>A monster changed controller; <see cref="DuelEventView.Side"/> is the new controller,
+    /// <see cref="DuelEventView.FieldSide"/> the previous one and <see cref="DuelEventView.CardOwner"/> its owner.</summary>
+    MonsterControlChanged,
 }
 
 /// <summary>
@@ -80,4 +84,6 @@ public sealed record DuelEventView(DuelEventKind Kind, int Side)
     public int? EffectOfSide { get; init; }
     /// <summary>With <see cref="Discarded"/>: the discard was the End Phase hand limit, not an effect or cost.</summary>
     public bool ByHandLimit { get; init; }
+    /// <summary>For <see cref="DuelEventKind.MonsterControlChanged"/>: the player who owns the card.</summary>
+    public int? CardOwner { get; init; }
 }

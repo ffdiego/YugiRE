@@ -162,6 +162,17 @@ passo novo `ReturnHandToDeck` (conta a mão) para devolver monstro e mão ao Dec
 embaralhar e comprar o mesmo número. Validado no console do Lab; testes C# e
 `scripts/duel_smoke.sh` 60/60. Cobertura 654/771.
 
+### C02.18 — Ameba e Griggle (04/12/2026)
+
+Duas cartas Done com o evento novo `MonsterControlChanged`, levantado por toda
+troca de controle (lado novo, lado anterior e dono), e o gancho
+`OnControlChanged`. Base `ControlShiftTrigger`: dispara quando o dono perde o
+monstro virado para cima para o oponente; Ameba (483) causa 2000 ao novo
+controlador e Griggle (546) dá 3000 LP ao dono. Não há callback nativo
+catalogado; "uma vez enquanto virado para cima" é aproximado. Validado no
+console do Lab com Change of Heart; testes C# e `scripts/duel_smoke.sh` 60/60.
+Cobertura 656/771.
+
 ## C03 — Monstros de efeito restantes (193 Effect)
 
 <a id="c03"></a>

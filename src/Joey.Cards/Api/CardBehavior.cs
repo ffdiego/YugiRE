@@ -190,6 +190,9 @@ public abstract class EffectMonster : MonsterCard
     /// <summary>This face-up monster was changed from Defense to Attack Position (Crass Clown).</summary>
     public virtual IEnumerable<EffectStep> OnChangedToAttack(EffectContext ctx) => [];
 
+    /// <summary>This monster changed controller; <c>ctx.Owner</c> is the new controller (see <c>e.CardOwner</c>).</summary>
+    public virtual IEnumerable<EffectStep> OnControlChanged(EffectContext ctx, DuelEventView e) => [];
+
     /// <summary>An Equip Card was just attached to this monster (<c>e.SpellTrap</c>).</summary>
     public virtual IEnumerable<EffectStep> OnEquipped(EffectContext ctx, DuelEventView e) => [];
 

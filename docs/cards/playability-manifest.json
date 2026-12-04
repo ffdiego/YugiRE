@@ -5814,6 +5814,26 @@
       "limitations": [
         "The CPU never plays it. Console-validated in the Lab on 2026-12-04; no native differential validation."
       ]
+    },
+    {
+      "id": "monster.control-shift-triggers",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "When its owner loses it face-up to the opponent (new event MonsterControlChanged, hook OnControlChanged): Ameba deals 2000 to the new controller, Griggle gives its owner 3000 LP"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        483,
+        546
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/SmallTriggers.cs",
+        "src/Joey.Core/Duel/MonsterControl.cs"
+      ],
+      "limitations": [
+        "No native callback is catalogued for them. 'Only once while face-up' is approximated: a later return to the owner and a new shift triggers again. Console-validated in the Lab on 2026-12-04; no native differential validation."
+      ]
     }
   ]
 }
