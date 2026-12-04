@@ -5895,6 +5895,103 @@
       "limitations": [
         "Native 0058CFA0 opcode 0x37. Console-validated in the Lab on 2026-12-04; no native differential validation."
       ]
+    },
+    {
+      "id": "spell.elegant-egotist",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "mechanics": [
+        "With Harpie Lady or Cyber Harpie face-up on the field, Special Summon Harpie Lady, Cyber Harpie or Harpie Lady Sisters from the hand or Deck"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        317
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/ElegantEgotist.cs",
+        "src/Joey.Core/Rules/NormalSummonRules.cs",
+        "docs/evidence/card-callback-catalog.csv"
+      ],
+      "limitations": [
+        "Native 005846B0 / 0057F640. The native hand-or-Deck menu is not drawn: the hand list comes first (skippable when the Deck also has one), then the Deck. Harpie Lady Sisters can still be revived by Monster Reborn-like effects. Console-validated in the Lab on 2026-12-04."
+      ]
+    },
+    {
+      "id": "monster.harpie-lady-sisters",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Cannot be Normal Summoned or Set (static Special-Summon-only gate 00567A00); Special Summoned by Elegant Egotist"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        62
+      ],
+      "evidence": [
+        "src/Joey.Core/Rules/NormalSummonRules.cs",
+        "src/Joey.Cards/Cards/Spells/ElegantEgotist.cs"
+      ],
+      "limitations": [
+        "Other Special Summon effects (Monster Reborn) can still summon it. Console-validated in the Lab on 2026-12-04."
+      ]
+    },
+    {
+      "id": "monster.attacker-curses",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "After being attacked (OnAttacked): Electric Lizard bars a non-Zombie attacker from attacking on its controller's next turn (new step BarAttackNextTurn); Steel Scorpion destroys a non-Machine attacker in the End Phase two turns later (DestroyAtEndOfTurn.TurnsLater)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        609,
+        393
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/AttackerCurses.cs",
+        "src/Joey.Core/Duel/CardModifiers.cs"
+      ],
+      "limitations": [
+        "No native callback is catalogued. Steel Scorpion counts the opponent's End Phases from the attack's own turn (OCG wording); inferred. Like Wall of Illusion, the effect is skipped when the attacker is destroyed in that battle. Console-validated in the Lab on 2026-12-04."
+      ]
+    },
+    {
+      "id": "monster.dreamsprite",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Offered in the attack window when attacked face-up: move the attack to another own monster"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1522
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/Dreamsprite.cs",
+        "docs/evidence/card-callback-catalog.csv"
+      ],
+      "limitations": [
+        "Native 0058D970 / 0057BD30 (opcode 0x33). Not offered while face-down. Console-validated in the Lab on 2026-12-04."
+      ]
+    },
+    {
+      "id": "monster.maha-vailo",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "+500 ATK per face-up Equip Card linked to it (StatTarget.EquipCount)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        492
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/MahaVailo.cs",
+        "src/Joey.Core/Effects/CardActivation.cs"
+      ],
+      "limitations": [
+        "No native callback is catalogued. Console-validated in the Lab on 2026-12-04 (two Axe of Despair: 4550 ATK)."
+      ]
     }
   ]
 }

@@ -186,6 +186,17 @@ Maiden (1044) usa o passo novo `EndBattlePhase` quando vai ao Cemitério por
 batalha (nativo 0058CFA0, opcode 0x37). Validado no console do Lab; testes C# e
 `scripts/duel_smoke.sh` 60/60. Cobertura 661/771.
 
+### C02.20 — Elegant Egotist, Harpie Lady Sisters, Electric Lizard, Steel Scorpion, Dreamsprite e Maha Vailo (04/12/2026)
+
+Seis cartas Done. Elegant Egotist (317) invoca Harpie Lady, Cyber Harpie ou
+Harpie Lady Sisters (62) da mão ou do Deck com uma Harpie Lady no campo (nativo
+005846B0/0057F640); o menu nativo mão/Deck não é desenhado. Electric Lizard
+(609) usa o passo novo `BarAttackNextTurn` e Steel Scorpion (393) usa
+`DestroyAtEndOfTurn.TurnsLater`, ambos pelo gancho `OnAttacked`. Dreamsprite
+(1522) é um `AttackedMonsterEffect` que redireciona o ataque (nativo 0058D970).
+Maha Vailo (492) soma 500 por equipamento via `StatTarget.EquipCount`. Validado
+no console do Lab; testes C# e `scripts/duel_smoke.sh` 60/60. Cobertura 667/771.
+
 ## C03 — Monstros de efeito restantes (193 Effect)
 
 <a id="c03"></a>

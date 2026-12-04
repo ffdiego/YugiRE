@@ -402,7 +402,13 @@ public sealed record TakeControlUntilEndOfTurn(FieldMonster Monster, int Side) :
 public sealed record GiveControl(FieldMonster Monster, int Side) : EffectStep;
 
 /// <summary>The monster is destroyed in the End Phase of this turn, if it is still on the field.</summary>
-public sealed record DestroyAtEndOfTurn(FieldMonster Monster) : EffectStep;
+public sealed record DestroyAtEndOfTurn(FieldMonster Monster) : EffectStep
+{
+    /// <summary>The End Phase this many turns after the current one (0: this turn's).</summary>
+    public int TurnsLater { get; init; }
+}
+/// <summary>The monster cannot attack during its controller's next turn (Electric Lizard).</summary>
+public sealed record BarAttackNextTurn(FieldMonster Monster) : EffectStep;
 
 /// <summary>Negate the attack being declared (it does not resolve); optionally end the Battle Phase.</summary>
 /// <summary>The attack being answered now aims at <paramref name="Target"/> instead (Shift, Magic-Arm Shield).

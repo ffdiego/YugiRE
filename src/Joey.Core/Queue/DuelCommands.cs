@@ -314,6 +314,9 @@ internal static class DuelCommandValidation
             case ScheduleEndPhaseDestructionCommand scheduled:
                 Target(scheduled.Target, scheduled.Target.Side, DuelZone.Monster);
                 break;
+            case BarAttackNextTurnCommand barred:
+                Target(barred.Target, barred.Target.Side, DuelZone.Monster);
+                break;
             case EndPhaseDestroyCommand endDestroy when endDestroy.ExpectedTurn > 0:
                 Target(endDestroy.Target, endDestroy.Target.Side, DuelZone.Monster);
                 break;

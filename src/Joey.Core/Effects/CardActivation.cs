@@ -30,7 +30,8 @@ internal sealed record RollDieCommand(int Side, int Region, RollDie Step) : Duel
 /// <summary>Heads is call 0 (the first button, dlg 0x12C).</summary>
 internal sealed record TossCoinCommand(int Side, int Region, int Call, CallCoinToss Step) : DuelCommand(Side);
 internal sealed record TossCoinsCommand(int Side, int Region, TossCoins Step) : DuelCommand(Side);
-internal sealed record ScheduleEndPhaseDestructionCommand(int Side, CardTarget Target) : DuelCommand(Side);
+internal sealed record ScheduleEndPhaseDestructionCommand(int Side, CardTarget Target, int TurnsLater = 0) : DuelCommand(Side);
+internal sealed record BarAttackNextTurnCommand(int Side, CardTarget Target) : DuelCommand(Side);
 internal sealed record EndPhaseDestroyCommand(int Side, CardTarget Target, int ExpectedTurn) : DuelCommand(Side);
 internal sealed record EndPhaseTokenCommand(int Side, CardTarget Source, int ExpectedTurn) : DuelCommand(Side);
 internal sealed record ScheduleStandbyRevivalCommand(int Side, CardTarget Source) : DuelCommand(Side);
@@ -797,7 +798,10 @@ public sealed partial class Duel
                     ? [new TransferMonsterControlCommand(control.Side, taken, control.Side, Turn)] : [];
             case DestroyAtEndOfTurn doomed:
                 return TryCaptureCardTarget(doomed.Monster.Side, DuelZone.Monster, doomed.Monster.Slot, out var marked)
-                    ? [new ScheduleEndPhaseDestructionCommand(doomed.Monster.Side, marked)] : [];
+                    ? [new ScheduleEndPhaseDestructionCommand(doomed.Monster.Side, marked, doomed.TurnsLater)] : [];
+            case BarAttackNextTurn barred:
+                return TryCaptureCardTarget(barred.Monster.Side, DuelZone.Monster, barred.Monster.Slot, out var barredTarget)
+                    ? [new BarAttackNextTurnCommand(barred.Monster.Side, barredTarget)] : [];
             case SetFromHand set:
                 if (set.Card.Zone != CardZone.Hand || !CaptureZoneCard(set.Card, out var setSource) ||
                     !TryResolveCardTarget(setSource, out _, out var setCard)) return [];
@@ -1334,7 +1338,11 @@ public sealed partial class Duel
                 // A face-up monster shows the Type it is treated as (DNA Surgery, Dragonic Attack), as in Monster().
                 list.Add(new(side, slot, MonsterFaceDown[side, slot] ? CardEffects.Info(monster)
                         : CardEffects.Info(monster) with { MonsterType = EffectiveMonsterType(side, monster) },
-                    MonsterFaceDown[side, slot], DefensePosition[side, slot]));
+                    MonsterFaceDown[side, slot], DefensePosition[side, slot])
+                {
+                    EquipCount = equipment.Count(e => ReferenceEquals(e.TargetCard, monster) && !e.LinkOnly &&
+                        ReferenceEquals(Spells[e.Owner, e.SourceZone], e.Card) && !SpellFaceDown[e.Owner, e.SourceZone]),
+                });
         return list;
     }
 
@@ -1373,7 +1381,16 @@ public sealed partial class Duel
     {
         if (!TryResolveCardTarget(command.Target, out _, out var monster))
             return new(CommandOutcome.Skipped, "The monster is no longer on the field.");
-        SetModifier(monster, new EndPhaseDestructionModifier(Turn));
+        SetModifier(monster, new EndPhaseDestructionModifier(Turn + command.TurnsLater));
+        return new(CommandOutcome.Applied);
+    }
+
+    // "Cannot attack on its following turn": the controller's next turn.
+    internal CommandResult BarAttackNextTurn(BarAttackNextTurnCommand command)
+    {
+        if (!TryResolveCardTarget(command.Target, out _, out var monster))
+            return new(CommandOutcome.Skipped, "The monster is no longer on the field.");
+        AddModifier(monster, new NoAttackOnTurnModifier(command.Target.Side == ActivePlayer ? Turn + 2 : Turn + 1));
         return new(CommandOutcome.Applied);
     }
 

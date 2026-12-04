@@ -18,7 +18,11 @@ public sealed record FieldMonster(int Side, int Slot, CardInfo Card, bool FaceDo
 /// A monster as a continuous stat effect sees it: identity and position only. Its ATK/DEF
 /// are what is being calculated, so they are not part of the view.
 /// </summary>
-public sealed record StatTarget(int Side, int Slot, CardInfo Card, bool FaceDown, bool InDefensePosition);
+public sealed record StatTarget(int Side, int Slot, CardInfo Card, bool FaceDown, bool InDefensePosition)
+{
+    /// <summary>Face-up Equip Cards currently linked to this monster.</summary>
+    public int EquipCount { get; init; }
+}
 
 /// <summary>An attack being declared: the attacker and its target (null for a direct attack).</summary>
 /// <summary>A card in a Spell/Trap Zone (Slot 0-4) or the Field Spell Zone (<see cref="IsFieldSpell"/>).</summary>

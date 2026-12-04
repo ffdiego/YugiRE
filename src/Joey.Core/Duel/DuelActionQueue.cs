@@ -484,6 +484,8 @@ public sealed partial class Duel
                     return ReturnMonsterControl(control, followups);
                 case ScheduleEndPhaseDestructionCommand scheduled:
                     return duel.ScheduleEndPhaseDestruction(scheduled);
+                case BarAttackNextTurnCommand barred:
+                    return duel.BarAttackNextTurn(barred);
                 case EndPhaseDestroyCommand endDestroy:
                     return EndPhaseDestroy(endDestroy, followups);
                 case EndPhaseTokenCommand endToken:

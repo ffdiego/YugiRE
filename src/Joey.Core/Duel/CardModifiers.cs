@@ -40,6 +40,9 @@ public sealed record ControlReturnModifier(int Controller, int RestoreSide, int 
 /// <summary>The monster is destroyed in the End Phase of <see cref="Turn"/>.</summary>
 public sealed record EndPhaseDestructionModifier(int Turn) : CardModifier;
 
+/// <summary>The monster cannot attack during this turn number (Electric Lizard).</summary>
+public sealed record NoAttackOnTurnModifier(int Turn) : CardModifier;
+
 /// <summary>The monster is destroyed when the Battle Phase of <see cref="Turn"/> ends.</summary>
 public sealed record BattlePhaseEndDestructionModifier(int Turn) : CardModifier;
 
@@ -63,7 +66,8 @@ public sealed partial class Duel
 
     private bool CannotAttack(Card card) =>
         Modifiers(card).OfType<CannotAttackModifier>().Any(modifier =>
-            modifier.Lifetime != ModifierLifetime.WhileSourceFaceUp || IsFaceUpOnField(modifier.From));
+            modifier.Lifetime != ModifierLifetime.WhileSourceFaceUp || IsFaceUpOnField(modifier.From)) ||
+        Modifiers(card).OfType<NoAttackOnTurnModifier>().Any(barred => barred.Turn == Turn);
 
     private NativeAiAttributeDelta StatDelta(Card card) =>
         Modifiers(card).OfType<StatModifier>().Aggregate(new NativeAiAttributeDelta(0, 0),
