@@ -567,6 +567,8 @@ public sealed partial class Duel
                     return duel.RollEffectDie(die);
                 case TossCoinCommand coin:
                     return duel.TossEffectCoin(coin);
+                case TossCoinsCommand coins:
+                    return duel.TossEffectCoins(coins);
                 case ActivateTemporaryStatCommand temporaryStat:
                     return ActivateTemporaryStat(temporaryStat, followups);
                 case ResolveTemporaryStatCommand temporaryStatResult:

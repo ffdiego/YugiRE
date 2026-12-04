@@ -102,6 +102,7 @@ public sealed partial class Duel
             // The card's own trigger first (e.g. Sangan), then the Trap response window.
             if (card is not null && CardRegistry.For(card.Id) is EffectMonster monster &&
                 e.Kind is DuelEventKind.MonsterSentToGraveyard or DuelEventKind.MonsterSummoned or DuelEventKind.MonsterChangedToDefense
+                    or DuelEventKind.MonsterChangedToAttack
                     or DuelEventKind.EquipmentAttached)
             {
                 var ctx = new Joey.Cards.EffectContext(CardEffects.Info(card), e.Side, CardZone.Field, e.ByBattle)
@@ -110,6 +111,7 @@ public sealed partial class Duel
                 {
                     DuelEventKind.MonsterSummoned => monster.OnSummoned(ctx, e),
                     DuelEventKind.MonsterChangedToDefense => monster.OnChangedToDefense(ctx),
+                    DuelEventKind.MonsterChangedToAttack => monster.OnChangedToAttack(ctx),
                     DuelEventKind.EquipmentAttached => monster.OnEquipped(ctx, e),
                     _ => monster.OnSentToGraveyard(ctx),
                 }).GetEnumerator();

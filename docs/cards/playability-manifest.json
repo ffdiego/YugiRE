@@ -5687,6 +5687,61 @@
       "limitations": [
         "Only discards count; other moves from the hand to the Graveyard (Chain Destruction) do not trigger them yet. Console-validated in the Lab on 2026-12-04; no native differential validation."
       ]
+    },
+    {
+      "id": "monster.barrel-dragon",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Once per turn ignition: pick 1 opposing monster, toss 3 coins (new step TossCoins, bank E1); 2 or more heads destroy it"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        742
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/BarrelDragon.cs"
+      ],
+      "limitations": [
+        "The CPU uses it whenever it can. Console-validated in the Lab on 2026-12-04; no native differential validation."
+      ]
+    },
+    {
+      "id": "monster.position-triggers",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Crass Clown returns 1 opposing monster to the hand when changed from face-up Defense to Attack (new hook OnChangedToAttack); Yado Karu may put any hand cards at the bottom of the Deck, in the order picked, when changed to Defense"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        94,
+        496
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/PositionTriggers.cs"
+      ],
+      "limitations": [
+        "A Flip Summon does not trigger Crass Clown (not established natively). The CPU never uses Yado Karu, as natively. Console-validated in the Lab on 2026-12-04; no native differential validation."
+      ]
+    },
+    {
+      "id": "trap.robbin-goblin",
+      "kind": "Trap",
+      "subtype": "Continuous",
+      "mechanics": [
+        "While face-up, each Battle Damage to the opponent discards 1 random card from their hand"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1045
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/RobbinGoblin.cs"
+      ],
+      "limitations": [
+        "Offered in each phase like other Continuous Traps; the CPU activates it in its own turn. Console-validated in the Lab on 2026-12-04; no native differential validation."
+      ]
     }
   ]
 }

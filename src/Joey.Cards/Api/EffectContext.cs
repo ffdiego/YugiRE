@@ -193,6 +193,9 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
 
     /// <summary>This card's owner calls a coin toss; see <see cref="CallCoinToss.CalledRight"/>.</summary>
     public CallCoinToss CallCoinToss() => new(Owner);
+
+    /// <summary>Toss coins without a call; see <see cref="TossCoins.Heads"/>.</summary>
+    public TossCoins TossCoins(int count) => new(Owner, count);
     public EffectStep ChangePosition(FieldMonster monster) => new ChangePosition(monster);
     public EffectStep TakeControlUntilEndOfTurn(FieldMonster monster) => new TakeControlUntilEndOfTurn(monster, Owner);
     public EffectStep GiveControl(FieldMonster monster, int side) => new GiveControl(monster, side);

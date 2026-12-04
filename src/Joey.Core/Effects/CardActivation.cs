@@ -27,6 +27,7 @@ internal sealed record CardsDrawnCommand(int Side, int Count) : DuelCommand(Side
 internal sealed record RollDieCommand(int Side, int Region, RollDie Step) : DuelCommand(Side);
 /// <summary>Heads is call 0 (the first button, dlg 0x12C).</summary>
 internal sealed record TossCoinCommand(int Side, int Region, int Call, CallCoinToss Step) : DuelCommand(Side);
+internal sealed record TossCoinsCommand(int Side, int Region, TossCoins Step) : DuelCommand(Side);
 internal sealed record ScheduleEndPhaseDestructionCommand(int Side, CardTarget Target) : DuelCommand(Side);
 internal sealed record EndPhaseDestroyCommand(int Side, CardTarget Target, int ExpectedTurn) : DuelCommand(Side);
 internal sealed record EndPhaseTokenCommand(int Side, CardTarget Source, int ExpectedTurn) : DuelCommand(Side);
@@ -332,6 +333,10 @@ public sealed partial class Duel
                         return new([new TossCoinCommand(coin.Side, CoinRegion(source),
                             called == EffectDecisionAnswer.Accept ? 0 : 1, coin)], Resume());
                     }, call));
+                case TossCoins coins:
+                    var coinsCommand = new TossCoinsCommand(coins.Side, CoinRegion(source), coins);
+                    if (commands.Count > 0) return new(commands, flushed => new([coinsCommand], Resume()));
+                    return new([coinsCommand], Resume());
                 case ChooseMonster choose:
                     var options = ChoiceOptions(choose);
                     if (options.Count == 0) { choose.Chosen = null; continue; }
@@ -546,6 +551,20 @@ public sealed partial class Duel
         command.Step.CalledRight = result == command.Call;
         CoinTossed?.Invoke(new(command.Side, command.Region, 1, result == 0 ? 1u : 0u, command.Call == 0 ? 1 : 0));
         return new(CommandOutcome.Applied, $"Coin {(result == 0 ? "heads" : "tails")}, called {(command.Call == 0 ? "heads" : "tails")}.");
+    }
+
+    // Native 005871A0: each coin is random(2); 0 counts as heads and a non-zero result sets the coin's bit
+    // (bank E1, highlight 0).
+    internal CommandResult TossEffectCoins(TossCoinsCommand command)
+    {
+        uint bits = 0;
+        int heads = 0;
+        for (int coin = 0; coin < command.Step.Count; coin++)
+            if (effectRandom.Next(2) == 0) heads++;
+            else bits |= 1u << coin;
+        command.Step.Heads = heads;
+        CoinTossed?.Invoke(new(command.Side, command.Region, command.Step.Count, bits, 0));
+        return new(CommandOutcome.Applied, $"{heads} of {command.Step.Count} coins heads.");
     }
 
     internal CommandResult RollEffectDie(RollDieCommand command)

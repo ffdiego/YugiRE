@@ -138,6 +138,18 @@ face-up; antes o Electric Snake tentava comprar com a escolha do Duo pendente.
 Validado no console do Lab; testes C# e `scripts/duel_smoke.sh` 60/60. A partir
 daqui a cobertura é medida só sobre as 771 cartas. Cobertura 646/771.
 
+### C02.16 — Barrel Dragon, Crass Clown, Yado Karu e Robbin' Goblin (04/12/2026)
+
+Quatro cartas Done. Barrel Dragon (742) escolhe o alvo na ativação e lança
+três moedas pelo passo novo `TossCoins` (banco E1 de 005871A0; duas caras
+destroem). Crass Clown (94) usa o gancho novo `OnChangedToAttack`, ligado ao
+evento `MonsterChangedToAttack` (mudança manual de defesa virada para cima
+para ataque), e devolve um monstro do oponente à mão. Yado Karu (496) pergunta
+e põe cartas da mão no fundo do Deck na ordem escolhida; a CPU nunca usa, como
+no nativo (00585B10). Robbin' Goblin (1045) descarta uma carta aleatória do
+oponente a cada dano de batalha (005842E0). Validado no console do Lab; testes
+C# e `scripts/duel_smoke.sh` 60/60. Cobertura 650/771.
+
 ## C03 — Monstros de efeito restantes (193 Effect)
 
 <a id="c03"></a>

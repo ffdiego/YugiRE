@@ -36,6 +36,9 @@ public enum DuelEventKind
     /// <summary>A card was sent to its owner's Graveyard (from the field, hand or Deck); <see cref="DuelEventView.Side"/>
     /// is its owner. Monsters leaving the field also raise <see cref="MonsterSentToGraveyard"/>. No response window.</summary>
     CardSentToGraveyard,
+
+    /// <summary>A face-up monster was changed from Defense to Attack Position.</summary>
+    MonsterChangedToAttack,
 }
 
 /// <summary>

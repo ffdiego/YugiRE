@@ -844,6 +844,7 @@ public sealed partial class Duel
         else
         {
             if (change.FaceUpAttackToDefense) RaiseMonsterEvent(DuelEventKind.MonsterChangedToDefense, owner, zone);
+            if (change.FaceUpDefenseToAttack) RaiseMonsterEvent(DuelEventKind.MonsterChangedToAttack, owner, zone);
             message = DefensePosition[owner, zone] ?
                 "Monster in face-up defense (demo)." : "Monster in attack position (demo).";
         }

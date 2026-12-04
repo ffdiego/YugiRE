@@ -229,6 +229,13 @@ public sealed record CallCoinToss(int Side) : EffectStep
     public bool CalledRight { get; internal set; }
 }
 
+/// <summary>Toss <paramref name="Count"/> coins with no call over the source's zone (native coin bank 0xE1 for 3,
+/// as Barrel Dragon 005871A0); <see cref="Heads"/> is how many landed heads.</summary>
+public sealed record TossCoins(int Side, int Count) : EffectStep
+{
+    public int Heads { get; internal set; }
+}
+
 /// <summary>
 /// Ask <paramref name="Side"/> whether to pay <paramref name="Amount"/> Life Points (pauses).
 /// Not offered when the payment would leave them at 0 or less; see <see cref="Accepted"/>.
