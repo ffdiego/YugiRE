@@ -46,6 +46,9 @@ public sealed record NoAttackOnTurnModifier(int Turn) : CardModifier;
 /// <summary>Counters gathered by the card on the field (Castle of Dark Illusions' Standby growth).</summary>
 public sealed record CounterModifier(int Count) : CardModifier;
 
+/// <summary>The ATK cut of the monster that attacked it this turn is already applied (Rocket Warrior).</summary>
+public sealed record AttackCutModifier(int Turn) : CardModifier;
+
 /// <summary>The monster is destroyed when the Battle Phase of <see cref="Turn"/> ends.</summary>
 public sealed record BattlePhaseEndDestructionModifier(int Turn) : CardModifier;
 

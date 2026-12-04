@@ -227,6 +227,18 @@ no Cemitério para o lado do Baby, se ele ainda estiver virado para cima no camp
 (nativo 0058F9F0/00582890). Validado no console do Lab; testes C# e
 `scripts/duel_smoke.sh` 60/60. Cobertura 672/771.
 
+### C02.24 — Kuriboh, Rocket Warrior e Exodia (04/12/2026)
+
+Três parciais/pendentes fechados. Kuriboh (57 e a reimpressão 1901) agora também
+é oferecido contra ataque direto, no mesmo ponto (antes do 043); recusado, o dano
+e os efeitos de dano seguem. Rocket Warrior (1231): o corte de 500 de ATK vira
+modificador até o fim do turno, aplicado no cálculo da batalha
+(`AttackCutModifier` evita contar duas vezes na prévia da CPU). Exodia the
+Forbidden One (20) entra no manifesto: a vitória já era regra do motor
+(`ExodiaRules`) e o replay exodia fecha em Match. Os 8 replays: 7 Match e
+relinquished Inconclusive em 987, como antes. Testes C# e
+`scripts/duel_smoke.sh` 60/60. Cobertura 676/771.
+
 ## C03 — Monstros de efeito restantes (193 Effect)
 
 <a id="c03"></a>

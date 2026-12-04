@@ -28,7 +28,27 @@ public sealed partial class Duel
     private void EnqueueDirectBattleDamage(Card source, int controller, int damage, IActionBatchSink queue)
     {
         if (damage <= 0 || BattleDamagePrevented(1 - controller)) return;
-        queue.EnqueueBatch([new DamageCommand(1 - controller, damage) { Battle = true, DirectAttack = true }, .. BattleEffectAfterDamage(source, controller, damage)]);
+        DuelCommand[] hit = [new DamageCommand(1 - controller, damage) { Battle = true, DirectAttack = true }, .. BattleEffectAfterDamage(source, controller, damage)];
+        int damaged = 1 - controller;
+        int guardIndex = GameOver ? -1 : hands[damaged].FindIndex(card => CardEffects.Behavior(card).CancelsBattleDamageFromHand);
+        if (guardIndex < 0)
+        {
+            queue.EnqueueBatch(hit);
+            return;
+        }
+        // Kuriboh against a direct attack: asked before the Life Points drop, as in a monster battle (exodia2 624-630);
+        // a cancelled hit also skips the effects that need the damage.
+        var guard = hands[damaged][guardIndex];
+        bool cancelled = false;
+        IEnumerable<Joey.Cards.EffectStep> Ask()
+        {
+            var confirm = new Joey.Cards.Confirm(damaged);
+            yield return confirm;
+            cancelled = confirm.Accepted;
+            if (cancelled && hands[damaged].FindIndex(card => ReferenceEquals(card, guard)) is >= 0 and int at)
+                yield return new Joey.Cards.Discard(new Joey.Cards.ZoneCard(damaged, Joey.Cards.CardZone.Hand, at, CardEffects.Info(guard)));
+        }
+        queue.ScheduleContinuation(_ => RunSteps(guard, Ask().GetEnumerator(), () => cancelled ? new([]) : new(hit)));
     }
 
     private sealed partial class PrimitiveActionExecutor

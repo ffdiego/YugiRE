@@ -2918,18 +2918,20 @@
       "kind": "Monster",
       "subtype": "Effect",
       "mechanics": [
-        "From the hand, the owner may discard it to take no battle damage from one targeted attack (CancelsBattleDamageFromHand; the window opens after the removal snapshot 03C)"
+        "From the hand, the owner may discard it to take no battle damage from one attack, targeted or direct (CancelsBattleDamageFromHand; asked after the removal snapshot 03C and before the Life Points drop)"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
-        57
+        57,
+        1901
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/Kuriboh.cs",
-        "src/Joey.Core/Commands/QueuedTargetedAttack.cs"
+        "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
+        "src/Joey.Core/Commands/QueuedBattleDamageEffects.cs"
       ],
       "limitations": [
-        "Not offered against a direct attack or non-battle damage. Lab script on 2026-12-03; exodia2 replay 624-630."
+        "Not offered against non-battle damage (the text is about battle damage). The direct-attack case has no native capture. Lab script on 2026-12-03 and 2026-12-04; exodia2 replay 624-630."
       ]
     },
     {
@@ -2955,9 +2957,9 @@
       "kind": "Monster",
       "subtype": "Effect",
       "mechanics": [
-        "The attacked monster loses 500 ATK in that battle; its controller takes no battle damage from battles it is in"
+        "The monster it attacks loses 500 ATK until the end of the turn (applied when the battle is calculated); its controller takes no battle damage from battles it is in"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         1231
       ],
@@ -2966,7 +2968,7 @@
         "src/Joey.Core/Commands/QueuedTargetedAttack.cs"
       ],
       "limitations": [
-        "The 500 ATK cut lasts only for that battle, not until the end of the turn. Lab script on 2026-12-03; exodia replay 406-414."
+        "Lab script on 2026-12-03 and 2026-12-04 (Summoned Skull stays at 2000 after the battle); exodia replay 406-414."
       ]
     },
     {
@@ -6070,6 +6072,25 @@
       ],
       "limitations": [
         "Native 0058F9F0 / 00582890. Needs Red-Moon Baby face-up on the field when the Battle Phase ends. Console-validated in the Lab on 2026-12-04."
+      ]
+    },
+    {
+      "id": "monster.exodia-the-forbidden-one",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Holding Exodia the Forbidden One with the four Forbidden One limbs wins the duel (ExodiaRules, checked after every hand change; both hands complete at once is a draw)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        20
+      ],
+      "evidence": [
+        "src/Joey.Core/Rules/ExodiaRules.cs",
+        "src/Joey.Core/Duel/Duel.cs"
+      ],
+      "limitations": [
+        "Verified only through the exodia replay (Match 1062/1062, victory 005 then 004); the native presentation object 00453B60/00454010 is not reconstructed as a callback."
       ]
     }
   ]

@@ -238,7 +238,9 @@ public sealed partial class Duel
         var attacker = Monsters[attackerSide, source]!;
         var defender = Monsters[defenderSide, target]!;
         var defenderStats = EquipmentStats(defenderSide, target, BattleStatBonus(defender, attacker, attacking: false));
-        if (CardEffects.Behavior(attacker).AttackedMonsterAttackReduction is > 0 and int cut && !FlipEffectsNegated)
+        // Before the battle is calculated (previews, the CPU) the cut is counted here; once applied it is a modifier.
+        if (CardEffects.Behavior(attacker).AttackedMonsterAttackReduction is > 0 and int cut && !FlipEffectsNegated &&
+            Modifier<AttackCutModifier>(defender)?.Turn != Turn)
             defenderStats = defenderStats with { Attack = Math.Max(0, defenderStats.Attack - cut) };
         return (EquipmentStats(attackerSide, source, BattleStatBonus(attacker, defender, attacking: true)), defenderStats);
     }
@@ -258,6 +260,13 @@ public sealed partial class Duel
     {
         MarkBattlePhaseEndDestruction(a.Card, b.Card);
         MarkBattlePhaseEndDestruction(b.Card, a.Card);
+        // Rocket Warrior: the monster it attacks keeps the ATK cut until the end of the turn.
+        if (CardEffects.Behavior(a.Card).AttackedMonsterAttackReduction is > 0 and int cut && !FlipEffectsNegated &&
+            Modifier<AttackCutModifier>(b.Card)?.Turn != Turn)
+        {
+            AddStat(b.Card, -cut, 0, untilEndOfTurn: true);
+            SetModifier(b.Card, new AttackCutModifier(Turn));
+        }
         var (attacker, defender) = TargetedBattleStats(a.Target.Side, a.Slot, b.Slot);
         int delta = attacker.Attack - (DefensePosition[b.Target.Side, b.Slot] ? defender.Defense : defender.Attack);
         return (new(CaptureBattleActor(a.Target, a.Slot, a.Card, attacker),
