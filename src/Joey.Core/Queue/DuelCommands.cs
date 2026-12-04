@@ -233,6 +233,9 @@ internal sealed record PrepareNormalPlacementCommand(int Side, CardTarget Source
 
     /// <summary>For <see cref="Special"/>: face-up Defense Position instead of Attack (native dlg 0xF7).</summary>
     public bool Defense { get; init; }
+
+    /// <summary>Tributes beyond the second (Gate Guardian offers three).</summary>
+    public IReadOnlyList<CardTarget> MoreTributes { get; init; } = [];
 }
 internal sealed record TributeCommand(int Side, CardTarget Target) : DuelCommand(Side), ICardRemovalCommand
 {
@@ -532,6 +535,7 @@ internal static class DuelCommandValidation
                 Target(prepare.Source, prepare.Side, DuelZone.Hand);
                 if (prepare.FirstTribute is { } first) Target(first, prepare.Side, DuelZone.Monster);
                 if (prepare.SecondTribute is { } second) Target(second, prepare.Side, DuelZone.Monster);
+                foreach (var more in prepare.MoreTributes) Target(more, prepare.Side, DuelZone.Monster);
                 break;
             case TributeCommand tribute:
                 Target(tribute.Target, tribute.Side, DuelZone.Hand, DuelZone.Monster);

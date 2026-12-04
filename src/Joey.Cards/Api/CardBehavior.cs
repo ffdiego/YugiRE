@@ -151,6 +151,10 @@ public class MonsterCard : CardBehavior
     /// <summary>A Normal or Flip Summon places it in face-up Defense Position (Total Defense Shogun).</summary>
     public virtual bool SummonedInDefense => false;
 
+    /// <summary>It is Special Summoned from the hand by offering these own monsters as Tributes, one of each
+    /// (Gate Guardian); the summon goes through the Tribute choice of a Normal Summon without using it.</summary>
+    public virtual IReadOnlyList<ushort> SpecialSummonTributes => [];
+
     /// <summary>At the end of a Battle Phase in which this monster destroyed <paramref name="victim"/> in battle, while
     /// this monster is still face-up on the field and the victim is in its owner's Graveyard (Red-Moon Baby).</summary>
     public virtual IEnumerable<EffectStep> OnBattleVictimAtBattlePhaseEnd(EffectContext ctx, ZoneCard victim) => [];

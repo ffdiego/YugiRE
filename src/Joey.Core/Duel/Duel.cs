@@ -374,6 +374,7 @@ public sealed partial class Duel
 
     /// <summary>The Tributes <paramref name="side"/> must offer for this card now: a card may waive them (The Fiend Megacyber).</summary>
     internal int NormalTributesFor(int side, Card card) =>
+        NamedTributes(card) is { } named ? named.Count :
         NormalTributes(card) > 0 && card.IsMonster && CardRegistry.For(card.Id) is MonsterCard monster &&
         monster.SummonsWithoutTribute(ActivationContext(card, side)) ? 0 : NormalTributes(card);
     private bool CanAttemptNormalSummon(int index, bool forSet = false) => !ActionsBlocked && Phase == DuelPhase.Main &&
@@ -388,7 +389,44 @@ public sealed partial class Duel
 
     internal bool HandSpecialSummonAllowed(int side, Card card) =>
         CardEffects.Behavior(card).SummonedFromHandOnlyWith is { } needed && !SummonsLocked(side) &&
-        Enumerable.Range(0, 5).Any(zone => Spells[side, zone] is { } spell && !SpellFaceDown[side, zone] && spell.Name == needed);
+        Enumerable.Range(0, 5).Any(zone => Spells[side, zone] is { } spell && !SpellFaceDown[side, zone] && spell.Name == needed) ||
+        NamedTributes(card) is not null && !SummonsLocked(side) && NamedTributeZones(side, card) is not null;
+
+    /// <summary>The Tributes this hand monster needs now (its named Tributes, a waived Tribute, or by Level).</summary>
+    public int SummonTributesFor(int index) =>
+        index >= 0 && index < Hand.Count ? NormalTributesFor(ActivePlayer, Hand[index]) : 0;
+
+    private static IReadOnlyList<ushort>? NamedTributes(Card card) =>
+        CardEffects.Behavior(card) is MonsterCard { SpecialSummonTributes: { Count: > 0 } names } ? names : null;
+
+    /// <summary>For a monster Special Summoned by offering named monsters (Gate Guardian): one own zone holding each
+    /// of them that can be Tributed, or null when one is missing.</summary>
+    public int[]? NamedTributeZones(int side, Card card)
+    {
+        if (NamedTributes(card) is not { } names) return null;
+        var zones = new List<int>();
+        foreach (ushort name in names)
+        {
+            int zone = Enumerable.Range(0, 5).FirstOrDefault(z => !zones.Contains(z) && Monsters[side, z]?.Id == name &&
+                CanTributeForSummon(side, z), -1);
+            if (zone < 0) return null;
+            zones.Add(zone);
+        }
+        return [.. zones];
+    }
+
+    // The chosen Tributes are exactly the named monsters (any order); always true for other monsters.
+    internal bool NamedTributesMatch(Card card, IEnumerable<CardTarget> tributes)
+    {
+        if (NamedTributes(card) is not { } names) return true;
+        var ids = new List<ushort>();
+        foreach (var target in tributes)
+        {
+            if (!TryResolveCardTarget(target, out _, out var tribute)) return false;
+            ids.Add(tribute.Id);
+        }
+        return ids.Order().SequenceEqual(names.Order());
+    }
 
     private int AvailableNormalTributes() =>
         Enumerable.Range(0, 5).Count(z => CanTributeForSummon(ActivePlayer, z));

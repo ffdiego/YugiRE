@@ -297,7 +297,7 @@ static partial class Game
         {
             if (action == NativeCursorAction.SpecialSummonAttack && TryStartBanishSummon(index)) return;
             if (!(action == NativeCursorAction.Set ? duel.CanSetFromHand(index) : duel.CanSummonFromHand(index))) return;
-            int needed = Duel.NormalTributes(card);
+            int needed = duel.SummonTributesFor(index);
             if (needed > 0)
             {
                 tributeZones.Clear(); choosingTributes = true;
@@ -614,7 +614,7 @@ static partial class Game
                     else if (choosingTributes && own && monster != null)
                     {
                         if (!tributeZones.Remove(zone)) tributeZones.Add(zone);
-                        int needed = Duel.NormalTributes(ViewHand[hand]);
+                        int needed = duel.SummonTributesFor(hand);
                         if (tributeZones.Count != needed || !CommitHumanSummon(hand))
                             message = $"Choose {needed - tributeZones.Count} more tribute(s).";
                     }

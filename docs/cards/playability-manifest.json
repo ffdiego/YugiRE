@@ -6092,6 +6092,45 @@
       "limitations": [
         "Verified only through the exodia replay (Match 1062/1062, victory 005 then 004); the native presentation object 00453B60/00454010 is not reconstructed as a callback."
       ]
+    },
+    {
+      "id": "monster.gate-guardian",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Special Summoned from the hand by offering Sanga of the Thunder, Kazejin and Suijin from its controller's field (MonsterCard.SpecialSummonTributes; the Tribute choice of a Normal Summon without using it, up to three Tributes, then the position window)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        373
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/NamedTributeSummons.cs",
+        "src/Joey.Core/Duel/Duel.cs",
+        "src/Joey.Core/Duel/DuelActionQueue.cs"
+      ],
+      "limitations": [
+        "No native callback is catalogued (the summon procedure is in the engine); the player picks the three Tributes on the field like Tribute Summon. Console-validated in the Lab on 2026-12-04 (a wrong set is refused)."
+      ]
+    },
+    {
+      "id": "monster.valkyrion-the-magna-warrior",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Special Summoned by offering Alpha, Beta and Gamma the Magnet Warrior from the field; once on the field it may Tribute itself to Special Summon the three from the Graveyard (with three free zones), in the native order"
+      ],
+      "status": "Partial",
+      "resourceIds": [
+        845
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/NamedTributeSummons.cs",
+        "docs/evidence/card-callback-catalog.csv"
+      ],
+      "limitations": [
+        "Native 005877E0 / 00580100 for the second effect. Tributes from the hand are not offered yet (the Tribute choice only picks field monsters). Console-validated in the Lab on 2026-12-04."
+      ]
     }
   ]
 }

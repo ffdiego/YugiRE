@@ -209,8 +209,10 @@ public sealed partial class Duel
                 !TryCaptureCardTarget(side, DuelZone.Monster, slot, out var target)) return false;
             targets.Add(target);
         }
+        if (!NamedTributesMatch(Hand[index], targets)) return false;
         queue.Enqueue(new PrepareNormalPlacementCommand(side, source, zone, faceDown,
-            targets.Count > 0 ? targets[0] : null, targets.Count > 1 ? targets[1] : null) { Special = special, Defense = defense }, origin);
+            targets.Count > 0 ? targets[0] : null, targets.Count > 1 ? targets[1] : null)
+        { Special = special, Defense = defense, MoreTributes = targets.Skip(2).ToArray() }, origin);
         message = "Normal placement admitted.";
         return true;
     }
@@ -1178,7 +1180,7 @@ public sealed partial class Duel
 
         private static CardTarget[] Tributes(PrepareNormalPlacementCommand command) =>
             new CardTarget?[] { command.FirstTribute, command.SecondTribute }
-                .OfType<CardTarget>().ToArray();
+                .OfType<CardTarget>().Concat(command.MoreTributes).ToArray();
 
         private bool CanPlaceSpecial(PrepareNormalPlacementCommand prepare, Card card) =>
             duel.ActivePlayer == prepare.Side && duel.Phase == DuelPhase.Main && !prepare.FaceDown &&
@@ -1203,7 +1205,7 @@ public sealed partial class Duel
             var targets = Tributes(prepare);
             if (!(prepare.Special ? CanPlaceSpecial(prepare, card) : CanPlace(prepare.Side, card, prepare.FaceDown)) ||
                 targets.Length != duel.NormalTributesFor(prepare.Side, card) ||
-                targets.Distinct().Count() != targets.Length)
+                targets.Distinct().Count() != targets.Length || !duel.NamedTributesMatch(card, targets))
                 return new(CommandOutcome.Rejected, "Illegal normal placement or tribute count.");
             var slots = new List<int>();
             var plans = new Dictionary<CardTarget, DuelCommand[]>();

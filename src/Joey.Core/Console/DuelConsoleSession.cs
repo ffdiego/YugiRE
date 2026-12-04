@@ -298,7 +298,7 @@ public sealed partial class DuelConsoleSession
             }
             else
             {
-                if (words.Length is < 3 or > 5 || !Slot(words[2], out int slot))
+                if (words.Length is < 3 or > 6 || !Slot(words[2], out int slot))
                     return new(false, "Expected summon|set INDEX SLOT [tribute slots].");
                 var tributes = new List<int>();
                 foreach (string token in words.Skip(3))

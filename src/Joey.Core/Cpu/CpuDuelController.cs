@@ -302,17 +302,18 @@ public sealed class CpuDuelController
                 }
             }
             int summonIndex = Enumerable.Range(0, duel.Hand.Count).Where(duel.CanSummonFromHand)
-                .Where(i => Duel.NormalTributes(duel.Hand[i]) == 0 ||
-                    duel.Hand[i].Attack > Enumerable.Range(0, 5).Where(z => duel.CanTributeForSummon(Player, z))
-                        .OrderBy(z => duel.AttackValue(Player, z)).Take(Duel.NormalTributes(duel.Hand[i]))
+                .Where(i => duel.SummonTributesFor(i) == 0 ||
+                    duel.Hand[i].Attack > (duel.NamedTributeZones(Player, duel.Hand[i]) ??
+                        Enumerable.Range(0, 5).Where(z => duel.CanTributeForSummon(Player, z))
+                        .OrderBy(z => duel.AttackValue(Player, z)).Take(duel.SummonTributesFor(i)))
                         .Sum(z => duel.AttackValue(Player, z)))
                 .OrderByDescending(i => Math.Max(duel.Hand[i].Attack, duel.Hand[i].Defense) +
                     (FlipUseful(duel, duel.Hand[i]) ? 1400 : 0)).ThenBy(i => i).FirstOrDefault(-1);
             if (summonIndex >= 0)
             {
                 var card = duel.Hand[summonIndex];
-                int[] tributes = Enumerable.Range(0, 5).Where(z => duel.CanTributeForSummon(Player, z))
-                    .OrderBy(z => duel.AttackValue(Player, z)).ThenBy(z => z).Take(Duel.NormalTributes(card)).ToArray();
+                int[] tributes = duel.NamedTributeZones(Player, card) ?? Enumerable.Range(0, 5).Where(z => duel.CanTributeForSummon(Player, z))
+                    .OrderBy(z => duel.AttackValue(Player, z)).ThenBy(z => z).Take(duel.SummonTributesFor(summonIndex)).ToArray();
                 // A Toon goes to face-up Defense on the same weak-attacker test (native 005AE270 is not ported).
                 bool set = duel.SummonsAsSpecial(summonIndex)
                     ? PrefersDefense(duel, Player, card)

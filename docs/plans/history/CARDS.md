@@ -239,6 +239,19 @@ Forbidden One (20) entra no manifesto: a vitória já era regra do motor
 relinquished Inconclusive em 987, como antes. Testes C# e
 `scripts/duel_smoke.sh` 60/60. Cobertura 676/771.
 
+### C02.25 — Gate Guardian e Valkyrion (04/12/2026)
+
+Invocação especial por tributos nomeados: `MonsterCard.SpecialSummonTributes`
+lista os monstros exigidos; a invocação usa o caminho dos Toons (escolha de
+tributos sem gastar a Normal Summon, depois a janela de posição).
+`PrepareNormalPlacementCommand.MoreTributes` admite o terceiro tributo; App e CPU
+perguntam ao `Duel.SummonTributesFor` (antes usavam só o nível, o que também
+ignorava The Fiend Megacyber); a CPU usa `NamedTributeZones`. Gate Guardian
+(373) Done. Valkyrion (845) Partial: o segundo efeito (tributar-se e trazer
+Alpha, Beta e Gamma do Cemitério, nativo 005877E0) está feito, mas tributos da
+mão ainda não. Console aceita três tributos. Replays sem mudança (7 Match,
+relinquished 987); testes C# e `scripts/duel_smoke.sh` 60/60. Cobertura 677/771.
+
 ## C03 — Monstros de efeito restantes (193 Effect)
 
 <a id="c03"></a>
