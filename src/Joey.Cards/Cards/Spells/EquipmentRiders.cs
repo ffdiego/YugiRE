@@ -41,7 +41,7 @@ public sealed class HornOfTheUnicorn : EquipGraveyardRider
 }
 
 // "... When this card is sent to the Graveyard, place it on top of your Deck."
-// Only from the field (a discarded copy stays in the Graveyard: conservative reading).
+// Only from the field; whether a discarded copy returns too is open: docs/evidence-requests/sword-of-deep-seated-discard.md.
 [CardId(1042)]
 public sealed class SwordOfDeepSeated : EquipGraveyardRider
 {
@@ -71,7 +71,7 @@ public abstract class PaidReturnToDeck : EquipGraveyardRider
 
 // "A monster equipped with this card increases its ATK by 1000 points. When this card is sent from the field to
 // the Graveyard, you can offer 1 monster from the field as a Tribute to place it on top of your Deck."
-// The Tribute is one of your own monsters. The CPU keeps its monsters.
+// The Tribute is one of your own monsters (only Soul Exchange tributes the opponent's). The CPU keeps its monsters.
 [CardId(303)]
 public sealed class AxeOfDespair : EquipGraveyardRider
 {

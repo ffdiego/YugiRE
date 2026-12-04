@@ -2638,7 +2638,7 @@
         "src/Joey.Cards/Cards/Spells/EquipmentRiders.cs"
       ],
       "limitations": [
-        "Tribute limited to the controller's own monsters (conservative reading of '1 monster from the field'). Console-validated in the Lab on 2026-12-04; no native differential validation."
+        "Tribute among the controller's own monsters, the rule outside Soul Exchange. Console-validated in the Lab on 2026-12-04; no native differential validation."
       ]
     },
     {
@@ -2758,7 +2758,7 @@
         "src/Joey.Cards/Cards/Spells/EquipmentRiders.cs"
       ],
       "limitations": [
-        "Only a departure from the field triggers it; a copy discarded from the hand stays in the Graveyard. Console-validated in the Lab on 2026-12-04; no native differential validation."
+        "Only a departure from the field triggers it; whether a discarded copy also returns is open (docs/evidence-requests/sword-of-deep-seated-discard.md). Console-validated in the Lab on 2026-12-04; no native differential validation."
       ]
     },
     {

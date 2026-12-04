@@ -10,3 +10,4 @@ O mantenedor joga o cenário no jogo original, grava o `.ydr` e o `ydr-replay` (
 | --- | --- |
 | [Morphing Jar #2: embaralhamento e ordem](morphing-jar-2-shuffle.md) | replay `relinquished` (A11, para em #987) |
 | [Negação e recuperação: Gust, Driving Snow, Armored Glass, Mystic Probe, Metal Detector, World Suppression](negation-and-recovery-traps.md) | janelas de resposta a destruição/ativação de S/T |
+| [Sword of Deep-Seated: volta ao Deck também em descarte?](sword-of-deep-seated-discard.md) | leitura de C04.7 (hoje só saindo do campo) |

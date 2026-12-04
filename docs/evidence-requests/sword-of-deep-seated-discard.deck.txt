@@ -1,0 +1,40 @@
+# Sword of Deep-Seated deck: 3 copies on top so the opening hand holds them; then distinct monsters to read the Deck order
+[main]
+3 Sword of Deep-Seated
+#77   # Axe Raider
+#3   # Baby Dragon
+#14   # Flame Swordsman
+#22   # The Wicked Worm Beast
+#63   # Tiger Axe
+#99   # Battle Warrior
+#130   # Octoberser
+#165   # Mysterious Puppeteer
+#174   # Ancient Brain
+#255   # Dimensional Warrior
+#274   # Ground Attacker Bugroth
+#291   # Psychic Kappa
+#368   # Wall Shadow
+#386   # Mystic Lamp
+#395   # Ocubeam
+#402   # Leogun
+#461   # The Immortal of Thunder
+#477   # Insect Soldiers of the Sky
+#497   # Morinphen
+#514   # The Statue of Easter Island
+#515   # Muka Muka
+#519   # Turtle Bird
+#528   # Flame Cerebrus
+#531   # Gemini Elf
+#536   # Mega Thunderball
+#539   # Skelengel
+#545   # Wow Warrior
+#579   # Patrol Robo
+#24   # Horn Imp
+#57   # Kuriboh
+#9   # Blackland Fire Dragon
+#406   # Machine King
+#385   # Harpie's Pet Dragon
+#457   # Kaminari Attack
+#362   # Fairy's Gift
+#216   # B. Skull Dragon
+#68   # Thousand Dragon

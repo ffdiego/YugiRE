@@ -371,8 +371,10 @@ Malevolent Nuzzler (320) perguntam se pagam 500 LP para voltar ao topo
 próprio como Tributo para voltar ao topo (CPU recusa). `HasPendingRider`
 removido, então a CPU volta a equipá-los. Validado no console do Lab
 (destruir o monstro equipado: dano, PutInDeck, decisão aceita com custo e
-Tributo). Limitações: Tributo só entre monstros do controlador; Sword não
-reage a descarte da mão. Sem comparação nativa. Cobertura 621/771.
+Tributo). Tributo só entre monstros do controlador (regra, exceto Soul Exchange;
+confirmado pelo mantenedor). Sword não reage a descarte da mão: pedido de
+evidência `docs/evidence-requests/sword-of-deep-seated-discard.md` para a
+passada com replays. Sem comparação nativa. Cobertura 621/771.
 
 ## C05 — Curas/danos adicionais em tabelas de efeitos
 
