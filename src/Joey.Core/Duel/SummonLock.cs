@@ -86,6 +86,24 @@ public sealed partial class Duel
         return new(CommandOutcome.Applied);
     }
 
+    // Makiu: the rest of the turn plays as Main Phase 2 (the Battle Phase is no longer reachable).
+    private CommandResult SkipBattlePhase(SkipBattlePhaseCommand command)
+    {
+        if (command.Side != ActivePlayer || Phase != DuelPhase.Main || battlePhaseEndedThisTurn)
+            return new(CommandOutcome.Skipped, "Not in the side's Main Phase 1.");
+        battlePhaseEndedThisTurn = true;
+        return new(CommandOutcome.Applied);
+    }
+
+    private CommandResult AdvanceEquipStandby(AdvanceEquipStandbyCommand command)
+    {
+        if (!TryResolveCardTarget(command.Equip, out _, out var card) ||
+            equipment.FirstOrDefault(link => ReferenceEquals(link.Card, card)) is not { } link)
+            return new(CommandOutcome.Skipped, "The Equip Card is no longer linked.");
+        link.StandbyPhases++;
+        return new(CommandOutcome.Applied);
+    }
+
     private CommandResult LockSummons(LockSummonsCommand command)
     {
         summonLockTurn[command.Side] = Turn;

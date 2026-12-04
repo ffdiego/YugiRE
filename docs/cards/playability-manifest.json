@@ -5519,6 +5519,99 @@
       "limitations": [
         "Manifest entry added on 2026-12-04 for a class already in place (human capture of the Yes/No and 1000 LP in docs/research/p002-revival-jam-human-yes-no-2026-11-20.md; chainlink and jam replays). No native timing comparison."
       ]
+    },
+    {
+      "id": "spell.makiu",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "mechanics": [
+        "Select your face-up Summoned Skull or Thunder-Type monster on activation; destroys the opponent's face-up monsters whose DEF is at most its ATK; skips the Battle Phase of the turn (new step SkipBattlePhase)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1248
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/Makiu.cs",
+        "src/Joey.Core/Duel/SummonLock.cs"
+      ],
+      "limitations": [
+        "Native 0057B860/0058E850/00582210 read statically: own face-up monster, DEF <= ATK (the text says lower than), Main Phase 1 only. The skipped Battle Phase is modelled as entering Main Phase 2. Console-validated in the Lab on 2026-12-04; no native differential validation."
+      ]
+    },
+    {
+      "id": "spell.dark-piercing-light",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "mechanics": [
+        "Turns every face-down opponent monster face-up in place; FLIP effects activate (as Swords of Revealing Light)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        349
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/DarkPiercingLight.cs"
+      ],
+      "limitations": [
+        "Console-validated in the Lab on 2026-12-04; no native differential validation."
+      ]
+    },
+    {
+      "id": "trap.acid-trap-hole",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "Targets 1 face-down Defense Position monster on either side, flips it face-up without its FLIP effect, then destroys it with DEF <= 2000 or turns it face-down again"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        684
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/AcidTrapHole.cs"
+      ],
+      "limitations": [
+        "Native 0057AD50/005868A0 read statically. The DEF compared is the printed one (read while face-down); the native special case for resource IDs 461 and 1116 is not modelled. Console-validated in the Lab on 2026-12-04; no native differential validation."
+      ]
+    },
+    {
+      "id": "monster.mushroom-man-2",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Its controller loses 300 LP in each of their Standby Phases; at its controller's End Phase they may pay 500 LP to give it to the opponent"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        552
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/MushroomMan2.cs"
+      ],
+      "limitations": [
+        "The CPU always pays when it can. Console-validated in the Lab on 2026-12-04; no native differential validation."
+      ]
+    },
+    {
+      "id": "spell.standby-decay-equips",
+      "kind": "Spell",
+      "subtype": "Equip",
+      "mechanics": [
+        "Equip bonus that changes by AttackPerStandby at each Standby Phase of the equipped monster's controller; the count lives on the equip link (step AdvanceEquipStandby) and ends with it: Germ Infection (-300, not Machine), Stim-Pack (+700, then -200)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1046,
+        1060
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/EquipmentRiders.cs",
+        "src/Joey.Cards/Data/EquipmentEffects.cs"
+      ],
+      "limitations": [
+        "The count advances only while the monster is face-up. Console-validated in the Lab on 2026-12-04; no native differential validation."
+      ]
     }
   ]
 }

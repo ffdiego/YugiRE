@@ -105,6 +105,9 @@ public sealed partial class Duel
     {
         /// <summary>A card-class link (Premature Burial, Call of the Haunted): no stat change of its own.</summary>
         public bool LinkOnly { get; init; }
+
+        /// <summary>Standby Phases of the equipped monster counted by the card (Germ Infection, Stim-Pack).</summary>
+        public int StandbyPhases { get; set; }
     }
     private readonly List<Equipment> equipment = [];
     public IReadOnlyList<Equipment> EquipmentCards => equipment.AsReadOnly();
@@ -728,7 +731,7 @@ public sealed partial class Duel
             }
             if (Joey.Cards.EquipmentEffects.For(e.Card.Id) is { } definition)
             {
-                sum = new(sum.Attack + definition.Attack, sum.Defense + definition.Defense);
+                sum = new(sum.Attack + definition.Attack + definition.AttackPerStandby * e.StandbyPhases, sum.Defense + definition.Defense);
                 continue;
             }
             if (e.Card.Id == EquipmentRules.FairyMeteorCrush) continue;

@@ -101,6 +101,26 @@ uma armadilha com escolha de alvo na janela após a compra do oponente faz o
 console rejeitar o `BeginStandbyPhaseCommand` (também com Deal of Phantom,
 pré-existente; não investigado). Cobertura 635/771.
 
+### C02.14 — Makiu, Acid Trap Hole e equipamentos que decaem (04/12/2026)
+
+Seis cartas Done pela API de cartas, com dois passos novos. Makiu (1248)
+escolhe na ativação um Summoned Skull ou Trovão próprio virado para cima e
+destrói os monstros virados para cima do oponente com DEF ≤ ATK dele (leitura
+estática de 0057B860/0058E850/00582210: só Main Phase 1); o passo
+`SkipBattlePhase` faz o resto do turno valer como Main Phase 2. Acid Trap Hole
+(684) vira 1 monstro em defesa face para baixo de qualquer lado sem ativar o
+FLIP e o destrói com DEF ≤ 2000 ou o devolve face para baixo (0057AD50/005868A0;
+DEF impressa; o caso especial dos IDs 461/1116 fica de fora). Dark-Piercing
+Light (349) revela os monstros face para baixo do oponente com o FLIP, como
+Swords of Revealing Light. Mushroom Man #2 (552) cobra 300 LP no Standby de
+quem o controla e, no End Phase do controlador, oferece passá-lo ao oponente
+por 500 LP. Germ Infection (1046) e Stim-Pack (1060) ganham
+`EquipmentEffect.AttackPerStandby`: o passo `AdvanceEquipStandby` conta os
+Standby do controlador do monstro na própria ligação do equipamento, então o
+efeito some quando o equipamento sai. O `state` do console passou a mostrar
+ATK/DEF dos monstros. Validado no console do Lab; testes C# e
+`scripts/duel_smoke.sh` 60/60. Cobertura 641/771.
+
 ## C03 — Monstros de efeito restantes (193 Effect)
 
 <a id="c03"></a>

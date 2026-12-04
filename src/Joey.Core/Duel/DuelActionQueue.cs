@@ -639,6 +639,10 @@ public sealed partial class Duel
                     return duel.LockSpellTraps(lockSpellTraps);
                 case LockSummonsCommand lockSummons:
                     return duel.LockSummons(lockSummons);
+                case SkipBattlePhaseCommand skipBattle:
+                    return duel.SkipBattlePhase(skipBattle);
+                case AdvanceEquipStandbyCommand advanceEquip:
+                    return duel.AdvanceEquipStandby(advanceEquip);
                 case TokenSummonCommand tokenSummon:
                     return duel.SummonToken(tokenSummon);
                 case SkipNextStandbyPhaseCommand skipStandby:

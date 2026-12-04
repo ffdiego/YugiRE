@@ -195,6 +195,12 @@ public sealed record LockSummonsThisTurn(int Side) : EffectStep;
 public sealed record LockSpellTrapsUntilNextDrawPhase(int Side) : EffectStep;
 /// <summary>A player skips the Standby Phase of their next turn (no Standby effects resolve).</summary>
 public sealed record SkipNextStandbyPhase(int Side) : EffectStep;
+/// <summary><paramref name="Side"/> skips the Battle Phase of the current turn (Makiu): when it is that
+/// side's Main Phase 1, the Battle Phase can no longer be entered.</summary>
+public sealed record SkipBattlePhase(int Side) : EffectStep;
+/// <summary>One more Standby Phase has passed for the monster this Equip Card is linked to; the card's
+/// <c>AttackPerStandby</c> (EquipmentEffects) applies once more. The count lives on the link, so it ends with it.</summary>
+public sealed record AdvanceEquipStandby(FieldSpellTrap Equip) : EffectStep;
 
 /// <summary>
 /// Roll one six-sided die over the source's zone (the native dice bank). The die lands

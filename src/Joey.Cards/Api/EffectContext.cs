@@ -183,6 +183,8 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     /// <summary>The owner may Special Summon now (no summon lock applies to them).</summary>
     public bool CanSpecialSummon => !Board.SummonsLocked[Owner];
     public EffectStep SkipNextStandbyPhase(int side) => new SkipNextStandbyPhase(side);
+    public EffectStep SkipBattlePhase() => new SkipBattlePhase(Owner);
+    public EffectStep AdvanceEquipStandby(FieldSpellTrap equip) => new AdvanceEquipStandby(equip);
     public RollDie RollDie() => new(Owner);
 
     /// <summary>This card's owner calls a coin toss; see <see cref="CallCoinToss.CalledRight"/>.</summary>

@@ -113,3 +113,23 @@ public sealed class ParalyzingPotion : CardBehavior
     public override bool PreventsAttack(EffectContext ctx, FieldMonster attacker) =>
         ctx.LinkedMonster is { } equipped && equipped.Side == attacker.Side && equipped.Slot == attacker.Slot;
 }
+
+// "... decreased by N points at each of its Standby Phases": the equipped monster's controller's Standby Phases.
+// The amount is the EquipmentEffects AttackPerStandby; the count is kept on the link and ends with it.
+public abstract class StandbyDecayEquip : CardBehavior
+{
+    public override IEnumerable<EffectStep> OnStandbyPhase(EffectContext ctx)
+    {
+        if (ctx.SelfSpellTrap is { } self && ctx.LinkedMonster is { FaceDown: false } monster &&
+            ctx.Board.ActivePlayer == monster.Side)
+            yield return ctx.AdvanceEquipStandby(self);
+    }
+}
+
+// "The ATK of a non Machine-Type monster equipped with this card is decreased by 300 points at each of its
+// Standby Phases." Machines are excluded by the EquipmentEffects entry (ExcludedType 7).
+[CardId(1046)] public sealed class GermInfection : StandbyDecayEquip;
+
+// "A monster equipped with this card increases its ATK by 700 points. Its ATK is then decreased by 200 points
+// at each of its Standby Phases."
+[CardId(1060)] public sealed class StimPack : StandbyDecayEquip;

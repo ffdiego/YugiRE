@@ -536,7 +536,8 @@ public sealed partial class DuelConsoleSession
             rows.Add($"side {p} field={CardKey(p, DuelZone.FieldSpell, 0, duel.FieldSpells[p])}:{duel.FieldSpellFaceDown[p]}");
             for (int z = 0; z < 5; z++)
             {
-                rows.Add($"side {p} monster {z}={CardKey(p, DuelZone.Monster, z, duel.Monsters[p,z])}:{duel.MonsterFaceDown[p,z]}:{duel.DefensePosition[p,z]}");
+                rows.Add($"side {p} monster {z}={CardKey(p, DuelZone.Monster, z, duel.Monsters[p,z])}:{duel.MonsterFaceDown[p,z]}:{duel.DefensePosition[p,z]}" +
+                    (duel.Monsters[p,z] is null ? "" : $":{duel.AttackValue(p, z)}/{duel.DefenseValue(p, z)}"));
                 rows.Add($"side {p} spell {z}={CardKey(p, DuelZone.SpellTrap, z, duel.Spells[p,z])}:{duel.SpellFaceDown[p,z]}");
             }
         }

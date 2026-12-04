@@ -17,6 +17,9 @@ public sealed record ReleaseChainLinkCommand(int Side, CardTarget Link, int Numb
 /// <summary>The given player skips the Draw Phase of their next turn.</summary>
 internal sealed record SkipNextDrawPhaseCommand(int Side) : DuelCommand(Side);
 internal sealed record SkipNextStandbyPhaseCommand(int Side) : DuelCommand(Side);
+internal sealed record SkipBattlePhaseCommand(int Side) : DuelCommand(Side);
+/// <summary>Counts one more Standby Phase on an Equip Card's link (Germ Infection, Stim-Pack).</summary>
+internal sealed record AdvanceEquipStandbyCommand(int Side, CardTarget Equip) : DuelCommand(Side);
 /// <summary>Closes a draw of one or more cards: raises a single "cards drawn" event (no visible change).</summary>
 internal sealed record CardsDrawnCommand(int Side, int Count) : DuelCommand(Side);
 /// <summary>Roll the die of a card effect; the region is the source's S/T zone + 5 (native 0058CAF1 → 005B9170).</summary>
@@ -77,7 +80,7 @@ public sealed partial class Duel
         return new(monsters, [decks[0].Count, decks[1].Count], graveyards)
         {
             SpellTraps = spellTraps, BlockedMonsterZones = BlockedMonsterZones, LifePoints = [Life[0], Life[1]], HandCounts = [hands[0].Count, hands[1].Count],
-            ActivePlayer = ActivePlayer, Turn = Turn,
+            ActivePlayer = ActivePlayer, Turn = Turn, IsMainPhase1 = Phase == DuelPhase.Main && !battlePhaseEndedThisTurn,
             SummonedThisTurn = [SummonedThisTurn(0), SummonedThisTurn(1)], SummonsLocked = [SummonsLocked(0), SummonsLocked(1)],
             DestroyedInBattleThisTurn = [DestroyedInBattleThisTurnCount(0), DestroyedInBattleThisTurnCount(1)],
             SpellsSentByOpponentEffectThisTurn = [SpellsSentByOpponentEffectThisTurnCount(0), SpellsSentByOpponentEffectThisTurnCount(1)],
@@ -707,6 +710,11 @@ public sealed partial class Duel
                 return [new LockSummonsCommand(lockSummons.Side)];
             case SkipNextStandbyPhase skipStandby:
                 return [new SkipNextStandbyPhaseCommand(skipStandby.Side)];
+            case SkipBattlePhase skipBattle:
+                return [new SkipBattlePhaseCommand(skipBattle.Side)];
+            case AdvanceEquipStandby advance:
+                return TryCaptureCardTarget(advance.Equip.Side, DuelZone.SpellTrap, advance.Equip.Slot, out var ticking)
+                    ? [new AdvanceEquipStandbyCommand(advance.Equip.Side, ticking)] : [];
             case NegateActivation negate:
                 return openChain?.Negate(this, negate.Link) ?? [];
             case Joey.Cards.Discard discard:
