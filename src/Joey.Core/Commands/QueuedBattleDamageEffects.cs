@@ -28,7 +28,7 @@ public sealed partial class Duel
     private void EnqueueDirectBattleDamage(Card source, int controller, int damage, IActionBatchSink queue)
     {
         if (damage <= 0 || BattleDamagePrevented(1 - controller)) return;
-        DuelCommand[] hit = [new DamageCommand(1 - controller, damage) { Battle = true, DirectAttack = true }, .. BattleEffectAfterDamage(source, controller, damage)];
+        DuelCommand[] hit = [new DamageCommand(1 - controller, damage) { Battle = true, DirectAttack = true, Inflictor = source }, .. BattleEffectAfterDamage(source, controller, damage)];
         int damaged = 1 - controller;
         int guardIndex = GameOver ? -1 : hands[damaged].FindIndex(card => CardEffects.Behavior(card).CancelsBattleDamageFromHand);
         if (guardIndex < 0)

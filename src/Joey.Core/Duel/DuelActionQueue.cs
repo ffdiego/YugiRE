@@ -542,7 +542,7 @@ public sealed partial class Duel
                     duel.ChangeLife(damage.Side, -damage.Amount, damage.DeferDuelResult);
                     if (damage.Amount > 0 && !damage.DeferDuelResult)
                         duel.RaiseEvent(new(DuelEventKind.DamageTaken, damage.Side)
-                            { Amount = damage.Amount, ByBattle = damage.Battle, DirectAttack = damage.DirectAttack });
+                            { Amount = damage.Amount, ByBattle = damage.Battle, DirectAttack = damage.DirectAttack }, damage.Inflictor);
                     return new(CommandOutcome.Applied);
                 case ApplyBattleDestructionStatChangeCommand statChange when finishBattleRemovalEffect:
                     return duel.ApplyBattleDestructionStatChange(statChange);

@@ -52,6 +52,8 @@ public sealed partial class Duel
     /// <summary>The effects of <paramref name="side"/>'s face-up Traps are negated.</summary>
     internal bool TrapEffectsNegated(int side) => FieldRuleActive(FieldRule.NegateTrapEffects, side);
 
+    internal bool GraveyardBanishLocked(int side) => FieldRuleActive(FieldRule.CannotBanishFromGraveyards, side);
+
     internal bool SpellEffectsNegated(int side) => FieldRuleActive(FieldRule.NegateSpellEffects, side);
 
     /// <summary>Spell Cards must be Set before they are activated (Anti-Spell Fragrance, native 0057E650): none can be

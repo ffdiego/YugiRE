@@ -8,6 +8,7 @@ public sealed class SoulRelease : SpellCard
     private const int Limit = 5;
 
     public override bool CanActivate(EffectContext ctx) =>
+        ctx.Board.CanBanishFromGraveyards(ctx.Owner) &&
         ctx.Board.GraveyardOf(ctx.Owner).Count + ctx.Board.GraveyardOf(ctx.Opponent).Count > 0;
 
     // The CPU clears the opponent's monsters from the Graveyard.

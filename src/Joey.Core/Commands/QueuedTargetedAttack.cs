@@ -311,9 +311,9 @@ public sealed partial class Duel
         int side = attacker.Target.Side;
         int amount = Math.Min(Math.Abs(difference), ushort.MaxValue);
         if (amount == 0) return [];
-        if (difference < 0) return [new DamageCommand(side, amount) { AffectedCombatantSlot = attacker.Slot, Battle = true }];
+        if (difference < 0) return [new DamageCommand(side, amount) { AffectedCombatantSlot = attacker.Slot, Battle = true, Inflictor = defender.Card }];
         if (!defender.Defense)
-            return [new DamageCommand(defender.Target.Side, amount) { AffectedCombatantSlot = defender.Slot, Battle = true }];
+            return [new DamageCommand(defender.Target.Side, amount) { AffectedCombatantSlot = defender.Slot, Battle = true, Inflictor = attacker.Card }];
 
         bool damageDefender = attacker.Card.Id == MadSwordBeast;
         bool damageAttacker = false;
@@ -327,11 +327,11 @@ public sealed partial class Duel
         }
         if (damageDefender && damageAttacker)
             return [
-                new DamageCommand(1 - side, amount) { DeferDuelResult = true, Battle = true },
+                new DamageCommand(1 - side, amount) { DeferDuelResult = true, Battle = true, Inflictor = attacker.Card },
                 new DamageCommand(side, amount) { DeferDuelResult = true, Battle = true },
                 new FinishJointDamageCommand(side)
             ];
-        if (damageDefender) return [new DamageCommand(1 - side, amount) { Battle = true }];
+        if (damageDefender) return [new DamageCommand(1 - side, amount) { Battle = true, Inflictor = attacker.Card }];
         return damageAttacker ? [new DamageCommand(side, amount) { Battle = true }] : [];
     }
 

@@ -323,6 +323,22 @@ oponente ≥ 6 e a própria ≤ 2; acerto na moeda compra até 5, erro pula o pr
 turno do controlador (nativo 00582370 / 0058ED20). Done, validados no console
 do Lab; testes C#, `scripts/duel_smoke.sh` 60/60 e replays sem mudança.
 
+### C02.32 — Ancient Lamp, Kycoo the Ghost Destroyer e Gilasaurus (04/12/2026)
+
+Novo gancho `MonsterCard.LetsSpecialSummonFromHand`: com Ancient Lamp (1243)
+virada para cima em qualquer lado, La Jinn é Invocado por Invocação-Especial da
+mão pela rota dos Toons (nativo 005AAE00/005699C0). O redirecionamento do ataque
+contra a Lamp virada para baixo leva o ataque a um monstro do próprio atacante,
+batalha que o motor ainda não suporta: Partial. Novo gancho
+`EffectMonster.OnBattleDamageInflicted` (o `DamageCommand` de batalha carrega o
+monstro que causou o dano, nativo 00578540): Kycoo (1511) remove até 2 monstros
+do Cemitério do oponente; a nova regra `CannotBanishFromGraveyards` (00570BB0)
+bloqueia Gravedigger Ghoul, Soul Release, Skull Lair, Bazoo e as invocações por
+banimento do Cemitério do oponente. Gilasaurus (1520): após a Invocação-Normal o
+controlador pode tratá-la como Especial e o oponente revive 1 monstro do próprio
+Cemitério (00590870); a CPU não usa. Validados no console do Lab; testes C#,
+`scripts/duel_smoke.sh` 60/60 e replays sem mudança.
+
 ## C03 — Monstros de efeito restantes (193 Effect)
 
 <a id="c03"></a>

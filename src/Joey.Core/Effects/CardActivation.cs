@@ -85,6 +85,7 @@ public sealed partial class Duel
             SpellTraps = spellTraps, BlockedMonsterZones = BlockedMonsterZones, LifePoints = [Life[0], Life[1]], HandCounts = [hands[0].Count, hands[1].Count],
             ActivePlayer = ActivePlayer, Turn = Turn, IsMainPhase1 = Phase == DuelPhase.Main && !battlePhaseEndedThisTurn, IsBattlePhase = Phase == DuelPhase.Battle,
             SummonedThisTurn = [SummonedThisTurn(0), SummonedThisTurn(1)], SummonsLocked = [SummonsLocked(0), SummonsLocked(1)],
+            GraveyardBanishLocked = [GraveyardBanishLocked(0), GraveyardBanishLocked(1)],
             DestroyedInBattleThisTurn = [DestroyedInBattleThisTurnCount(0), DestroyedInBattleThisTurnCount(1)],
             SpellsSentByOpponentEffectThisTurn = [SpellsSentByOpponentEffectThisTurnCount(0), SpellsSentByOpponentEffectThisTurnCount(1)],
             TributesForbidden = [TributesForbidden(0), TributesForbidden(1)],

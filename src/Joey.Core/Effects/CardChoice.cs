@@ -99,6 +99,17 @@ public sealed partial class Duel
             Array.Reverse(events);
         foreach (var (e, card) in events)
         {
+            // The monster whose battle damaged its opponent (Kycoo the Ghost Destroyer), while it is still face-up there.
+            if (card is not null && e is { Kind: DuelEventKind.DamageTaken, ByBattle: true } &&
+                CardRegistry.For(card.Id) is EffectMonster inflictor && Overrides(card, nameof(EffectMonster.OnBattleDamageInflicted)) &&
+                Enumerable.Range(0, 5).FirstOrDefault(z => ReferenceEquals(Monsters[1 - e.Side, z], card) && !MonsterFaceDown[1 - e.Side, z], -1) is >= 0 and int zone)
+            {
+                int controller = 1 - e.Side;
+                var ctx = new Joey.Cards.EffectContext(CardEffects.Info(card), controller, CardZone.Field, true)
+                    { Board = Board(), SelfOnField = Monster(controller, zone, card) };
+                if (ownTriggers.Count == 0) followups.ScheduleContinuation(_ => RunOwnTriggers(ownTriggers));
+                ownTriggers.Enqueue((card, controller, inflictor.OnBattleDamageInflicted(ctx, e).GetEnumerator()));
+            }
             // The card's own trigger first (e.g. Sangan), then the Trap response window.
             if (card is not null && CardRegistry.For(card.Id) is EffectMonster monster &&
                 e.Kind is DuelEventKind.MonsterSentToGraveyard or DuelEventKind.MonsterSummoned or DuelEventKind.MonsterChangedToDefense

@@ -9,7 +9,8 @@ public sealed class SkullLair : TrapCard
     // A Continuous Trap: it stays face-up and its effect can be used again.
     public override bool ActivatesAgainWhileFaceUp => true;
 
-    public override bool CanActivate(EffectContext ctx) => ctx.Board.Monsters.Any(monster => Reachable(ctx, monster));
+    public override bool CanActivate(EffectContext ctx) =>
+        ctx.Board.CanBanishFromGraveyards(ctx.Owner) && ctx.Board.Monsters.Any(monster => Reachable(ctx, monster));
 
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
     {

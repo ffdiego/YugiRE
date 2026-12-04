@@ -80,6 +80,11 @@ public sealed record BoardView(IReadOnlyList<FieldMonster> Monsters, IReadOnlyLi
     /// <summary>Per side: a summon lock (this turn, or a face-up card's rule) applies to it.</summary>
     public IReadOnlyList<bool> SummonsLocked { get; init; } = [false, false];
 
+    /// <summary>Per side: it cannot remove cards in either Graveyard from play now (Kycoo the Ghost Destroyer).</summary>
+    public IReadOnlyList<bool> GraveyardBanishLocked { get; init; } = [false, false];
+
+    public bool CanBanishFromGraveyards(int side) => !GraveyardBanishLocked[side];
+
     /// <summary>The active player is in Main Phase 1 (the Battle Phase is still ahead).</summary>
     public bool IsMainPhase1 { get; init; }
 

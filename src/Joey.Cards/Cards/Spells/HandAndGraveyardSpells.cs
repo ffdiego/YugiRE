@@ -6,7 +6,7 @@ namespace Joey.Cards;
 public sealed class GravediggerGhoul : SpellCard
 {
     public override bool CanActivate(EffectContext ctx) =>
-        ctx.Board.GraveyardOf(ctx.Opponent).Count(card => card.IsMonster) >= 2;
+        ctx.Board.CanBanishFromGraveyards(ctx.Owner) && ctx.Board.GraveyardOf(ctx.Opponent).Count(card => card.IsMonster) >= 2;
 
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
     {

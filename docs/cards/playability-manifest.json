@@ -6332,6 +6332,64 @@
       "limitations": [
         "Native availability 00582370, primary 0058ED20. A skipped turn ends its modifiers and goes straight to the opponent's next turn. Console-validated in the Lab on 2026-12-04."
       ]
+    },
+    {
+      "id": "monster.ancient-lamp",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "While face-up on either side, La Jinn the Mystical Genie of the Lamp may be Special Summoned from the hand without using the Normal Summon (MonsterCard.LetsSpecialSummonFromHand, the Toon summon route)"
+      ],
+      "status": "Partial",
+      "resourceIds": [
+        1243
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/AncientLamp.cs",
+        "src/Joey.Core/Duel/Duel.cs"
+      ],
+      "limitations": [
+        "Native summon procedure 005AAE00 with 005699C0. The redirect when attacked face-down (00582140 / 0057B7D0, primary 0058D970, prep 00596910, dlg 0xE2) moves the attack onto a monster of the attacker's own side; battles between monsters of one side are not supported yet, so it is not offered. Console-validated in the Lab on 2026-12-04."
+      ]
+    },
+    {
+      "id": "monster.kycoo-the-ghost-destroyer",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "When its battle inflicts battle damage to the opponent, may remove up to 2 monsters in the opponent's Graveyard from play (EffectMonster.OnBattleDamageInflicted)",
+        "While face-up, the opponent cannot remove cards in either Graveyard from play (FieldRule.CannotBanishFromGraveyards: Gravedigger Ghoul, Soul Release, Skull Lair, Bazoo and the Graveyard-banish summons are unavailable)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1511
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/KycooTheGhostDestroyer.cs",
+        "src/Joey.Core/Effects/CardChoice.cs",
+        "src/Joey.Core/Commands/QueuedTargetedAttack.cs"
+      ],
+      "limitations": [
+        "Native battle damage 00578540, prep 00594F00 (dlg 0x4F / 0x56), lock 00570BB0 (also in 005AB640). Monsters only, as the native question says. Console-validated in the Lab on 2026-12-04."
+      ]
+    },
+    {
+      "id": "monster.gilasaurus",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "After its Normal Summon the controller may treat it as a Special Summon; the opponent may then Special Summon 1 monster from their own Graveyard, choosing its position"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1520
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/Gilasaurus.cs"
+      ],
+      "limitations": [
+        "Native availability 005830B0, primary 00590870 (005BCF40 / 005BCFC0 / 005ADB10). The CPU never takes the option. Console-validated in the Lab on 2026-12-04."
+      ]
     }
   ]
 }

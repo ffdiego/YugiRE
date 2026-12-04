@@ -132,6 +132,8 @@ public sealed record DamageCommand(int Side, int Amount) : DuelCommand(Side)
     /// <summary>Battle damage (0xB9), and whether it came from a direct attack.</summary>
     internal bool Battle { get; init; }
     internal bool DirectAttack { get; init; }
+    /// <summary>For battle damage: the monster whose battle inflicted it (it hears <c>OnBattleDamageInflicted</c>).</summary>
+    internal Card? Inflictor { get; init; }
 }
 internal sealed record FinishJointDamageCommand(int Side) : DuelCommand(Side);
 /// <summary>Runs after the damage response window it follows: schedules the commands that must come after that window

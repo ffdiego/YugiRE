@@ -167,6 +167,11 @@ public class MonsterCard : CardBehavior
     /// (Gate Guardian); the summon goes through the Tribute choice of a Normal Summon without using it.</summary>
     public virtual IReadOnlyList<ushort> SpecialSummonTributes => [];
 
+    /// <summary>While this monster is face-up on either side, this hand monster of either player may be Special
+    /// Summoned from the hand like a Toon, without using the Normal Summon (Ancient Lamp and La Jinn, summon
+    /// procedure 005AAE00 with 005699C0).</summary>
+    public virtual bool LetsSpecialSummonFromHand(CardInfo handMonster) => false;
+
     /// <summary>While face-up, Spell Cards do not affect it (The Legendary Fisherman with Umi, native 0056C460): Spells
     /// cannot choose it, and their steps on it do nothing. <paramref name="spellTraps"/> are the Spell/Trap and Field
     /// Spell Zones of both players.</summary>
@@ -242,6 +247,10 @@ public abstract class EffectMonster : MonsterCard
     /// its effect on <see cref="EffectContext.BattleAttacker"/> runs before any battle removal. Not used when the attacker
     /// itself is destroyed by the battle.</summary>
     public virtual IEnumerable<EffectStep> OnAttacked(EffectContext ctx) => [];
+
+    /// <summary>This face-up monster's battle just inflicted battle damage to its controller's opponent
+    /// (<c>e.Amount</c>; native 00578540 hands it to the monster's trigger).</summary>
+    public virtual IEnumerable<EffectStep> OnBattleDamageInflicted(EffectContext ctx, DuelEventView e) => [];
 
     /// <summary>CPU hint: change this face-up Attack Position card to Defense now for its effect?</summary>
     public virtual bool CpuWantsToChangeToDefense(EffectContext ctx) => false;

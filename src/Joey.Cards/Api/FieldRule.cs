@@ -31,6 +31,9 @@ public enum FieldRule
     /// <summary>Spell Cards must be Set first and cannot be activated until their controller's next turn
     /// (Anti-Spell Fragrance).</summary>
     SpellsMustBeSetFirst,
+    /// <summary>No card in either Graveyard can be removed from play by the affected player (Kycoo the Ghost
+    /// Destroyer, native 00570BB0 in the Graveyard-banish availabilities and summon procedure 005AB640).</summary>
+    CannotBanishFromGraveyards,
 }
 
 /// <summary>Which players a field rule applies to, seen from the card's controller. <see cref="EquippedMonster"/>

@@ -9,7 +9,8 @@ public sealed class BazooTheSoulEater : EffectMonster
 {
     public override bool OncePerTurn => true;
 
-    public override bool CanActivate(EffectContext ctx) => ctx.SelfOnField is not null && ctx.Board.GraveyardOf(ctx.Owner).Count > 0;
+    public override bool CanActivate(EffectContext ctx) => ctx.SelfOnField is not null &&
+        ctx.Board.CanBanishFromGraveyards(ctx.Owner) && ctx.Board.GraveyardOf(ctx.Owner).Count > 0;
 
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
     {
