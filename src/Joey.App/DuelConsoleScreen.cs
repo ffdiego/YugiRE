@@ -280,6 +280,8 @@ static partial class Game
             AdvanceCardEffects(elapsed);
             AdvanceDuelPhases(elapsed);
             AdvanceQueuedDuel();
+            // As the live frame loop does: LP and the native command pacing (NativeCommandPacing) advance here.
+            AdvanceLifePresentation(elapsed);
         }
 
         void AdvancePhases()

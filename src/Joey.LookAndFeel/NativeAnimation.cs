@@ -192,3 +192,21 @@ public static class NativeVisualDispatch
     public static int CompareLayer(int firstKey, int secondKey) =>
         firstKey.CompareTo(secondKey);
 }
+
+/// <summary>
+/// How long the original's queue spends on a card-moving command, in Classic updates, from its head to the next head
+/// (probe 92/93 on the jam and chainlink replays). A handler takes one pass to start the move, the dispatcher gate
+/// (0040CF20) skips the queue while the card travels and still reports busy on the releasing call, and one more pass
+/// finishes: the App's travel alone is shorter by those passes. Used as each command's minimum length.
+/// </summary>
+public static class NativeCommandPacing
+{
+    /// <summary>0x61 → 00571E30: three stages around the 8-step card travel (static + measured).</summary>
+    public const int DrawUpdates = 12;
+    /// <summary>0x8E → 00408EE0: a hand card to the Graveyard (discard, End Phase discard); measured, every sample 11.</summary>
+    public const int DiscardUpdates = 11;
+    /// <summary>0x79: one card destroyed by an effect; measured, every sample 7.</summary>
+    public const int DestroyUpdates = 7;
+    /// <summary>0x8F → 00409240: a resolved Spell/Trap travels to the Graveyard; measured, every sample 11.</summary>
+    public const int ResolvedSpellToGraveyardUpdates = 11;
+}

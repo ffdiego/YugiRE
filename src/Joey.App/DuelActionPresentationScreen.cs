@@ -39,9 +39,21 @@ static partial class Game
             if (command.Command is SendToGraveyardCommand spend &&
                 queuedSpellDeparture is { } departure && departure.Source == spend.Target)
             {
+                BeginCommandPacing(command, resolvedSpellDeparture: true);
                 active.Capture(command.Sequence, departure);
                 return;
             }
+            // Native 0x8F (00409240): every resolved Spell/Trap travels from its zone to the Graveyard, not only a
+            // Spell activated from the hand (a Set Trap, a revealed Set Spell). A card sent to the Deck instead finds no
+            // Graveyard arrival in BeginActionVisual and shows nothing.
+            if (command.Command is SendToGraveyardCommand { Target.Zone: DuelZone.SpellTrap } resolved &&
+                presentation.Style.PlayAnimations && ResolvedSpellDeparture(resolved.Target) is { } fromZone)
+            {
+                BeginCommandPacing(command, resolvedSpellDeparture: true);
+                active.Capture(command.Sequence, fromZone);
+                return;
+            }
+            BeginCommandPacing(command, resolvedSpellDeparture: false);
             var description = duel.DescribeActionPresentation(command.Command);
             Rectangle? origin = null;
             if (description is { Source.Zone: DuelZone.Hand } hand)
@@ -64,7 +76,8 @@ static partial class Game
             if (!ChainCommandSettled(command.Command)) return false;
             if (!active.TryRelease(command.Sequence, result.Outcome == CommandOutcome.Applied,
                 BeginActionVisual, () => MotionBusy || WaitingForPhase || BattleResultHolding(command, result) ||
-                command.Command is BeginStandbyPhaseCommand && PhaseNoticeHolding)) return false;
+                command.Command is BeginStandbyPhaseCommand && PhaseNoticeHolding ||
+                CommandPacingHolding(command, result))) return false;
             commandCardEffects.Release(command.Sequence);
             if (queuedTurnDraw && command.Command is TurnDrawCommand)
             {
@@ -74,6 +87,19 @@ static partial class Game
             }
             return true;
         }
+    }
+
+    static SpellDeparture? ResolvedSpellDeparture(CardTarget target)
+    {
+        for (int zone = 0; zone < 5; zone++)
+        {
+            if (!duel.TryCaptureCardTarget(target.Side, DuelZone.SpellTrap, zone, out var at) || at != target ||
+                duel.Spells[target.Side, zone] is not { } card) continue;
+            var bounds = ZoneBounds(target.Side, zone, true);
+            return new(target, card, new(DuelCardLayout.BoardPortrait(DuelCardLayout.FrameCenter(ToCardBounds(bounds))),
+                target.Side == ViewPlayer ? 0 : 256, FaceDown: duel.SpellFaceDown[target.Side, zone]));
+        }
+        return null;
     }
 
     static void BeginActionVisual(ActionVisualSnapshot snapshot)

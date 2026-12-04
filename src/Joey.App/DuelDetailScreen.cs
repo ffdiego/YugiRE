@@ -22,6 +22,7 @@ static partial class Game
         // animation is pending. In particular, never reveal damage while the
         // sword is travelling. The LP catch-up is itself a motion barrier to
         // keep CPU/turn actions from starting another move mid-number.
+        AdvanceCommandPacing(elapsed);
         if (battleResultSequence is not null && battleResultUpdates < NativeBattleResult.Updates)
             battleResultUpdates += Math.Min(NativeBattleResult.Updates - battleResultUpdates,
                 battleResultClock.Advance(elapsed, presentation.Style));
@@ -82,6 +83,7 @@ static partial class Game
     {
         battleResultSequence = null;
         battleResultUpdates = 0;
+        ResetCommandPacing();
         lifeClock.Reset();
         for (int player = 0; player < lifeDisplays.Length; player++)
             lifeDisplays[player].Reset(duel.Life[player]);

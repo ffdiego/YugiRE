@@ -264,6 +264,40 @@ O App faz a revelação em 29 (virada 9 + brilho 20), sem reação. Faltam ≈ 5
 Sem esse desenho, segurar a fila seria uma pausa sem imagem, e a pesquisa de reações proíbe isso. É trabalho da
 trilha V18/V31, não de ordem.
 
+## Passagens do handler em comandos que movem carta e `0x8F` (7.ª rodada)
+
+**Medido nas três capturas** (jam `1D97Dn`, chainlink `oWe014`, jam `BMbYGj`), duração da cabeça até a cabeça seguinte:
+
+| Comando | Original | App antes | Notas |
+| --- | ---: | ---: | --- |
+| `0x61` compra | 11–12 | 9 | estático `00571E30`: 3 passagens + 9 |
+| `0x8E` descarte (mão → GY, inclusive End Phase) | 11 (48 de 50) | 8 | `00408EE0` |
+| `0x79` destruição por efeito | 7 (74 de 79) | 4 | |
+| `0x8F` Magia/Armadilha resolvida → GY (`00409240`) | 11 (46 de 53) | 0, ou 9 só para Magia da mão | |
+
+**App.**
+- `NativeCommandPacing` fixa o mínimo de cada um desses comandos, contado do início em atualizações:
+  - compra 12;
+  - descarte 11;
+  - destruição 7;
+  - resolvida → GY 11.
+
+  O portão segura a conclusão até lá. São as passagens do handler e a chamada que libera ainda ocupada, que a viagem
+  do App sozinha não tem.
+- Todo `SendToGraveyardCommand` da zona de Magia/Armadilha (carta resolvida) agora viaja até o GY. Antes, só a Magia
+  ativada da mão viajava; Armadilhas e Magias baixadas reveladas iam direto.
+
+Harness (comparador por turno, Classic):
+- chainlink −1891 → −1490 (compra: mediana −5,8 → +1,0; `0x42` −12,5 → −1,5; `0xCF` −13,0 → −3,5);
+- jam −3758 → −3481 (compra: mediana −4,0 → 0,0).
+
+A compra só com compras soma 63 no App e 60 no original (5 cartas). Isso é a meia atualização por quadro de 60 FPS,
+não ajuste. Replays `ydr-replay` inalterados.
+
+**Aberto.**
+- `0x43` com mediana +19,5 no jam (App mais longo depois do dano direto).
+- As reações do Joey (seção anterior).
+
 **Passo anterior (feito acima):** rodar o caminho "ao vivo" da fase (banners, giro de turno) no harness, sem deixar a apresentação
 produzir comandos (compra do turno, mudança de fase); medir também comandos não mapeados do App (início/fim) para
 atribuir cada intervalo a um opcode; repetir em outro replay (jam/exodia) para separar regra de ruído.

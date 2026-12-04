@@ -1098,3 +1098,8 @@ turno (1c6df04). `0x91` (`00408030`) = virada de 9–10 atualizações + reaçã
 da virada; `004030F0` no outro, depois). A reação segura a fila por max(32, WAV) + ~3 (probe 93, 12 casos no jam).
 App: 29 sem reação. Portar depende dos bustos reaction02/04/10 e dos seletores (V18/V31). Ver
 [comparação de tempo](../research/replay-timing-comparison.md#ativação-de-carta-baixada-0x91-e-reações-do-joey-6ª-rodada).
+
+Relato 03/12/2026 (passagens do handler): compra 12, descarte (`0x8E`) 11, destruição (`0x79`) 7 e Magia/Armadilha
+resolvida → GY (`0x8F`) 11 viram o mínimo de cada comando no App (`NativeCommandPacing`). Toda carta resolvida da zona
+de Magia/Armadilha viaja ao GY, não só a Magia da mão. Chainlink −1891 → −1490, jam −3758 → −3481. Replays
+inalterados.
