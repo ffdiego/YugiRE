@@ -418,6 +418,9 @@ public sealed partial class Duel
             queuedBattleEquipmentRemovals.Add(equipmentDestroy.Target);
             batch.Add(equipmentDestroy);
         }
+        // A survivor that acts on its victim when the Battle Phase ends (Red-Moon Baby) remembers it.
+        if (survivor is not null && Overrides(survivor.Card, nameof(MonsterCard.OnBattleVictimAtBattlePhaseEnd)))
+            battleVictims.Add((survivor.Card, removed.Card, Turn));
         // 5A3812/5A39B6: a survivor that summons a token after a battle win is marked now.
         if (survivor is not null && CardEffects.Behavior(survivor.Card).EndPhaseTokenAfterBattleWin is { } token)
             SetModifier(survivor.Card, new BattleWinTokenModifier(token));

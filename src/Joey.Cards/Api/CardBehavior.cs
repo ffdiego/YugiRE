@@ -151,6 +151,10 @@ public class MonsterCard : CardBehavior
     /// <summary>A Normal or Flip Summon places it in face-up Defense Position (Total Defense Shogun).</summary>
     public virtual bool SummonedInDefense => false;
 
+    /// <summary>At the end of a Battle Phase in which this monster destroyed <paramref name="victim"/> in battle, while
+    /// this monster is still face-up on the field and the victim is in its owner's Graveyard (Red-Moon Baby).</summary>
+    public virtual IEnumerable<EffectStep> OnBattleVictimAtBattlePhaseEnd(EffectContext ctx, ZoneCard victim) => [];
+
     /// <summary>Steps this monster runs when it declares an attack, before the declaration goes on (Jirai Gumo's
     /// coin). They resolve with the attack costs; the attack continues while this monster stays on the field.</summary>
     public virtual IEnumerable<EffectStep> OnDeclaringAttack(EffectContext ctx) => [];

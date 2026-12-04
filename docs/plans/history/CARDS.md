@@ -218,6 +218,15 @@ verificações de ataque, inclusive na recusa da interface). A batalha usa o ATK
 Sem callback nativo catalogado. Validado no console do Lab; testes C# e
 `scripts/duel_smoke.sh` 60/60. Cobertura 671/771.
 
+### C02.23 — Red-Moon Baby (04/12/2026)
+
+Red-Moon Baby (1340) Done com o gancho novo
+`MonsterCard.OnBattleVictimAtBattlePhaseEnd`: o motor guarda as vítimas de
+batalha do turno e, ao sair da Battle Phase, oferece a Special Summon da vítima
+no Cemitério para o lado do Baby, se ele ainda estiver virado para cima no campo
+(nativo 0058F9F0/00582890). Validado no console do Lab; testes C# e
+`scripts/duel_smoke.sh` 60/60. Cobertura 672/771.
+
 ## C03 — Monstros de efeito restantes (193 Effect)
 
 <a id="c03"></a>

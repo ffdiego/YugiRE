@@ -6051,6 +6051,26 @@
       "limitations": [
         "No native callback is catalogued; the summon and attack presentation reuse the ordinary ones. Console-validated in the Lab on 2026-12-04 (Tribute Summon in Defense, 1550 ATK attack)."
       ]
+    },
+    {
+      "id": "monster.red-moon-baby",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "When the Battle Phase ends, a monster it destroyed in battle that turn may be Special Summoned from the Graveyard to its side in either position (new MonsterCard.OnBattleVictimAtBattlePhaseEnd hook)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1340
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/RedMoonBaby.cs",
+        "src/Joey.Core/Commands/QueuedBattlePhase.cs",
+        "docs/evidence/card-callback-catalog.csv"
+      ],
+      "limitations": [
+        "Native 0058F9F0 / 00582890. Needs Red-Moon Baby face-up on the field when the Battle Phase ends. Console-validated in the Lab on 2026-12-04."
+      ]
     }
   ]
 }
