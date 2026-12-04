@@ -116,6 +116,9 @@ static partial class Game
             turnNoticePlan=animate?new NativeTurnNoticePlan(previousSide,newSide,0,0):null;
             displayedTurn = duel.Turn;
             drawNoticePending = true;
+            // 00481230(-1) -> 00480BC0: the turn change rewrites the same notice (state 6, counter 0), so the End
+            // notice's fade stops here instead of running under the turn notice.
+            phaseUpdates = 0;
             if (animate)
             {
                 turnFlipElapsed = 0;

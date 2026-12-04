@@ -67,6 +67,11 @@ atualizações (Battle 24) + uma de consulta = os 17/25 medidos na cabeça da fi
 da retenção de `0x50`. O App adotou isso: `NativePhaseNotice.HoldUpdates` (16/24) define `PhaseBusy`, o banner
 continua visível até 32/40, e a compra de turno é enfileirada após a retenção do aviso de Draw.
 
+Exceção (relato do mantenedor, 03/12): na troca de turno, `00481230(-1)` chama `00480BC0`. Essa função reescreve o
+mesmo aviso (estado `+0xA0` = 6, contador `+0xA4` = 0), então o fade do End Phase termina quando o giro do turno
+começa. O App antes deixava o "End" desbotando por baixo do aviso do próximo turno. Agora zera o aviso nesse ponto,
+sem mudar o tempo, que já seguia a retenção.
+
 Resultado no chainlink (Match, 15 352 quadros; antes 11 042 no espelho e 17 273 ao vivo com retenção de 32/40):
 
 | Âncora | espelho | ao vivo, retenção 32/40 | ao vivo, retenção nativa |
