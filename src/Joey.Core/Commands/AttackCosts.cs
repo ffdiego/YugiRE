@@ -43,7 +43,7 @@ public sealed partial class Duel
     private static bool TributesToAttack(Card attacker) => CardRegistry.For(attacker.Id).TributesToAttack;
 
     private bool HasAttackCost(int side, int slot, Card attacker) =>
-        TributesToAttack(attacker) || AttackLifeCost(side, slot, attacker) > 0 || AttackDeckCost(side, slot, attacker) > 0;
+        TributesToAttack(attacker) || Overrides(attacker, nameof(MonsterCard.OnDeclaringAttack)) || AttackLifeCost(side, slot, attacker) > 0 || AttackDeckCost(side, slot, attacker) > 0;
 
     // Checked before the declaration only: once paid, the attack itself no longer depends on it.
     private bool CanPayAttackCost(int side, int slot, Card attacker)
@@ -80,6 +80,9 @@ public sealed partial class Duel
             if (cost > 0) yield return new LoseLifePoints(command.Side, cost);
             int mill = AttackDeckCost(command.Side, slot, attacker);
             if (mill > 0 && DeckCount(command.Side) > 0) yield return new MillDeck(command.Side, Math.Min(mill, DeckCount(command.Side)));
+            if (CardRegistry.For(attacker.Id) is MonsterCard declaring)
+                foreach (var step in declaring.OnDeclaringAttack(ActivationContext(attacker, command.Side, command.Attacker)))
+                    yield return step;
         }
         followups.ScheduleContinuation(start => RunSteps(attacker, Cost().GetEnumerator(),
             () => tributed && TryResolveCardTarget(command.Attacker, out _, out _)

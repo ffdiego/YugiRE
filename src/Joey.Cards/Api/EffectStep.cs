@@ -409,6 +409,8 @@ public sealed record DestroyAtEndOfTurn(FieldMonster Monster) : EffectStep
 }
 /// <summary>The monster cannot attack during its controller's next turn (Electric Lizard).</summary>
 public sealed record BarAttackNextTurn(FieldMonster Monster) : EffectStep;
+/// <summary>Add one counter to the monster; its counters are lost when it leaves the field.</summary>
+public sealed record AddCounter(FieldMonster Monster) : EffectStep;
 
 /// <summary>Negate the attack being declared (it does not resolve); optionally end the Battle Phase.</summary>
 /// <summary>The attack being answered now aims at <paramref name="Target"/> instead (Shift, Magic-Arm Shield).

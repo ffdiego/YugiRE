@@ -5992,6 +5992,46 @@
       "limitations": [
         "No native callback is catalogued. Console-validated in the Lab on 2026-12-04 (two Axe of Despair: 4550 ATK)."
       ]
+    },
+    {
+      "id": "monster.jirai-gumo",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Declaring an attack calls a coin (new MonsterCard.OnDeclaringAttack hook, paid with the attack costs); a wrong call halves its controller's Life Points; the attack goes on"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        366
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/JiraiGumo.cs",
+        "src/Joey.Core/Commands/AttackCosts.cs"
+      ],
+      "limitations": [
+        "No native callback is catalogued; the coin uses the provisional yes/no call box (V44). Console-validated in the Lab on 2026-12-04 (both calls)."
+      ]
+    },
+    {
+      "id": "monster.dark-illusion-growth",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Castle of Dark Illusions: FLIP gives face-up Zombies +200 ATK/DEF and +200 more at each of its owner's next four Standby Phases while it stays face-up; Pumpking: +100 ATK/DEF with a face-up Castle and +100 more at each of its owner's next four Standby Phases (new per-card counters, AddCounter step)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        82,
+        98
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/DarkIllusionGrowth.cs",
+        "src/Joey.Core/Duel/CardModifiers.cs",
+        "docs/evidence/card-callback-catalog.csv"
+      ],
+      "limitations": [
+        "Castle native 00584040; Pumpking has no catalogued callback. The growth is a continuous bonus that ends when Castle leaves or turns face-down; the four-Standby cap is read from the text. Console-validated in the Lab on 2026-12-04 (Pumpking 2100 -> 3300)."
+      ]
     }
   ]
 }

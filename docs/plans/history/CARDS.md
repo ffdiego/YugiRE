@@ -197,6 +197,18 @@ Harpie Lady Sisters (62) da mão ou do Deck com uma Harpie Lady no campo (nativo
 Maha Vailo (492) soma 500 por equipamento via `StatTarget.EquipCount`. Validado
 no console do Lab; testes C# e `scripts/duel_smoke.sh` 60/60. Cobertura 667/771.
 
+### C02.21 — Jirai Gumo, Castle of Dark Illusions e Pumpking (04/12/2026)
+
+Três cartas Done. Jirai Gumo (366) usa o gancho novo
+`MonsterCard.OnDeclaringAttack`, executado junto dos custos de ataque: chamada
+de moeda; se errar, o controlador perde metade dos LP e o ataque segue.
+`Overrides` agora reconhece ganchos declarados em subclasses de `CardBehavior`.
+Castle of Dark Illusions (82, nativo 00584040) e Pumpking (98) usam contadores
+por carta (`AddCounter`, `CounterModifier`, `FieldMonster`/`StatTarget.Counters`):
+bônus contínuo de 200 (Zumbis) e 100 (Pumpking) por contador, até quatro Standby
+Phases. Validado no console do Lab; testes C# e `scripts/duel_smoke.sh` 60/60.
+Cobertura 670/771.
+
 ## C03 — Monstros de efeito restantes (193 Effect)
 
 <a id="c03"></a>

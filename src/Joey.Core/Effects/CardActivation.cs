@@ -32,6 +32,7 @@ internal sealed record TossCoinCommand(int Side, int Region, int Call, CallCoinT
 internal sealed record TossCoinsCommand(int Side, int Region, TossCoins Step) : DuelCommand(Side);
 internal sealed record ScheduleEndPhaseDestructionCommand(int Side, CardTarget Target, int TurnsLater = 0) : DuelCommand(Side);
 internal sealed record BarAttackNextTurnCommand(int Side, CardTarget Target) : DuelCommand(Side);
+internal sealed record AddCounterCommand(int Side, CardTarget Target) : DuelCommand(Side);
 internal sealed record EndPhaseDestroyCommand(int Side, CardTarget Target, int ExpectedTurn) : DuelCommand(Side);
 internal sealed record EndPhaseTokenCommand(int Side, CardTarget Source, int ExpectedTurn) : DuelCommand(Side);
 internal sealed record ScheduleStandbyRevivalCommand(int Side, CardTarget Source) : DuelCommand(Side);
@@ -105,6 +106,7 @@ public sealed partial class Duel
             Shielded = TargetShielded(side, slot),
             SummonedTurn = MonsterSummonTurn[side, slot],
             SummonedThisTurn = MonsterSummonTurn[side, slot] == Turn,
+            Counters = Counters(monster),
         };
 
     /// <summary>Context of a monster's own effect while it is on the field (FLIP, summon).</summary>
@@ -799,6 +801,9 @@ public sealed partial class Duel
             case DestroyAtEndOfTurn doomed:
                 return TryCaptureCardTarget(doomed.Monster.Side, DuelZone.Monster, doomed.Monster.Slot, out var marked)
                     ? [new ScheduleEndPhaseDestructionCommand(doomed.Monster.Side, marked, doomed.TurnsLater)] : [];
+            case AddCounter counter:
+                return TryCaptureCardTarget(counter.Monster.Side, DuelZone.Monster, counter.Monster.Slot, out var counted)
+                    ? [new AddCounterCommand(counter.Monster.Side, counted)] : [];
             case BarAttackNextTurn barred:
                 return TryCaptureCardTarget(barred.Monster.Side, DuelZone.Monster, barred.Monster.Slot, out var barredTarget)
                     ? [new BarAttackNextTurnCommand(barred.Monster.Side, barredTarget)] : [];
@@ -1296,7 +1301,7 @@ public sealed partial class Duel
 
     internal static bool Overrides(Card card, string hook) =>
         overrides.GetOrAdd((CardRegistry.For(card.Id).GetType(), hook),
-            key => key.Item1.GetMethod(key.Item2)!.DeclaringType != typeof(CardBehavior));
+            key => key.Item1.GetMethod(key.Item2) is { } method && method.DeclaringType != method.GetBaseDefinition().DeclaringType);
 
     // Continuous stat bonuses of face-up cards (a Trap only while Traps are not negated).
     private (int Attack, int Defense) ContinuousStatBonus(int side, int slot)
@@ -1342,6 +1347,7 @@ public sealed partial class Duel
                 {
                     EquipCount = equipment.Count(e => ReferenceEquals(e.TargetCard, monster) && !e.LinkOnly &&
                         ReferenceEquals(Spells[e.Owner, e.SourceZone], e.Card) && !SpellFaceDown[e.Owner, e.SourceZone]),
+                    Counters = Counters(monster),
                 });
         return list;
     }
@@ -1384,6 +1390,16 @@ public sealed partial class Duel
         SetModifier(monster, new EndPhaseDestructionModifier(Turn + command.TurnsLater));
         return new(CommandOutcome.Applied);
     }
+
+    internal CommandResult AddCounter(AddCounterCommand command)
+    {
+        if (!TryResolveCardTarget(command.Target, out _, out var card))
+            return new(CommandOutcome.Skipped, "The card is no longer on the field.");
+        SetModifier(card, new CounterModifier(Counters(card) + 1));
+        return new(CommandOutcome.Applied);
+    }
+
+    internal int Counters(Card card) => Modifier<CounterModifier>(card)?.Count ?? 0;
 
     // "Cannot attack on its following turn": the controller's next turn.
     internal CommandResult BarAttackNextTurn(BarAttackNextTurnCommand command)

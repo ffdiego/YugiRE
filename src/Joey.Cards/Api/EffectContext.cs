@@ -206,6 +206,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public EffectStep DestroyAtEndOfTurnAfter(FieldMonster monster, int turnsLater) =>
         new DestroyAtEndOfTurn(monster) { TurnsLater = turnsLater };
     public EffectStep BarAttackNextTurn(FieldMonster monster) => new BarAttackNextTurn(monster);
+    public EffectStep AddCounter(FieldMonster monster) => new AddCounter(monster);
     /// <summary>ATK/DEF change that lasts through the End Phase of the next turn ("until the end of your opponent's next turn").</summary>
     public EffectStep ChangeStatsThroughNextTurn(FieldMonster monster, int attack, int defense = 0) =>
         new ChangeStats(monster, attack, defense, UntilEndOfTurn: false) { UntilEndOfOpponentNextTurn = true };

@@ -50,8 +50,8 @@ class PublishedPlayabilityTests(unittest.TestCase):
                          f"{expected['done']}/{expected['total']} ({expected['pct']:.2f}%) | {expected['statuses']['Partial']} partial")
 
     def test_card_csv_classifier_keeps_generic_monster_pending(self):
-        card = {"internalIndex": 1060, "resourceId": 366,
-                "name": "Jirai Gumo", "classCode": 14,
+        card = {"internalIndex": 1060, "resourceId": 796,
+                "name": "Total Defense Shogun", "classCode": 14,
                 "properties": 14 << 20, "pack": 4}
         rows, summary = build({"cards": [card]}, read_manifest(MANIFEST),
                               read_callbacks(CATALOG), read_subtypes())

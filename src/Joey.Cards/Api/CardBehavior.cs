@@ -145,6 +145,10 @@ public class MonsterCard : CardBehavior
     /// <summary>It cannot attack in the turn it was summoned.</summary>
     public virtual bool CannotAttackTurnSummoned => false;
 
+    /// <summary>Steps this monster runs when it declares an attack, before the declaration goes on (Jirai Gumo's
+    /// coin). They resolve with the attack costs; the attack continues while this monster stays on the field.</summary>
+    public virtual IEnumerable<EffectStep> OnDeclaringAttack(EffectContext ctx) => [];
+
     /// <summary>It may attack this opposing monster (Toons must target a Toon when there is one).</summary>
     public virtual bool MayAttack(FieldMonster target, BoardView board) => true;
 

@@ -43,6 +43,9 @@ public sealed record EndPhaseDestructionModifier(int Turn) : CardModifier;
 /// <summary>The monster cannot attack during this turn number (Electric Lizard).</summary>
 public sealed record NoAttackOnTurnModifier(int Turn) : CardModifier;
 
+/// <summary>Counters gathered by the card on the field (Castle of Dark Illusions' Standby growth).</summary>
+public sealed record CounterModifier(int Count) : CardModifier;
+
 /// <summary>The monster is destroyed when the Battle Phase of <see cref="Turn"/> ends.</summary>
 public sealed record BattlePhaseEndDestructionModifier(int Turn) : CardModifier;
 
