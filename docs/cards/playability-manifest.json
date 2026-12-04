@@ -2766,22 +2766,22 @@
       "kind": "Spell",
       "subtype": "Equip",
       "mechanics": [
-        "Ring of Magnetism: -500 ATK/DEF",
-        "Tracked Hand/Set equip, additive modifier and linked removal through existing queue"
+        "Ring of Magnetism: -500 ATK/DEF, own monsters only (EquipmentEffect.OwnMonsterOnly)",
+        "Tracked Hand/Set equip, additive modifier and linked removal through existing queue",
+        "While face-up, an opposing attack must target the equipped monster (CardBehavior.ForcedAttackTarget); the CPU puts this penalty on its weakest monster"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         1058
       ],
       "evidence": [
         "src/Joey.Cards/Data/EquipmentEffects.cs",
-        "src/Joey.Core/Rules/EquipmentRules.cs",
-        "src/Joey.Core/Commands/QueuedEquipment.cs",
-        "src/Joey.Core/Duel/Duel.cs"
+        "src/Joey.Cards/Cards/Spells/EquipmentRiders.cs",
+        "src/Joey.Core/Commands/QueuedPersistentSpells.cs",
+        "src/Joey.Core/Commands/QueuedEquipment.cs"
       ],
       "limitations": [
-        "Pending: forced opposing attacks toward equipped monster. Own-monster target enforced. CPU intentionally does not activate this partial effect.",
-        "No general suppression, ownership change or native differential validation. DAT resource identity confirmed; full historical DAT text not available."
+        "Console-validated in the Lab on 2026-12-04 (attack on another monster refused, on the equipped one accepted); no native differential validation."
       ]
     },
     {
@@ -2856,17 +2856,20 @@
       "kind": "Spell",
       "mechanics": [
         "Warrior-Type monsters only: +500 ATK / +500 DEF",
-        "Tracked Hand/Set equip, additive modifier and linked removal through existing queue"
+        "Tracked Hand/Set equip, additive modifier and linked removal through existing queue",
+        "The equipped monster is treated as Dragon-Type (FieldRule.TreatMonstersAsType with RuleScope.EquippedMonster); Field Spells and Type checks read the effective Type"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         1550
       ],
       "evidence": [
-        "src/Joey.Cards/Data/EquipmentEffects.cs"
+        "src/Joey.Cards/Data/EquipmentEffects.cs",
+        "src/Joey.Cards/Cards/Spells/EquipmentRiders.cs",
+        "src/Joey.Core/Duel/MonsterTypes.cs"
       ],
       "limitations": [
-        "Pending: the equipped monster is treated as Dragon-Type (no Type override exists yet). CPU intentionally does not use this partial effect. Lab script on 2026-12-01."
+        "Console-validated in the Lab on 2026-12-04 (Mountain boosts it, Sogen no longer does); no native differential validation."
       ],
       "subtype": "Equip"
     },

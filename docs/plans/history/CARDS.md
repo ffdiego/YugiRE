@@ -376,6 +376,22 @@ confirmado pelo mantenedor). Sword não reage a descarte da mão: pedido de
 evidência `docs/evidence-requests/sword-of-deep-seated-discard.md` para a
 passada com replays. Sem comparação nativa. Cobertura 621/771.
 
+### C04.8 — Ring of Magnetism e Dragonic Attack (04/12/2026)
+
+Os dois últimos equipamentos Partial do P025 viraram Done. Ring of Magnetism
+(1058): novo gancho `CardBehavior.ForcedAttackTarget`; enquanto o Ring está
+face para cima, um ataque do oponente só é aceito contra o monstro equipado
+(`ForcedAttackTargetsAllow` em `MayAttackTarget`). A restrição "só no seu
+lado" saiu da comparação `card.Id == 1058` do motor para
+`EquipmentEffect.OwnMonsterOnly`; a CPU põe penalidades no seu monstro mais
+fraco. Dragonic Attack (1550): novo escopo `RuleScope.EquippedMonster` para
+`FieldRule.TreatMonstersAsType`. `StatTargets`, a relação de afetados pelo
+campo e a elegibilidade de equipamentos passaram a ler o tipo efetivo (antes
+liam o tipo do DAT, o que também valia para DNA Surgery e Parasite Paracide).
+Validado no console do Lab: ataque a outro monstro recusado e ao equipado
+aceito; com Dragonic Attack o Mountain dá +200 e o Sogen deixa de dar.
+Sem comparação nativa. Cobertura 623/771.
+
 ## C05 — Curas/danos adicionais em tabelas de efeitos
 
 <a id="c05"></a>

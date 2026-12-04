@@ -23,7 +23,7 @@ def fixture():
     return {"cards": [
         row(1, 342, 22, 7),    # Sparks Done in every game
         row(2, 332, 22, 7),    # Sogen Done
-        row(3, 1058, 22, 4),   # Ring of Magnetism Partial (attack redirection pending)
+        row(3, 651, 22, 4),    # Magical Labyrinth Partial (Wall Shadow rider pending)
         row(4, 684, 21, 4),    # Acid Trap Hole Pending
         row(5, 3999, 15, 1),     # Generic Monster Pending
         row(6, 1427, 22, 0),  # Infinite Cards implemented, outside the scope
@@ -76,7 +76,7 @@ class CardPlayabilityTests(unittest.TestCase):
         self.assertEqual(union["byKind"]["Monster"]["completePct"], 0.0)
         self.assertEqual(union["genericMonsterBasics"], 1)
         self.assertEqual(union["unclassifiedSubtypes"], 2)
-        self.assertEqual(next(r for r in rows if r["resourceId"] == 1058)["callbackProfile"], self.callbacks.get(1058, ""))
+        self.assertEqual(next(r for r in rows if r["resourceId"] == 651)["callbackProfile"], self.callbacks.get(651, ""))
         self.assertTrue(next(r for r in rows if r["resourceId"] == 3999)["basicMonsterMechanics"])
         self.assertNotIn("1427", [str(r["resourceId"]) for r in rows if r["packMask"] & 7])
 

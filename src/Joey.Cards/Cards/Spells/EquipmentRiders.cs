@@ -88,3 +88,27 @@ public sealed class AxeOfDespair : EquipGraveyardRider
         yield return ctx.PutInDeck(self, onTop: true);
     }
 }
+
+// "This card can only be equipped to a monster on your side of the field. The monster equipped with this card
+// decreases its ATK and DEF by 500 points. In addition, all the monsters on your opponent's side of the field must
+// attack the monster equipped with this card if they choose to attack." The -500 and the own-side rule are the
+// EquipmentEffects entry.
+[CardId(1058)]
+public sealed class RingOfMagnetism : CardBehavior
+{
+    public override FieldMonster? ForcedAttackTarget(EffectContext ctx, FieldMonster attacker) =>
+        attacker.Side == ctx.Opponent && ctx.LinkedMonster is { } equipped && equipped.Side == ctx.Owner
+            ? equipped : null;
+}
+
+// "This card can only be used to equip Warrior-Type monsters. The equipped monster is treated as Dragon-Type and
+// increases the ATK and DEF of the equipped monster by 500 points." The Warrior check and +500/+500 are the
+// EquipmentEffects entry; the Type is read again only by later checks (the link stays once it is attached).
+[CardId(1550)]
+public sealed class DragonicAttack : CardBehavior
+{
+    private const int Dragon = 1;
+
+    public override IReadOnlyList<FieldRuleEffect> FieldRules { get; } =
+        [new(FieldRule.TreatMonstersAsType, RuleScope.EquippedMonster) { MonsterType = Dragon }];
+}

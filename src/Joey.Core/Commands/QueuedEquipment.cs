@@ -73,7 +73,7 @@ public sealed partial class Duel
             !TryResolveCardTarget(source, out sourceIndex, out card) ||
             !TryResolveCardTarget(target, out targetIndex, out monster) ||
             card.ClassCode != 22 || !monster.IsMonster ||
-            card.Id == 1058 && target.Side != source.Side ||
+            Joey.Cards.EquipmentEffects.For(card.Id) is { OwnMonsterOnly: true } && target.Side != source.Side ||
             EquipmentRules.QueuedEligibility(card.Id, DuelEquipmentTarget(target.Side, targetIndex))
                 is not { IsSupported: true, Value: true }) return false;
 

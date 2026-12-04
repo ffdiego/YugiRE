@@ -25,13 +25,14 @@ public enum FieldRule
     NegateEquipEffects,
     /// <summary>Every card sent to a Graveyard is removed from play instead (Banisher of the Light).</summary>
     BanishInsteadOfGraveyard,
-    /// <summary>Face-up monsters on the affected side are treated as <see cref="FieldRuleEffect.MonsterType"/> (Parasite Paracide: Insect);
+    /// <summary>Face-up monsters on the affected side (or the equipped monster) are treated as <see cref="FieldRuleEffect.MonsterType"/> (Parasite Paracide: Insect; Dragonic Attack: Dragon);
     /// with MonsterType 0 the type is the one the controller chose when the card was activated (DNA Surgery).</summary>
     TreatMonstersAsType,
 }
 
-/// <summary>Which players a field rule applies to, seen from the card's controller.</summary>
-public enum RuleScope { BothPlayers, Controller, Opponent }
+/// <summary>Which players a field rule applies to, seen from the card's controller. <see cref="EquippedMonster"/>
+/// applies only to the monster an Equip Card is linked to (supported by <see cref="FieldRule.TreatMonstersAsType"/>).</summary>
+public enum RuleScope { BothPlayers, Controller, Opponent, EquippedMonster }
 
 public sealed record FieldRuleEffect(FieldRule Rule, RuleScope Affects = RuleScope.BothPlayers)
 {

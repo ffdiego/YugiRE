@@ -27,6 +27,26 @@ public sealed partial class Duel
         return false;
     }
 
+    // Face-up cards whose class forces this attacker onto one monster (Ring of Magnetism); a target must be one of them.
+    private bool ForcedAttackTargetsAllow(int side, Card attacker, int targetSide, int targetSlot)
+    {
+        int at = Enumerable.Range(0, 5).FirstOrDefault(slot => ReferenceEquals(Monsters[side, slot], attacker), -1);
+        if (at < 0) return true;
+        var view = Monster(side, at, attacker);
+        bool forced = false;
+        for (int owner = 0; owner < 2; owner++)
+        for (int slot = 0; slot < 5; slot++)
+            if (Spells[owner, slot] is Card card && !SpellFaceDown[owner, slot] &&
+                !CardEffectsNegated(card, owner) && Overrides(card, nameof(CardBehavior.ForcedAttackTarget)) &&
+                TryCaptureCardTarget(owner, DuelZone.SpellTrap, slot, out var source) &&
+                CardRegistry.For(card.Id).ForcedAttackTarget(ActivationContext(card, owner, source), view) is { } target)
+            {
+                if (target.Side == targetSide && target.Slot == targetSlot) return true;
+                forced = true;
+            }
+        return !forced;
+    }
+
     // Bounded window; do not simulate a negated chain.
     private bool CanActivateOwnMainTrap(CardTarget source, int slot) =>
         source.Side == ActivePlayer && Phase == DuelPhase.Main &&

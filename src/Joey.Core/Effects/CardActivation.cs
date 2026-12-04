@@ -1291,7 +1291,10 @@ public sealed partial class Duel
         for (int side = 0; side < 2; side++)
         for (int slot = 0; slot < 5; slot++)
             if (Monsters[side, slot] is Card monster)
-                list.Add(new(side, slot, CardEffects.Info(monster), MonsterFaceDown[side, slot], DefensePosition[side, slot]));
+                // A face-up monster shows the Type it is treated as (DNA Surgery, Dragonic Attack), as in Monster().
+                list.Add(new(side, slot, MonsterFaceDown[side, slot] ? CardEffects.Info(monster)
+                        : CardEffects.Info(monster) with { MonsterType = EffectiveMonsterType(side, monster) },
+                    MonsterFaceDown[side, slot], DefensePosition[side, slot]));
         return list;
     }
 

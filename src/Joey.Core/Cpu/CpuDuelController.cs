@@ -357,8 +357,10 @@ public sealed class CpuDuelController
                         // This is an intentionally conservative sandbox policy.
                         // Partial riders are not used by CPU until implemented.
                         if (definition is { HasPendingRider: true }) continue;
+                        // A penalty on an own monster (Ring of Magnetism) goes to the weakest one.
+                        int sign = definition is { Attack: < 0 } ? -1 : 1;
                         var target = duel.QueuedEquipmentCandidates(source).Where(c => c.Target.Side == Player)
-                            .OrderByDescending(c => duel.AttackValue(Player, c.Slot)).ThenBy(c => c.Slot).FirstOrDefault();
+                            .OrderByDescending(c => sign * duel.AttackValue(Player, c.Slot)).ThenBy(c => c.Slot).FirstOrDefault();
                         if (target is not null)
                             return Act(CpuAction.Equip, (out string m) =>
                                 duel.TryQueueEquipment(source, target.Target, out m, ActionOrigin.Cpu));

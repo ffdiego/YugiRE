@@ -67,6 +67,7 @@ public sealed partial class Duel
     {
         RuleScope.Controller => side == owner,
         RuleScope.Opponent => side != owner,
+        RuleScope.EquippedMonster => false, // only per monster, see EffectiveMonsterType
         _ => true,
     };
 

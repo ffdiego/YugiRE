@@ -16,7 +16,11 @@ public sealed partial class Duel
         foreach (var source in FieldRuleSources().Where(SourceInEffect))
             foreach (var effect in source.Behavior.FieldRules)
             {
-                if (effect.Rule != FieldRule.TreatMonstersAsType || !Affects(effect, source.Owner, side)) continue;
+                if (effect.Rule != FieldRule.TreatMonstersAsType) continue;
+                if (effect.Affects == RuleScope.EquippedMonster
+                        ? !equipment.Any(link => ReferenceEquals(link.Card, source.Card) && ReferenceEquals(link.TargetCard, monster)) ||
+                          CardEffectsNegated(source.Card, source.Owner)
+                        : !Affects(effect, source.Owner, side)) continue;
                 int treated = effect.MonsterType > 0 ? effect.MonsterType : Modifier<ChosenTypeModifier>(source.Card)?.Type ?? 0;
                 if (treated > 0) type = treated;
             }

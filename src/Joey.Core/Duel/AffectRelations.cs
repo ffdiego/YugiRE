@@ -74,7 +74,7 @@ public sealed partial class Duel
         // Exactly the same contribution as the current sandbox stats
         // calculation, not a second implementation of the native rules.
         var bonus=Joey.Cards.CardRegistry.For(field.Id) is Joey.Cards.FieldSpell rules
-            ? rules.BonusFor(CardEffects.Info(monster),DefensePosition[side,slot]) : default;
+            ? rules.BonusFor(CardEffects.Info(monster) with { MonsterType = EffectiveMonsterType(side, monster) },DefensePosition[side,slot]) : default;
         return bonus.Attack!=0 || bonus.Defense!=0;
     }
 }

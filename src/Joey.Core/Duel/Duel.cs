@@ -513,7 +513,8 @@ public sealed partial class Duel
 
     private bool MayAttackTarget(int side, int slot, Card attacker, int targetSide, int targetSlot) =>
         Monsters[targetSide, targetSlot] is not Card target ||
-        CardEffects.Behavior(attacker).MayAttack(Monster(targetSide, targetSlot, target), Board());
+        CardEffects.Behavior(attacker).MayAttack(Monster(targetSide, targetSlot, target), Board()) &&
+        ForcedAttackTargetsAllow(side, attacker, targetSide, targetSlot);
 
     private bool DirectAttackAllowed(int player, Card attacker)
     {
@@ -773,7 +774,8 @@ public sealed partial class Duel
             return new(Player: player, Zone: zone);
         var card = Monsters[player, zone];
         return new(player, zone, card?.Index ?? 0, card?.Id ?? 0, !MonsterFaceDown[player, zone],
-            equipmentContextResolved ? (byte)(card?.ClassCode ?? 0) : null,
+            // The Type it is treated as (DNA Surgery, Dragonic Attack), as a face-up monster.
+            equipmentContextResolved ? (byte)(card is null ? 0 : MonsterFaceDown[player, zone] ? card.ClassCode : EffectiveMonsterType(player, card)) : null,
             equipmentContextResolved ? (byte)((card?.Properties ?? 0) >> 29) : null,
             equipmentContextResolved ? !TargetShielded(player, zone) : null);
     }
