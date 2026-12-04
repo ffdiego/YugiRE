@@ -619,7 +619,7 @@
       "location": {
         "commit": "7e5ca132f7185bd2c3df4c9782e080fb95a135f5",
         "locator": "Card; Catalog.Load",
-        "path": "src/Joey.Core/Archive.cs",
+        "path": "src/Joey.Core/Data/Archive.cs",
         "repository": "ffdiego/YugiRE",
         "sha256": "f0144dd08cf7c1659a42391a9810190db7938d55f804e6d5f97884aab08e872b"
       }
@@ -653,7 +653,7 @@
       "location": {
         "commit": "7e5ca132f7185bd2c3df4c9782e080fb95a135f5",
         "locator": "FromResolvedContext; EquipmentDelta; NormalizeResource; EquivalentResources",
-        "path": "src/Joey.Core/NativeAiAttributes.cs",
+        "path": "src/Joey.Core/Cpu/NativeAiAttributes.cs",
         "repository": "ffdiego/YugiRE",
         "sha256": "9529db8428b6a9b5c5aa8da7a2e5c1a798e84cd34529cb647f7041211ed2ca95"
       }
@@ -725,7 +725,7 @@
       "location": {
         "commit": "7e5ca132f7185bd2c3df4c9782e080fb95a135f5",
         "locator": "Play; ResolvePendingActivation; Equip",
-        "path": "src/Joey.Core/Demo.cs",
+        "path": "src/Joey.Core/Duel/Duel.cs",
         "repository": "ffdiego/YugiRE",
         "sha256": "fa7c6a5a041b48015c3af7e09974cf443d8a1adfaf1ded58d2616f8a9b4c7533"
       }
@@ -790,7 +790,7 @@
       "location": {
         "commit": "a7de8c016af3d4c9c857b4be8c8bb6a6b1af9bfb",
         "locator": "FromResolvedContext; comentário e whitelist",
-        "path": "src/Joey.Core/NativeAiAttributes.cs",
+        "path": "src/Joey.Core/Cpu/NativeAiAttributes.cs",
         "repository": "ffdiego/YugiRE",
         "sha256": "8b7114743400faa9a03f93d2ceebc01c49ac742603196e85712a1bcc46f6831f"
       }

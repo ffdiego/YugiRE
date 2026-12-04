@@ -1276,9 +1276,9 @@ Greenkappa (585) e Tornado Bird (1521) já têm executor de par tipado, incluind
 Inspeção do head `bae311a` do draft #150, sem editar a branch reservada. CI do head passou; GitHub recusou merge enquanto draft. O título não significa gate fechado. Evidências de código:
 - `src/Joey.App/Program.cs:41`: fila ainda opt-in (`args.Contains("--queued-actions")`).
 - `src/Joey.App/DuelScreen.cs:199–216, 418–425, 553–559`: ativação fixa e seletiva já têm produtores específicos, mas fallback `Play`/`ActivateSetSpell` e `BeginFusionGate` continuam legados. Não remover fallback sem paridade das famílias jogáveis.
-- `src/Joey.Core/CpuDuelController.cs:203–232, 317–330`: caminho de Fusion Gate ativo/fusão e ataques ainda chamam métodos legados nesta branch; coordenar #137/#140/A09 antes de alterar.
-- `src/Joey.Core/DemoActionQueue.cs:92–139`: dispatcher da fila cobre compra, LP, busca, wipes, persistentes e Fissure com mínimo único; empate de Fissure exige escolha explícita. Conferir integração UI/CPU dos seletores e outras ativações existentes, não assumir que executor implica produtor.
-- `src/Joey.Core/Demo.cs`: 2616 linhas no head #150; `ActionsBlocked` ainda inclui `LegacyActionsBlocked`. Nenhuma linha removida nesta auditoria/triagem, nem mudança de comportamento.
+- `src/Joey.Core/Cpu/CpuDuelController.cs:203–232, 317–330`: caminho de Fusion Gate ativo/fusão e ataques ainda chamam métodos legados nesta branch; coordenar #137/#140/A09 antes de alterar.
+- `src/Joey.Core/Duel/DuelActionQueue.cs:92–139`: dispatcher da fila cobre compra, LP, busca, wipes, persistentes e Fissure com mínimo único; empate de Fissure exige escolha explícita. Conferir integração UI/CPU dos seletores e outras ativações existentes, não assumir que executor implica produtor.
+- `src/Joey.Core/Duel/Duel.cs`: 2616 linhas no head #150; `ActionsBlocked` ainda inclui `LegacyActionsBlocked`. Nenhuma linha removida nesta auditoria/triagem, nem mudança de comportamento.
 
 Próximo passo C12: responsável do #150 deve concluir/revisar a fatia, reconciliar com a main e PRs ACTIONS; validar defaults, disponibilidade e escolhas, ordens de comandos e rejeições sem fallback mutante em regressões UI/CPU. Não marcar item 1 fechado nem iniciar novas cartas nesta rodada.
 

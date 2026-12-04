@@ -12,7 +12,7 @@ passos que a carta devolve.
 | `src/Joey.Cards/Cards/<Tipo>/` | Uma classe por carta com efeito (`Monsters/Sangan.cs`). |
 | `src/Joey.Cards/Data/` | Tabelas de propriedades antigas, migradas para classes aos poucos. |
 | `src/Joey.Core/Effects/` | O lado da engine: traduz passos em comandos da fila. |
-| `src/Joey.Core/DemoCardModifiers.cs` | Modifiers por instância (`CannotAttack`, `StatModifier`, trava de posição, retorno de controle). |
+| `src/Joey.Core/Duel/CardModifiers.cs` | Modifiers por instância (`CannotAttack`, `StatModifier`, trava de posição, retorno de controle). |
 
 ## Criar uma carta
 

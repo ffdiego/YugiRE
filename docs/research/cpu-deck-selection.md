@@ -111,13 +111,13 @@ O mapeamento dos gates e sequência está na seção de progressão abaixo.
 
 ## RNG da seleção e implementação C#
 
-`src/Joey.Core/CpuDeckSelection.cs` transcreve o seletor, separado do duelo
+`src/Joey.Core/Cpu/CpuDeckSelection.cs` transcreve o seletor, separado do duelo
 de demonstração. `Select(base,pool,uint)` reproduz a seleção a partir de um
 valor já observado; `SelectNext` consome exatamente uma saída do gerador
 fornecido pelo chamador. Isso permite testar o lookup sem fingir que possuímos
 o histórico inteiro de um processo original.
 
-`src/Joey.Core/NativeDeckRng.cs` transcreve `0x0055C140`, objeto global em
+`src/Joey.Core/Random/NativeDeckRng.cs` transcreve `0x0055C140`, objeto global em
 `0x005F25E8`: 624 palavras de estado, índice em `+0x9C4`, twist com deslocamento
 397 e máscara `0x9908B0DF`, tempering shifts 11/7/15/18. Os masks anteriores
 aos shifts observados equivalem, em uint32, aos masks MT `9D2C5680/EFC60000`.

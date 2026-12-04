@@ -244,7 +244,7 @@ com diferenças no alto dos argumentos brutos. Isso resolve a
 identifica a origem de seus bits altos. Outros opcodes
 podem transformar parâmetros antes de armazená-los.
 
-O módulo `Joey.Core/NativeDefaultQueuePacket.cs` implementa
+O módulo `Joey.Core/Queue/NativeDefaultQueuePacket.cs` implementa
 somente esses três casos para os testes de regressão C#,
 sem substituir o protocolo completo.
 

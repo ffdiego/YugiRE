@@ -72,7 +72,7 @@ identical full word sequences for corresponding seeds.
 
 ## C# code and executable tests
 
-- `src/Joey.Core/NativeRng.cs`: stateful native MSVC `rand`
+- `src/Joey.Core/Random/NativeRng.cs`: stateful native MSVC `rand`
   and high-mode deck shuffle, no modification to the existing demo.
 - `src/tests/Joey.Tests/NativeRngTests.cs`: reconstruct source deck
   words using the two exact 40/43-card deck plans from

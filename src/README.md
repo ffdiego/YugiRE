@@ -177,7 +177,7 @@ a mão deve ter cinco cartas e o deck restante 37; Draw muda para seis/36.
 
 ## RNG e embaralhamento nativo (módulo isolado)
 
-`Joey.Core/NativeRng.cs` implementa o `rand` do MSVC
+`Joey.Core/Random/NativeRng.cs` implementa o `rand` do MSVC
 encontrado em `joey_pc.exe` e o caminho de embaralhamento
 utilizado nos duelos de demonstração acelerados.
 Sua saída foi comparada offline com **oito embaralhamentos
@@ -208,7 +208,7 @@ do comportamento existente.
 
 ## Pacotes de comando nativo (primeiro subconjunto)
 
-`Joey.Core/NativeDefaultQueuePacket.cs` modela o pacote
+`Joey.Core/Queue/NativeDefaultQueuePacket.cs` modela o pacote
 nativo de **4 palavras uint16** gravado por `FUN_005B9170`
 para os opcodes verificados `0x37`, `0x61` e `0x86`,
 que percorrem o caminho sem remapeamento de parâmetros.
@@ -322,9 +322,9 @@ o demo C# ainda não modela todas as exceções e efeitos.
 | Comprovado estaticamente por RE / recursos | BMPs e manifestos de posições/imagens, índice DAT, troca de nibbles, LZSS, IDs/índices, nomes, descrições e campos de propriedades; referências em `../docs/02-file-formats.md`. |
 | Observado no jogo original | Organização geral de telas fornecida pelo usuário; fidelidade visual ainda não conferida neste ambiente. |
 | Hipótese | Códigos de classe são preservados numericamente; não atribuímos nomes a classes ainda não confirmadas. |
-| Demonstração | `Joey.Core/Demo.cs`: mãos/decks fixos, LP 8000, dois jogadores locais, turnos manuais, uma compra e invocação por turno, seleção local de tributos e combate simplificado por ATK/DEF. Classes 1–20 como monstros seguem o gate nativo; restrições especiais completas de invocação continuam ausentes. |
+| Demonstração | `Joey.Core/Duel/Duel.cs`: mãos/decks fixos, LP 8000, dois jogadores locais, turnos manuais, uma compra e invocação por turno, seleção local de tributos e combate simplificado por ATK/DEF. Classes 1–20 como monstros seguem o gate nativo; restrições especiais completas de invocação continuam ausentes. |
 
-`Joey.Core/DeckFile.cs` transcreve o leitor YDC comprovado em
+`Joey.Core/Decks/DeckFile.cs` transcreve o leitor YDC comprovado em
 `../docs/02-file-formats.md`, preservando os oito bytes opacos do cabeçalho,
 IDs, ordem e duplicatas. Importar esse deck para os dois jogadores do demo
 e embaralhá-lo com semente fixa são escolhas locais de demonstração.

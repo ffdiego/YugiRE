@@ -182,7 +182,7 @@ Veja [o relatório original](docs/evidence/joey-command-highword-drift-2026-11-0
 e a [documentação do comparador](yugilab/README.md).
 
 Também existe uma primeira implementação isolada do `rand`/shuffle
-nativo em [Joey.Core/NativeRng.cs](src/Joey.Core/NativeRng.cs).
+nativo em [Joey.Core/Random/NativeRng.cs](src/Joey.Core/Random/NativeRng.cs).
 Seus testes com hashes de decks capturados podem ser executados com
 `dotnet run --project .\src\tests\Joey.Tests\Joey.Tests.csproj`.
 O protótipo `DemoDuel` continua usando seu shuffle próprio.

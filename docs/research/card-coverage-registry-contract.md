@@ -14,8 +14,8 @@ a entrega está no worktree `YugiRE-card-coverage`.
 
 Fontes inspecionadas:
 
-- [Archive.cs](../../src/Joey.Core/Archive.cs): `Card` e `Catalog.Load`.
-- [NativeAiAttributes.cs](../../src/Joey.Core/NativeAiAttributes.cs): política
+- [Archive.cs](../../src/Joey.Core/Data/Archive.cs): `Card` e `Catalog.Load`.
+- [NativeAiAttributes.cs](../../src/Joey.Core/Cpu/NativeAiAttributes.cs): política
   fechada, contexto resolvido, contribuições e aliases de recursos.
 - [Catálogo de callbacks](../17-card-callback-catalog.md), seu
   [JSON](../evidence/card-callback-catalog.json) e
@@ -30,7 +30,7 @@ Fontes inspecionadas:
 - Evidência adicional de `research/esi-crash`, lida via `git show` no commit
   `a7de8c016af3d4c9c857b4be8c8bb6a6b1af9bfb`:
   [handoff v3](https://github.com/ffdiego/YugiRE/blob/a7de8c016af3d4c9c857b4be8c8bb6a6b1af9bfb/docs/research/handoffs/native-v3-attribute-triage.md)
-  e [política de atributos](https://github.com/ffdiego/YugiRE/blob/a7de8c016af3d4c9c857b4be8c8bb6a6b1af9bfb/src/Joey.Core/NativeAiAttributes.cs).
+  e [política de atributos](https://github.com/ffdiego/YugiRE/blob/a7de8c016af3d4c9c857b4be8c8bb6a6b1af9bfb/src/Joey.Core/Cpu/NativeAiAttributes.cs).
   A branch contém expansão de suporte que **não integra este baseline**. Seu
   relato de dois matches Gemini Elf é condicional; há zero contextos
   integralmente independentes nesse relatório. Não houve merge/cherry-pick.

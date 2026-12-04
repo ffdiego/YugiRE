@@ -25,11 +25,11 @@
         627
       ],
       "evidence": [
-        "src/Joey.Core/MonsterAuraRules.cs",
+        "src/Joey.Core/Rules/MonsterAuraRules.cs",
         "src/tests/Joey.Tests/MonsterBattleRuleChecks.cs",
         "docs/research/card-static-sweep/10-efeitos-sem-registro.jsonl",
         "src/Joey.Cards/Data/CountedAndContinuousEffects.cs",
-        "src/Joey.Core/DemoQueuedTargetedAttack.cs"
+        "src/Joey.Core/Commands/QueuedTargetedAttack.cs"
       ],
       "limitations": [
         "Sandbox uses the DAT attribute. Native dynamic attribute changes and effect suppression are outside scope.",
@@ -72,8 +72,8 @@
         812
       ],
       "evidence": [
-        "src/Joey.Core/FusionRules.cs",
-        "src/Joey.Core/DemoFusion.cs",
+        "src/Joey.Core/Rules/FusionRules.cs",
+        "src/Joey.Core/Duel/Fusion.cs",
         "src/tests/Joey.Tests/FusionChecks.cs",
         "docs/research/card-static-sweep/12-receitas-de-fusao.jsonl",
         "src/Joey.Cards/Cards/Monsters/DirectAttackers.cs",
@@ -127,8 +127,8 @@
         1445
       ],
       "evidence": [
-        "src/Joey.Core/FusionRules.cs",
-        "src/Joey.Core/DemoFusion.cs",
+        "src/Joey.Core/Rules/FusionRules.cs",
+        "src/Joey.Core/Duel/Fusion.cs",
         "src/tests/Joey.Tests/FusionChecks.cs",
         "docs/research/card-static-sweep/12-receitas-de-fusao.jsonl"
       ],
@@ -149,8 +149,8 @@
         1526
       ],
       "evidence": [
-        "src/Joey.Core/FusionRules.cs",
-        "src/Joey.Core/DemoFusion.cs",
+        "src/Joey.Core/Rules/FusionRules.cs",
+        "src/Joey.Core/Duel/Fusion.cs",
         "src/tests/Joey.Tests/FusionChecks.cs",
         "docs/research/card-static-sweep/12-receitas-de-fusao.jsonl"
       ],
@@ -172,7 +172,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/ChimeraTheFlyingMythicalBeast.cs",
-        "src/Joey.Core/FusionRules.cs"
+        "src/Joey.Core/Rules/FusionRules.cs"
       ],
       "limitations": [
         "Native 0058E4E0 (Graveyard pick, 005ADB10 with face-up flag). 'Destroyed' covers battle and effect destruction, not Tribute or material use (DuelEventView.Destroyed). Lab script scratch/lock/chimera.txt on 2026-11-30; no native comparison."
@@ -214,8 +214,8 @@
         641
       ],
       "evidence": [
-        "src/Joey.Core/FusionRules.cs",
-        "src/Joey.Core/DemoFusion.cs",
+        "src/Joey.Core/Rules/FusionRules.cs",
+        "src/Joey.Core/Duel/Fusion.cs",
         "src/tests/Joey.Tests/FusionChecks.cs",
         "docs/cards/fusion-substitutes.md"
       ],
@@ -238,8 +238,8 @@
         1034
       ],
       "evidence": [
-        "src/Joey.Core/FusionRules.cs",
-        "src/Joey.Core/DemoFusion.cs",
+        "src/Joey.Core/Rules/FusionRules.cs",
+        "src/Joey.Core/Duel/Fusion.cs",
         "src/tests/Joey.Tests/FusionChecks.cs",
         "docs/research/card-static-sweep/12-receitas-de-fusao.jsonl",
         "src/Joey.App/FusionSelectionScreen.cs"
@@ -263,12 +263,12 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Fields/FieldSpells.cs",
-        "src/Joey.Core/DemoFusion.cs",
-        "src/Joey.Core/FieldSpellRules.cs",
+        "src/Joey.Core/Duel/Fusion.cs",
+        "src/Joey.Core/Rules/FieldSpellRules.cs",
         "src/Joey.App/FusionSelectionScreen.cs",
         "src/tests/Joey.Tests/FusionChecks.cs",
         "docs/research/card-static-sweep/06-combate-diferido-e-invocacao.jsonl",
-        "src/Joey.Core/DemoQueuedPersistentSpells.cs",
+        "src/Joey.Core/Commands/QueuedPersistentSpells.cs",
         "docs/cards/c12-queued-persistent-spells.md"
       ],
       "limitations": [
@@ -292,7 +292,7 @@
         1007
       ],
       "evidence": [
-        "src/Joey.Core/LifePointSpellRules.cs",
+        "src/Joey.Core/Rules/LifePointSpellRules.cs",
         "archive/card-tests/LifePointSpellChecks.cs"
       ],
       "limitations": []
@@ -313,7 +313,7 @@
         1315
       ],
       "evidence": [
-        "src/Joey.Core/LifePointSpellRules.cs",
+        "src/Joey.Core/Rules/LifePointSpellRules.cs",
         "archive/card-tests/LifePointSpellChecks.cs"
       ],
       "limitations": []
@@ -333,8 +333,8 @@
         1065
       ],
       "evidence": [
-        "src/Joey.Core/DrawSpellRules.cs",
-        "src/Joey.Core/Demo.cs",
+        "src/Joey.Core/Rules/DrawSpellRules.cs",
+        "src/Joey.Core/Duel/Duel.cs",
         "archive/card-tests/DrawSpellChecks.cs"
       ],
       "limitations": [
@@ -378,8 +378,8 @@
         1004
       ],
       "evidence": [
-        "src/Joey.Core/SpellTrapTargetRules.cs",
-        "src/Joey.Core/Demo.cs",
+        "src/Joey.Core/Rules/SpellTrapTargetRules.cs",
+        "src/Joey.Core/Duel/Duel.cs",
         "src/Joey.App/DuelScreen.cs",
         "src/tests/Joey.Tests/SpellTrapWipeChecks.cs",
         "docs/research/card-static-sweep/02-zonas-e-modificadores.jsonl"
@@ -448,7 +448,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/Flip/FourStarredLadybugOfDoom.cs",
-        "src/Joey.Core/DemoQueuedTargetedAttack.cs",
+        "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
         "docs/research/card-static-sweep/05-janelas-invocacao-batalha.jsonl"
       ],
       "limitations": [
@@ -468,7 +468,7 @@
         522
       ],
       "evidence": [
-        "src/Joey.Core/Demo.cs",
+        "src/Joey.Core/Duel/Duel.cs",
         "src/tests/Joey.Tests/MonsterBattleRuleChecks.cs",
         "docs/research/card-static-sweep/02-zonas-e-modificadores.jsonl"
       ],
@@ -489,7 +489,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/Flip/Skelengel.cs",
-        "src/Joey.Core/EffectDecisions.cs",
+        "src/Joey.Core/Effects/EffectDecisions.cs",
         "src/tests/Joey.Tests/FlipMonsterChecks.cs",
         "docs/research/card-static-sweep/02-zonas-e-modificadores.jsonl"
       ],
@@ -572,7 +572,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Traps/MirrorForce.cs",
-        "src/Joey.Core/DemoAttackWindow.cs",
+        "src/Joey.Core/Commands/AttackWindow.cs",
         "src/Joey.App/ResponseWindowScreen.cs",
         "src/tests/Joey.Tests/QueuedTargetedAttackChecks.cs",
         "docs/cards/p201-mirror-force-attack-response-sandbox.md"
@@ -601,7 +601,7 @@
       "evidence": [
         "src/Joey.Cards/Cards/Traps/MagicCylinder.cs",
         "src/Joey.Cards/Cards/Traps/NegateAttack.cs",
-        "src/Joey.Core/DemoAttackWindow.cs",
+        "src/Joey.Core/Commands/AttackWindow.cs",
         "src/tests/Joey.Tests/QueuedDirectAttackChecks.cs",
         "docs/cards/p200-p192-attack-traps-sandbox.md",
         "docs/research/native-attack-response-pilot.md"
@@ -630,9 +630,9 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Fields/FieldSpells.cs",
-        "src/Joey.Core/FieldSpellRules.cs",
+        "src/Joey.Core/Rules/FieldSpellRules.cs",
         "src/tests/Joey.Tests/TypeFieldSpellChecks.cs",
-        "src/Joey.Core/DemoQueuedPersistentSpells.cs",
+        "src/Joey.Core/Commands/QueuedPersistentSpells.cs",
         "docs/cards/c12-queued-persistent-spells.md"
       ],
       "limitations": [
@@ -659,9 +659,9 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Fields/FieldSpells.cs",
-        "src/Joey.Core/FieldSpellRules.cs",
+        "src/Joey.Core/Rules/FieldSpellRules.cs",
         "src/tests/Joey.Tests/AttributeFieldSpellChecks.cs",
-        "src/Joey.Core/DemoQueuedPersistentSpells.cs",
+        "src/Joey.Core/Commands/QueuedPersistentSpells.cs",
         "docs/cards/c12-queued-persistent-spells.md"
       ],
       "limitations": [
@@ -682,9 +682,9 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Fields/FieldSpells.cs",
-        "src/Joey.Core/FieldSpellRules.cs",
+        "src/Joey.Core/Rules/FieldSpellRules.cs",
         "src/tests/Joey.Tests/TypeFieldSpellChecks.cs",
-        "src/Joey.Core/DemoQueuedPersistentSpells.cs",
+        "src/Joey.Core/Commands/QueuedPersistentSpells.cs",
         "docs/cards/c12-queued-persistent-spells.md"
       ],
       "limitations": [
@@ -706,10 +706,10 @@
         307
       ],
       "evidence": [
-        "src/Joey.Core/EquipmentRules.cs",
+        "src/Joey.Core/Rules/EquipmentRules.cs",
         "src/tests/Joey.Tests/EquipmentChecks.cs",
-        "src/Joey.Core/DemoQueuedEquipment.cs",
-        "src/Joey.Core/Demo.cs",
+        "src/Joey.Core/Commands/QueuedEquipment.cs",
+        "src/Joey.Core/Duel/Duel.cs",
         "src/tests/Joey.Tests/FixedEquipmentLifecycleChecks.cs",
         "docs/cards/c04-fixed-equipment-lifecycle.md"
       ],
@@ -730,9 +730,9 @@
         1427
       ],
       "evidence": [
-        "src/Joey.Core/Demo.cs",
+        "src/Joey.Core/Duel/Duel.cs",
         "src/tests/Joey.Tests/InfiniteCardsTests.cs",
-        "src/Joey.Core/DemoQueuedPersistentSpells.cs",
+        "src/Joey.Core/Commands/QueuedPersistentSpells.cs",
         "docs/cards/c12-queued-persistent-spells.md"
       ],
       "limitations": []
@@ -1015,8 +1015,8 @@
         2034
       ],
       "evidence": [
-        "src/Joey.Core/Demo.cs",
-        "src/Joey.Core/NormalSummonRules.cs",
+        "src/Joey.Core/Duel/Duel.cs",
+        "src/Joey.Core/Rules/NormalSummonRules.cs",
         "src/tests/Joey.Tests/NormalMonsterPlayabilityChecks.cs"
       ],
       "limitations": [
@@ -1050,7 +1050,7 @@
         "src/Joey.Cards/Cards/Monsters/Flip/HaneHane.cs",
         "src/Joey.Cards/Cards/Monsters/Flip/MorphingJar.cs",
         "src/Joey.Cards/Cards/Monsters/Flip/PenguinSoldier.cs",
-        "src/Joey.Core/Demo.cs",
+        "src/Joey.Core/Duel/Duel.cs",
         "src/tests/Joey.Tests/FlipMonsterChecks.cs",
         "src/tests/Joey.Tests/HaneHaneChecks.cs",
         "src/tests/Joey.Tests/MorphingJar2Checks.cs"
@@ -1075,7 +1075,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/Flip/MorphingJar2.cs",
-        "src/Joey.Core/DemoQueuedTargetedAttack.cs"
+        "src/Joey.Core/Commands/QueuedTargetedAttack.cs"
       ],
       "limitations": [
         "FlipMonster class in Joey.Cards (A10): runs on a manual Flip Summon and when revealed by an attack (IsBattleFlipPilot). App capture scratch/c06/flip (Greenkappa, Immortal) on 2026-11-30. No native comparison.",
@@ -1098,8 +1098,8 @@
         427
       ],
       "evidence": [
-        "src/Joey.Core/CardSelectionRules.cs",
-        "src/Joey.Core/Demo.cs",
+        "src/Joey.Core/Rules/CardSelectionRules.cs",
+        "src/Joey.Core/Duel/Duel.cs",
         "src/Joey.App/CardSelectionScreen.cs",
         "src/tests/Joey.Tests/CardSelectionChecks.cs"
       ],
@@ -1126,8 +1126,8 @@
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/Flip/NeedleWorm.cs",
         "src/Joey.Cards/Cards/Monsters/Flip/HirosShadowScout.cs",
-        "src/Joey.Core/DeckFlowRules.cs",
-        "src/Joey.Core/Demo.cs",
+        "src/Joey.Core/Rules/DeckFlowRules.cs",
+        "src/Joey.Core/Duel/Duel.cs",
         "src/tests/Joey.Tests/FlipDeckFlowChecks.cs",
         "docs/cards/p082-p088-flip-deck-flow-sandbox.md"
       ],
@@ -1152,9 +1152,9 @@
         1122
       ],
       "evidence": [
-        "src/Joey.Core/RitualSearchRules.cs",
-        "src/Joey.Core/CardSelectionRules.cs",
-        "src/Joey.Core/Demo.cs",
+        "src/Joey.Core/Rules/RitualSearchRules.cs",
+        "src/Joey.Core/Rules/CardSelectionRules.cs",
+        "src/Joey.Core/Duel/Duel.cs",
         "src/tests/Joey.Tests/RitualSearcherChecks.cs",
         "docs/cards/p165-ritual-search-sandbox.md"
       ],
@@ -1180,8 +1180,8 @@
         573
       ],
       "evidence": [
-        "src/Joey.Core/CardSelectionRules.cs",
-        "src/Joey.Core/Demo.cs",
+        "src/Joey.Core/Rules/CardSelectionRules.cs",
+        "src/Joey.Core/Duel/Duel.cs",
         "src/tests/Joey.Tests/DeckSearcherChecks.cs",
         "docs/cards/p006-deck-search-sandbox.md"
       ],
@@ -1212,8 +1212,8 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/BattleRecruiter.cs",
-        "src/Joey.Core/CardSelectionRules.cs",
-        "src/Joey.Core/Demo.cs",
+        "src/Joey.Core/Rules/CardSelectionRules.cs",
+        "src/Joey.Core/Duel/Duel.cs",
         "src/tests/Joey.Tests/BattleRecruiterChecks.cs",
         "docs/cards/p164-battle-recruiters-sandbox.md"
       ],
@@ -1239,8 +1239,8 @@
         1115
       ],
       "evidence": [
-        "src/Joey.Core/CardSelectionRules.cs",
-        "src/Joey.Core/Demo.cs",
+        "src/Joey.Core/Rules/CardSelectionRules.cs",
+        "src/Joey.Core/Duel/Duel.cs",
         "src/Joey.App/CardSelectionScreen.cs",
         "src/tests/Joey.Tests/BattleGraveyardEffectChecks.cs",
         "docs/cards/p168-p169-battle-graveyard-sandbox.md"
@@ -1265,8 +1265,8 @@
         1116
       ],
       "evidence": [
-        "src/Joey.Core/CardSelectionRules.cs",
-        "src/Joey.Core/Demo.cs",
+        "src/Joey.Core/Rules/CardSelectionRules.cs",
+        "src/Joey.Core/Duel/Duel.cs",
         "src/Joey.App/CardSelectionScreen.cs",
         "src/tests/Joey.Tests/BattleGraveyardEffectChecks.cs",
         "docs/cards/p168-p169-battle-graveyard-sandbox.md"
@@ -1294,7 +1294,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/Flip/SpellTrapPairFlip.cs",
-        "src/Joey.Core/DemoQueuedTargetedAttack.cs",
+        "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
         "docs/cards/p085-p255-two-spelltrap-flip-sandbox.md"
       ],
       "limitations": [
@@ -1318,7 +1318,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/FieldRuleCards.cs",
-        "src/Joey.Core/DemoFieldRules.cs",
+        "src/Joey.Core/Duel/ActiveFieldRules.cs",
         "docs/cards/royal-command.md"
       ],
       "limitations": [
@@ -1343,7 +1343,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/Flip/BanishBurnFlip.cs",
-        "src/Joey.Core/DemoQueuedTargetedAttack.cs",
+        "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
         "docs/cards/p051-p052-flip-banish-burn-sandbox.md"
       ],
       "limitations": [
@@ -1368,7 +1368,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/Flip/TheImmortalOfThunder.cs",
-        "src/Joey.Core/DemoQueuedTargetedAttack.cs",
+        "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
         "docs/cards/p065-immortal-thunder-sandbox.md"
       ],
       "limitations": [
@@ -1393,8 +1393,8 @@
         "Cleanup attached equips when a combatant leaves the field via banishment"
       ],
       "evidence": [
-        "src/Joey.Core/DimensionalWarriorRules.cs",
-        "src/Joey.Core/Demo.cs",
+        "src/Joey.Core/Rules/DimensionalWarriorRules.cs",
+        "src/Joey.Core/Duel/Duel.cs",
         "src/tests/Joey.Tests/DimensionalWarriorChecks.cs",
         "docs/cards/p188-dimensional-warrior-battle-banish-sandbox.md"
       ],
@@ -1422,12 +1422,12 @@
       ],
       "evidence": [
         "src/Joey.App/BanishSummonSelectionScreen.cs",
-        "src/Joey.Core/GraveyardBanishSummonRules.cs",
-        "src/Joey.Core/Demo.cs",
+        "src/Joey.Core/Rules/GraveyardBanishSummonRules.cs",
+        "src/Joey.Core/Duel/Duel.cs",
         "src/tests/Joey.Tests/GraveyardBanishSummonChecks.cs",
         "docs/research/p252-necrofear-control-contract.md",
-        "src/Joey.Core/DemoQueuedGraveyardBanishSummon.cs",
-        "src/Joey.Core/DemoActionQueue.cs",
+        "src/Joey.Core/Commands/QueuedGraveyardBanishSummon.cs",
+        "src/Joey.Core/Duel/DuelActionQueue.cs",
         "src/tests/Joey.Tests/QueuedGraveyardBanishSummonChecks.cs",
         "docs/cards/c16-queued-graveyard-banish-summon.md"
       ],
@@ -1450,7 +1450,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/DreamClown.cs",
-        "src/Joey.Core/Demo.cs",
+        "src/Joey.Core/Duel/Duel.cs",
         "src/tests/Joey.Tests/PositionChangeEffectChecks.cs",
         "docs/cards/p071-dream-clown-position-sandbox.md"
       ],
@@ -1478,7 +1478,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/Flip/BubonicVermin.cs",
-        "src/Joey.Core/DemoQueuedTargetedAttack.cs",
+        "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
         "docs/cards/p168-bubonic-vermin-flip-sandbox.md"
       ],
       "limitations": [
@@ -1515,13 +1515,13 @@
         1013
       ],
       "evidence": [
-        "src/Joey.Core/EquipmentRules.cs",
-        "src/Joey.Core/NativeAiAttributes.cs",
+        "src/Joey.Core/Rules/EquipmentRules.cs",
+        "src/Joey.Core/Cpu/NativeAiAttributes.cs",
         "src/tests/Joey.Tests/EquipmentChecks.cs",
         "docs/cards/c04-fixed-equipment.md",
-        "src/Joey.Core/DemoQueuedEquipment.cs",
+        "src/Joey.Core/Commands/QueuedEquipment.cs",
         "src/tests/Joey.Tests/QueuedEquipmentChecks.cs",
-        "src/Joey.Core/Demo.cs",
+        "src/Joey.Core/Duel/Duel.cs",
         "src/tests/Joey.Tests/FixedEquipmentLifecycleChecks.cs",
         "docs/cards/c04-fixed-equipment-lifecycle.md"
       ],
@@ -1547,11 +1547,11 @@
         1450
       ],
       "evidence": [
-        "src/Joey.Core/DynamicEquipmentRules.cs",
-        "src/Joey.Core/DemoQueuedEquipment.cs",
+        "src/Joey.Core/Rules/DynamicEquipmentRules.cs",
+        "src/Joey.Core/Commands/QueuedEquipment.cs",
         "src/tests/Joey.Tests/QueuedEquipmentChecks.cs",
         "docs/cards/c04-queued-dynamic-equipment.md",
-        "src/Joey.Core/Demo.cs",
+        "src/Joey.Core/Duel/Duel.cs",
         "src/tests/Joey.Tests/DynamicEquipmentLifecycleChecks.cs",
         "docs/cards/c04-dynamic-equipment-lifecycle.md"
       ],
@@ -1576,13 +1576,13 @@
       ],
       "evidence": [
         "src/Joey.App/BanishSummonSelectionScreen.cs",
-        "src/Joey.Core/GraveyardBanishSummonRules.cs",
-        "src/Joey.Core/DemoQueuedGraveyardBanishSummon.cs",
-        "src/Joey.Core/DemoActionQueue.cs",
+        "src/Joey.Core/Rules/GraveyardBanishSummonRules.cs",
+        "src/Joey.Core/Commands/QueuedGraveyardBanishSummon.cs",
+        "src/Joey.Core/Duel/DuelActionQueue.cs",
         "src/tests/Joey.Tests/QueuedGraveyardBanishSummonChecks.cs",
         "docs/cards/c16-queued-graveyard-banish-summon.md",
         "src/Joey.Cards/Cards/Monsters/ElementalSpirits.cs",
-        "src/Joey.Core/ElementalPositionRules.cs",
+        "src/Joey.Core/Rules/ElementalPositionRules.cs",
         "src/tests/Joey.Tests/ElementalPositionRuleChecks.cs",
         "docs/cards/c16-elemental-position-opportunities.md"
       ],
@@ -1609,10 +1609,10 @@
       ],
       "evidence": [
         "src/Joey.App/BanishSummonSelectionScreen.cs",
-        "src/Joey.Core/GraveyardBanishSummonRules.cs",
-        "src/Joey.Core/DemoQueuedGraveyardBanishSummon.cs",
-        "src/Joey.Core/ElementalBattleAttributeRules.cs",
-        "src/Joey.Core/Demo.cs",
+        "src/Joey.Core/Rules/GraveyardBanishSummonRules.cs",
+        "src/Joey.Core/Commands/QueuedGraveyardBanishSummon.cs",
+        "src/Joey.Core/Rules/ElementalBattleAttributeRules.cs",
+        "src/Joey.Core/Duel/Duel.cs",
         "src/tests/Joey.Tests/QueuedGraveyardBanishSummonChecks.cs",
         "src/tests/Joey.Tests/ElementalBattleAttributeChecks.cs",
         "docs/cards/c16-elemental-battle-attributes.md"
@@ -1635,9 +1635,9 @@
         "Spend the exact occurrence to own Graveyard, then HealCommand +400 LP"
       ],
       "evidence": [
-        "src/Joey.Core/LifePointSpellRules.cs",
-        "src/Joey.Core/DemoQueuedLifePointSpells.cs",
-        "src/Joey.Core/DemoActionQueue.cs",
+        "src/Joey.Core/Rules/LifePointSpellRules.cs",
+        "src/Joey.Core/Commands/QueuedLifePointSpells.cs",
+        "src/Joey.Core/Duel/DuelActionQueue.cs",
         "src/tests/Joey.Tests/TimedEquipmentAndQueuedLpChecks.cs",
         "docs/cards/c05-queued-blue-medicine.md"
       ],
@@ -1660,8 +1660,8 @@
         "Adjudicate victory or draw after both damage commands finish"
       ],
       "evidence": [
-        "src/Joey.Core/LifePointSpellRules.cs",
-        "src/Joey.Core/DemoActionQueue.cs",
+        "src/Joey.Core/Rules/LifePointSpellRules.cs",
+        "src/Joey.Core/Duel/DuelActionQueue.cs",
         "src/tests/Joey.Tests/TimedEquipmentAndQueuedLpChecks.cs",
         "docs/research/card-static-sweep/01-lp-destruicao-respostas.jsonl"
       ],
@@ -1682,8 +1682,8 @@
         "Grant piercing battle damage to the side opposite the equip owner with no stat bonus"
       ],
       "evidence": [
-        "src/Joey.Core/EquipmentRules.cs",
-        "src/Joey.Core/DemoQueuedTargetedAttack.cs",
+        "src/Joey.Core/Rules/EquipmentRules.cs",
+        "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
         "src/tests/Joey.Tests/QueuedEquipmentChecks.cs",
         "docs/cards/p025-preliminary.md"
       ],
@@ -1704,8 +1704,8 @@
         "Grant piercing battle damage to the side opposite the equip owner"
       ],
       "evidence": [
-        "src/Joey.Core/EquipmentRules.cs",
-        "src/Joey.Core/DemoQueuedTargetedAttack.cs",
+        "src/Joey.Core/Rules/EquipmentRules.cs",
+        "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
         "src/tests/Joey.Tests/QueuedEquipmentChecks.cs",
         "docs/cards/p025-preliminary.md"
       ],
@@ -1726,7 +1726,7 @@
         "Prevent the exact target from declaring attacks while Dark-Eyes Illusionist remains on the field"
       ],
       "evidence": [
-        "src/Joey.Core/DemoCardModifiers.cs",
+        "src/Joey.Core/Duel/CardModifiers.cs",
         "src/Joey.Cards/Cards/Monsters/Flip/DarkEyesIllusionist.cs",
         "src/tests/Joey.Tests/QueuedAttackRestrictionMonsterChecks.cs",
         "docs/research/card-static-sweep/02-zonas-e-modificadores.jsonl"
@@ -1748,7 +1748,7 @@
         "Prevent the exact target from declaring attacks while Invitation remains on the field face-up"
       ],
       "evidence": [
-        "src/Joey.Core/DemoCardModifiers.cs",
+        "src/Joey.Core/Duel/CardModifiers.cs",
         "src/Joey.Cards/Cards/Monsters/InvitationToADarkSleep.cs",
         "src/tests/Joey.Tests/QueuedAttackRestrictionMonsterChecks.cs",
         "docs/research/card-static-sweep/02-zonas-e-modificadores.jsonl"
@@ -1771,7 +1771,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/Flip/BiteShoes.cs",
-        "src/Joey.Core/DemoQueuedTargetedAttack.cs",
+        "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
         "src/tests/Joey.Tests/QueuedMonsterFlipTargetChecks.cs",
         "docs/research/card-static-sweep/05-janelas-invocacao-batalha.jsonl"
       ],
@@ -1793,7 +1793,7 @@
         "Prevent manual position changes through the controller's next turn while the occurrence remains on the field"
       ],
       "evidence": [
-        "src/Joey.Core/DemoQueuedBattlePhase.cs",
+        "src/Joey.Core/Commands/QueuedBattlePhase.cs",
         "src/tests/Joey.Tests/QueuedGoblinAttackForceChecks.cs",
         "docs/research/card-static-sweep/09-efeitos-fora-da-tabela.jsonl"
       ],
@@ -1815,8 +1815,8 @@
         "Lose 1000 ATK while the opponent controls any monster"
       ],
       "evidence": [
-        "src/Joey.Core/NormalSummonRules.cs",
-        "src/Joey.Core/DemoCountedMonsterAttributes.cs",
+        "src/Joey.Core/Rules/NormalSummonRules.cs",
+        "src/Joey.Core/Duel/CountedMonsterAttributes.cs",
         "src/tests/Joey.Tests/QueuedSummonSelfDestructionChecks.cs",
         "docs/research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl"
       ],
@@ -1838,8 +1838,8 @@
         "Lose 200 ATK for every monster the opponent controls"
       ],
       "evidence": [
-        "src/Joey.Core/NormalSummonRules.cs",
-        "src/Joey.Core/DemoCountedMonsterAttributes.cs",
+        "src/Joey.Core/Rules/NormalSummonRules.cs",
+        "src/Joey.Core/Duel/CountedMonsterAttributes.cs",
         "src/tests/Joey.Tests/QueuedSummonSelfDestructionChecks.cs",
         "docs/research/card-static-sweep/10-efeitos-sem-registro.jsonl"
       ],
@@ -1861,8 +1861,8 @@
         "Keep adjustments attached to the field occurrence"
       ],
       "evidence": [
-        "src/Joey.Core/DemoActionQueue.cs",
-        "src/Joey.Core/DemoQueuedTargetedAttack.cs",
+        "src/Joey.Core/Duel/DuelActionQueue.cs",
+        "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
         "src/tests/Joey.Tests/QueuedBattleCalculationChecks.cs",
         "docs/research/card-static-sweep/08-efeitos-compostos-e-eventos.jsonl"
       ],
@@ -1884,7 +1884,7 @@
         "Clear the accumulated loss when the monster leaves the field"
       ],
       "evidence": [
-        "src/Joey.Core/DemoQueuedTargetedAttack.cs",
+        "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
         "src/tests/Joey.Tests/QueuedBattleCalculationChecks.cs",
         "docs/research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl"
       ],
@@ -1905,7 +1905,7 @@
         "Use the same calculation for visible CPU targets"
       ],
       "evidence": [
-        "src/Joey.Core/DemoQueuedTargetedAttack.cs",
+        "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
         "src/tests/Joey.Tests/QueuedBattleCalculationChecks.cs",
         "docs/research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl"
       ],
@@ -1927,8 +1927,8 @@
         "Allow additional attacks from that exact occurrence when its normal attack quota permits them"
       ],
       "evidence": [
-        "src/Joey.Core/DemoQueuedPersistentSpells.cs",
-        "src/Joey.Core/DemoQueuedTargetedAttack.cs",
+        "src/Joey.Core/Commands/QueuedPersistentSpells.cs",
+        "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
         "src/tests/Joey.Tests/QueuedDarkDoorChecks.cs",
         "docs/research/card-static-sweep/04-regras-globais-e-continuacoes.jsonl"
       ],
@@ -1949,8 +1949,8 @@
         "Share the attack count across both producers and renew it for the next turn"
       ],
       "evidence": [
-        "src/Joey.Core/DemoQueuedTargetedAttack.cs",
-        "src/Joey.Core/DemoQueuedDirectAttack.cs",
+        "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
+        "src/Joey.Core/Commands/QueuedDirectAttack.cs",
         "src/tests/Joey.Tests/QueuedHayabusaChecks.cs",
         "docs/research/card-static-sweep/09-efeitos-fora-da-tabela.jsonl"
       ],
@@ -1991,7 +1991,7 @@
         "Use the same calculation for CPU target evaluation against visible opponents"
       ],
       "evidence": [
-        "src/Joey.Core/DemoQueuedTargetedAttack.cs",
+        "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
         "src/tests/Joey.Tests/QueuedBattleCalculationChecks.cs",
         "docs/research/card-static-sweep/09-efeitos-fora-da-tabela.jsonl"
       ],
@@ -2012,7 +2012,7 @@
         "Run the DamageCommand before any supported battle FLIP"
       ],
       "evidence": [
-        "src/Joey.Core/DemoQueuedTargetedAttack.cs",
+        "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
         "src/tests/Joey.Tests/QueuedBattleCalculationChecks.cs",
         "docs/research/card-static-sweep/09-efeitos-fora-da-tabela.jsonl"
       ],
@@ -2033,7 +2033,7 @@
         "Resolve linked equipment cleanup and presentation gates before enforcing the hand limit"
       ],
       "evidence": [
-        "src/Joey.Core/DemoQueuedEndTurn.cs",
+        "src/Joey.Core/Commands/QueuedEndTurn.cs",
         "src/tests/Joey.Tests/QueuedEndTurnChecks.cs",
         "docs/research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl"
       ],
@@ -2054,7 +2054,7 @@
         "Lock its position for that turn even if already in defense, then expire the lock on the controller's next turn"
       ],
       "evidence": [
-        "src/Joey.Core/DemoQueuedTurnDraw.cs",
+        "src/Joey.Core/Commands/QueuedTurnDraw.cs",
         "src/tests/Joey.Tests/QueuedStandbyPositionChecks.cs",
         "docs/research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl"
       ],
@@ -2102,7 +2102,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/Flip/PrincessOfTsurugi.cs",
-        "src/Joey.Core/DemoQueuedTargetedAttack.cs",
+        "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
         "src/tests/Joey.Tests/MonsterBattleRuleChecks.cs",
         "docs/research/card-static-sweep/01-lp-destruicao-respostas.jsonl"
       ],
@@ -2124,7 +2124,7 @@
         "No discard when the hand is empty, the attack is canceled, or battle damage ended the duel"
       ],
       "evidence": [
-        "src/Joey.Core/DemoQueuedBattleDamageEffects.cs",
+        "src/Joey.Core/Commands/QueuedBattleDamageEffects.cs",
         "src/tests/Joey.Tests/MonsterBattleRuleChecks.cs",
         "docs/cards/c03-battle-damage-effects.md"
       ],
@@ -2176,8 +2176,8 @@
         "Use the same effective stats for combat, player display, and CPU decisions"
       ],
       "evidence": [
-        "src/Joey.Core/DemoCountedMonsterAttributes.cs",
-        "src/Joey.Core/DemoQueuedTargetedAttack.cs",
+        "src/Joey.Core/Duel/CountedMonsterAttributes.cs",
+        "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
         "src/tests/Joey.Tests/CountedMonsterAttributeChecks.cs",
         "docs/research/card-static-sweep/10-efeitos-sem-registro.jsonl",
         "docs/research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl"
@@ -2199,8 +2199,8 @@
         "Destroy each face-up monster with a live modeled equipment link on either side; destroy linked equipment separately"
       ],
       "evidence": [
-        "src/Joey.Core/MonsterWipeRules.cs",
-        "src/Joey.Core/DemoActionQueue.cs",
+        "src/Joey.Core/Rules/MonsterWipeRules.cs",
+        "src/Joey.Core/Duel/DuelActionQueue.cs",
         "src/tests/Joey.Tests/QueuedMonsterWipeChecks.cs",
         "docs/cards/c02-eternal-rest.md"
       ],
@@ -2263,9 +2263,9 @@
         "Spend source, return selected occurrence and unlink modeled equipment; dependent Destiny Board cleanup only after successful return"
       ],
       "evidence": [
-        "src/Joey.Core/SpellTrapTargetRules.cs",
-        "src/Joey.Core/DemoQueuedTargetedSpellTrap.cs",
-        "src/Joey.Core/DemoActionQueue.cs",
+        "src/Joey.Core/Rules/SpellTrapTargetRules.cs",
+        "src/Joey.Core/Commands/QueuedTargetedSpellTrap.cs",
+        "src/Joey.Core/Duel/DuelActionQueue.cs",
         "src/tests/Joey.Tests/QueuedTargetedSpellTrapChecks.cs",
         "docs/cards/c02-spiritualism.md"
       ],
@@ -2353,7 +2353,7 @@
       "evidence": [
         "src/Joey.Cards/Cards/Spells/OfferingsToTheDoomed.cs",
         "src/Joey.Core/Effects/CardActivation.cs",
-        "src/Joey.Core/DemoDrawPhaseSkips.cs",
+        "src/Joey.Core/Duel/DrawPhaseSkips.cs",
         "docs/cards/c02-offerings-to-the-doomed.md"
       ],
       "limitations": [
@@ -2380,7 +2380,7 @@
         1416
       ],
       "evidence": [
-        "src/Joey.Core/DemoQueuedRitualSummon.cs",
+        "src/Joey.Core/Commands/QueuedRitualSummon.cs",
         "src/tests/Joey.Tests/QueuedRitualSummonChecks.cs",
         "docs/cards/c09-queued-ritual-summon.md"
       ],
@@ -2404,7 +2404,7 @@
         1411
       ],
       "evidence": [
-        "src/Joey.Core/DemoQueuedRitualSummon.cs",
+        "src/Joey.Core/Commands/QueuedRitualSummon.cs",
         "src/tests/Joey.Tests/QueuedRitualSummonChecks.cs",
         "docs/cards/c09-queued-ritual-summon.md"
       ],
@@ -2423,7 +2423,7 @@
         730
       ],
       "evidence": [
-        "src/Joey.Core/DemoQueuedRitualSummon.cs",
+        "src/Joey.Core/Commands/QueuedRitualSummon.cs",
         "src/tests/Joey.Tests/QueuedRitualSummonChecks.cs",
         "docs/cards/c09-queued-ritual-summon.md"
       ],
@@ -2443,7 +2443,7 @@
         "Queued ATK/DEF modifier for one face-up monster until turn advance"
       ],
       "evidence": [
-        "src/Joey.Core/DemoQueuedTemporaryStats.cs",
+        "src/Joey.Core/Commands/QueuedTemporaryStats.cs",
         "src/tests/Joey.Tests/QueuedTemporaryStatChecks.cs",
         "docs/cards/c02-p123-temporary-stats.md"
       ],
@@ -2484,7 +2484,7 @@
         "Queued ATK/DEF modifier for one face-up monster until turn advance"
       ],
       "evidence": [
-        "src/Joey.Core/DemoQueuedTemporaryStats.cs",
+        "src/Joey.Core/Commands/QueuedTemporaryStats.cs",
         "src/tests/Joey.Tests/QueuedTemporaryStatChecks.cs",
         "docs/cards/c02-p123-temporary-stats.md"
       ],
@@ -2505,9 +2505,9 @@
         "After five DiscardCommands and source spend, snapshot both fields and destroy all monsters, S/T and FIELD, including hidden cards; linked equipment exactly once"
       ],
       "evidence": [
-        "src/Joey.Core/DemoQueuedFinalDestiny.cs",
-        "src/Joey.Core/DemoActionQueue.cs",
-        "src/Joey.Core/DuelCommands.cs",
+        "src/Joey.Core/Commands/QueuedFinalDestiny.cs",
+        "src/Joey.Core/Duel/DuelActionQueue.cs",
+        "src/Joey.Core/Queue/DuelCommands.cs",
         "src/tests/Joey.Tests/QueuedSpellTrapWipeChecks.cs",
         "docs/cards/c02-final-destiny.md"
       ],
@@ -2586,9 +2586,9 @@
       ],
       "evidence": [
         "src/Joey.Cards/Data/CountedAndContinuousEffects.cs",
-        "src/Joey.Core/DestinyBoardRules.cs",
-        "src/Joey.Core/DemoQueuedEndTurn.cs",
-        "src/Joey.Core/DemoQueuedPersistentSpells.cs"
+        "src/Joey.Core/Rules/DestinyBoardRules.cs",
+        "src/Joey.Core/Commands/QueuedEndTurn.cs",
+        "src/Joey.Core/Commands/QueuedPersistentSpells.cs"
       ],
       "limitations": [
         "Own later Main Phase Set activation, no general chain windows; no native parity."
@@ -2609,9 +2609,9 @@
         1544
       ],
       "evidence": [
-        "src/Joey.Core/DestinyBoardRules.cs",
-        "src/Joey.Core/DemoQueuedEndTurn.cs",
-        "src/Joey.Core/Demo.cs"
+        "src/Joey.Core/Rules/DestinyBoardRules.cs",
+        "src/Joey.Core/Commands/QueuedEndTurn.cs",
+        "src/Joey.Core/Duel/Duel.cs"
       ],
       "limitations": [
         "Dependent on bounded Destiny Board activation; complete timing and chains pending."
@@ -2631,9 +2631,9 @@
       ],
       "evidence": [
         "src/Joey.Cards/Data/EquipmentEffects.cs",
-        "src/Joey.Core/EquipmentRules.cs",
-        "src/Joey.Core/DemoQueuedEquipment.cs",
-        "src/Joey.Core/Demo.cs"
+        "src/Joey.Core/Rules/EquipmentRules.cs",
+        "src/Joey.Core/Commands/QueuedEquipment.cs",
+        "src/Joey.Core/Duel/Duel.cs"
       ],
       "limitations": [
         "Pending: Optional Tribute to return the card from Graveyard to top of Deck. CPU intentionally does not activate this partial effect.",
@@ -2654,9 +2654,9 @@
       ],
       "evidence": [
         "src/Joey.Cards/Data/EquipmentEffects.cs",
-        "src/Joey.Core/EquipmentRules.cs",
-        "src/Joey.Core/DemoQueuedEquipment.cs",
-        "src/Joey.Core/Demo.cs"
+        "src/Joey.Core/Rules/EquipmentRules.cs",
+        "src/Joey.Core/Commands/QueuedEquipment.cs",
+        "src/Joey.Core/Duel/Duel.cs"
       ],
       "limitations": [
         "Pending: 500 damage when sent from field to Graveyard. CPU intentionally does not activate this partial effect.",
@@ -2677,9 +2677,9 @@
       ],
       "evidence": [
         "src/Joey.Cards/Data/EquipmentEffects.cs",
-        "src/Joey.Core/EquipmentRules.cs",
-        "src/Joey.Core/DemoQueuedEquipment.cs",
-        "src/Joey.Core/Demo.cs"
+        "src/Joey.Core/Rules/EquipmentRules.cs",
+        "src/Joey.Core/Commands/QueuedEquipment.cs",
+        "src/Joey.Core/Duel/Duel.cs"
       ],
       "limitations": [
         "Pending: Optional 500 LP payment for return to top of Deck. CPU intentionally does not activate this partial effect.",
@@ -2700,9 +2700,9 @@
       ],
       "evidence": [
         "src/Joey.Cards/Data/EquipmentEffects.cs",
-        "src/Joey.Core/EquipmentRules.cs",
-        "src/Joey.Core/DemoQueuedEquipment.cs",
-        "src/Joey.Core/Demo.cs"
+        "src/Joey.Core/Rules/EquipmentRules.cs",
+        "src/Joey.Core/Commands/QueuedEquipment.cs",
+        "src/Joey.Core/Duel/Duel.cs"
       ],
       "limitations": [
         "Pending: Mandatory return to top of Deck when sent from field to Graveyard. CPU intentionally does not activate this partial effect.",
@@ -2723,9 +2723,9 @@
       ],
       "evidence": [
         "src/Joey.Cards/Data/EquipmentEffects.cs",
-        "src/Joey.Core/EquipmentRules.cs",
-        "src/Joey.Core/DemoQueuedEquipment.cs",
-        "src/Joey.Core/Demo.cs"
+        "src/Joey.Core/Rules/EquipmentRules.cs",
+        "src/Joey.Core/Commands/QueuedEquipment.cs",
+        "src/Joey.Core/Duel/Duel.cs"
       ],
       "limitations": [
         "Pending: Optional 500 LP payment for return to top of Deck. CPU intentionally does not activate this partial effect.",
@@ -2746,9 +2746,9 @@
       ],
       "evidence": [
         "src/Joey.Cards/Data/EquipmentEffects.cs",
-        "src/Joey.Core/EquipmentRules.cs",
-        "src/Joey.Core/DemoQueuedEquipment.cs",
-        "src/Joey.Core/Demo.cs"
+        "src/Joey.Core/Rules/EquipmentRules.cs",
+        "src/Joey.Core/Commands/QueuedEquipment.cs",
+        "src/Joey.Core/Duel/Duel.cs"
       ],
       "limitations": [
         "Pending: Mandatory top-of-Deck placement when sent to Graveyard. CPU intentionally does not activate this partial effect.",
@@ -2769,9 +2769,9 @@
       ],
       "evidence": [
         "src/Joey.Cards/Data/EquipmentEffects.cs",
-        "src/Joey.Core/EquipmentRules.cs",
-        "src/Joey.Core/DemoQueuedEquipment.cs",
-        "src/Joey.Core/Demo.cs"
+        "src/Joey.Core/Rules/EquipmentRules.cs",
+        "src/Joey.Core/Commands/QueuedEquipment.cs",
+        "src/Joey.Core/Duel/Duel.cs"
       ],
       "limitations": [
         "Pending: forced opposing attacks toward equipped monster. Own-monster target enforced. CPU intentionally does not activate this partial effect.",
@@ -2793,11 +2793,11 @@
       ],
       "evidence": [
         "src/Joey.Cards/Data/EquipmentEffects.cs",
-        "src/Joey.Core/EquipmentRules.cs",
-        "src/Joey.Core/DemoQueuedEquipment.cs",
-        "src/Joey.Core/Demo.cs",
+        "src/Joey.Core/Rules/EquipmentRules.cs",
+        "src/Joey.Core/Commands/QueuedEquipment.cs",
+        "src/Joey.Core/Duel/Duel.cs",
         "src/Joey.Cards/Cards/Spells/SwordOfDragonsSoul.cs",
-        "src/Joey.Core/DemoQueuedBattlePhase.cs"
+        "src/Joey.Core/Commands/QueuedBattlePhase.cs"
       ],
       "limitations": [
         "Generic rider CardBehavior.DestroysBattleOpponentAtBattlePhaseEnd marks the opponent at damage calculation; the mark is destroyed before the other Battle Phase end effects, also when the turn ends from the Battle Phase. Lab script scratch/c06-reborn/sword.txt on 2026-11-30; no native comparison."
@@ -2876,7 +2876,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/GearfriedTheIronKnight.cs",
-        "src/Joey.Core/DemoQueuedEquipment.cs",
+        "src/Joey.Core/Commands/QueuedEquipment.cs",
         "src/Joey.Core/Effects/CardChoice.cs"
       ],
       "limitations": [
@@ -2897,7 +2897,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Traps/Graverobber.cs",
-        "src/Joey.Core/DemoSummonLock.cs"
+        "src/Joey.Core/Duel/SummonLock.cs"
       ],
       "limitations": [
         "Any Spell may be picked; the original's restrictions (if any) are unknown. The CPU never plays it. Lab script on 2026-12-03; relinquished replay 780-806."
@@ -2915,7 +2915,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/Kuriboh.cs",
-        "src/Joey.Core/DemoQueuedTargetedAttack.cs"
+        "src/Joey.Core/Commands/QueuedTargetedAttack.cs"
       ],
       "limitations": [
         "Not offered against a direct attack or non-battle damage. Lab script on 2026-12-03; exodia2 replay 624-630."
@@ -2950,7 +2950,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/RocketWarrior.cs",
-        "src/Joey.Core/DemoQueuedTargetedAttack.cs"
+        "src/Joey.Core/Commands/QueuedTargetedAttack.cs"
       ],
       "limitations": [
         "The 500 ATK cut lasts only for that battle, not until the end of the turn. Lab script on 2026-12-03; exodia replay 406-414."
@@ -3004,7 +3004,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Spells/ColdWave.cs",
-        "src/Joey.Core/DemoSummonLock.cs"
+        "src/Joey.Core/Duel/SummonLock.cs"
       ],
       "limitations": [
         "The Main Phase 1 only restriction is not checked. Face-up continuous effects keep working. Lab script on 2026-12-02; jam replay matches through its activation and the lift (records 1092-1134)."
@@ -3022,7 +3022,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/TheFiendMegacyber.cs",
-        "src/Joey.Core/Demo.cs"
+        "src/Joey.Core/Duel/Duel.cs"
       ],
       "limitations": [
         "The original logs this summon as a Special Summon (E6 c=5) without the usual CE row; the engine emits a Normal Summon. Replay replaycomrelinquishe still diverges by that extra row. Lab script on 2026-12-02."
@@ -3042,7 +3042,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/FieldRuleCards.cs",
-        "src/Joey.Core/DemoFieldRules.cs",
+        "src/Joey.Core/Duel/ActiveFieldRules.cs",
         "src/Joey.Core/Effects/CardActivation.cs"
       ],
       "limitations": [
@@ -3062,8 +3062,8 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/FieldRuleCards.cs",
-        "src/Joey.Core/DemoFieldRules.cs",
-        "src/Joey.Core/Demo.cs"
+        "src/Joey.Core/Duel/ActiveFieldRules.cs",
+        "src/Joey.Core/Duel/Duel.cs"
       ],
       "limitations": [
         "Same coverage as Imperial Order (shared CardEffectsNegated); only code-checked in the lab through the shared rule, not run on its own. No native comparison."
@@ -3157,7 +3157,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/GraveyardCards.cs",
-        "src/Joey.Core/Demo.cs"
+        "src/Joey.Core/Duel/Duel.cs"
       ],
       "limitations": [
         "Damage is a normal Damage step per card (a trigger each). Lab script on 2026-12-01; no native comparison."
@@ -3176,8 +3176,8 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/GraveyardCards.cs",
-        "src/Joey.Core/Demo.cs",
-        "src/Joey.Core/DemoQueuedTargetedAttack.cs"
+        "src/Joey.Core/Duel/Duel.cs",
+        "src/Joey.Core/Commands/QueuedTargetedAttack.cs"
       ],
       "limitations": [
         "Applies to the engine's graveyard paths (monster removal, battle removal, spent/destroyed Spell and Trap, discard, deck-to-grave, Fusion Spell). Lab script on 2026-12-01; no native comparison."
@@ -3196,7 +3196,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/GraveyardCards.cs",
-        "src/Joey.Core/DemoActionQueue.cs"
+        "src/Joey.Core/Duel/DuelActionQueue.cs"
       ],
       "limitations": [
         "Includes costs and the End Phase hand limit; a Spell used from hand is not a discard. Lab script on 2026-12-01 (Forced Requisition and Type Zero together); no native comparison."
@@ -3215,7 +3215,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/GraveyardCards.cs",
-        "src/Joey.Core/DemoActionQueue.cs"
+        "src/Joey.Core/Duel/DuelActionQueue.cs"
       ],
       "limitations": [
         "Counts discards issued by a card effect (DuelEventView.EffectOfSide), including costs of the opponent's own cards; the hand limit does not count. Lab run with the opponent's Card Destruction on 2026-12-02 showed the confirmation; no native comparison."
@@ -3234,7 +3234,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/GraveyardCards.cs",
-        "src/Joey.Core/DemoActionQueue.cs"
+        "src/Joey.Core/Duel/DuelActionQueue.cs"
       ],
       "limitations": [
         "Applies to every discard of its owner including the hand limit (hypothesis). Lab script on 2026-12-01; no native comparison."
@@ -3252,7 +3252,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/BattleCasualtyRecovery.cs",
-        "src/Joey.Core/DemoGraveyardHistory.cs",
+        "src/Joey.Core/Duel/GraveyardHistory.cs",
         "src/Joey.Core/Effects/CardActivation.cs"
       ],
       "limitations": [
@@ -3273,7 +3273,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Traps/Shift.cs",
-        "src/Joey.Core/DemoAttackWindow.cs",
+        "src/Joey.Core/Commands/AttackWindow.cs",
         "src/Joey.Core/Effects/CardActivation.cs"
       ],
       "limitations": [
@@ -3505,7 +3505,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Traps/DnaSurgery.cs",
-        "src/Joey.Core/DemoMonsterTypes.cs"
+        "src/Joey.Core/Duel/MonsterTypes.cs"
       ],
       "limitations": [
         "The App has no Type menu: without a chooser the duel takes the most common Type on the field (the replay runner supplies the original's pick, jam 23-27). Other ClassCode checks in the engine (Kinetic Soldier, Toon rules) still read the printed Type."
@@ -3523,7 +3523,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/Flip/ParasiteParacide.cs",
-        "src/Joey.Core/DemoDrawnCardEffects.cs"
+        "src/Joey.Core/Duel/DrawnCardEffects.cs"
       ],
       "limitations": [
         "The card is not shown face-up in the Deck; no native comparison (no replay draws it). New hook CardBehavior.OnDrawn."
@@ -3540,7 +3540,7 @@
         1328
       ],
       "evidence": [
-        "src/Joey.Core/DemoQueuedBattleDamageEffects.cs"
+        "src/Joey.Core/Commands/QueuedBattleDamageEffects.cs"
       ],
       "limitations": [
         "The 'you may' is taken as yes without asking; only the queued battle path."
@@ -3600,9 +3600,9 @@
       ],
       "evidence": [
         "src/Joey.Cards/Data/EquipmentEffects.cs",
-        "src/Joey.Core/EquipmentRules.cs",
-        "src/Joey.Core/DemoQueuedEquipment.cs",
-        "src/Joey.Core/Demo.cs",
+        "src/Joey.Core/Rules/EquipmentRules.cs",
+        "src/Joey.Core/Commands/QueuedEquipment.cs",
+        "src/Joey.Core/Duel/Duel.cs",
         "src/Joey.Cards/Cards/Spells/MaskOfBrutality.cs"
       ],
       "limitations": [
@@ -3644,9 +3644,9 @@
       ],
       "evidence": [
         "src/Joey.Cards/Data/EquipmentEffects.cs",
-        "src/Joey.Core/EquipmentRules.cs",
-        "src/Joey.Core/DemoQueuedEquipment.cs",
-        "src/Joey.Core/Demo.cs"
+        "src/Joey.Core/Rules/EquipmentRules.cs",
+        "src/Joey.Core/Commands/QueuedEquipment.cs",
+        "src/Joey.Core/Duel/Duel.cs"
       ],
       "limitations": [
         "No general suppression, ownership change or native differential validation. DAT resource identity confirmed; full historical DAT text not available."
@@ -3704,9 +3704,9 @@
       ],
       "evidence": [
         "src/Joey.Cards/Data/PositionAndRemovalEffects.cs",
-        "src/Joey.Core/SpellTrapTargetRules.cs",
-        "src/Joey.Core/DemoQueuedTargetedSpellTrap.cs",
-        "src/Joey.Core/DemoActionQueue.cs"
+        "src/Joey.Core/Rules/SpellTrapTargetRules.cs",
+        "src/Joey.Core/Commands/QueuedTargetedSpellTrap.cs",
+        "src/Joey.Core/Duel/DuelActionQueue.cs"
       ],
       "limitations": [
         "Set targets need reveal/classification/re-set without exposing hidden identity; not admitted in this slice."
@@ -3823,7 +3823,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Spells/ChangeOfHeart.cs",
-        "src/Joey.Core/DemoMonsterControl.cs",
+        "src/Joey.Core/Duel/MonsterControl.cs",
         "docs/research/native-card-transfer-and-battle-handoff.md"
       ],
       "limitations": [
@@ -4217,7 +4217,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Spells/MysticBox.cs",
-        "src/Joey.Core/DemoMonsterControl.cs"
+        "src/Joey.Core/Duel/MonsterControl.cs"
       ],
       "limitations": [
         "Card class in Joey.Cards (A10). If the opponent's Monster Zones are still full when control passes, the transfer is skipped. App capture scratch/c06/box on 2026-11-30; no native comparison."
@@ -4308,7 +4308,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Spells/LimiterRemoval.cs",
-        "src/Joey.Core/DemoQueuedEndTurn.cs"
+        "src/Joey.Core/Commands/QueuedEndTurn.cs"
       ],
       "limitations": [
         "Card class in Joey.Cards (A10) with the generic DestroyAtEndOfTurn step (EndPhaseDestructionModifier, resolved in the End Phase after control returns). App capture scratch/c06/limiter on 2026-11-30; no native comparison."
@@ -4346,7 +4346,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Traps/StandbyDamageTraps.cs",
-        "src/Joey.Core/DemoQueuedTurnDraw.cs"
+        "src/Joey.Core/Commands/QueuedTurnDraw.cs"
       ],
       "limitations": [
         "Card class with the generic OnStandbyPhase hook (face-up field cards, active player's side first). App capture scratch/c06/goblin on 2026-11-30 (stays face-up, 500 only in the opponent's Standby); no native comparison."
@@ -4528,7 +4528,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Traps/SolomonsLawbook.cs",
-        "src/Joey.Core/DemoDrawPhaseSkips.cs"
+        "src/Joey.Core/Duel/DrawPhaseSkips.cs"
       ],
       "limitations": [
         "Card class with the generic SkipNextStandbyPhase step: no Standby effect (costs, revivals, card hooks) resolves in that turn; the skip expires if the turn ends without its draw. The native skipped-phase presentation was not investigated. App capture scratch/c06/lawbook on 2026-11-30 (Messenger of Peace does not charge); no native comparison."
@@ -4547,7 +4547,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/AttackRestrictions.cs",
-        "src/Joey.Core/Demo.cs"
+        "src/Joey.Core/Duel/Duel.cs"
       ],
       "limitations": [
         "Card class on PreventsAttack with the generic summon turn (FieldMonster.SummonedTurn / SummonedThisTurn); a Set monster flipped by an attack or effect is not summoned. App capture scratch/c06/bog on 2026-11-30; no native comparison."
@@ -4603,7 +4603,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/FieldRuleCards.cs",
-        "src/Joey.Core/DemoFieldRules.cs"
+        "src/Joey.Core/Duel/ActiveFieldRules.cs"
       ],
       "limitations": [
         "Card class declaring CannotActivateTraps and NegateTrapEffects field rules, derived from the face-up card (they end with it). App capture scratch/c06/jinzo on 2026-11-30: no Trap Hole offer with Jinzo face-up, offered again after it is destroyed. The native 0059CCF0 disabled-trap sweep presentation is unchanged."
@@ -4622,7 +4622,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/FieldRuleCards.cs",
-        "src/Joey.Core/DemoFieldRules.cs"
+        "src/Joey.Core/Duel/ActiveFieldRules.cs"
       ],
       "limitations": [
         "Card class declaring the same field rules as Jinzo (the sandbox gate already refused Trap activations under it, native 00598D70). Not switched off by another negating card. Infra tests only; no App capture or native comparison."
@@ -4715,7 +4715,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Traps/MirrorWall.cs",
-        "src/Joey.Core/DemoCardModifiers.cs"
+        "src/Joey.Core/Duel/CardModifiers.cs"
       ],
       "limitations": [
         "Native 0058D860 links each new opponent attacker once (0056DC10/005747E0); 0056DD30 halves ATK once per link after every other change (ApplyResolvedTail). The link lasts while Mirror Wall is face-up on the field. Hypotheses: activation in answer to an attack also links that attacker; the Standby payment is made whenever LP exceed 2000 (no prompt). App capture scratch/c06/mirror on 2026-11-30; no native comparison."
@@ -4734,7 +4734,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/AttackCosts.cs",
-        "src/Joey.Core/DemoAttackCosts.cs"
+        "src/Joey.Core/Commands/AttackCosts.cs"
       ],
       "limitations": [
         "Generic attack cost (PayAttackCostCommand): checked before the declaration only (native gate 0056B7D0: LP cost below LP; another own monster for a Tribute, 0056A290). After paying, the declaration is queued with Effect origin, so the attack aim plays again for the player. The tributed monster reaches the Graveyard when the battle flow's removals finish (existing scheduler batching). App capture scratch/c06/acost on 2026-11-30 (Panther Warrior and Dark Elf with Toll face-up); no native comparison. "
@@ -4753,7 +4753,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/AttackCosts.cs",
-        "src/Joey.Core/DemoAttackCosts.cs"
+        "src/Joey.Core/Commands/AttackCosts.cs"
       ],
       "limitations": [
         "Generic attack cost (PayAttackCostCommand): checked before the declaration only (native gate 0056B7D0: LP cost below LP; another own monster for a Tribute, 0056A290). After paying, the declaration is queued with Effect origin, so the attack aim plays again for the player. The tributed monster reaches the Graveyard when the battle flow's removals finish (existing scheduler batching). App capture scratch/c06/acost on 2026-11-30 (Panther Warrior and Dark Elf with Toll face-up); no native comparison. "
@@ -4772,7 +4772,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/AttackCosts.cs",
-        "src/Joey.Core/DemoAttackCosts.cs"
+        "src/Joey.Core/Commands/AttackCosts.cs"
       ],
       "limitations": [
         "Generic attack cost (PayAttackCostCommand): checked before the declaration only (native gate 0056B7D0: LP cost below LP; another own monster for a Tribute, 0056A290). After paying, the declaration is queued with Effect origin, so the attack aim plays again for the player. The tributed monster reaches the Graveyard when the battle flow's removals finish (existing scheduler batching). App capture scratch/c06/acost on 2026-11-30 (Panther Warrior and Dark Elf with Toll face-up); no native comparison. "
@@ -4827,7 +4827,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Spells/SummonLockSpells.cs",
-        "src/Joey.Core/DemoSummonLock.cs"
+        "src/Joey.Core/Duel/SummonLock.cs"
       ],
       "limitations": [
         "Native 005821A0/0058E670: needs no summon earlier in the turn, 4 free zones and Special Summons allowed; tokens one command each, then the lock (bits 0x14/0x15). Summon lock (DemoSummonLock): blocks Normal Summon/Set, Flip Summon, Special Summon (effects, fusion, ritual, banish summons) and shows help 'summon blocked by effect'. Whether the native Set check reads bit 0x14 is inferred. Lab scripts scratch/lock/b.txt and App capture scratch/lock/app on 2026-11-30; no native comparison."
@@ -4846,7 +4846,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Spells/SummonLockSpells.cs",
-        "src/Joey.Core/DemoSummonLock.cs"
+        "src/Joey.Core/Duel/SummonLock.cs"
       ],
       "limitations": [
         "Native 00581FC0 (availability: free zone, Special Summons allowed, no summon earlier in the turn, a Dark Magician 0x22/0x4BA/0x7F2 in the Deck), 0057C5C0/0057C450 (half the Life Points paid on activation, before the summon), 0058DEC0 (Deck pick 005ADB10, shuffle, then summon lock bits 0x14/0x15). CPU activates it at 6000+ Life Points. Lab script scratch/lock/d.txt on 2026-11-30; no native comparison."
@@ -4865,7 +4865,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/FieldRuleCards.cs",
-        "src/Joey.Core/DemoFieldRules.cs"
+        "src/Joey.Core/Duel/ActiveFieldRules.cs"
       ],
       "limitations": [
         "Native 0056C510 (face-up monster in a Monster Card Zone, current Type Dragon, a face-up Lord of D. 0x2E4 via 005699C0) is called 39 times (rel32 scan of joey_pc.exe; the SQLite refs list only 4): Equip Spell candidates 0057A470, most targeted cards' candidate filters, availability checks of event-response Traps (Trap Hole, Negate Attack, Magic Cylinder, Chain Destruction…) and the ritual primary 005999D0. The sandbox covers equips and card-class ChooseMonster targets (Tribute costs excepted); event-response Traps on a shielded attacker/summoned monster and Core legacy paths (ritual Tributes, Tribute to the Doomed) do not check it yet. Lab scripts scratch/lock/lordofd.txt and coh.txt on 2026-11-30; no native comparison."
@@ -4963,7 +4963,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Spells/SummonLockSpells.cs",
-        "src/Joey.Core/DemoSummonLock.cs"
+        "src/Joey.Core/Duel/SummonLock.cs"
       ],
       "limitations": [
         "Tribute is the activation cost; free zones are counted after it. Kuriboh Tokens cannot be Tributed for a Tribute Summon (other Tribute costs still accept them). Lab script scratch/lock/a.txt; no native comparison."
@@ -4982,7 +4982,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Spells/SummonLockSpells.cs",
-        "src/Joey.Core/DemoSummonLock.cs"
+        "src/Joey.Core/Duel/SummonLock.cs"
       ],
       "limitations": [
         "Field rule CannotSummon (controller) that does not block the card's own tokens. CPU plays it only with at most 1 other card in hand. Summon lock (DemoSummonLock): blocks Normal Summon/Set, Flip Summon, Special Summon (effects, fusion, ritual, banish summons) and shows help 'summon blocked by effect'. Whether the native Set check reads bit 0x14 is inferred. Lab script scratch/lock/c.txt; no native comparison."
@@ -5023,7 +5023,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/BattleCasualtyRecovery.cs",
-        "src/Joey.Core/DemoGraveyardHistory.cs"
+        "src/Joey.Core/Duel/GraveyardHistory.cs"
       ],
       "limitations": [
         "Card class: the Tribute is the cost; the monster is picked on resolution among own Graveyard cards whose last arrival was a battle destruction in this turn (DemoGraveyardHistory). The CPU uses its default wish to activate. Lab scripts scratch/lock/maiden.txt and panther.txt on 2026-11-30; no native comparison."
@@ -5042,7 +5042,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/BattleCasualtyRecovery.cs",
-        "src/Joey.Core/DemoGraveyardHistory.cs"
+        "src/Joey.Core/Duel/GraveyardHistory.cs"
       ],
       "limitations": [
         "Card class: the Tribute is the cost; the monster is picked on resolution among own Graveyard cards whose last arrival was a battle destruction in this turn (DemoGraveyardHistory). The CPU uses its default wish to activate. Lab scripts scratch/lock/maiden.txt and panther.txt on 2026-11-30; no native comparison."
@@ -5061,7 +5061,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/BattleCasualtyRecovery.cs",
-        "src/Joey.Core/DemoGraveyardHistory.cs"
+        "src/Joey.Core/Duel/GraveyardHistory.cs"
       ],
       "limitations": [
         "Card class: the Tribute is the cost; the monster is picked on resolution among own Graveyard cards whose last arrival was a battle destruction in this turn (DemoGraveyardHistory). The CPU uses its default wish to activate. Lab scripts scratch/lock/maiden.txt and panther.txt on 2026-11-30; no native comparison."
@@ -5193,7 +5193,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/BazooTheSoulEater.cs",
-        "src/Joey.Core/DemoCardModifiers.cs",
+        "src/Joey.Core/Duel/CardModifiers.cs",
         "src/tests/Joey.Tests/CardModifierChecks.cs"
       ],
       "limitations": [
@@ -5236,7 +5236,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Spells/DeFusion.cs",
-        "src/Joey.Core/FusionRules.cs"
+        "src/Joey.Core/Rules/FusionRules.cs"
       ],
       "limitations": [
         "Checked in the lab console only. Substitute materials are not counted; the alternate-art copy (+2000) is. Materials are picked one distinct ID at a time, so an ambiguous Graveyard prompts per material. No native replay."

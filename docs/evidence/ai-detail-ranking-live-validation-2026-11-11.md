@@ -21,7 +21,7 @@ SHA256 `ea1ed03746df2fbd56f4ed9c2fd8abee7f502b2687a683c4597346183f7df449`.
   evidência de execução de funções artificiais.
 
 **Resultado:** o comparator isolado de
-[NativeAiRanking.cs](../../src/Joey.Core/NativeAiRanking.cs),
+[NativeAiRanking.cs](../../src/Joey.Core/Cpu/NativeAiRanking.cs),
 alimentado exclusivamente com métricas capturadas e com o baseline
 interno da mesma seleção, reproduz as **três aceitações/rejeições dos
 candidatos simulados** e os **dois índices da mão retornados pelo

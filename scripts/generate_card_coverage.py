@@ -162,19 +162,19 @@ def main():
         parser.error('--baseline-commit requires a full lowercase commit hash')
     if subprocess.check_output(['git', 'cat-file', '-t', args.baseline_commit], cwd=ROOT).strip() != b'commit':
         raise ValueError('Baseline must be a commit')
-    for source in ('src/Joey.Core/Archive.cs', 'src/Joey.Core/NativeAiAttributes.cs'):
+    for source in ('src/Joey.Core/Data/Archive.cs', 'src/Joey.Core/Cpu/NativeAiAttributes.cs'):
         baseline_blob = subprocess.check_output(['git', 'show', f'{args.baseline_commit}:{source}'], cwd=ROOT)
         if baseline_blob != blob(source):
             raise ValueError('Baseline changes pinned extraction/helper sources; explicit source review required')
-    if (ROOT / 'src/Joey.Core/Archive.cs').read_bytes() != blob('src/Joey.Core/Archive.cs') or (ROOT / 'src/Joey.Core/NativeAiAttributes.cs').read_bytes() != blob('src/Joey.Core/NativeAiAttributes.cs'):
+    if (ROOT / 'src/Joey.Core/Data/Archive.cs').read_bytes() != blob('src/Joey.Core/Data/Archive.cs') or (ROOT / 'src/Joey.Core/Cpu/NativeAiAttributes.cs').read_bytes() != blob('src/Joey.Core/Cpu/NativeAiAttributes.cs'):
         raise ValueError('Core source differs from pinned extraction baseline; review required')
     catalog = json.loads(blob(CALLBACK_PATH))
     if digest(args.exe.read_bytes()) != catalog['target_sha256']:
         raise ValueError('EXE fingerprint mismatch')
     extracted = json.loads(subprocess.check_output(['dotnet', 'run', '--no-build', '--project',
         str(ROOT / 'src/Joey.Coverage'), '--', str(args.dat)], cwd=ROOT))
-    ledger = [evidence('helper', 'src/Joey.Core/NativeAiAttributes.cs', 'SourceInspection', 'Helper-only alias comparisons; original identities retained.'), evidence('callbacks', CALLBACK_PATH, 'StaticAnalysis', 'Closed callback table for the attested executable.'),
-              evidence('extraction', 'src/Joey.Core/Archive.cs', 'SourceInspection', 'Catalog.Load identity and attribute decoding; input fingerprints recorded separately.'),
+    ledger = [evidence('helper', 'src/Joey.Core/Cpu/NativeAiAttributes.cs', 'SourceInspection', 'Helper-only alias comparisons; original identities retained.'), evidence('callbacks', CALLBACK_PATH, 'StaticAnalysis', 'Closed callback table for the attested executable.'),
+              evidence('extraction', 'src/Joey.Core/Data/Archive.cs', 'SourceInspection', 'Catalog.Load identity and attribute decoding; input fingerprints recorded separately.'),
               evidence('pack', 'docs/24-dat-graphics.md', 'StaticAnalysis', 'card_pack bits 1/2/4 denote game availability, not full catalog.')]
     snapshot, auxiliary = generate(extracted, catalog, args.baseline_commit, ledger)
     annotations = [json.loads(path.read_text(encoding='utf-8')) for path in args.annotations]

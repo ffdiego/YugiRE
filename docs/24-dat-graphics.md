@@ -28,7 +28,7 @@ executável só admite essa resolução. Não houve observação dinâmica nesta
 
 ## Implementação e limites
 
-`Joey.Core/Graphics.cs` valida cabeçalhos BMP e interpreta apenas coordenadas
+`Joey.Core/Data/Graphics.cs` valida cabeçalhos BMP e interpreta apenas coordenadas
 explícitas de seis dígitos. Raylib decodifica os bytes em memória. Texturas são
 carregadas sob demanda e liberadas antes de fechar o contexto gráfico.
 Nenhum BMP é extraído permanentemente.

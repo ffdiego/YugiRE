@@ -53,7 +53,7 @@ Para testes HD, comece por `j/title/title_1_e.bmp`,
 `j/duel/detail/detail.bmp`. Não versione recursos originais ou processados;
 `scratch/` é ignorado pelo Git.
 
-Leitura do DAT compartilhada com [Joey.Core/Archive.cs](../../Joey.Core/Archive.cs).
+Leitura do DAT compartilhada com [Joey.Core/Data/Archive.cs](../../Joey.Core/Data/Archive.cs).
 Testes sintéticos no runner Joey.Tests, sem precisar de um DAT proprietário.
 
 ## Decks (.ydc)

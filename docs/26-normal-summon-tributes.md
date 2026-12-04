@@ -248,7 +248,7 @@ tributos. Esse helper usa a categoria derivada de `0x00402740`: para monstros,
 categorias 2 e 3 são bloqueadas. Na categoria não zero, também há uma lista
 explícita de IDs, incluindo Great Moth, Harpie Lady Sisters, Gate Guardian,
 Toons, Valkyrion e Dark Necrofear. A transcrição completa está isolada em
-`Joey.Core/NormalSummonRules.cs`; não depende de comparação de nomes.
+`Joey.Core/Rules/NormalSummonRules.cs`; não depende de comparação de nomes.
 
 O acessor da categoria usa bits 18–19 e preserva as exceções por classe e
 IDs 0x776–0x778. Evidência anterior do acessor em

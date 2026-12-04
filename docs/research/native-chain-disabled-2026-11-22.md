@@ -17,7 +17,7 @@
 
 ## Implementação nesta etapa
 
-- `src/Joey.LookAndFeel/NativeDisabledChainFrame.cs`: contador, amostragem de índice e flag `0x4000`, sem acesso a raylib, DAT, Core ou FPS. Valida intervalos e interrompe amostragem depois do update 24.
+- `src/Joey.LookAndFeel/Chain/NativeDisabledChainFrame.cs`: contador, amostragem de índice e flag `0x4000`, sem acesso a raylib, DAT, Core ou FPS. Valida intervalos e interrompe amostragem depois do update 24.
 - `NativePresentationChecks.cs`: testes sintéticos de dois ciclos completos, flag separada do índice, limites, desativação e reset.
 - `scripts/summarize_native_chain_dat.py`: extrai do relatório de `--inspect-visual-dat` somente manifests e metadados de imagens sob `j\duel\chain\`, apontando manifests esperados ausentes. Não recupera imagens.
 - O inventário **continua com `004531C0` como `Pending`**: nenhum Draw novo está integrado ao `Joey.App`; o total permanece 19/34 (0 Verified).

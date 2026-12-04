@@ -571,7 +571,7 @@ Proposta de projeto, não descrição de classes nativas:
 - `DecisionComparison`: confronta um caso capturado com todas as métricas;
   resultadosmatch/mismatch/incomplete e primeira divergência causal.
 
-Implementado agora apenas [NativeAiRanking](../../src/Joey.Core/NativeAiRanking.cs),
+Implementado agora apenas [NativeAiRanking](../../src/Joey.Core/Cpu/NativeAiRanking.cs),
 função pura do gate 005B154B..15AF, recebendo métricas **já calculadas**.
 Não seleciona cartas, não calcula legalidade/efeitos nem se liga ao demo/IA.
 25344 combinações são confrontadas com um oráculo independente de branches

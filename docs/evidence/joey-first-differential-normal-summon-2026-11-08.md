@@ -60,7 +60,7 @@ Fixture versionado:
 
 ## Implementação
 
-- `src/Joey.Core/Demo.cs` agora oferece
+- `src/Joey.Core/Duel/Duel.cs` agora oferece
   `DemoDuel.FromPartialObservation(...)`.
   Essa rotina configura explicitamente: lado em turno,
   mão conhecida, cinco posições de monstro por lado
