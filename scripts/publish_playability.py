@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CARDS = ROOT / "docs/cards"
-SCOPES = {"all-packs": 7, "joey": 4}
+SCOPES = {"all-packs": 7}
 STATUSES = ("Pending", "Partial", "Done", "Verified")
 KINDS = ("Monster", "Spell", "Trap")
 SUBTYPES = ("Normal", "Effect", "Fusion", "Ritual", "ToReview")
@@ -69,29 +69,27 @@ def counts(cards, status, subtypes, scope):
 
 
 def render_report(scopes, sources):
-    a, j = scopes["all-packs"], scopes["joey"]
+    a = scopes["all-packs"]
     lines = ["# Cobertura jogável — YugiRE", "",
              "Métrica de cartas jogáveis no sandbox C#, não paridade com o executável original.", "",
              f"- **Trilogia:** {a['done']}/{a['total']} = {a['pct']:.2f}%",
-             f"- **Joey:** {j['done']}/{j['total']} = {j['pct']:.2f}%",
              f"- **Partial:** {a['statuses']['Partial']}; **Verified:** {a['statuses']['Verified']} (trilogia).",
-             f"- **Partial no Joey:** {j['statuses']['Partial']}.",
              "A badge mostra Done+Verified e, separadamente, o número de Partial. C12 pode reduzir temporariamente a cobertura; o manifesto deve refletir suporte real.", "",
              "## Por categoria", "",
              "| Conjunto | Tipo | Total | Done | Partial | Pending | Verified | % Done+Verified |",
              "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
-    for scope, x in (("Trilogia", a), ("Joey", j)):
+    for scope, x in (("Trilogia", a),):
         for kind in KINDS:
             v = x["bykind"][kind]
             n = v["Done"] + v["Verified"]
             p = 100 * n / v["total"] if v["total"] else 0
             lines.append(f"| {scope} | {kind} | {v['total']} | {v['Done']} | {v['Partial']} | {v['Pending']} | {v['Verified']} | {p:.2f}% |")
     lines += ["", "## Subtipos de monstros (classificação, não implementação)", "",
-              "| Subtipo | Trilogia | Joey |", "| --- | ---: | ---: |"]
+              "| Subtipo | Trilogia |", "| --- | ---: |"]
     for name in SUBTYPES:
-        lines.append(f"| {name} | {a['bysubtype'][name]} | {j['bysubtype'][name]} |")
+        lines.append(f"| {name} | {a['bysubtype'][name]} |")
     lines += ["", "## Como interpretar", "",
-              "- Os 771 recursos da união dos packs e os 350 do Joey vêm do DAT original, mas o índice versionado tem somente IDs, flags e categorias, nunca textos ou arquivos de jogo.",
+              "- Os 771 recursos da união dos packs (todos presentes no Joey, o último jogo da trilogia) vêm do DAT original; a cobertura é medida só sobre eles, mas o índice versionado tem somente IDs, flags e categorias, nunca textos ou arquivos de jogo.",
               "- Monster Normal/Effect/Fusion/Ritual são referências externas por nome exato ou normalizado; ToReview permanece explicitamente desconhecido.",
               "- O status Done vem do manifesto de implementação jogável; classificação ou testes históricos não comprovam paridade.",
               "- A infraestrutura genérica de invocação não significa que cada monstro esteja completo.",

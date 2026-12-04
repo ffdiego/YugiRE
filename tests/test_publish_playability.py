@@ -10,14 +10,10 @@ class PublishedPlayabilityTests(unittest.TestCase):
     def test_pack_subset_and_progress(self):
         cards, status, subtypes, sources = load()
         all_cards = counts(cards, status, subtypes, 7)
-        joey = counts(cards, status, subtypes, 4)
-        self.assertEqual((len(cards), all_cards["total"], joey["total"]), (771, 771, 350))
+        self.assertEqual((len(cards), all_cards["total"]), (771, 771))
         complete = {rid for rid in cards if status.get(rid) in {"Done", "Verified"}}
-        joey_complete = {rid for rid in complete if cards[rid]["mask"] & 4}
         self.assertEqual((all_cards["done"], all_cards["pct"]),
                          (len(complete), round(100 * len(complete) / 771, 2)))
-        self.assertEqual((joey["done"], joey["pct"]),
-                         (len(joey_complete), round(100 * len(joey_complete) / 350, 2)))
         self.assertEqual(all_cards["bykind"]["Monster"]["total"], 499)
         self.assertEqual(all_cards["bykind"]["Spell"]["total"], 172)
         self.assertEqual(all_cards["bykind"]["Trap"]["total"], 100)

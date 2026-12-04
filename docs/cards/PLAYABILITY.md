@@ -3,9 +3,7 @@
 Métrica de cartas jogáveis no sandbox C#, não paridade com o executável original.
 
 - **Trilogia:** 641/771 = 83.14%
-- **Joey:** 286/350 = 81.71%
 - **Partial:** 23; **Verified:** 0 (trilogia).
-- **Partial no Joey:** 13.
 A badge mostra Done+Verified e, separadamente, o número de Partial. C12 pode reduzir temporariamente a cobertura; o manifesto deve refletir suporte real.
 
 ## Por categoria
@@ -15,23 +13,20 @@ A badge mostra Done+Verified e, separadamente, o número de Partial. C12 pode re
 | Trilogia | Monster | 499 | 432 | 10 | 57 | 0 | 86.57% |
 | Trilogia | Spell | 172 | 146 | 7 | 19 | 0 | 84.88% |
 | Trilogia | Trap | 100 | 63 | 6 | 31 | 0 | 63.00% |
-| Joey | Monster | 194 | 168 | 7 | 19 | 0 | 86.60% |
-| Joey | Spell | 84 | 74 | 2 | 8 | 0 | 88.10% |
-| Joey | Trap | 72 | 44 | 4 | 24 | 0 | 61.11% |
 
 ## Subtipos de monstros (classificação, não implementação)
 
-| Subtipo | Trilogia | Joey |
-| --- | ---: | ---: |
-| Normal | 264 | 74 |
-| Effect | 193 | 109 |
-| Fusion | 34 | 9 |
-| Ritual | 8 | 2 |
-| ToReview | 0 | 0 |
+| Subtipo | Trilogia |
+| --- | ---: |
+| Normal | 264 |
+| Effect | 193 |
+| Fusion | 34 |
+| Ritual | 8 |
+| ToReview | 0 |
 
 ## Como interpretar
 
-- Os 771 recursos da união dos packs e os 350 do Joey vêm do DAT original, mas o índice versionado tem somente IDs, flags e categorias, nunca textos ou arquivos de jogo.
+- Os 771 recursos da união dos packs (todos presentes no Joey, o último jogo da trilogia) vêm do DAT original; a cobertura é medida só sobre eles, mas o índice versionado tem somente IDs, flags e categorias, nunca textos ou arquivos de jogo.
 - Monster Normal/Effect/Fusion/Ritual são referências externas por nome exato ou normalizado; ToReview permanece explicitamente desconhecido.
 - O status Done vem do manifesto de implementação jogável; classificação ou testes históricos não comprovam paridade.
 - A infraestrutura genérica de invocação não significa que cada monstro esteja completo.
