@@ -217,7 +217,7 @@ sealed class DatGraphics : IDisposable
             var sprite = NativeYgaSprite.Decode(
                 (archive ?? throw new InvalidOperationException("No DAT open")).Read(name),
                 static (data, size) => Archive.Decode(data, size),
-                NativeDuelCursor.UsesSourceAlpha(name)
+                NativeDuelCursor.UsesSourceAlpha(name) || NativePhaseNoticeResources.UsesSourceAlpha(name)
                     ? YgaTransparencyMode.SourceAlpha
                     : YgaTransparencyMode.BlackColorKey);
             texture = UploadYga(sprite);

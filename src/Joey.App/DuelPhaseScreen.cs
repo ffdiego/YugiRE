@@ -29,7 +29,10 @@ static partial class Game
         return false;
     }
     static NativeTurnNoticePlan? turnNoticePlan;
-    static bool RedPhaseSide => displayedTurn != 0 && (displayedTurn & 1) == 0;
+    // Blue is the near side's turn (00480BC0 compares the side with (~00A54E5C)&1). The panel keeps side 0 as its
+    // reference in the local two-player view; Replay Mode (the timing run) looks from side 1.
+    static int PanelPerspective => fixedViewPlayer ?? 0;
+    static bool RedPhaseSide => displayedTurn != 0 && ((displayedTurn - 1) & 1) != PanelPerspective;
     static bool TurnFlipping => drawNoticePending && turnFlipElapsed < NativePhaseTurnFlip.Updates;
     // The notice keeps fading after its hold, but no longer holds the duel (004812B0).
     static bool PhaseNoticeHolding => phaseUpdates > 0 && PhaseNoticeElapsed < NativePhaseNotice.HoldUpdates(displayedPhase == DuelPhaseDisplay.Battle);
@@ -113,7 +116,7 @@ static partial class Game
             // reference even in the local two-player view).
             int previousSide=displayedTurn==0?duel.ActivePlayer:(displayedTurn-1)&1;
             int newSide=(duel.Turn-1)&1;
-            turnNoticePlan=animate?new NativeTurnNoticePlan(previousSide,newSide,0,0):null;
+            turnNoticePlan=animate?new NativeTurnNoticePlan(previousSide,newSide,PanelPerspective,0):null;
             displayedTurn = duel.Turn;
             drawNoticePending = true;
             // 00481230(-1) -> 00480BC0: the turn change rewrites the same notice (state 6, counter 0), so the End

@@ -105,6 +105,14 @@ public static class NativePhaseNoticeResources
     public const string Prefix = @"j\duel\phase_name\";
     public const string Manifest = Prefix + "phase_name.txt";
 
+    /// <summary>The turn notice YGAs (nex_*.yga) carry a soft alpha outline and black letter borders. The original
+    /// draws them with that alpha (Proton capture of the jam replay, turn 1 -> 2: dark border and halo around the
+    /// letters), so they must not take the black colour key of the duel effect YGAs.</summary>
+    public static bool UsesSourceAlpha(string? resource) =>
+        resource is not null &&
+        resource.StartsWith(Prefix, StringComparison.OrdinalIgnoreCase) &&
+        resource.EndsWith(".yga", StringComparison.OrdinalIgnoreCase);
+
     public static NativePhaseNoticeResource[] Parse(string text, IEnumerable<string> archiveNames,
         char language = 'e')
     {

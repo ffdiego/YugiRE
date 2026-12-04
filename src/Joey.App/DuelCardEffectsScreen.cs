@@ -652,7 +652,8 @@ static partial class Game
         foreach (var particle in frame.Particles)
         {
             var origin = placement.ParticleOrigins[particle.Sequence];
-            var sprite = graphics.Texture(NativePlacementAssets.Star(placement.Spell,particle.Variant));
+            // eff_star*.bmp have a black background: the surface loader keys the corner colour, not green.
+            var sprite = graphics.CornerKeyedBitmapTexture(NativePlacementAssets.Star(placement.Spell,particle.Variant));
             Raylib.DrawTexture(sprite, origin.X - sprite.Width / 2,
                 origin.Y - particle.RisePixels - sprite.Height / 2,
                 new Color(255, 255, 255, frame.MainOpacity));

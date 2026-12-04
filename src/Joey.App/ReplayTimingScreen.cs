@@ -56,6 +56,14 @@ static partial class Game
 
     static void CaptureReplayTimingShot(RenderTexture2D canvas)
     {
+        // "TurnNotice:u1,u2": the turn flip / next player notice at those updates (first two turn changes).
+        if (timingShot?.Split(':') is ["TurnNotice", var flips])
+        {
+            if (TurnFlipping && flips.Split(',').Contains(turnFlipElapsed.ToString()) &&
+                timingShotsTaken.Add($"turn{displayedTurn}:{turnFlipElapsed}") && timingShotsTaken.Count <= 12)
+                Console.Error.WriteLine("[timing] shot " + SaveVisualReviewImage(canvas, $"timing-turn{displayedTurn}-{turnFlipElapsed}"));
+            return;
+        }
         if (timingShot?.Split(':') is not [var kind, var list] || cardEffects.Current is not { } effect ||
             effect.Kind.GetType().Name != kind || !list.Split(',').Contains(cardEffects.ElapsedUpdates.ToString()) ||
             !timingShotsTaken.Add($"{effect.GetHashCode()}:{cardEffects.ElapsedUpdates}") || timingShotsTaken.Count > 12) return;

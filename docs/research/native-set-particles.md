@@ -63,6 +63,15 @@ O cliente agora renderiza os oito BMPs de estrelas conforme as
 amostras de tempo e as origens provenientes da fórmula do construtor,
 além do brilho central já implementado.
 
+## Chave de cor (03/12/2026)
+
+`eff_set_*.bmp` têm fundo verde `00FF00` no pixel (0,0), mas `eff_star*.bmp` têm
+fundo **preto** (86 de 99 pixels em `eff_star0_b.bmp`). O App só removia verde, e as
+estrelas apareciam dentro de caixas escuras. A captura Proton (jam, quadros
+628.642 a 629.103) mostra brilhos ciano soltos. As estrelas passam a usar a chave
+do canto da superfície (`CornerKeyedBitmapTexture`), a mesma das demais BMPs do
+carregador nativo. A aura já ficava correta: para ela, a chave do canto é o próprio verde.
+
 ## O que falta validar visualmente
 
 - A ordem real dos arquivos em `set.txt` no `data.dat`, a
