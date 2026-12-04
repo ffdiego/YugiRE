@@ -78,7 +78,8 @@ public static class EquipmentRules
             return NativeAiResult<bool>.Supported(common && (resourceId == FairyMeteorCrush || target.ResourceId == Gradius));
         if (queued && Joey.Cards.EquipmentEffects.For(resourceId) is { } effect)
             return NativeAiResult<bool>.Supported(common &&
-                (effect.RequiredType is null || target.DynamicType == effect.RequiredType));
+                (effect.RequiredType is null || target.DynamicType == effect.RequiredType) &&
+                (effect.ExcludedType is null || target.DynamicType != effect.ExcludedType));
         bool specific = queued && DynamicEquipmentRules.Supports(resourceId) || (types.TryGetValue(resourceId, out byte type)
             ? target.DynamicType == type
             : attributes.TryGetValue(resourceId, out byte attribute) && target.DynamicAttribute == attribute);

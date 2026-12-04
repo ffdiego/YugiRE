@@ -82,6 +82,25 @@ comparação dinâmica com Joey.
 [PR #223](https://github.com/ffdiego/YugiRE/pull/223) ·
 [CI aprovado](https://github.com/ffdiego/YugiRE/actions/runs/45879047129).
 
+### C02.13 — Lote misto pela API de cartas (04/12/2026)
+
+Onze cartas Done com a API existente mais um gancho novo:
+Cannon Soldier (511), Catapult Turtle (88) e The Little Swordsman of Aile
+(261) usam a base `TributeEffectMonster` (Tributo de 1 monstro próprio como
+custo, sem limite por turno; a CPU só usa os dois primeiros para dano letal).
+Cockroach Knight (478) volta ao topo do Deck ao chegar ao cemitério de
+qualquer origem pelo novo gancho `CardBehavior.OnArrivedInGraveyard`, ligado
+ao evento `CardSentToGraveyard` (que agora carrega a carta). Dragon Seeker
+(499), Tainted Wisdom (161), Gravedigger Ghoul (1011, exige 2 monstros no
+cemitério do oponente), The Cheerful Coffin (1025, 1 a 3 descartes),
+Paralyzing Potion (1047, `EquipmentEffect.ExcludedType` e `Hinders`: a CPU
+equipa o monstro mais forte do oponente), Ring of Destruction (939) e
+Two-Pronged Attack (1005). O Revival Jam (1405) já tinha classe e ganhou
+entrada no manifesto. Validado no console do Lab. Achado lateral: aceitar
+uma armadilha com escolha de alvo na janela após a compra do oponente faz o
+console rejeitar o `BeginStandbyPhaseCommand` (também com Deal of Phantom,
+pré-existente; não investigado). Cobertura 635/771.
+
 ## C03 — Monstros de efeito restantes (193 Effect)
 
 <a id="c03"></a>

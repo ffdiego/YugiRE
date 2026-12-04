@@ -6,17 +6,9 @@ namespace Joey.Cards;
 public abstract class EquipGraveyardRider : CardBehavior
 {
     public sealed override IEnumerable<EffectStep> OnLeftField(EffectContext ctx) =>
-        InGraveyard(ctx) is { } self ? OnSentToGraveyardFromField(ctx, self) : [];
+        ctx.SelfInOwnGraveyard() is { } self ? OnSentToGraveyardFromField(ctx, self) : [];
 
     protected abstract IEnumerable<EffectStep> OnSentToGraveyardFromField(EffectContext ctx, ZoneCard self);
-
-    private static ZoneCard? InGraveyard(EffectContext ctx)
-    {
-        var grave = ctx.Board.GraveyardOf(ctx.Owner);
-        for (int i = grave.Count - 1; i >= 0; i--)
-            if (grave[i].Id == ctx.Self.Id) return new(ctx.Owner, CardZone.Graveyard, i, grave[i]);
-        return null;
-    }
 }
 
 // "A monster equipped with this card increases its ATK by 500 points. When this card is sent from the field to
@@ -111,4 +103,13 @@ public sealed class DragonicAttack : CardBehavior
 
     public override IReadOnlyList<FieldRuleEffect> FieldRules { get; } =
         [new(FieldRule.TreatMonstersAsType, RuleScope.EquippedMonster) { MonsterType = Dragon }];
+}
+
+// "A non Machine-Type monster equipped with this card cannot attack." The CPU equips it to the opponent's strongest
+// monster (EquipmentEffect.Hinders).
+[CardId(1047)]
+public sealed class ParalyzingPotion : CardBehavior
+{
+    public override bool PreventsAttack(EffectContext ctx, FieldMonster attacker) =>
+        ctx.LinkedMonster is { } equipped && equipped.Side == attacker.Side && equipped.Slot == attacker.Slot;
 }

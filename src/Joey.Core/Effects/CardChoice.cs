@@ -117,6 +117,14 @@ public sealed partial class Duel
                 if (ownTriggers.Count == 0) followups.ScheduleContinuation(_ => RunOwnTriggers(ownTriggers));
                 ownTriggers.Enqueue((card, side, steps));
             }
+            // A card's own trigger on reaching its Graveyard from anywhere (Cockroach Knight).
+            if (card is not null && e.Kind == DuelEventKind.CardSentToGraveyard &&
+                Overrides(card, nameof(CardBehavior.OnArrivedInGraveyard)))
+            {
+                var ctx = new Joey.Cards.EffectContext(CardEffects.Info(card), e.Side, CardZone.Graveyard, false) { Board = Board() };
+                if (ownTriggers.Count == 0) followups.ScheduleContinuation(_ => RunOwnTriggers(ownTriggers));
+                ownTriggers.Enqueue((card, e.Side, CardRegistry.For(card.Id).OnArrivedInGraveyard(ctx).GetEnumerator()));
+            }
             // Face-up cards that react to the event (continuous triggers): together, one chain.
             var watchers = EventWatchers().Select(watcher => (watcher.Card, watcher.At, e)).ToList();
             if (watchers.Count > 0 && TriggersWait)

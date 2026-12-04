@@ -3,9 +3,11 @@ namespace Joey.Cards;
 /// <summary>Card-specific additive modifiers; state and link lifecycle belong to Core.
 /// Null required type permits any face-up monster. A partial entry deliberately
 /// models the additive portion only; the unimplemented rider is in the manifest.
-/// OwnMonsterOnly: it equips only a monster on its controller's side.</summary>
+/// OwnMonsterOnly: it equips only a monster on its controller's side. ExcludedType: it cannot equip a monster of
+/// that Type. Hinders: a handicap for the equipped monster (the CPU equips an opposing one).</summary>
 public readonly record struct EquipmentEffect(int Attack, int Defense,
-    byte? RequiredType = null, bool HasPendingRider = false, bool OwnMonsterOnly = false);
+    byte? RequiredType = null, bool HasPendingRider = false, bool OwnMonsterOnly = false,
+    byte? ExcludedType = null, bool Hinders = false);
 
 public static class EquipmentEffects
 {
@@ -19,6 +21,7 @@ public static class EquipmentEffects
         313 => new(700, 700), // Horn of the Unicorn
         320 => new(700, 0), // Malevolent Nuzzler
         1042 => new(500, 500), // Sword of Deep-Seated
+        1047 => new(0, 0, ExcludedType: 7, Hinders: true), // Paralyzing Potion (cannot attack: Cards/Spells/EquipmentRiders.cs)
         1058 => new(-500, -500, OwnMonsterOnly: true), // Ring of Magnetism (forced attacks: Cards/Spells/EquipmentRiders.cs)
         1182 => new(700, 0, RequiredType: 15), // Sword of Dragon's Soul (rider: Cards/Spells/SwordOfDragonsSoul.cs)
         1550 => new(500, 500, RequiredType: 15), // Dragonic Attack (treated as Dragon-Type: Cards/Spells/EquipmentRiders.cs)

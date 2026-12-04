@@ -672,7 +672,7 @@ public sealed partial class Duel
 
     private void RaiseCardSentEventCore(int owner, Card card, bool discarded, bool byHandLimit) =>
         RaiseEvent(new(Joey.Cards.DuelEventKind.CardSentToGraveyard, owner)
-            { Card = CardEffects.Info(card), Discarded = discarded, ByHandLimit = byHandLimit, EffectOfSide = currentEffectSide });
+            { Card = CardEffects.Info(card), Discarded = discarded, ByHandLimit = byHandLimit, EffectOfSide = currentEffectSide }, card);
 
     private void SendFieldSpellToGraveyard(int owner)
     {

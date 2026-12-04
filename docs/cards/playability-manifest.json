@@ -5333,6 +5333,192 @@
       "limitations": [
         "Checked in the lab console only. Substitute materials are not counted; the alternate-art copy (+2000) is. Materials are picked one distinct ID at a time, so an ambiguous Graveyard prompts per material. No native replay."
       ]
+    },
+    {
+      "id": "monster.tribute-effects",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Ignition effects paid by offering 1 own monster as a Tribute, as often as wanted: Cannon Soldier deals 500, Catapult Turtle deals half the offered monster's ATK, The Little Swordsman of Aile gains 700 ATK until the end of the turn (another monster is offered)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        511,
+        88,
+        261
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/TributeEffects.cs"
+      ],
+      "limitations": [
+        "The CPU uses Cannon Soldier and Catapult Turtle only for lethal damage and never Aile. Console-validated in the Lab on 2026-12-04; no native differential validation."
+      ]
+    },
+    {
+      "id": "monster.cockroach-knight",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Returns to the top of the Deck whenever it reaches the Graveyard, from the field, hand or Deck (new hook CardBehavior.OnArrivedInGraveyard)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        478
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/SmallTriggers.cs",
+        "src/Joey.Core/Effects/CardChoice.cs"
+      ],
+      "limitations": [
+        "Console-validated in the Lab on 2026-12-04; no native differential validation."
+      ]
+    },
+    {
+      "id": "monster.dragon-seeker",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "On Normal or Flip Summon: destroy 1 face-up Dragon-Type monster on the field (effective Type)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        499
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/SmallTriggers.cs"
+      ],
+      "limitations": [
+        "Console-validated in the Lab on 2026-12-04; no native differential validation."
+      ]
+    },
+    {
+      "id": "monster.tainted-wisdom",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Changed from Attack to Defense Position: its controller's Deck is shuffled"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        161
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/SmallTriggers.cs"
+      ],
+      "limitations": [
+        "Console-validated in the Lab on 2026-12-04; no native differential validation."
+      ]
+    },
+    {
+      "id": "spell.gravedigger-ghoul",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "mechanics": [
+        "Banish 2 monsters from the opponent's Graveyard"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1011
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/HandAndGraveyardSpells.cs"
+      ],
+      "limitations": [
+        "Needs 2 monsters there (conservative reading of 'Select 2'). Console-validated in the Lab on 2026-12-04; no native differential validation."
+      ]
+    },
+    {
+      "id": "spell.cheerful-coffin",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "mechanics": [
+        "Discard 1 to 3 monsters from the hand"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1025
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/HandAndGraveyardSpells.cs"
+      ],
+      "limitations": [
+        "At least 1 discard; the CPU does not use it. Console-validated in the Lab on 2026-12-04; no native differential validation."
+      ]
+    },
+    {
+      "id": "equipment.paralyzing-potion",
+      "kind": "Spell",
+      "subtype": "Equip",
+      "mechanics": [
+        "Non Machine-Type monsters only (EquipmentEffect.ExcludedType): the equipped monster cannot attack (PreventsAttack on the linked monster); the CPU equips the opponent's strongest monster (EquipmentEffect.Hinders)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1047
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/EquipmentRiders.cs",
+        "src/Joey.Cards/Data/EquipmentEffects.cs",
+        "src/Joey.Core/Rules/EquipmentRules.cs"
+      ],
+      "limitations": [
+        "Console-validated in the Lab on 2026-12-04; no native differential validation."
+      ]
+    },
+    {
+      "id": "trap.ring-of-destruction",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "Destroy 1 face-up monster; both players take damage equal to its ATK (read before the destruction)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        939
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/DestructionTraps.cs"
+      ],
+      "limitations": [
+        "The CPU targets the opponent's strongest face-up monster whose ATK it survives. Console-validated in the Lab on 2026-12-04; no native differential validation."
+      ]
+    },
+    {
+      "id": "trap.two-pronged-attack",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "Destroy 2 of your monsters and 1 of the opponent's"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1005
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/DestructionTraps.cs"
+      ],
+      "limitations": [
+        "The CPU does not use it. Console-validated in the Lab on 2026-12-04; no native differential validation."
+      ]
+    },
+    {
+      "id": "monster.revival-jam",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Destroyed by battle: the owner may declare a revival; when it resolves, paying 1000 LP (LP > 1000) Special Summons it in face-up Defense at the owner's next Standby Phase"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1405
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/RevivalJam.cs",
+        "docs/cards/p002-revival-jam-sandbox.md"
+      ],
+      "limitations": [
+        "Manifest entry added on 2026-12-04 for a class already in place (human capture of the Yes/No and 1000 LP in docs/research/p002-revival-jam-human-yes-no-2026-11-20.md; chainlink and jam replays). No native timing comparison."
+      ]
     }
   ]
 }

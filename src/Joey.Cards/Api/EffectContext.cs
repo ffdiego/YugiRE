@@ -22,6 +22,15 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     /// <summary>For <see cref="CardBehavior.OnDrawn"/>: the card just drawn, in its owner's hand.</summary>
     public ZoneCard? SelfInHand { get; init; }
 
+    /// <summary>This card in its owner's Graveyard (the most recent copy), when it is there.</summary>
+    public ZoneCard? SelfInOwnGraveyard()
+    {
+        var grave = Board.GraveyardOf(Owner);
+        for (int i = grave.Count - 1; i >= 0; i--)
+            if (grave[i].Id == Self.Id) return new(Owner, CardZone.Graveyard, i, grave[i]);
+        return null;
+    }
+
     /// <summary>This card on the field (FLIP and summon effects), when it is there.</summary>
     public FieldMonster? SelfOnField { get; init; }
 
