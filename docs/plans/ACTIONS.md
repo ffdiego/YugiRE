@@ -363,7 +363,7 @@ ataque. Correções:
 - Recusa nomeia o primeiro elemento fora do piloto (`UnsupportedBattleBlocker`).
 
 Validação local: suíte ativa 51587 checks, 0 falhas. Headless Alpha
-(`YUGIRE_ALPHA_SEED=1..60 Joey.App --alpha-headless`, DAT local): antes,
+(`YUGIRE_DUEL_SEED=1..60 Joey.App --duel-headless`, DAT local): antes,
 seed 1979 parava no turno 3; recusas de ataque da CPU 20889 → 106 e
 ataques admitidos → 1464, 60/60 duelos concluídos. Restante: 4-Starred
 Ladybug of Doom face-down como defensor (FLIP de batalha sem piloto).
@@ -469,7 +469,7 @@ to a Dark Sleep viraram dados; `restrictedAttackTargets`,
 (`ApplyCardModifierCommand`). Sem mudança de comportamento pretendida.
 
 Validação: `CardModifierChecks` (infraestrutura, 10 checks) e suíte ativa
-51597 checks, 0 falhas; `scripts/alpha_smoke.sh 1 60` (local, DAT
+51597 checks, 0 falhas; `scripts/duel_smoke.sh 1 60` (local, DAT
 necessário): 60/60 duelos, 1479 ataques, igual ao estado anterior.
 Próximo: migrar para modifiers a trava de posição, o retorno de
 controle e os bônus temporários/persistentes de ATK/DEF.
@@ -481,7 +481,7 @@ por mecânica (`CannotAttackModifier`, `StatModifier`, `PositionLockModifier`,
 em `ClearModifiers` e a virada de turno expira só `StatModifier` temporário.
 Modifiers acompanham a instância na troca de controle. Validação: suíte
 ativa 51602 checks, 0 falhas (CardModifierChecks com estatísticas e trava);
-`scripts/alpha_smoke.sh 1 60`: 60/60, 1479 ataques, sem mudança.
+`scripts/duel_smoke.sh 1 60`: 60/60, 1479 ataques, sem mudança.
 
 ## A09 — Comparar combate em condição equivalente e apresentar o trace no App
 
@@ -621,7 +621,7 @@ Witch of the Black Forest viraram classes; `CardSelectionRules.OnFieldToGraveyar
 mesmo produtor de UI/CPU. Passo não suportado falha explicitamente.
 
 Validação: suíte ativa 51606 checks, 0 falhas (busca do Sangan exercitada em
-`ActionQueueRemovalChecks`); `scripts/alpha_smoke.sh 1 60`: 60/60, 1479 ataques
+`ActionQueueRemovalChecks`); `scripts/duel_smoke.sh 1 60`: 60/60, 1479 ataques
 (o deck do Alpha não contém as duas cartas). Próximo: fechar C12 e iniciar
 armadilhas (C06) com ganchos `OnActivate` e passos `Destroy`/`ApplyModifier`.
 
@@ -639,7 +639,7 @@ normais. Manifesto: as quatro Partial (tempo restrito à própria Main Phase).
 
 Validação: `CardActivationChecks` (infraestrutura: turno do Set, pagamento
 antes do efeito, um caso por passo); suíte ativa 51612 checks, 0 falhas;
-`scripts/alpha_smoke.sh 1 60`: 60/60, 1322 ataques (deck mudou), 259
+`scripts/duel_smoke.sh 1 60`: 60/60, 1322 ataques (deck mudou), 259
 ativações por classe em 58 duelos. Próximo: respostas no turno do oponente
 (janela de resposta genérica) e passos `Destroy`/`Damage` com escolha.
 
@@ -656,7 +656,7 @@ Alpha no lugar de Hinotama e Sparks.
 
 Validação: `CardActivationChecks` (resposta após pagamento e ataque direto
 continua; combate usa o ATK reduzido; passar mantém a armadilha setada);
-suíte ativa 51615 checks, 0 falhas; `scripts/alpha_smoke.sh 1 60`: 60/60,
+suíte ativa 51615 checks, 0 falhas; `scripts/duel_smoke.sh 1 60`: 60/60,
 1456 ataques. Próximo: respostas a invocação e a dano, e passos com escolha.
 
 ### A10.4 — Janela genérica de resposta a eventos (28/11/2026)
@@ -674,7 +674,7 @@ Numinous Healer (Done) entraram no Alpha no lugar de Red Medicine e Dian Keto.
 
 Validação: `CardActivationChecks` (dano pergunta, sim paga e aplica, não mantém
 setada, cópia adicional no cemitério soma); suíte ativa 51618 checks, 0 falhas;
-`scripts/alpha_smoke.sh 1 60`: 60/60, 1442 ataques; log temporário em 20 seeds:
+`scripts/duel_smoke.sh 1 60`: 60/60, 1442 ataques; log temporário em 20 seeds:
 48 respostas, dos dois lados. Limitações: sem correntes; ordem de pergunta e
 supressão do prompt não comparadas com o original (próxima coleta: Frida em
 `FUN_0040BE00` sob Proton). Próximo: eventos de invocação e cemitério e passos
@@ -694,7 +694,7 @@ dada pela carta. Michizure (Done) entrou no Alpha no lugar de um Mystical Elf.
 
 Validação: `CardActivationChecks` (pausa com opções e bloqueio, só opção listada
 admitida, retomada destrói o escolhido); suíte ativa 51621 checks, 0 falhas;
-`scripts/alpha_smoke.sh 1 60`: 60/60, 1277 ataques; log temporário em 20 seeds:
+`scripts/duel_smoke.sh 1 60`: 60/60, 1277 ataques; log temporário em 20 seeds:
 23 respostas da Michizure, 23 escolhas. Próximo: absorver `queuedDeckSearches`
 e `queuedEffectDecisions` pelos passos com pausa; eventos de invocação.
 
@@ -716,7 +716,7 @@ ao tocar), em vez de uma refatoração única dos 16 pontos de retomada.
 
 Validação: `CardActivationChecks` (Set e invocação perguntam; revelação em
 ataque; cópias vão ao cemitério e a invocada fica); suíte ativa 51625 checks,
-0 falhas; `scripts/alpha_smoke.sh 1 60`: 60/60, 1159 ataques; log temporário em
+0 falhas; `scripts/duel_smoke.sh 1 60`: 60/60, 1159 ataques; log temporário em
 20 seeds: 20 Shadow of Eyes, 25 Chain Destruction, além das demais respostas.
 
 ### A10.7 — Recrutadores de batalha como classes (28/11/2026)
@@ -732,7 +732,7 @@ de seleção de campo (17 duelos travados); o caso `A10 recruit` em
 `CardActivationChecks` cobre esse caminho no CI. Mystic Tomato entrou no Alpha no
 lugar de Hoshiningen.
 
-Validação: suíte ativa 51628 checks, 0 falhas; `scripts/alpha_smoke.sh 1 60`:
+Validação: suíte ativa 51628 checks, 0 falhas; `scripts/duel_smoke.sh 1 60`:
 60/60. As filas auxiliares continuam: esta fatia trocou a origem das regras
 (classe em vez de ID), não a coreografia das retomadas.
 
@@ -746,7 +746,7 @@ entraram no Alpha no lugar de Pot of Greed e de um Magician of Faith.
 
 Validação: `CardActivationChecks` (revelação no lugar e contagem por tipo; duas
 escolhas em sequência); suíte ativa 51632 checks, 0 falhas;
-`scripts/alpha_smoke.sh 1 60`: 60/60, 960 ataques, 92 escolhas da CPU admitidas.
+`scripts/duel_smoke.sh 1 60`: 60/60, 960 ataques, 92 escolhas da CPU admitidas.
 
 ### A10.9 — Armadilhas normais no turno do oponente (29/11/2026)
 
@@ -758,7 +758,7 @@ a Done; Kunai with Chain segue Partial (interpretação do texto).
 
 Validação: `CardActivationChecks` (oferecida no turno do oponente e roda os
 passos; não oferecida nas próprias ações); suíte ativa 51634 checks, 0 falhas;
-`scripts/alpha_smoke.sh 1 60`: 60/60; log temporário em 15 seeds: todas as 11
+`scripts/duel_smoke.sh 1 60`: 60/60; log temporário em 15 seeds: todas as 11
 armadilhas de classe ativadas no turno do oponente. Limitações: sem oferta na
 declaração de ataque nem correntes; quem é perguntado primeiro não foi
 comparado com o original.
@@ -773,7 +773,7 @@ entradas da fila nativa (`FUN_005B9170`); hipóteses de quem é perguntado,
 ordem e supressão listadas em [native-activation-prompt-events](../research/native-activation-prompt-events-2026-11-28.md).
 
 Validação: `CardActivationChecks` (oferecida na janela de ataque; passos e
-replanejamento); suíte ativa 51636 checks, 0 falhas; `scripts/alpha_smoke.sh 1 60`: 60/60.
+replanejamento); suíte ativa 51636 checks, 0 falhas; `scripts/duel_smoke.sh 1 60`: 60/60.
 
 ### A10.11 — Armadilhas antes da troca de fase do oponente (29/11/2026)
 
@@ -786,7 +786,7 @@ assembly ainda não identificado (coleta de memória).
 
 Validação: `CardActivationChecks` (perguntado antes do fim do turno e da Battle
 Phase do oponente; efeito antes da troca); suíte ativa 51641 checks, 0 falhas;
-`scripts/alpha_smoke.sh 1 60`: 60/60.
+`scripts/duel_smoke.sh 1 60`: 60/60.
 
 ### A10.12 — Escolha genérica no deck e no cemitério (29/11/2026)
 
@@ -800,7 +800,7 @@ de um Battle Ox e do La Jinn.
 
 Validação: `CardActivationChecks` (filtro da lista, picks à mão, duas escolhas
 com banimento e destruição); suíte ativa 51649 checks, 0 falhas;
-`scripts/alpha_smoke.sh 1 60`: 60/60, 1028 ataques; log temporário: 27 escolhas
+`scripts/duel_smoke.sh 1 60`: 60/60, 1028 ataques; log temporário: 27 escolhas
 do Backup Soldier e 63 do Skull Lair pela CPU. Próximo: migrar Spear Cretin,
 recrutador de mesmo nome e buscador de ritual para esse passo e retirar as
 filas auxiliares do C12.
@@ -821,7 +821,7 @@ escolhas de zona por `select-hand INDEX...|decline`.
 Mudança de comportamento: o monstro recrutado vai para o primeiro slot livre (o
 fluxo antigo permitia escolher o slot). Validação: suíte ativa 51649 checks,
 0 falhas (testes de console e fila adaptados à escolha de zona);
-`scripts/alpha_smoke.sh 1 60`: 60/60, 1028 ataques (igual ao estado anterior).
+`scripts/duel_smoke.sh 1 60`: 60/60, 1028 ataques (igual ao estado anterior).
 Restam na fila antiga: Spear Cretin, busca de ritual, Revival Jam e a compra do
 Skelengel com a fila bloqueada.
 
@@ -837,7 +837,7 @@ o reconhecimento de revivência do Spear Cretin e toda a seleção pós-remoçã
 batalha (`OpenBattleRecruitmentCommand` e estados). Console: `select-hand ... set`.
 
 Validação: suíte ativa 51655 checks, 0 falhas (teste de console do Spear Cretin
-reescrito; caso novo de gatilho de invocação); `scripts/alpha_smoke.sh 1 60`:
+reescrito; caso novo de gatilho de invocação); `scripts/duel_smoke.sh 1 60`:
 60/60, 1028 ataques. Resta `queuedEffectDecisions` (Revival Jam e compra do
 Skelengel com a fila bloqueada).
 
@@ -852,7 +852,7 @@ e o abridor `BeginNextQueuedDeckSearch` com todas as chamadas. Skelengel sempre
 usa a decisão de compra da fila (o ramo "fila bloqueada" foi removido).
 
 Validação: suíte ativa 51659 checks, 0 falhas (caso novo: pagar agenda a
-revivência, recusar não paga); `scripts/alpha_smoke.sh 1 60`: 60/60, 1028 ataques.
+revivência, recusar não paga); `scripts/duel_smoke.sh 1 60`: 60/60, 1028 ataques.
 Limitação: a trava "não muda de posição no turno da revivência" não está modelada.
 
 ### A10.16 — Gancho `OnFlip`: 11 FLIPs como classes (29/11/2026)
@@ -874,7 +874,7 @@ Vermin. Saíram do despacho por ID, da heurística da CPU e da perda de LP do Co
 
 Validação: suíte ativa 51635 checks (testes de console de FLIP reescritos para o
 comportamento observável; retirado o caso que injetava Royal Command no meio da
-resolução; caso novo de FLIP por ataque); `scripts/alpha_smoke.sh 1 60`: 60/60,
+resolução; caso novo de FLIP por ataque); `scripts/duel_smoke.sh 1 60`: 60/60,
 1043 ataques. Os ramos antigos desses IDs ficaram inalcançáveis e saem na fatia
 seguinte, junto com os 10 FLIPs restantes.
 
@@ -903,7 +903,7 @@ tipo de decisão `DrawOneOnFlip`, a UI e a CPU antigas de FLIP e o
 Validação: suíte ativa 51447 checks, 0 falhas (testes de console reescritos;
 aposentados 3 arquivos históricos por carta: `ActionQueueFlipChecks`,
 `QueuedFlipDeckFlowChecks`, `QueuedFlipBanishBurnChecks`; casos novos de passos
-de zona); `scripts/alpha_smoke.sh 1 60`: 60/60, 1039 ataques.
+de zona); `scripts/duel_smoke.sh 1 60`: 60/60, 1039 ataques.
 
 Limitações: empate por baralho vazio simultâneo do Morphing Jar não é mais
 detectado (quem compra primeiro perde); destruir/devolver uma Magia isolada não
@@ -1047,7 +1047,7 @@ Novos mapeamentos do executor (02/12): tributo (0x57 slot → `summon … tribut
 Sorteios: o executor injeta no motor o descarte aleatório gravado (Delinquent Duo: a chave 8E do primeiro registro vira o índice da mão, via `Duel.UseEffectRandom`); isso fez o relinquished passar do #76 ao #119. Embaralhadas de efeito (recrutadores) ainda usam o RNG do motor: o 0x60 que as segue (`17226`) não está decodificado, e uma diferença de mão depois delas sai como inconclusiva, não como divergência. Swords of Revealing Light (347) foi implementada por causa do relinquished (#76).
 
 Resumo: até 164 registros e 30 linhas comparadas por replay. A concordância cobre só o que foi comparado; opcodes pulados dentro de blocos
-aparecem como `skippedInEffects` e o resumo imprime o total. Validação: build, 51367 checks, 60/60 duelos do `alpha_smoke.sh` (964 ataques,
+aparecem como `skippedInEffects` e o resumo imprime o total. Validação: build, 51367 checks, 60/60 duelos do `duel_smoke.sh` (964 ataques,
 linha de base 962), testes Python de replay/trace.
 
 **Replay no original (02/12/2026):** `scripts/native_replay_play.py` toca um `.ydr` no Replay Mode do jogo original (Proton) e grava, por comando, o instante em que ele chega à cabeça da fila; `scripts/native_replay_timing.py` resume por opcode. Primeiro resultado: ordem idêntica à do `.ydr` e medianas por opcode (compra 400 ms, início de turno 2134 ms, fase 566 ms, ataque 1099 ms…), em [native-replay-playback-timing.md](../research/native-replay-playback-timing.md). É a base para comparar o tempo do App; falta cruzar com as durações dos gates.

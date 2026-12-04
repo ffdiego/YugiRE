@@ -141,7 +141,7 @@ static partial class Game
             if (Hit(HandBounds(slot))) return (near[slot], false);
         }
 
-        if (alphaCpu is not null)
+        if (cpuOpponent is not null)
         {
             int opponent = 1 - ViewPlayer;
             var far = VisibleHand(opponent);

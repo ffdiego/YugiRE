@@ -120,10 +120,10 @@ static partial class Game
         { error = ex.Message; Console.Error.WriteLine(error); }
         if (args.Contains("--inspect-visual-dat")) return 1;
         if ((Option(args, "--review-chain=") is not null || Option(args, "--review-disabled-chain=") is not null || Option(args, "--review-card-status=") is not null || Option(args, "--review-attached-fusion=") is not null || args.Contains("--review-general-fusion") || Option(args, "--review-general-fusion-cards=") is not null || Option(args, "--review-layerfont=") is not null || Option(args, "--review-dice=") is not null || Option(args, "--review-coin=") is not null || Option(args, "--review-alternative=") is not null || Option(args, "--review-exclusion=") is not null || Option(args, "--review-reaction=") is not null || Option(args, "--review-break=") is not null) && error.Length > 0) return 1;
-        if (args.Contains("--alpha-headless"))
+        if (args.Contains("--duel-headless"))
         {
             if (error.Length > 0) return 1;
-            try { return RunAlphaHeadless(); }
+            try { return RunCpuDuelHeadless(); }
             catch (InvalidDataException ex) { Console.Error.WriteLine(ex.Message); return 1; }
         }
         if (args.Contains("--check-deck")) return CheckDeck();
@@ -146,12 +146,12 @@ static partial class Game
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
             { Console.Error.WriteLine(ex.Message); return 1; }
         }
-        else if (error.Length == 0 && chainReview is null && disabledChainReviewTarget is null && statusReviewCard is null && fusionReviewCard is null && generalFusionReview is null && layerFontReviewMode is null && diceReview is null && coinReview is null && altExReviewMode is null && !ReactionReviewActive && breakReviewCardPath is null && args.Contains("--alpha")) StartAlpha();
+        else if (error.Length == 0 && chainReview is null && disabledChainReviewTarget is null && statusReviewCard is null && fusionReviewCard is null && generalFusionReview is null && layerFontReviewMode is null && diceReview is null && coinReview is null && altExReviewMode is null && !ReactionReviewActive && breakReviewCardPath is null && args.Contains("--duel")) StartCpuDuel();
         // Suppress routine INFO texture/cache messages, not warnings/errors.
         // Do not initialize raylib solely to configure logging in headless modes.
         Raylib.SetTraceLogLevel(args.Contains("--raylib-verbose") ? TraceLogLevel.Info : TraceLogLevel.Warning);
         Raylib.SetConfigFlags(ConfigFlags.ResizableWindow);
-        Raylib.InitWindow(800, 600, "Joey RE - DAT graphics / demonstration duel");
+        Raylib.InitWindow(800, 600, "YugiRE");
         duelTheme = new();
         try
         {
@@ -370,10 +370,10 @@ static partial class Game
                     if (screen == "menu" && Button("Debug - hotseat", 535, 532, 240, 42)) { useTestFixture = false; StartDebugDuel(); }
                     bool debugMenuClicked = screen == "menu" && Button(duelDebug ? "Ocultar debug" : "Ativar debug", 535, 576, 175, 22);
                     if (debugMenuClicked) debugOverlay.Toggle();
-                    if (alphaError.Length > 0) Wrap(alphaError, 535, 475, 240, 13);
+                    if (duelStartError.Length > 0) Wrap(duelStartError, 535, 475, 240, 13);
                     if (!debugMenuClicked && screen == "menu" && Raylib.IsMouseButtonPressed(MouseButton.Left))
                     {
-                        if (hover == 0) StartAlpha();
+                        if (hover == 0) StartCpuDuel();
                         if (hover == 1) screen = "deck";
                         if (hover == 2) screen = "cards";
                         if (hover == 4) quit = true;
@@ -398,7 +398,7 @@ static partial class Game
                 {
                     debugOverlay.BeginDuelFrame(Raylib.IsKeyPressed(KeyboardKey.F3),
                         !ConsoleCapturesInput && Raylib.IsMouseButtonPressed(MouseButton.Left), !ConsoleCapturesInput && Raylib.IsMouseButtonPressed(MouseButton.Right),
-                        mouse.X, mouse.Y, alphaCpu is null);
+                        mouse.X, mouse.Y, cpuOpponent is null);
                     if (Raylib.IsKeyPressed(KeyboardKey.F6))
                     {
                         visualReviewPaused = !visualReviewPaused;

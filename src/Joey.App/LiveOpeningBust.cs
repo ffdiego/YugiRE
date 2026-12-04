@@ -25,7 +25,7 @@ static partial class Game
         }
     }
 
-    // Original opens before RPS. Alpha has no RPS screen; keep the existing
+    // Original opens before RPS. The CPU duel has no RPS screen; keep the existing
     // Duel Start/deal visual steps queued. No duel scheduler runs here.
     static void BeginLiveOpeningBust()
     {
@@ -55,7 +55,7 @@ static partial class Game
             screen="duel";
             return;
         }
-        // --alpha initializes before the GL context/audio device.
+        // --duel initializes before the GL context/audio device.
         try
         {
             if(!liveOpeningTexturesReady)

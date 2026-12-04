@@ -238,7 +238,7 @@ static partial class Game
     static void UpdateCpuHandHover(int updates)
     {
         hoverCpuHand = -1;
-        if (alphaCpu is null) return;
+        if (cpuOpponent is null) return;
         int opponent = 1 - ViewPlayer;
         var cards = VisibleHand(opponent);
         if (cpuHandDrop.Length < cards.Count) Array.Resize(ref cpuHandDrop, cards.Count);
@@ -743,7 +743,7 @@ static partial class Game
         AdvanceDuelPhases(frameElapsed);
         for (int player = 0; player < 2; player++)
             SynchronizeHand(player, VisibleHand(player), hoverUpdates);
-        AdvanceAlpha(frameElapsed);
+        AdvanceCpuDuel(frameElapsed);
         AdvanceQueuedDuel();
         AdvanceConsoleLab();
         return hoverUpdates;
@@ -760,9 +760,9 @@ static partial class Game
         var fusion = duel.PendingFusionSummon;
         bool selectingCard = queuedDuel?.PendingDecision is not null || duel.PendingCardSelection is not null || fusion is not null;
         bool showingMotion = MotionBusy || PhaseBusy || queuedDuel?.IsBusy == true;
-        bool turnInput = labSession is null && !ConsoleCapturesInput && !visualReviewPaused && !showingMotion && !alphaBlocked && CanPlayTurn && pendingOwner is null;
+        bool turnInput = labSession is null && !ConsoleCapturesInput && !visualReviewPaused && !showingMotion && !cpuBlocked && CanPlayTurn && pendingOwner is null;
         bool actionInput = turnInput && CanPlayMainOrBattle;
-        bool choiceInput = !ConsoleCapturesInput && !visualReviewPaused && !showingMotion && !alphaBlocked && HumanChoice;
+        bool choiceInput = !ConsoleCapturesInput && !visualReviewPaused && !showingMotion && !cpuBlocked && HumanChoice;
         Raylib.DrawTexture(graphics.Texture(DatGraphics.DuelDetailBackground), 0, 0, Color.White);
         if (duelTheme.Board is Texture2D board)
             Raylib.DrawTexturePro(board, new Rectangle(0, 0, board.Width, board.Height),
@@ -770,7 +770,7 @@ static partial class Game
         bool joeySpeaking = IsJoeySpeaking();
         if (!joeySpeaking) UpdateCpuHandHover(hoverUpdates);
         else hoverCpuHand = -1;
-        if (alphaCpu is not null) DrawCpuHand();
+        if (cpuOpponent is not null) DrawCpuHand();
         DrawPhasePanel(turnInput && queuedSpellTrapSelection is null && queuedEquipChoice is null &&
             banishSummonChoice is null && ritualBoardChoice is null);
 
@@ -794,7 +794,7 @@ static partial class Game
         // A pile click opens the Graveyard list only from the plain input loop;
         // while it is open, the field and hand take no input.
         bool canBrowseGraveyard = !ConsoleCapturesInput && !visualReviewPaused &&
-            !alphaBlocked && !duel.GameOver && pendingOwner is null && queuedDuel?.PendingDecision is null;
+            !cpuBlocked && !duel.GameOver && pendingOwner is null && queuedDuel?.PendingDecision is null;
         // The console laboratory has no turn input, but browsing never changes the duel.
         if (!GraveyardBrowseOpen && canBrowseGraveyard && (actionInput || labSession is not null && !showingMotion) &&
             !joeySpeaking && queuedDuel?.IsBusy != true &&
@@ -836,7 +836,7 @@ static partial class Game
         AdvanceLifePresentation(frameElapsed);
         DrawDuelDetail();
         DrawSidePiles();
-        if (alphaCpu is not null) DrawCpuHandHover();
+        if (cpuOpponent is not null) DrawCpuHandHover();
         DrawDuelHand();
         DrawCardEffects();
         DrawFlight();
@@ -881,7 +881,7 @@ static partial class Game
         DrawLiveActivationReaction();
         DrawDuelResultNotice(frameElapsed);
         if (duelDebug) DrawDuelDebug(selectingCard);
-        if (!ConsoleCapturesInput && !visualReviewPaused && !alphaBlocked && !MotionBusy && !PhaseBusy &&
+        if (!ConsoleCapturesInput && !visualReviewPaused && !cpuBlocked && !MotionBusy && !PhaseBusy &&
             queuedDuel?.PendingDecision is { Owner: var decisionOwner } && decisionOwner == ViewPlayer)
             DrawEffectDecisionOverlay();
         else if (actionInput && !joeySpeaking && shownBanishChoice is not null &&
@@ -916,9 +916,9 @@ static partial class Game
         if (debugOverlay.PressedControl == DebugOverlayControl.Reset)
         {
             if (labSession is not null) StartConsoleLab(labOriginalLines);
-            else if (alphaCpu is null) StartDebugDuel(); else StartAlpha();
+            else if (cpuOpponent is null) StartDebugDuel(); else StartCpuDuel();
         }
-        if (alphaCpu is null)
+        if (cpuOpponent is null)
         {
             DrawControl(optionalEffectPrompts == EffectPromptMode.Ask
                 ? "Prompts: ON" : "Prompts: OFF", DebugOverlayState.PromptsBounds, !selectingCard);

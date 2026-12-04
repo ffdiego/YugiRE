@@ -50,7 +50,7 @@ O roteiro 15 foi executado no Windows. O SQLite v3 registra 512 entradas em `00A
 
 ```powershell
 python scripts/completed/15-visual-cosine-runtime.py --pid <PID> --exe ..\passion\joey_pc.exe
-dotnet run --project src/Joey.App -- ..\passion\data.dat --alpha --native-cosine=scratch/visual-review/native-cosine.json
+dotnet run --project src/Joey.App -- ..\passion\data.dat --duel --native-cosine=scratch/visual-review/native-cosine.json
 ```
 
 Os 512 valores são lidos em duas amostras estáveis. O JSON fica em `scratch/visual-review/`.

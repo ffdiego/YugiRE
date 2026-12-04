@@ -266,7 +266,7 @@ não muda as regras nem o resultado headless.
 - A sequência C# tem testes determinísticos para a transição Travel → Glow,
   o avanço com sobra de ticks e o encerramento. `Joey.Tests` passou 2.838
   verificações offline e 4.194 com DAT e deck locais. A execução
-  `--alpha-headless` terminou no turno 21. A inspeção das animações em
+  `--duel-headless` terminou no turno 21. A inspeção das animações em
   janela permanece pendente.
 - Para rever a decompilação, use
   `bash scripts/run-archive-query.sh scheduler-local.txt ref:005bc700 005bc700 005b9ca0 0044dd00 0040cf20 004059c0 00405cb0 00406b20 0041d0c0 004188b0 005bc580`.

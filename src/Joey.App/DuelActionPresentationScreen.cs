@@ -205,7 +205,7 @@ static partial class Game
 
     static void AdvanceQueuedDuel()
     {
-        if (queuedDuel is not { IsBusy: true } queue || visualReviewPaused || alphaBlocked) return;
+        if (queuedDuel is not { IsBusy: true } queue || visualReviewPaused || cpuBlocked) return;
         try
         {
             // Only one scheduler passage per frame; the Core never reads time.
@@ -214,7 +214,7 @@ static partial class Game
                 // Original UI: holding the right mouse button skips the activation prompt (answers no).
                 bool skipActivation = request.Kind == EffectDecisionKind.ActivateCard &&
                     !ConsoleCapturesInput && Raylib.IsMouseButtonDown(MouseButton.Right);
-                bool cpuOwned = alphaCpu is { } cpu && request.Owner == cpu.Player;
+                bool cpuOwned = cpuOpponent is { } cpu && request.Owner == cpu.Player;
                 var cpuDecision = cpuOwned ? CpuDuelController.DecideActivation(duel, request) : default;
                 EffectDecisionAnswer? answer = cpuOwned
                     ? cpuDecision.Answer
@@ -234,7 +234,7 @@ static partial class Game
         }
         catch (InvalidOperationException ex)
         {
-            alphaBlocked = true;
+            cpuBlocked = true;
             message = "Queued action fault: " + ex.Message;
         }
     }

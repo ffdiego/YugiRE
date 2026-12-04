@@ -16,8 +16,8 @@ static partial class Game
     {
         if (!duel.GameOver || (duel.ExodiaWinner is not null && ExodiaOpeningQueued)) return;
 
-        bool liveAlphaResult = alphaCpu is not null && labSession is null;
-        if (liveAlphaResult && (MotionBusy || queuedDuel?.IsBusy == true)) return;
+        bool liveCpuResult = cpuOpponent is not null && labSession is null;
+        if (liveCpuResult && (MotionBusy || queuedDuel?.IsBusy == true)) return;
 
         const int fullBanner = NativeDuelEndFrame.MaxCounter / NativeDuelEndFrame.UpdateIncrement;
         bool bannerWasReady = duelResultUpdates >= fullBanner;
@@ -37,8 +37,8 @@ static partial class Game
             : DatGraphics.DuelLoseEnglish;
         DrawEffectStamp(resource, new CardPoint(400, 300), 0, 0x10000, frame.Opacity);
 
-        // Alpha replaces the replay decision with acknowledgement of the result.
-        if (liveAlphaResult && bannerWasReady && !ConsoleCapturesInput && !visualReviewPaused &&
+        // The CPU duel replaces the replay decision with acknowledgement of the result.
+        if (liveCpuResult && bannerWasReady && !ConsoleCapturesInput && !visualReviewPaused &&
             (Raylib.IsKeyPressed(KeyboardKey.Enter) || PointerPressed(MouseButton.Left)))
             BeginLiveResultBust(duel.IsDraw ? 3 : duel.Winner == ViewPlayer ? 1 : 2);
     }

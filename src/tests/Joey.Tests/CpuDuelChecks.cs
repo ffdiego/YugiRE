@@ -257,7 +257,7 @@ internal static class CpuDuelChecks
         check(CardTravel.Sample(origin, destination, 0) == origin &&
             CardTravel.Sample(origin, destination, CardTravel.Updates) == destination &&
             halfway.Y < 420 && halfway.Y > destination.Y && halfway.Width < origin.Width,
-            "Alpha presentation: counter-based card travel moves and scales to the exact zone");
+            "CPU duel presentation: counter-based card travel moves and scales to the exact zone");
         var strong = Monster(1); var weak = Monster(2, 500, 500);
         var cpu = new CpuDuelController(1);
         var empty = State(1, []);
@@ -402,12 +402,12 @@ internal static class CpuDuelChecks
         var catalog = Catalog.Load(archive);
         var packs = archive.Read(@"bin#\card_pack.bin");
         var playable = CardListResources.ForPacks(catalog, packs);
-        var deck = AlphaDeck.Create(playable);
-        var fusion = AlphaDeck.CreateFusionDeck(playable);
+        var deck = StarterDeck.Create(playable);
+        var fusion = StarterDeck.CreateFusionDeck(playable);
         var art = CardArtwork.Load(archive, catalog);
         check(deck.Concat(fusion).All(c => art.For(c) is { } image && !image.StartsWith(@"card\token_", StringComparison.OrdinalIgnoreCase)),
-            "Alpha: all cards are available in the packs and have non-token artwork");
-        check(deck.Count == 40 && deck.GroupBy(c => c.Id).All(g => g.Count() <= 3), "Alpha: curated DAT deck has 40 cards, at most three copies");
+            "Starter deck: all cards are available in the packs and have non-token artwork");
+        check(deck.Count == 40 && deck.GroupBy(c => c.Id).All(g => g.Count() <= 3), "Starter deck: curated DAT deck has 40 cards, at most three copies");
         // Full DAT duels are now differential lab work, not a CI gate.
         // See archive/card-tests for the historical two-executor comparison.
     }

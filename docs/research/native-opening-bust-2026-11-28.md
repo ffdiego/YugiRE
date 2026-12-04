@@ -111,7 +111,7 @@ de consumir os passos Duel Start/deal/Exodia já enfileirados. Não avança
 CPU, scheduler, console ou input de duelo. Ao terminar, retorna a duel;
 Escape volta ao menu e para voz. Usa perfil Classic/Fast (30/60 Hz),
 sem mudar áudio; Instant pula, Silent desabilita voz. Valida GPU no
-primeiro frame porque --alpha inicializa antes da janela. Banco inválido
+primeiro frame porque --duel inicializa antes da janela. Banco inválido
 ou ausente não cria espera invisível. Sem alterações de regras, RNG de
 regras ou segunda fila. RPS não implementado no Alpha. Build/CI e teste
 com DAT e Voice.dat pendentes. Cobertura oficial permanece inalterada.

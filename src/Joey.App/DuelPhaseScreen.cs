@@ -145,7 +145,7 @@ static partial class Game
             if (ReplayOwnsCommands) replayTurnDrawDue = ReplayTurnDrawAdmitted() || duel.CanDraw;
             else if (duel.CanDraw)
             {
-                var origin = alphaCpu?.Player == duel.ActivePlayer ? ActionOrigin.Cpu : ActionOrigin.Player;
+                var origin = cpuOpponent?.Player == duel.ActivePlayer ? ActionOrigin.Cpu : ActionOrigin.Player;
                 queuedTurnDraw = duel.TryQueueTurnDraw(out message, origin);
             }
             if (queuedTurnDraw || replayTurnDrawDue) return;

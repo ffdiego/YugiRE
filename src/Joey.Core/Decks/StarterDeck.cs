@@ -1,7 +1,7 @@
 namespace Joey.Core;
 
 /// <summary>Curated 40-card alpha pool, resolved by resource ID so DAT variants cannot enter by name.</summary>
-public static class AlphaDeck
+public static class StarterDeck
 {
     private static readonly (ushort Id, int Copies)[] Pool =
     [
@@ -31,7 +31,7 @@ public static class AlphaDeck
         {
             var matching = catalog.Where(c => c.Id == id && c.Name.Length > 0).ToArray();
             if (matching.Length != 1)
-                throw new InvalidDataException($"Alpha needs one catalog entry for resource ID {id} (found {matching.Length}).");
+                throw new InvalidDataException($"The starter deck needs one catalog entry for resource ID {id} (found {matching.Length}).");
             var card = matching[0];
             bool supported = card.ClassCode switch
             {
@@ -53,7 +53,7 @@ public static class AlphaDeck
         const ushort rabidHorseman = 91;
         var card = catalog.SingleOrDefault(card => card.Id == rabidHorseman);
         if (card is null || FusionRules.Recipe(card) is null)
-            throw new InvalidDataException("Alpha needs Rabid Horseman in its Fusion Deck.");
+            throw new InvalidDataException("The starter deck needs Rabid Horseman in its Fusion Deck.");
         return Array.AsReadOnly(new[] { card });
     }
 }

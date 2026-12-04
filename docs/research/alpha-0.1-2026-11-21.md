@@ -1,12 +1,12 @@
 # YugiRE Alpha 0.1 — 2026-11-21
 
-Abra **Duel** (botão principal do menu) ou inicie com `--alpha`. O jogador fica embaixo e a CPU em cima. O campo mantém essa perspectiva após cada troca de turno. Ambos começam com cinco cartas e decks de 40 cartas da mesma lista, embaralhados separadamente. A mão rival mostra apenas quantidade e versos. O modo usa a tela de duelo existente com um campo próprio. O DAT local fornece os dados e recursos que o app já sabe ler.
+Abra **Duel** (botão principal do menu) ou inicie com `--duel`. O jogador fica embaixo e a CPU em cima. O campo mantém essa perspectiva após cada troca de turno. Ambos começam com cinco cartas e decks de 40 cartas da mesma lista, embaralhados separadamente. A mão rival mostra apenas quantidade e versos. O modo usa a tela de duelo existente com um campo próprio. O DAT local fornece os dados e recursos que o app já sabe ler.
 
 ```bash
-dotnet run --project src/Joey.App -- ../passion/data.dat --alpha
-dotnet run --project src/Joey.App -- ../passion/data.dat --alpha --fast
-dotnet run --project src/Joey.App -- ../passion/data.dat --alpha --instant
-dotnet run --project src/Joey.App -- ../passion/data.dat --alpha-headless
+dotnet run --project src/Joey.App -- ../passion/data.dat --duel
+dotnet run --project src/Joey.App -- ../passion/data.dat --duel --fast
+dotnet run --project src/Joey.App -- ../passion/data.dat --duel --instant
+dotnet run --project src/Joey.App -- ../passion/data.dat --duel-headless
 dotnet build YugiRE.sln
 dotnet run --project src/tests/Joey.Tests
 dotnet run --project src/tests/Joey.Tests -- ../passion/data.dat ../passion/deck.ydc
@@ -19,7 +19,7 @@ Para usar um tema próprio ou licenciado, passe `--duel-theme=/caminho/do/tema`.
 O fundo e o verso também aceitam nomes de entradas BMP/YGA do DAT aberto. Os argumentos `--duel-board-dat=NOME` e `--duel-back-dat=NOME` prevalecem sobre os PNGs do tema. A fonte de texto continua configurável por `font.ttf`. [Origem dos recursos nativos](../architecture/native-visual-contract.md#origem-do-fundo-do-verso-e-do-texto).
 
 ```bash
-dotnet run --project src/Joey.App -- ../passion/data.dat --alpha \
+dotnet run --project src/Joey.App -- ../passion/data.dat --duel \
   '--duel-board-dat=j\duel\field\fie_normal.bmp' \
   '--duel-back-dat=card\card_ura.bmp'
 ```
@@ -52,7 +52,7 @@ Em defesa, o rosto ou o verso da carta é desenhado na horizontal. Depois do tes
 
 ## Verificação e próximos passos
 
-Os testes cobrem vitória, derrota, deck-out, descarte, seleções fora do turno da CPU, ordem dos eventos por carta e 30 partidas completas com o DAT local. `dotnet build YugiRE.sln` passou com aviso `NU1900` na consulta de vulnerabilidades do NuGet. `--alpha-headless` usa a mesma lista e o mesmo controlador que a interface. Na seed 1979, o primeiro lado venceu no turno 21 com 6.200 LP. A janela raylib em um compositor virtual do Fedora mostrou a compra automática, os avisos de fase, a transição para o turno da CPU e as zonas espelhadas. Ainda falta percorrer um duelo humano completo em janela.
+Os testes cobrem vitória, derrota, deck-out, descarte, seleções fora do turno da CPU, ordem dos eventos por carta e 30 partidas completas com o DAT local. `dotnet build YugiRE.sln` passou com aviso `NU1900` na consulta de vulnerabilidades do NuGet. `--duel-headless` usa a mesma lista e o mesmo controlador que a interface. Na seed 1979, o primeiro lado venceu no turno 21 com 6.200 LP. A janela raylib em um compositor virtual do Fedora mostrou a compra automática, os avisos de fase, a transição para o turno da CPU e as zonas espelhadas. Ainda falta percorrer um duelo humano completo em janela.
 
 1. Rodar um duelo humano completo em janela, incluindo respostas de armadilhas e FLIP nos dois lados.
 2. Ajustar o ritmo visual e o feedback de destruição com base nessa rodada.

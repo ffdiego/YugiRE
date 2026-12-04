@@ -104,8 +104,8 @@ static partial class Game
                 {
                     presentation.SetStyle(style);
                     duel = replayDuel;
-                    alphaCpu = new(1); // as the console lab: fixed near/far view, never stepped while a lab session exists
-                    alphaBlocked = false;
+                    cpuOpponent = new(1); // as the console lab: fixed near/far view, never stepped while a lab session exists
+                    cpuBlocked = false;
                     fixedViewPlayer = 1; // native Replay Mode: near side 1, Joey (far) side 0
                     ResetDuelPresentation();
                     created = new DuelConsoleSession(replayDuel, new AppActionPresentationGate(), catalog);
@@ -123,7 +123,7 @@ static partial class Game
                     Console.Error.WriteLine($"[timing] frame {frame}: busy, active {session.Queue.Active?.Command}, motion {MotionBusy}, phase {PhaseBusy}, " +
                         $"card effects {CardEffectsBusy}, decision {session.Queue.PendingDecision?.Kind}, choice {session.HasPendingChoice}, " +
                         $"pending {session.Queue.PendingCount}, last {session.Queue.Trace[^1].Stage} {session.Queue.Trace[^1].Entry.Command}");
-                if (alphaBlocked) return ActionTickResult.Blocked;
+                if (cpuBlocked) return ActionTickResult.Blocked;
                 return session.Queue.PendingDecision is not null ? ActionTickResult.WaitingForDecision
                     : session.Queue.IsBusy || MotionBusy || PhaseBusy || CardEffectsBusy ? ActionTickResult.Continued : ActionTickResult.Idle;
             },

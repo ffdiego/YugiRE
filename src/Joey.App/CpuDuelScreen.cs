@@ -5,17 +5,17 @@ using System.Numerics;
 
 static partial class Game
 {
-    static CpuDuelController? alphaCpu;
-    static bool alphaBlocked;
+    static CpuDuelController? cpuOpponent;
+    static bool cpuBlocked;
     static TimeSpan cpuDelay;
-    static string alphaError = "";
+    static string duelStartError = "";
     // Replay Mode views the duel from side 1 (00A54E5C&1): the replay timing run sets it so Joey is side 0 there too.
     static int? fixedViewPlayer;
-    static int ViewPlayer => fixedViewPlayer ?? (alphaCpu is null ? duel.ActivePlayer : 0);
-    static IReadOnlyList<Card> ViewHand => alphaCpu is null ? duel.Hand : duel.HandFor(0);
-    static bool HumanChoice => !duel.GameOver && (alphaCpu is null || CpuDuelController.PendingOwner(duel) == 0);
-    static bool CanPlayTurn => !duel.GameOver && (alphaCpu is null || duel.ActivePlayer == 0);
-    static bool CanPlayMainOrBattle => CanPlayTurn && (alphaCpu is null || !duel.CanDraw);
+    static int ViewPlayer => fixedViewPlayer ?? (cpuOpponent is null ? duel.ActivePlayer : 0);
+    static IReadOnlyList<Card> ViewHand => cpuOpponent is null ? duel.Hand : duel.HandFor(0);
+    static bool HumanChoice => !duel.GameOver && (cpuOpponent is null || CpuDuelController.PendingOwner(duel) == 0);
+    static bool CanPlayTurn => !duel.GameOver && (cpuOpponent is null || duel.ActivePlayer == 0);
+    static bool CanPlayMainOrBattle => CanPlayTurn && (cpuOpponent is null || !duel.CanDraw);
 
     sealed record CardFlight(Card Card, bool Hidden, bool Defense, int Player, int Zone, bool Spell,
         Rectangle Origin, Rectangle Destination, bool Field = false);
@@ -34,22 +34,22 @@ static partial class Game
     static readonly PresentationTickClock attackClock = new();
     static int attackUpdates;
 
-    static void StartAlpha()
+    static void StartCpuDuel()
     {
         try
         {
-            var deck = AlphaDeck.Create(playableCards);
-            var fusion = AlphaDeck.CreateFusionDeck(playableCards);
+            var deck = StarterDeck.Create(playableCards);
+            var fusion = StarterDeck.CreateFusionDeck(playableCards);
             duel = Duel.FromDecks(deck, deck, Random.Shared.Next(), fusion, fusion);
         }
         catch (InvalidDataException ex)
         {
-            alphaError = ex.Message;
+            duelStartError = ex.Message;
             return;
         }
-        alphaError = "";
-        alphaCpu = new(1);
-        alphaBlocked = false;
+        duelStartError = "";
+        cpuOpponent = new(1);
+        cpuBlocked = false;
         cpuDelay = TimeSpan.Zero;
         StartDuelPresentation();
         QueueDuelOpening();
@@ -59,11 +59,11 @@ static partial class Game
         message = "Your turn.";
     }
 
-    static int RunAlphaHeadless()
+    static int RunCpuDuelHeadless()
     {
-        int seed = int.TryParse(Environment.GetEnvironmentVariable("YUGIRE_ALPHA_SEED"), out int chosen) ? chosen : 1979;
-        var deck = AlphaDeck.Create(playableCards);
-        var fusion = AlphaDeck.CreateFusionDeck(playableCards);
+        int seed = int.TryParse(Environment.GetEnvironmentVariable("YUGIRE_DUEL_SEED"), out int chosen) ? chosen : 1979;
+        var deck = StarterDeck.Create(playableCards);
+        var fusion = StarterDeck.CreateFusionDeck(playableCards);
         var match = Duel.FromDecks(deck, deck, seed, fusion, fusion);
         var queue = match.Actions;
         CpuDuelController[] sides = [new(0), new(1)];
@@ -232,7 +232,7 @@ static partial class Game
         attackClock.Reset();
         attackUpdates = 0;
         PlayDuelSound(DuelSoundCue.Attack);
-        attackCue = new(from, to, near, alreadyAimed ?? (target >= 0 && (alphaCpu is null || player == 0)), hiddenTarget);
+        attackCue = new(from, to, near, alreadyAimed ?? (target >= 0 && (cpuOpponent is null || player == 0)), hiddenTarget);
     }
 
     static bool IsHiddenAttackTargetBeforeImpact(int player, int zone) =>
@@ -363,7 +363,7 @@ static partial class Game
         duel.TryQueueAttack(attacker, target, out message);
     }
 
-    static void AdvanceAlpha(TimeSpan elapsed)
+    static void AdvanceCpuDuel(TimeSpan elapsed)
     {
         if (attackCue is not null)
         {
@@ -385,7 +385,7 @@ static partial class Game
         // F7 steps presentation, never authorizes a new CPU decision.
         // Without this gate a paused idle duel could still mutate Joey.Core.
         if (visualReviewPaused) return;
-        if (labSession is not null || ConsoleCapturesInput || alphaCpu is not { } cpu || alphaBlocked || duel.GameOver || MotionBusy || PhaseBusy || queuedDuel?.IsBusy == true) return;
+        if (labSession is not null || ConsoleCapturesInput || cpuOpponent is not { } cpu || cpuBlocked || duel.GameOver || MotionBusy || PhaseBusy || queuedDuel?.IsBusy == true) return;
         cpuDelay -= elapsed;
         if (cpuDelay > TimeSpan.Zero) return;
         int? owner = CpuDuelController.PendingOwner(duel);
@@ -402,7 +402,7 @@ static partial class Game
         if (step.Status == CpuStepStatus.Blocked)
         {
             message = step.Message;
-            alphaBlocked = true;
+            cpuBlocked = true;
             return;
         }
         if (step.Status != CpuStepStatus.Acted) return;

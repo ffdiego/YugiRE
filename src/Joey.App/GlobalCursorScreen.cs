@@ -39,7 +39,7 @@ static partial class Game
         if (screen == "duel" && !ConsoleCapturesInput && CanActivateResponseCardUnderPointer())
             return NativeDuelCursor.CursorSprite(NativeCursorAction.Activate, pressed);
         if (screen == "duel" && !ConsoleCapturesInput && !visualReviewPaused &&
-            !MotionBusy && !PhaseBusy && !alphaBlocked &&
+            !MotionBusy && !PhaseBusy && !cpuBlocked &&
             CanPlayTurn && CanPlayMainOrBattle &&
             CpuDuelController.PendingOwner(duel) is null &&
             !choosingTributes && !choosingEquip && banishSummonChoice is null && ritualBoardChoice is null &&

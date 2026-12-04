@@ -1119,7 +1119,7 @@ pergunta uma vez por jogador. O "yes" nunca escolhe a carta: o App libera o
 campo, mostra o cursor "Activate!" sobre as opções e envia a escolhida com
 `SubmitDecision(id, Accept, alvo)`. A CPU e o console seguem com a primeira
 opção. O "no" passa todas as opções daquele jogador. O caso relatado era o
-Gift of the Mystical Elf, ativado direto pelo "yes". O teste no `--alpha`
+Gift of the Mystical Elf, ativado direto pelo "yes". O teste no `--duel`
 usou duas cópias baixadas e a invocação de Axe Raider pela CPU: "yes", hover
 na segunda cópia com o balão, clique, só ela ativa e o LP vai a 8300.
 *Texto da pergunta (29/11/2026):* o mantenedor conferiu no original, com

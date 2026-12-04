@@ -72,19 +72,19 @@ static partial class Game
             return Duel.FromDecks(deckGroups[0], other[0], debugSeed ?? 1979,
                 firstFusionDeck: fusion, secondFusionDeck: otherFusion, shuffle: !orderedDebugDeck);
         }
-        // Same playable 40-card pool as Alpha, but no CPU controller.
-        var deck = AlphaDeck.Create(playableCards);
-        var extra = AlphaDeck.CreateFusionDeck(playableCards);
+        // Same playable 40-card pool as the CPU duel, but no CPU controller.
+        var deck = StarterDeck.Create(playableCards);
+        var extra = StarterDeck.CreateFusionDeck(playableCards);
         return Duel.FromDecks(deck, deck, Random.Shared.Next(), extra, extra);
     }
     static void StartDebugDuel()
     {
         Duel next;
         try { next = NewDebugDuel(); }
-        catch (InvalidDataException ex) { alphaError = ex.Message; return; }
-        alphaError = "";
-        alphaCpu = null;
-        alphaBlocked = false;
+        catch (InvalidDataException ex) { duelStartError = ex.Message; return; }
+        duelStartError = "";
+        cpuOpponent = null;
+        cpuBlocked = false;
         duel = next;
         StartDuelPresentation();
         QueueDuelOpening();

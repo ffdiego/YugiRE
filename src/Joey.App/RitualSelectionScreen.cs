@@ -141,7 +141,7 @@ static partial class Game
             duel = Duel.FromPartialObservation(side, [spell, ritual, handTribute],
                 side == 0 ? ownField : new Card?[5], side == 1 ? ownField : new Card?[5],
                 8000, equipmentContextResolved: true);
-            alphaCpu = null;
+            cpuOpponent = null;
             ClearDuelSelection();
             var queue = duel.Actions;
             queuedDuel = queue;

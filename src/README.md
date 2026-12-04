@@ -59,7 +59,7 @@ executa essa etapa caso a restauração automática esteja desabilitada.
   usa `card_pack.bin`, não a imagem da carta. Para inspecionar os 1114 registros
   internos, use `dotnet run -- --include-unused` (junto ao caminho DAT, se necessário).
   Esse modo mantém variantes e registros sem nome, sem inferir jogabilidade.
-- Single Duel Mode inicia duelo local (dois jogadores manuais), com os decks de 40 cartas do Alpha e cinco cartas iniciais por lado. A mão exibida pertence ao jogador ativo, alternado por End turn.
+- Debug - hotseat inicia duelo local (dois jogadores manuais), com o deck inicial de 40 cartas e cinco cartas iniciais por lado. A mão exibida pertence ao jogador ativo, alternado por End turn.
   Draw compra uma carta por turno. Passe o mouse sobre uma carta para elevá-la
   e mostrar Summon/Activate; botão direito alterna para Set. Clique na carta
   ou no balão para confirmar. A colocação usa o primeiro slot livre à esquerda.
@@ -112,28 +112,28 @@ executa essa etapa caso a restauração automática esteja desabilitada.
 
 ## Console de laboratório
 
-No menu, **Console lab (' / F10)** abre um novo tabuleiro vazio, sem CPU. Em qualquer duelo, a tecla apóstrofo (`'`), grave ou F10 abre/retrai o console estilo Quake sobre a partida atual; Esc fecha primeiro o console. Enter executa comandos, Up/Down percorrem histórico e PgUp/PgDn rolam o log. Também é possível iniciar com `dotnet run --project src/Joey.App -- --duel-console`. A abertura em duelo local/Alpha habilita explicitamente a ferramenta de desenvolvimento no estado atual: reaproveita a fila existente ou cria a única fila se ainda estiver no modo legado. CPU e cliques ficam suspensos enquanto aberto; ações já admitidas continuam. O modo piloto de ações enfileiradas permanece ativo no duelo após fechar o console. O laboratório vazio continua separado. [Comandos](../docs/architecture/duel-console.md).
+No menu, **Console lab (' / F10)** abre um novo tabuleiro vazio, sem CPU. Em qualquer duelo, a tecla apóstrofo (`'`), grave ou F10 abre/retrai o console estilo Quake sobre a partida atual; Esc fecha primeiro o console. Enter executa comandos, Up/Down percorrem histórico e PgUp/PgDn rolam o log. Também é possível iniciar com `dotnet run --project src/Joey.App -- --duel-console`. A abertura em hotseat ou contra a CPU habilita explicitamente a ferramenta de desenvolvimento no estado atual: reaproveita a fila existente ou cria a única fila se ainda estiver no modo legado. CPU e cliques ficam suspensos enquanto aberto; ações já admitidas continuam. O modo piloto de ações enfileiradas permanece ativo no duelo após fechar o console. O laboratório vazio continua separado. [Comandos](../docs/architecture/duel-console.md).
 
-## Alpha vs CPU
+## Duelo contra a CPU
 
-A fila de ações é o padrão nos duelos locais, no Alpha e em
-`--alpha-headless`. Use `--legacy-actions` para iniciar no modo legado.
+A fila de ações é o padrão no hotseat de debug, no duelo contra a CPU e em
+`--duel-headless`. Use `--legacy-actions` para iniciar no modo legado.
 Abrir o console de desenvolvimento em um duelo legado anexa a fila à partida.
 
-Escolha **Alpha - vs CPU** no menu ou execute da raiz:
+Escolha **Duel** no menu (o botão **Debug - hotseat** abre o duelo local de dois jogadores) ou execute da raiz:
 
 ```bash
-dotnet run --project src/Joey.App -- ../passion/data.dat --alpha
+dotnet run --project src/Joey.App -- ../passion/data.dat --duel
 ```
 
-O modo inclui um baralho próprio, mão rival oculta, turnos automáticos e animações de carta. Classic (30 updates/s, a cadência do original) é o perfil padrão desde 03/12/2026, para que comparações de tempo com o original usem o mesmo perfil; use `--fast` (60 updates/s, 2x) para o perfil rápido, `--classic` para pedir o padrão explicitamente, `--instant` para ignorar animações ou `--alpha-headless` para simular um duelo no terminal. O perfil explícito `--mute-joey` continua selecionando Silent. O cliente gráfico mostra somente warnings e erros do raylib por padrão; `--raylib-verbose` restaura os logs INFO, inclusive carregamento de texturas. Os logs do console de duelo não são filtrados. [Controles, regras e resultados dos testes](../docs/research/alpha-0.1-2026-11-21.md)
+O modo inclui um baralho próprio, mão rival oculta, turnos automáticos e animações de carta. Classic (30 updates/s, a cadência do original) é o perfil padrão desde 03/12/2026, para que comparações de tempo com o original usem o mesmo perfil; use `--fast` (60 updates/s, 2x) para o perfil rápido, `--classic` para pedir o padrão explicitamente, `--instant` para ignorar animações ou `--duel-headless` para simular um duelo no terminal. O perfil explícito `--mute-joey` continua selecionando Silent. O cliente gráfico mostra somente warnings e erros do raylib por padrão; `--raylib-verbose` restaura os logs INFO, inclusive carregamento de texturas. Os logs do console de duelo não são filtrados. [Controles, regras e resultados dos testes](../docs/research/alpha-0.1-2026-11-21.md)
 
 ## Áudio do cliente
 
 O App procura Voice.dat na mesma pasta de data.dat. Para outro caminho:
 
 ```powershell
-dotnet run --project src/Joey.App -- --alpha "--voice-dat=C:\Jogos\Joey\Voice.dat"
+dotnet run --project src/Joey.App -- --duel "--voice-dat=C:\Jogos\Joey\Voice.dat"
 ```
 
 `--no-audio` desativa tudo; `--no-music` desativa apenas música.
@@ -349,7 +349,7 @@ Evidências e limites: [gráficos DAT](../docs/24-dat-graphics.md) e
 [cinco magias de dano P045](../docs/cards/p045-direct-damage.md).
 Ativação imediata sem correntes, cemitério, combate, bloqueio de batalha no
 primeiro turno, derrota por deck vazio e vitória por LP são políticas do demo,
-ainda não atribuídas ao motor original. A Alpha usa compra automática para a CPU e o sandbox oferece efeitos de monstros e armadilhas selecionados. O progresso por carta está em [CARDS.md](../CARDS.md).
+ainda não atribuídas ao motor original. O duelo contra a CPU usa compra automática para a CPU e o sandbox oferece efeitos de monstros e armadilhas selecionados. O progresso por carta está em [CARDS.md](../CARDS.md).
 
 ## Validação
 

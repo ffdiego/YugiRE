@@ -65,8 +65,8 @@ static partial class Game
         duel=DuelConsoleSession.EmptyLabDuel();
         // Reuse the fixed near/far board perspective and both hands; the CPU
         // controller is never stepped while labSession exists.
-        alphaCpu=new(1);
-        alphaBlocked=false;
+        cpuOpponent=new(1);
+        cpuBlocked=false;
         ResetDuelPresentation();
         labSession=new DuelConsoleSession(duel,new AppActionPresentationGate(),cards);
         queuedDuel=labSession.Queue;
@@ -105,7 +105,7 @@ static partial class Game
             return 1;
         }
 
-        // Local and Alpha duels always start with the typed queue.
+        // Hotseat and CPU duels always start with the typed queue.
         if (!CheckQueuedAutomaticDraw(new DuelLookAndFeel()) ||
             !CheckQueuedAutomaticDraw(new InstantLookAndFeel()))
         {
@@ -160,8 +160,8 @@ static partial class Game
                     new Card?[5], new Card?[5], 8000,
                     checkpoint: new(3, DrawTaken: true,
                         Side0SetSpells: fromSet ? [spell, null, null, null, null] : null));
-                alphaCpu = null;
-                alphaBlocked = false;
+                cpuOpponent = null;
+                cpuBlocked = false;
                 presentation.SetStyle(style);
                 ResetDuelPresentation();
                 displayedTurn = duel.Turn;
@@ -195,7 +195,7 @@ static partial class Game
                 }
                 string[] expected = style.PlayAnimations
                     ? [fromSet ? "Reveal" : "Travel", "Reaction", "Glow", "Graveyard"] : [];
-                if (queue.IsBusy || alphaBlocked || !stages.SequenceEqual(expected) ||
+                if (queue.IsBusy || cpuBlocked || !stages.SequenceEqual(expected) ||
                     duel.Life[1] != 7800 || VisibleGraveCount(0) != 1 ||
                     !duel.TryCaptureCardTarget(0, DuelZone.Graveyard, 0, out var arrival) ||
                     arrival.Occurrence != source.Occurrence)
@@ -236,7 +236,7 @@ static partial class Game
                     AdvanceSpellActivation(elapsed);
                     if (CanPlayCardEffects) AdvanceCardEffects(elapsed);
                     AdvanceDuelPhases(elapsed);
-                    AdvanceAlpha(elapsed);
+                    AdvanceCpuDuel(elapsed);
                     AdvanceQueuedDuel();
                     AdvanceLifePresentation(elapsed);
                 }
@@ -268,8 +268,8 @@ static partial class Game
         duel = Duel.FromPartialObservation(0, Enumerable.Repeat(card, handLimit).ToArray(),
             new Card?[5], new Card?[5], 8000,
             side0Deck: [card], side1Deck: [inert]);
-        alphaCpu = new(1);
-        alphaBlocked = false;
+        cpuOpponent = new(1);
+        cpuBlocked = false;
         presentation.SetStyle(style);
         StartDuelPresentation();
         if (queuedDuel is not { } queue) return false;
@@ -330,7 +330,7 @@ static partial class Game
         if (PhaseBusy || queue.IsBusy || duel.ActivePlayer != 1 || duel.Hand.Count != 1 ||
             duel.HandFor(0).Count != handLimit) return Failed("second Main Phase");
         // Without an attacker the CPU is not offered the Battle Phase (A11 rule): it ends the turn.
-        if (alphaCpu.Step(duel) is { Action: not CpuAction.EndTurn } endStep)
+        if (cpuOpponent.Step(duel) is { Action: not CpuAction.EndTurn } endStep)
             return Failed($"CPU End Phase admission ({endStep.Action}: {endStep.Message})");
         AdvancePhases();
         var draws = queue.Trace.Where(item => item.Stage == ActionTraceStage.Completed &&
@@ -338,7 +338,7 @@ static partial class Game
         int cpuPhases = queue.Trace.Count(item => item.Stage == ActionTraceStage.Completed &&
             item.Entry.Origin == ActionOrigin.Cpu && item.Entry.Command is ChangeBattlePhaseCommand or EndTurnCommand &&
             item.Result?.Outcome == CommandOutcome.Applied);
-        if (duel.Winner != 1 || queue.IsBusy || alphaBlocked || cpuPhases != 1 ||
+        if (duel.Winner != 1 || queue.IsBusy || cpuBlocked || cpuPhases != 1 ||
             !draws.SequenceEqual(new[] { ActionOrigin.Player, ActionOrigin.Cpu, ActionOrigin.Player }))
             return Failed("deck out");
         return true;
@@ -351,7 +351,7 @@ static partial class Game
         Console.Error.WriteLine($"Combat presentation {style.GetType().Name} failed at stage {stage} (side {side}, " +
             $"targeted {targeted}, player input {playerInput}): turn {duel.Turn}, LP {duel.Life[0]}/{duel.Life[1]}, " +
             $"queue busy {queuedDuel?.IsBusy}, active {queuedDuel?.Active?.Command.GetType().Name}, cue {attackCue is not null}, " +
-            $"blocked {alphaBlocked}, message {message}");
+            $"blocked {cpuBlocked}, message {message}");
         return false;
     }
 
@@ -387,8 +387,8 @@ static partial class Game
                 int enemy = 1 - side;
                 duel = Duel.FromPartialObservation(1, [], side == 0 ? attackers : defenders,
                     side == 1 ? attackers : defenders, 8000);
-                alphaCpu = new(1);
-                alphaBlocked = false;
+                cpuOpponent = new(1);
+                cpuBlocked = false;
                 presentation.SetStyle(style);
                 ResetDuelPresentation();
                 labSession = new DuelConsoleSession(duel, new AppActionPresentationGate());
@@ -440,11 +440,11 @@ static partial class Game
                 {
                     if (CanPlayCardEffects) AdvanceCardEffects(elapsed);
                     AdvanceDuelPhases(elapsed);
-                    AdvanceAlpha(elapsed);
+                    AdvanceCpuDuel(elapsed);
                     AdvanceQueuedDuel();
                     AdvanceLifePresentation(elapsed);
                 }
-                if (queue.IsBusy || alphaBlocked || attackCue is not null || duel.Life[side] != 8000 ||
+                if (queue.IsBusy || cpuBlocked || attackCue is not null || duel.Life[side] != 8000 ||
                     duel.Life[enemy] != (targeted ? 7600 : 6600) ||
                     targeted && (duel.Monsters[enemy, 3] is not null || duel.Graveyard(enemy).Count != 1 ||
                         duel.Monsters[side, 0] != attackerCard || duel.Monsters[enemy, 1] != defenderCard))
@@ -491,8 +491,8 @@ static partial class Game
         foreach (DuelLookAndFeel style in new DuelLookAndFeel[] { new(), new InstantLookAndFeel() })
         {
             duel = Setup();
-            alphaCpu = new(1);
-            alphaBlocked = false;
+            cpuOpponent = new(1);
+            cpuBlocked = false;
             cpuDelay = TimeSpan.Zero;
             presentation.SetStyle(style);
             ResetDuelPresentation();
@@ -501,7 +501,7 @@ static partial class Game
             var queue = duel.ConfigureActionQueue(new AppActionPresentationGate());
             queuedDuel = queue;
 
-            AdvanceAlpha(elapsed);
+            AdvanceCpuDuel(elapsed);
             if (!queue.IsBusy || attackCue is not null || duel.Life[0] != 8000) return Failed("App admission or early damage");
             AdvanceQueuedDuel();
             if (duel.Life[0] != 8000) return Failed("App admission or early damage");
@@ -520,7 +520,7 @@ static partial class Game
             {
                 if (CanPlayCardEffects) AdvanceCardEffects(elapsed);
                 AdvanceDuelPhases(elapsed);
-                AdvanceAlpha(elapsed);
+                AdvanceCpuDuel(elapsed);
                 AdvanceQueuedDuel();
                 AdvanceLifePresentation(elapsed);
                 if (lifeDisplays[0].PendingDelta != 0)
@@ -531,12 +531,12 @@ static partial class Game
                 }
             }
             if (sawFloatingDamage != style.PlayAnimations) return Failed("floating damage visibility");
-            if (queue.IsBusy || alphaBlocked || attackCue is not null || !duel.Life.SequenceEqual(headless.Life) ||
-                alphaCpu.ActionsThisTurn != 1 || !SameTrace(queue.Trace, headlessQueue.Trace) ||
+            if (queue.IsBusy || cpuBlocked || attackCue is not null || !duel.Life.SequenceEqual(headless.Life) ||
+                cpuOpponent.ActionsThisTurn != 1 || !SameTrace(queue.Trace, headlessQueue.Trace) ||
                 !duel.Graveyard(0).SequenceEqual(headless.Graveyard(0)))
-                return Failed($"App result and trace parity in {style.GetType().Name} (busy {queue.IsBusy}, blocked {alphaBlocked}, " +
+                return Failed($"App result and trace parity in {style.GetType().Name} (busy {queue.IsBusy}, blocked {cpuBlocked}, " +
                     $"cue {attackCue is not null}, LP {duel.Life[0]}/{duel.Life[1]} vs {headless.Life[0]}/{headless.Life[1]}, " +
-                    $"actions {alphaCpu.ActionsThisTurn}, trace {SameTrace(queue.Trace, headlessQueue.Trace)})");
+                    $"actions {cpuOpponent.ActionsThisTurn}, trace {SameTrace(queue.Trace, headlessQueue.Trace)})");
         }
         return true;
     }
@@ -570,7 +570,7 @@ static partial class Game
             now-labLastProgressMs>=5000 && now-labLastStallMs>=5000)
         {
             labLastStallMs=now;
-            Console.WriteLine($"[lab wait] ms={now} idleMs={now-labLastProgressMs} active={session.Queue.Active?.Sequence} pending={session.Queue.PendingCount} motion={MotionBusy} phase={PhaseBusy} flight={flight is not null} attack={attackCue is not null} activation={ActivationBusy} cardEffects={CardEffectsBusy} life={LifePresentationBusy} blocked={alphaBlocked} fault={session.Queue.Fault is not null}");
+            Console.WriteLine($"[lab wait] ms={now} idleMs={now-labLastProgressMs} active={session.Queue.Active?.Sequence} pending={session.Queue.PendingCount} motion={MotionBusy} phase={PhaseBusy} flight={flight is not null} attack={attackCue is not null} activation={ActivationBusy} cardEffects={CardEffectsBusy} life={LifePresentationBusy} blocked={cpuBlocked} fault={session.Queue.Fault is not null}");
         }
         if(labScript is not { } script || labStatus is DuelScriptStatus.Completed or DuelScriptStatus.Failed ||
             visualReviewPaused || MotionBusy || PhaseBusy) return;

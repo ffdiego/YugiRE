@@ -6,7 +6,7 @@
 
 ## Foco atual
 
-**A10 — API de cartas simples (decisão 28/11/2026).** Criar uma carta nova deve ser escrever uma classe pequena em `Joey.Cards/Cards/`, lida como o texto do DAT, sem `if` por ID na engine. Ganchos virtuais (`OnSentToGraveyard`, `OnFlip`, `OnSummon`, `OnActivate`…) devolvem passos genéricos (`SearchDeckToHand`, `Draw`, `Destroy`, `ApplyModifier`…) que o Core executa pela fila. Cartas sem efeito usam a classe base. Migrar cada família ao tocá-la; depois fechar C12 (auditoria `Pending*`, manifesto) e seguir para armadilhas (C06) nesse formato. VISUALS (≈90% fiel) é preservado; regras são corrigidas depois por duelos com o executável real (A09). Validação do dia a dia: build, `scripts/alpha_smoke.sh` e testes de infraestrutura; testes de regra por carta saem da suíte ativa conforme a família migra.
+**A10 — API de cartas simples (decisão 28/11/2026).** Criar uma carta nova deve ser escrever uma classe pequena em `Joey.Cards/Cards/`, lida como o texto do DAT, sem `if` por ID na engine. Ganchos virtuais (`OnSentToGraveyard`, `OnFlip`, `OnSummon`, `OnActivate`…) devolvem passos genéricos (`SearchDeckToHand`, `Draw`, `Destroy`, `ApplyModifier`…) que o Core executa pela fila. Cartas sem efeito usam a classe base. Migrar cada família ao tocá-la; depois fechar C12 (auditoria `Pending*`, manifesto) e seguir para armadilhas (C06) nesse formato. VISUALS (≈90% fiel) é preservado; regras são corrigidas depois por duelos com o executável real (A09). Validação do dia a dia: build, `scripts/duel_smoke.sh` e testes de infraestrutura; testes de regra por carta saem da suíte ativa conforme a família migra.
 
 <a id="trilhas-de-trabalho-como-despachar-um-agente"></a>
 
@@ -178,6 +178,11 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - **Eventos de apresentação** (A03): `Joey.Core` emite consequências de estado como comandos; `Joey.App` anima sem alterar a regra.
 - **Console de duelo** (A04): ponto único para spawnar/mover cartas e testar efeitos, usando as mesmas interfaces das cartas.
 - **Testes diferenciais por duelo**: decisões legais, decks/ordem inicial, RNG, trace e checkpoints; fixtures sintéticas para infraestrutura.
+- **Horizonte de extensão** (pedido do mantenedor em 04/12; refatoração futura, nada implementado):
+  - apresentação sobrescrevível por herança, com uma base por pasta do LookAndFeel;
+  - Core funcional `Next(estado, comando)`;
+  - modo online com participantes local/CPU/replay/remoto que produzem os mesmos comandos.
+  [Proposta](docs/architecture/extension-horizon.md)
 
 ## Como validar com pouco atrito
 
@@ -209,7 +214,7 @@ python scripts/duelos.py --duels 10 --workers 2 --no-state
 ### Fumaça local de duelos (Linux/Windows, DAT local)
 
 ```bash
-scripts/alpha_smoke.sh 1 60   # CPU vs CPU Alpha sem janela; falha se algum duelo abortar
+scripts/duel_smoke.sh 1 60   # CPU vs CPU sem janela; falha se algum duelo abortar
 ```
 
 A captura nativa usa padrão `deck0_deck1_HHMMSSffffff-YYYYMMDD_v2.jsonl` (horário local, microssegundos para unicidade). `v2` se refere ao `metadata.formatVersion` do envelope JSONL, **não** às versões internas dos schemas de observação. O PID continua em `metadata.processId`. Capturas antigas mantêm seus nomes válidos.

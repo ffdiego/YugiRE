@@ -1010,7 +1010,7 @@ Manifesto sem reclassificação: os caminhos removidos já não eram usados
 por App/CPU; divergências de cobertura serão corrigidas pelos duelos com
 o executável real (A09).
 
-Validação: suíte ativa 51604 checks, 0 falhas; `scripts/alpha_smoke.sh 1 60`:
+Validação: suíte ativa 51604 checks, 0 falhas; `scripts/duel_smoke.sh 1 60`:
 60/60, 1479 ataques. Cinco arquivos históricos saíram da compilação.
 
 ### C12 — Últimas entradas diretas retiradas (28/11/2026)
@@ -1032,7 +1032,7 @@ histórico embutido de `Program.cs` (`HistoricalInlineChecks.cs`). A
 suíte histórica já não completava (parava na checagem 43).
 
 Validação: suíte ativa 51606 checks, 0 falhas; testes Python offline
-verdes; `scripts/alpha_smoke.sh 1 60`: 60/60, 1479 ataques.
+verdes; `scripts/duel_smoke.sh 1 60`: 60/60, 1479 ataques.
 
 Resta para fechar C12: confirmar que não há segunda fila de regras nem
 estados `Pending*` sem produtor e reclassificar o manifesto pelo suporte
@@ -1143,7 +1143,7 @@ manter resolução paralela.
 
 ### C12.1 — Fila padrão
 
-O App cria a fila ao iniciar duelo local ou Alpha. `--alpha-headless`
+O App cria a fila ao iniciar duelo local ou Alpha. `--duel-headless`
 também processa a fila, e o produtor padrão da CPU usa a fila anexada
 pelo duelo. `--legacy-actions` seleciona o modo anterior. A flag
 `--queued-actions` continua compatível com o padrão.

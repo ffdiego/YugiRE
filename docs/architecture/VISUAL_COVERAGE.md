@@ -30,7 +30,7 @@ desconhecido ainda não entram neste denominador. Ver
 | `0043B280` | Seleção nativa de cartas | Partial | `src/Joey.App/NativeSelectionListScreen.cs` |
 | `0045E4A0` | Ajuda | Partial | `src/Joey.App/DuelHelpPresentation.cs` |
 | `0040E260` | Efeito de estado persistente | Partial | `src/Joey.App/DuelAffectPresentation.cs` |
-| `004142C0` | Combate declarado e espada | Partial | `src/Joey.App/AlphaDuelScreen.cs` |
+| `004142C0` | Combate declarado e espada | Partial | `src/Joey.App/CpuDuelScreen.cs` |
 | `004514B0` | Explosão de destruição | Partial | `src/Joey.App/DuelCardEffectsScreen.cs` |
 | `00450FD0` | Quebra / remoção alternativa | Partial | `src/Joey.App/DuelBreakPresentation.cs` |
 | `0044F390` | Set | Partial | `src/Joey.App/DuelCardEffectsScreen.cs` |

@@ -147,7 +147,7 @@ static partial class Game
             Card[] graveyard = [material, material, material, material, material, material];
             duel = Duel.FromPartialObservation(side, [source], new Card?[5], new Card?[5], 8000,
                 side0Graveyard: side == 0 ? graveyard : [], side1Graveyard: side == 1 ? graveyard : []);
-            alphaCpu = null;
+            cpuOpponent = null;
             ClearDuelSelection();
             var queue = duel.Actions;
             queuedDuel = queue;

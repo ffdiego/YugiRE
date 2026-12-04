@@ -18,7 +18,7 @@ static partial class Game
     {
         if(Option(args,"--review-break=") is not string option)return;
         if(args.Contains("--duel-console") || Option(args,"--duel-script=") is not null ||
-            args.Contains("--alpha-headless"))
+            args.Contains("--duel-headless"))
             throw new InvalidDataException("Break review requires an isolated graphical session.");
         string[] fields=option.Split(',');
         if(fields.Length!=2 || !ushort.TryParse(fields[0],out ushort id) ||

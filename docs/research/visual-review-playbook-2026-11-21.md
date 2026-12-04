@@ -15,7 +15,7 @@ Execute na raiz do repositório, com o `data.dat` original:
 
 ```powershell
 dotnet run --project src/Joey.App -- .\passion\data.dat --check-graphics
-dotnet run --project src/Joey.App -- .\passion\data.dat --alpha
+dotnet run --project src/Joey.App -- .\passion\data.dat --duel
 ```
 
 - **F3** mostra/oculta indicadores de debug. Capturar sem debug para

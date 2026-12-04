@@ -196,6 +196,6 @@ Próximos ganchos e passos entram junto com as famílias que os usarem
 
 ## Validar
 
-`dotnet build YugiRE.sln`, `scripts/alpha_smoke.sh` (duelos CPU contra CPU,
+`dotnet build YugiRE.sln`, `scripts/duel_smoke.sh` (duelos CPU contra CPU,
 DAT local) e, quando houver, o teste de infraestrutura do passo novo. Não é
 necessário teste por carta.

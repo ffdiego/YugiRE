@@ -72,7 +72,7 @@
       "address": "004142C0",
       "family": "Combate declarado e espada",
       "status": "Partial",
-      "client": "src/Joey.App/AlphaDuelScreen.cs"
+      "client": "src/Joey.App/CpuDuelScreen.cs"
     },
     {
       "address": "004514B0",

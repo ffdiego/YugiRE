@@ -49,7 +49,7 @@ static partial class Game
     {
         if (Option(args,"--review-reaction=") is not string value) return;
         if (args.Contains("--duel-console") || Option(args,"--duel-script=") is not null ||
-            args.Contains("--alpha-headless"))
+            args.Contains("--duel-headless"))
             throw new InvalidDataException("Reaction review requires an isolated graphical session.");
         if (value.StartsWith("start:",StringComparison.Ordinal))
         {
