@@ -14,6 +14,8 @@ public static class BattleDamageEffectRules
     public const ushort MaskedSorcerer = 219;
     public const ushort BistroButcher = 522;
     public const ushort DrillBug = 1328;
+    /// <summary>What Drill Bug's SearchParasite looks for in its controller's Deck.</summary>
+    public const ushort ParasiteParacide = 762;
     public const ushort Kycoo = 1511;
 
     public static bool SupportsDraw(ushort resourceId) => resourceId is MaskedSorcerer or BistroButcher;

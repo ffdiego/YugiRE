@@ -294,8 +294,12 @@ Harness (comparador por turno, Classic):
 A compra só com compras soma 63 no App e 60 no original (5 cartas). Isso é a meia atualização por quadro de 60 FPS,
 não ajuste. Replays `ydr-replay` inalterados.
 
+**Drill Bug sem Parasite no Deck.** O `0x43` de mediana +19,5 no jam não era duração. Era o uso (`0x72`, 20) que o App
+mostrava depois do dano de batalha do Drill Bug mesmo sem Parasite Paracide no Deck. Nesse caso o original vai direto
+ao `0x7C`, nos 8 casos do jam. Agora o Core não agenda o uso nem a busca sem Paracide (observado). `0x43`: +19,5 → −0,5.
+Total do jam −3481 → −3644, porque o App deixou de ter um tempo que o original não tem. Replays inalterados.
+
 **Aberto.**
-- `0x43` com mediana +19,5 no jam (App mais longo depois do dano direto).
 - As reações do Joey (seção anterior).
 
 **Passo anterior (feito acima):** rodar o caminho "ao vivo" da fase (banners, giro de turno) no harness, sem deixar a apresentação

@@ -1,0 +1,658 @@
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+TRANSIENT FUNCTION 00416bc0
+FUNCTION FUN_00416bc0 @00416bc0
+ CALLER 005da84c null
+
+void __thiscall FUN_00416bc0(int param_1,int ***param_2)
+
+{
+  int *piVar1;
+  int **ppiVar2;
+  int ***pppiVar3;
+  char cVar4;
+  int iVar5;
+  int iVar6;
+  uint uVar7;
+  int ***pppiVar8;
+  uint uVar9;
+  int iVar10;
+  int **ppiVar11;
+  int unaff_EBX;
+  int **unaff_EBP;
+  int unaff_ESI;
+  int unaff_EDI;
+  int iVar12;
+  undefined4 uVar13;
+  int iStack_fc;
+  int iStack_f8;
+  int iStack_f4;
+  int iStack_f0;
+  int ****ppppiStack_ec;
+  int ***pppiStack_e8;
+  int *piStack_e4;
+  int ***pppiStack_e0;
+  int iStack_dc;
+  int ****ppppiStack_d8;
+  int *piStack_d4;
+  int ****ppppiStack_d0;
+  int iStack_cc;
+  int ***pppiStack_c8;
+  int ****ppppiStack_c4;
+  int ***pppiStack_b0;
+  int **ppiStack_ac;
+  int iStack_a8;
+  int ***pppiStack_a4;
+  int iStack_a0;
+  int **ppiStack_9c;
+  int ***pppiStack_98;
+  int iStack_94;
+  int iStack_90;
+  int iStack_8c;
+  int iStack_88;
+  int iStack_84;
+  int iStack_80;
+  int iStack_7c;
+  undefined1 auStack_78 [4];
+  int aiStack_74 [4];
+  int aiStack_64 [17];
+  int iStack_20;
+  int ***apppiStack_1c [7];
+  
+  iVar5 = DAT_005f2fb8;
+  iStack_80 = param_1;
+  if (*(char *)(param_1 + 0x1c) != '\0') {
+    if (*(int *)(DAT_005f2fb8 + 0x3b4) == 0) {
+      ppppiStack_c4 = (int ****)0x416bf8;
+      iStack_8c = FUN_0054d760();
+      ppppiStack_c4 = (int ****)0x416c07;
+      (**(code **)(*(int *)(iVar5 + 0x3b0) + 4))();
+      if (iStack_8c != 0) {
+        *(int *)(iVar5 + 0x3b4) = iStack_8c;
+        *(int *)(iVar5 + 0x3bc) = iVar5 + 0x3b0;
+        *(int *)(iVar5 + 0x3b8) = iVar5 + 0x3b0;
+      }
+      ppppiStack_c4 = (int ****)0x0;
+      pppiStack_c8 = (int ***)0x258;
+      iStack_cc = 800;
+      ppppiStack_d0 = (int ****)0x416c2c;
+      (**(code **)(**(int **)(iVar5 + 0x3b4) + 0x68))();
+      *(undefined1 *)(*(int *)(iVar5 + 0x3b4) + 0x7a) = 1;
+    }
+    ppppiStack_d8 = *(int *****)(iVar5 + 0x3b4);
+    ppppiStack_c4 = (int ****)0x0;
+    pppiStack_c8 = (int ***)0x0;
+    iStack_cc = 0;
+    ppppiStack_d0 = (int ****)0x0;
+    piStack_d4 = (int *)0x0;
+    iStack_dc = 0x416c48;
+    (*(code *)(*param_2)[3])();
+  }
+  iVar5 = *(int *)(param_1 + 0x28);
+  pppiVar8 = (int ***)(*(int *)(iVar5 + 4) / 1000);
+  ppiStack_9c = (int **)(*(int *)(iVar5 + 4) % 1000);
+  aiStack_64[0] = *(int *)(iVar5 + 0xc) / 1000;
+  aiStack_64[1] = *(int *)(iVar5 + 0xc) % 1000;
+  aiStack_64[2] = *(int *)(iVar5 + 0x14) / 1000;
+  aiStack_64[3] = *(int *)(iVar5 + 0x14) % 1000;
+  aiStack_64[4] = *(int *)(iVar5 + 0x24) / 1000;
+  aiStack_64[5] = *(int *)(iVar5 + 0x24) % 1000;
+  aiStack_64[6] = *(int *)(iVar5 + 0x1c) / 1000;
+  aiStack_64[7] = *(int *)(iVar5 + 0x1c) % 1000;
+  iVar5 = 0;
+  do {
+    iVar6 = iVar5 + 8;
+    *(int *)((int)aiStack_64 + iVar5 + 0x44) = *(int *)((int)aiStack_64 + iVar5) + (int)pppiVar8;
+    *(int *)((int)apppiStack_1c + iVar5) = *(int *)((int)aiStack_64 + iVar5 + 4) + (int)ppiStack_9c;
+    iVar5 = iVar6;
+  } while (iVar6 < 0x20);
+  ppppiStack_c4 = (int ****)0x4;
+  pppiStack_c8 = (int ***)0x0;
+  ppppiStack_d0 = (int ****)&iStack_20;
+  iStack_cc = 0;
+  piStack_d4 = aiStack_64;
+  piVar1 = (int *)(param_1 + 0x20);
+  ppppiStack_d8 = (int ****)0x0;
+  iStack_dc = 0x416d44;
+  pppiStack_98 = pppiVar8;
+  ppppiStack_d8 = (int ****)FUN_00417f40();
+  iStack_dc = 0x416d4c;
+  FUN_005203c0();
+  pppiStack_a4 = (int ***)0x6;
+  iStack_94 = 0x28;
+  iStack_84 = -7;
+  iVar5 = param_1;
+  do {
+    ppiStack_ac = *(int ***)(*(int *)(iVar5 + 0x28) + 4 + iStack_94);
+    iVar6 = (int)ppiStack_ac % 1000;
+    ppiVar11 = unaff_EBP;
+    switch(iVar6) {
+    case 1:
+    case 2:
+    case 9:
+      aiStack_64[9] = 0;
+      aiStack_64[0xb] = 0;
+      aiStack_64[8] = 0xffffffff;
+      aiStack_64[10] = 1;
+      iVar12 = aiStack_64[(DAT_005f2fb4 >> 1 & 3) + 8];
+      if (iVar6 == 2) {
+        if ((DAT_005f2fb4 & 0x18) != 0) break;
+      }
+      else if (iVar6 == 9) {
+        if ((DAT_005f2fb4 & 0x18) != 0) {
+          iVar12 = -1;
+        }
+        iVar12 = -iVar12;
+      }
+      if (-1 < iVar12) {
+        pppiStack_b0 = (int ***)((int)pppiStack_a4 + iVar12);
+        if ((int)ppiStack_ac / 1000 + ((int)ppiStack_ac >> 0x1f) == (int)ppiStack_ac >> 0x1f) {
+          iVar6 = *(int *)(*(int *)(iVar5 + 0x28) + 4 + (int)pppiStack_b0 * 8);
+          ppppiStack_c4 = &pppiStack_b0;
+          pppiStack_c8 = (int ***)0x416e79;
+          iStack_a8 = iVar6;
+          (**(code **)**(undefined4 **)(param_1 + 0x70))();
+          pppiStack_c8 = (int ***)0xffffffff;
+          ppppiStack_d0 = (int ****)0x416e87;
+          iStack_cc = unaff_EBX;
+          (**(code **)(*piVar1 + 8))();
+          pppiVar8 = pppiStack_a4;
+          *(undefined4 *)(*(int *)(param_1 + 0x48) + unaff_ESI * 4) = 0;
+          ppppiStack_d0 = (int ****)0x0;
+          piStack_d4 = (int *)0x0;
+          ppppiStack_d8 = (int ****)0x0;
+          unaff_EBP = *param_2;
+          iStack_dc = iVar6 % 1000 + iStack_a8;
+          pppiStack_e0 = (int ***)(unaff_EBX / 1000 + (int)pppiStack_a4);
+          piStack_e4 = *(int **)(*(int *)(param_1 + 0x80) + 4 + unaff_ESI * 8);
+          pppiStack_e8 = (int ***)0x416ee1;
+          (*(code *)unaff_EBP[3])();
+        }
+        else {
+          iStack_a8 = *(int *)(*(int *)(iVar5 + 0x28) + 4 + (int)pppiStack_b0 * 8);
+          ppppiStack_c4 = (int ****)0x0;
+          pppiStack_c8 = (int ***)0x0;
+          iStack_cc = 0;
+          ppiVar11 = *param_2;
+          ppppiStack_d0 = (int ****)(iStack_a8 % 1000 + (int)ppiStack_9c);
+          piStack_d4 = (int *)(iStack_a8 / 1000 + (int)pppiStack_98);
+          iStack_dc = 0x416e52;
+          ppppiStack_d8 = (int ****)pppiStack_b0;
+          ppppiStack_d8 = (int ****)FUN_00417f40();
+          iStack_dc = 0x416e58;
+          (*(code *)ppiVar11[0x13])();
+          pppiVar8 = pppiStack_98;
+        }
+      }
+      break;
+    case 4:
+      ppppiStack_c4 = (int ****)0x417106;
+      iVar6 = FUN_00416b80();
+      if (iVar6 / 2 <= (int)(*(int *)(iVar5 + 0x10) + (*(int *)(iVar5 + 0x10) >> 0x1f & 7U)) >> 3) {
+        pppiStack_b0 = pppiStack_a4;
+        ppiVar11 = *(int ***)(*(int *)(iVar5 + 0x28) + 0xc + iStack_94);
+        ppppiStack_c4 = &pppiStack_b0;
+        pppiStack_c8 = (int ***)0x417144;
+        ppiStack_ac = ppiVar11;
+        (**(code **)**(undefined4 **)(param_1 + 0x70))();
+        pppiStack_c8 = (int ***)0xffffffff;
+        ppppiStack_d0 = (int ****)0x417152;
+        iStack_cc = unaff_EBX;
+        (**(code **)(*piVar1 + 8))();
+        pppiVar8 = pppiStack_a4;
+        *(undefined4 *)(*(int *)(param_1 + 0x48) + unaff_ESI * 4) = 0;
+        ppppiStack_d0 = (int ****)0x0;
+        piStack_d4 = (int *)0x0;
+        ppppiStack_d8 = (int ****)0x0;
+        ppiVar2 = *param_2;
+        iStack_dc = (int)ppiVar11 % 1000 + iStack_a8;
+        pppiStack_e0 = (int ***)((int)unaff_EBP / 1000 + (int)pppiStack_a4);
+        piStack_e4 = *(int **)(*(int *)(param_1 + 0x80) + 4 + unaff_ESI * 8);
+        pppiStack_e8 = (int ***)0x4171ac;
+        (*(code *)ppiVar2[0x13])();
+        unaff_EBP = ppiVar2;
+      }
+      break;
+    case 5:
+      ppiStack_ac = (int **)0x0;
+      do {
+        ppiVar11 = ppiStack_9c;
+        pppiVar3 = pppiStack_a4;
+        uVar7 = *(int *)(iVar5 + 0x10) / 2 + (int)ppiStack_ac;
+        uVar9 = uVar7 & 0x7f;
+        iStack_88 = uVar9 + 0x80;
+        iStack_a0 = (int)(&DAT_00a52ee8)[(uVar7 * 2 & 0xff) - 0x80 & 0x1ff] >> 8;
+        iVar6 = iStack_94 + *(int *)(iVar5 + 0x28);
+        iVar12 = (int)(&DAT_00a52ee8)[uVar9 - 0x80 & 0x1ff] >> 8;
+        iVar5 = *(int *)(iVar6 + 0xc);
+        iStack_a8 = *(int *)(iVar6 + 0x14);
+        iVar6 = iStack_a8 / 1000;
+        iVar10 = iStack_a8 % 1000;
+        ppppiStack_c4 = &pppiStack_b0;
+        pppiStack_b0 = pppiStack_a4;
+        pppiStack_c8 = (int ***)0x417292;
+        (**(code **)**(undefined4 **)(param_1 + 0x70))();
+        pppiStack_c8 = (int ***)0xffffffff;
+        ppppiStack_d0 = (int ****)0x4172a0;
+        iStack_cc = unaff_EBX;
+        (**(code **)(*piVar1 + 8))();
+        *(undefined4 *)(*(int *)(param_1 + 0x48) + unaff_ESI * 4) = 0;
+        ppppiStack_d0 = (int ****)aiStack_74;
+        piStack_d4 = &iStack_7c;
+        ppppiStack_d8 = (int ****)0x4172c8;
+        (**(code **)(**(int **)(*(int *)(param_1 + 0x80) + 4 + unaff_ESI * 8) + 0x38))();
+        iStack_90 = iStack_84 * (int)ppiStack_9c >> 8;
+        iStack_8c = iStack_7c * (int)ppiStack_9c >> 8;
+        ppppiStack_c4 = (int ****)pppiVar3;
+        ppppiStack_d8 = (int ****)&ppppiStack_c4;
+        iStack_dc = 0x4172f8;
+        (**(code **)**(undefined4 **)(param_1 + 0x70))();
+        iStack_dc = -1;
+        pppiStack_e0 = pppiStack_c8;
+        piStack_e4 = (int *)0x417306;
+        (**(code **)(*piVar1 + 8))();
+        param_2 = apppiStack_1c[0];
+        piStack_e4 = (int *)0x0;
+        *(undefined4 *)(*(int *)(param_1 + 0x48) + (int)ppppiStack_d0 * 4) = 0;
+        pppiStack_e8 = &ppiStack_9c;
+        ppppiStack_ec = (int ****)0x0;
+        iStack_f4 = (int)ppiVar11 +
+                    (((iVar5 % 1000) * (0x100 - iVar12) + iVar10 * iVar12 >> 8) -
+                    (int)pppiStack_98 / 2);
+        iStack_f8 = (int)pppiVar8 +
+                    (((iVar5 / 1000) * (0x100 - iVar12) + iVar6 * iVar12 >> 8) -
+                    (int)ppiStack_9c / 2);
+        iStack_fc = *(int *)(*(int *)(param_1 + 0x80) + 4 + (int)ppppiStack_d0 * 8);
+        iStack_f0 = unaff_EDI;
+        (*(code *)(*apppiStack_1c[0])[0x12])();
+        ppiStack_ac = ppiStack_ac + 0x10;
+        pppiVar8 = pppiStack_98;
+        iVar5 = iStack_80;
+      } while ((int)ppiStack_ac < 0x80);
+      break;
+    case 6:
+      if (*(int *)(iVar5 + 0x10) < 0x200) {
+        ppppiStack_c4 = &pppiStack_b0;
+        pppiStack_b0 = pppiStack_a4;
+        pppiStack_c8 = (int ***)0x417397;
+        (**(code **)**(undefined4 **)(param_1 + 0x70))();
+        pppiStack_c8 = (int ***)0xffffffff;
+        ppppiStack_d0 = (int ****)0x4173a5;
+        (**(code **)(*piVar1 + 8))();
+        ppppiStack_c4 = (int ****)0x4;
+        pppiStack_c8 = (int ***)0x0;
+        ppppiStack_d0 = (int ****)&iStack_20;
+        iStack_cc = 0;
+        *(undefined4 *)(*(int *)(param_1 + 0x48) + (int)pppiStack_b0 * 4) = 0;
+        piStack_d4 = aiStack_64;
+        ppppiStack_d8 = (int ****)(*(int *)(iVar5 + 0x10) / 2);
+        iStack_dc = *(int *)(*(int *)(param_1 + 0x80) + 4 + (int)pppiStack_b0 * 8);
+        piStack_e4 = (int *)0x4173e1;
+        pppiStack_e0 = param_2;
+        FUN_00422e30();
+      }
+      else {
+        pppiStack_b0 = pppiStack_a4;
+        ppppiStack_c4 = &pppiStack_b0;
+        pppiStack_c8 = (int ***)0x4173fd;
+        (**(code **)**(undefined4 **)(param_1 + 0x70))();
+        pppiStack_c8 = (int ***)0xffffffff;
+        ppppiStack_d0 = (int ****)0x41740b;
+        (**(code **)(*piVar1 + 8))();
+        ppppiStack_c4 = (int ****)0x4;
+        pppiStack_c8 = (int ***)0x0;
+        ppppiStack_d0 = (int ****)&iStack_20;
+        iStack_cc = 0;
+        *(undefined4 *)(*(int *)(param_1 + 0x48) + (int)pppiStack_b0 * 4) = 0;
+        piStack_d4 = aiStack_64;
+        ppppiStack_d8 = *(int *****)(*(int *)(param_1 + 0x80) + 4 + (int)pppiStack_b0 * 8);
+        iStack_dc = 0x41743f;
+        FUN_005203c0();
+      }
+      break;
+    case 7:
+      iVar6 = *(int *)(iVar5 + 0x10) + -0x40;
+      iVar6 = ((int)(iVar6 + (iVar6 >> 0x1f & 7U)) >> 3) / 3;
+      if (-1 < iVar6) {
+        pppiVar8 = (int ***)(iVar6 + (int)pppiStack_a4);
+        ppppiStack_c4 = (int ****)0x417477;
+        iVar6 = (**(code **)(*piVar1 + 0x24))();
+        if (iVar6 + -1 <= (int)pppiVar8) {
+          ppppiStack_c4 = (int ****)0x417487;
+          iVar6 = (**(code **)(*piVar1 + 0x24))();
+          pppiVar8 = (int ***)(iVar6 + -1);
+        }
+        iVar6 = *(int *)(*(int *)(iVar5 + 0x28) + 4 + (int)pppiVar8 * 8);
+        ppppiStack_c4 = &pppiStack_b0;
+        pppiStack_c8 = (int ***)0x4174a3;
+        pppiStack_b0 = pppiVar8;
+        iStack_a0 = iVar6;
+        (**(code **)**(undefined4 **)(param_1 + 0x70))();
+        pppiStack_c8 = (int ***)0xffffffff;
+        ppppiStack_d0 = (int ****)0x4174b1;
+        iStack_cc = unaff_EBX;
+        (**(code **)(*piVar1 + 8))();
+        pppiVar8 = pppiStack_a4;
+        *(undefined4 *)(*(int *)(param_1 + 0x48) + unaff_ESI * 4) = 0;
+        ppppiStack_d0 = (int ****)0x0;
+        piStack_d4 = (int *)0x0;
+        ppppiStack_d8 = (int ****)0x0;
+        iStack_dc = iVar6 % 1000 + iStack_a8;
+        pppiStack_e0 = (int ***)((int)ppiStack_ac / 1000 + (int)pppiStack_a4);
+        piStack_e4 = *(int **)(*(int *)(param_1 + 0x80) + 4 + unaff_ESI * 8);
+        pppiStack_e8 = (int ***)0x41750b;
+        ppiStack_ac = *param_2;
+        (*(code *)(*param_2)[3])();
+      }
+      break;
+    case 10:
+      ppppiStack_c4 = (int ****)0x416eed;
+      iVar6 = FUN_00416b80();
+      if (iVar6 / 2 < 0x11) {
+        ppppiStack_c4 = (int ****)0x416f08;
+        iStack_a8 = FUN_00416b80();
+        iStack_a8 = iStack_a8 / 2;
+      }
+      else {
+        iStack_a8 = 0x10;
+      }
+      pppiStack_b0 = (int ***)((int)(*(int *)(iVar5 + 0x10) + (*(int *)(iVar5 + 0x10) >> 0x1f & 7U))
+                              >> 3);
+      if (iStack_a8 <= (int)pppiStack_b0) {
+        iVar6 = *(int *)(iStack_94 + 4 + *(int *)(iVar5 + 0x28)) / 1000;
+        if (iVar6 < 2) {
+          iVar6 = 2;
+        }
+        iVar12 = ((int)pppiStack_b0 - iStack_a8) / 2;
+        if (iVar6 + -1 < iVar12) {
+          iVar12 = iVar6 + -1;
+        }
+        pppiStack_b0 = (int ***)(iVar12 + 2 + (int)pppiStack_a4);
+        ppiVar2 = *(int ***)(*(int *)(iVar5 + 0x28) + 4 + (int)pppiStack_b0 * 8);
+        ppppiStack_c4 = &pppiStack_b0;
+        pppiStack_c8 = (int ***)0x416f89;
+        ppiStack_ac = ppiVar2;
+        (**(code **)**(undefined4 **)(param_1 + 0x70))();
+        pppiStack_c8 = (int ***)0xffffffff;
+        ppppiStack_d0 = (int ****)0x416f97;
+        iStack_cc = unaff_EBX;
+        (**(code **)(*piVar1 + 8))();
+        pppiVar8 = pppiStack_a4;
+        *(undefined4 *)(*(int *)(param_1 + 0x48) + unaff_ESI * 4) = 0;
+        ppppiStack_d0 = (int ****)0x0;
+        piStack_d4 = (int *)0x0;
+        ppppiStack_d8 = (int ****)0x0;
+        ppiVar11 = *param_2;
+        iStack_dc = (int)ppiVar2 % 1000 + iStack_a8;
+        pppiStack_e0 = (int ***)((int)unaff_EBP / 1000 + (int)pppiStack_a4);
+        piStack_e4 = *(int **)(*(int *)(param_1 + 0x80) + 4 + unaff_ESI * 8);
+        pppiStack_e8 = (int ***)0x416ff1;
+        (*(code *)ppiVar11[3])();
+      }
+    case 3:
+    case 8:
+      ppppiStack_c4 = (int ****)0x416ff8;
+      iVar6 = FUN_00416b80();
+      if (iVar6 / 2 < 0x11) {
+        ppppiStack_c4 = (int ****)0x417013;
+        iStack_a8 = FUN_00416b80();
+        iStack_a8 = iStack_a8 / 2;
+      }
+      else {
+        iStack_a8 = 0x10;
+      }
+      pppiStack_b0 = (int ***)((int)(*(int *)(iVar5 + 0x10) + (*(int *)(iVar5 + 0x10) >> 0x1f & 7U))
+                              >> 3);
+      unaff_EBP = ppiVar11;
+      if (iStack_a8 <= (int)pppiStack_b0) {
+        iVar6 = *(int *)(iStack_94 + 4 + *(int *)(iVar5 + 0x28)) / 1000;
+        if (iVar6 < 2) {
+          iVar6 = 2;
+        }
+        iVar12 = ((int)pppiStack_b0 - iStack_a8) / 2;
+        if (iVar6 + -1 < iVar12) {
+          iVar12 = iVar6 + -1;
+        }
+        pppiStack_b0 = (int ***)(iVar12 + (int)pppiStack_a4);
+        ppiVar2 = *(int ***)(*(int *)(iVar5 + 0x28) + 4 + (int)pppiStack_b0 * 8);
+        ppppiStack_c4 = &pppiStack_b0;
+        pppiStack_c8 = (int ***)0x417092;
+        ppiStack_ac = ppiVar2;
+        (**(code **)**(undefined4 **)(param_1 + 0x70))();
+        pppiStack_c8 = (int ***)0xffffffff;
+        ppppiStack_d0 = (int ****)0x4170a0;
+        iStack_cc = unaff_EBX;
+        (**(code **)(*piVar1 + 8))();
+        pppiVar8 = pppiStack_a4;
+        *(undefined4 *)(*(int *)(param_1 + 0x48) + unaff_ESI * 4) = 0;
+        ppppiStack_d0 = (int ****)0x0;
+        piStack_d4 = (int *)0x0;
+        ppppiStack_d8 = (int ****)0x0;
+        unaff_EBP = *param_2;
+        iStack_dc = (int)ppiVar2 % 1000 + iStack_a8;
+        pppiStack_e0 = (int ***)((int)ppiVar11 / 1000 + (int)pppiStack_a4);
+        piStack_e4 = *(int **)(*(int *)(param_1 + 0x80) + 4 + unaff_ESI * 8);
+        pppiStack_e8 = (int ***)0x4170fa;
+        (*(code *)unaff_EBP[3])();
+      }
+      break;
+    case 0xb:
+      ppppiStack_c4 = (int ****)0x417517;
+      iVar6 = FUN_00416b80();
+      if (iVar6 / 2 < 0x11) {
+        ppppiStack_c4 = (int ****)0x41752f;
+        iVar6 = FUN_00416b80();
+        iVar6 = iVar6 / 2;
+      }
+      else {
+        iVar6 = 0x10;
+      }
+      iVar12 = (int)(*(int *)(iVar5 + 0x10) + (*(int *)(iVar5 + 0x10) >> 0x1f & 7U)) >> 3;
+      if (iVar12 < iVar6) {
+        pppiStack_b0 = (int ***)((iVar12 << 8) / iVar6);
+      }
+      else {
+        pppiStack_b0 = (int ***)0x100;
+      }
+      iStack_a8 = *(int *)(iVar5 + 0x28) + 8 + iStack_94;
+      ppiStack_ac = (int **)(0x100 - (int)pppiStack_b0);
+      iStack_88 = *(int *)(iStack_a8 + 4);
+      iStack_90 = (iStack_88 / 1000) * (int)ppiStack_ac +
+                  (*(int *)(iStack_a8 + 0xc) / 1000) * (int)pppiStack_b0 >> 8;
+      aiStack_64[0xe] = 800;
+      iStack_a0 = (iStack_88 % 1000) * (int)ppiStack_ac +
+                  (*(int *)(iStack_a8 + 0xc) % 1000) * (int)pppiStack_b0 >> 8;
+      aiStack_64[0xc] = 0;
+      aiStack_64[0xd] = 0;
+      aiStack_64[0xf] = *(int *)(iStack_a8 + 4) % 1000 + (int)ppiStack_9c;
+      pppiStack_b0 = pppiStack_a4;
+      ppppiStack_c4 = &pppiStack_b0;
+      pppiStack_c8 = (int ***)0x417634;
+      (**(code **)**(undefined4 **)(param_1 + 0x70))();
+      pppiStack_c8 = (int ***)0xffffffff;
+      ppppiStack_d0 = (int ****)0x417642;
+      iStack_cc = unaff_EBX;
+      (**(code **)(*piVar1 + 8))();
+      *(undefined4 *)(*(int *)(param_1 + 0x48) + unaff_ESI * 4) = 0;
+      ppiVar11 = *param_2;
+      ppppiStack_d0 = (int ****)(aiStack_64 + 9);
+      iStack_dc = (int)ppiStack_ac + iStack_a8;
+      pppiStack_e0 = (int ***)((int)ppiStack_9c + (int)pppiVar8);
+      piStack_e4 = *(int **)(*(int *)(param_1 + 0x80) + 4 + unaff_ESI * 8);
+      goto LAB_00417942;
+    case 0xc:
+      ppppiStack_c4 = (int ****)0x417688;
+      iVar6 = (**(code **)(*piVar1 + 0x24))();
+      iVar12 = (*(int *)(iVar5 + 0x10) >> 0x1f & 7U) + *(int *)(iVar5 + 0x10);
+      iStack_90 = -(iVar12 >> 0x1f);
+      iVar6 = ((iVar12 >> 3) / 3) % (iVar6 + iStack_84 + 1);
+      if (0 < iVar6) {
+        pppiStack_b0 = (int ***)((int)pppiStack_a4 + iVar6);
+        iVar6 = *(int *)(*(int *)(iVar5 + 0x28) + 4 + (int)pppiStack_b0 * 8);
+        ppppiStack_c4 = &pppiStack_b0;
+        pppiStack_c8 = (int ***)0x4176e1;
+        iStack_90 = iVar6;
+        (**(code **)**(undefined4 **)(param_1 + 0x70))();
+        pppiStack_c8 = (int ***)0xffffffff;
+        ppppiStack_d0 = (int ****)0x4176ef;
+        iStack_cc = unaff_EBX;
+        (**(code **)(*piVar1 + 8))();
+        pppiVar8 = pppiStack_a4;
+        *(undefined4 *)(*(int *)(param_1 + 0x48) + unaff_ESI * 4) = 0;
+        ppppiStack_d0 = (int ****)0x0;
+        piStack_d4 = (int *)0x0;
+        ppppiStack_d8 = (int ****)0x0;
+        iStack_dc = iVar6 % 1000 + iStack_a8;
+        pppiStack_e0 = (int ***)((int)ppiStack_9c / 1000 + (int)pppiStack_a4);
+        piStack_e4 = *(int **)(*(int *)(param_1 + 0x80) + 4 + unaff_ESI * 8);
+        pppiStack_e8 = (int ***)0x417749;
+        ppiStack_9c = *param_2;
+        (*(code *)(*param_2)[3])();
+      }
+      break;
+    case 0xd:
+      ppppiStack_c4 = &pppiStack_b0;
+      pppiStack_b0 = pppiStack_a4;
+      pppiStack_c8 = (int ***)0x417762;
+      (**(code **)**(undefined4 **)(param_1 + 0x70))();
+      pppiStack_c8 = (int ***)0xffffffff;
+      ppppiStack_d0 = (int ****)0x417770;
+      iStack_cc = unaff_EBX;
+      (**(code **)(*piVar1 + 8))();
+      *(undefined4 *)(*(int *)(param_1 + 0x48) + unaff_ESI * 4) = 0;
+      ppppiStack_d0 = &pppiStack_98;
+      piStack_d4 = (int *)auStack_78;
+      ppppiStack_d8 = (int ****)0x417798;
+      (**(code **)(**(int **)(*(int *)(param_1 + 0x80) + 4 + unaff_ESI * 8) + 0x38))();
+      ppppiStack_c4 = (int ****)((int)unaff_EBP + 1);
+      ppppiStack_d8 = (int ****)&ppppiStack_c4;
+      iStack_dc = 0x4177af;
+      (**(code **)**(undefined4 **)(param_1 + 0x70))();
+      iStack_dc = -1;
+      pppiStack_e0 = pppiStack_c8;
+      piStack_e4 = (int *)0x4177bd;
+      (**(code **)(*piVar1 + 8))();
+      *(undefined4 *)(*(int *)(param_1 + 0x48) + (int)ppppiStack_d0 * 4) = 0;
+      piStack_e4 = &iStack_94;
+      pppiStack_e8 = (int ***)(aiStack_64 + 8);
+      ppppiStack_ec = (int ****)0x4177e8;
+      (**(code **)(**(int **)(*(int *)(param_1 + 0x80) + 4 + (int)ppppiStack_d0 * 8) + 0x38))();
+      ppppiStack_ec = (int ****)0x4177ef;
+      iVar6 = FUN_00416b80();
+      if (iVar6 * 8 < 0x100) {
+        iVar6 = 0x100;
+      }
+      else {
+        ppppiStack_ec = (int ****)0x417807;
+        iVar6 = FUN_00416b80();
+        iVar6 = iVar6 << 3;
+      }
+      piStack_d4 = (int *)((*(int *)(iVar5 + 0x10) << 8) / iVar6);
+      if (0x100 < (int)piStack_d4) {
+        piStack_d4 = (int *)0x100;
+      }
+      if (*(int *)(iVar5 + 0xb0) == 0) {
+        ppppiStack_ec = (int ****)0x41783d;
+        FUN_00417ec0();
+        ppppiStack_ec = (int ****)0x1;
+        iStack_f4 = iStack_94;
+        iStack_f8 = 0x417854;
+        (**(code **)(**(int **)(iVar5 + 0xb0) + 0x68))();
+      }
+      ppppiStack_d8 = (int ****)(iStack_cc + 1);
+      ppppiStack_ec = (int ****)&ppppiStack_d8;
+      iStack_f0 = 0x41786b;
+      (**(code **)**(undefined4 **)(param_1 + 0x70))();
+      iStack_f0 = -1;
+      iStack_f4 = iStack_dc;
+      iStack_f8 = 0x417879;
+      (**(code **)(*piVar1 + 8))();
+      iStack_f8 = 0;
+      iStack_fc = 0;
+      *(undefined4 *)(*(int *)(param_1 + 0x48) + (int)piStack_e4 * 4) = 0;
+      uVar13 = 0;
+      iVar6 = (iStack_a8 - unaff_EDI) * (0x100 - (int)pppiStack_e0);
+      iVar12 = 0;
+      FUN_004ad9c0(*(undefined4 *)(*(int *)(param_1 + 0x80) + 4 + (int)piStack_e4 * 8),0,
+                   -((int)(iVar6 + (iVar6 >> 0x1f & 0xffU)) >> 8),0);
+      iStack_fc = iStack_f0;
+      (**(code **)**(undefined4 **)(param_1 + 0x70))(&iStack_fc);
+      (**(code **)(*piVar1 + 8))(uVar13,0xffffffff);
+      *(undefined4 *)(*(int *)(param_1 + 0x48) + iVar12 * 4) = 0;
+      (**(code **)(**(int **)(iVar5 + 0xb0) + 0x94))
+                (*(undefined4 *)(*(int *)(param_1 + 0x80) + 4 + iVar12 * 8),0,0xff,0,0xff,0);
+      piStack_e4 = *(int **)(iVar5 + 0xb0);
+      ppiVar11 = *param_2;
+      ppppiStack_d0 = (int ****)0x0;
+      iStack_dc = iStack_a8;
+      pppiStack_e0 = pppiVar8;
+LAB_00417942:
+      piStack_d4 = (int *)0x0;
+      ppppiStack_d8 = (int ****)0x0;
+      pppiStack_e8 = (int ***)0x417947;
+      (*(code *)ppiVar11[0x13])();
+    }
+    iStack_94 = iStack_94 + 0x18;
+    iStack_84 = iStack_84 + -3;
+    pppiStack_a4 = (int ***)((int)pppiStack_a4 + 3);
+    if (iStack_84 < -0xc) {
+      if (*(int *)(iVar5 + 0x10) == 8) {
+        pppiStack_c8 = *(int ****)(iVar5 + 0x14);
+        ppppiStack_c4 = (int ****)0x0;
+        iStack_cc = 0x417982;
+        FUN_005c03d0();
+        return;
+      }
+      if (*(int *)(iVar5 + 0x18) != 0) {
+        ppppiStack_c4 = *(int *****)(iVar5 + 0x14);
+        pppiStack_c8 = (int ***)0x4179a2;
+        cVar4 = FUN_005c0490();
+        if (cVar4 != '\0') {
+          pppiStack_c8 = *(int ****)(iVar5 + 0x18);
+          ppppiStack_c4 = (int ****)0x0;
+          *(int ****)(iVar5 + 0x14) = pppiStack_c8;
+          *(undefined4 *)(iVar5 + 0x18) = 0;
+          iStack_cc = 0x4179c0;
+          FUN_005c03d0();
+          return;
+        }
+      }
+      if (0xff < *(int *)(iVar5 + 0x10)) {
+        ppppiStack_c4 = *(int *****)(iVar5 + 0x14);
+        pppiStack_c8 = (int ***)0x4179e2;
+        cVar4 = FUN_005c0490();
+        if (((cVar4 != '\0') && (*(undefined1 *)(iVar5 + 4) = 0, *(char *)(iVar5 + 0x1c) != '\0'))
+           && (DAT_005f3400 != 0)) {
+          *(undefined1 *)(DAT_005f3400 + 5) = 0;
+        }
+      }
+      return;
+    }
+  } while( true );
+}
+
+
+FUNCTION FUN_00416b80 @00416b80
+ CALLER 00416ee8 FUN_00416bc0
+ CALLER 00416f03 FUN_00416bc0
+ CALLER 00416ff3 FUN_00416bc0
+ CALLER 0041700e FUN_00416bc0
+ CALLER 00417101 FUN_00416bc0
+ CALLER 00417512 FUN_00416bc0
+ CALLER 0041752a FUN_00416bc0
+ CALLER 004177ea FUN_00416bc0
+ CALLER 00417802 FUN_00416bc0
+
+int __fastcall FUN_00416b80(int param_1)
+
+{
+  int iVar1;
+  
+  iVar1 = FUN_005c04e0(*(undefined4 *)(param_1 + 0x14));
+  iVar1 = iVar1 / 0x21;
+  if (iVar1 < 1) {
+    iVar1 = 0x20;
+  }
+  return iVar1;
+}
+
+

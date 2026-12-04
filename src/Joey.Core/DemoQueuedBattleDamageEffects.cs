@@ -19,6 +19,9 @@ public sealed partial class DemoDuel
             _ => null
         };
         if (effect is null) return [];
+        // Jam replay: with no Paracide left in the Deck the original shows no use (072) and goes on to 07C.
+        if (effect is ResolveBattleParasiteSearchCommand { Side: var searcher } &&
+            !decks[searcher].Any(card => card.Id == BattleDamageEffectRules.ParasiteParacide)) return [];
         return CardEffectShown(source, controller) is { } show ? [show, effect] : [effect];
     }
 
@@ -35,9 +38,8 @@ public sealed partial class DemoDuel
         // Drill Bug: the Paracide goes from the Deck to the top of it after the shuffle (the "you may" is taken as yes for now).
         private CommandResult ResolveBattleParasiteSearch(ResolveBattleParasiteSearchCommand command)
         {
-            const ushort ParasiteParacide = 762;
             var deck = duel.decks[command.Side].ToList();
-            int at = deck.FindIndex(card => card.Id == ParasiteParacide);
+            int at = deck.FindIndex(card => card.Id == BattleDamageEffectRules.ParasiteParacide);
             if (at < 0) return new(CommandOutcome.Applied, "No Parasite Paracide in the Deck.");
             // "Shuffle your Deck and place it on top": the whole Deck is shuffled with the Paracide still in it, then it moves to the top.
             var all = deck.ToArray();
