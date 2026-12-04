@@ -79,7 +79,12 @@ public sealed partial class Duel
         {
             for (int slot = 0; slot < 5; slot++)
                 if (Spells[side, slot] is Card spell)
-                    spellTraps.Add(new(side, slot, CardEffects.Info(spell), SpellFaceDown[side, slot]));
+                    spellTraps.Add(new(side, slot, CardEffects.Info(spell), SpellFaceDown[side, slot])
+                    {
+                        EquippedTo = equipment.FirstOrDefault(e => ReferenceEquals(e.Card, spell) && e.Owner == side &&
+                            e.SourceZone == slot) is { } link ? (link.TargetPlayer, link.TargetZone) : null,
+                        EquippedTurn = equipment.FirstOrDefault(e => ReferenceEquals(e.Card, spell))?.Turn ?? 0,
+                    });
             if (FieldSpells[side] is Card field)
                 spellTraps.Add(new(side, 5, CardEffects.Info(field), FieldSpellFaceDown[side], IsFieldSpell: true));
         }
@@ -1547,7 +1552,7 @@ public sealed partial class Duel
             return new(CommandOutcome.Skipped, "The card or the monster left the field.");
         if (equipment.Any(e => e.Owner == command.Side && e.SourceZone == slot))
             return new(CommandOutcome.Rejected, "The card is already linked.");
-        equipment.Add(new(card, command.Side, slot, command.Target.Side, zone, monster) { LinkOnly = true });
+        equipment.Add(new(card, command.Side, slot, command.Target.Side, zone, monster) { LinkOnly = true, Turn = Turn });
         return new(CommandOutcome.Applied);
     }
 

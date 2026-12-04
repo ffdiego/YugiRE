@@ -278,6 +278,19 @@ Metalmorph é ativada de novo (0057F360), tributa o monstro e invoca Metalzoa
 validados no console do Lab; testes C#, `scripts/duel_smoke.sh` 60/60 e
 replays sem mudança (7 Match, relinquished 987).
 
+### C02.28 — Cocoon of Evolution e as mariposas (04/12/2026)
+
+`EquipmentEffect.MonsterAsEquip` deixa um monstro da mão ser ativado como
+magia de equipamento (`Duel.IsQueuedEquipCard`); no App ele entra no ciclo de
+ações da mão com o cursor Activate. Cocoon of Evolution (71) só vai na Petit
+Moth (277) e troca o ATK/DEF dela pelos seus (`SetsOwnStats`). Os vínculos de
+equipamento guardam o turno (`Equipment.Turn`, `FieldSpellTrap.EquippedTo` /
+`EquippedTurn`), e `MonsterCard.AcceptsNamedTribute` filtra tributos nomeados:
+Larvae Moth, Great Moth e Perfectly Ultimate Great Moth (55, 56, 66) exigem a
+Petit Moth com o casulo há 2, 4 ou 6 turnos do controlador (nativo 00579A00).
+Done, validados no console do Lab; testes C#, `scripts/duel_smoke.sh` 60/60 e
+replays sem mudança.
+
 ## C03 — Monstros de efeito restantes (193 Effect)
 
 <a id="c03"></a>

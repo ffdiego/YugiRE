@@ -6,10 +6,13 @@ namespace Joey.Cards;
 /// OwnMonsterOnly: it equips only a monster on its controller's side. ExcludedType: it cannot equip a monster of
 /// that Type. Hinders: a handicap for the equipped monster (the CPU equips an opposing one).
 /// AttackPerStandby: added once per Standby Phase of the equipped monster's controller, counted on the link
-/// by the card's class (Cards/Spells/EquipmentRiders.cs), so it ends when the card leaves.</summary>
+/// by the card's class (Cards/Spells/EquipmentRiders.cs), so it ends when the card leaves.
+/// MonsterAsEquip: a Monster Card its owner may activate from the hand as an Equip Spell (Cocoon of Evolution).
+/// SetsOwnStats: the equipped monster's ATK/DEF become this card's printed ATK/DEF.</summary>
 public readonly record struct EquipmentEffect(int Attack, int Defense,
     byte? RequiredType = null, bool HasPendingRider = false, bool OwnMonsterOnly = false,
-    byte? ExcludedType = null, bool Hinders = false, int AttackPerStandby = 0, ushort? RequiredCard = null);
+    byte? ExcludedType = null, bool Hinders = false, int AttackPerStandby = 0, ushort? RequiredCard = null,
+    bool MonsterAsEquip = false, bool SetsOwnStats = false);
 
 public static class EquipmentEffects
 {
@@ -18,6 +21,7 @@ public static class EquipmentEffects
     public static EquipmentEffect? For(ushort id) => id switch
     {
         303 => new(1000, 0), // Axe of Despair
+        71 => new(0, 0, RequiredCard: 277, MonsterAsEquip: true, SetsOwnStats: true), // Cocoon of Evolution on Petit Moth
         657 => new(300, 300), // Metalmorph (an Equip Trap linked by its class: Cards/Traps/Metalmorph.cs)
         310 => new(500, 0), // Black Pendant
         312 => new(0, 800), // Horn of Light

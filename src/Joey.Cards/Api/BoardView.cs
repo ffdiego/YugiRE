@@ -32,7 +32,14 @@ public sealed record StatTarget(int Side, int Slot, CardInfo Card, bool FaceDown
 
 /// <summary>An attack being declared: the attacker and its target (null for a direct attack).</summary>
 /// <summary>A card in a Spell/Trap Zone (Slot 0-4) or the Field Spell Zone (<see cref="IsFieldSpell"/>).</summary>
-public sealed record FieldSpellTrap(int Side, int Slot, CardInfo Card, bool FaceDown, bool IsFieldSpell = false);
+public sealed record FieldSpellTrap(int Side, int Slot, CardInfo Card, bool FaceDown, bool IsFieldSpell = false)
+{
+    /// <summary>The monster this card is linked to as an Equip Card (side, slot), if any.</summary>
+    public (int Side, int Slot)? EquippedTo { get; init; }
+
+    /// <summary>The turn it was linked to <see cref="EquippedTo"/>.</summary>
+    public int EquippedTurn { get; init; }
+}
 
 public sealed record AttackView(FieldMonster Attacker, FieldMonster? Target);
 

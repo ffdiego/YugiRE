@@ -3050,6 +3050,47 @@
       ]
     },
     {
+      "id": "monster.cocoon-of-evolution",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Besides being summoned as a monster, its owner can activate it from the hand as an Equip Spell on a face-up Petit Moth (EquipmentEffects 71: MonsterAsEquip, RequiredCard 277); the Petit Moth's ATK/DEF become Cocoon's printed 0/2000 (SetsOwnStats)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        71
+      ],
+      "evidence": [
+        "src/Joey.Cards/Data/EquipmentEffects.cs",
+        "src/Joey.Core/Commands/QueuedEquipment.cs",
+        "src/Joey.App/DuelScreen.cs"
+      ],
+      "limitations": [
+        "Native activation 00584500 / availability 0057A470 (the generic equip path). The App offers it with the Activate cursor in the hand action cycle; the CPU does not activate it as an equip yet. Console-validated in the Lab on 2026-12-04 (refused on a monster other than Petit Moth)."
+      ]
+    },
+    {
+      "id": "monster.moth-evolutions",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Special Summoned from the hand by offering a Petit Moth equipped with Cocoon of Evolution (SpecialSummonTributes + AcceptsNamedTribute) once its controller has begun 2 (Larvae Moth), 4 (Great Moth) or 6 (Perfectly Ultimate Great Moth) turns since the equip; never Normal Summoned or Set"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        55,
+        56,
+        66
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/MothEvolution.cs",
+        "src/Joey.Core/Duel/Duel.cs"
+      ],
+      "limitations": [
+        "Native availability 00579A00 compares the Cocoon's turn count (state bits 2-5) with 1/3/5; the engine reads it as the controller's turns begun since the equip turn, which matches the card text but the native increment point was not traced. Console-validated in the Lab on 2026-12-04 (Larvae Moth refused on turn 3, summoned on turn 5)."
+      ]
+    },
+    {
       "id": "monster.big-shield-gardna",
       "kind": "Monster",
       "subtype": "Effect",

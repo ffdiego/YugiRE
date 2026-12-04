@@ -163,6 +163,10 @@ public class MonsterCard : CardBehavior
     /// (Gate Guardian); the summon goes through the Tribute choice of a Normal Summon without using it.</summary>
     public virtual IReadOnlyList<ushort> SpecialSummonTributes => [];
 
+    /// <summary>Whether this field monster, one of <see cref="SpecialSummonTributes"/>, may be offered now
+    /// (Larvae Moth: a Petit Moth equipped with Cocoon of Evolution long enough).</summary>
+    public virtual bool AcceptsNamedTribute(BoardView board, FieldMonster tribute) => true;
+
     /// <summary>At the end of a Battle Phase in which this monster destroyed <paramref name="victim"/> in battle, while
     /// this monster is still face-up on the field and the victim is in its owner's Graveyard (Red-Moon Baby).</summary>
     public virtual IEnumerable<EffectStep> OnBattleVictimAtBattlePhaseEnd(EffectContext ctx, ZoneCard victim) => [];

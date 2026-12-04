@@ -9,6 +9,11 @@ public sealed record DuelEquipmentActivation(Card Card, int Owner, int SourceSlo
 public sealed partial class Duel
 {
     public event Action<DuelEquipmentActivation>? EquipmentActivated;
+
+    /// <summary>An Equip Spell the queue can activate, or a Monster Card activated from the hand as one
+    /// (Cocoon of Evolution).</summary>
+    public static bool IsQueuedEquipCard(Card card) => EquipmentRules.SupportsQueued(card.Id) &&
+        (card.ClassCode == 22 || card.IsMonster && Joey.Cards.EquipmentEffects.For(card.Id) is { MonsterAsEquip: true });
     // A read-only projection for A06/UI/CPU. Hold the occurrence token,
     // not a slot or a catalogue ID, from selection through admission.
     public IReadOnlyList<QueuedEquipmentCandidate> QueuedEquipmentCandidates(CardTarget source)
@@ -58,7 +63,7 @@ public sealed partial class Duel
         if (source.Side != ActivePlayer || Phase != DuelPhase.Main ||
             source.Zone is not (DuelZone.Hand or DuelZone.SpellTrap) ||
             !TryResolveCardTarget(source,out int index,out var card) ||
-            card.ClassCode != 22 || !EquipmentRules.SupportsQueued(card.Id)) return false;
+            !IsQueuedEquipCard(card) || card.IsMonster && source.Zone != DuelZone.Hand) return false;
         slot = source.Zone == DuelZone.Hand ? FirstFreeSpellZone() : index;
         return slot >= 0;
     }
@@ -72,7 +77,7 @@ public sealed partial class Duel
             source.Zone is not (DuelZone.Hand or DuelZone.SpellTrap) || target.Zone != DuelZone.Monster ||
             !TryResolveCardTarget(source, out sourceIndex, out card) ||
             !TryResolveCardTarget(target, out targetIndex, out monster) ||
-            card.ClassCode != 22 || !monster.IsMonster ||
+            !IsQueuedEquipCard(card) || !monster.IsMonster ||
             Joey.Cards.EquipmentEffects.For(card.Id) is { OwnMonsterOnly: true } && target.Side != source.Side ||
             EquipmentRules.QueuedEligibility(card.Id, DuelEquipmentTarget(target.Side, targetIndex))
                 is not { IsSupported: true, Value: true }) return false;
@@ -92,7 +97,7 @@ public sealed partial class Duel
             Spells[owner, slot] = card;
         }
         SpellFaceDown[owner, slot] = false;
-        equipment.Add(new(card, owner, slot, targetSide, targetIndex, monster));
+        equipment.Add(new(card, owner, slot, targetSide, targetIndex, monster) { Turn = Turn });
     }
 
     private CommandResult ApplyQueuedEquipment(EquipCommand command)

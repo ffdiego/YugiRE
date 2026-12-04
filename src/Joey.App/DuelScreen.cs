@@ -126,7 +126,7 @@ static partial class Game
         }
     }
 
-    static bool IsQueuedEquip(Card card) => card.ClassCode == 22 && EquipmentRules.SupportsQueued(card.Id);
+    static bool IsQueuedEquip(Card card) => Duel.IsQueuedEquipCard(card);
 
     static IReadOnlyList<QueuedEquipmentCandidate> QueuedEquipChoices(DuelZone zone, int index) =>
         queuedDuel is { IsBusy: false } && duel.ActivePlayer == ViewPlayer &&
@@ -187,6 +187,8 @@ static partial class Game
             if (special && (duel.CanSummonFromHand(index) || CanStartBanishSummon(index))) actions.Add(NativeCursorAction.SpecialSummonAttack);
             else if (duel.CanSummonFromHand(index)) actions.Add(NativeCursorAction.Summon);
             if (duel.CanSetFromHand(index)) actions.Add(NativeCursorAction.Set);
+            // A Monster Card activated as an Equip Spell (Cocoon of Evolution).
+            if (IsQueuedEquip(ViewHand[index]) && CanActivateHandCard(index)) actions.Add(NativeCursorAction.Activate);
         }
         else
         {
@@ -293,7 +295,9 @@ static partial class Game
         }
         var action = CurrentHandAction(index);
         if (action is null) return;
-        if (card.IsMonster)
+        if (card.IsMonster && action == NativeCursorAction.Activate && queuedDuel is not null && IsQueuedEquip(card))
+            StartQueuedEquipChoice(DuelZone.Hand, index);
+        else if (card.IsMonster)
         {
             if (action == NativeCursorAction.SpecialSummonAttack && TryStartBanishSummon(index)) return;
             if (!(action == NativeCursorAction.Set ? duel.CanSetFromHand(index) : duel.CanSummonFromHand(index))) return;

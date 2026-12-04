@@ -106,6 +106,9 @@ public sealed partial class Duel
         /// <summary>A card-class link (Premature Burial, Call of the Haunted): no stat change of its own.</summary>
         public bool LinkOnly { get; init; }
 
+        /// <summary>The turn the link was made.</summary>
+        public int Turn { get; init; }
+
         /// <summary>Standby Phases of the equipped monster counted by the card (Germ Infection, Stim-Pack).</summary>
         public int StandbyPhases { get; set; }
     }
@@ -408,12 +411,16 @@ public sealed partial class Duel
         foreach (ushort name in names)
         {
             int zone = Enumerable.Range(0, 5).FirstOrDefault(z => !zones.Contains(z) && Monsters[side, z]?.Id == name &&
-                CanTributeForSummon(side, z), -1);
+                CanTributeForSummon(side, z) && NamedTributeAccepted(card, side, z), -1);
             if (zone < 0) return null;
             zones.Add(zone);
         }
         return [.. zones];
     }
+
+    private bool NamedTributeAccepted(Card card, int side, int zone) =>
+        Monsters[side, zone] is not { } tribute || CardEffects.Behavior(card) is not MonsterCard monster ||
+        monster.AcceptsNamedTribute(Board(), Monster(side, zone, tribute));
 
     // The chosen Tributes are exactly the named monsters (any order); always true for other monsters.
     internal bool NamedTributesMatch(Card card, IEnumerable<CardTarget> tributes)
@@ -422,7 +429,8 @@ public sealed partial class Duel
         var ids = new List<ushort>();
         foreach (var target in tributes)
         {
-            if (!TryResolveCardTarget(target, out _, out var tribute)) return false;
+            if (!TryResolveCardTarget(target, out int at, out var tribute) ||
+                target.Zone == DuelZone.Monster && !NamedTributeAccepted(card, target.Side, at)) return false;
             ids.Add(tribute.Id);
         }
         return ids.Order().SequenceEqual(names.Order());
@@ -776,6 +784,7 @@ public sealed partial class Duel
             }
             if (Joey.Cards.EquipmentEffects.For(e.Card.Id) is { } definition)
             {
+                if (definition.SetsOwnStats) stats = stats with { Attack = e.Card.Attack, Defense = e.Card.Defense };
                 sum = new(sum.Attack + definition.Attack + definition.AttackPerStandby * e.StandbyPhases, sum.Defense + definition.Defense);
                 continue;
             }
