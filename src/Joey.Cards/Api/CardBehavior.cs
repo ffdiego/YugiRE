@@ -113,6 +113,10 @@ public abstract class CardBehavior
 public abstract class SpellCard : CardBehavior
 {
     public override bool CanActivate(EffectContext ctx) => true;
+
+    /// <summary>While face-up on the field (an Equip Spell), its effect can be activated again in its owner's Main
+    /// Phase (Magical Labyrinth), checked by <see cref="CardBehavior.CanActivate"/>.</summary>
+    public virtual bool ActivatesAgainWhileFaceUp => false;
 }
 
 /// <summary>A monster without an effect, and the base of effect monsters.</summary>

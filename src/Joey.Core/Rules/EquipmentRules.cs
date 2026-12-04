@@ -79,6 +79,7 @@ public static class EquipmentRules
         if (queued && Joey.Cards.EquipmentEffects.For(resourceId) is { } effect)
             return NativeAiResult<bool>.Supported(common &&
                 (effect.RequiredType is null || target.DynamicType == effect.RequiredType) &&
+                (effect.RequiredCard is null || target.ResourceId == effect.RequiredCard) &&
                 (effect.ExcludedType is null || target.DynamicType != effect.ExcludedType));
         bool specific = queued && DynamicEquipmentRules.Supports(resourceId) || (types.TryGetValue(resourceId, out byte type)
             ? target.DynamicType == type

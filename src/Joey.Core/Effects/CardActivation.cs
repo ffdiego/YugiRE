@@ -203,7 +203,10 @@ public sealed partial class Duel
         source.Side == ActivePlayer && Phase == DuelPhase.Main &&
         (source.Zone == DuelZone.Hand && FirstFreeSpellZone() >= 0 ||
          source.Zone == DuelZone.SpellTrap && slot is >= 0 and < 5 && SpellFaceDown[source.Side, slot] &&
-         !(Spells[source.Side, slot] is { IsQuickPlay: true } && spellSetTurn[source.Side, slot] >= Turn));
+         !(Spells[source.Side, slot] is { IsQuickPlay: true } && spellSetTurn[source.Side, slot] >= Turn) ||
+         source.Zone == DuelZone.SpellTrap && slot is >= 0 and < 5 && !SpellFaceDown[source.Side, slot] &&
+         Spells[source.Side, slot] is { } faceUp && CardRegistry.For(faceUp.Id) is SpellCard { ActivatesAgainWhileFaceUp: true } &&
+         !CardEffectsNegated(faceUp, source.Side));
 
     /// <summary>CPU hint of a card class (false for cards without one).</summary>
     internal bool CpuWantsToActivate(Card card, int owner) =>
@@ -213,6 +216,9 @@ public sealed partial class Duel
     internal bool CpuWantsToActivate(Card card, int owner, DuelZone zone, int index) =>
         HasCardActivation(card) && TryCaptureCardTarget(owner, zone, index, out var source) &&
         CardRegistry.For(card.Id).CpuWantsToActivate(ActivationContext(card, owner, source));
+
+    // Links of face-up Equip Spells activated again, whose cost may remove them before they resolve.
+    private readonly HashSet<CardTarget> reactivatedLinks = [];
 
     private bool TryQueueCardActivation(CardTarget source, out string message, ActionOrigin origin)
     {
@@ -233,9 +239,13 @@ public sealed partial class Duel
         // The activated card is the first chain link (005BAFD0): face-up on the field,
         // the other player and then its controller may chain, and it goes to the
         // Graveyard after it resolves.
+        // A face-up Equip Spell activated again (Magical Labyrinth) may lose itself to its own cost.
+        bool again = command.Source.Zone == DuelZone.SpellTrap && TryResolveCardTarget(command.Source, out int at, out _) &&
+            at is >= 0 and < 5 && !SpellFaceDown[command.Source.Side, at];
         var revealed = RevealChainLink(command.Source);
         if (revealed.Outcome != CommandOutcome.Applied || revealedLink is not { } link) return revealed;
         revealedLink = null;
+        if (again) reactivatedLinks.Add(link);
         if (command.Source.Zone == DuelZone.Monster) SetModifier(card, new MonsterEffectUsedModifier(Turn));
         queue.ScheduleContinuation(start => new Chain(ChainableCards,
             (linked, at) => CardRegistry.For(linked.Id).OnActivate(ActivationContext(linked, at.Side, at)), null, null)
@@ -1205,7 +1215,7 @@ public sealed partial class Duel
         {
             if (index < 0 || duel.GameOver)
             {
-                foreach (var (target, _, _) in links) duel.chainLinks.Remove(target);
+                foreach (var (target, _, _) in links) { duel.chainLinks.Remove(target); duel.reactivatedLinks.Remove(target); }
                 if (ReferenceEquals(duel.openChain, this)) duel.openChain = outer;
                 // Triggers that waited for this chain now form the next one.
                 return duel.HasDeferredTriggers && !duel.TriggersWait
@@ -1221,7 +1231,8 @@ public sealed partial class Duel
             // A negated link does nothing; its card was destroyed when negated.
             // An Equip Spell destroyed while it waits on the chain has nothing to equip: its effect does not happen
             // (relinquished 603-615: Mystical Space Typhoon answers Snatch Steal and no control changes).
-            bool equipGone = card.ClassCode == 22 && card.SpellSubtype == 3 && link.Zone != DuelZone.Hand && !duel.TryResolveCardTarget(link, out _, out _);
+            bool equipGone = card.ClassCode == 22 && card.SpellSubtype == 3 && link.Zone != DuelZone.Hand &&
+                !duel.reactivatedLinks.Contains(link) && !duel.TryResolveCardTarget(link, out _, out _);
             var effect = negated.Contains(index) || equipGone || card.ClassCode == 22 && duel.SpellEffectsNegated(link.Side) ? Enumerable.Empty<EffectStep>().GetEnumerator()
                 : rest ?? (linkSteps[index]?.Invoke() ?? steps(card, link)).GetEnumerator();
             return duel.RunSteps(card, effect, () =>

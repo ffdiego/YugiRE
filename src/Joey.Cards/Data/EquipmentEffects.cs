@@ -9,7 +9,7 @@ namespace Joey.Cards;
 /// by the card's class (Cards/Spells/EquipmentRiders.cs), so it ends when the card leaves.</summary>
 public readonly record struct EquipmentEffect(int Attack, int Defense,
     byte? RequiredType = null, bool HasPendingRider = false, bool OwnMonsterOnly = false,
-    byte? ExcludedType = null, bool Hinders = false, int AttackPerStandby = 0);
+    byte? ExcludedType = null, bool Hinders = false, int AttackPerStandby = 0, ushort? RequiredCard = null);
 
 public static class EquipmentEffects
 {
@@ -29,7 +29,7 @@ public static class EquipmentEffects
         1058 => new(-500, -500, OwnMonsterOnly: true), // Ring of Magnetism (forced attacks: Cards/Spells/EquipmentRiders.cs)
         1182 => new(700, 0, RequiredType: 15), // Sword of Dragon's Soul (rider: Cards/Spells/SwordOfDragonsSoul.cs)
         1550 => new(500, 500, RequiredType: 15), // Dragonic Attack (treated as Dragon-Type: Cards/Spells/EquipmentRiders.cs)
-        651 => new(0, 0, HasPendingRider: true), // Magical Labyrinth (Tribute the equipped Labyrinth Wall for Wall Shadow: rider pending; goes on any face-up monster for now)
+        651 => new(0, 0, RequiredCard: 365), // Magical Labyrinth: only Labyrinth Wall (rider: Cards/Spells/MagicalLabyrinth.cs)
         1548 => new(0, 0), // Ekibyo Drakmord (Cards/Spells/EkibyoDrakmord.cs)
         1419 => new(0, 0), // Mask of the Accursed (cannot attack, upkeep damage: Cards/Spells/MaskOfTheAccursed.cs)
         1420 => new(1000, -1000), // Mask of Brutality (upkeep: Cards/Spells/MaskOfBrutality.cs)

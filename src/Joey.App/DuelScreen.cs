@@ -657,6 +657,9 @@ static partial class Game
                         StartQueuedFissure(zone, fromSet: true);
                     else if (queuedDuel is not null && IsQueuedTargetedSpellTrap(setSpell))
                         StartQueuedSpellTrapTarget(zone, fromSet: true);
+                    // A face-up Equip Spell whose effect can be used again (Magical Labyrinth) activates first.
+                    else if (queuedDuel is not null && !duel.SpellFaceDown[player, zone] && IsQueuedFixedSpell(setSpell) &&
+                             TryQueuedFixedSpell(DuelZone.SpellTrap, zone, out message)) { }
                     else if (queuedDuel is not null && IsQueuedEquip(setSpell))
                         StartQueuedEquipChoice(DuelZone.SpellTrap, zone);
                     else if (queuedDuel is not null && IsQueuedFixedSpell(setSpell))

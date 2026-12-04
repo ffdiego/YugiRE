@@ -252,6 +252,18 @@ Alpha, Beta e Gamma do Cemitério, nativo 005877E0) está feito, mas tributos da
 mão ainda não. Console aceita três tributos. Replays sem mudança (7 Match,
 relinquished 987); testes C# e `scripts/duel_smoke.sh` 60/60. Cobertura 677/771.
 
+### C02.26 — Magical Labyrinth e Wall Shadow (04/12/2026)
+
+`EquipmentEffect.RequiredCard` restringe a Magical Labyrinth (651) ao Labyrinth
+Wall (365). `SpellCard.ActivatesAgainWhileFaceUp` deixa uma magia de
+equipamento virada para cima ser ativada de novo na Main Phase (nativo 00586500,
+disponibilidade 0057FB70): o custo tributa o Labyrinth Wall equipado (00594780,
+que leva o equipamento junto) e o efeito invoca Wall Shadow (368) do Deck com a
+janela de posição. O link reativado é marcado para não cair na regra de
+"equipamento destruído na corrente não faz nada". No App, clicar na magia
+virada tenta essa ativação antes da escolha de equipamento. Ambos Done, validados
+no console do Lab; testes C# e `scripts/duel_smoke.sh` 60/60.
+
 ## C03 — Monstros de efeito restantes (193 Effect)
 
 <a id="c03"></a>

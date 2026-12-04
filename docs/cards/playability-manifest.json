@@ -2976,17 +2976,37 @@
       "kind": "Spell",
       "subtype": "Equip",
       "mechanics": [
-        "Equip Card with no stat change (EquipmentEffects 651); a Set one is activated with `equip set` (perdi-por-cartas 559-561)"
+        "Equips only Labyrinth Wall (EquipmentEffects.RequiredCard); while face-up its owner can activate it again in the Main Phase (SpellCard.ActivatesAgainWhileFaceUp): it Tributes the equipped Labyrinth Wall at activation and Special Summons Wall Shadow from the Deck with the position window"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         651
       ],
       "evidence": [
-        "src/Joey.Cards/Data/EquipmentEffects.cs"
+        "src/Joey.Cards/Cards/Spells/MagicalLabyrinth.cs",
+        "src/Joey.Cards/Data/EquipmentEffects.cs",
+        "src/Joey.Core/Effects/CardActivation.cs"
       ],
       "limitations": [
-        "The rider (Tribute the equipped Labyrinth Wall to bring Wall Shadow from the Deck) is not implemented, and the equip is not restricted to Labyrinth Wall. Lab script on 2026-12-03."
+        "Native re-activation 00586500 (state 0x1000), availability 0057FB70 and Tribute 00594780; console-validated in the Lab on 2026-12-04 (an equip on another monster is refused; Wall Shadow comes to the Wall's zone)."
+      ]
+    },
+    {
+      "id": "monster.wall-shadow",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Cannot be Normal Summoned or Set; Special Summoned from the Deck by Magical Labyrinth"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        368
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/MagicalLabyrinth.cs"
+      ],
+      "limitations": [
+        "Its only way to the field in this game is Magical Labyrinth's effect; console-validated in the Lab on 2026-12-04."
       ]
     },
     {
