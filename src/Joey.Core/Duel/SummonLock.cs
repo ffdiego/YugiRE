@@ -119,7 +119,11 @@ public sealed partial class Duel
 
     /// <summary>The side takes no Battle Damage this turn (Waboku): every Battle Damage it would take comes
     /// from an opposing monster.</summary>
-    internal bool BattleDamagePrevented(int side) => noBattleDamageTurn[side] == Turn;
+    internal bool BattleDamagePrevented(int side) => noBattleDamageTurn[side] == Turn ||
+        Enumerable.Range(0, 5).Any(slot => Spells[side, slot] is { } card && !SpellFaceDown[side, slot] &&
+            !CardEffectsNegated(card, side) && Overrides(card, nameof(CardBehavior.PreventsBattleDamageToController)) &&
+            TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var at) &&
+            CardRegistry.For(card.Id).PreventsBattleDamageToController(ActivationContext(card, side, at)));
 
     private CommandResult PreventBattleDamage(PreventBattleDamageCommand command)
     {

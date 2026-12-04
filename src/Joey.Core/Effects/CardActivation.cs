@@ -78,20 +78,7 @@ public sealed partial class Duel
             if (Monsters[side, slot] is Card monster)
                 monsters.Add(Monster(side, slot, monster));
         IReadOnlyList<CardInfo>[] graveyards = [graves[0].Select(CardEffects.Info).ToArray(), graves[1].Select(CardEffects.Info).ToArray()];
-        var spellTraps = new List<FieldSpellTrap>();
-        for (int side = 0; side < 2; side++)
-        {
-            for (int slot = 0; slot < 5; slot++)
-                if (Spells[side, slot] is Card spell)
-                    spellTraps.Add(new(side, slot, CardEffects.Info(spell), SpellFaceDown[side, slot])
-                    {
-                        EquippedTo = equipment.FirstOrDefault(e => ReferenceEquals(e.Card, spell) && e.Owner == side &&
-                            e.SourceZone == slot) is { } link ? (link.TargetPlayer, link.TargetZone) : null,
-                        EquippedTurn = equipment.FirstOrDefault(e => ReferenceEquals(e.Card, spell))?.Turn ?? 0,
-                    });
-            if (FieldSpells[side] is Card field)
-                spellTraps.Add(new(side, 5, CardEffects.Info(field), FieldSpellFaceDown[side], IsFieldSpell: true));
-        }
+        var spellTraps = SpellTrapViews();
         return new(monsters, [decks[0].Count, decks[1].Count], graveyards)
         {
             SpellTraps = spellTraps, BlockedMonsterZones = BlockedMonsterZones, LifePoints = [Life[0], Life[1]], HandCounts = [hands[0].Count, hands[1].Count],
@@ -107,12 +94,56 @@ public sealed partial class Duel
         };
     }
 
+    // The Spell/Trap Zones and Field Spell Zones of both players, as card code sees them.
+    private List<FieldSpellTrap> SpellTrapViews()
+    {
+        var spellTraps = new List<FieldSpellTrap>();
+        for (int side = 0; side < 2; side++)
+        {
+            for (int slot = 0; slot < 5; slot++)
+                if (Spells[side, slot] is Card spell)
+                    spellTraps.Add(new(side, slot, CardEffects.Info(spell), SpellFaceDown[side, slot])
+                    {
+                        EquippedTo = equipment.FirstOrDefault(e => ReferenceEquals(e.Card, spell) && e.Owner == side &&
+                            e.SourceZone == slot) is { } link ? (link.TargetPlayer, link.TargetZone) : null,
+                        EquippedTurn = equipment.FirstOrDefault(e => ReferenceEquals(e.Card, spell))?.Turn ?? 0,
+                    });
+            if (FieldSpells[side] is Card field)
+                spellTraps.Add(new(side, 5, CardEffects.Info(field), FieldSpellFaceDown[side], IsFieldSpell: true));
+        }
+        return spellTraps;
+    }
+
+    // A face-up monster that Spell Cards do not affect now (The Legendary Fisherman with Umi).
+    internal bool UnaffectedBySpells(int side, int slot) =>
+        Monsters[side, slot] is { } monster && !MonsterFaceDown[side, slot] &&
+        CardEffects.Behavior(monster) is MonsterCard behavior && Overrides(monster, nameof(MonsterCard.UnaffectedBySpells)) &&
+        behavior.UnaffectedBySpells(SpellTrapViews());
+
+    // A face-up monster the opponent's monsters cannot attack now (The Legendary Fisherman with Umi).
+    internal bool CannotBeAttacked(int side, int slot) =>
+        Monsters[side, slot] is { } monster && !MonsterFaceDown[side, slot] &&
+        CardEffects.Behavior(monster) is MonsterCard behavior && Overrides(monster, nameof(MonsterCard.CannotBeAttacked)) &&
+        behavior.CannotBeAttacked(SpellTrapViews());
+
+    // The monster a step acts on, for steps a Spell Card cannot apply to an unaffected monster (a Tribute is a cost).
+    private static FieldMonster? AffectedMonster(EffectStep step) => step switch
+    {
+        Joey.Cards.Destroy s => s.Monster, ChangeStats s => s.Monster, Joey.Cards.ChangePosition s => s.Monster,
+        FlipFaceUpAttack s => s.Monster, RevealFaceUp s => s.Monster, TurnFaceDown s => s.Monster,
+        Joey.Cards.ReturnToHand s => s.Monster, Joey.Cards.ReturnToDeck s => s.Monster, TakeControlUntilEndOfTurn s => s.Monster,
+        GiveControl s => s.Monster, Joey.Cards.DestroyAtEndOfTurn s => s.Monster, PreventAttack s => s.Target,
+        HalveAttack s => s.Target, EquipSelf s => s.Monster, BarAttackNextTurn s => s.Monster,
+        _ => null,
+    };
+
     private FieldMonster Monster(int side, int slot, Card monster) =>
         new(side, slot, MonsterFaceDown[side, slot] ? CardEffects.Info(monster) : CardEffects.Info(monster) with { MonsterType = EffectiveMonsterType(side, monster) },
             MonsterFaceDown[side, slot], DefensePosition[side, slot],
             AttackValue(side, slot), DefenseValue(side, slot))
         {
             Shielded = TargetShielded(side, slot),
+            UnaffectedBySpells = UnaffectedBySpells(side, slot),
             SummonedTurn = MonsterSummonTurn[side, slot],
             SummonedThisTurn = MonsterSummonTurn[side, slot] == Turn,
             Counters = Counters(monster),
@@ -175,7 +206,7 @@ public sealed partial class Duel
         foreach (var step in CardRegistry.For(card.Id).OnActivate(ctx))
         {
             if (!step.AtActivation) return true;
-            if (step is ChooseMonster choose) return choose.Optional || ChoiceOptions(choose).Count > 0;
+            if (step is ChooseMonster choose) return choose.Optional || ChoiceOptions(choose, card).Count > 0;
         }
         return true;
     }
@@ -327,6 +358,9 @@ public sealed partial class Duel
         ActionContinuation? Resume() => resumed => RunSteps(source, steps, after);
         while (!GameOver && steps.MoveNext())
         {
+            // A Spell Card's step does nothing to a monster that Spells do not affect (The Legendary Fisherman with Umi).
+            if (source.ClassCode == 22 && AffectedMonster(steps.Current) is { } affected && UnaffectedBySpells(affected.Side, affected.Slot))
+                continue;
             switch (steps.Current)
             {
                 case ChooseFromZone fromZone:
@@ -362,7 +396,7 @@ public sealed partial class Duel
                     if (commands.Count > 0) return new(commands, flushed => new([coinsCommand], Resume()));
                     return new([coinsCommand], Resume());
                 case ChooseMonster choose:
-                    var options = ChoiceOptions(choose);
+                    var options = ChoiceOptions(choose, source);
                     if (options.Count == 0) { choose.Chosen = null; continue; }
                     return new(commands, opened => OpenCardChoice(source, choose.Chooser, options,
                         option => choose.CpuPreference(option.Monster!), choose.Optional,

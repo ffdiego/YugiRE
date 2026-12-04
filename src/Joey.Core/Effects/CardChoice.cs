@@ -268,11 +268,12 @@ public sealed partial class Duel
         return found;
     }
 
-    private List<CardChoiceOption> ChoiceOptions(ChooseMonster choose)
+    private List<CardChoiceOption> ChoiceOptions(ChooseMonster choose, Card? source = null)
     {
         var options = new List<CardChoiceOption>();
         foreach (var monster in Board().Monsters)
             if (!IsMarkedForBattleDestruction(monster.Side, monster.Slot) && (choose.IgnoresShield || !monster.Shielded) &&
+                !(source is { ClassCode: 22 } && !choose.IgnoresShield && monster.UnaffectedBySpells) &&
                 choose.Filter(monster) &&
                 TryCaptureCardTarget(monster.Side, DuelZone.Monster, monster.Slot, out var target))
                 options.Add(new(target, monster));

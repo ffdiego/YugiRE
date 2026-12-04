@@ -3110,6 +3110,47 @@
       ]
     },
     {
+      "id": "monster.umi-spell-immune",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "While Umi is the face-up field: Spell Cards cannot choose it and their steps on it do nothing (MonsterCard.UnaffectedBySpells; FieldMonster.UnaffectedBySpells)",
+        "The Legendary Fisherman also cannot be attacked by the opponent's monsters (MonsterCard.CannotBeAttacked); with no other target the opponent cannot attack directly either"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1326,
+        1329
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/UmiCards.cs",
+        "src/Joey.Core/Effects/CardActivation.cs",
+        "src/Joey.Core/Duel/Duel.cs"
+      ],
+      "limitations": [
+        "Native 0056C460 (Spell immunity: Spell position changes and destruction skip it) and 0056BD80 (attack target). Equip Spells are still accepted by the queued equip path, and a Spell with only immune targets can still be activated (it then does nothing). Console-validated in the Lab on 2026-12-04 (Raigeki leaves both, attacks on Fisherman and direct attacks refused, Deepsea Warrior can be attacked)."
+      ]
+    },
+    {
+      "id": "trap.tornado-wall",
+      "kind": "Trap",
+      "subtype": "Continuous",
+      "mechanics": [
+        "Activated only while Umi is the face-up field; while it is face-up and Umi stays, its controller takes no Battle Damage (CardBehavior.PreventsBattleDamageToController); destroyed when Umi goes to the Graveyard and no Umi is left"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1423
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/UmiCards.cs",
+        "src/Joey.Core/Duel/SummonLock.cs"
+      ],
+      "limitations": [
+        "Availability 00582BE0; the native zeroes only Battle Damage (005B8210 / 005B0F40), so effect damage is not prevented. Its self-destruction is shown as an effect (ShowCardEffect) before the destruction; the native presentation was not captured. Console-validated in the Lab on 2026-12-04."
+      ]
+    },
+    {
       "id": "monster.big-shield-gardna",
       "kind": "Monster",
       "subtype": "Effect",

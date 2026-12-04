@@ -97,6 +97,10 @@ public abstract class CardBehavior
     /// current ATK is <paramref name="targetAttack"/>, during that damage calculation (Metalmorph).</summary>
     public virtual int EquippedAttackerBonus(int targetAttack) => 0;
 
+    /// <summary>While this card is face-up, its controller takes no Battle Damage (Tornado Wall with Umi; the native
+    /// battle damage calculation 005B8210 zeroes it like Waboku's flag).</summary>
+    public virtual bool PreventsBattleDamageToController(EffectContext ctx) => false;
+
     /// <summary>An Equip Spell's battle rider: the monster that battles the equipped monster is destroyed
     /// at the end of that Battle Phase when this is true for it (Sword of Dragon's Soul). Damage is
     /// calculated normally.</summary>
@@ -162,6 +166,14 @@ public class MonsterCard : CardBehavior
     /// <summary>It is Special Summoned from the hand by offering these own monsters as Tributes, one of each
     /// (Gate Guardian); the summon goes through the Tribute choice of a Normal Summon without using it.</summary>
     public virtual IReadOnlyList<ushort> SpecialSummonTributes => [];
+
+    /// <summary>While face-up, Spell Cards do not affect it (The Legendary Fisherman with Umi, native 0056C460): Spells
+    /// cannot choose it, and their steps on it do nothing. <paramref name="spellTraps"/> are the Spell/Trap and Field
+    /// Spell Zones of both players.</summary>
+    public virtual bool UnaffectedBySpells(IReadOnlyList<FieldSpellTrap> spellTraps) => false;
+
+    /// <summary>While face-up, the opponent's monsters cannot attack it (The Legendary Fisherman with Umi, 0056BD80).</summary>
+    public virtual bool CannotBeAttacked(IReadOnlyList<FieldSpellTrap> spellTraps) => false;
 
     /// <summary>Whether this field monster, one of <see cref="SpecialSummonTributes"/>, may be offered now
     /// (Larvae Moth: a Petit Moth equipped with Cocoon of Evolution long enough).</summary>

@@ -15,6 +15,9 @@ public sealed record FieldMonster(int Side, int Slot, CardInfo Card, bool FaceDo
     /// <summary>A field rule shields it from targeted cards (Lord of D. on a face-up Dragon, native 0056C510).
     /// Effect choices (<see cref="ChooseMonster"/>) leave it out unless they are costs.</summary>
     public bool Shielded { get; init; }
+
+    /// <summary>Spell Cards do not affect it now (<see cref="MonsterCard.UnaffectedBySpells"/>).</summary>
+    public bool UnaffectedBySpells { get; init; }
 }
 
 /// <summary>
@@ -106,6 +109,10 @@ public sealed record BoardView(IReadOnlyList<FieldMonster> Monsters, IReadOnlyLi
     public Func<int, Func<CardInfo, bool>, bool> HandHas { get; init; } = (_, _) => false;
 
     public IEnumerable<FieldSpellTrap> SpellTrapsOf(int side) => SpellTraps.Where(card => card.Side == side);
+
+    /// <summary>A face-up Field Spell with this ID is on the field (the active field, native 0056B220).</summary>
+    public static bool FieldIsActive(IReadOnlyList<FieldSpellTrap> spellTraps, ushort id) =>
+        spellTraps.Any(card => card.IsFieldSpell && !card.FaceDown && card.Card.Id == id);
     public int HandCount(int side) => HandCounts[side];
 
     public IReadOnlyList<CardInfo> GraveyardOf(int side) => Graveyards[side];

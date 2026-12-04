@@ -569,6 +569,7 @@ public sealed partial class Duel
 
     private bool MayAttackTarget(int side, int slot, Card attacker, int targetSide, int targetSlot) =>
         Monsters[targetSide, targetSlot] is not Card target ||
+        !CannotBeAttacked(targetSide, targetSlot) &&
         CardEffects.Behavior(attacker).MayAttack(Monster(targetSide, targetSlot, target), Board()) &&
         ForcedAttackTargetsAllow(side, attacker, targetSide, targetSlot);
 

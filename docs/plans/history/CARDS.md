@@ -300,6 +300,19 @@ ficam travadas no turno (`FlipFaceUpAttack.LocksForTurn`, como o já existente
 `ChangePosition.LocksForTurn`). Done, validado no console do Lab; testes C#,
 `scripts/duel_smoke.sh` 60/60 e replays sem mudança.
 
+### C02.30 — Família do Umi (04/12/2026)
+
+Novos ganchos genéricos: `MonsterCard.UnaffectedBySpells` (Magias não escolhem
+o monstro e seus passos sobre ele não fazem nada; `FieldMonster.UnaffectedBySpells`),
+`MonsterCard.CannotBeAttacked` e `CardBehavior.PreventsBattleDamageToController`
+(somado ao `BattleDamagePrevented` do Waboku). `BoardView.FieldIsActive` lê o
+campo ativo. The Legendary Fisherman (1326) e Deepsea Warrior (1329) ficam
+imunes a Magias com Umi (nativo 0056C460); o Fisherman também não pode ser
+atacado (0056BD80). Tornado Wall (1423) exige Umi, zera o dano de batalha do
+controlador (o nativo 005B8210 só zera dano de batalha) e é destruída quando o
+Umi vai ao Cemitério. Done, validados no console do Lab; testes C#,
+`scripts/duel_smoke.sh` 60/60 e replays sem mudança.
+
 ## C03 — Monstros de efeito restantes (193 Effect)
 
 <a id="c03"></a>
