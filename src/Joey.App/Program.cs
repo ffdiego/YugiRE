@@ -261,6 +261,7 @@ static partial class Game
         Raylib.SetTextureFilter(canvas.Texture, TextureFilter.Point);
         using var audio = error.Length == 0 ? DuelAudioPlayer.Open(Option(args,"--voice-dat="),dataArchivePath,args.Contains("--no-audio")) : null;
         duelAudio = audio;
+        if (error.Length == 0) ConfigureJoeyVoiceLengths(Option(args, "--voice-dat="), dataArchivePath);
         bool quit = false;
         ReplayDriver? replayDriver = null;
         if (error.Length == 0 && Option(args, "--replay-timing=") is { } timingReplay)

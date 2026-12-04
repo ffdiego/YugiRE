@@ -1103,3 +1103,14 @@ Relato 03/12/2026 (passagens do handler): compra 12, descarte (`0x8E`) 11, destr
 resolvida → GY (`0x8F`) 11 viram o mínimo de cada comando no App (`NativeCommandPacing`). Toda carta resolvida da zona
 de Magia/Armadilha viaja ao GY, não só a Magia da mão. Chainlink −1891 → −1490, jam −3758 → −3481. Replays
 inalterados.
+
+Relato 03/12/2026 (reações do Joey): o App toca a reação nativa nas ativações da mão e de carta baixada de classe
+21/22. `NativeReactionBank` implementa o Draw `00416BC0` para qualquer `reactionNN.txt`; `NativeReactionSelector`
+implementa `00402BE0`/`004030F0`. O lado do Joey reage antes da viagem ou da virada; o outro lado reage depois, antes
+do brilho. A fila espera o contador ≥ 256 e a fala pelo comprimento do WAV (cabeçalho do `Voice.dat`, também com
+`--no-audio`). O harness passou a ver do lado 1, como o Replay Mode.
+
+Totais: jam (probe 93, 220 lacunas) −2932 → −2422; chainlink −1490 → −1214. As lacunas com `0x91` ficam a ±4, salvo
+as escolhas do sorteio, porque o RNG de apresentação do App não é o nativo. Falta: modo de seis escolhas, reaction10
+(códigos 1001/13), IDs especiais, `0xE6` e comparação de pixels dos bustos. Ver
+[comparação de tempo](../research/replay-timing-comparison.md#reações-do-joey-no-app-8ª-rodada).

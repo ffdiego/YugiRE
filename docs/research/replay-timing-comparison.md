@@ -300,11 +300,52 @@ ao `0x7C`, nos 8 casos do jam. Agora o Core não agenda o uso nem a busca sem Pa
 Total do jam −3481 → −3644, porque o App deixou de ter um tempo que o original não tem. Replays inalterados.
 
 **Aberto.**
-- As reações do Joey (seção anterior).
+- As reações do Joey: feitas na seção seguinte.
 
 **Passo anterior (feito acima):** rodar o caminho "ao vivo" da fase (banners, giro de turno) no harness, sem deixar a apresentação
 produzir comandos (compra do turno, mudança de fase); medir também comandos não mapeados do App (início/fim) para
 atribuir cada intervalo a um opcode; repetir em outro replay (jam/exodia) para separar regra de ruído.
+
+## Reações do Joey no App (8.ª rodada)
+
+`NativeReactionBank` (LookAndFeel) lê qualquer `reactionNN.txt` como o Draw `00416BC0`:
+- a base recortada pelo quadrilátero das linhas 1–4;
+- os dois grupos (cabeçalho nas linhas 5 e 8) com os códigos 1/2/9, 3/8, 10, 4, 11 e 12.
+
+`NativeReactionSelector` porta `00402BE0` (lado do Joey) e `004030F0` (outro lado). `NativeJoeyVoice` mapeia o pedido
+para `Joey_NN.wav`.
+
+O App (`LiveActivationReaction.cs`) toca a reação nas ativações da mão e de carta baixada de classe 21/22:
+- **Lado do Joey (o lado de longe):** a reação vem antes da viagem ou da virada.
+- **Outro lado:** a reação vem depois, antes do brilho. Ela substitui a legenda "Spell activated", que era
+  provisória.
+
+A fila espera:
+- o contador ≥ 256;
+- a fala pelo comprimento do WAV, lido do cabeçalho em `Voice.dat` (`JoeyVoiceLengths`), com ou sem `--no-audio`.
+
+A reação 0 é só som, como `00403090`: espera a fala, sem mínimo.
+
+O harness agora vê o duelo do lado 1, como o Replay Mode (`00A54E5C&1`). Assim o Joey é o lado 0 nos dois.
+
+**Chainlink:** total −1490 → −1214. Três lacunas de `0x7C` com `0x91` foram de −45/−53 para +4/+12. Uma ficou em +81:
+o original sorteou a reação só com voz (`Joey_18`, 39 atualizações, `0x91` = 52) e o App sorteou a `Joey_20`
+(111 atualizações).
+
+**Jam (captura da probe 93, mesmo trecho de 220 lacunas):** total −2932 → −2422.
+- As lacunas com `0x91` do lado do Joey foram de −116,5 para −3,5 e de −167,0 para +3,0.
+- As do outro lado foram de −60,5 para −3,5 e de −42,5 para +14,5.
+- Duração no App (reação + `0x72`): 142 contra 125 + 1 + 20 no original, e 86 contra 60/68 + 21.
+
+**Limites.**
+- O RNG de apresentação do App não é o `0055C140`, por isso a fala sorteada pode diferir.
+- O modo de seis escolhas (`A577FA`) fica desligado, por hipótese. O original escolheu a reaction10 (`Joey_21`,
+  221 atualizações) no registro 524. O App sorteou outra, e por isso essa lacuna ainda fica em −130.
+- A reaction10 (códigos 1001/13) não é desenhada: a fala e a espera acontecem, o busto não.
+- Os IDs especiais dos dois seletores ainda não reagem, e a reação 0 de `0xE6` (`0x4D`, `004036D6`) ainda não tem
+  contraparte.
+- Os pixels dos bustos ainda não foram comparados com o original.
+- `0xCF` com −207,5 (4 casos, sem reação na probe 93) não muda e fica aberto.
 
 ## Limites do método (o que NÃO está provado)
 

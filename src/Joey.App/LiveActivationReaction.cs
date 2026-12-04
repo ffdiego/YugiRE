@@ -5,13 +5,24 @@ using System.Text;
 
 static partial class Game
 {
-    internal const uint PlayerActivationSound = 0x10000057;
+    /// <summary>One Joey reaction in play: the selector's request, its bust (null for reaction 0, the voice-only
+    /// object 00403090, and for a manifest whose group codes are not ported), the V31 counter and the voice length.</summary>
+    sealed record LiveReaction(NativeReactionSelector.Request Request, NativeReactionBank? Bank,
+        NativeReactionPlayback Playback, int VoiceUpdates, int VoiceFrames)
+    {
+        public int Updates;
+    }
+
     static bool playerActivationReaction;
-    static NativeReaction07? liveReactionBank;
-    static NativeReactionPlayback? liveActivationReaction;
+    static readonly Dictionary<int, NativeReactionBank?> liveReactionBanks = [];
+    static LiveReaction? liveReaction;
+    static NativeReactionPlayback? liveActivationReaction => liveReaction?.Playback;
     static readonly PresentationTickClock liveReactionClock = new();
     static bool liveActivationVoiceStarted;
     static uint liveReactionScene;
+    static JoeyVoiceLengths? joeyVoiceLengths;
+    // 0055C140 is the presentation RNG; the rules RNG must not see these draws.
+    static readonly Random reactionRandom = new(0x55C140);
 
     static NativeReaction07 ReadActivationReaction(Archive archive) =>
         NativeReaction07.Parse(Encoding.Latin1.GetString(archive.Read(NativeReaction07.Manifest)),
@@ -19,54 +30,85 @@ static partial class Game
 
     static void ConfigureLiveActivationReaction(Archive archive)
     {
-        try
+        liveReactionBanks.Clear();
+        var names = archive.Entries.Select(entry => entry.Name).ToArray();
+        foreach (int reaction in (int[])[1, 2, 4, 5, 7, 10])
         {
-            liveReactionBank = ReadActivationReaction(archive);
-        }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or KeyNotFoundException or OverflowException)
-        {
-            liveReactionBank = null;
-            Console.Error.WriteLine("[reaction07] Skipping unsupported DAT bank: " + ex.Message);
+            try
+            {
+                var bank = NativeReactionBank.Parse(reaction,
+                    Encoding.Latin1.GetString(archive.Read(NativeReactionBank.Manifest(reaction))), names);
+                liveReactionBanks[reaction] = bank;
+            }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or KeyNotFoundException or
+                OverflowException or NotSupportedException)
+            {
+                liveReactionBanks[reaction] = null;
+                Console.Error.WriteLine($"[reaction{reaction:00}] Bust not drawn: " + ex.Message);
+            }
         }
     }
 
-    static void BeginLiveActivationReaction(DuelActionPresentation action)
+    static void ConfigureJoeyVoiceLengths(string? explicitPath, string? dataPath)
     {
-        if (!presentation.Style.PlayAnimations ||
-            !NativeReaction07.IsGenericSpellActivation(action.Card.Id, action.Card.ClassCode, action.Card.Properties))
-            return;
+        joeyVoiceLengths?.Dispose();
+        joeyVoiceLengths = JoeyVoiceLengths.Open(explicitPath, dataPath);
+    }
 
-        if (action.Source.Side == ViewPlayer && action.Source.Zone is DuelZone.Hand or DuelZone.SpellTrap)
+    /// <summary>0x91 and CF: the Joey side (the far side, (~00A54E5C)&amp;1) reacts through 00402BE0 before the card
+    /// moves or flips; the other side reacts through 004030F0 after it, before the activation glow.</summary>
+    static void BeginLiveActivationReaction(DuelActionPresentation action, bool sourceFaceDown)
+    {
+        if (!presentation.Style.PlayAnimations || action.Card.ClassCode is not (21 or 22)) return;
+        bool faceDownSet = action.Source.Zone == DuelZone.SpellTrap && sourceFaceDown;
+        if (action.Source.Zone != DuelZone.Hand && !faceDownSet) return;
+
+        if (action.Source.Side == ViewPlayer)
         {
             activationReactionPending = true;
             return;
         }
-        if (liveReactionBank is not { } bank || alphaCpu?.Player != action.Source.Side ||
-            action.Source.Zone != DuelZone.Hand) return;
-
-        try
-        {
-            ValidateActivationReactionTextures(bank);
-            liveActivationReaction = new(NativeReaction07.ObservedPrimarySound);
-            liveReactionClock.Reset();
-        }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or KeyNotFoundException or OverflowException)
-        {
-            liveReactionBank = null;
-            Console.Error.WriteLine("[reaction07] Skipping unsupported presentation: " + ex.Message);
-        }
+        int subtype = (int)((action.Card.Properties >> 17) & 7);
+        if (NativeReactionSelector.JoeySide(action.Card.Id, action.Card.ClassCode, subtype, sixWay: false,
+                () => (uint)reactionRandom.Next()) is { } request)
+            StartLiveReaction(request);
     }
 
     static void BeginPlayerActivationReaction()
     {
+        if (activationCard is not { } card ||
+            NativeReactionSelector.OtherSide(card.ClassCode, () => (uint)reactionRandom.Next()) is not { } request)
+            return;
         playerActivationReaction = true;
-        liveActivationReaction = new(PlayerActivationSound);
+        StartLiveReaction(request);
+    }
+
+    static void StartLiveReaction(NativeReactionSelector.Request request)
+    {
+        NativeReactionBank? bank = null;
+        if (request.Reaction != 0 && liveReactionBanks.TryGetValue(request.Reaction, out var known) && known is not null)
+        {
+            try
+            {
+                foreach (string resource in known.Resources) _ = graphics.Texture(resource);
+                bank = known;
+            }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or KeyNotFoundException or OverflowException)
+            {
+                liveReactionBanks[request.Reaction] = null;
+                Console.Error.WriteLine($"[reaction{request.Reaction:00}] Bust not drawn: " + ex.Message);
+            }
+        }
+        double? ms = joeyVoiceLengths?.Milliseconds(request.Sound);
+        int frames = ms is { } length ? (int)Math.Ceiling(length * 30 / 1000) : 0;
+        liveReaction = new(request, bank, new(request.Sound), NativeReactionBank.VoiceUpdates(ms), frames);
         liveReactionClock.Reset();
     }
 
     static bool AdvanceLiveActivationReaction(TimeSpan elapsed)
     {
-        if (liveActivationReaction is not { } playback) return false;
+        if (liveReaction is not { } live) return false;
+        var playback = live.Playback;
         // The terminal sample was available for the previous frame's Draw.
         if (!playback.Active)
         {
@@ -76,38 +118,67 @@ static partial class Game
         if (liveActivationVoiceStarted) duelAudio?.SetOpeningVoicePaused(visualReviewPaused);
         if (liveReactionClock.Advance(elapsed, presentation.Style) == 0) return true;
 
-        bool complete = !liveActivationVoiceStarted || duelAudio?.OpeningVoiceComplete != false;
-        if (playback.Step(complete).RequestedSound is { } request && presentation.Style.PlayJoeyVoice)
+        // 005C0490: the voice requested on the first Update has played for its WAV length. The length comes from the
+        // header, so the hold is the same with or without an audio device.
+        bool complete = live.Updates >= live.VoiceFrames &&
+            (!liveActivationVoiceStarted || duelAudio?.OpeningVoiceComplete != false);
+        if (live.Request.Reaction == 0)
         {
-            liveActivationVoiceStarted = duelAudio?.PlayActivationReactionVoice(request) == true;
-            if (liveActivationVoiceStarted) duelAudio?.SetOpeningVoicePaused(visualReviewPaused);
+            // 00403090: no counter minimum, only the voice.
+            if (live.Updates == 0) RequestReactionVoice(live.Request.Sound);
+            else if (complete) { StopLiveActivationReaction(); return false; }
+            live.Updates++;
+            return true;
         }
-        // The existing activation remains busy until the reaction's terminal Draw.
+        if (playback.Step(complete).RequestedSound is { } request) RequestReactionVoice(request);
+        if (playback.Counter > 8) live.Updates++;
+        // The activation stays busy until the reaction's terminal Draw.
         return true;
+    }
+
+    static void RequestReactionVoice(uint request)
+    {
+        if (!presentation.Style.PlayJoeyVoice) return;
+        liveActivationVoiceStarted = duelAudio?.PlayActivationReactionVoice(request) == true;
+        if (liveActivationVoiceStarted) duelAudio?.SetOpeningVoicePaused(visualReviewPaused);
     }
 
     static void DrawLiveActivationReaction()
     {
-        if (liveActivationReaction is not { Counter: > 0 } playback) return;
-        if (playerActivationReaction)
+        if (liveReaction is not { Bank: { } bank, Playback: { Counter: > 0 } playback } live) return;
+        DrawReactionBust(bank, playback.Counter, liveReactionScene, live.VoiceUpdates);
+    }
+
+    /// <summary>00416BC0: the base bitmap clipped to the manifest quad (005203C0 maps the same points on source and
+    /// screen), then the sampled layers.</summary>
+    static void DrawReactionBust(NativeReactionBank bank, int counter, uint scene, int voiceUpdates)
+    {
+        var basis = graphics.Texture(bank.BaseResource);
+        Rlgl.CheckRenderBatchLimit(4);
+        Rlgl.SetTexture(basis.Id);
+        Rlgl.Begin(DrawMode.Quads);
+        Rlgl.Color4ub(255, 255, 255, 255);
+        void Vertex(CardPoint corner)
         {
-            const string caption = "Spell activated";
-            int x = Math.Clamp(activationBounds.X + activationBounds.Width + 8, 8, 660);
-            int y = activationBounds.Y + activationBounds.Height / 2 - 12;
-            Raylib.DrawRectangle(x, y, 132, 24, Panel);
-            Label(caption, x + 8, y + 4, 14, Color.White);
-            int phase = playback.Counter / 16 % 3;
-            Raylib.DrawCircle(x + 110 + 6 * phase, y + 12, 2, Gold);
+            Rlgl.TexCoord2f((corner.X - bank.Origin.X) / (float)basis.Width, (corner.Y - bank.Origin.Y) / (float)basis.Height);
+            Rlgl.Vertex2f(corner.X, corner.Y);
         }
-        else if (liveReactionBank is { } bank)
-            DrawActivationReactionLayers(bank, liveReactionScene);
+        // Raylib winding: top-left, bottom-left, bottom-right, top-right.
+        Vertex(bank.Corners[0]);
+        Vertex(bank.Corners[2]);
+        Vertex(bank.Corners[3]);
+        Vertex(bank.Corners[1]);
+        Rlgl.End();
+        Rlgl.SetTexture(0);
+        foreach (var layer in bank.Sample(counter, scene, voiceUpdates))
+            Raylib.DrawTexture(graphics.Texture(layer.Resource), layer.Position.X, layer.Position.Y, Color.White);
     }
 
     static void StopLiveActivationReaction()
     {
         if (liveActivationVoiceStarted) duelAudio?.StopOpeningVoice();
         liveActivationVoiceStarted = false;
-        liveActivationReaction = null;
+        liveReaction = null;
         playerActivationReaction = false;
         liveReactionClock.Reset();
     }

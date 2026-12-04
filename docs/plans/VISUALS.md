@@ -920,6 +920,19 @@ em Proton não produziu os IDs candidatos em 95 segundos. O roteiro
 74 aguarda replay dirigido para confirmar tipos, lado e composição.
 [Contrato](../research/native-joey-reaction-audio-2026-11-24.md#v3116--invocação-característica).
 
+V31.17 (03/12). O App toca a reação de ativação ou revelação em qualquer banco suportado, com os códigos de grupo
+1/2/9, 3/8, 10, 4, 11 e 12 do Draw `00416BC0`. A base é recortada pelo quadrilátero do manifesto. Os seletores são
+`00402BE0` (lado do Joey, antes da carta) e `004030F0` (outro lado, antes do brilho). A voz vem da tabela de
+`Joey_NN.wav`. Com isso, a reaction04 substitui a legenda provisória "Spell activated" do jogador.
+
+Limites:
+- A reaction10 (1001/13) só fala e espera; o busto não é desenhado.
+- O RNG de apresentação não é o nativo.
+- O modo de seis escolhas fica desligado.
+- Pixels, sombra e mistura ainda não foram comparados com o original.
+
+Badge inalterada. [Tempo](../research/replay-timing-comparison.md#reações-do-joey-no-app-8ª-rodada).
+
 
 ### V05.6 — composição dos glifos em RGB565 no cliente
 

@@ -147,7 +147,7 @@ static partial class Game
                         DuelCardLayout.BoardPortrait(DuelCardLayout.FrameCenter(ToCardBounds(zone))),
                         near ? 0 : 256, FaceDown: false))
                     : null;
-                BeginLiveActivationReaction(a);
+                BeginLiveActivationReaction(a, preview.SourceFaceDown);
                 break;
             case ActionPresentationKind.Summon:
             case ActionPresentationKind.Set:

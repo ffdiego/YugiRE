@@ -9,7 +9,9 @@ static partial class Game
     static bool alphaBlocked;
     static TimeSpan cpuDelay;
     static string alphaError = "";
-    static int ViewPlayer => alphaCpu is null ? duel.ActivePlayer : 0;
+    // Replay Mode views the duel from side 1 (00A54E5C&1): the replay timing run sets it so Joey is side 0 there too.
+    static int? fixedViewPlayer;
+    static int ViewPlayer => fixedViewPlayer ?? (alphaCpu is null ? duel.ActivePlayer : 0);
     static IReadOnlyList<Card> ViewHand => alphaCpu is null ? duel.Hand : duel.HandFor(0);
     static bool HumanChoice => !duel.GameOver && (alphaCpu is null || CpuDuelController.PendingOwner(duel) == 0);
     static bool CanPlayTurn => !duel.GameOver && (alphaCpu is null || duel.ActivePlayer == 0);

@@ -98,6 +98,7 @@ static partial class Game
                     duel = replayDuel;
                     alphaCpu = new(1); // as the console lab: fixed near/far view, never stepped while a lab session exists
                     alphaBlocked = false;
+                    fixedViewPlayer = 1; // native Replay Mode: near side 1, Joey (far) side 0
                     ResetDuelPresentation();
                     created = new DuelConsoleSession(replayDuel, new AppActionPresentationGate(), catalog);
                     labSession = created;

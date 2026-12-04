@@ -101,12 +101,8 @@ internal sealed class DuelAudioPlayer : IDisposable
     internal bool PlayOpeningVoice(uint request) => PlayBustVoice(NativeOpeningPlayback.VoicePath(request));
     internal bool PlayResultVoice(uint request) => PlayBustVoice(NativeResultPlayback.VoicePath(request));
 
-    internal bool PlayActivationReactionVoice(uint request) => request switch
-    {
-        NativeReaction07.ObservedPrimarySound => PlayBustVoice(NativeReaction07.ActivationVoice),
-        Game.PlayerActivationSound => PlayBustVoice(DuelSoundAssets.InternalPrefix + "joey_51.wav"),
-        _ => false
-    };
+    internal bool PlayActivationReactionVoice(uint request) =>
+        NativeJoeyVoice.Path(request) is { } path && PlayBustVoice(path);
 
     private bool PlayBustVoice(string path)
     {

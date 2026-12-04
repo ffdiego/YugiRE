@@ -85,6 +85,7 @@ DebugOverlayChecks.Run(Check);
 NativeCursorActionSelectorChecks.Run(Check, Reject);
 NativeJoeyReactionChecks.Run(Check);
 NativeReactionPlaybackChecks.Run(Check);
+NativeReactionBankChecks.Run(Check);
 NativeOpeningBustChecks.Run(Check);
 NativeResultBustChecks.Run(Check);
 NativeJoeyCinematicRoutingChecks.Run(Check);
