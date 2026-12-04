@@ -20,7 +20,7 @@ def fixture():
     extracted = dict(fingerprints={k:v for k,v in doc['fingerprints'].items() if k != 'exeSha256'},
         packSha256='a'*64, cards=[dict(c, properties=0, classCode=0, attack=0, defense=0, level=0, pack=0) for c in identities])
     ledger = [evidence('callbacks','docs/evidence/card-callback-catalog.json','StaticAnalysis','Pinned table'),
-        evidence('extraction','src/Joey.Core/Data/Archive.cs','SourceInspection','Pinned extraction'),
+        evidence('extraction','src/Joey.Core/Archive.cs','SourceInspection','Pinned extraction'),
         evidence('pack','docs/24-dat-graphics.md','StaticAnalysis','Pinned availability')]
     raw, aux = generate(extracted,json.loads(blob('docs/evidence/card-callback-catalog.json')),doc['baselineCommit'],ledger)
     return raw,aux,doc

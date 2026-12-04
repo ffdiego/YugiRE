@@ -1651,7 +1651,7 @@
       "location": {
         "commit": "7e5ca132f7185bd2c3df4c9782e080fb95a135f5",
         "locator": "Card; Catalog.Load",
-        "path": "src/Joey.Core/Data/Archive.cs",
+        "path": "src/Joey.Core/Archive.cs",
         "repository": "ffdiego/YugiRE",
         "sha256": "f0144dd08cf7c1659a42391a9810190db7938d55f804e6d5f97884aab08e872b"
       }
@@ -1685,7 +1685,7 @@
       "location": {
         "commit": "7e5ca132f7185bd2c3df4c9782e080fb95a135f5",
         "locator": "FromResolvedContext; EquipmentDelta; NormalizeResource; EquivalentResources",
-        "path": "src/Joey.Core/Cpu/NativeAiAttributes.cs",
+        "path": "src/Joey.Core/NativeAiAttributes.cs",
         "repository": "ffdiego/YugiRE",
         "sha256": "9529db8428b6a9b5c5aa8da7a2e5c1a798e84cd34529cb647f7041211ed2ca95"
       }
@@ -1747,7 +1747,7 @@
     },
     {
       "capture": null,
-      "claim": "Duel implementa dano Sparks e equipamento Legendary Sword em um subconjunto.",
+      "claim": "DemoDuel implementa dano Sparks e equipamento Legendary Sword em um subconjunto.",
       "id": "demo",
       "kind": "SourceInspection",
       "limitations": [
@@ -1757,7 +1757,7 @@
       "location": {
         "commit": "7e5ca132f7185bd2c3df4c9782e080fb95a135f5",
         "locator": "Play; ResolvePendingActivation; Equip",
-        "path": "src/Joey.Core/Duel/Duel.cs",
+        "path": "src/Joey.Core/Demo.cs",
         "repository": "ffdiego/YugiRE",
         "sha256": "fa7c6a5a041b48015c3af7e09974cf443d8a1adfaf1ded58d2616f8a9b4c7533"
       }
@@ -1885,7 +1885,7 @@
       "location": {
         "commit": "0a9b4434dd7d185b5c44c20680b11258f7f6e164",
         "locator": "DirectDamageRules.Resolve; Amount; PrepareTarget",
-        "path": "src/Joey.Core/Rules/DirectDamageRules.cs",
+        "path": "src/Joey.Core/DirectDamageRules.cs",
         "repository": "ffdiego/YugiRE",
         "sha256": "322793bbe1a09e268a2157b6dc3ab5bcb01f59e49442cdf323afba8e901df7d9"
       }
@@ -1900,8 +1900,8 @@
       ],
       "location": {
         "commit": "0a9b4434dd7d185b5c44c20680b11258f7f6e164",
-        "locator": "Duel.Play; ActivateSetSpell; CanActivateFromHand",
-        "path": "src/Joey.Core/Duel/Duel.cs",
+        "locator": "DemoDuel.Play; ActivateSetSpell; CanActivateFromHand",
+        "path": "src/Joey.Core/Demo.cs",
         "repository": "ffdiego/YugiRE",
         "sha256": "9c575d3b5c1d163ca2a1df14ce9c032fd93a0431b7fe0417cff4ca094c636874"
       }
@@ -1950,7 +1950,7 @@
       "location": {
         "commit": "a7de8c016af3d4c9c857b4be8c8bb6a6b1af9bfb",
         "locator": "FromResolvedContext; comentário e whitelist",
-        "path": "src/Joey.Core/Cpu/NativeAiAttributes.cs",
+        "path": "src/Joey.Core/NativeAiAttributes.cs",
         "repository": "ffdiego/YugiRE",
         "sha256": "8b7114743400faa9a03f93d2ceebc01c49ac742603196e85712a1bcc46f6831f"
       }
@@ -2005,7 +2005,7 @@
       "location": {
         "commit": "c93b52a7c6ba8fb4be168804ad1942d351b6c83b",
         "locator": "Complete document",
-        "path": "src/Joey.Core/Cpu/NativeAiAttributes.cs",
+        "path": "src/Joey.Core/NativeAiAttributes.cs",
         "repository": "ffdiego/YugiRE",
         "sha256": "9529db8428b6a9b5c5aa8da7a2e5c1a798e84cd34529cb647f7041211ed2ca95"
       }
@@ -2021,7 +2021,7 @@
       "location": {
         "commit": "c93b52a7c6ba8fb4be168804ad1942d351b6c83b",
         "locator": "Complete document",
-        "path": "src/Joey.Core/Rules/DirectDamageRules.cs",
+        "path": "src/Joey.Core/DirectDamageRules.cs",
         "repository": "ffdiego/YugiRE",
         "sha256": "322793bbe1a09e268a2157b6dc3ab5bcb01f59e49442cdf323afba8e901df7d9"
       }
@@ -2053,7 +2053,7 @@
       "location": {
         "commit": "c93b52a7c6ba8fb4be168804ad1942d351b6c83b",
         "locator": "Complete document",
-        "path": "src/Joey.Core/Duel/Duel.cs",
+        "path": "src/Joey.Core/Demo.cs",
         "repository": "ffdiego/YugiRE",
         "sha256": "9c575d3b5c1d163ca2a1df14ce9c032fd93a0431b7fe0417cff4ca094c636874"
       }

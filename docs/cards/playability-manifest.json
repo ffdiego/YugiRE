@@ -2873,6 +2873,7 @@
     {
       "id": "monster.gearfried-the-iron-knight",
       "kind": "Monster",
+      "subtype": "Effect",
       "mechanics": [
         "Any Equip Card attached to it is destroyed at once (new event DuelEventKind.EquipmentAttached, EffectMonster.OnEquipped)"
       ],
@@ -2912,6 +2913,7 @@
     {
       "id": "monster.kuriboh",
       "kind": "Monster",
+      "subtype": "Effect",
       "mechanics": [
         "From the hand, the owner may discard it to take no battle damage from one targeted attack (CancelsBattleDamageFromHand; the window opens after the removal snapshot 03C)"
       ],
@@ -2930,6 +2932,7 @@
     {
       "id": "monster.reaper-of-the-cards",
       "kind": "Monster",
+      "subtype": "Effect",
       "mechanics": [
         "FLIP: the controller picks a Set Spell/Trap; a Trap is destroyed, a Spell is only shown and stays Set"
       ],
@@ -2947,6 +2950,7 @@
     {
       "id": "monster.rocket-warrior",
       "kind": "Monster",
+      "subtype": "Effect",
       "mechanics": [
         "The attacked monster loses 500 ATK in that battle; its controller takes no battle damage from battles it is in"
       ],
@@ -2983,6 +2987,7 @@
     {
       "id": "monster.big-shield-gardna",
       "kind": "Monster",
+      "subtype": "Effect",
       "mechanics": [
         "After being attacked its battle position changes (OnAttacked, perdi-por-cartas 181-195)"
       ],
@@ -3019,6 +3024,7 @@
     {
       "id": "monster.the-fiend-megacyber",
       "kind": "Monster",
+      "subtype": "Effect",
       "mechanics": [
         "Normal Summon without Tributes while the opponent controls at least two more monsters than its controller (MonsterCard.SummonsWithoutTribute)"
       ],
@@ -3097,6 +3103,7 @@
     {
       "id": "monster.copycat",
       "kind": "Monster",
+      "subtype": "Effect",
       "mechanics": [
         "When summoned (also Special Summon): choose a face-up opponent monster; ATK/DEF become its printed values (ApplyStatChange, lasts while on the field)"
       ],
@@ -3173,6 +3180,7 @@
     {
       "id": "monster.banisher-of-the-light",
       "kind": "Monster",
+      "subtype": "Effect",
       "mechanics": [
         "Field rule BanishInsteadOfGraveyard: cards go to removed-from-play instead of the Graveyard, with no Graveyard events"
       ],
@@ -3249,6 +3257,7 @@
     {
       "id": "monster.fairy-guardian",
       "kind": "Monster",
+      "subtype": "Effect",
       "mechanics": [
         "Ignition: Tribute itself (cost), then return 1 Spell/Trap card sent to its owner's Graveyard by the opponent's card effect this turn to the bottom of the Deck"
       ],
@@ -3310,6 +3319,7 @@
     {
       "id": "monster.kotodama",
       "kind": "Monster",
+      "subtype": "Effect",
       "mechanics": [
         "Each Normal/Flip/Special Summon is checked against face-up monsters of the same name on both fields: the new one is destroyed, and so are the twins summoned in the same turn"
       ],
@@ -3327,6 +3337,7 @@
     {
       "id": "monster.wall-of-illusion",
       "kind": "Monster",
+      "subtype": "Effect",
       "mechanics": [
         "When attacked (face-up, or revealed by the attack), after battle damage the attacking monster returns to its owner's hand (hook OnAttacked)"
       ],
@@ -3344,6 +3355,7 @@
     {
       "id": "spell.swords-of-revealing-light",
       "kind": "Spell",
+      "subtype": "Normal",
       "mechanics": [
         "Continuous: on activation the opponent's face-down monsters turn face-up in place and their FLIP effects activate; none of the opponent's monsters can attack for 3 of the opponent's turns, then the card is destroyed at the end of the third"
       ],
@@ -3361,6 +3373,7 @@
     {
       "id": "monster.cyber-jar",
       "kind": "Monster",
+      "subtype": "Effect",
       "mechanics": [
         "FLIP: destroys every monster, then each player (turn player first) picks up 5 cards (no draw event); Level 4 or lower monsters are Special Summoned in Attack or face-down Defense (the player is asked), the rest go to the hand; both hands are shuffled"
       ],
@@ -3370,7 +3383,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/Flip/CyberJar.cs",
-        "docs/plans/ACTIONS.md#a11"
+        "docs/plans/ACTIONS.md"
       ],
       "limitations": [
         "Order and the pick-up cards of the chainlink replay (records 141-191) reproduce in the replay runner; the effect when the Jar is face-up (Flip Summon with Torrential) and a full field are untested. The App shows the picked cards like draws, without the native reveal."
@@ -3379,6 +3392,7 @@
     {
       "id": "trap.lightforce-sword",
       "kind": "Trap",
+      "subtype": "Normal",
       "mechanics": [
         "Offered after the opponent's Draw Phase draw: 1 random card of the opponent's hand is kept face-down outside the field and returns to the hand in the Standby Phase of the opponent's 4th turn counted from the activation turn"
       ],
@@ -3388,7 +3402,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Traps/LightforceSword.cs",
-        "docs/plans/ACTIONS.md#a11"
+        "docs/plans/ACTIONS.md"
       ],
       "limitations": [
         "The native prompt events that allow it (only the draw after the Draw Phase was seen) and the App presentation of the removed card are not modeled; the return turn follows the exodia replay (activation 171, return 305)."
@@ -3397,6 +3411,7 @@
     {
       "id": "trap.spellbinding-circle",
       "kind": "Trap",
+      "subtype": "Continuous",
       "mechanics": [
         "Offered when the opponent declares an attack: the attacker cannot attack while the card is face-up and the attack is negated"
       ],
@@ -3414,6 +3429,7 @@
     {
       "id": "spell.ground-collapse",
       "kind": "Spell",
+      "subtype": "Continuous",
       "mechanics": [
         "Continuous: the first 2 empty Monster Card Zones of the opponent (the order the game fills zones for summons; nobody chooses) cannot receive any monster while the card is face-up"
       ],
@@ -3423,7 +3439,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Spells/GroundCollapse.cs",
-        "docs/plans/ACTIONS.md#a11"
+        "docs/plans/ACTIONS.md"
       ],
       "limitations": [
         "Per the maintainer the zones are not chosen. Unknown: behavior with 4 or 5 opponent monsters (here it needs 2 free zones to activate); matches the chainlink replay (opponent zones 0 and 1, records 444-451). Lab edits ignore the block."
@@ -3432,6 +3448,7 @@
     {
       "id": "spell.bait-doll",
       "kind": "Spell",
+      "subtype": "Normal",
       "mechanics": [
         "Picks 1 face-down Spell/Trap of the opponent; a Trap is destroyed (its timing is taken as wrong), a Spell is left Set"
       ],
@@ -3441,7 +3458,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Spells/BaitDoll.cs",
-        "docs/plans/ACTIONS.md#a11"
+        "docs/plans/ACTIONS.md"
       ],
       "limitations": [
         "A Trap whose timing is accidentally correct should activate normally; the Spell is not shown before it returns face-down. Seen in the perdi-por-cartas replay (records 42-61)."
@@ -3450,6 +3467,7 @@
     {
       "id": "trap.crush-card",
       "kind": "Trap",
+      "subtype": "Normal",
       "mechanics": [
         "Tribute 1 DARK monster with ATK 1000 or less; destroys the opponent's monsters with ATK 1500 or more on the field and in the hand, shuffles that hand, and for the opponent's next 3 turns checks every draw (monsters of ATK 1500 or more are destroyed, the hand is shuffled each time)"
       ],
@@ -3459,7 +3477,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Traps/CrushCard.cs",
-        "docs/plans/ACTIONS.md#a11"
+        "docs/plans/ACTIONS.md"
       ],
       "limitations": [
         "The card reveal presentation (075/01F) is not shown; the replay runner activates it from the Set zone in the Main Phase after a prompt. Seen in replaycomrelinquishe 262-365; no native comparison of the destroyed cards."
@@ -3468,6 +3486,7 @@
     {
       "id": "trap.solemn-judgment",
       "kind": "Trap",
+      "subtype": "Counter",
       "mechanics": [
         "Counter Trap: pay half the Life Points to negate the opponent's Spell/Trap activation (chain link) or destroy a monster the opponent summoned"
       ],
@@ -3485,6 +3504,7 @@
     {
       "id": "trap.gryphon-wing",
       "kind": "Trap",
+      "subtype": "Normal",
       "mechanics": [
         "Chain response to Harpie's Feather Duster: its activation is negated and the Duster's controller loses their Spell and Trap Cards"
       ],
@@ -3502,6 +3522,7 @@
     {
       "id": "trap.dna-surgery",
       "kind": "Trap",
+      "subtype": "Continuous",
       "mechanics": [
         "Offered after the opponent's Draw Phase draw; the player selects a Monster Type and while it stays face-up every face-up monster is treated as that Type (field spells, Insect Barrier and the type shield see it)"
       ],
@@ -3520,6 +3541,7 @@
     {
       "id": "monster.parasite-paracide",
       "kind": "Monster",
+      "subtype": "Effect",
       "mechanics": [
         "FLIP: goes face-up into the opponent's Deck and the Deck is shuffled; when its new owner draws it, it is Special Summoned on that player's field in face-up Defense and deals 1000 damage to them; while face-up, that side's face-up monsters are treated as Insect"
       ],
@@ -3538,6 +3560,7 @@
     {
       "id": "monster.drill-bug",
       "kind": "Monster",
+      "subtype": "Effect",
       "mechanics": [
         "After it inflicts battle damage, 1 Parasite Paracide moves from its controller's Deck to the top of the Deck after the Deck is shuffled"
       ],
@@ -3555,6 +3578,7 @@
     {
       "id": "spell.gravekeepers-servant",
       "kind": "Spell",
+      "subtype": "Continuous",
       "mechanics": [
         "Continuous: each attack by the opponent's monster first sends the top card of the attacker's Deck to the Graveyard (cost step before the declaration)"
       ],
@@ -3887,10 +3911,10 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Traps/EnchantedJavelin.cs",
-        "src/Joey.Core/DemoQueuedAttackResponse.cs"
+        "src/Joey.Cards/Api/CardBehavior.cs"
       ],
       "limitations": [
-        "Responds to the opponent's attack declaration through the queued attack response window; the attack then continues with current values. No chains or responses to the response. Card class in Joey.Cards (A10); no native comparison."
+        "Responds to the opponent's attack declaration through the generic attack response window (AttackResponseTrap); the attack then continues with current values. No chains or responses to the response. Card class in Joey.Cards (A10); no native comparison."
       ]
     },
     {
@@ -3906,10 +3930,10 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Traps/MaskOfWeakness.cs",
-        "src/Joey.Core/DemoQueuedAttackResponse.cs"
+        "src/Joey.Cards/Api/CardBehavior.cs"
       ],
       "limitations": [
-        "Responds to the opponent's attack declaration through the queued attack response window; the attack then continues with current values. No chains or responses to the response. Card class in Joey.Cards (A10); no native comparison."
+        "Responds to the opponent's attack declaration through the generic attack response window (AttackResponseTrap); the attack then continues with current values. No chains or responses to the response. Card class in Joey.Cards (A10); no native comparison."
       ]
     },
     {

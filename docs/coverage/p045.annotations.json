@@ -1147,7 +1147,7 @@
       "location": {
         "commit": "0a9b4434dd7d185b5c44c20680b11258f7f6e164",
         "locator": "DirectDamageRules.Resolve; Amount; PrepareTarget",
-        "path": "src/Joey.Core/Rules/DirectDamageRules.cs",
+        "path": "src/Joey.Core/DirectDamageRules.cs",
         "repository": "ffdiego/YugiRE",
         "sha256": "322793bbe1a09e268a2157b6dc3ab5bcb01f59e49442cdf323afba8e901df7d9"
       }
@@ -1162,8 +1162,8 @@
       ],
       "location": {
         "commit": "0a9b4434dd7d185b5c44c20680b11258f7f6e164",
-        "locator": "Duel.Play; ActivateSetSpell; CanActivateFromHand",
-        "path": "src/Joey.Core/Duel/Duel.cs",
+        "locator": "DemoDuel.Play; ActivateSetSpell; CanActivateFromHand",
+        "path": "src/Joey.Core/Demo.cs",
         "repository": "ffdiego/YugiRE",
         "sha256": "9c575d3b5c1d163ca2a1df14ce9c032fd93a0431b7fe0417cff4ca094c636874"
       }

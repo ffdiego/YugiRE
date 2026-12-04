@@ -17,7 +17,7 @@ def fixture():
     extracted = dict(fingerprints={k: v for k, v in pilot['fingerprints'].items() if k != 'exeSha256'},
                      packSha256='a'*64, cards=[dict(i, properties=0, classCode=0, attack=0, defense=0, level=0, pack=0) for i in identities])
     ledger = [evidence('callbacks', CALLBACK_PATH, 'StaticAnalysis', 'Pinned table'),
-              evidence('extraction', 'src/Joey.Core/Data/Archive.cs', 'SourceInspection', 'Pinned decoder'),
+              evidence('extraction', 'src/Joey.Core/Archive.cs', 'SourceInspection', 'Pinned decoder'),
               evidence('pack', 'docs/24-dat-graphics.md', 'StaticAnalysis', 'Pinned pack interpretation')]
     raw, aux = generate(extracted, json.loads(blob(CALLBACK_PATH)), SOURCE_COMMIT, ledger)
     return raw, aux, pilot
