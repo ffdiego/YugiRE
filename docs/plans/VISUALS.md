@@ -928,10 +928,15 @@ V31.17 (03/12). O App toca a reação de ativação ou revelação em qualquer b
 Limites:
 - A reaction10 (1001/13) só fala e espera; o busto não é desenhado.
 - O RNG de apresentação não é o nativo.
-- O modo de seis escolhas fica desligado.
+- O modo de seis escolhas foi ligado depois, com a regra nativa (`00A577FA`).
 - Pixels, sombra e mistura ainda não foram comparados com o original.
 
 Badge inalterada. [Tempo](../research/replay-timing-comparison.md#reações-do-joey-no-app-8ª-rodada).
+
+V31.18 (03/12). Reação ao baixar carta do Joey: `00403700` cria a reaction05 com a fala `0x41`, no máximo uma vez a cada
+8 turnos, e o voo da carta espera. O modo de seis escolhas de `00402BE0` vale no Battle Phase do oponente
+(`00A577FA`). O código 13 da reaction10 (máscara com fundo rolando, `004AD9C0`) continua sem porte até haver quadros
+nativos. [Tempo](../research/replay-timing-comparison.md#reação-do-joey-ao-baixar-carta-e-modo-de-seis-escolhas-9ª-rodada).
 
 
 ### V05.6 — composição dos glifos em RGB565 no cliente

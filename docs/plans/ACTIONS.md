@@ -1114,3 +1114,10 @@ Totais: jam (probe 93, 220 lacunas) −2932 → −2422; chainlink −1490 → �
 as escolhas do sorteio, porque o RNG de apresentação do App não é o nativo. Falta: modo de seis escolhas, reaction10
 (códigos 1001/13), IDs especiais, `0xE6` e comparação de pixels dos bustos. Ver
 [comparação de tempo](../research/replay-timing-comparison.md#reações-do-joey-no-app-8ª-rodada).
+
+Relato 03/12/2026 (Set do Joey e seis escolhas): o `0xCF` de −207 eram Sets do Joey com a reaction05 e a fala `0x41`
+(`00405CB0` → `00403C50` → `00403700`, no máximo uma vez a cada 8 turnos, `005EB558` começa em −8). O App toca essa
+reação antes do voo da carta. `00A577FA` = jogador do turno (bit 0) + fase (bits 1–3), e as seis escolhas valem para
+Armadilha do Joey no Battle Phase do oponente. Jam −2422 → −1511, chainlink −1214 → −806. A reaction10 segue sem
+busto (máscara do código 13). Ver
+[comparação de tempo](../research/replay-timing-comparison.md#reação-do-joey-ao-baixar-carta-e-modo-de-seis-escolhas-9ª-rodada).

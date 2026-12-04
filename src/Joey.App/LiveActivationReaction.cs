@@ -69,9 +69,26 @@ static partial class Game
             return;
         }
         int subtype = (int)((action.Card.Properties >> 17) & 7);
-        if (NativeReactionSelector.JoeySide(action.Card.Id, action.Card.ClassCode, subtype, sixWay: false,
+        // 00A577FA: bit 0 is the turn player (flipped by 004048C0 with the turn counter 00A577F8), bits 1..3 the
+        // phase (00404920; 3 = Battle Phase). Six picks when Joey answers in the other player's Battle Phase.
+        bool sixWay = action.Source.Side != duel.ActivePlayer && duel.Phase == DemoPhase.Battle;
+        if (NativeReactionSelector.JoeySide(action.Card.Id, action.Card.ClassCode, subtype, sixWay,
                 () => (uint)reactionRandom.Next()) is { } request)
             StartLiveReaction(request);
+    }
+
+    // 005EB558: the turn (00A577F8) of the last Set reaction; the PE starts it at -8.
+    static int lastSetReactionTurn = -8;
+
+    /// <summary>CF case 0 of a Set: 00403C50 -> 00403700. On the Joey side, reaction05 with voice 0x41 when the turn
+    /// is at least 8 after the last one (or before it); the card leaves the hand once the reaction ends.</summary>
+    static void BeginLiveSetReaction(DuelActionPresentation action)
+    {
+        if (!presentation.Style.PlayAnimations || action.Source.Side == ViewPlayer) return;
+        int turn = duel.Turn - 1;
+        if (turn >= lastSetReactionTurn && turn < lastSetReactionTurn + 8) return;
+        lastSetReactionTurn = turn;
+        StartLiveReaction(new(5, 0x10000041));
     }
 
     static void BeginPlayerActivationReaction()

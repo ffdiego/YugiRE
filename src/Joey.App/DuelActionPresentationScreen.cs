@@ -159,6 +159,7 @@ static partial class Game
                 {
                     handLayouts[side].RemoveAt(a.SourceIndex);
                     BeginFlight(a.Card, side, slot, from, spell, set, field);
+                    if (set && spell) BeginLiveSetReaction(a);
                     if (set) QueueSetEffect(side, slot, spell, field);
                     else QueueNormalSummonEffect(a.Card, side, slot);
                 }

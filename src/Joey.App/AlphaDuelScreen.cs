@@ -117,6 +117,7 @@ static partial class Game
         StopSpellActivation();
         StopLiveActivationReaction();
         liveReactionScene = 0;
+        lastSetReactionTurn = -8;
         ResetCardEffects();
         foreach (var layout in handLayouts) layout.Clear();
         ResetDuelPhases();
@@ -369,7 +370,8 @@ static partial class Game
             attackUpdates += Math.Min(NativeAttackFrame.Updates, attackClock.Advance(elapsed, presentation.Style));
             if (attackUpdates >= NativeAttackFrame.Updates) attackCue = null;
         }
-        if (flight is { } placement && travelClock.Advance(elapsed, presentation.Style) > 0)
+        // A Joey reaction in CF case 0 (Set) plays before the card leaves the hand.
+        if (flight is { } placement && liveReaction is null && travelClock.Advance(elapsed, presentation.Style) > 0)
         {
             // Native CE/CF: raw event 7, Internal 0F (card_move.wav),
             // immediately before the first travel Update, not on arrival.

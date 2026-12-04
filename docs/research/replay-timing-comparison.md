@@ -339,13 +339,43 @@ o original sorteou a reação só com voz (`Joey_18`, 39 atualizações, `0x91` 
 
 **Limites.**
 - O RNG de apresentação do App não é o `0055C140`, por isso a fala sorteada pode diferir.
-- O modo de seis escolhas (`A577FA`) fica desligado, por hipótese. O original escolheu a reaction10 (`Joey_21`,
-  221 atualizações) no registro 524. O App sorteou outra, e por isso essa lacuna ainda fica em −130.
+- O modo de seis escolhas foi ligado na 9.ª rodada (seção seguinte).
 - A reaction10 (códigos 1001/13) não é desenhada: a fala e a espera acontecem, o busto não.
 - Os IDs especiais dos dois seletores ainda não reagem, e a reação 0 de `0xE6` (`0x4D`, `004036D6`) ainda não tem
   contraparte.
 - Os pixels dos bustos ainda não foram comparados com o original.
-- `0xCF` com −207,5 (4 casos, sem reação na probe 93) não muda e fica aberto.
+- O `0xCF` com −207,5 foi resolvido na 9.ª rodada.
+
+## Reação do Joey ao baixar carta e modo de seis escolhas (9.ª rodada)
+
+**`0xCF` de −207.** No jam, 4 Sets do Joey seguram a fila por 237 atualizações em vez de 34: DNA Surgery (turno 0),
+Scapegoat (14), Magic Drain (26) e Michizure (40). Nenhum passa por `00402E00`, por isso a probe 93 não os registrou.
+
+O subestado 0 de `CF` (`00405CB0`) despacha conforme o caso:
+- Set: `00403C50 → 005DA3E4 = 00403700`.
+- Ativação: `00403BC0`.
+
+`00403700` só age no lado do Joey e cria o busto direto com `004166F0`: `bust_up/reaction05.txt` (`005EB578`), fala
+`0x10000041`. Isso acontece quando o turno `00A577F8` está fora de `[005EB558, 005EB558 + 8)`, e a função grava o
+turno em `005EB558`. O PE começa esse valor em −8.
+
+Os Sets do Joey nos turnos 6 e 18 caem dentro da janela e ficam em 34, como o modelo prevê. No App, `BeginLiveSetReaction`
+toca a reação, e o voo da carta espera a reação terminar. Os 4 casos foram de −207,5 para −3,5; jam −2422 → −1606. No chainlink, os 2 casos iguais foram para −3,5/−2,0.
+
+**Modo de seis escolhas.** `00A577FA` guarda duas coisas:
+- bit 0: o jogador do turno, invertido por `004048C0` junto com `00A577F8++`;
+- bits 1–3: a fase, gravada por `00404920` com o argumento do opcode `0x50+n` (3 = Battle Phase).
+
+Portanto, seis escolhas = Armadilha do Joey no Battle Phase do oponente. A reaction10 do jam (turno 25) veio logo depois
+de `0x53`/`0x56`/`0x33`.
+
+Com o modo de seis escolhas ligado:
+- A lacuna da reaction10 no jam foi de −130,5 para −35,5 (o App sorteou outra das seis).
+- Totais: jam −1511, chainlink −806 (antes −2422 e −1214).
+
+**Reaction10 continua sem busto.** O código 13 compõe uma máscara com um fundo que rola pelo progresso
+`contador·256 / max(256, voz·8)` (`004AD9C0`, superfície em `obj+B0`). Os grupos com flag (1001) desenham pela via
+`00417F40` + `[+0x4C]`. Portar sem quadros nativos para comparar seria inventar a composição.
 
 ## Limites do método (o que NÃO está provado)
 
