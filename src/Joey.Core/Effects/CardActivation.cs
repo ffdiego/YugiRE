@@ -16,6 +16,7 @@ public sealed record ReleaseChainLinkCommand(int Side, CardTarget Link, int Numb
 
 /// <summary>The given player skips the Draw Phase of their next turn.</summary>
 internal sealed record SkipNextDrawPhaseCommand(int Side) : DuelCommand(Side);
+internal sealed record SkipNextTurnCommand(int Side) : DuelCommand(Side);
 internal sealed record SkipNextStandbyPhaseCommand(int Side) : DuelCommand(Side);
 internal sealed record SkipBattlePhaseCommand(int Side) : DuelCommand(Side);
 internal sealed record EndBattlePhaseCommand(int Side) : DuelCommand(Side);
@@ -241,8 +242,8 @@ public sealed partial class Duel
     // A Set Quick-Play Spell only from the turn after it was Set.
     private bool CanActivateOwnSpell(CardTarget source, int slot) =>
         source.Side == ActivePlayer && Phase == DuelPhase.Main &&
-        (source.Zone == DuelZone.Hand && FirstFreeSpellZone() >= 0 ||
-         source.Zone == DuelZone.SpellTrap && slot is >= 0 and < 5 && SpellFaceDown[source.Side, slot] &&
+        (source.Zone == DuelZone.Hand && HandSpellZone() >= 0 ||
+         source.Zone == DuelZone.SpellTrap && slot is >= 0 and < 5 && SpellFaceDown[source.Side, slot] && SetSpellReady(source.Side, slot) &&
          !(Spells[source.Side, slot] is { IsQuickPlay: true } && spellSetTurn[source.Side, slot] >= Turn) ||
          source.Zone == DuelZone.SpellTrap && slot is >= 0 and < 5 && !SpellFaceDown[source.Side, slot] &&
          Spells[source.Side, slot] is { } faceUp && CardRegistry.For(faceUp.Id) is SpellCard { ActivatesAgainWhileFaceUp: true } &&
@@ -786,6 +787,8 @@ public sealed partial class Duel
                 return [new ShuffleHandCommand(shuffleHand.Side)];
             case SkipNextDrawPhase skip:
                 return [new SkipNextDrawPhaseCommand(skip.Side)];
+            case SkipNextTurn skipTurn:
+                return [new SkipNextTurnCommand(skipTurn.Side)];
             case LockSpellTrapsUntilNextDrawPhase lockSpellTraps:
                 return [new LockSpellTrapsCommand(lockSpellTraps.Side)];
             case LockSummonsThisTurn lockSummons:
@@ -1629,6 +1632,15 @@ public sealed partial class Duel
             return new(CommandOutcome.Skipped, "The card is no longer in the Graveyard.");
         // Due at the owner's next turn; FindDueStandbyRevival also requires the owner to be active.
         delayedRevivals.Add(new(++nextEffectDecisionId, command.Side, card, Turn + 1));
+        return new(CommandOutcome.Applied);
+    }
+
+    // Per side: its next turn is skipped (Gamble, native player flag 0x23).
+    private readonly bool[] skipNextTurn = new bool[2];
+
+    internal CommandResult SkipNextTurn(SkipNextTurnCommand command)
+    {
+        skipNextTurn[command.Side] = true;
         return new(CommandOutcome.Applied);
     }
 

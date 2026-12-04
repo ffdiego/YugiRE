@@ -28,6 +28,9 @@ public enum FieldRule
     /// <summary>Face-up monsters on the affected side (or the equipped monster) are treated as <see cref="FieldRuleEffect.MonsterType"/> (Parasite Paracide: Insect; Dragonic Attack: Dragon);
     /// with MonsterType 0 the type is the one the controller chose when the card was activated (DNA Surgery).</summary>
     TreatMonstersAsType,
+    /// <summary>Spell Cards must be Set first and cannot be activated until their controller's next turn
+    /// (Anti-Spell Fragrance).</summary>
+    SpellsMustBeSetFirst,
 }
 
 /// <summary>Which players a field rule applies to, seen from the card's controller. <see cref="EquippedMonster"/>

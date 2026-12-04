@@ -87,11 +87,11 @@ public sealed partial class Duel
             return false;
         if (source.Zone == DuelZone.Hand)
         {
-            if (FirstFreeSpellZone() < 0) return false;
+            if (HandSpellZone() < 0) return false;
         }
         else if (source.Zone == DuelZone.SpellTrap)
         {
-            if (!SpellFaceDown[source.Side, index] ||
+            if (!SpellFaceDown[source.Side, index] || !SetSpellReady(source.Side, index) ||
                 equipment.Any(e => e.Owner == source.Side && e.SourceZone == index)) return false;
         }
         else return false;
@@ -641,6 +641,8 @@ public sealed partial class Duel
                     return duel.ScheduleStandbyRevival(standbyRevival);
                 case SkipNextDrawPhaseCommand skipDraw:
                     return duel.SkipNextDrawPhase(skipDraw);
+                case SkipNextTurnCommand skipTurn:
+                    return duel.SkipNextTurn(skipTurn);
                 case PutInDeckCommand putInDeck:
                     return duel.PutInDeck(putInDeck);
                 case LockSpellTrapsCommand lockSpellTraps:

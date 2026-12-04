@@ -497,8 +497,8 @@ public sealed partial class Duel
           (FieldSpellRules.Supports(Hand[index].Id) ? FieldSpells[ActivePlayer] is null : FirstFreeSpellZone() >= 0));
     public bool CanActivateFromHand(int index) => !ActionsBlocked && Phase == DuelPhase.Main && !SpellTrapsLocked &&
         index >= 0 && index < Hand.Count &&
-        (FieldSpellRules.Supports(Hand[index].Id) ||
-        (FirstFreeSpellZone() >= 0 && ((Hand[index].ClassCode == 22 && EquipmentRules.Supports(Hand[index].Id)) ||
+        (FieldSpellRules.Supports(Hand[index].Id) && !HandSpellsMustBeSet ||
+        (HandSpellZone() >= 0 && ((Hand[index].ClassCode == 22 && EquipmentRules.Supports(Hand[index].Id)) ||
             (FusionRules.Supports(Hand[index]) && HasFusionCombination()) ||
             Hand[index].Id == 0x593 || LifePointSpellRules.Supports(Hand[index].Id) ||
             (DrawSpellRules.Effect(Hand[index]) is { } draw && DeckCount(ActivePlayer) >= draw.Cards) ||
@@ -840,7 +840,7 @@ public sealed partial class Duel
     public NativeAiResult<bool> EquipmentEligibility(int index, int targetPlayer, int targetZone)
     {
         if (ActionsBlocked || Phase != DuelPhase.Main || index < 0 || index >= Hand.Count ||
-            targetPlayer is < 0 or > 1 || targetZone is < 0 or >= 5 || FirstFreeSpellZone() < 0 ||
+            targetPlayer is < 0 or > 1 || targetZone is < 0 or >= 5 || HandSpellZone() < 0 ||
             Hand[index].ClassCode != 22 || Monsters[targetPlayer,targetZone] is not { IsMonster: true })
             return NativeAiResult<bool>.Supported(false);
         return EquipmentRules.Eligibility(Hand[index].Id, DuelEquipmentTarget(targetPlayer, targetZone));
@@ -1045,7 +1045,15 @@ public sealed partial class Duel
         ExpireDrawPhaseSkipOnTurnExit();
         ExpireStandbyPhaseSkipOnTurnExit();
         ExpireTurnModifiers();
-        Turn++; Phase = DuelPhase.Main; summoned = drawn = false;
+        Turn++;
+        // A skipped turn passes at once: the player who ended the turn takes the next one too.
+        if (skipNextTurn[ActivePlayer])
+        {
+            skipNextTurn[ActivePlayer] = false;
+            ExpireTurnModifiers();
+            Turn++;
+        }
+        Phase = DuelPhase.Main; summoned = drawn = false;
         battlePhaseEndedThisTurn = false;
         firstBattleAttacker = null;
         Array.Clear(attackDeclarations); Array.Clear(changedPosition);

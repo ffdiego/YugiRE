@@ -23,9 +23,9 @@ public sealed partial class Duel
             Life[source.Side] <= effect.LifeCost) return false;
         if (source.Zone == DuelZone.Hand)
         {
-            if (FirstFreeSpellZone() < 0) return false;
+            if (HandSpellZone() < 0) return false;
         }
-        else if (source.Zone != DuelZone.SpellTrap || !SpellFaceDown[source.Side,index] ||
+        else if (source.Zone != DuelZone.SpellTrap || !SpellFaceDown[source.Side,index] || !SetSpellReady(source.Side,index) ||
                  equipment.Any(e => e.Owner == source.Side && e.SourceZone == index)) return false;
 
         int affected = effect.Kind == HandManipulationKind.DrawThenDiscard ? source.Side : 1-source.Side;

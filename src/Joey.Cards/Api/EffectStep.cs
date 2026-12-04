@@ -189,6 +189,9 @@ public sealed record DestroyInHandAndDeck(int Side, Func<CardInfo, bool> Filter)
 /// <summary>A player skips the Draw Phase of their next turn.</summary>
 public sealed record SkipNextDrawPhase(int Side) : EffectStep;
 
+/// <summary>A player skips their next turn: the opponent takes the following turn too (Gamble).</summary>
+public sealed record SkipNextTurn(int Side) : EffectStep;
+
 /// <summary>Special Summon token monsters (a DAT token card) to <paramref name="Side"/>'s free Monster
 /// Zones, one command each: <paramref name="Count"/> of them, or one per free zone when null.</summary>
 public sealed record SummonTokens(int Side, ushort Token, int? Count = null, bool Defense = true) : EffectStep;

@@ -32,11 +32,11 @@ public sealed partial class Duel
             return false;
         if (source.Zone == DuelZone.Hand)
         {
-            if (FirstFreeSpellZone() < 0) return false;
+            if (HandSpellZone() < 0) return false;
         }
         else if (source.Zone == DuelZone.SpellTrap)
         {
-            if (!SpellFaceDown[source.Side, sourceIndex] ||
+            if (!SpellFaceDown[source.Side, sourceIndex] || !SetSpellReady(source.Side, sourceIndex) ||
                 equipment.Any(e => e.Owner == source.Side && e.SourceZone == sourceIndex)) return false;
         }
         else return false;

@@ -10,8 +10,8 @@ public sealed partial class Duel
         if (LegacyActionsBlocked || PendingEndDiscards != 0 || ActivePlayer != source.Side ||
             Phase != DuelPhase.Main || !TryResolveCardTarget(source,out int slot,out var spell) ||
             spell.ClassCode != 22 || spell.Id != FinalDestiny) return false;
-        return source.Zone == DuelZone.Hand ? FirstFreeSpellZone() >= 0 :
-            source.Zone == DuelZone.SpellTrap && SpellFaceDown[source.Side,slot] &&
+        return source.Zone == DuelZone.Hand ? HandSpellZone() >= 0 :
+            source.Zone == DuelZone.SpellTrap && SpellFaceDown[source.Side,slot] && SetSpellReady(source.Side,slot) &&
             !equipment.Any(e => e.Owner == source.Side && e.SourceZone == slot);
     }
 

@@ -59,8 +59,8 @@ public sealed partial class Duel
         if (spell.Side != ActivePlayer || spell.Zone is not (DuelZone.Hand or DuelZone.SpellTrap) ||
             !TryResolveCardTarget(spell, out int index, out var card) ||
             !RitualSearchRules.TryGetBinding(card, out binding)) return false;
-        return spell.Zone == DuelZone.Hand ? FirstFreeSpellZone() >= 0 :
-            SpellFaceDown[spell.Side, index] && !equipment.Any(e => e.Owner == spell.Side && e.SourceZone == index);
+        return spell.Zone == DuelZone.Hand ? HandSpellZone() >= 0 :
+            SpellFaceDown[spell.Side, index] && SetSpellReady(spell.Side, index) && !equipment.Any(e => e.Owner == spell.Side && e.SourceZone == index);
     }
 
     internal PrepareRitualSummonCommand? SuggestQueuedRitualSummon()

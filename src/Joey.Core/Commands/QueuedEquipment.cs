@@ -64,7 +64,7 @@ public sealed partial class Duel
             source.Zone is not (DuelZone.Hand or DuelZone.SpellTrap) ||
             !TryResolveCardTarget(source,out int index,out var card) ||
             !IsQueuedEquipCard(card) || card.IsMonster && source.Zone != DuelZone.Hand) return false;
-        slot = source.Zone == DuelZone.Hand ? FirstFreeSpellZone() : index;
+        slot = source.Zone == DuelZone.Hand ? HandSpellZone() : index;
         return slot >= 0;
     }
 
@@ -85,7 +85,7 @@ public sealed partial class Duel
         // No duplicate source link, no overwriting unrelated cards.
         if (equipment.Any(e => e.Owner == source.Side && e.SourceZone == slot)) return false;
         if (source.Zone == DuelZone.Hand) return Spells[source.Side, slot] is null;
-        return sourceIndex == slot && SpellFaceDown[source.Side, slot];
+        return sourceIndex == slot && SpellFaceDown[source.Side, slot] && SetSpellReady(source.Side, slot);
     }
 
     private void CommitEquipmentActivation(int owner, int slot, int? handIndex,

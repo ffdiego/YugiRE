@@ -34,8 +34,8 @@ public sealed partial class Duel
         if (card.Id == TargetedMonsterSpellRules.ThousandKnives &&
             !Enumerable.Range(0,5).Any(z => Monsters[source.Side,z] is Card monster &&
                 !MonsterFaceDown[source.Side,z] && TargetedMonsterSpellRules.IsDarkMagician(monster))) return false;
-        if (source.Zone == DuelZone.Hand) return FirstFreeSpellZone() >= 0;
-        return source.Zone == DuelZone.SpellTrap && SpellFaceDown[source.Side, slot] &&
+        if (source.Zone == DuelZone.Hand) return HandSpellZone() >= 0;
+        return source.Zone == DuelZone.SpellTrap && SpellFaceDown[source.Side, slot] && SetSpellReady(source.Side, slot) &&
             !equipment.Any(e => e.Owner == source.Side && e.SourceZone == slot) &&
             (card.Id != TargetedMonsterSpellRules.OfferingsToTheDoomed || spellSetTurn[source.Side,slot] < Turn);
     }

@@ -71,3 +71,12 @@ public sealed class TheEmperorsHoliday : TrapCard
         ctx.Board.SpellTrapsOf(ctx.Opponent).Any(card => !card.FaceDown && EquipmentEffects.For(card.Card.Id) is not null) &&
         !ctx.Board.SpellTrapsOf(ctx.Owner).Any(card => !card.FaceDown && EquipmentEffects.For(card.Card.Id) is not null);
 }
+
+// "As long as this card remains face-up on the field, both players must first Set Spell Cards when they use them and
+// cannot activate them until their next turn." Native callback 00583F30 is empty: the rule is checked by the hand
+// activation gate 0057E650 and by 005686E0, which leaves out the "usable this turn" flag of a Spell Set meanwhile.
+[CardId(1180)]
+public sealed class AntiSpellFragrance : TrapCard
+{
+    public override IReadOnlyList<FieldRuleEffect> FieldRules { get; } = [new(FieldRule.SpellsMustBeSetFirst)];
+}

@@ -48,9 +48,9 @@ public sealed partial class Duel
             !TryResolveCardTarget(source, out index, out spell) || spell.ClassCode != 22 ||
             !SpellTrapTargetRules.SupportsQueued(spell.Id))
             return false;
-        if (source.Zone == DuelZone.Hand) return FirstFreeSpellZone() >= 0;
+        if (source.Zone == DuelZone.Hand) return HandSpellZone() >= 0;
         int slot = index;
-        return source.Zone == DuelZone.SpellTrap && SpellFaceDown[source.Side, slot] &&
+        return source.Zone == DuelZone.SpellTrap && SpellFaceDown[source.Side, slot] && SetSpellReady(source.Side, slot) &&
             !equipment.Any(e => e.Owner == source.Side && e.SourceZone == slot);
     }
 

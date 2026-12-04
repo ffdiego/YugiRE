@@ -54,6 +54,18 @@ public sealed partial class Duel
 
     internal bool SpellEffectsNegated(int side) => FieldRuleActive(FieldRule.NegateSpellEffects, side);
 
+    /// <summary>Spell Cards must be Set before they are activated (Anti-Spell Fragrance, native 0057E650): none can be
+    /// activated from the active player's hand.</summary>
+    internal bool HandSpellsMustBeSet => FieldRuleActive(FieldRule.SpellsMustBeSetFirst, ActivePlayer);
+
+    /// <summary>The Spell/Trap Zone a Spell activated from the hand would use, or -1 (full, or Spells must be Set).</summary>
+    public int HandSpellZone() => HandSpellsMustBeSet ? -1 : FirstFreeSpellZone();
+
+    /// <summary>A Set Spell can be activated now: under Anti-Spell Fragrance only from the turn after it was Set
+    /// (native 005686E0 leaves out the "usable this turn" flag of a Spell Set while it is face-up).</summary>
+    internal bool SetSpellReady(int side, int slot) =>
+        !FieldRuleActive(FieldRule.SpellsMustBeSetFirst, side) || spellSetTurn[side, slot] < Turn;
+
     /// <summary>The effects of this face-up Spell/Trap, controlled by <paramref name="side"/>, are negated
     /// (Jinzo for Traps, Imperial Order for Spells, The Emperor's Holiday for Equip Cards).</summary>
     internal bool CardEffectsNegated(Card card, int side) => card.ClassCode switch

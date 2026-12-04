@@ -25,11 +25,11 @@ public sealed partial class Duel
             card.ClassCode == 21 && !CanActivateOwnMainTrap(source, index)) return false;
         if (source.Zone == DuelZone.Hand)
         {
-            if (FirstFreeSpellZone() < 0) return false;
+            if (HandSpellZone() < 0) return false;
         }
         else if (source.Zone == DuelZone.SpellTrap)
         {
-            if (!SpellFaceDown[source.Side, index] ||
+            if (!SpellFaceDown[source.Side, index] || !SetSpellReady(source.Side, index) ||
                 equipment.Any(e => e.Owner == source.Side && e.SourceZone == index)) return false;
         }
         else return false;

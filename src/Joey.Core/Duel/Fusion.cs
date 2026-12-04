@@ -34,7 +34,7 @@ public sealed partial class Duel
         Phase == DuelPhase.Main && zone is DuelZone.Hand or DuelZone.SpellTrap &&
         TryCaptureCardTarget(ActivePlayer, zone, index, out var target) &&
         TryResolveCardTarget(target, out _, out var card) && FusionRules.Supports(card) &&
-        (zone == DuelZone.Hand ? FirstFreeSpellZone() >= 0 : SpellFaceDown[ActivePlayer, index]) &&
+        (zone == DuelZone.Hand ? HandSpellZone() >= 0 : SpellFaceDown[ActivePlayer, index] && SetSpellReady(ActivePlayer, index)) &&
         HasFusionCombination();
 
     public bool TryBeginQueuedFusionSelection(DuelZone zone, int index, out string message)
@@ -135,7 +135,7 @@ public sealed partial class Duel
             ? IsActiveFusionGate(fieldOwner) && ReferenceEquals(FieldSpells[fieldOwner], pending.Spell)
             : pending.FromSet
                 ? SpellFaceDown[owner, source] && ReferenceEquals(Spells[owner, source], pending.Spell)
-                : source < Hand.Count && ReferenceEquals(Hand[source], pending.Spell) && FirstFreeSpellZone() >= 0;
+                : source < Hand.Count && ReferenceEquals(Hand[source], pending.Spell) && HandSpellZone() >= 0;
         if (!sourceAvailable)
         {
             message = "The activating Spell is no longer available.";

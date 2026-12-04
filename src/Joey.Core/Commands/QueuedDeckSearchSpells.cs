@@ -40,11 +40,11 @@ public sealed partial class Duel
             DeckSearchSpellRules.Filter(card.Id) is not { } required) return false;
         if (source.Zone == DuelZone.Hand)
         {
-            if (FirstFreeSpellZone() < 0) return false;
+            if (HandSpellZone() < 0) return false;
         }
         else if (source.Zone == DuelZone.SpellTrap)
         {
-            if (!SpellFaceDown[source.Side, slot] ||
+            if (!SpellFaceDown[source.Side, slot] || !SetSpellReady(source.Side, slot) ||
                 equipment.Any(e => e.Owner == source.Side && e.SourceZone == slot)) return false;
         }
         else return false;

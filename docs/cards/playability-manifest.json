@@ -6292,6 +6292,46 @@
       "limitations": [
         "Native 005877E0 / 00580100 for the second effect. Tributes from the hand are not offered yet (the Tribute choice only picks field monsters). Console-validated in the Lab on 2026-12-04."
       ]
+    },
+    {
+      "id": "trap.anti-spell-fragrance",
+      "kind": "Trap",
+      "subtype": "Continuous",
+      "mechanics": [
+        "While face-up, both players must Set a Spell before activating it and cannot activate it until their next turn (FieldRule.SpellsMustBeSetFirst; hand activations are refused, a Spell Set this turn waits)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1180
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/FieldRuleCards.cs",
+        "src/Joey.Core/Duel/ActiveFieldRules.cs",
+        "src/Joey.Core/Duel/Refusals.cs"
+      ],
+      "limitations": [
+        "Native callback 00583F30 is empty; the rule is read at the hand gate 0057E650 and the Set-turn flag 005686E0. Console-validated in the Lab on 2026-12-04."
+      ]
+    },
+    {
+      "id": "trap.gamble",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "Only when the opponent has 6 or more cards in hand and the controller 2 or fewer: call a coin toss; a right call draws until 5 cards in hand, a wrong call skips the controller's next turn (SkipNextTurn step)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1303
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/Gamble.cs",
+        "src/Joey.Core/Duel/Duel.cs",
+        "src/Joey.Core/Duel/DuelActionQueue.cs"
+      ],
+      "limitations": [
+        "Native availability 00582370, primary 0058ED20. A skipped turn ends its modifiers and goes straight to the opponent's next turn. Console-validated in the Lab on 2026-12-04."
+      ]
     }
   ]
 }

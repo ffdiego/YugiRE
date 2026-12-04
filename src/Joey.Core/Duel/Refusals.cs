@@ -54,8 +54,10 @@ public sealed partial class Duel
         if (SpellTrapsLocked || card.ClassCode == 21 && TrapsCannotBeActivated(side))
             return RefusalReason.ActivationBlockedByEffect;
         if (zone == DuelZone.SpellTrap && slot is >= 0 and < 5 && SpellFaceDown[side, slot] &&
-            (card.ClassCode == 21 || card.IsQuickPlay) && spellSetTurn[side, slot] >= Turn)
+            (card.ClassCode == 21 || card.IsQuickPlay || !SetSpellReady(side, slot)) && spellSetTurn[side, slot] >= Turn)
             return RefusalReason.SetThisTurn;
+        if (zone == DuelZone.Hand && card.ClassCode == 22 && HandSpellsMustBeSet)
+            return RefusalReason.ActivationBlockedByEffect;
         if (Phase == DuelPhase.Battle && card.ClassCode == 22 && !card.IsQuickPlay)
             return RefusalReason.NormalSpellInBattlePhase;
         if (zone == DuelZone.Hand && !FieldSpellRules.Supports(card.Id) && FirstFreeSpellZone() < 0)

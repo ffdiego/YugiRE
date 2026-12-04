@@ -137,7 +137,8 @@ public sealed partial class Duel
         if (LegacyActionsBlocked || PendingEndDiscards!=0 || source.Side!=ActivePlayer ||
             Phase!=DuelPhase.Main || source.Zone is not (DuelZone.Hand or DuelZone.FieldSpell) ||
             !TryResolveCardTarget(source,out _,out var card) || !FieldSpellRules.Supports(card.Id) ||
-            source.Zone==DuelZone.FieldSpell && !FieldSpellFaceDown[source.Side]) return false;
+            source.Zone==DuelZone.FieldSpell && !FieldSpellFaceDown[source.Side] ||
+            source.Zone==DuelZone.Hand && HandSpellsMustBeSet) return false;
         var targets=new List<CardTarget>();
         // Same one-active-field rule and side order as the legacy sandbox.
         // Hand activation also replaces an own Set field; opponent Set stays.
@@ -172,10 +173,10 @@ public sealed partial class Duel
             Phase!=DuelPhase.Main || source.Zone is not (DuelZone.Hand or DuelZone.SpellTrap) ||
             !TryResolveCardTarget(source,out int index,out var card) || !SupportsQueuedContinuousSpell(card) ||
             card.ClassCode == 21 && !CanActivateOwnMainTrap(source, index)) return false;
-        slot=source.Zone==DuelZone.Hand?FirstFreeSpellZone():index;
+        slot=source.Zone==DuelZone.Hand?(card.ClassCode==22?HandSpellZone():FirstFreeSpellZone()):index;
         // An out parameter cannot be captured by a lambda (CS1628).
         int destination = slot;
-        return destination>=0 && (source.Zone==DuelZone.Hand || SpellFaceDown[source.Side,destination]) &&
+        return destination>=0 && (source.Zone==DuelZone.Hand || SpellFaceDown[source.Side,destination] && (card.ClassCode!=22 || SetSpellReady(source.Side,destination))) &&
             !equipment.Any(e=>e.Owner==source.Side&&e.SourceZone==destination);
     }
 

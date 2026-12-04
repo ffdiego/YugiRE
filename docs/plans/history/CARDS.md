@@ -313,6 +313,16 @@ controlador (o nativo 005B8210 só zera dano de batalha) e é destruída quando 
 Umi vai ao Cemitério. Done, validados no console do Lab; testes C#,
 `scripts/duel_smoke.sh` 60/60 e replays sem mudança.
 
+### C02.31 — Anti-Spell Fragrance e Gamble (04/12/2026)
+
+Nova regra de campo `FieldRule.SpellsMustBeSetFirst`: com Anti-Spell Fragrance
+(1180) virada para cima, Magias não são ativadas da mão (`HandSpellZone`) e uma
+Magia Setada só ativa a partir do turno seguinte (`SetSpellReady`), em todas as
+portas de ativação. Novo passo `SkipNextTurn`: Gamble (1303) exige mão do
+oponente ≥ 6 e a própria ≤ 2; acerto na moeda compra até 5, erro pula o próximo
+turno do controlador (nativo 00582370 / 0058ED20). Done, validados no console
+do Lab; testes C#, `scripts/duel_smoke.sh` 60/60 e replays sem mudança.
+
 ## C03 — Monstros de efeito restantes (193 Effect)
 
 <a id="c03"></a>

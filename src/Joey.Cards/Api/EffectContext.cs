@@ -169,6 +169,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public int AdditionalCopiesInGraveyard() =>
         Math.Max(0, Board.GraveyardOf(Owner).Count(card => card.Id == Self.Id) - (SelfInGraveyard ? 1 : 0));
     public EffectStep SkipNextDrawPhase(int side) => new SkipNextDrawPhase(side);
+    public EffectStep SkipNextTurn(int side) => new SkipNextTurn(side);
     public EffectStep SummonTokens(ushort token, int? count = null, bool defense = true) =>
         new SummonTokens(Owner, token, count, defense);
     public EffectStep LockSummonsThisTurn() => new LockSummonsThisTurn(Owner);

@@ -43,7 +43,7 @@ public sealed partial class Duel
 
         if (source.Zone == DuelZone.Hand)
         {
-            if (source.Side != ActivePlayer || card.ClassCode != 22 || FirstFreeSpellZone() < 0)
+            if (source.Side != ActivePlayer || card.ClassCode != 22 || HandSpellZone() < 0)
                 return false;
         }
         else if (!SpellFaceDown[source.Side, index] || spellSetTurn[source.Side, index] >= Turn ||
