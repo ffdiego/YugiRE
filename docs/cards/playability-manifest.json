@@ -6409,7 +6409,8 @@
         "RE/docs/evidence/batch-dcj.txt"
       ],
       "limitations": [
-        "Native 005849D0 and position check 0056B5A0 (Jar counted by 005699C0(0x148), message 0x12). The later re-switch runs as a trigger link (ShowCardEffect first); the original's presentation of it is not observed. Effects may still change a Dragon's position (only manual changes are refused, as 0056B5A0 is the manual check). Lab script on 2026-12-05; no native comparison."
+        "Native 005849D0 and position check 0056B5A0 (Jar counted by 005699C0(0x148), message 0x12). The later re-switch runs as a trigger link (ShowCardEffect first); the original's presentation of it is not observed. Effects may still change a Dragon's position (only manual changes are refused, as 0056B5A0 is the manual check). Lab script on 2026-12-05; no native comparison.",
+        "The re-switch listens to summons, changes to Attack and control changes: a Dragon turned face-up in Attack Position by an effect, or a monster that becomes a Dragon (DNA Surgery) while the Jar is up, waits for the next such event. Its order against summon-response Traps (Trap Hole needs Attack Position) is not observed natively."
       ]
     },
     {
@@ -6447,7 +6448,8 @@
         "RE/docs/evidence/batch-dcj.txt"
       ],
       "limitations": [
-        "Native 005870C0 / availability 0057FFD0 / preparation 0057CC80. The availability also rejects monster flag 0x200 (meaning unknown); the C# version asks that the card was flipped (FieldMonster.WasFlipped), from the text. The offer uses the generic yes/no box. Lab script on 2026-12-05; no native comparison."
+        "Native 005870C0 / availability 0057FFD0 / preparation 0057CC80. The availability also rejects monster flag 0x200 (meaning unknown); the C# version asks that the card was flipped (FieldMonster.WasFlipped), from the text. The offer uses the generic yes/no box. Lab script on 2026-12-05; no native comparison.",
+        "The FLIP itself shows nothing in C#; the original emits record 0x94 (a visible notice), not ported."
       ]
     }
   ]
