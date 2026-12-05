@@ -19,7 +19,7 @@ scratch=$(mktemp -d "$repository/scratch/core-boundary.XXXXXX")
 if ! XDG_CONFIG_HOME="$scratch/config" \
     GHIDRA_HEADLESS_JAVA_OPTIONS="-Dapplication.settingsdir=$scratch/settings -Dapplication.cachedir=$scratch/cache" \
     "$ghidra_dir/support/analyzeHeadless" "$repository/ghidra-projects" Joey \
-    -process joey_pc.exe -noanalysis -readOnly -scriptPath "$repository/scripts" \
+    -process joey_pc.exe -noanalysis -readOnly -scriptPath "$repository/RE/scripts" \
     -postScript CoreBoundaryReach.java "$scratch/report.txt" "$@" \
     -log "$scratch/headless.log" > "$scratch/console.log" 2>&1; then
     cat "$scratch/console.log" >&2
