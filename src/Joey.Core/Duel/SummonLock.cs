@@ -86,6 +86,17 @@ public sealed partial class Duel
         return new(CommandOutcome.Applied);
     }
 
+    // Reverse Trap: the turn in which every ATK/DEF change applies reversed (native flag 0x100000).
+    private int statChangesReversedTurn = -1;
+
+    private bool StatChangesReversed => statChangesReversedTurn == Turn;
+
+    private CommandResult ReverseStatChanges()
+    {
+        statChangesReversedTurn = Turn;
+        return new(CommandOutcome.Applied);
+    }
+
     // Makiu: the rest of the turn plays as Main Phase 2 (the Battle Phase is no longer reachable).
     private CommandResult SkipBattlePhase(SkipBattlePhaseCommand command)
     {

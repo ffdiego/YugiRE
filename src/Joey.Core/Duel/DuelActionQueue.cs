@@ -656,6 +656,8 @@ public sealed partial class Duel
                     return duel.PreventBattleDamage(noDamage);
                 case SkipBattlePhaseCommand skipBattle:
                     return duel.SkipBattlePhase(skipBattle);
+                case ReverseStatChangesCommand:
+                    return duel.ReverseStatChanges();
                 case EndBattlePhaseCommand endBattle:
                     return duel.EndBattlePhase(endBattle, followups);
                 case LockPositionsCommand lockPositions:

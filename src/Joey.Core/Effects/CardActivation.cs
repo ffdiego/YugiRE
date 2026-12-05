@@ -19,6 +19,7 @@ internal sealed record SkipNextDrawPhaseCommand(int Side) : DuelCommand(Side);
 internal sealed record SkipNextTurnCommand(int Side) : DuelCommand(Side);
 internal sealed record SkipNextStandbyPhaseCommand(int Side) : DuelCommand(Side);
 internal sealed record SkipBattlePhaseCommand(int Side) : DuelCommand(Side);
+internal sealed record ReverseStatChangesCommand(int Side) : DuelCommand(Side);
 internal sealed record EndBattlePhaseCommand(int Side) : DuelCommand(Side);
 internal sealed record LockPositionsCommand(int Side) : DuelCommand(Side);
 internal sealed record PreventBattleDamageCommand(int Side) : DuelCommand(Side);
@@ -799,6 +800,8 @@ public sealed partial class Duel
                 return [new SkipNextStandbyPhaseCommand(skipStandby.Side)];
             case SkipBattlePhase skipBattle:
                 return [new SkipBattlePhaseCommand(skipBattle.Side)];
+            case ReverseStatChangesThisTurn reverse:
+                return [new ReverseStatChangesCommand(reverse.Side)];
             case EndBattlePhase endBattle:
                 return [new EndBattlePhaseCommand(endBattle.Side)];
             case LockPositionsThroughNextTurn lockPositions:

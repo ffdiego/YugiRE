@@ -829,6 +829,8 @@ public sealed partial class Duel
         var modified = StatDelta(monster);
         sum = new(sum.Attack + modified.Attack + battleBonus.Attack,
             sum.Defense + modified.Defense + battleBonus.Defense);
+        // Reverse Trap (0056DD30, flag 0x100000): the summed changes are subtracted from the base instead.
+        if (StatChangesReversed) sum = new(-sum.Attack, -sum.Defense);
         // Accumulate all contributions and clamp once. Other native stages are absent.
         return NativeAiAttributes.ApplyResolvedTail(stats, sum, 0, AttackHalvings(monster));
     }

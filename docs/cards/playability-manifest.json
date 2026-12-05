@@ -6492,6 +6492,26 @@
       "limitations": [
         "Native Flip Summon procedure 005AC990 stage 2 (Fan counted by 005699C0(0x2AE), notice 0x1E, destruction 00577840; primary 00583F30 is empty). Only Flip Summons are covered (a monster flipped by an effect or by an attack is not a Flip Summon). Lab script on 2026-12-05; no native comparison."
       ]
+    },
+    {
+      "id": "trap.reverse-trap",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "For the rest of the turn every ATK/DEF change (equipment, field, continuous bonuses, modifiers) is subtracted from the base values instead of added (ReverseStatChangesThisTurn); clamped at 0, before halvings"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        688
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/ReverseTrap.cs",
+        "src/Joey.Core/Duel/Duel.cs",
+        "RE/docs/evidence/c06-reverse-trap.txt"
+      ],
+      "limitations": [
+        "Native 00586B10 sets flag 0x100000 read by 0056DD30. Changes stored as modifiers that set a value (ATK becomes 0: Fairy Box, Kazejin) are deltas in C# and reverse as well; how the original stores them is not checked. Lab script on 2026-12-05; no native comparison."
+      ]
     }
   ]
 }

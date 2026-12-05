@@ -1,0 +1,61 @@
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+TRANSIENT FUNCTION 00586b10
+FUNCTION FUN_00586b10 @00586b10
+
+uint FUN_00586b10(uint param_1)
+
+{
+  if ((*(byte *)(param_1 + 4) & 4) == 0) {
+    param_1 = FUN_005798f0(0x14,1);
+  }
+  return param_1 & 0xffff0000;
+}
+
+
+
+
+EXCERPT 0056DD30 (knowledge SQLite decompilation, stat calculation tail)
+      0xfff);
+            *(uint *)(param_3 + 4) = uVar18 & 0xffff;
+            local_20 = 0;
+            local_30 = 0;
+          }
+        }
+      }
+      local_1c = (ushort *)((int)local_1c + 1);
+      uVar18 = (uint)*(ushort *)((int)&DAT_00a55d7e + local_14);
+    } while ((int)local_1c < (int)uVar18);
+    puVar15 = local_24;
+  }
+  uVar18 = FUN_0056daa0(param_1,param_2,0x3c7);
+  uVar18 = uVar18 & 0x80000001;
+  bVar19 = uVar18 == 0;
+  if ((int)uVar18 < 0) {
+    bVar19 = (uVar18 - 1 | 0xfffffffe) == 0xffffffff;
+  }
+  if (!bVar19) {
+    uVar11 = *(undefined4 *)(param_3 + 2);
+    *(undefined4 *)(param_3 + 2) = *(undefined4 *)(param_3 + 4);
+    *(undefined4 *)(param_3 + 4) = uVar11;
+  }
+  if ((DAT_00a577ec & 0x100000) == 0) {
+    *(int *)(param_3 + 2) = *(int *)(param_3 + 2) + (int)puVar15 + local_30 + local_2c;
+    iVar14 = *(int *)(param_3 + 4) + local_28 + local_20 + local_18;
+  }
+  else {
+    *(int *)(param_3 + 2) = *(int *)(param_3 + 2) - ((int)puVar15 + local_30 + local_2c);
+    iVar14 = *(int *)(param_3 + 4) - (local_28 + local_20 + local_18);
+  }
+  *(int *)(param_3 + 4) = iVar14;
+  if (*(int *)(param_3 + 2) < 0) {
+    param_3[2] = 0;
+    param_3[3] = 0;
+  }
+  if (*(int *)(param_3 + 4) < 0) {
+    param_3[4] = 0;
+    param_3[5] = 0;
+  }
+  iVar14 = FUN_0056d740(param_1,param_2,1099);
+  if (-1 < iVar14 + -1) {
+    do {
+      uVar11 = FUN_005be050(*(undefined4 *)(param_3 + 2));

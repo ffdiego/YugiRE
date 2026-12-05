@@ -205,6 +205,9 @@ public sealed record SkipNextStandbyPhase(int Side) : EffectStep;
 /// <summary><paramref name="Side"/> skips the Battle Phase of the current turn (Makiu): when it is that
 /// side's Main Phase 1, the Battle Phase can no longer be entered.</summary>
 public sealed record SkipBattlePhase(int Side) : EffectStep;
+/// <summary>For the rest of the turn every ATK/DEF increase and decrease applies reversed (Reverse Trap, native flag 0x100000
+/// read by the stat calculation 0056DD30).</summary>
+public sealed record ReverseStatChangesThisTurn(int Side) : EffectStep;
 /// <summary>The current Battle Phase ends now (The Unhappy Maiden, native opcode 0x37); nothing happens outside it.</summary>
 public sealed record EndBattlePhase(int Side) : EffectStep;
 /// <summary><paramref name="Side"/> cannot change its monsters' battle positions through its next turn

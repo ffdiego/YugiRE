@@ -1108,6 +1108,12 @@ Novo gancho `CardBehavior.DestroysFlipSummoned`, consultado em `ResolvePosition`
 
 Validação: console no Lab (Hane-Hane e Jigen Bakudan virados sob o Fan vão ao cemitério; o monstro do oponente fica). Build, 51445 checks, startup do App, `RE/scripts/duel_smoke.sh 1 60` (60/60, 949 ataques), 8 replays inalterados, testes Python. Cobertura 699/771.
 
+### C06 — Reverse Trap (05/12/2026)
+
+Novo passo `ReverseStatChangesThisTurn` (comando `ReverseStatChangesCommand`): como a flag nativa 0x100000 (00586B10) lida pelo cálculo 0056DD30, no turno da ativação a soma das mudanças de ATK/DEF é subtraída da base em vez de somada, com o piso em 0 e antes das metades (`RE/docs/evidence/c06-reverse-trap.txt`). Reverse Trap (688).
+
+Validação: console no Lab (Summoned Skull sob Yami 2700/1400 → 2300/1000 no turno, 2700/1400 no seguinte). Build, 51445 checks, checagens de CI do App e do trace, `RE/scripts/duel_smoke.sh 1 60` (60/60, 949 ataques), 8 replays inalterados, testes Python. Cobertura 700/771.
+
 ## C07 — Gatilhos de cemitério/batalha e refinamento de FLIP
 
 <a id="c07"></a>
