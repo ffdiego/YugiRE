@@ -1,6 +1,6 @@
 # AGENTS.md — YugiRE
 
-Reimplementar **Yu-Gi-Oh! Power of Chaos: Joey the Passion** em C# / .NET 10. `Joey.Core` = regras; `Joey.Cards` = definições e planos de efeitos; `Joey.App` (raylib-cs) + `Joey.LookAndFeel` = apresentação; `Joey.AI` = decisões CPU; `Joey.Lab` = análise offline; `RE/yugilab/` + `RE/native_hooks/` = captura do original.
+Reimplementar **Yu-Gi-Oh! Power of Chaos: Joey the Passion** em C# / .NET 10. `Joey.Core` = regras; `Joey.Cards` = definições e planos de efeitos; `Joey.App` (raylib-cs) + `Joey.LookAndFeel` = apresentação; `Joey.AI` = decisões CPU; `Joey.Lab` = análise offline; `RE/` = engenharia reversa (hooks, YugiLab, scripts e evidências; comandos rodam a partir de `RE/`, ver [RE/README.md](RE/README.md)).
 
 Este arquivo contém instruções permanentes. Prioridades, estado e histórico ficam nos planos; políticas especializadas são carregadas sob demanda.
 
