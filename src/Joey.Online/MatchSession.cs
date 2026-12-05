@@ -5,8 +5,8 @@ namespace Joey.Online;
 /// <summary>A message for one side (<see cref="To"/>) or for both (null).</summary>
 public sealed record Outbound(int? To, OnlineMessage Message);
 
-/// <summary>A duelist entering a match: a name and a deck.</summary>
-public sealed record MatchPlayer(string Name, IReadOnlyList<Card> Main, IReadOnlyList<Card> Fusion);
+/// <summary>A duelist entering a match: a name, a deck and an optional persona (O06).</summary>
+public sealed record MatchPlayer(string Name, IReadOnlyList<Card> Main, IReadOnlyList<Card> Fusion, string? Persona = null);
 
 /// <summary>
 /// The authoritative match (O02): owns the <see cref="Duel"/>, admits only the side that may act
@@ -45,8 +45,9 @@ public sealed class MatchSession
     public IReadOnlyList<Outbound> Start()
     {
         var seats = players.Select((p, side) => new OnlineSeat(side, p.Name,
-            new([.. p.Main.Select(c => c.Id)], [.. p.Fusion.Select(c => c.Id)]))).ToArray();
-        log?.Line($"Match {MatchId}: P0 {players[0].Name} vs P1 {players[1].Name}, seed {Seed}");
+            new([.. p.Main.Select(c => c.Id)], [.. p.Fusion.Select(c => c.Id)]), p.Persona)).ToArray();
+        string Seat(int side) => $"P{side} {players[side].Name}" + (players[side].Persona is { } persona ? $" ({persona})" : "");
+        log?.Line($"Match {MatchId}: {Seat(0)} vs {Seat(1)}, seed {Seed}");
         for (int side = 0; side < 2; side++)
             log?.Line($"Opening hand [P{side} {players[side].Name}]: " +
                 string.Join(", ", Duel.HandFor(side).Select(c => MatchLog.CardName(c.Name))));

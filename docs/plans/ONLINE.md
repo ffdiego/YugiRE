@@ -107,13 +107,18 @@ A CPU joga como qualquer jogador: um participante que entra com `join { name, de
 - O servidor pode ocupar um assento com uma CPU embutida (`join` com `cpu: true` ou sala com CPU). O `online-bot` já cobre a CPU em processo separado.
 - Os assets de Kaiba e Yugi vêm dos DATs dos outros jogos. Até lá, só o Joey tem banco de reações.
 
-Status: `Pronto` (parte de rede); bustos dependem de O07.
+Status: `Parcial` (05/12/2026). A parte de rede está feita:
+- `persona` (`joey`, `kaiba`, `yugi` ou nenhuma) vai no `join` e é ecoada em `matchStarted.seats`. Persona desconhecida é recusada.
+- O `online-bot` tem `--persona` (padrão `joey`) e `--delay MS`, para dar para acompanhar.
+- Joey × Yugi validado com o DAT real.
+
+Fica de fora a CPU embutida no servidor: o `online-bot` já cobre esse caso. Os bustos dependem de O07 e dos assets dos outros jogos. [Relato](history/ONLINE.md#o06-e-o08)
 
 ## O07
 
 <a id="o07"></a>
 
-**Busto do Joey decidido pelo servidor** (ideia do mantenedor, 05/12/2026).
+**Bustos decididos pelo servidor** (ideia do mantenedor, 05/12/2026).
 
 Hoje o App sorteia as reações com o seu próprio `Random`: `reactionRandom` em `LiveActivationReaction`, `Random.Shared` em `LiveOpeningBust` e `LiveResultBust`. A escolha é feita pelos seletores nativos de `Joey.LookAndFeel/Joey` (`NativeReactionSelector`, `NativeJoeyCinematicRouting`). Online, cada cliente sortearia um busto diferente para o mesmo momento.
 
@@ -132,9 +137,15 @@ Status: `Bloqueado por O04`.
 <a id="o08"></a>
 
 **Assistir partidas.**
-- `watch { matchId | room, viewSide }`. O espectador recebe `matchStarted` sem lado próprio e o log completo `applied`/`settled`.
+- `watch { matchId | room }`. O espectador recebe `matchStarted` com `yourSide = -1` e o log completo `applied`/`settled`. O `viewSide` ficou só no cliente: o servidor não precisa dele.
 - Reconstrói o duelo reaplicando os intents. Assim entra no meio da partida sem reidratar um snapshot.
 - O lado de baixo da tela é escolha do espectador, trocável durante a partida, e vale também para olhar pelo lado da CPU.
 - No servidor: guardar o log de mensagens da partida e uma lista de partidas em andamento no status `/`.
 
-Status: `Pronto` (servidor e bot espectador headless); a tela depende de O04.
+Status: `Parcial` (05/12/2026). O servidor e o espectador headless estão feitos:
+- histórico de mensagens por partida, com entrada no meio;
+- lista `running` no status `/`;
+- `MatchClient` em modo espectador;
+- `OnlineBot.WatchAsync` e `Joey.Lab online-watch`.
+
+Um espectador que sai não afeta a partida, e uma jogada enviada por espectador é recusada. Falta a tela, que depende de O04. [Relato](history/ONLINE.md#o06-e-o08)

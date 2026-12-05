@@ -17,6 +17,8 @@ public sealed class OnlineServer
     private readonly Action<string> log;
     private readonly object lobbyLock = new();
     private readonly Dictionary<string, (Connection Connection, MatchPlayer Player)> waiting = [];
+    // Matches in progress, for spectators (O08) and the status page; a match leaves when it ends.
+    private readonly Dictionary<string, MatchHost> running = [];
     private int matchCount;
 
     /// <summary>The server's default move time limit (appsettings <c>Online:MoveTimeoutSeconds</c>).</summary>
@@ -56,6 +58,7 @@ public sealed class OnlineServer
             catalogHash,
             matches = matchCount,
             moveTimeoutSeconds = MoveTimeout.TotalSeconds,
+            running = RunningMatches(),
         }));
         app.Map("/ws", async context =>
         {
@@ -79,11 +82,19 @@ public sealed class OnlineServer
             if (hello.CatalogHash != catalogHash)
             { connection.Fail("The card catalogue (data.dat) differs from the server's."); return; }
 
-            if (await connection.ReceiveAsync() is not JoinMessage join)
-            { connection.Fail("Expected join."); return; }
+            var entry = await connection.ReceiveAsync();
+            if (entry is WatchMessage watch)
+            {
+                await WatchAsync(connection, watch);
+                return;
+            }
+            if (entry is not JoinMessage join)
+            { connection.Fail("Expected join or watch."); return; }
             if (!OnlineIdentity.TryResolveDeck(join.Deck, catalog, out var main, out var fusion, out string deckError))
             { connection.Fail(deckError); return; }
-            Enter(connection, new(OnlineIdentity.CleanName(join.Name), main, fusion), join.Room);
+            if (!OnlinePersonas.TryNormalize(join.Persona, out string? persona))
+            { connection.Fail($"Unknown persona {join.Persona} (known: {string.Join(", ", OnlinePersonas.Known)})."); return; }
+            Enter(connection, new(OnlineIdentity.CleanName(join.Name), main, fusion, persona), join.Room);
 
             while (await connection.ReceiveAsync() is { } message)
             {
@@ -100,8 +111,34 @@ public sealed class OnlineServer
         {
             Leave(connection);
             connection.Match?.Post(connection.Side, null);
+            connection.Watching?.Unwatch(connection);
             await connection.Completion;
         }
+    }
+
+    /// <summary>A spectator: it gets the match from its start, then follows it; whatever it sends is refused.</summary>
+    private async Task WatchAsync(Connection connection, WatchMessage watch)
+    {
+        MatchHost? host;
+        lock (lobbyLock)
+            host = watch.MatchId is { } id ? running.GetValueOrDefault(id)
+                : running.Values.Where(m => m.Room == (watch.Room ?? "").Trim()).OrderByDescending(m => m.Number).FirstOrDefault();
+        if (host is null || !host.Watch(connection))
+        {
+            connection.Fail("No running match " + (watch.MatchId ?? $"in room '{watch.Room}'") + ".");
+            return;
+        }
+        connection.Watching = host;
+        while (await connection.ReceiveAsync() is { } message)
+            connection.Send(new RejectedMessage(message is SubmitIntentMessage submit ? submit.ClientSeq : 0,
+                "A spectator cannot move."));
+    }
+
+    /// <summary>The matches in progress, as the status page lists them.</summary>
+    public IReadOnlyList<RunningMatch> RunningMatches()
+    {
+        lock (lobbyLock)
+            return [.. running.Values.OrderBy(m => m.Number).Select(m => m.Describe())];
     }
 
     private void Enter(Connection connection, MatchPlayer player, string? room)
@@ -117,7 +154,9 @@ public sealed class OnlineServer
                 var file = OpenMatchLog(matchId);
                 var session = new MatchSession(matchId, opponent.Player, player, RandomNumberGenerator.GetInt32(1, int.MaxValue),
                     file is null ? null : file.WriteLine);
-                host = new MatchHost(session, [opponent.Connection, connection], log, MoveTimeout, file);
+                host = new MatchHost(session, [opponent.Connection, connection], log, MoveTimeout, file, id, key,
+                    [opponent.Player, player], ended => { lock (lobbyLock) running.Remove(ended.Session.MatchId); });
+                running[matchId] = host;
             }
             else
             {
@@ -171,6 +210,8 @@ public sealed class OnlineServer
         public Task Completion { get; }
         public volatile MatchHost? Match;
         public int Side;
+        // A spectator connection (O08): never a side of the match, so leaving does not forfeit anything.
+        public volatile MatchHost? Watching;
 
         public Task<OnlineMessage?> ReceiveAsync() => OnlineSocket.ReceiveAsync(socket, cancellation);
 
@@ -205,14 +246,27 @@ public sealed class OnlineServer
         private readonly Action<string> log;
         private readonly TimeSpan moveTimeout;
         // A message from a side, a disconnect (null message), or a clock that ran out (Clock = the move it timed).
-        private readonly Channel<(int Side, OnlineMessage? Message, long? Clock)> inbox =
-            Channel.CreateUnbounded<(int, OnlineMessage?, long?)>(new() { SingleReader = true });
+        // A spectator arriving (Watcher) or leaving (Watcher + Unwatch) goes through the same loop.
+        private readonly record struct Inbound(int Side, OnlineMessage? Message, long? Clock = null,
+            Connection? Watcher = null, bool Unwatch = false);
+        private readonly Channel<Inbound> inbox = Channel.CreateUnbounded<Inbound>(new() { SingleReader = true });
         private long clockSeq = -1;
         private readonly StreamWriter? matchLog;
+        private readonly IReadOnlyList<MatchPlayer> players;
+        private readonly Action<MatchHost> ended;
+        // Every message sent to both sides, from the start: a spectator replays it to rebuild the duel.
+        private readonly List<OnlineMessage> history = [];
+        private readonly List<Connection> spectators = [];
+        private MatchStartedMessage? spectatorStart;
+        private int spectatorCount;
 
         public MatchHost(MatchSession session, Connection[] connections, Action<string> log, TimeSpan moveTimeout,
-            StreamWriter? matchLog)
+            StreamWriter? matchLog, int number, string room, IReadOnlyList<MatchPlayer> players, Action<MatchHost> ended)
         {
+            Number = number;
+            Room = room;
+            this.players = players;
+            this.ended = ended;
             this.matchLog = matchLog;
             this.moveTimeout = moveTimeout;
             this.session = session;
@@ -225,8 +279,21 @@ public sealed class OnlineServer
             }
         }
 
+        public MatchSession Session => session;
+        public int Number { get; }
+        public string Room { get; }
+
         /// <summary>A message from a side, or null when that side disconnected.</summary>
-        public void Post(int side, OnlineMessage? message) => inbox.Writer.TryWrite((side, message, null));
+        public void Post(int side, OnlineMessage? message) => inbox.Writer.TryWrite(new(side, message));
+
+        /// <summary>Add a spectator; false once the match has ended.</summary>
+        public bool Watch(Connection watcher) => inbox.Writer.TryWrite(new(-1, null, Watcher: watcher));
+
+        public void Unwatch(Connection watcher) => inbox.Writer.TryWrite(new(-1, null, Watcher: watcher, Unwatch: true));
+
+        public RunningMatch Describe() => new(session.MatchId, Room.Length == 0 ? null : Room,
+            [.. players.Select((p, side) => new RunningSeat(side, p.Name, p.Persona))], session.Seq,
+            Volatile.Read(ref spectatorCount));
 
         public void Start()
         {
@@ -239,9 +306,16 @@ public sealed class OnlineServer
             try
             {
                 Route(session.Start());
-                await foreach (var (side, message, clock) in inbox.Reader.ReadAllAsync())
+                await foreach (var (side, message, clock, watcher, unwatch) in inbox.Reader.ReadAllAsync())
                 {
-                    if (session.Ended) break;
+                    if (watcher is not null)
+                    {
+                        if (unwatch) spectators.Remove(watcher);
+                        else AddSpectator(watcher);
+                        Volatile.Write(ref spectatorCount, spectators.Count);
+                        continue;
+                    }
+                    if (session.Ended) continue; // drain: only spectators are still served
                     if (clock is long timed)
                     {
                         // Only the clock of the current position counts: an accepted move since then restarted it.
@@ -255,21 +329,41 @@ public sealed class OnlineServer
             {
                 // A rules fault: end the match for both instead of leaving it hanging.
                 log($"{session.MatchId}: fault: {ex}");
-                foreach (var connection in connections) connection.Send(new ErrorMessage("The match stopped on a server error."));
+                foreach (var connection in connections.Concat(spectators))
+                    connection.Send(new ErrorMessage("The match stopped on a server error."));
             }
             finally
             {
-                log($"{session.MatchId}: ended, winner {session.Duel.Winner?.ToString() ?? "-"}, {session.Seq} moves");
+                inbox.Writer.TryComplete();
+                ended(this);
+                log($"{session.MatchId}: ended, winner {session.Duel.Winner?.ToString() ?? "-"}, {session.Seq} moves, " +
+                    $"{spectators.Count} spectators at the end");
                 matchLog?.Dispose();
-                foreach (var connection in connections) connection.Close();
+                foreach (var connection in connections.Concat(spectators)) connection.Close();
             }
+        }
+
+        private void AddSpectator(Connection watcher)
+        {
+            if (spectatorStart is null) { watcher.Fail("The match has not started yet."); return; }
+            watcher.Send(spectatorStart);
+            foreach (var message in history) watcher.Send(message);
+            if (session.Ended) { watcher.Close(); return; }
+            spectators.Add(watcher);
         }
 
         private void Route(IReadOnlyList<Outbound> outbound)
         {
             foreach (var o in outbound)
+            {
                 for (int side = 0; side < 2; side++)
                     if (o.To is null || o.To == side) connections[side].Send(o.Message);
+                if (o.Message is MatchStartedMessage { YourSide: 0 } start)
+                    spectatorStart = start with { YourSide = OnlineProtocol.SpectatorSide };
+                if (o.To is not null) continue; // a rejection concerns only its sender
+                history.Add(o.Message);
+                foreach (var spectator in spectators) spectator.Send(o.Message);
+            }
             if (session.Ended) { inbox.Writer.TryComplete(); return; }
             StartClock();
         }
@@ -279,7 +373,12 @@ public sealed class OnlineServer
         {
             if (clockSeq == session.Seq || session.Duel.ExpectedActor is not int actor) return;
             long seq = clockSeq = session.Seq;
-            _ = Task.Delay(moveTimeout).ContinueWith(_ => inbox.Writer.TryWrite((actor, null, seq)), TaskScheduler.Default);
+            _ = Task.Delay(moveTimeout).ContinueWith(_ => inbox.Writer.TryWrite(new(actor, null, seq)), TaskScheduler.Default);
         }
     }
 }
+
+/// <summary>A match in progress on the status page.</summary>
+public sealed record RunningMatch(string MatchId, string? Room, IReadOnlyList<RunningSeat> Seats, long Moves, int Spectators);
+
+public sealed record RunningSeat(int Side, string Name, string? Persona);

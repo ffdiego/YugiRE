@@ -65,6 +65,9 @@ public sealed class MatchClient
     public long LastSeq { get; private set; }
     public bool AwaitingConfirmation => unconfirmed is not null;
 
+    /// <summary>A spectator's copy (O08): it follows both sides and never moves.</summary>
+    public bool IsSpectator => Side == OnlineProtocol.SpectatorSide;
+
     /// <summary>The local participant may move: nothing pending from the server and the mirror waits on this side.</summary>
     public bool CanAct => State == MatchClientState.Playing && unconfirmed is null && settled && !awaitingCheck &&
         inbox.Count == 0 && Mirror.ExpectedActor == Side;
@@ -178,6 +181,7 @@ public sealed class MatchClient
     {
         if (applyingRemote) return;
         if (State != MatchClientState.Playing) return;
+        if (IsSpectator) { Desync("A spectator cannot move."); return; }
         if (unconfirmed is not null) { Desync("A second local move was admitted before the first was confirmed."); return; }
         unconfirmed = admitted.Intent;
         gate.Hold = true;

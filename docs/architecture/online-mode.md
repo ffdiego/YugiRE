@@ -171,7 +171,11 @@ Para rodar (O03):
 ```sh
 dotnet run --project src/Joey.Server -- --dat ../passion/data.dat [--urls http://0.0.0.0:5180]
 dotnet run --project src/Joey.Lab -- online-bot --dat ../passion/data.dat --url ws://127.0.0.1:5180/ws --name Joey --room teste
+dotnet run --project src/Joey.Lab -- online-bot --dat ../passion/data.dat --name Yugi --persona yugi --room teste --delay 500
+dotnet run --project src/Joey.Lab -- online-watch --dat ../passion/data.dat --room teste
 ```
+
+Com `dotnet run --project src/Joey.Server`, o diretório de trabalho é o do projeto. Os logs das partidas vão então para `src/Joey.Server/match-logs/`, que é ignorado pelo Git.
 
 **Política provisória de desconexão** (até O05): quem cai durante a partida perde; o adversário recebe `matchEnded { winner, reason: Disconnect }`.
 
@@ -206,7 +210,14 @@ O `Joey.Lab online-local --logs DIR` grava o mesmo log para as partidas locais. 
 - **Todo duelista é um participante de rede.** Humano, CPU ou bot ocupam um assento da mesma forma: `hello` + `join` e intents. A CPU não tem lado fixo; `CpuDuelController(side)` já joga qualquer lado, e `online-bot` já joga como lado 0 ou 1. Assim, CPU × CPU (Joey × Yugi) é uma partida comum entre dois participantes CPU.
 - **Personagem (persona) é apresentação, não regra.** Joey, Kaiba e Yugi, as CPUs dos outros jogos da série, usam a mesma IA (a do Joey). Mudam só o busto, as reações e a voz. Cada assento declara uma persona opcional em `join` (`persona: "joey"`). Ela vai em `matchStarted.seats` e escolhe o banco de reações daquele lado.
 - **O servidor decide os bustos** (O07): sorteia as reações com a sua RNG pelos seletores nativos, conforme a persona do lado que reage, e envia `cue`. Os clientes e espectadores mostram o mesmo busto, no tempo nativo.
-- **Espectadores** (O08): `watch { matchId | room, viewSide }`. O espectador recebe `matchStarted` sem lado próprio e todo o fluxo `applied`/`settled` desde o início. O servidor guarda o log da partida, e o espectador reconstrói o duelo reaplicando os intents no espelho. Isso funciona para entrar no meio sem precisar reidratar um snapshot. O lado de baixo da tela é escolha de quem assiste e pode trocar durante a partida.
+- **Espectadores** (O08, feito no servidor):
+  - O espectador manda `watch { matchId | room }` no lugar de `join`.
+  - O servidor responde com `matchStarted` (`yourSide = -1`) e com todas as mensagens enviadas aos dois lados desde o início. Depois segue com as mensagens ao vivo. Rejeições não entram, porque são só de quem jogou.
+  - O espectador reconstrói o duelo reaplicando os intents num `MatchClient` em modo espectador. Assim entra no meio sem reidratar um snapshot.
+  - A entrada passa pelo mesmo laço serial da partida, para que nenhuma mensagem se perca nem se repita entre o histórico e o fluxo ao vivo.
+  - A conexão de espectador não é um lado da partida: sair não dá W.O., e qualquer jogada que ela mande é recusada.
+  - O status `/` lista as partidas em andamento (`running`), com sala, assentos, personas, número de jogadas e de espectadores.
+  - O lado de baixo da tela é escolha de quem assiste, fica só no cliente e pode trocar durante a partida.
 - **Consequência para o App** (O04): nenhuma suposição de "humano = lado 0" nem de "CPU = lado 1". O App tem um lado de vista (`ViewPlayer`) e zero, um ou dois lados controlados localmente.
 
 ## Concorrência

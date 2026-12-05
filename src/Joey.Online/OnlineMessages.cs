@@ -13,6 +13,9 @@ public static class OnlineProtocol
     /// <summary>Bump on any incompatible change of the messages or intents.</summary>
     public const int Version = 1;
 
+    /// <summary><see cref="MatchStartedMessage.YourSide"/> of a spectator: no side of its own.</summary>
+    public const int SpectatorSide = -1;
+
     public static readonly JsonSerializerOptions Json = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -35,6 +38,7 @@ public static class OnlineProtocol
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
 [JsonDerivedType(typeof(HelloMessage), "hello")]
 [JsonDerivedType(typeof(JoinMessage), "join")]
+[JsonDerivedType(typeof(WatchMessage), "watch")]
 [JsonDerivedType(typeof(SubmitIntentMessage), "intent")]
 [JsonDerivedType(typeof(WaitingMessage), "waiting")]
 [JsonDerivedType(typeof(ErrorMessage), "error")]
@@ -52,8 +56,16 @@ public abstract record OnlineMessage;
 public sealed record HelloMessage(int Protocol, string Build, string CatalogHash) : OnlineMessage;
 
 /// <summary>Enter a match with a name and a deck (resource IDs). Players with the same <paramref name="Room"/>
-/// are paired; without a room, the first two waiting players are.</summary>
-public sealed record JoinMessage(string Name, OnlineDeck Deck, string? Room = null) : OnlineMessage;
+/// are paired; without a room, the first two waiting players are. <paramref name="Persona"/> (O06) is the
+/// character who reacts for this seat (<see cref="OnlinePersonas"/>); null for a seat without busts.
+/// A CPU joins like anyone else, on either side.</summary>
+public sealed record JoinMessage(string Name, OnlineDeck Deck, string? Room = null, string? Persona = null) : OnlineMessage;
+
+/// <summary>Watch a running match (O08), by <paramref name="MatchId"/> or by its <paramref name="Room"/>. The server
+/// answers with <see cref="MatchStartedMessage"/> (<see cref="OnlineProtocol.SpectatorSide"/>) and every broadcast
+/// message of the match so far, then the live ones. Which side sits at the bottom of the screen is the
+/// spectator's own choice and never reaches the server.</summary>
+public sealed record WatchMessage(string? MatchId = null, string? Room = null) : OnlineMessage;
 
 /// <summary>A move. <paramref name="ClientSeq"/> numbers the client's own submissions; a rejection echoes it.</summary>
 public sealed record SubmitIntentMessage(long ClientSeq, DuelIntent Intent) : OnlineMessage;
@@ -69,9 +81,10 @@ public sealed record ErrorMessage(string Reason) : OnlineMessage;
 /// <summary>A main deck and Fusion Deck as resource IDs, in the order the server gave them to <see cref="Duel.FromDecks"/>.</summary>
 public sealed record OnlineDeck(IReadOnlyList<ushort> Main, IReadOnlyList<ushort> Fusion);
 
-public sealed record OnlineSeat(int Side, string Name, OnlineDeck Deck);
+public sealed record OnlineSeat(int Side, string Name, OnlineDeck Deck, string? Persona = null);
 
-/// <summary>Everything a client needs to build the same duel: both seats, the seed and the starting snapshot.</summary>
+/// <summary>Everything a client needs to build the same duel: both seats, the seed and the starting snapshot.
+/// <paramref name="YourSide"/> is <see cref="OnlineProtocol.SpectatorSide"/> for a spectator.</summary>
 public sealed record MatchStartedMessage(string MatchId, int YourSide, IReadOnlyList<OnlineSeat> Seats, int Seed,
     DuelSnapshot Snapshot, string StateHash) : OnlineMessage;
 
@@ -92,3 +105,19 @@ public sealed record RejectedMessage(long ClientSeq, string Reason) : OnlineMess
 public enum MatchEndReason { Duel, Forfeit, Disconnect, Timeout }
 
 public sealed record MatchEndedMessage(int? Winner, bool IsDraw, MatchEndReason Reason) : OnlineMessage;
+
+/// <summary>The characters a seat may react as (O06). They all play with the same CPU AI; only busts and voice
+/// differ. Kaiba and Yugi need the other games' assets before the App can show them.</summary>
+public static class OnlinePersonas
+{
+    public static readonly IReadOnlyList<string> Known = ["joey", "kaiba", "yugi"];
+
+    /// <summary>The persona in its canonical spelling; null (no persona) passes, an unknown one fails.</summary>
+    public static bool TryNormalize(string? persona, out string? normalized)
+    {
+        normalized = null;
+        if (string.IsNullOrWhiteSpace(persona)) return true;
+        normalized = Known.FirstOrDefault(p => string.Equals(p, persona.Trim(), StringComparison.OrdinalIgnoreCase));
+        return normalized is not null;
+    }
+}

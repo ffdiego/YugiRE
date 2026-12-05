@@ -103,3 +103,37 @@ Registrados em [online-mode.md](../../architecture/online-mode.md#participantes-
   - `online-local --seeds 1-60 --logs` com o DAT: 60/60 partidas iguais ao duelo direto e 15751 linhas de log.
   - Suíte C# com 51437 checks.
   - Testes Python: 302, OK.
+
+## O06 e O08
+
+<a id="o06-e-o08"></a>
+
+05/12/2026. O mantenedor pediu: "pode seguir".
+
+**O06, rede:**
+- `JoinMessage.Persona` e `OnlineSeat.Persona`, normalizados por `OnlinePersonas` (`joey`, `kaiba`, `yugi`). Uma persona desconhecida é recusada no `join`.
+- O cabeçalho do log mostra a persona.
+- O `online-bot` ganhou `--persona` e `--delay MS`.
+- A CPU embutida no servidor ficou de fora, porque o `online-bot` já cobre esse caso.
+
+**O08, servidor e espectador headless:**
+- `WatchMessage(matchId | room)` e `OnlineProtocol.SpectatorSide = -1`.
+- `MatchClient.IsSpectator`: o espectador nunca age, todo `applied` vem de fora, e uma admissão local dessincroniza.
+- No servidor:
+  - um registro `running` por id e sala;
+  - o histórico das mensagens enviadas aos dois lados;
+  - a entrada e a saída de espectadores pelo laço da partida;
+  - a conexão de espectador (`Watching`) separada da de jogador (`Match`), para que sair não dê W.O.
+- `OnlineBot.WatchAsync` e `Joey.Lab online-watch`.
+
+**Validação:**
+- Suíte C#: 51445 checks, rodada 4 vezes seguidas. Checks novos:
+  - persona nos assentos;
+  - persona desconhecida recusada;
+  - `watch` de sala vazia recusado;
+  - status com a partida em andamento;
+  - espectador recebe o início e não pode jogar;
+  - espectador que entra e sai não encerra a partida;
+  - espectador que entra no meio termina com o hash, o vencedor e a última jogada dos jogadores;
+  - a partida sai da lista ao terminar.
+- DAT real: servidor, Joey (lado 0) × Yugi (lado 1) com 40 ms por jogada, e `online-watch` entrando com cerca de 40 jogadas. Os três terminaram com o hash `d17d02321fe9` e o vencedor 1, em 94 jogadas. O log mostrou `P0 Joey (joey) vs P1 Yugi (yugi)`.

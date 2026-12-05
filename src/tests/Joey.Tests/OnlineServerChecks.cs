@@ -45,7 +45,8 @@ internal static class OnlineServerChecks
         // Two bots in the same room play a whole match.
         var logs = new List<string>();
         var first = OnlineBot.RunAsync(uri, "Joey", onlineDeck, catalog, "room-a", timeout.Token, m => { lock (logs) logs.Add(m); });
-        var second = OnlineBot.RunAsync(uri, "Mai\u0007 with a very long name indeed", onlineDeck, catalog, "room-a", timeout.Token);
+        var second = OnlineBot.RunAsync(uri, "Mai\u0007 with a very long name indeed", onlineDeck, catalog, "room-a", timeout.Token,
+            persona: "Yugi");
         var results = await Task.WhenAll(first, second);
         var a = results[0].Client;
         var b = results[1].Client;
@@ -55,6 +56,8 @@ internal static class OnlineServerChecks
         if (a is null || b is null) return;
         check(a.Side != b.Side && a.Start.Seats.Select(s => s.Name).SequenceEqual(["Joey", "Mai with a very long nam"]),
             "O03 seats keep join order and cleaned names");
+        check(a.Start.Seats.Select(s => s.Persona).SequenceEqual(["joey", "yugi"]),
+            "O06 each seat carries its persona, in canonical spelling");
         var reference = Duel.FromDecks(deck, deck, a.Start.Seed);
         CpuDuelController[] sides = [new(0), new(1)];
         for (int i = 0; i < 5000 && !reference.GameOver; i++)
@@ -66,9 +69,54 @@ internal static class OnlineServerChecks
         check(server.MatchesStarted == 1, "O03 refused connections start no match");
         var logFile = server.MatchLogPath(a.Start.MatchId);
         var logLines = logFile is not null && File.Exists(logFile) ? File.ReadAllLines(logFile) : [];
-        check(logLines.Length > 2 && logLines[0].StartsWith($"Match {a.Start.MatchId}: P0 Joey vs P1 Mai", StringComparison.Ordinal) &&
+        check(logLines.Length > 2 && logLines[0].StartsWith($"Match {a.Start.MatchId}: P0 Joey (joey) vs P1 Mai", StringComparison.Ordinal) &&
             logLines[^1].StartsWith("Match over", StringComparison.Ordinal),
             $"O03 the server writes a readable log of each match ({logLines.Length} lines)");
+
+        var pegasus = await OnlineBot.RunAsync(uri, "X", onlineDeck, catalog, cancellation: timeout.Token, persona: "pegasus");
+        check(pegasus.ServerError?.Reason.StartsWith("Unknown persona pegasus", StringComparison.Ordinal) == true,
+            "O06 the server refuses an unknown persona");
+        var nobody = await OnlineBot.WatchAsync(uri, catalog, room: "empty", cancellation: timeout.Token);
+        check(nobody.ServerError?.Reason.StartsWith("No running match", StringComparison.Ordinal) == true,
+            "O08 watching a room without a running match is refused");
+
+        // Spectators (O08): one joins mid-match and follows it to the end; one tries to move, then drops.
+        var delay = TimeSpan.FromMilliseconds(25);
+        var yugi = OnlineBot.RunAsync(uri, "Yugi", onlineDeck, catalog, "watched", timeout.Token, persona: "yugi", moveDelay: delay);
+        var joey = OnlineBot.RunAsync(uri, "Joey", onlineDeck, catalog, "watched", timeout.Token, persona: "joey", moveDelay: delay);
+        RunningMatch? live = null;
+        while (live is not { Moves: >= 6 } && !yugi.IsCompleted)
+        {
+            await Task.Delay(5, timeout.Token);
+            live = server.RunningMatches().FirstOrDefault(m => m.Room == "watched");
+        }
+        bool refusedMove = false, sawStart = false;
+        using (var meddler = new ClientWebSocket())
+        {
+            await meddler.ConnectAsync(uri, timeout.Token);
+            await OnlineSocket.SendAsync(meddler, OnlineIdentity.Hello(catalog), timeout.Token);
+            await OnlineSocket.SendAsync(meddler, new WatchMessage(Room: "watched"), timeout.Token);
+            sawStart = await OnlineSocket.ReceiveAsync(meddler, timeout.Token) is MatchStartedMessage { YourSide: OnlineProtocol.SpectatorSide };
+            await OnlineSocket.SendAsync(meddler, new SubmitIntentMessage(1, new EndTurnIntent()), timeout.Token);
+            while (await OnlineSocket.ReceiveAsync(meddler, timeout.Token) is { } message)
+                if (message is RejectedMessage { Reason: "A spectator cannot move." }) { refusedMove = true; break; }
+            meddler.Abort();
+        }
+        var watcher = OnlineBot.WatchAsync(uri, catalog, room: "watched", cancellation: timeout.Token);
+        var players = await Task.WhenAll(yugi, joey);
+        var watched = await watcher;
+        var seen = watched.Client;
+        check(live is { Moves: >= 6 } && live.Seats.Select(s => s.Persona).Order().SequenceEqual(["joey", "yugi"]),
+            $"O08 the status page lists the running match with its personas ({live?.Moves} moves when seen)");
+        check(sawStart && refusedMove, "O08 a spectator gets the match start and cannot move");
+        check(players.All(p => p.Failure is null && p.Client?.Result?.Reason == MatchEndReason.Duel),
+            "O08 spectators coming and going do not end the match");
+        string finalHash = players[0].Client is { } p0 ? DuelStateHash.Compute(p0.Mirror) : "";
+        check(watched.Failure is null && seen is { IsSpectator: true } && DuelStateHash.Compute(seen.Mirror) == finalHash &&
+            seen.Result?.Winner == players[0].Client?.Result?.Winner && seen.LastSeq == players[0].Client?.LastSeq,
+            $"O08 a spectator joining mid-match rebuilds it and ends with the players' state ({watched.Failure ?? "ok"})");
+        for (int i = 0; i < 100 && server.RunningMatches().Count > 0; i++) await Task.Delay(10, timeout.Token);
+        check(server.RunningMatches().Count == 0, "O08 a match leaves the running list when it ends");
 
         // A player who drops mid-match loses it (provisional policy until O05).
         using (var leaver = new ClientWebSocket())
