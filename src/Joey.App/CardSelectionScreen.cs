@@ -93,7 +93,7 @@ static partial class Game
                     else message = $"Selected {queuedFieldPicks.Count}/{request.MaxSelections}.";
                     return;
                 }
-                bool resolved = duel.TrySubmitQueuedHandSelection(request, option.SourceIndex, out message);
+                bool resolved = duel.Submit(new HandSelectionIntent(option.SourceIndex), out message);
                 if (resolved && !ReferenceEquals(request, duel.PendingCardSelection))
                 {
                     cardSelectionPage = 0;
@@ -128,7 +128,7 @@ static partial class Game
             Button("Skip", 247, 531, 85, 30))
         {
             bool skipped = queuedHandSelection
-                ? duel.TrySubmitQueuedHandSelection(request, null, out message)
+                ? duel.Submit(new HandSelectionIntent(null), out message)
                 : zoneChoice && SubmitZonePicks(request);
             if (skipped)
             {
@@ -151,8 +151,8 @@ static partial class Game
 
     static bool SubmitZonePicks(PendingCardSelection request)
     {
-        if (!duel.TrySubmitZoneChoice(request, queuedFieldPicks.Select(p => p.Index).ToArray(), out message,
-                faceDownDefense: request.MaySelectFaceDownDefense && selectionFaceDownDefense)) return false;
+        if (!duel.Submit(new ZoneChoiceIntent(queuedFieldPicks.Select(p => p.Index).ToArray(),
+                request.MaySelectFaceDownDefense && selectionFaceDownDefense), out message)) return false;
         queuedFieldPicks.Clear();
         return true;
     }

@@ -37,7 +37,7 @@ static partial class Game
     {
         if (queuedDuel?.PendingDecision is { } pending)
         {
-            if (pending.Id != id || !queuedDuel.SubmitDecision(id, answer)) return false;
+            if (pending.Id != id || !duel.Submit(new DecisionIntent(id, answer), out _)) return false;
             message = "Decision admitted.";
             return true;
         }
@@ -143,7 +143,7 @@ static partial class Game
                     if (index is not int i)
                         ResolvePresentedDecision(id, EffectDecisionAnswer.Decline);
                     else if (queuedDuel?.PendingDecision?.Id == id &&
-                             queuedDuel.SubmitDecision(id, EffectDecisionAnswer.Accept, choices[i]))
+                             duel.Submit(new DecisionIntent(id, EffectDecisionAnswer.Accept, choices[i]), out _))
                         message = "Decision admitted.";
                     ClearDuelSelection();
                 },

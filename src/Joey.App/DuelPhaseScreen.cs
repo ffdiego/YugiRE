@@ -146,7 +146,7 @@ static partial class Game
             else if (duel.CanDraw)
             {
                 var origin = cpuOpponent?.Player == duel.ActivePlayer ? ActionOrigin.Cpu : ActionOrigin.Player;
-                queuedTurnDraw = duel.TryQueueTurnDraw(out message, origin);
+                queuedTurnDraw = duel.Submit(new TurnDrawIntent(), out message, origin);
             }
             if (queuedTurnDraw || replayTurnDrawDue) return;
         }
@@ -204,9 +204,9 @@ static partial class Game
     {
         bool accepted = phase switch
         {
-            DuelPhaseDisplay.Battle => duel.TryQueueBattlePhaseChange(true, out message),
-            DuelPhaseDisplay.Main2 => duel.TryQueueBattlePhaseChange(false, out message),
-            DuelPhaseDisplay.End => duel.TryQueueEndTurn(out message),
+            DuelPhaseDisplay.Battle => duel.Submit(new BattlePhaseIntent(true), out message),
+            DuelPhaseDisplay.Main2 => duel.Submit(new BattlePhaseIntent(false), out message),
+            DuelPhaseDisplay.End => duel.Submit(new EndTurnIntent(), out message),
             _ => false
         };
         if (!accepted) return false;

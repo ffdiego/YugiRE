@@ -201,7 +201,7 @@ static partial class Game
     static bool IsQueuedFixedSpell(Card card) => Duel.SupportsQueuedFixedSpell(card);
 
     static bool TryQueuedFixedSpell(DuelZone zone, int index, out string result) =>
-        duel.TryQueueActivation(index, zone == DuelZone.SpellTrap, out result);
+        duel.Submit(new ActivationIntent(index, zone == DuelZone.SpellTrap), out result);
 
     static void AdvanceQueuedDuel()
     {
@@ -222,7 +222,8 @@ static partial class Game
                     : EffectDecisionPolicies.Choose(optionalEffectPrompts, request,
                         effect => effect.Kind == EffectDecisionKind.OptionalEffect
                             ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline);
-                if (answer is { } choice) queue.SubmitDecision(request.Id, choice, cpuOwned ? cpuDecision.Choice : null);
+                if (answer is { } choice) duel.Submit(new DecisionIntent(request.Id, choice, cpuOwned ? cpuDecision.Choice : null), out _,
+                    cpuOwned ? ActionOrigin.Cpu : ActionOrigin.Player);
             }
             queue.Tick();
             if (!queue.IsBusy)

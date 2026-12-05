@@ -78,7 +78,7 @@ static partial class Game
                 if (queue.PendingDecision is { } decision)
                 {
                     var (answer, choice) = CpuDuelController.DecideActivation(match, decision);
-                    queue.SubmitDecision(decision.Id, answer, choice);
+                    match.Submit(new DecisionIntent(decision.Id, answer, choice), out _, ActionOrigin.Cpu);
                 }
                 queue.Tick();
             }
@@ -360,7 +360,7 @@ static partial class Game
 
     static void CommitHumanAttack(int target)
     {
-        duel.TryQueueAttack(attacker, target, out message);
+        duel.Submit(new AttackIntent(attacker, target), out message);
     }
 
     static void AdvanceCpuDuel(TimeSpan elapsed)
