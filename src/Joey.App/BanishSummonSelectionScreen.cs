@@ -68,15 +68,15 @@ static partial class Game
                 () => ReferenceEquals(choice, banishSummonChoice),
                 defense =>
                 {
-                    bool done = duel.TryQueueGraveyardBanishSummon(choice.Source, duel.FirstFreeMonsterZone(), picks, defense, out message);
+                    bool done = duel.Submit(new GraveyardBanishSummonIntent(choice.Source, duel.FirstFreeMonsterZone(), picks, defense), out message);
                     ClearDuelSelection();
                     return;
                 });
             return true;
         }
         int slot = duel.FirstFreeMonsterZone();
-        bool queued = duel.TryQueueGraveyardBanishSummon(choice.Source, slot, choice.Picks,
-            choice.Defense, out message);
+        bool queued = duel.Submit(new GraveyardBanishSummonIntent(choice.Source, slot, choice.Picks,
+            choice.Defense), out message);
         ClearDuelSelection();
         return queued;
     }

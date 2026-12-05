@@ -84,13 +84,13 @@ static partial class Game
                 () => ReferenceEquals(ritualBoardChoice, choice),
                 defense =>
                 {
-                    duel.TryQueueRitualSummon(choice.Spell, summon.Monster, slot, picks, defense, out message);
+                    duel.Submit(new RitualSummonIntent(choice.Spell, summon.Monster, slot, picks, defense), out message);
                     ClearDuelSelection();
                 });
             return true;
         }
-        bool admitted = duel.TryQueueRitualSummon(choice.Spell, next.Monster, slot, picks,
-            choice.Defense, out message);
+        bool admitted = duel.Submit(new RitualSummonIntent(choice.Spell, next.Monster, slot, picks,
+            choice.Defense), out message);
         ClearDuelSelection();
         return admitted;
     }
@@ -148,7 +148,7 @@ static partial class Game
 
             if (fromSet)
             {
-                if (!duel.TryQueueSpellTrapSet(0, out _)) return false;
+                if (!duel.Submit(new SpellTrapSetIntent(0), out _)) return false;
                 for (int tick = 0; queue.IsBusy && tick < 100; tick++) queue.Tick();
                 if (queue.IsBusy || duel.Spells[side, 0] != spell) return false;
             }

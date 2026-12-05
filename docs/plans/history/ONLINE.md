@@ -71,3 +71,24 @@ Validação:
 - Achado: a primeira versão travava pela rede. O cliente podia jogar depois do `applied` e antes do `settled`, e a jogada nova ficava atrás da conferência. `MatchClient.CanAct` agora espera o `settled` da última jogada. Em processo não aparecia, porque as duas mensagens chegavam juntas.
 
 Limites: sem TLS nem autenticação; quem cai perde (política provisória até O05); sem tempo limite de jogada; o servidor confia que os dois lados usam o mesmo build e DAT, conferidos no handshake.
+
+## O04 — cliente no App: parte headless (05/12/2026, branch `online-o04-submit`)
+
+<a id="o04"></a>
+
+Entregue no branch, sem merge:
+- Todas as chamadas de produtor do App (45 pontos em 11 arquivos, fora o console de laboratório) passam por `duel.Submit(intent)`, com os mesmos argumentos e a mesma origem. Inclui o laço `--duel-headless` e as respostas de decisão.
+- `tests/test_online_intent_guard.py`: falha se algum arquivo do App, ou a CPU, chamar um produtor público direto. Online, uma chamada direta mudaria o espelho sem avisar o servidor, e o cliente dessincronizaria no `settled` seguinte.
+
+Validação feita: build; suíte C# (51431 checks); testes Python; `--check-console-startup`; `scripts/duel_smoke.sh 1 60` com logs idênticos byte a byte à base de antes da troca da CPU.
+
+**Não validado:** nenhum desses testes passa pelos caminhos da UI humana (clique, diálogos, seleção de fusão/ritual/cartas). Esta máquina não tem tela nem Xvfb. Por isso o trabalho ficou em branch: falta o mantenedor jogar um duelo contra a CPU e um hotseat no branch e confirmar que nada visível mudou.
+
+Falta para fechar O04 (precisa de tela para validar):
+1. Lado local: `ViewHand`, `HumanChoice`, `CanPlayTurn` e `CanPlayMainOrBattle` (`CpuDuelScreen.cs`) supõem o lado 0 sempre que há oponente. `fixedViewPlayer` resolve só a orientação do desenho.
+2. Compra de turno automática (`DuelPhaseScreen.cs`): online, só para o lado local. Se disparar para o lado remoto, o servidor recusa e o cliente dessincroniza.
+3. Resposta automática de decisão do oponente CPU (`DuelActionPresentationScreen.cs`): não pode responder decisões do lado remoto.
+4. Jogadas do oponente remoto precisam da mesma cola de `AdvanceCpuDuel`: capturar alvos ocultos antes de aplicar, sinal de ataque, ritmo e mensagem.
+5. Fila do espelho: `HoldingGate` do `MatchClient` em volta do `AppActionPresentationGate`, sem `allowLabEdits`.
+6. Rede: a recepção do socket só enfileira; o `Pump` roda no laço principal.
+7. Entrada: argumentos (`--online= --name= --room= --deck=`) ou item de menu, a decidir pelo mantenedor.

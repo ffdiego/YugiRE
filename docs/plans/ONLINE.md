@@ -78,7 +78,7 @@ Conteúdo:
 
 Aceitação: o App contra o bot do O03 termina o duelo sem divergência de hash. Captura de tela no lobby e no duelo.
 
-Depende de O03 (concluído). Status: `Pronto`.
+Status: `Parcial` (05/12/2026). Branch `online-o04-submit`: o App joga por `Duel.Submit`, com guarda estático; falta a integração online, que precisa de validação com tela. [Relato](history/ONLINE.md#o04)
 
 ## O05
 

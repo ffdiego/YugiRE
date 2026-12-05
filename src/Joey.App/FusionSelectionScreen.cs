@@ -21,7 +21,7 @@ static partial class Game
         }
         if (Raylib.IsKeyPressed(KeyboardKey.Backspace))
         {
-            duel.CancelFusionSummon(out message);
+            duel.Submit(new CancelFusionIntent(), out message);
             ClearDuelSelection();
             ResetFusionChoice();
             return;
@@ -116,7 +116,7 @@ static partial class Game
 
         if (Button("Cancel", 247, 531, 85, 30))
         {
-            duel.CancelFusionSummon(out message);
+            duel.Submit(new CancelFusionIntent(), out message);
             ClearDuelSelection();
             ResetFusionChoice();
             return;
@@ -151,7 +151,8 @@ static partial class Game
                 () => ReferenceEquals(duel.PendingFusionSummon, request),
                 defense =>
                 {
-                    if (duel.TryQueueFusionSummon(request, result.DeckIndex, materials, out message, defense))
+                    if (duel.Submit(new FusionSummonIntent(result.DeckIndex,
+                        [.. materials.Select(m => new FusionMaterialRef(m.Zone, m.Index))], defense), out message))
                     {
                         ClearDuelSelection();
                         ResetFusionChoice();
@@ -159,8 +160,8 @@ static partial class Game
                 });
             return;
         }
-        if (duel.TryQueueFusionSummon(request, result.DeckIndex, selectedFusionMaterials,
-            out message, fusionDefensePosition))
+        if (duel.Submit(new FusionSummonIntent(result.DeckIndex,
+            [.. selectedFusionMaterials.Select(m => new FusionMaterialRef(m.Zone, m.Index))], fusionDefensePosition), out message))
         {
             ClearDuelSelection();
             ResetFusionChoice();

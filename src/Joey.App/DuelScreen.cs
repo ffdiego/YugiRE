@@ -56,7 +56,7 @@ static partial class Game
     static void StartQueuedFissure(int index, bool fromSet)
     {
         ClearDuelSelection();
-        if (duel.TryQueueActivation(index, fromSet, out message)) return;
+        if (duel.Submit(new ActivationIntent(index, fromSet), out message)) return;
         if (!duel.TryCaptureCardTarget(ViewPlayer, fromSet ? DuelZone.SpellTrap : DuelZone.Hand, index, out var source))
             return;
         var choices = duel.QueuedTargetedMonsterSpellCandidates(source);
@@ -120,7 +120,7 @@ static partial class Game
                 ClearDuelSelection();
                 return;
             }
-            duel.TryQueueTargetedSpellTrap(selection.Source, choice.Target, out message);
+            duel.Submit(new TargetedSpellTrapIntent(selection.Source, choice.Target), out message);
             ClearDuelSelection();
             return;
         }
@@ -169,7 +169,7 @@ static partial class Game
             if (!IsQueuedEquipTarget(choice.Target.Side, choice.Slot))
                 message = "Equipment target occurrence changed.";
             else
-                duel.TryQueueEquipment(selection.Source, choice.Target, out message);
+                duel.Submit(new EquipmentIntent(selection.Source, choice.Target), out message);
             ClearDuelSelection();
             return;
         }
@@ -289,7 +289,7 @@ static partial class Game
         var card = ViewHand[index];
         if (duel.PendingEndDiscards > 0)
         {
-            bool discarded = duel.TryQueueEndTurnDiscard(index, out message);
+            bool discarded = duel.Submit(new EndTurnDiscardIntent(index), out message);
             if (discarded) ClearDuelSelection();
             return;
         }
@@ -312,7 +312,7 @@ static partial class Game
         }
         else if (action == NativeCursorAction.Set)
         {
-            if (duel.TryQueueSpellTrapSet(index, out message)) ClearDuelSelection();
+            if (duel.Submit(new SpellTrapSetIntent(index), out message)) ClearDuelSelection();
         }
         else if (action == NativeCursorAction.Activate && queuedDuel is not null && RitualSearchRules.IsRitualSpell(card))
             TryStartRitualBoardChoice(DuelZone.Hand, index);
@@ -335,7 +335,7 @@ static partial class Game
                 if (TryQueuedFixedSpell(DuelZone.Hand, index, out message)) ClearDuelSelection();
                 return;
             }
-            if (duel.TryBeginQueuedFusionSelection(DuelZone.Hand, index, out message))
+            if (duel.Submit(new BeginFusionSelectionIntent(DuelZone.Hand, index), out message))
                 ClearDuelSelection();
         }
     }
@@ -352,13 +352,13 @@ static partial class Game
                 defense =>
                 {
                     int target = duel.FirstFreeMonsterZone(chosen);
-                    if (duel.TryQueueNormalPlacement(index, target, defense, out message, chosen)) ClearDuelSelection();
+                    if (duel.Submit(new NormalPlacementIntent(index, target, defense, chosen), out message)) ClearDuelSelection();
                 });
             ClearDuelSelection();
             return true;
         }
         int zone = duel.FirstFreeMonsterZone(tributeZones);
-        if (!duel.TryQueueNormalPlacement(index, zone, setHandAction, out message, tributeZones)) return false;
+        if (!duel.Submit(new NormalPlacementIntent(index, zone, setHandAction, tributeZones), out message)) return false;
         ClearDuelSelection();
         return true;
     }
@@ -524,13 +524,13 @@ static partial class Game
                     queuedSpellTrapSelection is null && queuedEquipChoice is null &&
                     PointerPressed(MouseButton.Left) && Hit(fieldRect))
                 {
-                    duel.TryQueueFieldSpellActivation(DuelZone.FieldSpell, 0, out message);
+                    duel.Submit(new FieldSpellActivationIntent(DuelZone.FieldSpell, 0), out message);
                 }
                 else if (!blockInput && fissureSelection is null && queuedSpellTrapSelection is null &&
                     queuedEquipChoice is null && Hit(fieldRect) && duel.CanUseFusionGate(player))
                 {
                     Label("Click Fusion Gate to Fusion Summon", 10, 587, 11, Gold);
-                    if (PointerPressed(MouseButton.Left) && duel.BeginFusionGate(player, out message))
+                    if (PointerPressed(MouseButton.Left) && duel.Submit(new FusionGateIntent(player), out message))
                         ClearDuelSelection();
                 }
             }
@@ -604,7 +604,7 @@ static partial class Game
                     if (Hit(monsterRect) && IsFissureTarget(player, zone) &&
                         duel.TryCaptureCardTarget(player, DuelZone.Monster, zone, out var target))
                     {
-                        duel.TryQueueTargetedMonsterSpell(fissure.Source, target, out message);
+                        duel.Submit(new TargetedMonsterSpellIntent(fissure.Source, target), out message);
                         ClearDuelSelection();
                     }
                     continue;
@@ -613,7 +613,7 @@ static partial class Game
                 {
                     if (duel.PendingCardChoice is { } cardChoice)
                     {
-                        if (duel.TrySubmitCardChoice(cardChoice, player, zone, out message)) ClearDuelSelection();
+                        if (duel.Submit(new CardChoiceAtIntent(cardChoice.Id, player, zone), out message)) ClearDuelSelection();
                     }
                     else if (choosingTributes && own && monster != null)
                     {
@@ -644,12 +644,12 @@ static partial class Game
                     }
                     else if (own && monster != null && UsesMonsterEffect(zone))
                     {
-                        duel.TryQueueMonsterEffect(zone, out message);
+                        duel.Submit(new MonsterEffectIntent(zone), out message);
                         monsterPositionRequest = -1;
                     }
                     else if (own && monster != null)
                     {
-                        if (!duel.TryQueueChangePosition(zone, out message)) RequestHelp(DuelZone.Monster, zone);
+                        if (!duel.Submit(new ChangePositionIntent(zone), out message)) RequestHelp(DuelZone.Monster, zone);
                         monsterPositionRequest = -1;
                     }
                 }
@@ -669,7 +669,7 @@ static partial class Game
                     else if (queuedDuel is not null && IsQueuedFixedSpell(setSpell))
                         TryQueuedFixedSpell(DuelZone.SpellTrap, zone, out message);
                     else
-                        duel.TryBeginQueuedFusionSelection(DuelZone.SpellTrap, zone, out message);
+                        duel.Submit(new BeginFusionSelectionIntent(DuelZone.SpellTrap, zone), out message);
                     if (ClickStartedNothing()) RequestHelp(DuelZone.SpellTrap, zone);
                 }
             }
@@ -695,7 +695,7 @@ static partial class Game
         {
             var area = card.IsFieldSpell ? FieldZoneBounds(card.Side) : ZoneBounds(card.Side, card.Slot, true);
             if (!Hit(area)) continue;
-            if (duel.TrySubmitSpellTrapChoice(choice, card.Side, card.Slot, out message)) ClearDuelSelection();
+            if (duel.Submit(new SpellTrapChoiceIntent(choice.Id, card.Side, card.Slot), out message)) ClearDuelSelection();
             return;
         }
     }
@@ -830,7 +830,7 @@ static partial class Game
         if (choiceInput && duel.PendingCardChoice is { PicksSpellTrap: true } spellTrapChoice) ReadSpellTrapChoice(spellTrapChoice);
         if (choiceInput && duel.PendingCardChoice is { MayDecline: true } optionalChoice && Button("Done", 132, 584, 76, 16, choiceInput))
         {
-            if (duel.TryDeclineCardChoice(optionalChoice, out message)) ClearDuelSelection();
+            if (duel.Submit(new DeclineCardChoiceIntent(optionalChoice.Id), out message)) ClearDuelSelection();
         }
         DrawDuelField(handInput || (!actionInput && !flipInput) || selectingCard ||
             selectingQueuedSpellTrap || queuedSpellTrapSelection is not null ||
