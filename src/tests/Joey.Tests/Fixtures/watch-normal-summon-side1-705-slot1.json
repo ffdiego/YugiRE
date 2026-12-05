@@ -1,7 +1,7 @@
 {
   "schema": "yugire.partial-normal-summon.v1",
   "id": "watch-normal-summon-side1-705-slot1",
-  "source": "docs/evidence/windows-native-second-monster-slot-and-field-2026-11-04.md",
+  "source": "RE/docs/evidence/windows-native-second-monster-slot-and-field-2026-11-04.md",
   "evidence": "Operator watch + CE trace; non-atomic before hand indices and placement descriptor",
   "before": {
     "activeSide": 1,

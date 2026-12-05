@@ -3,7 +3,7 @@ namespace Joey.Cards;
 /// <summary>
 /// Events after which the original offers "activate a Quick-play Spell or Trap?".
 /// Mirrors native dialog messages 0xA9-0xCB (see
-/// docs/research/native-activation-prompt-events-2026-11-28.md). Only the kinds
+/// RE/docs/research/native-activation-prompt-events-2026-11-28.md). Only the kinds
 /// the engine raises so far are listed; add others when a card needs them.
 /// </summary>
 public enum DuelEventKind

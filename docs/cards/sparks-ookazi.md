@@ -63,12 +63,12 @@ outros mecanismos; a conclusão é limitada às cartas examinadas.
 
 ## Evidências e reprodução
 
-- [Callback principal](../evidence/simple-lp-card-callbacks.txt).
-- [Instruções de seleção por ID](../evidence/simple-lp-card-targets.txt).
-- [Preparação do destinatário e caminho Sparks](../evidence/simple-lp-card-selected-branches.txt).
-- [Gravação da palavra de destinatário e caminho Ookazi](../evidence/simple-lp-card-target-write.txt).
-- [Slot de callback +20](../evidence/simple-lp-target-callback-dispatch.txt).
-- [Identidades, registros e descrições locais](../evidence/simple-lp-cards-validation.json).
+- [Callback principal](../../RE/docs/evidence/simple-lp-card-callbacks.txt).
+- [Instruções de seleção por ID](../../RE/docs/evidence/simple-lp-card-targets.txt).
+- [Preparação do destinatário e caminho Sparks](../../RE/docs/evidence/simple-lp-card-selected-branches.txt).
+- [Gravação da palavra de destinatário e caminho Ookazi](../../RE/docs/evidence/simple-lp-card-target-write.txt).
+- [Slot de callback +20](../../RE/docs/evidence/simple-lp-target-callback-dispatch.txt).
+- [Identidades, registros e descrições locais](../../RE/docs/evidence/simple-lp-cards-validation.json).
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 YugiRE/scripts/validate_simple_lp_cards.py

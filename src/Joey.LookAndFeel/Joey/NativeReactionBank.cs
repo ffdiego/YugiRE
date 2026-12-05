@@ -4,7 +4,7 @@ namespace Joey.LookAndFeel;
 
 /// <summary>
 /// A Joey bust reaction (bust_up/reactionNN.txt) as the Draw 00416BC0 composes it
-/// (docs/evidence/reaction-draw-416bc0.txt; contract in native-joey-reaction-audio V31.11).
+/// (RE/docs/evidence/reaction-draw-416bc0.txt; contract in native-joey-reaction-audio V31.11).
 /// Rows 0..4: base bitmap at the origin and the four corners of the quad it is clipped to (00417F40/005203C0 map the
 /// same points on the source and the screen: a clip, not a warp). Two layer groups, headers on rows 5 and 8, value
 /// flag*1000 + code, layers from the next row on. Only the codes the reveal/activation reactions need are ported:

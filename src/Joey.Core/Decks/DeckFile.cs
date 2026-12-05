@@ -2,7 +2,7 @@ using System.Buffers.Binary;
 
 namespace Joey.Core;
 
-// Static evidence: docs/02-file-formats.md, 0x0044A550 / 0x00449EF0.
+// Static evidence: RE/docs/02-file-formats.md, 0x0044A550 / 0x00449EF0.
 // The eight header bytes are preserved without assuming a checksum or timestamp.
 public sealed class DeckFile
 {
@@ -45,7 +45,7 @@ public sealed class DeckFile
         if (position != bytes.Length) throw new InvalidDataException("Unexpected YDC trailing bytes");
         return new(bytes[..8].ToArray(), groups);
     }
-    /// <summary>Default header of the sample deck.ydc; semantics of bytes 1-7 are unknown (docs/02-file-formats.md).</summary>
+    /// <summary>Default header of the sample deck.ydc; semantics of bytes 1-7 are unknown (RE/docs/02-file-formats.md).</summary>
     public const string DefaultHeaderHex = "0100000091B6B154";
     /// <summary>List 0 = Main, 1 = Fusion, 2 = Side (moved between matches; unused inside a duel).</summary>
     public const int SideGroup = 2;

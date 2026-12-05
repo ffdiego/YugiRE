@@ -68,7 +68,7 @@ executa essa etapa caso a restauração automática esteja desabilitada.
   Cancel abandona a seleção. É possível liberar uma zona de um campo cheio.
   Fusões, Rituais e monstros especiais reconhecidos pelo gate nativo são
   recusados para invocação normal; seus procedimentos especiais não estão implementados.
-  Evidência e limites: [invocação normal](../docs/26-normal-summon-tributes.md).
+  Evidência e limites: [invocação normal](../RE/docs/26-normal-summon-tributes.md).
 - Activate permite as cinco magias de dano P045: **Sparks (200)**,
   **Hinotama (500)**, **Final Flame (600)**, **Ookazi (800)** e **Raimei (300)**.
   No demo, elas causam dano ao oponente e seguem ao cemitério. Podem ser ativadas
@@ -96,7 +96,7 @@ executa essa etapa caso a restauração automática esteja desabilitada.
   o limite de mão dos dois jogadores enquanto ativa. Não integra o conjunto de
   oito cartas dos pilotos P045/P025 nem recebe nova cobertura nesta integração.
   Os demais efeitos são recusados. A apresentação está pausada; evidências e
-  roteiro em [duelo e animação da mão](../docs/visual/duel-hand-pause.md).
+  roteiro em [duelo e animação da mão](../RE/docs/visual/duel-hand-pause.md).
 - Battle inicia combate após o primeiro turno. Clique em um monstro próprio,
   depois em um monstro inimigo; Direct attack funciona se o adversário não
   tiver monstros. Cada monstro ataca uma vez. Em Main, Cancel e clique num monstro próprio para alternar ataque/defesa
@@ -105,7 +105,7 @@ executa essa etapa caso a restauração automática esteja desabilitada.
 - Hand </> percorrem mãos grandes. Cancel limpa seleção; Reset reinicia.
 - End turn com mais de seis cartas exige descarte. Selecione uma carta e use
   **Discard** até ficar com seis; só então o jogador muda. A regra básica foi
-  confirmada por RE em [limite da mão](../docs/25-end-turn-hand-limit.md).
+  confirmada por RE em [limite da mão](../RE/docs/25-end-turn-hand-limit.md).
   Infinite Cards ativa dispensa esse descarte; outros efeitos de fim de turno ainda não são simulados.
 - Escape ou Menu retornam ao menu principal. A janela pode ser redimensionada;
   a área de interação acompanha a escala da imagem.
@@ -126,7 +126,7 @@ Escolha **Duel** no menu (o botão **Debug - hotseat** abre o duelo local de doi
 dotnet run --project src/Joey.App -- ../passion/data.dat --duel
 ```
 
-O modo inclui um baralho próprio, mão rival oculta, turnos automáticos e animações de carta. Classic (30 updates/s, a cadência do original) é o perfil padrão desde 03/12/2026, para que comparações de tempo com o original usem o mesmo perfil; use `--fast` (60 updates/s, 2x) para o perfil rápido, `--classic` para pedir o padrão explicitamente, `--instant` para ignorar animações ou `--duel-headless` para simular um duelo no terminal. O perfil explícito `--mute-joey` continua selecionando Silent. O cliente gráfico mostra somente warnings e erros do raylib por padrão; `--raylib-verbose` restaura os logs INFO, inclusive carregamento de texturas. Os logs do console de duelo não são filtrados. [Controles, regras e resultados dos testes](../docs/research/alpha-0.1-2026-11-21.md)
+O modo inclui um baralho próprio, mão rival oculta, turnos automáticos e animações de carta. Classic (30 updates/s, a cadência do original) é o perfil padrão desde 03/12/2026, para que comparações de tempo com o original usem o mesmo perfil; use `--fast` (60 updates/s, 2x) para o perfil rápido, `--classic` para pedir o padrão explicitamente, `--instant` para ignorar animações ou `--duel-headless` para simular um duelo no terminal. O perfil explícito `--mute-joey` continua selecionando Silent. O cliente gráfico mostra somente warnings e erros do raylib por padrão; `--raylib-verbose` restaura os logs INFO, inclusive carregamento de texturas. Os logs do console de duelo não são filtrados. [Controles, regras e resultados dos testes](../RE/docs/research/alpha-0.1-2026-11-21.md)
 
 ## Áudio do cliente
 
@@ -192,7 +192,7 @@ dotnet run --project .\src\tests\Joey.Tests\Joey.Tests.csproj
 
 `NativeRngTests` utiliza duas seeds e hashes SHA256 calculados
 diretamente das capturas do Joey. A documentação está em
-[Joey native shuffle](../docs/evidence/joey-native-shuffle-matching-2026-11-08.md).
+[Joey native shuffle](../RE/docs/evidence/joey-native-shuffle-matching-2026-11-08.md).
 
 O algoritmo utiliza a divisão por `32767` do original,
 que raramente pode gerar um índice fora do deck quando
@@ -223,7 +223,7 @@ de lado; os bits 16–31 dos argumentos de entrada não
 fazem parte do pacote desses três opcodes. Preserve os
 valores brutos de 32 bits no JSONL para análise forense.
 
-[Assembly e resultados dos 41 pacotes comparados](../docs/evidence/joey-command-highword-origin-2026-11-08.md).
+[Assembly e resultados dos 41 pacotes comparados](../RE/docs/evidence/joey-command-highword-origin-2026-11-08.md).
 
 ## Primeiro teste diferencial Joey → C# (invocação normal)
 
@@ -244,7 +244,7 @@ seria detectada. **Não interpreta um replay inteiro** e
 não verifica flags, cemitérios ou efeitos ausentes nas
 capturas. Propriedades/IDs não conhecidos são modelados
 com substitutos sintéticos no setup, documentados no
-[relatório de evidência](../docs/evidence/joey-first-differential-normal-summon-2026-11-08.md).
+[relatório de evidência](../RE/docs/evidence/joey-first-differential-normal-summon-2026-11-08.md).
 
 Para os novos checks, use o mesmo comando existente:
 
@@ -277,7 +277,7 @@ e os bitmasks permanecem no adaptador de engenharia reversa.
 O setup ainda utiliza uma carta comum nível 4 substituta
 quando o atributo real não foi capturado; portanto apenas
 a **movimentação observada** é validada.
-[Documentação de exportação](../docs/evidence/yugilab-automatic-summon-fixtures-2026-11-08.md).
+[Documentação de exportação](../RE/docs/evidence/yugilab-automatic-summon-fixtures-2026-11-08.md).
 
 ### Validação opcional dos atributos reais com `data.dat`
 
@@ -313,7 +313,7 @@ Falhas devem ser investigadas; não significa
 automaticamente que o Joey original está errado, pois
 o demo C# ainda não modela todas as exceções e efeitos.
 
-[Distribuição completa das 67 invocações](../docs/evidence/yugilab-67-automatic-summon-fixture-coverage-2026-11-08.md).
+[Distribuição completa das 67 invocações](../RE/docs/evidence/yugilab-67-automatic-summon-fixture-coverage-2026-11-08.md).
 
 ## Procedência e limites
 
@@ -345,7 +345,7 @@ nativos de 55×87 pixels. A busca e os controles e posições das cartas no duel
 ainda são temporários. O menu usa dois quadros estáticos em lugar da animação.
 Alguns registros apontam para imagens compartilhadas de placeholder no próprio
 DAT; isso não significa que tenhamos uma ilustração exclusiva para cada carta.
-Evidências e limites: [gráficos DAT](../docs/24-dat-graphics.md) e
+Evidências e limites: [gráficos DAT](../RE/docs/24-dat-graphics.md) e
 [cinco magias de dano P045](../docs/cards/p045-direct-damage.md).
 Ativação imediata sem correntes, cemitério, combate, bloqueio de batalha no
 primeiro turno, derrota por deck vazio e vitória por LP são políticas do demo,
@@ -369,15 +369,15 @@ código diferente de zero. `dotnet test` não substitui esse comando. Os argumen
 DAT e deck habilitam verificações adicionais com os artefatos locais originais.
 
 A validação desta integração e os comandos reproduzíveis estão no
-[relatório do registry](../docs/coverage/integration-report.md#validacao-da-integracao):
+[relatório do registry](../RE/docs/coverage/integration-report.md#validacao-da-integracao):
 1.051 checks Core/Lab/App com DAT/deck, 853 offline e 58 testes Python do registry,
 com geração real dos relatórios. `--check-data` lê 1.114 registros não sentinela;
 `--check-graphics` decodifica 793 BMPs sem abrir uma janela. Esses comandos não
 substituem um smoke test interativo nem demonstram 1.114 cartas jogáveis.
 
 Para comparar memória do original no Windows, há também
-`scripts/Get-JoeyDuelSnapshot.ps1`, descrito em
-[comparação de estado](../docs/26-normal-summon-tributes.md). Ele lê um processo
+`RE/scripts/Get-JoeyDuelSnapshot.ps1`, descrito em
+[comparação de estado](../RE/docs/26-normal-summon-tributes.md). Ele lê um processo
 já aberto e produz JSON com LP, quantidade na mão e flags dos monstros, sem
 alterar o jogo. O código C# de interop compilou; a execução PowerShell/Windows
 ainda precisa ser conferida no ambiente do usuário.
@@ -395,7 +395,7 @@ ativação de magia setada, ATK/DEF e limpeza. Não executar o Joey original par
 smoke test; ele diz respeito apenas ao protótipo `Joey.App`.
 
 Conferência posterior por RE: a comparação nativa só destrói ambos em empate
-de ATK **positivo** ([evidência](../docs/22-battle-core.md)). O protótipo foi corrigido para manter ambos em 0 contra 0,
+de ATK **positivo** ([evidência](../RE/docs/22-battle-core.md)). O protótipo foi corrigido para manter ambos em 0 contra 0,
 com teste que falhava antes da correção. Os demais limites do modo de
 demonstração continuam válidos; não foi feita validação visual nesta sessão.
 
@@ -412,6 +412,6 @@ Da raiz do repositório:
 dotnet run --project src/Joey.Lab -- summarize caminho/captura.jsonl --json
 ```
 
-[Comandos e limites do laboratório](../docs/research/joey-lab-migration.md).
-Instrumentação do processo original permanece em `native_hooks/`;
-`yugilab/` é o laboratório Python legado durante a migração.
+[Comandos e limites do laboratório](../RE/docs/research/joey-lab-migration.md).
+Instrumentação do processo original permanece em `RE/native_hooks/`;
+`RE/yugilab/` é o laboratório Python legado durante a migração.

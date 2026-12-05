@@ -6,7 +6,7 @@ diferencial com `joey_pc.exe`**. Branch empilhada em #19/P196+P038; não altera
 
 ## Identidade, texto e contexto
 
-`docs/evidence/card-callback-catalog.json` registra Mirror Force como
+`RE/docs/evidence/card-callback-catalog.json` registra Mirror Force como
 `resourceId=1056`, `internalIndex=467`, callback nativo P201. O
 `data.dat` classifica a carta como Trap (classe DAT 21).
 Texto de referência:

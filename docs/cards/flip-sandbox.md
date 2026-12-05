@@ -152,4 +152,4 @@ por ocorrência de cemitério (metadado de zona 4) e diferencia execução
 humana da automática; esta última delega a política a `FUN_005AF600`.
 A implementação atual de `CardSelectionRules` está alinhada quanto às
 classes, mas ordem final, política CPU e transferência específica ainda não
-foram validadas dinamicamente. [Pesquisa nativa P018](../research/p018-native-flip-recovery-2026-11-21.md).
+foram validadas dinamicamente. [Pesquisa nativa P018](../../RE/docs/research/p018-native-flip-recovery-2026-11-21.md).

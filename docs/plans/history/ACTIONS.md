@@ -31,7 +31,7 @@ O comando ativo expõe a apresentação que precisa terminar; `Joey.LookAndFeel`
 
 *Entregue:* PR #72, parser/runner compartilhado App/Lab, comandos legais e setup explicitamente privilegiado, state/diff, move-id, F10, scripts DAT. Smoke Windows: 18 comandos e 106 linhas idênticas entre gráfico e headless; correção de compra automática fff5e6e; eceef63 29/29 Applied, sem wait >=5s, decks 2/2, LP 8000/7800, operador confirmou animações dos dois lados e spawn instantâneo intencional. CI 45328386043 aprovado. Fecha critério de piloto; fase/lado, ataques e trace JSON arbitrário seguem A07/A05, sem alegar cobertura geral. [Contrato](../../../docs/architecture/duel-console.md).
   Modo console que **enfileira os mesmos comandos que as cartas usarão**: spawnar carta (mão/campo/deck/cemitério), mover entre zonas, comprar, invocar/setar, destruir, mudar LP, avançar fase, forçar lado. Os nomes devem espelhar o console nativo de `native_hooks` (`draw N [lado]`, `damage N [lado]`, `state`, `diff`) para rodar o **mesmo roteiro** nos dois lados e comparar. Uso principal: implementar e depurar cartas do zero apenas por essas interfaces, com feedback visual imediato.
-  **Contrato do console:** jogador, CPU, cartas, testes, scripts e console são produtores da mesma API de comandos tipados do Core. A origem pode mudar a autorização/admissão (jogadas legais vs. operações privilegiadas de laboratório), nunca o executor, os gatilhos, a ordem ou a apresentação de um comando equivalente. `draw`, `destroy`, `damage`, `heal`, `move` etc. são propostas de interface textual; não presumir que todos já existem no console nativo. Resolver a identidade da ocorrência e revalidar na execução; distinguir destruir, descartar e enviar ao cemitério, mesmo quando o destino coincide. `spawn`/forçar fase/lado são comandos explícitos de laboratório, não mutações ocultas nem jogadas legais. Consultas `state`/`diff` são somente leitura. O parser/runner deve ser reutilizável sem raylib (scripts/testes/headless); o App é um frontend opcional. Nunca contornar a fila nem conceder privilégios de debug ao jogador/CPU.
+  **Contrato do console:** jogador, CPU, cartas, testes, scripts e console são produtores da mesma API de comandos tipados do Core. A origem pode mudar a autorização/admissão (jogadas legais vs. operações privilegiadas de laboratório), nunca o executor, os gatilhos, a ordem ou a apresentação de um comando equivalente. `draw`, `destroy`, `damage`, `heal`, `move` etc. são propostas de interface textual; não presumir que todos já existem no console nativo. Resolver a identidade da ocorrência e revalidar na execução; distinguir destruir, descartar e enviar ao cemitério, mesmo quando o destino coincide. `spawn`/forçar fase/lado são comandos explícitos de laboratório, não mutações ocultas nem jogadas legais. Consultas `state`/`diff` são somente leitura. O parser/runner deve ser reutilizável sem raylib (RE/scripts/testes/headless); o App é um frontend opcional. Nunca contornar a fila nem conceder privilégios de debug ao jogador/CPU.
   *Incremento (28/11):* give por nome/ID, give-to por lado e reset-summon para testes visuais no duelo ativo; LabSpawn existente e LabResetSummonCommand privilegiado, sem alteração das demais regras. CI e validação gráfica pendentes.
   *Pronto quando:* um roteiro de compra, destruição e LP é executável interativamente e headless, gera os mesmos comandos/eventos/estado final sob as mesmas condições, e cada ação é animada no App. `state`/`diff` comparáveis ao nativo para operações suportadas; testar admissões inválidas e gatilhos normais de destruição.
 
@@ -351,16 +351,16 @@ concluídos, 1479 ataques admitidos, 0 recusas da CPU. CI pendente.
 
 <a id="a07"></a>
 
-A05 enfileira entrada e saída de batalha no sandbox. O roteiro 11 já foi recebido e importado no SQLite cumulativo v2, com dez funções e duas tabelas verificadas. Continuam abertos o ciclo completo de turnos na fila e a correlação entre índice do dispatcher, bits de fase e rótulo exibido. [Evidência e lacuna](../../../docs/20-turn-scheduling.md#reprodução-e-evidências).
-  *Encerramento no sandbox:* `turn end` admite entrada na End Phase e agenda a troca de jogador em outro comando. Acima do limite, `discard-end INDEX` responde por ocorrência; a troca espera o gate do último descarte. O efeito de encerramento existente também usa um comando por ocorrência após o gate de descarte e pode encerrar o duelo antes da troca. O trace projeta a troca aplicada como `03`, com lado que está encerrando e operandos zero. A entrada em End Phase, o descarte e a limpeza `02` seguem sem projeção. [Evidência](../../20-turn-scheduling.md#projeção-da-troca-de-turno-em-a07).
+A05 enfileira entrada e saída de batalha no sandbox. O roteiro 11 já foi recebido e importado no SQLite cumulativo v2, com dez funções e duas tabelas verificadas. Continuam abertos o ciclo completo de turnos na fila e a correlação entre índice do dispatcher, bits de fase e rótulo exibido. [Evidência e lacuna](../../../RE/docs/20-turn-scheduling.md#reprodução-e-evidências).
+  *Encerramento no sandbox:* `turn end` admite entrada na End Phase e agenda a troca de jogador em outro comando. Acima do limite, `discard-end INDEX` responde por ocorrência; a troca espera o gate do último descarte. O efeito de encerramento existente também usa um comando por ocorrência após o gate de descarte e pode encerrar o duelo antes da troca. O trace projeta a troca aplicada como `03`, com lado que está encerrando e operandos zero. A entrada em End Phase, o descarte e a limpeza `02` seguem sem projeção. [Evidência](../../../RE/docs/20-turn-scheduling.md#projeção-da-troca-de-turno-em-a07).
   *Compra no sandbox:* `turn draw` reserva a compra legal do jogador ativo e revalida o turno na execução. A compra comum projeta `0x61`. A fila honra o gate da compra antes do processamento dos retornos atrasados de Standby e invoca a ocorrência do cemitério com `SpecialSummonCommand`. O modo experimental `--queued-actions` do App usa essa compra na abertura do turno e liga os botões de Battle, Main2 e End, mais o descarte obrigatório, aos mesmos produtores da fila. A CPU experimental admite as mesmas operações de fase, inclusive o descarte obrigatório. As oportunidades de fase e a correlação de sua cronologia nativa continuam abertas.
   *Reconciliação com A06:* PR #108 integra draw/Standby/end/discard/CPU em fatia incremental, mantendo seleções do console, trace incompleto e admissão isolada. CI anterior 45398551966 verde, novo CI pendente. A07 não concluído: ciclo/cronologia nativa e visual restantes.
   *Curas de Standby (C03.4):* o produtor de compra agenda a continuação de cura após a compra e os gates dos retornos atrasados. A compra pulada também entrega a fase e deck-out encerra antes das curas. Os testes cobrem CPU, ambos os lados, pose, duplicatas e um comando por ocorrência. [Cartas e limites](CARDS.md#c034--ganhos-de-lp-na-standby).
   *Retornos de End Phase (C03.6):* o produtor serializa as ocorrências de The Wicked Worm Beast, deixa a limpeza vinculada passar pelo gate e só então consulta o limite de mão. O descarte obrigatório e a troca de turno continuam tipados. [Cartas e limites](CARDS.md#c036--retorno-de-the-wicked-worm-beast-no-fim-do-turno).
 
-  *A07.1 — correlação estática das fases (28/11):* SQLite v14 (quick_check ok) e replay de 1062 registros. Produtores 50/51/52/54/55 conferidos em assembly, 53 por decompilação; stubs do consumidor recebem 0..5 e o Draw de nomes usa fase + 6 * seletor de lado, coerente com a ordem dos manifestos DAT. Em 38 turnos concluídos, 26 sem Battle, 9 com Battle/Main2, 3 com Battle diretamente para End. Compra 61 é separada de 50; guardas nativas permitem pular etapas. Ainda faltam bytes da tabela comprimida 005B9AEC para validar o vínculo exato opcode/stub e observação pareada dos bits e rótulos; nenhuma mudança C# ou promoção de status. [Evidência](../../20-turn-scheduling.md#a07--fases-seletores-e-replay-sqlite-v14-28112026).
+  *A07.1 — correlação estática das fases (28/11):* SQLite v14 (quick_check ok) e replay de 1062 registros. Produtores 50/51/52/54/55 conferidos em assembly, 53 por decompilação; stubs do consumidor recebem 0..5 e o Draw de nomes usa fase + 6 * seletor de lado, coerente com a ordem dos manifestos DAT. Em 38 turnos concluídos, 26 sem Battle, 9 com Battle/Main2, 3 com Battle diretamente para End. Compra 61 é separada de 50; guardas nativas permitem pular etapas. Ainda faltam bytes da tabela comprimida 005B9AEC para validar o vínculo exato opcode/stub e observação pareada dos bits e rótulos; nenhuma mudança C# ou promoção de status. [Evidência](../../../RE/docs/20-turn-scheduling.md#a07--fases-seletores-e-replay-sqlite-v14-28112026).
 
-  *A07.2 — supressão de fases:* assembly v14 confirma flags de Draw (bit 1), Standby (bit 2) e supressão mais ampla (bit 23) no DWORD A56430 + side*D44h. Draw suprimida termina sem compra; Standby suprimida ainda executa subestado 200; End com bit 23 ainda passa pelo trabalho de encerramento. Distinguir estágio e fase publicada. Roteiro 57 de VISUALS já coleta ambas as tabelas necessárias ao dispatcher; reutilizar a saída, sem nova coleta. [Evidência e critérios](../../20-turn-scheduling.md#a072--supressão-de-fases-não-equivale-a-suprimir-trabalho). Sem mudança no motor; A07 continua parcial.
+  *A07.2 — supressão de fases:* assembly v14 confirma flags de Draw (bit 1), Standby (bit 2) e supressão mais ampla (bit 23) no DWORD A56430 + side*D44h. Draw suprimida termina sem compra; Standby suprimida ainda executa subestado 200; End com bit 23 ainda passa pelo trabalho de encerramento. Distinguir estágio e fase publicada. Roteiro 57 de VISUALS já coleta ambas as tabelas necessárias ao dispatcher; reutilizar a saída, sem nova coleta. [Evidência e critérios](../../../RE/docs/20-turn-scheduling.md#a072--supressão-de-fases-não-equivale-a-suprimir-trabalho). Sem mudança no motor; A07 continua parcial.
 
 ## A08 — Extrair `Joey.Cards` e definir `EffectContext`
 
@@ -424,7 +424,7 @@ to a Dark Sleep viraram dados; `restrictedAttackTargets`,
 (`ApplyCardModifierCommand`). Sem mudança de comportamento pretendida.
 
 Validação: `CardModifierChecks` (infraestrutura, 10 checks) e suíte ativa
-51597 checks, 0 falhas; `scripts/duel_smoke.sh 1 60` (local, DAT
+51597 checks, 0 falhas; `RE/scripts/duel_smoke.sh 1 60` (local, DAT
 necessário): 60/60 duelos, 1479 ataques, igual ao estado anterior.
 Próximo: migrar para modifiers a trava de posição, o retorno de
 controle e os bônus temporários/persistentes de ATK/DEF.
@@ -436,7 +436,7 @@ por mecânica (`CannotAttackModifier`, `StatModifier`, `PositionLockModifier`,
 em `ClearModifiers` e a virada de turno expira só `StatModifier` temporário.
 Modifiers acompanham a instância na troca de controle. Validação: suíte
 ativa 51602 checks, 0 falhas (CardModifierChecks com estatísticas e trava);
-`scripts/duel_smoke.sh 1 60`: 60/60, 1479 ataques, sem mudança.
+`RE/scripts/duel_smoke.sh 1 60`: 60/60, 1479 ataques, sem mudança.
 
 ## A09 — Comparar combate em condição equivalente e apresentar o trace no App
 
@@ -556,7 +556,7 @@ Witch of the Black Forest viraram classes; `CardSelectionRules.OnFieldToGraveyar
 mesmo produtor de UI/CPU. Passo não suportado falha explicitamente.
 
 Validação: suíte ativa 51606 checks, 0 falhas (busca do Sangan exercitada em
-`ActionQueueRemovalChecks`); `scripts/duel_smoke.sh 1 60`: 60/60, 1479 ataques
+`ActionQueueRemovalChecks`); `RE/scripts/duel_smoke.sh 1 60`: 60/60, 1479 ataques
 (o deck do Alpha não contém as duas cartas). Próximo: fechar C12 e iniciar
 armadilhas (C06) com ganchos `OnActivate` e passos `Destroy`/`ApplyModifier`.
 
@@ -574,7 +574,7 @@ normais. Manifesto: as quatro Partial (tempo restrito à própria Main Phase).
 
 Validação: `CardActivationChecks` (infraestrutura: turno do Set, pagamento
 antes do efeito, um caso por passo); suíte ativa 51612 checks, 0 falhas;
-`scripts/duel_smoke.sh 1 60`: 60/60, 1322 ataques (deck mudou), 259
+`RE/scripts/duel_smoke.sh 1 60`: 60/60, 1322 ataques (deck mudou), 259
 ativações por classe em 58 duelos. Próximo: respostas no turno do oponente
 (janela de resposta genérica) e passos `Destroy`/`Damage` com escolha.
 
@@ -591,13 +591,13 @@ Alpha no lugar de Hinotama e Sparks.
 
 Validação: `CardActivationChecks` (resposta após pagamento e ataque direto
 continua; combate usa o ATK reduzido; passar mantém a armadilha setada);
-suíte ativa 51615 checks, 0 falhas; `scripts/duel_smoke.sh 1 60`: 60/60,
+suíte ativa 51615 checks, 0 falhas; `RE/scripts/duel_smoke.sh 1 60`: 60/60,
 1456 ataques. Próximo: respostas a invocação e a dano, e passos com escolha.
 
 ### A10.4 — Janela genérica de resposta a eventos (28/11/2026)
 
 Contrato a partir da lista nativa dos 35 eventos do prompt de ativação
-([evidência](../../research/native-activation-prompt-events-2026-11-28.md)).
+([evidência](../../../RE/docs/research/native-activation-prompt-events-2026-11-28.md)).
 API: `DuelEventKind` (por ora `DamageTaken`), `DuelEventView`, base
 `EventResponseTrap` (`RespondsTo`/`OnEvent`), passo `Damage`, cemitérios no
 `BoardView`. Core: `OfferEventResponses` após cada `DamageCommand` (exceto dano
@@ -609,7 +609,7 @@ Numinous Healer (Done) entraram no Alpha no lugar de Red Medicine e Dian Keto.
 
 Validação: `CardActivationChecks` (dano pergunta, sim paga e aplica, não mantém
 setada, cópia adicional no cemitério soma); suíte ativa 51618 checks, 0 falhas;
-`scripts/duel_smoke.sh 1 60`: 60/60, 1442 ataques; log temporário em 20 seeds:
+`RE/scripts/duel_smoke.sh 1 60`: 60/60, 1442 ataques; log temporário em 20 seeds:
 48 respostas, dos dois lados. Limitações: sem correntes; ordem de pergunta e
 supressão do prompt não comparadas com o original (próxima coleta: Frida em
 `FUN_0040BE00` sob Proton). Próximo: eventos de invocação e cemitério e passos
@@ -629,7 +629,7 @@ dada pela carta. Michizure (Done) entrou no Alpha no lugar de um Mystical Elf.
 
 Validação: `CardActivationChecks` (pausa com opções e bloqueio, só opção listada
 admitida, retomada destrói o escolhido); suíte ativa 51621 checks, 0 falhas;
-`scripts/duel_smoke.sh 1 60`: 60/60, 1277 ataques; log temporário em 20 seeds:
+`RE/scripts/duel_smoke.sh 1 60`: 60/60, 1277 ataques; log temporário em 20 seeds:
 23 respostas da Michizure, 23 escolhas. Próximo: absorver `queuedDeckSearches`
 e `queuedEffectDecisions` pelos passos com pausa; eventos de invocação.
 
@@ -651,7 +651,7 @@ ao tocar), em vez de uma refatoração única dos 16 pontos de retomada.
 
 Validação: `CardActivationChecks` (Set e invocação perguntam; revelação em
 ataque; cópias vão ao cemitério e a invocada fica); suíte ativa 51625 checks,
-0 falhas; `scripts/duel_smoke.sh 1 60`: 60/60, 1159 ataques; log temporário em
+0 falhas; `RE/scripts/duel_smoke.sh 1 60`: 60/60, 1159 ataques; log temporário em
 20 seeds: 20 Shadow of Eyes, 25 Chain Destruction, além das demais respostas.
 
 ### A10.7 — Recrutadores de batalha como classes (28/11/2026)
@@ -667,7 +667,7 @@ de seleção de campo (17 duelos travados); o caso `A10 recruit` em
 `CardActivationChecks` cobre esse caminho no CI. Mystic Tomato entrou no Alpha no
 lugar de Hoshiningen.
 
-Validação: suíte ativa 51628 checks, 0 falhas; `scripts/duel_smoke.sh 1 60`:
+Validação: suíte ativa 51628 checks, 0 falhas; `RE/scripts/duel_smoke.sh 1 60`:
 60/60. As filas auxiliares continuam: esta fatia trocou a origem das regras
 (classe em vez de ID), não a coreografia das retomadas.
 
@@ -681,7 +681,7 @@ entraram no Alpha no lugar de Pot of Greed e de um Magician of Faith.
 
 Validação: `CardActivationChecks` (revelação no lugar e contagem por tipo; duas
 escolhas em sequência); suíte ativa 51632 checks, 0 falhas;
-`scripts/duel_smoke.sh 1 60`: 60/60, 960 ataques, 92 escolhas da CPU admitidas.
+`RE/scripts/duel_smoke.sh 1 60`: 60/60, 960 ataques, 92 escolhas da CPU admitidas.
 
 ### A10.9 — Armadilhas normais no turno do oponente (29/11/2026)
 
@@ -693,7 +693,7 @@ a Done; Kunai with Chain segue Partial (interpretação do texto).
 
 Validação: `CardActivationChecks` (oferecida no turno do oponente e roda os
 passos; não oferecida nas próprias ações); suíte ativa 51634 checks, 0 falhas;
-`scripts/duel_smoke.sh 1 60`: 60/60; log temporário em 15 seeds: todas as 11
+`RE/scripts/duel_smoke.sh 1 60`: 60/60; log temporário em 15 seeds: todas as 11
 armadilhas de classe ativadas no turno do oponente. Limitações: sem oferta na
 declaração de ataque nem correntes; quem é perguntado primeiro não foi
 comparado com o original.
@@ -705,10 +705,10 @@ sim pagam, rodam `OnActivate` e o ataque é replanejado (pode parar, como com o
 Windstorm). CPU prefere armadilhas que param o ataque, depois respostas de
 ataque, depois as demais. Evidência estática nova: eventos do prompt são
 entradas da fila nativa (`FUN_005B9170`); hipóteses de quem é perguntado,
-ordem e supressão listadas em [native-activation-prompt-events](../../research/native-activation-prompt-events-2026-11-28.md).
+ordem e supressão listadas em [native-activation-prompt-events](../../../RE/docs/research/native-activation-prompt-events-2026-11-28.md).
 
 Validação: `CardActivationChecks` (oferecida na janela de ataque; passos e
-replanejamento); suíte ativa 51636 checks, 0 falhas; `scripts/duel_smoke.sh 1 60`: 60/60.
+replanejamento); suíte ativa 51636 checks, 0 falhas; `RE/scripts/duel_smoke.sh 1 60`: 60/60.
 
 ### A10.11 — Armadilhas antes da troca de fase do oponente (29/11/2026)
 
@@ -721,7 +721,7 @@ assembly ainda não identificado (coleta de memória).
 
 Validação: `CardActivationChecks` (perguntado antes do fim do turno e da Battle
 Phase do oponente; efeito antes da troca); suíte ativa 51641 checks, 0 falhas;
-`scripts/duel_smoke.sh 1 60`: 60/60.
+`RE/scripts/duel_smoke.sh 1 60`: 60/60.
 
 ### A10.12 — Escolha genérica no deck e no cemitério (29/11/2026)
 
@@ -735,7 +735,7 @@ de um Battle Ox e do La Jinn.
 
 Validação: `CardActivationChecks` (filtro da lista, picks à mão, duas escolhas
 com banimento e destruição); suíte ativa 51649 checks, 0 falhas;
-`scripts/duel_smoke.sh 1 60`: 60/60, 1028 ataques; log temporário: 27 escolhas
+`RE/scripts/duel_smoke.sh 1 60`: 60/60, 1028 ataques; log temporário: 27 escolhas
 do Backup Soldier e 63 do Skull Lair pela CPU. Próximo: migrar Spear Cretin,
 recrutador de mesmo nome e buscador de ritual para esse passo e retirar as
 filas auxiliares do C12.
@@ -756,7 +756,7 @@ escolhas de zona por `select-hand INDEX...|decline`.
 Mudança de comportamento: o monstro recrutado vai para o primeiro slot livre (o
 fluxo antigo permitia escolher o slot). Validação: suíte ativa 51649 checks,
 0 falhas (testes de console e fila adaptados à escolha de zona);
-`scripts/duel_smoke.sh 1 60`: 60/60, 1028 ataques (igual ao estado anterior).
+`RE/scripts/duel_smoke.sh 1 60`: 60/60, 1028 ataques (igual ao estado anterior).
 Restam na fila antiga: Spear Cretin, busca de ritual, Revival Jam e a compra do
 Skelengel com a fila bloqueada.
 
@@ -772,7 +772,7 @@ o reconhecimento de revivência do Spear Cretin e toda a seleção pós-remoçã
 batalha (`OpenBattleRecruitmentCommand` e estados). Console: `select-hand ... set`.
 
 Validação: suíte ativa 51655 checks, 0 falhas (teste de console do Spear Cretin
-reescrito; caso novo de gatilho de invocação); `scripts/duel_smoke.sh 1 60`:
+reescrito; caso novo de gatilho de invocação); `RE/scripts/duel_smoke.sh 1 60`:
 60/60, 1028 ataques. Resta `queuedEffectDecisions` (Revival Jam e compra do
 Skelengel com a fila bloqueada).
 
@@ -787,7 +787,7 @@ e o abridor `BeginNextQueuedDeckSearch` com todas as chamadas. Skelengel sempre
 usa a decisão de compra da fila (o ramo "fila bloqueada" foi removido).
 
 Validação: suíte ativa 51659 checks, 0 falhas (caso novo: pagar agenda a
-revivência, recusar não paga); `scripts/duel_smoke.sh 1 60`: 60/60, 1028 ataques.
+revivência, recusar não paga); `RE/scripts/duel_smoke.sh 1 60`: 60/60, 1028 ataques.
 Limitação: a trava "não muda de posição no turno da revivência" não está modelada.
 
 ### A10.16 — Gancho `OnFlip`: 11 FLIPs como classes (29/11/2026)
@@ -809,7 +809,7 @@ Vermin. Saíram do despacho por ID, da heurística da CPU e da perda de LP do Co
 
 Validação: suíte ativa 51635 checks (testes de console de FLIP reescritos para o
 comportamento observável; retirado o caso que injetava Royal Command no meio da
-resolução; caso novo de FLIP por ataque); `scripts/duel_smoke.sh 1 60`: 60/60,
+resolução; caso novo de FLIP por ataque); `RE/scripts/duel_smoke.sh 1 60`: 60/60,
 1043 ataques. Os ramos antigos desses IDs ficaram inalcançáveis e saem na fatia
 seguinte, junto com os 10 FLIPs restantes.
 
@@ -838,7 +838,7 @@ tipo de decisão `DrawOneOnFlip`, a UI e a CPU antigas de FLIP e o
 Validação: suíte ativa 51447 checks, 0 falhas (testes de console reescritos;
 aposentados 3 arquivos históricos por carta: `ActionQueueFlipChecks`,
 `QueuedFlipDeckFlowChecks`, `QueuedFlipBanishBurnChecks`; casos novos de passos
-de zona); `scripts/duel_smoke.sh 1 60`: 60/60, 1039 ataques.
+de zona); `RE/scripts/duel_smoke.sh 1 60`: 60/60, 1039 ataques.
 
 Limitações: empate por baralho vazio simultâneo do Morphing Jar não é mais
 detectado (quem compra primeiro perde); destruir/devolver uma Magia isolada não
@@ -858,7 +858,7 @@ inalcançáveis para esses IDs); Card Destruction segue no caminho antigo.
 
 ## A11 — Replays `.ydr` do original como gabarito
 
-Proposta do mantenedor (29/11/2026). O `.ydr` ([estrutura](../../29-replay-ydr.md))
+Proposta do mantenedor (29/11/2026). O `.ydr` ([estrutura](../../../RE/docs/29-replay-ydr.md))
 guarda os decks e uma lista de registros de 8 bytes. É o mesmo formato que a
 fila nativa grava em `005B9170` (opcode + 3 argumentos). Nos sorteios (opcode
 0x60) o registro já leva o resultado do `rand()`. Um replay do original
@@ -896,7 +896,7 @@ saída 0 coincide, 1 diverge, 2 entrada inválida, 3 inconclusivo.
   só será exercitada em outro replay ou depois da ativação.
 - Limites: o replay grava resultados do original, então a concordância cobre apenas o prefixo comparado e não prova a regra
   (ver [duelos diferenciais](../../architecture/duel-differential-policy.md)). Teste sintético em `YdrReplayChecks`. Playback visual fica para a fatia seguinte, reaproveitando o tradutor de decisões. **Tempo:** o `.ydr` não guarda
-  tempo nenhum. Comparar timing exige rodar o mesmo replay no original (Proton, `scripts/proton_capture.sh` + GDB) com carimbo por comando
+  tempo nenhum. Comparar timing exige rodar o mesmo replay no original (Proton, `RE/scripts/proton_capture.sh` + GDB) com carimbo por comando
   no despacho da fila e medir contra a duração de cada gate no App; dependência da fatia de playback.
 
 ### `ydr-replay`: 8 replays, o que mudou no Core e os bloqueios (02/12/2026)
@@ -984,7 +984,7 @@ Resumo: até 164 registros e 30 linhas comparadas por replay. A concordância co
 aparecem como `skippedInEffects` e o resumo imprime o total. Validação: build, 51367 checks, 60/60 duelos do `duel_smoke.sh` (964 ataques,
 linha de base 962), testes Python de replay/trace.
 
-**Replay no original (02/12/2026):** `scripts/native_replay_play.py` toca um `.ydr` no Replay Mode do jogo original (Proton) e grava, por comando, o instante em que ele chega à cabeça da fila; `scripts/native_replay_timing.py` resume por opcode. Primeiro resultado: ordem idêntica à do `.ydr` e medianas por opcode (compra 400 ms, início de turno 2134 ms, fase 566 ms, ataque 1099 ms…), em [native-replay-playback-timing.md](../../research/native-replay-playback-timing.md). É a base para comparar o tempo do App; falta cruzar com as durações dos gates.
+**Replay no original (02/12/2026):** `RE/scripts/native_replay_play.py` toca um `.ydr` no Replay Mode do jogo original (Proton) e grava, por comando, o instante em que ele chega à cabeça da fila; `RE/scripts/native_replay_timing.py` resume por opcode. Primeiro resultado: ordem idêntica à do `.ydr` e medianas por opcode (compra 400 ms, início de turno 2134 ms, fase 566 ms, ataque 1099 ms…), em [native-replay-playback-timing.md](../../../RE/docs/research/native-replay-playback-timing.md). É a base para comparar o tempo do App; falta cruzar com as durações dos gates.
 
 Próximos passos: (1) decodificar o 0x60 e reproduzir as embaralhadas do original (hoje só o descarte aleatório é injetado); (2) Cyber Jar e demais cartas que o replay nomeia
 (`YDR_TRACE=1` lista os 0x72 pulados); (3) janela de armadilha contínua após compra; (4) 0xC6/ordem da mão; (5) playback no App e tempo
@@ -999,18 +999,18 @@ pedida pelo mantenedor; a evidência nativa do gate do botão ainda não foi ext
 O teste do CPU passou a dar um atacante ao lado 1 e o de equipamento em batalha usa um defensor que
 não é Gearfried (1351 destrói o equipamento).
 
-Relato 03/12/2026 (tempo × original): o harness `scripts/app_replay_timing.sh` toca as fases ao vivo
+Relato 03/12/2026 (tempo × original): o harness `RE/scripts/app_replay_timing.sh` toca as fases ao vivo
 (banners, giro) sem a apresentação produzir comandos; a compra de turno vem do replay. O gate deixa terminar a
 continuação do lote do turno anterior (descarte de End Phase travava fila e fase). Evidência `004812B0`: o aviso de
 fase retém a fila até o contador chegar a `0x80` (16/24 atualizações) e o fade segue sem reter; o App adotou a
 retenção e enfileira a compra após o aviso de Draw. Chainlink: turno −1, fim −3,5, compra→colocação −7 atualizações.
-[Detalhes](../../research/replay-timing-comparison.md).
+[Detalhes](../../../RE/docs/research/replay-timing-comparison.md).
 
 Relato 03/12/2026 (LP): o comando nativo de LP `00408470` pede a mudança com retenção, espera a rampa, pausa 11
 atualizações, libera e espera o consumo; o flash não retém (`0047C4B0`). O App adotou o modelo (curas 54/55 e 50/51
 atualizações no chainlink). Em aberto: a rampa do dano de batalha começa no estado 7 do combate (`00414110`), que o App
 não apresenta; e a explosão de batalha está no snapshot (antes do dano) e não no `0x7C`: mudar a ordem no Core é
-decisão do mantenedor. [Detalhes](../../research/replay-timing-comparison.md).
+decisão do mantenedor. [Detalhes](../../../RE/docs/research/replay-timing-comparison.md).
 
 Relato 03/12/2026 (resultado de batalha): o `0x31` nativo é o estado 7 do objeto de batalha (32 atualizações, busy
 `00413F10`), que já pede o LP com retenção. O Core expõe o dano planejado na resolução (`PlannedDamage`); o gate do App
@@ -1025,13 +1025,13 @@ Relato 03/12/2026 (uso do efeito e Standby): o comparador junta âncoras idênti
 de cartas viradas e efeitos de Standby mostram o uso (`ShowCardEffectCommand`, nativo `0x72`, 20 atualizações).
 `BeginStandbyPhaseCommand` (nativo `0x51`) abre a Standby depois dos gatilhos da compra. Replays inalterados (7 Match).
 Total chainlink −1192 → −936 e jam −2917 → −2575 atualizações. Aberto: FLIP/devolução ao deck do jam antes da Battle
-Phase. Ver [comparação de tempo](../../research/replay-timing-comparison.md).
+Phase. Ver [comparação de tempo](../../../RE/docs/research/replay-timing-comparison.md).
 
 Relato 03/12/2026 (revelação de carta baixada): o FLIP do jam era erro de pareamento; o comparador agora pareia por
 turno (1c6df04). `0x91` (`00408030`) = virada de 9–10 atualizações + reação do Joey (`00402BE0` no lado dele, antes
 da virada; `004030F0` no outro, depois). A reação segura a fila por max(32, WAV) + ~3 (probe 93, 12 casos no jam).
 App: 29 sem reação. Portar depende dos bustos reaction02/04/10 e dos seletores (V18/V31). Ver
-[comparação de tempo](../../research/replay-timing-comparison.md#ativação-de-carta-baixada-0x91-e-reações-do-joey-6ª-rodada).
+[comparação de tempo](../../../RE/docs/research/replay-timing-comparison.md#ativação-de-carta-baixada-0x91-e-reações-do-joey-6ª-rodada).
 
 Relato 03/12/2026 (passagens do handler): compra 12, descarte (`0x8E`) 11, destruição (`0x79`) 7 e Magia/Armadilha
 resolvida → GY (`0x8F`) 11 viram o mínimo de cada comando no App (`NativeCommandPacing`). Toda carta resolvida da zona
@@ -1047,11 +1047,11 @@ do brilho. A fila espera o contador ≥ 256 e a fala pelo comprimento do WAV (ca
 Totais: jam (probe 93, 220 lacunas) −2932 → −2422; chainlink −1490 → −1214. As lacunas com `0x91` ficam a ±4, salvo
 as escolhas do sorteio, porque o RNG de apresentação do App não é o nativo. Falta: modo de seis escolhas, reaction10
 (códigos 1001/13), IDs especiais, `0xE6` e comparação de pixels dos bustos. Ver
-[comparação de tempo](../../research/replay-timing-comparison.md#reações-do-joey-no-app-8ª-rodada).
+[comparação de tempo](../../../RE/docs/research/replay-timing-comparison.md#reações-do-joey-no-app-8ª-rodada).
 
 Relato 03/12/2026 (Set do Joey e seis escolhas): o `0xCF` de −207 eram Sets do Joey com a reaction05 e a fala `0x41`
 (`00405CB0` → `00403C50` → `00403700`, no máximo uma vez a cada 8 turnos, `005EB558` começa em −8). O App toca essa
 reação antes do voo da carta. `00A577FA` = jogador do turno (bit 0) + fase (bits 1–3), e as seis escolhas valem para
 Armadilha do Joey no Battle Phase do oponente. Jam −2422 → −1511, chainlink −1214 → −806. A reaction10 segue sem
 busto (máscara do código 13). Ver
-[comparação de tempo](../../research/replay-timing-comparison.md#reação-do-joey-ao-baixar-carta-e-modo-de-seis-escolhas-9ª-rodada).
+[comparação de tempo](../../../RE/docs/research/replay-timing-comparison.md#reação-do-joey-ao-baixar-carta-e-modo-de-seis-escolhas-9ª-rodada).

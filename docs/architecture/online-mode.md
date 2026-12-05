@@ -230,7 +230,7 @@ O `Joey.Lab online-local --logs DIR` grava o mesmo log para as partidas locais. 
 ## Validação
 
 Segue a cultura diferencial do projeto ([política](duel-differential-policy.md)):
-- **O02**: dois participantes CPU jogam pelo `MatchSession` em processo, com cada mensagem passando por um round-trip JSON. O `ActionTrace` e o hash final devem ser idênticos aos do duelo direto com o mesmo seed e os mesmos decks, nas seeds de `scripts/duel_smoke.sh`.
+- **O02**: dois participantes CPU jogam pelo `MatchSession` em processo, com cada mensagem passando por um round-trip JSON. O `ActionTrace` e o hash final devem ser idênticos aos do duelo direto com o mesmo seed e os mesmos decks, nas seeds de `RE/scripts/duel_smoke.sh`.
 - **O03**: o mesmo, com dois bots headless em WebSocket loopback contra o `Joey.Server`.
 - **O04**: o App contra um bot. O hash é verificado a cada `settled` durante o duelo inteiro.
 - Testes de remetente: intent fora de vez, resposta de quem não é o dono, intent com fila ocupada, `LabSpawn`/`LabMove` inalcançáveis.

@@ -60,7 +60,7 @@ Testes sintéticos no runner Joey.Tests, sem precisar de um DAT proprietário.
 
 ```sh
 # Spec: [main]/[fusion]/[side]; lines "3 Card Name", "Name x2" or "#resourceID"; order in [main] is kept.
-python3 scripts/extract_joey_banlist.py --exe ../passion/joey_pc.exe --output scratch/joey-banlist.json
+python3 RE/scripts/extract_joey_banlist.py --exe ../passion/joey_pc.exe --output scratch/joey-banlist.json
 dotnet run --project src/tools/Joey.Tools -- deck build spec.txt ../passion/data.dat --output scratch/my.ydc \
     --pad "Gemini Elf" --limits scratch/joey-banlist.json
 dotnet run --project src/tools/Joey.Tools -- deck show scratch/my.ydc ../passion/data.dat
@@ -69,6 +69,6 @@ dotnet run --project src/tools/Joey.Tools -- deck find ../passion/data.dat sanga
 dotnet run --project src/Joey.App -- --deck=scratch/my.ydc --deck-1=scratch/other.ydc --deck-ordered
 ```
 
-Limits come from the candidate native table (docs/research/joey-native-banlist.md, not Verified): over-limit
+Limits come from the candidate native table (RE/docs/research/joey-native-banlist.md, not Verified): over-limit
 cards are reported, `--strict` fails. The 8-byte header is copied (default or `--header-from`); whether the
 original game's deck editor accepts a generated header is not yet validated.

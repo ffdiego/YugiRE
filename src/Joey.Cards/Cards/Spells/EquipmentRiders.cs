@@ -33,7 +33,7 @@ public sealed class HornOfTheUnicorn : EquipGraveyardRider
 }
 
 // "... When this card is sent to the Graveyard, place it on top of your Deck."
-// Only from the field; whether a discarded copy returns too is open: docs/evidence-requests/sword-of-deep-seated-discard.md.
+// Only from the field; whether a discarded copy returns too is open: RE/docs/evidence-requests/sword-of-deep-seated-discard.md.
 [CardId(1042)]
 public sealed class SwordOfDeepSeated : EquipGraveyardRider
 {

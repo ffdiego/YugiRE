@@ -13,7 +13,7 @@ is shared too. 00583510 has special branch for target ID 0x4b1; full
 target protection remains unmodeled. No native comparison.
 
 DAT inventory already versioned in
-docs/research/card-static-sweep/14-monstros-normais.jsonl confirms all three
+RE/docs/research/card-static-sweep/14-monstros-normais.jsonl confirms all three
 Dark Magician resource IDs 34,1210,2034 (1210 has pack_mask=0).
 Official effect: https://www.db.yugioh-card.com/yugiohdb/card_search.action?cid=5166&ope=2&request_locale=en
 Own face-up Dark Magician is an activation condition, not a tribute or

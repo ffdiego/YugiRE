@@ -6,7 +6,7 @@ no `joey_pc.exe`. Branch empilhada em P168/P169, P164, P006 e P018; não altera
 
 ## Identidades e regra-base
 
-O catálogo `docs/evidence/card-callback-catalog.json` registra:
+O catálogo `RE/docs/evidence/card-callback-catalog.json` registra:
 
 | Carta | Resource ID | Índice DAT (referência) | Perfil | Efeito em resolução |
 | --- | ---: | ---: | --- | --- |

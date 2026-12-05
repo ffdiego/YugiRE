@@ -15,13 +15,13 @@ em ramos por ID; não representam classes de equivalência da carta inteira.
 
 | Ref | Evidência versionada em c93b52a | Alcance |
 | --- | --- | --- |
-| I | [catálogo](../evidence/card-callback-catalog.json), records/profile=P025 | Identidade e cinco ponteiros, 41 registros |
-| F | [filtro](../evidence/legendary-sword-link-and-filter.txt), linhas 100–259, FUN_00579CE0 | Monstro ocupado, posição<5, face-up; ramos por ID e tipo/atributo dinâmicos |
-| B | [bônus](../evidence/legendary-sword-bonus-table.txt), linhas 20–185, FUN_0056FD40 | Predicados e contribuições de 31 membros |
-| S | [estado/stats](../evidence/legendary-sword-state-and-stats.txt), linhas 409–499, FUN_0056DD30 | Guardas comuns e seis caminhos contextuais |
-| V | [callbacks](../evidence/legendary-sword-callbacks.txt), FUN_00584500 | Origem ainda válida, alvo com chave, revalidação antes de vincular |
-| L | [associações](../evidence/legendary-sword-associations.txt) e [consumidor](../evidence/legendary-sword-link-consumer.txt) | 00574990/B0 → comando B2 → 0040A230 → 0056AB60, tipo1 |
-| X | [limpeza](../evidence/equipment-cleanup-entrypoints.txt) e [compactação](../evidence/equipment-cleanup-compaction.txt) | Remoção comum e alinhamento posição/metadados; contador delimita entradas ativas |
+| I | [catálogo](../../RE/docs/evidence/card-callback-catalog.json), records/profile=P025 | Identidade e cinco ponteiros, 41 registros |
+| F | [filtro](../../RE/docs/evidence/legendary-sword-link-and-filter.txt), linhas 100–259, FUN_00579CE0 | Monstro ocupado, posição<5, face-up; ramos por ID e tipo/atributo dinâmicos |
+| B | [bônus](../../RE/docs/evidence/legendary-sword-bonus-table.txt), linhas 20–185, FUN_0056FD40 | Predicados e contribuições de 31 membros |
+| S | [estado/stats](../../RE/docs/evidence/legendary-sword-state-and-stats.txt), linhas 409–499, FUN_0056DD30 | Guardas comuns e seis caminhos contextuais |
+| V | [callbacks](../../RE/docs/evidence/legendary-sword-callbacks.txt), FUN_00584500 | Origem ainda válida, alvo com chave, revalidação antes de vincular |
+| L | [associações](../../RE/docs/evidence/legendary-sword-associations.txt) e [consumidor](../../RE/docs/evidence/legendary-sword-link-consumer.txt) | 00574990/B0 → comando B2 → 0040A230 → 0056AB60, tipo1 |
+| X | [limpeza](../../RE/docs/evidence/equipment-cleanup-entrypoints.txt) e [compactação](../../RE/docs/evidence/equipment-cleanup-compaction.txt) | Remoção comum e alinhamento posição/metadados; contador delimita entradas ativas |
 
 P025: primary=00584500, candidate=0057A470, availability/preparation=zero,
 target_preparation=00593A20. O agrupamento somente pelo primary tem **44**
@@ -178,8 +178,8 @@ mas contratos de entrada/ciclo ainda incompletos; não preencher contadores com 
 ```bash
 sha256sum ../passion/joey_pc.exe
 python3 -m unittest discover -s tests -p 'test_p025_inventory.py' -q
-rg -n 'case 300:|case 0x12d:|case 0x133:|LAB_0056ffda|LAB_0056ff13' docs/evidence/legendary-sword-link-and-filter.txt docs/evidence/legendary-sword-bonus-table.txt
-rg -n 'case 1:|0x416|0x290|0x424|0x5a9|0x5aa|0x60e' docs/evidence/legendary-sword-state-and-stats.txt
+rg -n 'case 300:|case 0x12d:|case 0x133:|LAB_0056ffda|LAB_0056ff13' RE/docs/evidence/legendary-sword-link-and-filter.txt RE/docs/evidence/legendary-sword-bonus-table.txt
+rg -n 'case 1:|0x416|0x290|0x424|0x5a9|0x5aa|0x60e' RE/docs/evidence/legendary-sword-state-and-stats.txt
 ```
 
 O teste confere que esta tabela contém exatamente os 41 registros do catálogo,

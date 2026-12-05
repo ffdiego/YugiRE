@@ -4,7 +4,7 @@
 
 ## Catálogo P036: 13 resource IDs distintos
 
-Fonte interna: `docs/evidence/card-callback-catalog.json`, com índices internos e perfil P036.
+Fonte interna: `RE/docs/evidence/card-callback-catalog.json`, com índices internos e perfil P036.
 
 | Resource ID | Índice interno | Carta | Regra sandbox |
 | ---: | ---: | --- | --- |
@@ -32,7 +32,7 @@ As regras por tipo e posição foram cruzadas com a base oficial (texto TCG; nã
 
 ## Como interpretamos o ClassCode
 
-O `Card.ClassCode` em `Archive.cs` vem de `(Properties >> 20) & 31`. Os exemplos de monstros já nomeados em `docs/evidence/card-callback-catalog.json` permitem associar:
+O `Card.ClassCode` em `Archive.cs` vem de `(Properties >> 20) & 31`. Os exemplos de monstros já nomeados em `RE/docs/evidence/card-callback-catalog.json` permitem associar:
 - 1 Dragon (Red-Eyes); 2 Zombie (Red-Moon Baby); 3 Fiend (Sangan); 4 Pyro (Spirit of Flames)
 - 6 Rock (Morphing Jar); 7 Machine (Jinzo); 8 Fish (Cure Mermaid); 9 Dinosaur (Gilasaurus)
 - 10 Insect (Man-Eater Bug); 11 Beast (Giant Rat); 12 Beast-Warrior (Mother Grizzly); 13 Plant (Mystic Tomato); 14 Aqua (Penguin Soldier)

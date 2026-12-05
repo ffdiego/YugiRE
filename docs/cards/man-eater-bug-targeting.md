@@ -108,13 +108,13 @@ de interações continuam abertos.
 
 ## Evidências e reprodução
 
-- [Callback de resolução](../evidence/monster-target-callbacks.txt).
-- [Filtro e leitor de alvo](../evidence/monster-target-selection.txt).
-- [Máquina de seleção e helper comum](../evidence/monster-target-write.txt).
-- [Dispatch de candidatos e filtro de Tribute](../evidence/monster-target-encoding.txt).
-- [Listing do leitor e confirmação](../evidence/monster-target-entry.txt).
-- [Empacotamento e comparação de chave](../evidence/monster-target-pack.txt).
-- [Validação reproduzível](../evidence/monster-target-validation.json).
+- [Callback de resolução](../../RE/docs/evidence/monster-target-callbacks.txt).
+- [Filtro e leitor de alvo](../../RE/docs/evidence/monster-target-selection.txt).
+- [Máquina de seleção e helper comum](../../RE/docs/evidence/monster-target-write.txt).
+- [Dispatch de candidatos e filtro de Tribute](../../RE/docs/evidence/monster-target-encoding.txt).
+- [Listing do leitor e confirmação](../../RE/docs/evidence/monster-target-entry.txt).
+- [Empacotamento e comparação de chave](../../RE/docs/evidence/monster-target-pack.txt).
+- [Validação reproduzível](../../RE/docs/evidence/monster-target-validation.json).
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 YugiRE/scripts/validate_monster_targets.py

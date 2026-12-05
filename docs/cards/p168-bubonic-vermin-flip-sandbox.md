@@ -10,7 +10,7 @@
 - `00599E30` foi decompilada no SQLite e reconhece os três IDs como
   seleção por mesmo resource ID no deck. O resolvedor específico de
   `0058B040` não está decompilado nesse SQLite; o estudo estático
-  `docs/research/card-static-sweep/09-efeitos-fora-da-tabela.jsonl`
+  `RE/docs/research/card-static-sweep/09-efeitos-fora-da-tabela.jsonl`
   associa a colocação a `005ADA20`, com comando `0x60`.
 - Texto histórico do DAT, documentado no sweep: FLIP opcional para invocar
   **uma cópia** de Bubonic Vermin de seu deck em **defesa face-down** e

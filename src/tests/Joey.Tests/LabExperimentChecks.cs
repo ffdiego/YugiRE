@@ -8,8 +8,8 @@ internal static class LabExperimentChecks
     {
         if (OperatingSystem.IsWindows()) return; // The simulated executable below is a POSIX shell script.
         string root = Path.Combine(Path.GetTempPath(), "joey-experiment-test-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(Path.Combine(root, "yugilab"));
-        File.WriteAllText(Path.Combine(root, "yugilab", "__main__.py"), "");
+        Directory.CreateDirectory(Path.Combine(root, "RE", "yugilab"));
+        File.WriteAllText(Path.Combine(root, "RE", "yugilab", "__main__.py"), "");
         string exe = Path.Combine(root, "joey_pc.exe"); File.WriteAllText(exe, "synthetic");
         string hash = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(exe))).ToLowerInvariant();
         string script = Path.Combine(root, "fake-python");

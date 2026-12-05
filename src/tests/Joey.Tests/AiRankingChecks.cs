@@ -48,7 +48,7 @@ internal static class AiRankingChecks
         // Real Joey trace, 2026-11-11 UTC; SHA256 ea1ed03746df2fbd56f4ed9c2fd8abee7f502b2687a683c4597346183f7df449.
         // Only candidates actually evaluated by B1610 are included:
         // gates that excluded OTHER cards from the hand are not captured.
-        // See docs/evidence/ai-detail-ranking-live-validation-2026-11-11.md.
+        // See RE/docs/evidence/ai-detail-ranking-live-validation-2026-11-11.md.
         int firstSelection = -1, firstBestScore = 0, firstBestLosses = 0;
         bool accepted834 = NativeAiRanking.AcceptNormalCandidate(
             firstBestScore, firstBestLosses, 0, 1200, 0, 1, 72);
@@ -70,7 +70,7 @@ internal static class AiRankingChecks
             "Live selector 3379: score +1000 selects Karate Man at hand index 1");
 
         // Full native gate trace: SHA256 6c93df404998d8b0807ecfb98831a73db5485d274d0cfb29b5ae876a6d6fc5d3
-        // See docs/evidence/ai-gates-full-decision-live-validation-2026-11-11.md.
+        // See RE/docs/evidence/ai-gates-full-decision-live-validation-2026-11-11.md.
         // AAB90/AE3E0/AE220 filtered 9 entries, pass=1 filtered 2 more;
         // the following table contains the FIFTEEN candidates actually
         // simulated by the original executable. Inputs are native outputs,

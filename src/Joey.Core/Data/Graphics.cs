@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 
 namespace Joey.Core;
 
-// Resource facts, not a reconstruction of the original renderer. See docs/24-dat-graphics.md.
+// Resource facts, not a reconstruction of the original renderer. See RE/docs/24-dat-graphics.md.
 public readonly record struct BitmapInfo(int Width, int Height)
 {
     public static BitmapInfo Read(ReadOnlySpan<byte> bytes)

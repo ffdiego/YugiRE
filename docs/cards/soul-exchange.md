@@ -76,16 +76,16 @@ A associação do bit com a restrição de combate é sustentada pelo produtor,
 esses consumidores e pela descrição. Não demos nomes globais a todos os
 estados numéricos da interface nem fechamos todo o controle de fases.
 O helper 0x005A4010, consultado como possível reset, na verdade também marca
-o bit; não é evidência de limpeza. A [continuação de limpeza](../19-temporary-state-cleanup.md) identificou
+o bit; não é evidência de limpeza. A [continuação de limpeza](../../RE/docs/19-temporary-state-cleanup.md) identificou
 o comando 0x02 que limpa o bit e a associação. Também foi encontrado o
 produtor 0x005A8A50, que emite essa limpeza antes do comando 0x03 de
 alternância de lado e incremento do contador. Timing visual continua pendente.
 
 ## Validação e limites
 
-`python3 scripts/validate_soul_exchange.py` verifica fingerprint, registro de
+`python3 RE/scripts/validate_soul_exchange.py` verifica fingerprint, registro de
 seis DWORDs, cinco sequências de instruções e cinco alvos de CALL. Resultado
-em [soul-exchange-validation.json](../evidence/soul-exchange-validation.json).
+em [soul-exchange-validation.json](../../RE/docs/evidence/soul-exchange-validation.json).
 Não executa funções e não valida todas as interações de Soul Exchange.
 O produtor da transição é conferido por `validate_temporary_cleanup.py`.
 
@@ -94,11 +94,11 @@ criadas/decompiladas em transação temporária, descartada ao terminar; nova
 consulta sem criação voltou a não encontrar as funções. O processo headless
 também usou `-readOnly`.
 
-Evidências principais: [decompilação temporária](../evidence/soul-exchange-transient-functions.txt),
-[instruções de entrada](../evidence/soul-exchange-entry-instructions.txt),
-[produtor](../evidence/soul-exchange-association-producer.txt),
-[consumidor e byte do ator](../evidence/soul-exchange-association-consumer.txt),
-[predicado de combate](../evidence/soul-exchange-battle-restriction.txt),
-[interface e ataques](../evidence/soul-exchange-battle-entry-consumers.txt).
+Evidências principais: [decompilação temporária](../../RE/docs/evidence/soul-exchange-transient-functions.txt),
+[instruções de entrada](../../RE/docs/evidence/soul-exchange-entry-instructions.txt),
+[produtor](../../RE/docs/evidence/soul-exchange-association-producer.txt),
+[consumidor e byte do ator](../../RE/docs/evidence/soul-exchange-association-consumer.txt),
+[predicado de combate](../../RE/docs/evidence/soul-exchange-battle-restriction.txt),
+[interface e ataques](../../RE/docs/evidence/soul-exchange-battle-entry-consumers.txt).
 As buscas auxiliares de duração preservam pistas, sem concluir que um helper
 com nome de relatório “reset” faça efetivamente a limpeza.

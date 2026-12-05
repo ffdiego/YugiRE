@@ -17,7 +17,7 @@ public readonly record struct YdrRecord(int Index, ushort Raw, ushort A, ushort 
 public sealed record YdrDeck(ushort[] Main, ushort[] Group1, ushort[] Group2);
 
 /// <summary>Native <c>.ydr</c> replay (signature YGR\0). Layout checked against the structural notes in
-/// docs/29-replay-ydr.md: header at 0x00, two decks of three groups from 0x1C, a uint32 record count, then
+/// RE/docs/29-replay-ydr.md: header at 0x00, two decks of three groups from 0x1C, a uint32 record count, then
 /// count x 8 bytes that must end exactly at the end of the file. Meaning of the records is NOT parsed here.</summary>
 public sealed record YdrFile(string Sha256, uint Version, uint Association, uint FirstSide, uint Seed,
     IReadOnlyList<YdrDeck> Decks, IReadOnlyList<YdrRecord> Records)
@@ -61,7 +61,7 @@ public sealed record YdrFile(string Sha256, uint Version, uint Association, uint
 
     /// <summary>Shuffled main-deck order of both sides, top card first. Static reconstruction of the native
     /// shuffle (CRT rand, seed in the header, <see cref="YdrFile.FirstSide"/> shuffled first); the same rule as
-    /// scripts/reconstruct_joey_replay_opening.py. Only the high-mode version 1300 layout is known.</summary>
+    /// RE/scripts/reconstruct_joey_replay_opening.py. Only the high-mode version 1300 layout is known.</summary>
     public ushort[][] ReconstructOpening() => ReconstructOpeningWithKeys().Order;
 
     /// <summary>The same order plus each card's native key (2 x its position in the serialized main deck, counted from 1,

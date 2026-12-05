@@ -4,7 +4,7 @@ namespace Joey.Core;
 /// Exact resource IDs from the 16 ritual spell/monster bindings independently
 /// extracted from the packed table at EXE VA 0x005ED060. Shared by
 /// Ritual search filters and the queued Ritual Summon procedure.
-/// Source: docs/evidence/ritual-rules-catalog.json.
+/// Source: RE/docs/evidence/ritual-rules-catalog.json.
 /// </summary>
 public static class RitualSearchRules
 {

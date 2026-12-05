@@ -73,17 +73,17 @@ PYTHONDONTWRITEBYTECODE=1 python3 YugiRE/scripts/catalog_ritual_rules.py
 Esperado: **seis testes** do parser passam sem arquivos do jogo. O gerador
 imprime dois `PASS`: preservação dos originais/banco e cruzamento da tabela
 com os 16 registros de callbacks, identidades e níveis base. Exporta somente
-metadados em [ritual-rules-catalog.json](../evidence/ritual-rules-catalog.json).
+metadados em [ritual-rules-catalog.json](../../RE/docs/evidence/ritual-rules-catalog.json).
 
-Evidências: [callback/disponibilidade](../evidence/ritual-primary-and-availability.txt),
-[busca, mão, materiais e nível](../evidence/ritual-map-and-materials.txt),
-[instruções](../evidence/ritual-level-and-binding-instructions.txt).
+Evidências: [callback/disponibilidade](../../RE/docs/evidence/ritual-primary-and-availability.txt),
+[busca, mão, materiais e nível](../../RE/docs/evidence/ritual-map-and-materials.txt),
+[instruções](../../RE/docs/evidence/ritual-level-and-binding-instructions.txt).
 
 O catálogo não valida execução da função nativa. A continuação abaixo avança
 a seleção, exclusão de uma cópia e encaminhamento do pagamento. Colocação
 final e sincronização ainda exigem seguir os helpers.
 
-Consulta final do checkpoint: [0x00599570](../evidence/ritual-level-subset-search.txt)
+Consulta final do checkpoint: [0x00599570](../../RE/docs/evidence/ritual-level-subset-search.txt)
 faz busca recursiva por níveis. Com nível candidato L, requisito restante R e
 limite M, admite diretamente `R <= L < R + M`; para `L < R`, pode procurar
 entre entradas anteriores com `R-L` e `min(M,L)`. Comparações e chamada
@@ -183,12 +183,12 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s YugiRE/tests -p 'test_
 
 Quatro testes incluem enumeração de 10.912 configurações de busca e 10.200
 configurações de candidato obrigatório, além de exemplos e progresso R/M.
-O modelo fica em `scripts/ritual_selection_model.py`, isolado da aplicação
+O modelo fica em `RE/scripts/ritual_selection_model.py`, isolado da aplicação
 .NET e sem executar funções originais. Não valida overflow, todos os limites
 de nível possíveis, seleção gráfica nem a aplicação real de tributos.
 
-Evidências novas: [seleção e somas](../evidence/ritual-selection-progress.txt),
-[elegibilidade e instruções de progresso](../evidence/ritual-eligibility-and-progress-instructions.txt).
+Evidências novas: [seleção e somas](../../RE/docs/evidence/ritual-selection-progress.txt),
+[elegibilidade e instruções de progresso](../../RE/docs/evidence/ritual-eligibility-and-progress-instructions.txt).
 
 ## Colocação: modo 5 e comando 0x70
 
@@ -246,19 +246,19 @@ de retirada/inserção e seus endereços já aparecem nos estudos de movimentaç
 Timing, cancelamento, destino invalidado e todas as respostas possíveis
 continuam para análise adicional ou validação dinâmica futura.
 
-Evidências: [preparação](../evidence/ritual-final-placement-driver.txt),
-[inicialização](../evidence/ritual-placement-state-machine.txt),
-[dispatcher em instruções](../evidence/ritual-placement-mode-dispatch-instructions.txt),
-[modo e seleção](../evidence/ritual-placement-mode-references.txt),
-[estágios e emissão](../evidence/ritual-special-placement-route.txt),
-[consumidor](../evidence/ritual-command-70-consumer.txt).
+Evidências: [preparação](../../RE/docs/evidence/ritual-final-placement-driver.txt),
+[inicialização](../../RE/docs/evidence/ritual-placement-state-machine.txt),
+[dispatcher em instruções](../../RE/docs/evidence/ritual-placement-mode-dispatch-instructions.txt),
+[modo e seleção](../../RE/docs/evidence/ritual-placement-mode-references.txt),
+[estágios e emissão](../../RE/docs/evidence/ritual-special-placement-route.txt),
+[consumidor](../../RE/docs/evidence/ritual-command-70-consumer.txt).
 As consultas auxiliares `ritual-placement-dispatch.txt`,
 `ritual-placement-mode-five.txt` e `ritual-placement-global-references.txt`
 preservam também os ramos inspecionados e descartados como rota principal.
 
-`python3 scripts/validate_ritual_placement.py` confirma fingerprint, seletor,
+`python3 RE/scripts/validate_ritual_placement.py` confirma fingerprint, seletor,
 tabela de seis saltos, quatro CALLs e despacho 0x70 diretamente nos bytes.
-[Relatório](../evidence/ritual-placement-validation.json).
+[Relatório](../../RE/docs/evidence/ritual-placement-validation.json).
 Nenhum desses checks executa o jogo ou comprova o timing dos estágios.
 
 ## Conferência das condições de campo
@@ -296,8 +296,8 @@ compara o ID da origem referenciada; a confirmação de entrada em 0x005AA480
 consulta máscara 0x201 após atualizar o estado de entrada por 0x004182D0.
 Não atribuímos botões físicos específicos a essa máscara nesta rodada.
 
-Novas evidências: [filtro/espaço](../evidence/ritual-field-eligibility-detail.txt),
-[argumentos/associações/entrada](../evidence/ritual-remaining-material-array.txt).
+Novas evidências: [filtro/espaço](../../RE/docs/evidence/ritual-field-eligibility-detail.txt),
+[argumentos/associações/entrada](../../RE/docs/evidence/ritual-remaining-material-array.txt).
 O modelo ganhou duas verificações de montagem de contribuições e limite,
 passando a seis testes de seleção; elas não executam nem o filtro de
 associações nem o original.
@@ -363,19 +363,19 @@ nesse caminho. Isso não prova ausência de cancelamento em outros handlers.
 A validade de cancelar após o primeiro tributo continua pendente para
 identificação de um chamador específico ou teste dinâmico futuro.
 
-Evidências: [entrada e referências](../evidence/ritual-callback-resume-and-input.txt),
-[executor](../evidence/ritual-generic-resolution-driver.txt),
-[wrapper e fechamento](../evidence/ritual-resolution-gates.txt),
-[guardas e predicado](../evidence/ritual-ui-and-resolution-synchronization.txt),
-[instruções de continuação](../evidence/ritual-callback-state-instructions.txt),
-[referências de polling](../evidence/ritual-placement-polling-references.txt).
+Evidências: [entrada e referências](../../RE/docs/evidence/ritual-callback-resume-and-input.txt),
+[executor](../../RE/docs/evidence/ritual-generic-resolution-driver.txt),
+[wrapper e fechamento](../../RE/docs/evidence/ritual-resolution-gates.txt),
+[guardas e predicado](../../RE/docs/evidence/ritual-ui-and-resolution-synchronization.txt),
+[instruções de continuação](../../RE/docs/evidence/ritual-callback-state-instructions.txt),
+[referências de polling](../../RE/docs/evidence/ritual-placement-polling-references.txt).
 A ausência de xrefs diretos para 0x005AB820 no banco atual não demonstra
 que o dispatcher não seja chamado: sua entrada foi recuperada por decoding
 transitório e há chamadas/tabelas que o banco ainda não tipou.
 
 ## Ordem lógica do agendador confirmada
 
-A [continuação do agendamento](../20-turn-scheduling.md) encontrou o
+A [continuação do agendamento](../../RE/docs/20-turn-scheduling.md) encontrou o
 chamador que processa comandos e o contexto de invocação antes de revisitar
 o executor dos callbacks. Isso resolve a dúvida anterior de ordenação entre
 a preparação do estado 99 e o encerramento no estado 98 no caminho local.

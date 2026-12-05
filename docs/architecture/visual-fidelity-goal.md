@@ -107,8 +107,8 @@ O aceite final de cada componente deve apontar para evidência + teste/captura +
 - [Contrato nativo e endereços conhecidos](native-visual-contract.md): posições, rotações investigadas, contadores, frames e cadência nominal.
 - [Política do LookAndFeel](look-and-feel.md): aplicação dos valores e presets.
 - [Prévia de ativação](activation-preview.md): implementação parcial e limites de blending/tabela de cosseno.
-- [Notas de fluxo de comandos](../research/ai-decision-engine.md) e `docs/research/native-action-scheduler.md`: distinguir agenda lógica da apresentação.
-- `scripts/run-archive-query.sh` e `scripts/QueryArchive.java`: consultas read-only ao Ghidra.
+- [Notas de fluxo de comandos](../../RE/docs/research/ai-decision-engine.md) e `RE/docs/research/native-action-scheduler.md`: distinguir agenda lógica da apresentação.
+- `RE/scripts/run-archive-query.sh` e `RE/scripts/QueryArchive.java`: consultas read-only ao Ghidra.
 
 Não versionar `joey_pc.exe`, `data.dat`, saves, dump integral proprietário ou capturas privadas. Documentar endereços VA junto ao fingerprint do executável relevante. Refatorações de visual não podem modificar regras do `Joey.Core`; validar com testes existentes e revisão de captura onde possível.
 

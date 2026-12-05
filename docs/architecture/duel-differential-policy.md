@@ -31,7 +31,7 @@ correlacionados para uma comparação diferencial.
 ## Comparação de checkpoints pareados
 
 ```sh
-python -m yugilab.compare_duel_checkpoints captura.jsonl checkpoints.json \
+cd RE && python -m yugilab.compare_duel_checkpoints captura.jsonl checkpoints.json \
   --pair 120:initial --pair 124:3 --pair 130:5
 ```
 
@@ -57,7 +57,7 @@ equivalente com decisões correlacionadas.
 ### Inspeção antes de parear
 
 ```sh
-python -m yugilab.compare_duel_checkpoints captura.jsonl checkpoints.json \
+cd RE && python -m yugilab.compare_duel_checkpoints captura.jsonl checkpoints.json \
   --inventory --native-window 120:150 > scratch/pairing-inventory.json
 ```
 

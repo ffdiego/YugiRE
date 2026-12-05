@@ -11,7 +11,7 @@
 | Magic Cylinder | 1214 | 894 | Joey | P200 | Cancela o ataque e inflige ao atacante dano igual ao ATK atual do monstro que atacou |
 | Negate Attack | 960 | 282 | Kaiba | P192 | Cancela o ataque, evita dano e encerra a Battle Phase |
 
-IDs e callbacks estão em `docs/evidence/card-callback-catalog.json`;
+IDs e callbacks estão em `RE/docs/evidence/card-callback-catalog.json`;
 disponibilidade por pack está em `docs/cards/pack-index.json`.
 Os textos de referência são o card list do Power of Chaos: Joey the Passion
 e a base Konami TCG, que não garantem o mesmo timing do EXE histórico:
@@ -53,9 +53,9 @@ continuação por outro monstro, fim da Battle Phase, reset no próximo
 turno, escolha entre três Trap Set e Pass sem gasto.
 
 Para confirmação pelo executável, quatro decks preparados em
-`native_hooks/decks/attack-responses/`, com validação offline em
-`tests/test_attack_response_decks.py`. O roteiro Windows em
-[Native attack response pilot](../../docs/research/native-attack-response-pilot.md)
+`RE/native_hooks/decks/attack-responses/`, com validação offline em
+`RE/tests/test_attack_response_decks.py`. O roteiro Windows em
+[Native attack response pilot](../../RE/docs/research/native-attack-response-pilot.md)
 explica três duelos por cenário, JSONL, estado e gates de integridade.
 
 **Limitações:** sem chains LIFO, Counter Trap cancelando a ativação

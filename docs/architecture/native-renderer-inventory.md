@@ -18,11 +18,11 @@ rotina ainda não foi atribuída, e não ausência de Update ou Draw.
   `00496CA0` seleciona o loader e `00497360` lê YGA, passando pelo
   LZSS `0054A000` quando necessário. O parâmetro inteiro do manifesto
   só ganha semântica no consumidor.
-- Para rerodar os pontos centrais use `scripts/run-archive-query.sh`
+- Para rerodar os pontos centrais use `RE/scripts/run-archive-query.sh`
   com `0045d170 004511d0 00456730 ins:004514b0:122 ref:005db324`.
   As associações das famílias vieram dos Xrefs aos manifests e da
   leitura dos slots `+8/+C` das tabelas instaladas pelos construtores.
-  Para as regras de retomada, consulte o [scheduler](../research/native-action-scheduler.md).
+  Para as regras de retomada, consulte o [scheduler](../../RE/docs/research/native-action-scheduler.md).
 - **Fiel e validado** exige comparação do elemento com o original em
   estado equivalente. Comparar uma textura com o DAT valida a seleção,
   não valida a composição inteira. Nenhuma família inteira recebe
@@ -36,15 +36,15 @@ rotina ainda não foi atribuída, e não ausência de Update ou Draw.
 | Elemento | Construtor | Update | Draw | Recursos DAT | Estado |
 | --- | --- | --- | --- | --- | --- |
 | Campo e troca de cenário | `00449330` / VT `005DB060` | `00449830` | `00449850` | `field/field.txt`, `fie_*.bmp`, variantes YGA | Implementado com divergências. `DrawDuel` usa o campo estável em (230,0); troca temporizada de cenário em aberto. |
-| Painel de detalhes | `0041BE80` / `005DA9F8` | `0041C6D0` | `0046F7A0` | `detail/detail.txt`, `detail.bmp`, `line.bmp`, `scroll_bar.bmp` | Parcial: removeu overlays raylib sobre o fundo nativo; nome, ATK/DEF e descrição usam fonte GDI inglesa compatível (Courier New do SO), cores COLORREF e viewport x8..184, y365..526. Raster, marcação rica e geometria do scrollbar pendentes. Ver `docs/research/native-detail-sidebar-2026-11-21.md`. |
+| Painel de detalhes | `0041BE80` / `005DA9F8` | `0041C6D0` | `0046F7A0` | `detail/detail.txt`, `detail.bmp`, `line.bmp`, `scroll_bar.bmp` | Parcial: removeu overlays raylib sobre o fundo nativo; nome, ATK/DEF e descrição usam fonte GDI inglesa compatível (Courier New do SO), cores COLORREF e viewport x8..184, y365..526. Raster, marcação rica e geometria do scrollbar pendentes. Ver `RE/docs/research/native-detail-sidebar-2026-11-21.md`. |
 | Cartas e mão | `004182E0` / `005DA868` | `00418B60`; hover `0045C8B0` | `00418EF0` | `card/card.txt`, molduras, arte e versos | Implementado com divergências. `DrawDuelField`, `DrawDuelCard`, `DrawFieldCard`, `DrawDuelHand`, `DrawCpuHand`, `DrawArtwork`, `DrawCardBack`. Centros, ângulos e face separados; a combinação da arte, clipping e escala em trânsito ainda difere. |
 | Deck, cemitério e pilhas | `0044C730` / `005DAC94` | `0043C870` | `0043C980` | `card/deck.txt`, BMPs de deck/sombra/grave | Implementado com divergências. `DrawSidePiles` e `DrawPile` usam o verso e texto do cliente. A vtable também aparece no caminho `0043D090`. |
 | Atributos ATK/DEF | criado por `004182E0`, recurso em `005F33EC` | Suavização no Draw | `00418EF0 → 004194D0 → 00480500 / 00480300` | `font/number.txt` e tiras de números | Parcial: atlases, tons por posição, tween 7/8 e gate nativo de zona/face-up/identidade/estado estável; números seguem carta/seleção e precedem status `00419B70/0041A3B0/0041A070`. F12 não expõe inimigo antes do impacto. Ainda pendem blend, âncoras e overlays de status. |
 | LP, dano e placar | `0044C3E0` carrega LP; `0047C310` cria objetos de delta (`005DBAA4`) | `0047C560` | `0047C660` | `life/lifepoint.txt`, `lp_jibu1/2.bmp`, `lp_aite1/2.bmp`, `font/number.txt`, `damage00/01.bmp` | Parcial: contador 100/10/1, barras texturizadas, dígitos do DAT quando manifest compreendido e animação flutuante de dano/cura via `004806F0`. Fontes, posição, máscara, mistura, som e frames pareados não confirmados. |
 | Fases, botões e troca de cor | `00481040` / `005DBB2C` | `00481370` | `00481420` | `phase/phase.txt`, `pha_s/b/r_*.bmp` | Implementado com divergências. `DrawPhasePanel`: recortes centrais do giro foram comparados com o DAT nos dois sentidos. Hitbox e detalhes do estado ativo ainda não foram validados contra o Joey. |
 | Avisos de fase e novo jogador | `00480B40 / 00480BC0` inicializam estados | `00480C20` | `00480C60` | `phase_name/phase_name.txt`, banners e `nex_*.yga` | Implementado com divergências. `DrawPhaseNotice` seleciona o banner azul/vermelho por lado. Os sete quadros intermediários de batalha também vêm do DAT. Entrada e saída seguem os deslocamentos e a opacidade do Draw. Mistura do meio e aviso de jogador continuam abertos. |
-| Seleção nativa de cartas | `0043A060` / `005DABD8` | `0043B0F0` | `0043B280` | `list/selectlist*.txt`, `gravelist*.txt`, `fusionlist*.txt`, `excludelist*.txt`, `list_icon/list_icon.txt` | **Pending:** lista de cinco cartões, navegação e renderização de transição; a UI provisória do cliente usa dez cartões em duas filas. Vtable confirmada no lote 22/11; a decompilação tem warning de tipagem. Ver `docs/research/visual-virtual-methods-2026-11-22.md`. |
-| Caixa de sim/não (despachante tipo 1) | `0043F740` / VT `005DAD68` | `0043FB80` → `004880E0` → `0043E280` | `0043FCE0` → `00488100` (`00488350` / `004884C0`), botões `0043E9C0` | `dialog/dialog.txt`, `dial_base.bmp`, `dial_bott.bmp`, `dialog/button_e.txt`, `yes_e_*`/`no_e_*`.yga, `y_n_cir1..4.yga` | Parcial: geometria, faces, círculo, contadores de abertura, clique e fechamento, paleta `@n` e revelação de texto conferidos com a captura 81 em Proton. Pendentes: métricas horizontais da fonte GDI, deslizar do cursor e hover por máscara. Ver `docs/research/v33-native-yesno-dialog-2026-11-29.md`. |
+| Seleção nativa de cartas | `0043A060` / `005DABD8` | `0043B0F0` | `0043B280` | `list/selectlist*.txt`, `gravelist*.txt`, `fusionlist*.txt`, `excludelist*.txt`, `list_icon/list_icon.txt` | **Pending:** lista de cinco cartões, navegação e renderização de transição; a UI provisória do cliente usa dez cartões em duas filas. Vtable confirmada no lote 22/11; a decompilação tem warning de tipagem. Ver `RE/docs/research/visual-virtual-methods-2026-11-22.md`. |
+| Caixa de sim/não (despachante tipo 1) | `0043F740` / VT `005DAD68` | `0043FB80` → `004880E0` → `0043E280` | `0043FCE0` → `00488100` (`00488350` / `004884C0`), botões `0043E9C0` | `dialog/dialog.txt`, `dial_base.bmp`, `dial_bott.bmp`, `dialog/button_e.txt`, `yes_e_*`/`no_e_*`.yga, `y_n_cir1..4.yga` | Parcial: geometria, faces, círculo, contadores de abertura, clique e fechamento, paleta `@n` e revelação de texto conferidos com a captura 81 em Proton. Pendentes: métricas horizontais da fonte GDI, deslizar do cursor e hover por máscara. Ver `RE/docs/research/v33-native-yesno-dialog-2026-11-29.md`. |
 | Diálogos e seleções | `00487E70` (manifesto) | Aberto | Aberto | `dialog/dialog.txt`, `button_?.txt`, `ritualdlg.txt` | Placeholder/procedural inventado. `DrawCardSelectionOverlay`, `DrawSummonResponseOverlay`, `DrawAttackResponseOverlay` e `DrawEffectDecisionOverlay` usam painéis de gameplay do cliente. |
 | Ajuda | `0045E250` / `005DB630` | `0045E3D0` | `0045E4A0` | `help/help.txt`, YGAs por idioma | Não implementado. |
 | Efeito de estado persistente | `0040DAC0` / `005DA44C` | `0040E010` | `0040E260` | `effect/affect.txt` | Parcial no duelo: vínculos de equipamentos, campo, aura e restrições modelados; scratch DAT com máscara aproximada, somente extremos face-up. Demais relações e compositor nativo pendentes. |
@@ -77,11 +77,11 @@ sem inferir todos os argumentos ou o comportamento de cada fase.
 | Sacrifício | `00486D80` / `005DBD24` | `00487060` | `004870B0` | `effect/sacrifice.txt`, estrelas do Set provisórias | Implementação parcial: evento para cada monstro usado como tributo; aguarda counter 128 em modo 0, modo 1 +8 até 384; oito partículas radiais; animações de tributos ocorrem antes do voo da nova invocação. Ordem real dos sprites, rotação/scratch, som e temporização pareada pendentes. |
 | Moeda | `004571D0` / `005DB404` | `00457500` | `00457520` | `effect/coin.txt`, 14 padrões na tira principal | Não implementado. Variante e relógio têm análise parcial na branch histórica. |
 | Dado | `004568C0` / `005DB3F4` | `00456B70` | `00456B90` | `effect/dice.txt` | Não implementado. |
-| Exodia | `00453B60` / `005DB3B4` | `00454000` | `00454010` | `exodia/exodia.txt`, miniaturas DAT, `exo_face/arm/arml`, `card_hikari`, `exo_ball` | **Partial:** Core reconhece as cinco peças na mão; Alpha porta apenas o primeiro ramo orbital de cinco miniaturas (79 updates, posição/alpha nativas). Montagem completa de Exodia, efeitos de luz, sons e recursos finais continuam pendentes. Ver `docs/research/exodia-observable-victory.md`. |
-| Vija / Destiny Board F-I-N-A-L | `004580F0` / `005DB414` | `004481F0` (vazio) | `004584C0` (contador +4 no Draw) | `effect/vija.txt`, `vija_skel.bmp`, `vija_smoke.yga`, `vija_moji_*.bmp/yga` | **Pending:** cenas criadas por `00409940/00409AB0` em modos diferentes para o conjunto de 5 cartas no campo; a ordem da máscara, o fluxo completo de letras e a lógica de vitória ainda não foram portados. Ver `docs/research/bust-up-cinematics-and-destiny-board.md`. |
+| Exodia | `00453B60` / `005DB3B4` | `00454000` | `00454010` | `exodia/exodia.txt`, miniaturas DAT, `exo_face/arm/arml`, `card_hikari`, `exo_ball` | **Partial:** Core reconhece as cinco peças na mão; Alpha porta apenas o primeiro ramo orbital de cinco miniaturas (79 updates, posição/alpha nativas). Montagem completa de Exodia, efeitos de luz, sons e recursos finais continuam pendentes. Ver `RE/docs/research/exodia-observable-victory.md`. |
+| Vija / Destiny Board F-I-N-A-L | `004580F0` / `005DB414` | `004481F0` (vazio) | `004584C0` (contador +4 no Draw) | `effect/vija.txt`, `vija_skel.bmp`, `vija_smoke.yga`, `vija_moji_*.bmp/yga` | **Pending:** cenas criadas por `00409940/00409AB0` em modos diferentes para o conjunto de 5 cartas no campo; a ordem da máscara, o fluxo completo de letras e a lógica de vitória ainda não foram portados. Ver `RE/docs/research/bust-up-cinematics-and-destiny-board.md`. |
 | Layerfont A | `00455D90` / `005DB3C4` | `004481F0` (vazio) | `00455FF0` (atualiza contador no Draw) | `effect/layerfont.txt` | **Pending:** contador +4 módulo 256, tabela cosseno e âncora próxima ao canto inferior direito. |
 | Layerfont B | `00456100` / `005DB3D4` | `004481F0` (vazio) | `00456360` (atualiza estado no Draw) | `effect/layerfont.txt` | **Pending:** intensidade +4/-4 e desenho condicional; estado acionador ainda não nomeado. |
-| Ícones/indicadores de cartas, prompts e variantes de ajuda | `004182E0`, `0041A800` | `00418B60` (contador regressivo) | `004194D0 → 00419B70 / 0041A3B0 / 0041A070` (subpasses internos) | `duel/card/card.txt` (ícones), `duel/font/duel_fontm_y.bmp` (números); `duel/card/icon.txt` separado | **Draw dos ícones Pending**: assembly recebido em 23/11 resolve posições de sprites 4..9, recortes, numeração e argumentos de flash em `NativeStatusDrawLayout`. Falta DAT, semântica Core, integração e validação visual. [Evidência](docs/research/native-card-status-digits-2026-11-22.md). |
+| Ícones/indicadores de cartas, prompts e variantes de ajuda | `004182E0`, `0041A800` | `00418B60` (contador regressivo) | `004194D0 → 00419B70 / 0041A3B0 / 0041A070` (subpasses internos) | `duel/card/card.txt` (ícones), `duel/font/duel_fontm_y.bmp` (números); `duel/card/icon.txt` separado | **Draw dos ícones Pending**: assembly recebido em 23/11 resolve posições de sprites 4..9, recortes, numeração e argumentos de flash em `NativeStatusDrawLayout`. Falta DAT, semântica Core, integração e validação visual. [Evidência](../../RE/docs/research/native-card-status-digits-2026-11-22.md). |
 
 ## Explosão: parâmetros recuperados e aplicação
 
@@ -243,8 +243,8 @@ O cliente usa `Random.Shared` para os oito raios, sem replicar o estado
 MT do jogo; a tabela de cosseno ainda é calculada em C# e a ordem dos
 BMPs/colorkey, scratch e blending precisa ser confirmada com o
 `set.txt` do DAT e capturas pareadas. Há detalhes e SQL em
-`docs/research/native-set-particles.md` e
-`docs/research/joey-knowledge-sqlite.md`. Sem comparação visual
+`RE/docs/research/native-set-particles.md` e
+`RE/docs/research/joey-knowledge-sqlite.md`. Sem comparação visual
 pareada, o estado continua **Partial**, não `Verified`.
 
 
@@ -535,4 +535,4 @@ reações em `004167B6` e `00416ACA`. O slot Draw do objeto de som
 
 O índice do DAT inventaria 17 manifests e 160 BMP/YGA em `j\bust_up\`.
 O inspetor `--inspect-visual-dat` cobre esses recursos.
-[Pesquisa dos bustos](../research/bust-up-cinematics-and-destiny-board.md).
+[Pesquisa dos bustos](../../RE/docs/research/bust-up-cinematics-and-destiny-board.md).

@@ -20,9 +20,9 @@ A leitura de RAM não registra cliques nem determinou sozinha a fronteira em
 1.000 LP exatos. A decompilação posterior confirmou **LP > 1000** no caminho
 P002; o modo demo ativa o ramo de aceite automático para ambos os lados.
 Os timings exatos de fase e o alcance da política CPU fora da demo seguem pendentes.
-Ver [evidência humana P002](../research/p002-revival-jam-human-yes-no-2026-11-20.md).
+Ver [evidência humana P002](../../RE/docs/research/p002-revival-jam-human-yes-no-2026-11-20.md).
 
-- Evidência local: [C11 sem Gravity Bind](../research/mass96-c11-no-gravity-control-2026-11-20.md)
+- Evidência local: [C11 sem Gravity Bind](../../RE/docs/research/mass96-c11-no-gravity-control-2026-11-20.md)
 - Catálogo: `P002`, availability `0x00582990`, preparation `0x0057DC40`.
 - Fonte histórica: https://ms.yugipedia.com/a/a1/2003_tournament_rulings.pdf
 - Texto atual: https://www.db.yugioh-card.com/yugiohdb/card_search.action?cid=5063&ope=2&request_locale=en
@@ -41,7 +41,7 @@ Ao aceitar, o Core cobra o custo **imediatamente** e agenda
 O `Duel` ainda não possui uma fase Standby pública; o scheduler
 executa um **hook provisório após a Draw**, ao completar `Draw()`
 com sucesso. Três episódios nativos no
-[experimento humano](../research/p002-revival-jam-human-yes-no-2026-11-20.md)
+[experimento humano](../../RE/docs/research/p002-revival-jam-human-yes-no-2026-11-20.md)
 confirmam a ordem *compra → retorno* (seq 35→37, 61→63, 91→93).
 A versão inicial resolvia erroneamente o efeito antes da Draw.
 Revalida a **mesma ocorrência** no GY e a existência de uma zona livre.
@@ -96,4 +96,4 @@ O Ghidra confirmou a fronteira **LP > 1000** no callback nativo e o
 roteamento do prompt tipo 1 para um dispatcher compartilhado. Na cena demo 7,
 a máscara de controle ativa o caminho automático para ambos os lados do P002.
 Isso **não** torna a política C# de prompts automáticos equivalente à nativa.
-Detalhes, endereços e lacunas: [pesquisa do dispatcher P002](../research/p002-native-decision-dispatch-2026-11-21.md).
+Detalhes, endereços e lacunas: [pesquisa do dispatcher P002](../../RE/docs/research/p002-native-decision-dispatch-2026-11-21.md).

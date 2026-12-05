@@ -16,7 +16,7 @@ O trabalho está organizado em quatro trilhas em [`PLANS.md`](../../PLANS.md), c
 
 **Testes históricos de cartas:** consultar somente por divergência concreta; não ler, executar, atualizar ou manter compatibilidade por obrigação. Retirar do runner/CI e, por fatias, da compilação; preservar baseline. Não criar novos testes individuais. Preservar infraestrutura, scheduler e visual. Validação principal por duelos diferenciais: mesmas decisões, condições iniciais e RNG, ações normalizadas e checkpoints, primeira divergência e gaps. AI usa snapshots pré-decisão nativos; não exigir duelo inteiro para comparar escolha.
 
-**Badges das quatro frentes:** ACTIONS mede marcos A numerados com `[x]` e status `Concluído` no PLANS.md; ao editar a trilha, executar `python scripts/publish_actions_progress.py`. CARDS mede Done+Verified no catálogo de 771 cartas e exibe Partial separadamente; VISUALS mede Draw implementadas inclusive Partial, não fidelidade. AI mede decisões equivalentes / comparáveis com corpus e lacunas; publicar quando houver comparador. Manter geradores existentes consistentes.
+**Badges das quatro frentes:** ACTIONS mede marcos A numerados com `[x]` e status `Concluído` no PLANS.md; ao editar a trilha, executar `python RE/scripts/publish_actions_progress.py`. CARDS mede Done+Verified no catálogo de 771 cartas e exibe Partial separadamente; VISUALS mede Draw implementadas inclusive Partial, não fidelidade. AI mede decisões equivalentes / comparáveis com corpus e lacunas; publicar quando houver comparador. Manter geradores existentes consistentes.
 
 ## Motor orientado a comandos e console (ACTIONS)
 
@@ -25,6 +25,6 @@ O console é um produtor da mesma API de comandos tipados usada por jogador, CPU
 ## Validação proporcional
 
 - C#: build da solution, CI ativo e cenários diferenciais disponíveis. Não executar suíte histórica de cartas por padrão.
-- Backend alterado: `python -m unittest discover -s native_hooks/tests`, `python -m unittest discover -s yugilab/tests` e testes Node pertinentes.
+- Backend alterado: `python -m unittest discover -s native_hooks/tests` e `python -m unittest discover -s yugilab/tests` (a partir de `RE/`) e testes Node pertinentes.
 - Não afirme que um comando passou sem executá-lo. Se faltarem .NET, DAT original ou Windows, explique qual validação ficou pendente; não invente resultados.
 - Política diferencial: [contrato](../../docs/architecture/duel-differential-policy.md). Lacunas ficam inconclusivas; AI compara snapshots pré-decisão, não exige duelo inteiro.

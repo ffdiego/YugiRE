@@ -5,7 +5,7 @@ empilhada sobre P018 para reutilizar a escolha genérica e a UI da raylib.
 
 ## Dados do executável já identificados
 
-No catálogo (`docs/evidence/card-callback-catalog.json`), callback primário
+No catálogo (`RE/docs/evidence/card-callback-catalog.json`), callback primário
 `P006 = 0x00583D20` é compartilhado exatamente por:
 
 | Nome | Resource ID | Filtro histórico | Destino |

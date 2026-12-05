@@ -1,7 +1,7 @@
 # P164 — seis recrutadores por atributo (sandbox)
 
 Branch empilhada em P006 (e, indiretamente, P018), sem alterar `main`.
-O catálogo nativo em `docs/evidence/card-callback-catalog.json` associa os seis
+O catálogo nativo em `RE/docs/evidence/card-callback-catalog.json` associa os seis
 recruiters ao callback primário `0x0058AC10` (P164).
 Os filtros abaixo são a interpretação histórica da regra, **não**
 uma equivalência nativa verificada para essa build.

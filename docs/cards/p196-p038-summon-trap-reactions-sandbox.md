@@ -6,7 +6,7 @@ não modifica `main`.
 
 ## Identidades / callback
 
-O arquivo `docs/evidence/card-callback-catalog.json` registra:
+O arquivo `RE/docs/evidence/card-callback-catalog.json` registra:
 
 | Carta | Recurso | DAT | Callback | Gatilho / resolução |
 | --- | ---: | ---: | --- | --- |

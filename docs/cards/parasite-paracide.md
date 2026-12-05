@@ -24,7 +24,7 @@ A descrição vem de `CARD_Indxeng[197] = 22170`, usado como offset em
 offset uint32 por índice. Quatro recursos limitados foram decodificados
 somente em memória; a descrição de uma carta e exemplos de classe foram
 registrados, sem exportar os payloads completos.
-[Texto e amostras](../evidence/parasite-class10-samples.json).
+[Texto e amostras](../../RE/docs/evidence/parasite-class10-samples.json).
 
 O texto permite nomear os comportamentos; os acessos e comandos abaixo são
 comprovação separada no código, não inferências baseadas apenas nessa descrição.
@@ -76,12 +76,12 @@ pedido genérico via 0x005BA4D0 e pode emitir 0x91. Ele não comprova sozinho
 a ativação FLIP de Parasite; sua análise permanece como evidência de
 infraestrutura de pedidos, com alcance corrigido nesta continuação.
 
-Evidências: [registro](../evidence/parasite-handler-registration.txt),
-[busca](../evidence/card-handler-id-search.txt),
-[validação/limpeza](../evidence/parasite-damage-and-callbacks.txt),
-[roteamento](../evidence/parasite-postcallback-and-value-write.txt),
-[produtores de pedido](../evidence/parasite-initial-request-path.txt),
-[evento inicial](../evidence/parasite-event-dispatch.txt).
+Evidências: [registro](../../RE/docs/evidence/parasite-handler-registration.txt),
+[busca](../../RE/docs/evidence/card-handler-id-search.txt),
+[validação/limpeza](../../RE/docs/evidence/parasite-damage-and-callbacks.txt),
+[roteamento](../../RE/docs/evidence/parasite-postcallback-and-value-write.txt),
+[produtores de pedido](../../RE/docs/evidence/parasite-initial-request-path.txt),
+[evento inicial](../../RE/docs/evidence/parasite-event-dispatch.txt).
 
 ## 2. Associação, transferência e embaralhamento
 
@@ -106,9 +106,9 @@ semeia o gerador e chama **0x00568D80(bloco,3)**, que troca posições aleatóri
 da sequência 0x00A56574. Há outra estratégia de permutação para versões/modos
 comparados com 1000; ambas foram identificadas como embaralhamento pelos acessos.
 
-Evidências: [transferência inicial](../evidence/parasite-initial-transfer.txt),
-[remoção/inserção e embaralhamento](../evidence/parasite-shuffle-transfer.txt),
-[seletor de regiões e algoritmo de permutação](../evidence/parasite-placement-driver.txt).
+Evidências: [transferência inicial](../../RE/docs/evidence/parasite-initial-transfer.txt),
+[remoção/inserção e embaralhamento](../../RE/docs/evidence/parasite-shuffle-transfer.txt),
+[seletor de regiões e algoritmo de permutação](../../RE/docs/evidence/parasite-placement-driver.txt).
 
 ## 3. Compra e continuação
 
@@ -135,9 +135,9 @@ O ramo de continuação usa estados **0x80, 0x7F, 0x7E**:
 Não confundir a lista global da categoria 11 com a lista de cada posição:
 os dois registros têm nibble 13, mas seu byte alto tem significado diferente.
 
-Evidências: [chamadores da busca](../evidence/parasite-callers.txt),
-[chave e pedido](../14-parasite-request-key.md),
-[estados e alternativas](../16-parasite-continuation.md).
+Evidências: [chamadores da busca](../../RE/docs/evidence/parasite-callers.txt),
+[chave e pedido](../../RE/docs/14-parasite-request-key.md),
+[estados e alternativas](../../RE/docs/16-parasite-continuation.md).
 
 ## 4. Colocação concreta
 
@@ -152,9 +152,9 @@ a palavra; seu serial é atualizado e seus flags de face/posição são definido
 No pedido de Parasite, os dois flags transmitidos valem 1. A descrição inglesa
 confirma que essa combinação corresponde a face-up Defense Position.
 
-Evidências: [modo correto](../evidence/parasite-placement-mode-dispatch.txt),
-[emissão e escrita de campo](../evidence/parasite-placement-write.txt),
-[consumidor 0x70](../evidence/parasite-summon-consumer.txt).
+Evidências: [modo correto](../../RE/docs/evidence/parasite-placement-mode-dispatch.txt),
+[emissão e escrita de campo](../../RE/docs/evidence/parasite-placement-write.txt),
+[consumidor 0x70](../../RE/docs/evidence/parasite-summon-consumer.txt).
 
 ## 5. Perda de 1000 LP
 
@@ -170,13 +170,13 @@ começam em **8000** na inicialização; a interface carrega `duel/life/lifepoin
 Portanto a perda de LP está sustentada pela descrição, pelo recurso de interface,
 pela inicialização e pela escrita numérica, não só pela constante 1000.
 
-Evidências: [emissor e flags](../evidence/parasite-value-command.txt),
-[sinal e seleção do objeto](../evidence/parasite-life-and-callback-routing.txt),
-[delta do objeto](../evidence/parasite-life-update.txt),
-[atualização incremental](../evidence/parasite-life-animation-write.txt),
-[aritmética saturada](../evidence/parasite-life-arithmetic.txt),
-[8000 iniciais](../evidence/parasite-command-application.txt),
-[recurso lifepoint](../evidence/parasite-life-object-binding.txt).
+Evidências: [emissor e flags](../../RE/docs/evidence/parasite-value-command.txt),
+[sinal e seleção do objeto](../../RE/docs/evidence/parasite-life-and-callback-routing.txt),
+[delta do objeto](../../RE/docs/evidence/parasite-life-update.txt),
+[atualização incremental](../../RE/docs/evidence/parasite-life-animation-write.txt),
+[aritmética saturada](../../RE/docs/evidence/parasite-life-arithmetic.txt),
+[8000 iniciais](../../RE/docs/evidence/parasite-command-application.txt),
+[recurso lifepoint](../../RE/docs/evidence/parasite-life-object-binding.txt).
 
 ## 6. Tipo Insect e término da condição
 
@@ -193,9 +193,9 @@ podem participar da escolha de classe; não foi feita matriz exaustiva de confli
 
 Classe 10 aparece nas propriedades locais de Parasite, Insect Queen, Giant Flea,
 Great Moth e outros exemplos. Isso, somado à descrição, identifica **Insect**.
-Evidências: [getter dinâmico](../evidence/parasite-event-dispatch.txt),
-[busca dos metadados](../evidence/parasite-dynamic-type.txt),
-[nomes e propriedades](../evidence/parasite-class10-samples.json).
+Evidências: [getter dinâmico](../../RE/docs/evidence/parasite-event-dispatch.txt),
+[busca dos metadados](../../RE/docs/evidence/parasite-dynamic-type.txt),
+[nomes e propriedades](../../RE/docs/evidence/parasite-class10-samples.json).
 
 ## 7. Limpeza e casos sem resolução
 
@@ -212,10 +212,10 @@ O caminho alternativo 0x79 foi seguido até a retirada da origem e inserção
 em outra região pelo consumidor 0x00404B40; não se afirma aqui uma regra
 de torneio para todo caso em que o campo esteja cheio.
 
-Evidências: [callback de limpeza](../evidence/parasite-damage-and-callbacks.txt),
-[slot +16](../evidence/parasite-postcallback-and-value-write.txt),
-[fallback](../10-parasite-association.md),
-[escrita de limpeza](../11-command-4d.md).
+Evidências: [callback de limpeza](../../RE/docs/evidence/parasite-damage-and-callbacks.txt),
+[slot +16](../../RE/docs/evidence/parasite-postcallback-and-value-write.txt),
+[fallback](../../RE/docs/10-parasite-association.md),
+[escrita de limpeza](../../RE/docs/11-command-4d.md).
 
 ## Reprodução, conclusão e limites
 
@@ -232,8 +232,8 @@ O primeiro comando reconfirma as rodadas anteriores, os hashes dos cinco
 originais e do banco, as instruções selecionadas, o despacho de colocação e
 exemplos aritméticos de LP. O segundo lê somente os quatro recursos de cartas
 necessários, verifica os hashes descomprimidos e exporta metadados/amostras.
-Relatórios: [ciclo](../evidence/parasite-lifecycle-validation.json) e
-[recursos](../evidence/parasite-class10-samples.json).
+Relatórios: [ciclo](../../RE/docs/evidence/parasite-lifecycle-validation.json) e
+[recursos](../../RE/docs/evidence/parasite-class10-samples.json).
 
 A análise funcional estática específica da carta está fechada neste escopo.
 Não se reivindica validação dinâmica, equivalência binária de uma reimplementação,

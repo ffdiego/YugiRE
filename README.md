@@ -18,11 +18,11 @@ dotnet run --project src/Joey.App -- /caminho/para/data.dat
 
 Requer SDK .NET 10 e uma cópia local dos dados do jogo.
 [Execução no Windows, controles e limitações](src/README.md).
-[Documentação da análise](docs/00-overview.md).
+[Documentação da análise](RE/docs/00-overview.md).
 
-Seleção de decks da CPU: [algoritmo, estrelas, pools e RNG](docs/research/cpu-deck-selection.md),
-[checkpoint operacional](docs/research/cpu-deck-selection-checkpoint.md) e
-[validação passiva no Windows](docs/research/cpu-deck-selection-windows-validation.md).
+Seleção de decks da CPU: [algoritmo, estrelas, pools e RNG](RE/docs/research/cpu-deck-selection.md),
+[checkpoint operacional](RE/docs/research/cpu-deck-selection-checkpoint.md) e
+[validação passiva no Windows](RE/docs/research/cpu-deck-selection-windows-validation.md).
 O seletor, o RNG compartilhado e a progressão têm transcrições isoladas em C#;
 a comparação dinâmica completa de um duelo normal ainda está pendente.
 
@@ -44,7 +44,7 @@ separada. O manifest versionado
 o gerador cruza resource IDs e catálogo do DAT local, sem versionar dados do jogo.
 
 ```powershell
-python scripts/card_playability.py --dat ../passion/data.dat
+python RE/scripts/card_playability.py --dat ../passion/data.dat
 # Relatório: scratch/card-playability/PROGRESS.md
 # Inventário: scratch/card-playability/cards.csv
 ```
@@ -63,7 +63,7 @@ continua disponível na suíte com DAT. `Done` em C# não significa paridade nat
 
 ## Histórico de cobertura por engenharia reversa (snapshot antigo)
 
-Estado do [Card Coverage Registry](docs/coverage/integration-report.md), no baseline
+Estado do [Card Coverage Registry](RE/docs/coverage/integration-report.md), no baseline
 revisado `12f560f` (preservado nesta integração):
 
 | Medida | Cartas |
@@ -88,15 +88,15 @@ Os pilotos têm cobertura **sintética** em escopos limitados; isso não demonst
 **paridade nativa**. Todos os inventários de cartas permanecem `Open` e a validação
 integral permanece `Unknown`, sem promoção automática pelo comparador diferencial.
 
-- [Painel visual de progresso por carta](docs/coverage/progress.md) — snapshot auditado, independente de validação nativa.
-- [Observação passiva e limitada de Sparks (14/11/2026)](docs/evidence/sparks-2026-11-14-passive-observation.md) — hashes/cronologia, sem captura bruta versionada e sem promoção de cobertura.
-- [Relatório de cobertura e validação da integração](docs/coverage/integration-report.md).
-- [Geração do snapshot atual e dos relatórios completos](docs/coverage/integration-report.md#reproduzir-o-snapshot-e-os-relatorios)
-  e [contrato do gerador](docs/coverage/generator.md).
-- [Prioridades estruturais de investigação e seus limites](docs/coverage/integration-report.md#prioridades-de-investigacao).
+- [Painel visual de progresso por carta](RE/docs/coverage/progress.md) — snapshot auditado, independente de validação nativa.
+- [Observação passiva e limitada de Sparks (14/11/2026)](RE/docs/evidence/sparks-2026-11-14-passive-observation.md) — hashes/cronologia, sem captura bruta versionada e sem promoção de cobertura.
+- [Relatório de cobertura e validação da integração](RE/docs/coverage/integration-report.md).
+- [Geração do snapshot atual e dos relatórios completos](RE/docs/coverage/integration-report.md#reproduzir-o-snapshot-e-os-relatorios)
+  e [contrato do gerador](RE/docs/coverage/generator.md).
+- [Prioridades estruturais de investigação e seus limites](RE/docs/coverage/integration-report.md#prioridades-de-investigacao).
 - [Escopo P045](docs/cards/p045-direct-damage.md),
   [escopo P025](docs/cards/p025-implementation.md) e
-  [piloto diferencial Sparks/Legendary Sword](docs/research/handoffs/native-sparks-sword-pilot.md).
+  [piloto diferencial Sparks/Legendary Sword](RE/docs/research/handoffs/native-sparks-sword-pilot.md).
 
 ## Duelos headless no protótipo C# (novo piloto)
 
@@ -105,7 +105,7 @@ com snapshots antes/depois e JSONL marcado `nativeParity:false`. Para começar
 sem DAT, use `--fixture`; para construir o pool de 100 cartas, 
 `pool-candidates` oferece somente uma lista **não revisada** a partir do DAT.
 Nenhuma carta recebe validação nativa pela execução do runner.
-[Procedimento, limites e revisão do pool](docs/research/headless-sandbox-duels-v1.md).
+[Procedimento, limites e revisão do pool](RE/docs/research/headless-sandbox-duels-v1.md).
 
 ## Joey.Tools — utilitários locais
 
@@ -128,20 +128,20 @@ dotnet run --project src/Joey.Lab -- summarize caminho/captura.jsonl --json --ex
 
 Não precisa de Frida, Windows ou DAT para importar JSONL. Reutiliza os tipos
 nativos do Core e preserva os valores ausentes como desconhecidos.
-[Arquitetura, formatos, validação e inventário da migração](docs/research/joey-lab-migration.md).
+[Arquitetura, formatos, validação e inventário da migração](RE/docs/research/joey-lab-migration.md).
 O laboratório Python continua disponível durante a migração.
 
 ## Native Hooks (Frida / DLL C++ x86)
 
 Os efeitos nativos de Sparks e Raimei e o console interativo de duelo estão em
-[native_hooks](native_hooks/README.md). Esse módulo é independente da aplicação
+[native_hooks](RE/native_hooks/README.md). Esse módulo é independente da aplicação
 .NET e pode ser compilado como DLL Win32 pelo CMake/Visual Studio. O host em
 Python usa Frida para carregar a DLL no Joey e instalar os callbacks.
 
 ## YugiLab — laboratório automatizado
 
 Para gravar uma quantidade definida de duelos entre IAs com os decks escolhidos,
-use o [YugiLab](yugilab/README.md) no Windows. O laboratório inicia um Joey
+use o [YugiLab](RE/yugilab/README.md) no Windows. O laboratório inicia um Joey
 próprio, vincula a captura ao PID recém-criado, salva o trace continuamente
 e **fecha automaticamente somente esse processo** ao alcançar a meta:
 
@@ -155,7 +155,7 @@ e **fecha automaticamente somente esse processo** ao alcançar a meta:
   --trace-ai
 ```
 
-O `native_hooks/` permanece como backend da DLL, hooks e ferramentas de
+O `RE/native_hooks/` permanece como backend da DLL, hooks e ferramentas de
 engenharia reversa; seus comandos existentes continuam compatíveis.
 
 Para comparar desempenho, comece com `--duels 6 --workers 2` e
@@ -178,8 +178,8 @@ comparar duas capturas independentemente de seus PIDs:
 A comparação verifica os decks completos, eventos de IA,
 comandos nativos e checkpoints de estado. Diferenças nos bits
 superiores de argumentos são **preservadas e reportadas**.
-Veja [o relatório original](docs/evidence/joey-command-highword-drift-2026-11-08.md)
-e a [documentação do comparador](yugilab/README.md).
+Veja [o relatório original](RE/docs/evidence/joey-command-highword-drift-2026-11-08.md)
+e a [documentação do comparador](RE/yugilab/README.md).
 
 Também existe uma primeira implementação isolada do `rand`/shuffle
 nativo em [Joey.Core/Random/NativeRng.cs](src/Joey.Core/Random/NativeRng.cs).
@@ -196,7 +196,7 @@ converte capturas novas e completas em JSON de regressão para
 comando `0xCE`. As capturas anteriores não possuem essa informação.
 
 A entrada no C# é opcional via `YUGIRE_DIFFERENTIAL_FIXTURES`.
-[Procedimento e limites](docs/evidence/yugilab-automatic-summon-fixtures-2026-11-08.md).
+[Procedimento e limites](RE/docs/evidence/yugilab-automatic-summon-fixtures-2026-11-08.md).
 
 ## Primeiro teste diferencial de invocação normal (Joey → C#)
 
@@ -210,7 +210,7 @@ medidos). Uma observação também contém o contexto nativo
 O executor de fixtures **não reexecuta um duelo completo**:
 estados desconhecidos são deixados como aproximações explícitas;
 não há equivalência de eventos de IA ou de todo o estado nativo.
-Veja [os limites e evidências](docs/evidence/joey-first-differential-normal-summon-2026-11-08.md).
+Veja [os limites e evidências](RE/docs/evidence/joey-first-differential-normal-summon-2026-11-08.md).
 
 ```powershell
 dotnet run --project .\src\tests\Joey.Tests\Joey.Tests.csproj

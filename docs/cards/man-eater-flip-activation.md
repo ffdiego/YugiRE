@@ -97,14 +97,14 @@ local de Man-Eater Bug. **São verificações estáticas; nenhum teste nativo
 do efeito foi executado.** Um erro de interpretação ainda pode sobreviver
 às verificações de bytes e precisa de inspeção independente ou execução.
 
-Evidências: [classificador e produtor](../evidence/man-eater-flip-trigger.txt),
-[validação do pedido](../evidence/man-eater-flip-producer.txt),
-[consumidor e resolução](../evidence/man-eater-flip-face-write.txt),
-[instruções selecionadas](../evidence/man-eater-flip-selected-instructions.txt),
-[escrita do bit](../evidence/man-eater-flip-write-instructions.txt),
-[relatório](../evidence/flip-activation-validation.json).
+Evidências: [classificador e produtor](../../RE/docs/evidence/man-eater-flip-trigger.txt),
+[validação do pedido](../../RE/docs/evidence/man-eater-flip-producer.txt),
+[consumidor e resolução](../../RE/docs/evidence/man-eater-flip-face-write.txt),
+[instruções selecionadas](../../RE/docs/evidence/man-eater-flip-selected-instructions.txt),
+[escrita do bit](../../RE/docs/evidence/man-eater-flip-write-instructions.txt),
+[relatório](../../RE/docs/evidence/flip-activation-validation.json).
 As consultas exploratórias de elegibilidade/eventos ficam em
-`docs/evidence/man-eater-flip-{events,eligibility,request-filter,classification}.txt`;
+`RE/docs/evidence/man-eater-flip-{events,eligibility,request-filter,classification}.txt`;
 não bastam isoladamente para atribuir todos os eventos a FLIP.
 
 ## Confirmação dinâmica planejada

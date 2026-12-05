@@ -15,7 +15,7 @@ comparação com o executável original. Esta badge mede implementação,
 
 **Não cobre toda a UI:** seleções, diálogos e outros objetos com Draw
 desconhecido ainda não entram neste denominador. Ver
-[famílias visuais em investigação](../research/visual-unmapped-families-2026-11-21.md).
+[famílias visuais em investigação](../../RE/docs/research/visual-unmapped-families-2026-11-21.md).
 
 | VA Draw | Família | Estado | Implementação C# |
 | --- | --- | --- | --- |

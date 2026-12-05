@@ -10,7 +10,7 @@ Status: **Done no escopo sandbox**. A solução .NET 10 compilou e
   `0057FA90`, `0057AC40`, `00593F80`, `00586040` ainda não decompilados.
   O texto original descreve destruir exatamente duas S/T face-down;
   o projeto documenta isso em
-  `docs/research/card-static-sweep/07-selecao-vinculos-e-substituicao.jsonl`.
+  `RE/docs/research/card-static-sweep/07-selecao-vinculos-e-substituicao.jsonl`.
 - Tornado Bird: `resourceId=1521`, `P255`; disponibilidade
   `00583120` decompilada verifica mais de uma S/T ocupada entre
   dois lados, `0056A320` cobre as zonas 5..10, incluindo FIELD.
@@ -57,6 +57,6 @@ responsabilidade dono/controlador distintos, proteção/negação de alvo,
 geração durável de instância ao substituir publicamente o mesmo objeto
 `Card`, nem ordenação/timing nativo dos movimentos.
 
-Coleta Ghidra importada no SQLite cumulativo: `scripts/completed/05-flip-spelltrap-targets-ghidra.sh`
+Coleta Ghidra importada no SQLite cumulativo: `RE/scripts/completed/05-flip-spelltrap-targets-ghidra.sh`
 versionado neste PR; **não executado** neste ambiente. Produz ZIP privado
 em `scratch/ghidra-flip-spelltrap-two-targets.zip` na máquina com Ghidra.

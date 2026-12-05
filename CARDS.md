@@ -4,7 +4,7 @@ Este é o inventário **funcional** de `Joey.Core`/`Duel`, não uma contagem de 
 
 **[Painel de progresso no GitHub](docs/cards/PLAYABILITY.md):** a badge no README apresenta Done+Verified da trilogia e a contagem separada de Partial; a cobertura de Joey consta no relatório. O GitHub Actions atualiza esses indicadores após mudanças no manifest.
 
-**Gerador detalhado local:** `python scripts/card_playability.py --dat ../passion/data.dat` gera `scratch/card-playability/PROGRESS.md`, `summary.json` e CSV com as cartas de cada pack. Os IDs implementados ficam em [`docs/cards/playability-manifest.json`](docs/cards/playability-manifest.json); os critérios de contagem em [`docs/cards/playability-progress.md`](docs/cards/playability-progress.md). O registry antigo mede engenharia reversa, não a jogabilidade atual.
+**Gerador detalhado local:** `python RE/scripts/card_playability.py --dat ../passion/data.dat` gera `scratch/card-playability/PROGRESS.md`, `summary.json` e CSV com as cartas de cada pack. Os IDs implementados ficam em [`docs/cards/playability-manifest.json`](docs/cards/playability-manifest.json); os critérios de contagem em [`docs/cards/playability-progress.md`](docs/cards/playability-progress.md). O registry antigo mede engenharia reversa, não a jogabilidade atual.
 
 ## Status
 
@@ -167,9 +167,9 @@ Os 264 IDs Normal estão em `docs/cards/playability-manifest.json` no grupo `mon
 - O cálculo de dano vem **antes** dos efeitos FLIP de combate; monstros já marcados para destruição ainda permanecem no campo até o fim da etapa, mas não podem ser retornados à mão.
 - Os testes de cenário e os prompts de seleção estão descritos em [`docs/cards/flip-sandbox.md`](docs/cards/flip-sandbox.md). **Morphing Jar #2 (`1163`) possui agora um resolver próprio**, independente de Morphing Jar (590).
 
-Magic Cylinder (P200) e Negate Attack (P192) reutilizam a janela de ataque introduzida por Mirror Force: a primeira reflete ATK e conserva a fase de batalha, a segunda cancela o ataque e a encerra. Três decks controlados foram preparados para coleta nativa antes de certificar as diferenças de timing. Consulte [P200/P192](docs/cards/p200-p192-attack-traps-sandbox.md) e [piloto Windows](docs/research/native-attack-response-pilot.md).
+Magic Cylinder (P200) e Negate Attack (P192) reutilizam a janela de ataque introduzida por Mirror Force: a primeira reflete ATK e conserva a fase de batalha, a segunda cancela o ataque e a encerra. Três decks controlados foram preparados para coleta nativa antes de certificar as diferenças de timing. Consulte [P200/P192](docs/cards/p200-p192-attack-traps-sandbox.md) e [piloto Windows](RE/docs/research/native-attack-response-pilot.md).
 
-Mirror Force (P201) introduz janela de resposta à **declaração de ataque**, separada do cálculo de dano e da revelação do defensor. `Pass` retoma a mesma tentativa de ataque sem duplicá-la; a ativação usa destruição em massa apenas dos monstros adversários em posição de ataque. A engine completa de correntes permanece pendente. Consulte [`docs/cards/p201-mirror-force-attack-response-sandbox.md`](docs/cards/p201-mirror-force-attack-response-sandbox.md) e [`docs/research/chain-event-engine-boundaries.md`](docs/research/chain-event-engine-boundaries.md).
+Mirror Force (P201) introduz janela de resposta à **declaração de ataque**, separada do cálculo de dano e da revelação do defensor. `Pass` retoma a mesma tentativa de ataque sem duplicá-la; a ativação usa destruição em massa apenas dos monstros adversários em posição de ataque. A engine completa de correntes permanece pendente. Consulte [`docs/cards/p201-mirror-force-attack-response-sandbox.md`](docs/cards/p201-mirror-force-attack-response-sandbox.md) e [`RE/docs/research/chain-event-engine-boundaries.md`](RE/docs/research/chain-event-engine-boundaries.md).
 
 Trap Hole (P196) e Torrential Tribute (P038) introduzem a primeira janela explícita de resposta a invocação, exigindo armadilha Set num turno anterior e decisão Pass/Activate. O evento registra Normal/Flip Summon, sem se confundir com a revelação durante ataque. Respostas a Special Summon, chains e prioridade permanecem pendentes. Consulte [`docs/cards/p196-p038-summon-trap-reactions-sandbox.md`](docs/cards/p196-p038-summon-trap-reactions-sandbox.md).
 
@@ -278,13 +278,13 @@ Cada fonte de aura face-up contribui para os monstros face-up dos dois lados, in
 
 O ataque direto normal continua disponível em campo adversário vazio. Com defensores presentes, o cliente oferece a escolha entre um monstro adversário e a espada no ponto de impacto direto existente. O uso do sprite DAT nesse ponto como controle clicável é uma decisão transitória do cliente. Os ataques passam pela janela de resposta e a permissão é conferida novamente antes do dano. O filtro de 812 ignora defensores ocultos segundo 0056A810 e ainda precisa de comparação em duelo no Joey original. A invocação por fusão de 812 continua em aberto.
 
-Os deltas e permissões vêm do [lote 10 da campanha estática](docs/research/card-static-sweep/10-efeitos-sem-registro.jsonl). Os cenários em [MonsterBattleRuleChecks](src/tests/Joey.Tests/MonsterBattleRuleChecks.cs) cobrem as famílias no Core. A Alpha inclui Hoshiningen e Jinzo #7 no baralho padrão.
+Os deltas e permissões vêm do [lote 10 da campanha estática](RE/docs/research/card-static-sweep/10-efeitos-sem-registro.jsonl). Os cenários em [MonsterBattleRuleChecks](src/tests/Joey.Tests/MonsterBattleRuleChecks.cs) cobrem as famílias no Core. A Alpha inclui Hoshiningen e Jinzo #7 no baralho padrão.
 
 ### FLIPs de destruição em massa e compra
 
-4-Starred Ladybug of Doom compartilha a resolução de destruição em massa com o P092. O filtro de `0058F940` usa o nível 4, a face e o lado adversário. O sandbox mantém as remoções já determinadas em combate sob o próprio fluxo de batalha. [Estudo P242](docs/research/card-static-sweep/05-janelas-invocacao-batalha.jsonl)
+4-Starred Ladybug of Doom compartilha a resolução de destruição em massa com o P092. O filtro de `0058F940` usa o nível 4, a face e o lado adversário. O sandbox mantém as remoções já determinadas em combate sob o próprio fluxo de batalha. [Estudo P242](RE/docs/research/card-static-sweep/05-janelas-invocacao-batalha.jsonl)
 
-Skelengel usa o ramo de compra única de `005887C0`. A escolha vem do texto do DAT e é oferecida no fluxo de decisões opcionais do sandbox. O motor suspende o fim da etapa de dano até a decisão e pula a oferta com deck vazio. A ordem do prompt e as interações de negação ainda precisam de comparação no Joey. As duas cartas integram o deck padrão da Alpha. [Estudo P118](docs/research/card-static-sweep/02-zonas-e-modificadores.jsonl)
+Skelengel usa o ramo de compra única de `005887C0`. A escolha vem do texto do DAT e é oferecida no fluxo de decisões opcionais do sandbox. O motor suspende o fim da etapa de dano até a decisão e pula a oferta com deck vazio. A ordem do prompt e as interações de negação ainda precisam de comparação no Joey. As duas cartas integram o deck padrão da Alpha. [Estudo P118](RE/docs/research/card-static-sweep/02-zonas-e-modificadores.jsonl)
 
 ### Compras por dano de batalha
 
@@ -293,7 +293,7 @@ Skelengel usa o ramo de compra única de `005887C0`. A escolha vem do texto do D
 | 219 | Masked Sorcerer | Done (sandbox) | Ao causar dano de batalha aos LP adversários, o controlador compra uma carta |
 | 522 | The Bistro Butcher | Done (sandbox) | Ao causar dano de batalha aos LP adversários, o adversário compra duas cartas |
 
-O produtor `00578540` agenda os pedidos para 219 e 522 após o comando de dano. Os callbacks `005844A0` e `00585D30` enviam os totais de compra a `00578B60`. O sandbox resolve a compra obrigatória após dano positivo e não letal, incluindo ataque direto e dano causado pelo defensor. Se faltarem cartas, compra as disponíveis e aplica deck-out. A ordem exata do pedido nativo e seus casos de deck-out seguem pendentes. [Estudo das rotinas de compra](docs/research/card-static-sweep/02-zonas-e-modificadores.jsonl)
+O produtor `00578540` agenda os pedidos para 219 e 522 após o comando de dano. Os callbacks `005844A0` e `00585D30` enviam os totais de compra a `00578B60`. O sandbox resolve a compra obrigatória após dano positivo e não letal, incluindo ataque direto e dano causado pelo defensor. Se faltarem cartas, compra as disponíveis e aplica deck-out. A ordem exata do pedido nativo e seus casos de deck-out seguem pendentes. [Estudo das rotinas de compra](RE/docs/research/card-static-sweep/02-zonas-e-modificadores.jsonl)
 
 White Magical Hat (113/P019) usa o mesmo encadeamento de dano de
 batalha. Após o gate, o RNG do duelo escolhe uma ocorrência na mão
@@ -316,7 +316,7 @@ Na Main Phase própria, o sandbox permite iniciar da mão ou de Set, selecionar 
 
 ### Destruição por tipo (P092)
 
-O filtro nativo em `0057AAA0` exige face-up para os sete IDs, inclusive quando o DAT descreve apenas “todos”. A resolução `00586540` percorre os dois lados e entrega uma máscara a `00576940`. No sandbox, o tipo vem do DAT e a ativação da mão ou de Set exige ao menos um monstro elegível. A disponibilidade com máscara vazia e os bloqueios de proteção nativa continuam em aberto. Eternal Rest (655) permanece sem regra no sandbox enquanto a contagem dos tipos de vínculo 1, 4 e 5 está em investigação. [Campanha estática P092](docs/research/card-static-sweep/01-lp-destruicao-respostas.jsonl)
+O filtro nativo em `0057AAA0` exige face-up para os sete IDs, inclusive quando o DAT descreve apenas “todos”. A resolução `00586540` percorre os dois lados e entrega uma máscara a `00576940`. No sandbox, o tipo vem do DAT e a ativação da mão ou de Set exige ao menos um monstro elegível. A disponibilidade com máscara vazia e os bloqueios de proteção nativa continuam em aberto. Eternal Rest (655) permanece sem regra no sandbox enquanto a contagem dos tipos de vínculo 1, 4 e 5 está em investigação. [Campanha estática P092](RE/docs/research/card-static-sweep/01-lp-destruicao-respostas.jsonl)
 
 ### Polymerization, Fusion Gate e Fusion Deck (P268/P265)
 
@@ -324,11 +324,11 @@ Polymerization (1003 e variante 1034) abre escolha do resultado e dos materiais 
 
 O Fusion Deck é separado da mão e do Main Deck. A Alpha inclui Rabid Horseman (91), Battle Ox (25) e Mystic Horseman (90). O duelo importado lê os monstros de Fusão da lista 1 do YDC, conferida em 58 presets do DAT. Monstros de Fusão devolvidos do campo à mão retornam ao Fusion Deck. O mesmo se aplica à devolução por Morphing Jar #2, sem aumentar sua quota de escavação. O ramo de categoria 2 de `00576960` redireciona os destinos de mão e Main Deck para a região de Fusão. `0058C52A` exclui a categoria da contagem do Morphing Jar #2.
 
-Os testes executam as 57 receitas do DAT, incluindo os três Blue-Eyes White Dragon de Blue-Eyes Ultimate Dragon (379). O manifesto registra 30 resultados dos packs no grupo de invocação por receita e Alligator’s Sword Dragon (812) separadamente, com ataque direto testado após a invocação. Chimera (1241), Thousand-Eyes Restrict (1334) e The Last Warrior (1526) podem ser invocados, com efeitos próprios pendentes. Polymerization é `Done` no sandbox com os quatro substitutos habilitados. Respostas, destinos substituídos por outros efeitos e timings do Joey original ainda precisam de comparação. [Receitas e endereços](docs/research/card-static-sweep/12-receitas-de-fusao.jsonl) · [Cenários C#](src/tests/Joey.Tests/FusionChecks.cs)
+Os testes executam as 57 receitas do DAT, incluindo os três Blue-Eyes White Dragon de Blue-Eyes Ultimate Dragon (379). O manifesto registra 30 resultados dos packs no grupo de invocação por receita e Alligator’s Sword Dragon (812) separadamente, com ataque direto testado após a invocação. Chimera (1241), Thousand-Eyes Restrict (1334) e The Last Warrior (1526) podem ser invocados, com efeitos próprios pendentes. Polymerization é `Done` no sandbox com os quatro substitutos habilitados. Respostas, destinos substituídos por outros efeitos e timings do Joey original ainda precisam de comparação. [Receitas e endereços](RE/docs/research/card-static-sweep/12-receitas-de-fusao.jsonl) · [Cenários C#](src/tests/Joey.Tests/FusionChecks.cs)
 
 O sandbox permite até um substituto por receita. Goddess with the Third Eye (108), Beastking of the Swamps (257), Versago the Destroyer (268) e Mystical Sheep #1 (641) estão `Done` no recorte de Polymerization e Fusion Gate. A interface desabilita materiais que não permitem completar a receita e a CPU usa a mesma regra para obter uma combinação. Com o campo cheio, o sandbox aceita qualquer combinação que libere uma vaga. A preferência do pré-teste nativo por materiais exatos nesse caso segue sem confirmação em execução. [Análise dos substitutos](docs/cards/fusion-substitutes.md)
 
-Fusion Gate (1547) é `Done` no sandbox e integra a Alpha. Depois de ser ativada na zona de campo, permite que qualquer lado use o próprio Fusion Deck e materiais em sua Main Phase. A mesma fonte permanece em campo para outras fusões e a confirmação bane os materiais, preservando a limpeza de equipamentos e sem abrir efeitos de cemitério dos materiais. A carta é ativável mesmo sem receita disponível. No executável, `005833D0` distingue a ativação do campo do uso da fusão e consulta `00580600` para este último. `00591739` entra na seleção compartilhada e os ramos `005927F0` e `005928AA` encaminham o banimento. A comparação no Joey original continua pendente. [Campanha estática P265](docs/research/card-static-sweep/06-combate-diferido-e-invocacao.jsonl)
+Fusion Gate (1547) é `Done` no sandbox e integra a Alpha. Depois de ser ativada na zona de campo, permite que qualquer lado use o próprio Fusion Deck e materiais em sua Main Phase. A mesma fonte permanece em campo para outras fusões e a confirmação bane os materiais, preservando a limpeza de equipamentos e sem abrir efeitos de cemitério dos materiais. A carta é ativável mesmo sem receita disponível. No executável, `005833D0` distingue a ativação do campo do uso da fusão e consulta `00580600` para este último. `00591739` entra na seleção compartilhada e os ramos `005927F0` e `005928AA` encaminham o banimento. A comparação no Joey original continua pendente. [Campanha estática P265](RE/docs/research/card-static-sweep/06-combate-diferido-e-invocacao.jsonl)
 
 ### Magias LP e compra na fila (C12)
 
@@ -338,7 +338,7 @@ a ordem adversário → ativador em `00585130`. A fila declara o
 resultado após ambas as perdas. O sandbox trata como empate os
 dois LP a zero no mesmo efeito. A comparação do resultado com
 o executável original segue pendente.
-[Estudo estático](docs/research/card-static-sweep/01-lp-destruicao-respostas.jsonl) ·
+[Estudo estático](RE/docs/research/card-static-sweep/01-lp-destruicao-respostas.jsonl) ·
 [Regra de empate](https://www.yugioh-card.com/eu/wp-content/uploads/2022/07/Rulebook_v9_en.pdf).
 
 As magias fixas de LP usam `TryQueueLifePointSpell` para mão/Set no
@@ -357,7 +357,7 @@ deck-out. As duas compras são tratadas como um efeito para decidir
 Exodia e a execução apresenta as cartas do ativador primeiro. Essa
 ordem, a prioridade de deck-out e os gatilhos de descarte aguardam
 validação de interação com o Joey.
-[Estudo estático](docs/research/card-static-sweep/04-regras-globais-e-continuacoes.jsonl) ·
+[Estudo estático](RE/docs/research/card-static-sweep/04-regras-globais-e-continuacoes.jsonl) ·
 [Disponibilidade e compras na regra oficial](https://www.db.yugioh-card.com/yugiohdb/faq_search.action?cid=4821&ope=4&request_locale=ja).
 
 ### Atributos por contagem (C03)
@@ -375,8 +375,8 @@ validação de interação com o Joey.
 A fila recalcula os atributos após movimentos e revelação. O sandbox
 usa o tipo do DAT no filtro de campo. Mudanças dinâmicas de tipo e
 comparação pareada com o Joey original continuam pendentes.
-[Contagens de campo e cemitério](docs/research/card-static-sweep/10-efeitos-sem-registro.jsonl) ·
-[Contagens adicionais](docs/research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl).
+[Contagens de campo e cemitério](RE/docs/research/card-static-sweep/10-efeitos-sem-registro.jsonl) ·
+[Contagens adicionais](RE/docs/research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl).
 
 ### Destruição de monstros na fila (C12)
 

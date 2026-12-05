@@ -117,9 +117,9 @@ correspondências adjacentes, remoção no meio/fim, tipos não coordenados com
 mesmo valor e metadados com bits altos. Confere ordem/alinhamento dos pares
 ativos e manutenção dos bytes inativos. **Não executa o código nativo.**
 
-Evidências: [limpeza e retirada localizada](../evidence/equipment-cleanup-entrypoints.txt),
-[compactador, cópia de batalha e consulta inversa](../evidence/equipment-cleanup-compaction.txt),
-[instruções selecionadas](../evidence/equipment-cleanup-selected-instructions.txt),
-[emissão de dependências já seguida](../evidence/monster-destruction-links.txt),
-[retirada de estado](../evidence/monster-destruction-commands.txt),
-[validação](../evidence/equipment-cleanup-validation.json).
+Evidências: [limpeza e retirada localizada](../../RE/docs/evidence/equipment-cleanup-entrypoints.txt),
+[compactador, cópia de batalha e consulta inversa](../../RE/docs/evidence/equipment-cleanup-compaction.txt),
+[instruções selecionadas](../../RE/docs/evidence/equipment-cleanup-selected-instructions.txt),
+[emissão de dependências já seguida](../../RE/docs/evidence/monster-destruction-links.txt),
+[retirada de estado](../../RE/docs/evidence/monster-destruction-commands.txt),
+[validação](../../RE/docs/evidence/equipment-cleanup-validation.json).

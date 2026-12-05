@@ -5,7 +5,7 @@ não demonstrada**. PR empilhado sobre P082/P088 (PR #15); `main` intacta.
 
 ## Evidência / identificação
 
-`docs/evidence/card-callback-catalog.json` associa o callback P165
+`RE/docs/evidence/card-callback-catalog.json` associa o callback P165
 `0x0058ADD0` aos seguintes recursos:
 
 | Carta | Resource ID | Índice DAT | Busca |
@@ -26,7 +26,7 @@ https://www.db.yugioh-card.com/yugiohdb/member_deck.action?cgid=cfe82c995dae6470
 
 ## Identificação das cartas Ritual no deck
 
-`docs/evidence/ritual-rules-catalog.json` extraiu estaticamente
+`RE/docs/evidence/ritual-rules-catalog.json` extraiu estaticamente
 **16 pares** da tabela compactada no EXE (VA `0x005ED060`).
 `RitualSearchRules.cs` preserva os **IDs exatos** desses 16 monstros
 e 16 magias. Para o filtro do C#, exige ainda `Card.IsMonster` ou

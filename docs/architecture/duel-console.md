@@ -4,7 +4,7 @@ O console é um produtor de laboratório explícito. DuelConsoleSession no Core 
 
 ```sh
 dotnet run --project src/Joey.Lab -- duel-console --fixture
-dotnet run --project src/Joey.Lab -- duel-console --fixture scripts/fixtures/duel-console.txt
+dotnet run --project src/Joey.Lab -- duel-console --fixture RE/scripts/fixtures/duel-console.txt
 ```
 
 O primeiro frontend aceita stdin ou arquivo e usa fixture sintética, não DAT; não exige exe. Exemplo: state, draw 2, destroy 1 0, damage 300 1, heal 100 0, diff. Lados 0/1 (default 0); slots de monstro 0–4. draw gera N Draw(1); damage/heal são delta único; destroy resolve ID de ocorrência antes de admitir e executor revalida. state registra baseline somente na sessão, diff compara sem alterar duelo. decision ID accept [SIDE SLOT]|decline responde apenas ao scheduler. Comando admitido não significa aplicado; runner imprime resultado do executor. Consultas permanecem acessíveis durante gate. Não há execução de código arbitrário.
@@ -42,7 +42,7 @@ Base atual A03 #77 inclui a main a2fce55. TryQueueActivation delega todas as qua
 
 ## A04.4 — frontend gráfico
 
-`dotnet run --project src/Joey.App -- /path/data.dat --duel-console` inicia laboratório vazio (mesma factory do Lab), sem decisões CPU. F10 alterna overlay debug, Enter envia, F6 pausa apresentação. `--duel-script=scripts/fixtures/duel-console-visual-smoke.txt` roda roteiro; DuelConsoleScript compartilhado admite uma linha por vez quando fila livre, espera decisão explícita e para em comando rejeitado/obsoleto. Log stdout com trace e state/diff; não inventa apresentação de setup spawn/move. App usa AppActionPresentationGate; sem fila lógica adicional. Limites: legacy pending/fases ainda não migrados, setup sem animação; não é emulador YDR. Roteiro 22 pendente para validação runtime DAT. A05 #81 exporta intervalos compatíveis para esse mesmo formato.
+`dotnet run --project src/Joey.App -- /path/data.dat --duel-console` inicia laboratório vazio (mesma factory do Lab), sem decisões CPU. F10 alterna overlay debug, Enter envia, F6 pausa apresentação. `--duel-script=RE/scripts/fixtures/duel-console-visual-smoke.txt` roda roteiro; DuelConsoleScript compartilhado admite uma linha por vez quando fila livre, espera decisão explícita e para em comando rejeitado/obsoleto. Log stdout com trace e state/diff; não inventa apresentação de setup spawn/move. App usa AppActionPresentationGate; sem fila lógica adicional. Limites: legacy pending/fases ainda não migrados, setup sem animação; não é emulador YDR. Roteiro 22 pendente para validação runtime DAT. A05 #81 exporta intervalos compatíveis para esse mesmo formato.
 
 ## A05 — guarda de origem para projeção de replay
 
@@ -54,7 +54,7 @@ Operator supplied private actions-console.zip; no DAT or raw logs committed. Hea
 
 ## Smoke Windows — segunda execução
 
-Operador repetiu visual após fff5e6e. Comparação de 106 linhas de trace/state/diff com headless anterior: igualdade completa (ignorando whitespace final), 18 Applied, Script completed, fila vazia, LP 8000/7800, sem winner. Relato visual: decks vazios, ações do lado Joey imediatas, pausas em alguns pontos. Decks vazios são próprios do roteiro anterior (P0 uma carta, P1 zero); spawn é edição de setup, não uma invocação animada; não houve mudança de turno. Ainda não afirmar paridade visual nem ausência de stalls: log anterior não tinha tempos. Novo scripts/fixtures/duel-console-two-sides-smoke.txt: cinco cartas em cada deck, três draws por lado, summon ativo, setup explícito dos monstros adversários, Sparks/Raigeki; dois decks não vazios no final. [lab timing] ms monotônicos para Started/Completed; [lab wait] a cada 5s sem progresso com causas de bloqueio, exceto pausa voluntária/decisão. Diagnósticos não alteram trace/state e não são timings nativos. Repetir headless e gráfico com novo roteiro; confirmar compra nos dois lados e duração/ordem das animações, sem confundir setup com jogada. Não mergear até nova evidência visual.
+Operador repetiu visual após fff5e6e. Comparação de 106 linhas de trace/state/diff com headless anterior: igualdade completa (ignorando whitespace final), 18 Applied, Script completed, fila vazia, LP 8000/7800, sem winner. Relato visual: decks vazios, ações do lado Joey imediatas, pausas em alguns pontos. Decks vazios são próprios do roteiro anterior (P0 uma carta, P1 zero); spawn é edição de setup, não uma invocação animada; não houve mudança de turno. Ainda não afirmar paridade visual nem ausência de stalls: log anterior não tinha tempos. Novo RE/scripts/fixtures/duel-console-two-sides-smoke.txt: cinco cartas em cada deck, três draws por lado, summon ativo, setup explícito dos monstros adversários, Sparks/Raigeki; dois decks não vazios no final. [lab timing] ms monotônicos para Started/Completed; [lab wait] a cada 5s sem progresso com causas de bloqueio, exceto pausa voluntária/decisão. Diagnósticos não alteram trace/state e não são timings nativos. Repetir headless e gráfico com novo roteiro; confirmar compra nos dois lados e duração/ordem das animações, sem confundir setup com jogada. Não mergear até nova evidência visual.
 
 ## A06 — Ativação com alvo explícito
 

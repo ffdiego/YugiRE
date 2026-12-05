@@ -6,7 +6,7 @@
 
 ## Foco atual
 
-**A11 — o App igual ao original no mesmo replay (desde 02/12/2026).** Ordem, durações e visual dos comandos no perfil Classic, medidos pelo harness de tempo contra o playback do original ([comparação](docs/research/replay-timing-comparison.md)). As cartas restantes seguem a API por classes (A10/C06): uma classe pequena em `Joey.Cards/Cards/` por carta com efeito, com passos genéricos executados pela fila, sem `if` por ID na engine. Validação do dia a dia: build, testes, `scripts/duel_smoke.sh` e o harness de replay.
+**A11 — o App igual ao original no mesmo replay (desde 02/12/2026).** Ordem, durações e visual dos comandos no perfil Classic, medidos pelo harness de tempo contra o playback do original ([comparação](RE/docs/research/replay-timing-comparison.md)). As cartas restantes seguem a API por classes (A10/C06): uma classe pequena em `Joey.Cards/Cards/` por carta com efeito, com passos genéricos executados pela fila, sem `if` por ID na engine. Validação do dia a dia: build, testes, `RE/scripts/duel_smoke.sh` e o harness de replay.
 
 <a id="trilhas-de-trabalho-como-despachar-um-agente"></a>
 
@@ -24,7 +24,7 @@ Status: `Pronto`, `Em andamento`, `Bloqueado por X`, `Aguardando evidência`, `P
 
 ## Badges das quatro frentes
 
-ACTIONS: marcos A concluídos / marcos A numerados (não porcentagem de opcodes); regenerar `python scripts/publish_actions_progress.py` após mudança na trilha. CARDS: Done+Verified / 771 cartas e contagem de Partial separada, `python scripts/publish_playability.py`. VISUALS: Draw implementadas inclusive Partial / Draw identificadas, `python scripts/publish_visual_coverage.py`. Cada métrica tem seu próprio denominador e não é estimativa de esforço restante. O workflow publica os JSONs automaticamente; commitar os gerados atualizados, nunca ajustar percentuais manualmente.
+ACTIONS: marcos A concluídos / marcos A numerados (não porcentagem de opcodes); regenerar `python RE/scripts/publish_actions_progress.py` após mudança na trilha. CARDS: Done+Verified / 771 cartas e contagem de Partial separada, `python RE/scripts/publish_playability.py`. VISUALS: Draw implementadas inclusive Partial / Draw identificadas, `python RE/scripts/publish_visual_coverage.py`. Cada métrica tem seu próprio denominador e não é estimativa de esforço restante. O workflow publica os JSONs automaticamente; commitar os gerados atualizados, nunca ajustar percentuais manualmente.
 
 AI: decisões equivalentes / comparáveis, com cobertura e inconclusivos separados; publicar badge somente quando houver corpus e comparador. Duelos equivalentes / comparáveis é métrica global.
 
@@ -36,7 +36,7 @@ AI: decisões equivalentes / comparáveis, com cobertura e inconclusivos separad
 4. Core independente de Frida e tempo de animação, mas ordem e granularidade seguem a fila nativa. Preservar laboratório de RE.
 5. Visual: pixels, dimensões, orientação, recursos, composição, contadores e duração originais ([meta](docs/architecture/visual-fidelity-goal.md)); assets DAT em runtime, caches permitidos, sem placeholders finais, preservar quadros intermediários.
 6. Debug desligado por padrão; F3/botão/menu; controles essenciais não somem. Revisar 800×600 com e sem debug.
-7. VISUALS assembly-first: priorizar efeitos ainda Pending no duelo. Confirmar gatilhos, sprites, geometria, sequência e gates pelo assembly; aceitar blending e cores aproximados no Raylib quando visualmente adequados. Refinar pixels depois da cobertura, sem bloquear novas famílias por precisão de cor. [Backlog](docs/research/visual-assembly-first-backlog-2026-11-22.md).
+7. VISUALS assembly-first: priorizar efeitos ainda Pending no duelo. Confirmar gatilhos, sprites, geometria, sequência e gates pelo assembly; aceitar blending e cores aproximados no Raylib quando visualmente adequados. Refinar pixels depois da cobertura, sem bloquear novas famílias por precisão de cor. [Backlog](RE/docs/research/visual-assembly-first-backlog-2026-11-22.md).
 8. **Melhorias ficam para depois da validação.** Evitar generalizações e arquitetura além da fatia necessária.
 
 <a id="espinha-dorsal-a-fila-de-ações-scheduler"></a>
@@ -197,12 +197,12 @@ dotnet run --project src/tests/Joey.Tests
 dotnet run --project src/Joey.App -- ../passion/data.dat --replay-timing=scratch/replays/jam.ydr --timing-out=scratch/replay-timing.json
 ```
 
-Visto do lado 1, como o Replay Mode do original; grava o tempo por comando no JSON. Sem janela (Xvfb): `scripts/app_replay_timing.sh X.ydr out.json`; comparação: `scripts/replay_timing_compare.py`.
+Visto do lado 1, como o Replay Mode do original; grava o tempo por comando no JSON. Sem janela (Xvfb): `RE/scripts/app_replay_timing.sh X.ydr out.json`; comparação: `RE/scripts/replay_timing_compare.py`.
 
 ### Fumaça local de duelos (Linux/Windows, DAT local)
 
 ```bash
-scripts/duel_smoke.sh 1 60   # CPU vs CPU sem janela; falha se algum duelo abortar
+RE/scripts/duel_smoke.sh 1 60   # CPU vs CPU sem janela; falha se algum duelo abortar
 ```
 
 A captura nativa usa padrão `deck0_deck1_HHMMSSffffff-YYYYMMDD_v2.jsonl` (horário local, microssegundos para unicidade). `v2` se refere ao `metadata.formatVersion` do envelope JSONL, **não** às versões internas dos schemas de observação. O PID continua em `metadata.processId`. Capturas antigas mantêm seus nomes válidos.

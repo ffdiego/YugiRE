@@ -1,6 +1,6 @@
 # Progresso de jogabilidade — 771 cartas dos três Power of Chaos
 
-O objetivo é medir **quantas cartas funcionam no Joey.Core**, sem confundir isso com o inventário de engenharia reversa `docs/coverage/`.
+O objetivo é medir **quantas cartas funcionam no Joey.Core**, sem confundir isso com o inventário de engenharia reversa `RE/docs/coverage/`.
 
 ## Denominador
 
@@ -13,7 +13,7 @@ A identidade principal é **índice interno + fingerprint do DAT**. `resourceId`
 Na raiz do repositório, com `../passion/data.dat` disponível localmente:
 
 ```powershell
-python scripts/card_playability.py --dat ../passion/data.dat
+python RE/scripts/card_playability.py --dat ../passion/data.dat
 ```
 
 O script executa **somente** o extrator read-only de `src/Joey.Coverage`: não inicia o jogo, não exige Frida, não precisa do EXE, não copia descrições ou assets e escreve os resultados em `scratch/card-playability/` (ignorados pelo Git).
@@ -27,7 +27,7 @@ Arquivos:
 Pode-se usar extração existente do `Joey.Coverage` diretamente (objeto bruto com campos `cards` e `pack`):
 
 ```powershell
-python scripts/card_playability.py --extracted scratch/coverage-current/extracted.json
+python RE/scripts/card_playability.py --extracted scratch/coverage-current/extracted.json
 ```
 
 Não usar `attributes.json` no lugar de `extracted.json`: o primeiro não contém nomes no formato de entrada. Para gerar o bruto sem rodar o programa inteiro, o bridge `Joey.Coverage` produz JSON e também pode ser redirecionado para um arquivo local.
@@ -41,8 +41,8 @@ O relatório público `docs/cards/PLAYABILITY.md` mostra as categorias e os
 subtipos de monstros. Os valores são reproduzidos pelo comando:
 
 ```powershell
-python scripts/publish_playability.py
-python scripts/publish_playability.py --check
+python RE/scripts/publish_playability.py
+python RE/scripts/publish_playability.py --check
 ```
 
 O workflow `.github/workflows/playability-badges.yml` recalcula e publica os
@@ -108,4 +108,4 @@ A porcentagem de conclusão usa `(Done+Verified)/total`, e não o número de che
 
 Ao adicionar uma carta jogável, acrescente seu **resource ID exato** e teste em `playability-manifest.json`; use `Partial` para funcionalidade incompleta e `Done` apenas após teste jogável. Não normalizar `+2000` automaticamente. `CARDS.md` explica as limitações funcionais. Gere o painel local para consultar a nova porcentagem; somente publique um snapshot no repositório após executá-lo com o DAT original e conferir as contagens.
 
-Esta métrica é **independente** de `docs/coverage/progress.md` (baseline antigo de RE, 1.114 registros, validação nativa conservadora). Ambas são úteis, mas respondem perguntas diferentes.
+Esta métrica é **independente** de `RE/docs/coverage/progress.md` (baseline antigo de RE, 1.114 registros, validação nativa conservadora). Ambas são úteis, mas respondem perguntas diferentes.

@@ -27,7 +27,7 @@
       "evidence": [
         "src/Joey.Core/Rules/MonsterAuraRules.cs",
         "src/tests/Joey.Tests/MonsterBattleRuleChecks.cs",
-        "docs/research/card-static-sweep/10-efeitos-sem-registro.jsonl",
+        "RE/docs/research/card-static-sweep/10-efeitos-sem-registro.jsonl",
         "src/Joey.Cards/Data/CountedAndContinuousEffects.cs",
         "src/Joey.Core/Commands/QueuedTargetedAttack.cs"
       ],
@@ -55,7 +55,7 @@
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/DirectAttackers.cs",
         "src/tests/Joey.Tests/MonsterBattleRuleChecks.cs",
-        "docs/research/card-static-sweep/10-efeitos-sem-registro.jsonl"
+        "RE/docs/research/card-static-sweep/10-efeitos-sem-registro.jsonl"
       ],
       "limitations": []
     },
@@ -75,10 +75,10 @@
         "src/Joey.Core/Rules/FusionRules.cs",
         "src/Joey.Core/Duel/Fusion.cs",
         "src/tests/Joey.Tests/FusionChecks.cs",
-        "docs/research/card-static-sweep/12-receitas-de-fusao.jsonl",
+        "RE/docs/research/card-static-sweep/12-receitas-de-fusao.jsonl",
         "src/Joey.Cards/Cards/Monsters/DirectAttackers.cs",
         "src/tests/Joey.Tests/MonsterBattleRuleChecks.cs",
-        "docs/research/card-static-sweep/10-efeitos-sem-registro.jsonl"
+        "RE/docs/research/card-static-sweep/10-efeitos-sem-registro.jsonl"
       ],
       "limitations": [
         "Sandbox scope includes Polymerization, Fusion Gate and one substitute per recipe. Native chains and timing are pending.",
@@ -130,7 +130,7 @@
         "src/Joey.Core/Rules/FusionRules.cs",
         "src/Joey.Core/Duel/Fusion.cs",
         "src/tests/Joey.Tests/FusionChecks.cs",
-        "docs/research/card-static-sweep/12-receitas-de-fusao.jsonl"
+        "RE/docs/research/card-static-sweep/12-receitas-de-fusao.jsonl"
       ],
       "limitations": [
         "Sandbox scope includes Polymerization, Fusion Gate and one substitute per recipe. Native chains and timing are pending."
@@ -152,7 +152,7 @@
         "src/Joey.Core/Rules/FusionRules.cs",
         "src/Joey.Core/Duel/Fusion.cs",
         "src/tests/Joey.Tests/FusionChecks.cs",
-        "docs/research/card-static-sweep/12-receitas-de-fusao.jsonl"
+        "RE/docs/research/card-static-sweep/12-receitas-de-fusao.jsonl"
       ],
       "limitations": [
         "The distinct monster effects of Thousand-Eyes Restrict and The Last Warrior are pending."
@@ -193,7 +193,7 @@
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/TimeWizard.cs",
         "src/Joey.Core/Effects/CardActivation.cs",
-        "docs/evidence/c06-time-wizard.txt"
+        "RE/docs/evidence/c06-time-wizard.txt"
       ],
       "limitations": [
         "Native 0057F240/005835F0. The human calls through a provisional yes/no prompt (Heads = yes) until the native coin-call window (type 7, V44) is ported; the CPU always calls Heads (native: random). Heads as call 0 is inferred. The Dark Sage follow-up (state 0x78) is not modelled. Lab script scratch/c06-reborn/wizard.txt on 2026-11-30; no native comparison."
@@ -241,7 +241,7 @@
         "src/Joey.Core/Rules/FusionRules.cs",
         "src/Joey.Core/Duel/Fusion.cs",
         "src/tests/Joey.Tests/FusionChecks.cs",
-        "docs/research/card-static-sweep/12-receitas-de-fusao.jsonl",
+        "RE/docs/research/card-static-sweep/12-receitas-de-fusao.jsonl",
         "src/Joey.App/FusionSelectionScreen.cs"
       ],
       "limitations": [
@@ -267,7 +267,7 @@
         "src/Joey.Core/Rules/FieldSpellRules.cs",
         "src/Joey.App/FusionSelectionScreen.cs",
         "src/tests/Joey.Tests/FusionChecks.cs",
-        "docs/research/card-static-sweep/06-combate-diferido-e-invocacao.jsonl",
+        "RE/docs/research/card-static-sweep/06-combate-diferido-e-invocacao.jsonl",
         "src/Joey.Core/Commands/QueuedPersistentSpells.cs",
         "docs/cards/c12-queued-persistent-spells.md"
       ],
@@ -358,8 +358,8 @@
       "evidence": [
         "src/Joey.Cards/Cards/Spells/WipeSpells.cs",
         "src/Joey.Core/Effects/CardActivation.cs",
-        "docs/research/card-static-sweep/02-zonas-e-modificadores.jsonl",
-        "docs/research/card-static-sweep/03-controle-e-eventos.jsonl"
+        "RE/docs/research/card-static-sweep/02-zonas-e-modificadores.jsonl",
+        "RE/docs/research/card-static-sweep/03-controle-e-eventos.jsonl"
       ],
       "limitations": [
         "Card class in Joey.Cards (A10): activates as a chain link and can be answered; the cards are found on resolution and destroyed (or returned) one command at a time in field order, then the spell goes to the Graveyard (chain rule). Type eliminations read the DAT class code as the Type. App capture scratch/c06/wipe (Raigeki, Heavy Storm) on 2026-11-30; no native comparison of the destruction order."
@@ -382,7 +382,7 @@
         "src/Joey.Core/Duel/Duel.cs",
         "src/Joey.App/DuelScreen.cs",
         "src/tests/Joey.Tests/SpellTrapWipeChecks.cs",
-        "docs/research/card-static-sweep/02-zonas-e-modificadores.jsonl"
+        "RE/docs/research/card-static-sweep/02-zonas-e-modificadores.jsonl"
       ],
       "limitations": [
         "C# sandbox scope. Native chains, timing and protection are pending."
@@ -403,7 +403,7 @@
       "evidence": [
         "src/Joey.Cards/Cards/Spells/MysticalSpaceTyphoon.cs",
         "src/Joey.Core/Effects/CardActivation.cs",
-        "docs/research/card-static-sweep/01-lp-destruicao-respostas.jsonl"
+        "RE/docs/research/card-static-sweep/01-lp-destruicao-respostas.jsonl"
       ],
       "limitations": [
         "Card class in Joey.Cards (A10). The target is picked on activation (OnActivation), before the chain question; a target gone by resolution is not replaced.",
@@ -449,7 +449,7 @@
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/Flip/FourStarredLadybugOfDoom.cs",
         "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
-        "docs/research/card-static-sweep/05-janelas-invocacao-batalha.jsonl"
+        "RE/docs/research/card-static-sweep/05-janelas-invocacao-batalha.jsonl"
       ],
       "limitations": [
         "FlipMonster class in Joey.Cards (A10): runs on a manual Flip Summon and when revealed by an attack (IsBattleFlipPilot). App capture scratch/c06/flip (Greenkappa, Immortal) on 2026-11-30. No native comparison."
@@ -470,7 +470,7 @@
       "evidence": [
         "src/Joey.Core/Duel/Duel.cs",
         "src/tests/Joey.Tests/MonsterBattleRuleChecks.cs",
-        "docs/research/card-static-sweep/02-zonas-e-modificadores.jsonl"
+        "RE/docs/research/card-static-sweep/02-zonas-e-modificadores.jsonl"
       ],
       "limitations": [
         "Sandbox resolves these mandatory draws immediately after nonlethal battle damage. Original request order and deck-out timing remain unverified."
@@ -491,7 +491,7 @@
         "src/Joey.Cards/Cards/Monsters/Flip/Skelengel.cs",
         "src/Joey.Core/Effects/EffectDecisions.cs",
         "src/tests/Joey.Tests/FlipMonsterChecks.cs",
-        "docs/research/card-static-sweep/02-zonas-e-modificadores.jsonl"
+        "RE/docs/research/card-static-sweep/02-zonas-e-modificadores.jsonl"
       ],
       "limitations": [
         "Sandbox uses its optional effect prompt and skips the offer when the deck is empty. Native prompt ordering and suppression remain unverified."
@@ -518,7 +518,7 @@
       "evidence": [
         "src/Joey.Cards/Cards/Spells/WipeSpells.cs",
         "src/Joey.Core/Effects/CardActivation.cs",
-        "docs/research/card-static-sweep/01-lp-destruicao-respostas.jsonl"
+        "RE/docs/research/card-static-sweep/01-lp-destruicao-respostas.jsonl"
       ],
       "limitations": [
         "Card class in Joey.Cards (A10): activates as a chain link and can be answered; the cards are found on resolution and destroyed (or returned) one command at a time in field order, then the spell goes to the Graveyard (chain rule). Type eliminations read the DAT class code as the Type. App capture scratch/c06/wipe (Raigeki, Heavy Storm) on 2026-11-30; no native comparison of the destruction order."
@@ -547,7 +547,7 @@
         "src/Joey.Core/Effects/CardActivation.cs",
         "src/Joey.App/ResponseWindowScreen.cs",
         "src/tests/Joey.Tests/QueuedSummonSelfDestructionChecks.cs",
-        "docs/research/native-response-window-2026-11-29.md"
+        "RE/docs/research/native-response-window-2026-11-29.md"
       ],
       "limitations": [
         "Sandbox only, no full chain/priority/negation, Jinzo/immunity or native timing parity.",
@@ -604,7 +604,7 @@
         "src/Joey.Core/Commands/AttackWindow.cs",
         "src/tests/Joey.Tests/QueuedDirectAttackChecks.cs",
         "docs/cards/p200-p192-attack-traps-sandbox.md",
-        "docs/research/native-attack-response-pilot.md"
+        "RE/docs/research/native-attack-response-pilot.md"
       ],
       "limitations": [
         "Sandbox only, no chain/priority/Counter Trap negation, attack replay or targeting invalidation.",
@@ -1425,7 +1425,7 @@
         "src/Joey.Core/Rules/GraveyardBanishSummonRules.cs",
         "src/Joey.Core/Duel/Duel.cs",
         "src/tests/Joey.Tests/GraveyardBanishSummonChecks.cs",
-        "docs/research/p252-necrofear-control-contract.md",
+        "RE/docs/research/p252-necrofear-control-contract.md",
         "src/Joey.Core/Commands/QueuedGraveyardBanishSummon.cs",
         "src/Joey.Core/Duel/DuelActionQueue.cs",
         "src/tests/Joey.Tests/QueuedGraveyardBanishSummonChecks.cs",
@@ -1663,7 +1663,7 @@
         "src/Joey.Core/Rules/LifePointSpellRules.cs",
         "src/Joey.Core/Duel/DuelActionQueue.cs",
         "src/tests/Joey.Tests/TimedEquipmentAndQueuedLpChecks.cs",
-        "docs/research/card-static-sweep/01-lp-destruicao-respostas.jsonl"
+        "RE/docs/research/card-static-sweep/01-lp-destruicao-respostas.jsonl"
       ],
       "limitations": [
         "Joint duel result follows the sandbox interpretation for both LP reaching zero during one effect. Native terminal timing and response windows are unverified."
@@ -1729,7 +1729,7 @@
         "src/Joey.Core/Duel/CardModifiers.cs",
         "src/Joey.Cards/Cards/Monsters/Flip/DarkEyesIllusionist.cs",
         "src/tests/Joey.Tests/QueuedAttackRestrictionMonsterChecks.cs",
-        "docs/research/card-static-sweep/02-zonas-e-modificadores.jsonl"
+        "RE/docs/research/card-static-sweep/02-zonas-e-modificadores.jsonl"
       ],
       "limitations": [
         "External effect reveals, targeting of hidden monsters and native association lifecycle require differential validation."
@@ -1751,7 +1751,7 @@
         "src/Joey.Core/Duel/CardModifiers.cs",
         "src/Joey.Cards/Cards/Monsters/InvitationToADarkSleep.cs",
         "src/tests/Joey.Tests/QueuedAttackRestrictionMonsterChecks.cs",
-        "docs/research/card-static-sweep/02-zonas-e-modificadores.jsonl"
+        "RE/docs/research/card-static-sweep/02-zonas-e-modificadores.jsonl"
       ],
       "limitations": [
         "Native summon response order, hidden targets and association lifecycle require differential validation."
@@ -1773,7 +1773,7 @@
         "src/Joey.Cards/Cards/Monsters/Flip/BiteShoes.cs",
         "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
         "src/tests/Joey.Tests/QueuedMonsterFlipTargetChecks.cs",
-        "docs/research/card-static-sweep/05-janelas-invocacao-batalha.jsonl"
+        "RE/docs/research/card-static-sweep/05-janelas-invocacao-batalha.jsonl"
       ],
       "limitations": [
         "External effect reveals, forced-position triggers, and native validation of marked targets remain pending."
@@ -1795,7 +1795,7 @@
       "evidence": [
         "src/Joey.Core/Commands/QueuedBattlePhase.cs",
         "src/tests/Joey.Tests/QueuedGoblinAttackForceChecks.cs",
-        "docs/research/card-static-sweep/09-efeitos-fora-da-tabela.jsonl"
+        "RE/docs/research/card-static-sweep/09-efeitos-fora-da-tabela.jsonl"
       ],
       "limitations": [
         "Queued sandbox uses attack declarations, including a negated declaration. Native timing, suppression and control-change interactions require dynamic validation."
@@ -1818,7 +1818,7 @@
         "src/Joey.Core/Rules/NormalSummonRules.cs",
         "src/Joey.Core/Duel/CountedMonsterAttributes.cs",
         "src/tests/Joey.Tests/QueuedSummonSelfDestructionChecks.cs",
-        "docs/research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl"
+        "RE/docs/research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl"
       ],
       "limitations": [
         "Queued sandbox. Exact native summon response order and Special Summon restrictions require differential validation."
@@ -1841,7 +1841,7 @@
         "src/Joey.Core/Rules/NormalSummonRules.cs",
         "src/Joey.Core/Duel/CountedMonsterAttributes.cs",
         "src/tests/Joey.Tests/QueuedSummonSelfDestructionChecks.cs",
-        "docs/research/card-static-sweep/10-efeitos-sem-registro.jsonl"
+        "RE/docs/research/card-static-sweep/10-efeitos-sem-registro.jsonl"
       ],
       "limitations": [
         "Queued sandbox. Exact native summon response order requires differential validation."
@@ -1864,7 +1864,7 @@
         "src/Joey.Core/Duel/DuelActionQueue.cs",
         "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
         "src/tests/Joey.Tests/QueuedBattleCalculationChecks.cs",
-        "docs/research/card-static-sweep/08-efeitos-compostos-e-eventos.jsonl"
+        "RE/docs/research/card-static-sweep/08-efeitos-compostos-e-eventos.jsonl"
       ],
       "limitations": [
         "External effect reveals and native modifier suppression, reversal and timing remain pending."
@@ -1886,7 +1886,7 @@
       "evidence": [
         "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
         "src/tests/Joey.Tests/QueuedBattleCalculationChecks.cs",
-        "docs/research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl"
+        "RE/docs/research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl"
       ],
       "limitations": [
         "Attack loss uses supported queued battle configurations. Native comparison of event ordering, accumulation and reset is pending."
@@ -1907,7 +1907,7 @@
       "evidence": [
         "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
         "src/tests/Joey.Tests/QueuedBattleCalculationChecks.cs",
-        "docs/research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl"
+        "RE/docs/research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl"
       ],
       "limitations": [
         "Uses sandbox attributes and queued battle configurations. Native stat reversal, attribute changes, and dynamic comparison are pending."
@@ -1930,7 +1930,7 @@
         "src/Joey.Core/Commands/QueuedPersistentSpells.cs",
         "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
         "src/tests/Joey.Tests/QueuedDarkDoorChecks.cs",
-        "docs/research/card-static-sweep/04-regras-globais-e-continuacoes.jsonl"
+        "RE/docs/research/card-static-sweep/04-regras-globais-e-continuacoes.jsonl"
       ],
       "limitations": [
         "Native suppression, mid-battle source transitions, and native comparison of a departing first attacker and multiple copies are pending."
@@ -1952,7 +1952,7 @@
         "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
         "src/Joey.Core/Commands/QueuedDirectAttack.cs",
         "src/tests/Joey.Tests/QueuedHayabusaChecks.cs",
-        "docs/research/card-static-sweep/09-efeitos-fora-da-tabela.jsonl"
+        "RE/docs/research/card-static-sweep/09-efeitos-fora-da-tabela.jsonl"
       ],
       "limitations": [
         "Second attack is available in queued battle configurations. Consumption on a negated declaration follows the sandbox policy; native comparison and control-change interactions are pending."
@@ -1972,7 +1972,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/AttackRestrictions.cs",
-        "docs/research/card-static-sweep/04-regras-globais-e-continuacoes.jsonl"
+        "RE/docs/research/card-static-sweep/04-regras-globais-e-continuacoes.jsonl"
       ],
       "limitations": [
         "Card class (Continuous Spell) with PreventsAttack. App capture scratch/c06/peaceB on 2026-11-30 (opponent Insect refused, other monster attacks). No native comparison."
@@ -1993,7 +1993,7 @@
       "evidence": [
         "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
         "src/tests/Joey.Tests/QueuedBattleCalculationChecks.cs",
-        "docs/research/card-static-sweep/09-efeitos-fora-da-tabela.jsonl"
+        "RE/docs/research/card-static-sweep/09-efeitos-fora-da-tabela.jsonl"
       ],
       "limitations": [
         "Queued battle configurations with existing sandbox stats and types. Native stat reversal, type-changing effects and differential validation are pending."
@@ -2014,7 +2014,7 @@
       "evidence": [
         "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
         "src/tests/Joey.Tests/QueuedBattleCalculationChecks.cs",
-        "docs/research/card-static-sweep/09-efeitos-fora-da-tabela.jsonl"
+        "RE/docs/research/card-static-sweep/09-efeitos-fora-da-tabela.jsonl"
       ],
       "limitations": [
         "Queued battle configurations. Native differential validation is pending."
@@ -2035,7 +2035,7 @@
       "evidence": [
         "src/Joey.Core/Commands/QueuedEndTurn.cs",
         "src/tests/Joey.Tests/QueuedEndTurnChecks.cs",
-        "docs/research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl"
+        "RE/docs/research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl"
       ],
       "limitations": [
         "The sandbox orders returns before the hand limit and other end effects. Native ordering, suppression and controller changes are unverified."
@@ -2056,7 +2056,7 @@
       "evidence": [
         "src/Joey.Core/Commands/QueuedTurnDraw.cs",
         "src/tests/Joey.Tests/QueuedStandbyPositionChecks.cs",
-        "docs/research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl"
+        "RE/docs/research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl"
       ],
       "limitations": [
         "Queue-backed sandbox. Native suppression and differential validation are pending."
@@ -2081,7 +2081,7 @@
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/StandbyHealers.cs",
         "src/Joey.Core/Effects/CardActivation.cs",
-        "docs/research/card-static-sweep/09-efeitos-fora-da-tabela.jsonl"
+        "RE/docs/research/card-static-sweep/09-efeitos-fora-da-tabela.jsonl"
       ],
       "limitations": [
         "Card classes on the generic Standby hooks (OnStandbyPhase / OnStandbyPhaseInGraveyard); the Core no longer lists them by ID. App capture scratch/c06/heal and infra test \"C06 Standby\" on 2026-11-30; no native comparison of the order."
@@ -2104,7 +2104,7 @@
         "src/Joey.Cards/Cards/Monsters/Flip/PrincessOfTsurugi.cs",
         "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
         "src/tests/Joey.Tests/MonsterBattleRuleChecks.cs",
-        "docs/research/card-static-sweep/01-lp-destruicao-respostas.jsonl"
+        "RE/docs/research/card-static-sweep/01-lp-destruicao-respostas.jsonl"
       ],
       "limitations": [
         "Sandbox combat configurations and FLIP suppression only. Native timing and differential validation are pending."
@@ -2147,7 +2147,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Spells/HandSpells.cs",
-        "docs/research/card-static-sweep/04-regras-globais-e-continuacoes.jsonl"
+        "RE/docs/research/card-static-sweep/04-regras-globais-e-continuacoes.jsonl"
       ],
       "limitations": [
         "Card class in Joey.Cards (A10), answerable as a chain link; costs (Confiscation, Delinquent Duo LP) are paid on activation. App captures scratch/c06/hand1 and hand2 on 2026-11-30; no native comparison."
@@ -2179,8 +2179,8 @@
         "src/Joey.Core/Duel/CountedMonsterAttributes.cs",
         "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
         "src/tests/Joey.Tests/CountedMonsterAttributeChecks.cs",
-        "docs/research/card-static-sweep/10-efeitos-sem-registro.jsonl",
-        "docs/research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl"
+        "RE/docs/research/card-static-sweep/10-efeitos-sem-registro.jsonl",
+        "RE/docs/research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl"
       ],
       "limitations": [
         "Queue-backed sandbox. Field type matching uses the DAT class. Dynamic type changes and native differential validation are pending."
@@ -2311,7 +2311,7 @@
         "src/Joey.Cards/Cards/Spells/MonsterDestructionSpells.cs",
         "src/Joey.Core/Effects/CardActivation.cs",
         "docs/cards/c02-thousand-knives.md",
-        "docs/research/card-static-sweep/14-monstros-normais.jsonl"
+        "RE/docs/research/card-static-sweep/14-monstros-normais.jsonl"
       ],
       "limitations": [
         "Card class in Joey.Cards (A10): activates as a chain link and can be answered (Counter Traps). Thousand Knives: needs a face-up \"Dark Magician\" (by name); the monster is picked on activation. App capture scratch/c06/ttd on 2026-11-30; no native comparison."
@@ -2465,7 +2465,7 @@
       "evidence": [
         "src/Joey.Cards/Cards/Spells/GracefulDice.cs",
         "src/Joey.Core/Effects/CardActivation.cs",
-        "docs/research/native-coin-dice-break-contract-2026-11-23.md"
+        "RE/docs/research/native-coin-dice-break-contract-2026-11-23.md"
       ],
       "limitations": [
         "Card class with the generic RollDie step (region = S/T zone + 5, native 0058CAF1). Order observed by the maintainer in Joey on 2026-11-30: the die rolls and lands with the card on the field, then it goes to the Graveyard; the App matches (scratch/c06/dice: die over the zone, ATK unchanged, then the bonus, then the Graveyard). The bonus covers the face-up monsters there on activation."
@@ -3820,7 +3820,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Spells/SnatchSteal.cs",
-        "docs/evidence/c06-snatch-steal.txt"
+        "RE/docs/evidence/c06-snatch-steal.txt"
       ],
       "limitations": [
         "Native 00580E80 (availability), 005899A0 (link 00574990). Control return needs a free zone on the opponent's side. The CPU takes a 1500+ ATK monster (heuristic, not native AI). Lab script scratch/c06-reborn/snatch.txt on 2026-11-30; no native comparison."
@@ -3923,8 +3923,8 @@
       "evidence": [
         "src/Joey.Cards/Cards/Spells/MonsterReborn.cs",
         "src/Joey.Core/Effects/ZoneChoice.cs",
-        "docs/evidence/c06-monster-reborn.txt",
-        "docs/evidence/c06-monster-reborn-2.txt"
+        "RE/docs/evidence/c06-monster-reborn.txt",
+        "RE/docs/evidence/c06-monster-reborn-2.txt"
       ],
       "limitations": [
         "Native 00580710 (availability), 00593530 (target), 005886C0 (005ADB10 summon), candidate list 00599E30 case 0x3F0. Candidates use the generic CanBeSpecialSummoned check (native 00568BD0 per entry not decoded). The CPU activates it with a 1000+ ATK candidate (heuristic, not native AI). Lab script scratch/c06-reborn/script.txt on 2026-11-30; no native comparison."
@@ -4020,7 +4020,7 @@
       "evidence": [
         "src/Joey.Cards/Cards/Spells/ChangeOfHeart.cs",
         "src/Joey.Core/Duel/MonsterControl.cs",
-        "docs/research/native-card-transfer-and-battle-handoff.md"
+        "RE/docs/research/native-card-transfer-and-battle-handoff.md"
       ],
       "limitations": [
         "Card class in Joey.Cards (A10): the opposing monster (any position) is picked on activation; on resolution it moves to the first free Monster Zone and returns at the end of the turn (ControlReturnModifier). App capture scratch/c06/coh on 2026-11-30; no native comparison."
@@ -5181,7 +5181,7 @@
       "evidence": [
         "src/Joey.Cards/Cards/Traps/DustTornado.cs",
         "src/Joey.Core/Effects/CardActivation.cs",
-        "docs/evidence/c06-dust-tornado.txt"
+        "RE/docs/evidence/c06-dust-tornado.txt"
       ],
       "limitations": [
         "Native filter 0057B4D0, primary 0058A2C0. The CPU never Sets (as the native CPU). The Set question appears whenever the hand had a Spell/Trap at activation. Lab script scratch/c06-reborn/tornado.txt on 2026-11-30; no native comparison."
@@ -6014,7 +6014,7 @@
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/AttackZeroGuardians.cs",
         "src/Joey.Core/Commands/AttackWindow.cs",
-        "docs/evidence/card-callback-catalog.csv"
+        "RE/docs/evidence/card-callback-catalog.csv"
       ],
       "limitations": [
         "Native 00585310 / 0057F6F0. The ATK change lasts until end of turn rather than only during damage calculation. Console-validated in the Lab on 2026-12-04 (second attack not offered); no native differential validation."
@@ -6034,7 +6034,7 @@
       "evidence": [
         "src/Joey.Cards/Cards/Spells/MesmericControl.cs",
         "src/Joey.Core/Duel/SummonLock.cs",
-        "docs/evidence/card-callback-catalog.csv"
+        "RE/docs/evidence/card-callback-catalog.csv"
       ],
       "limitations": [
         "Native 00588380 -> 00579790 flags 3. Flip Summons are blocked too, like the existing per-monster position lock; whether the native flag stops them is inferred. Console-validated in the Lab on 2026-12-04."
@@ -6053,7 +6053,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/TheUnhappyMaiden.cs",
-        "docs/evidence/card-callback-catalog.csv"
+        "RE/docs/evidence/card-callback-catalog.csv"
       ],
       "limitations": [
         "Native 0058CFA0 opcode 0x37. Console-validated in the Lab on 2026-12-04; no native differential validation."
@@ -6073,7 +6073,7 @@
       "evidence": [
         "src/Joey.Cards/Cards/Spells/ElegantEgotist.cs",
         "src/Joey.Core/Rules/NormalSummonRules.cs",
-        "docs/evidence/card-callback-catalog.csv"
+        "RE/docs/evidence/card-callback-catalog.csv"
       ],
       "limitations": [
         "Native 005846B0 / 0057F640. The native hand-or-Deck menu is not drawn: the hand list comes first (skippable when the Deck also has one), then the Deck. Harpie Lady Sisters can still be revived by Monster Reborn-like effects. Console-validated in the Lab on 2026-12-04."
@@ -6131,7 +6131,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/Dreamsprite.cs",
-        "docs/evidence/card-callback-catalog.csv"
+        "RE/docs/evidence/card-callback-catalog.csv"
       ],
       "limitations": [
         "Native 0058D970 / 0057BD30 (opcode 0x33). Not offered while face-down. Console-validated in the Lab on 2026-12-04."
@@ -6190,7 +6190,7 @@
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/DarkIllusionGrowth.cs",
         "src/Joey.Core/Duel/CardModifiers.cs",
-        "docs/evidence/card-callback-catalog.csv"
+        "RE/docs/evidence/card-callback-catalog.csv"
       ],
       "limitations": [
         "Castle native 00584040; Pumpking has no catalogued callback. The growth is a continuous bonus that ends when Castle leaves or turns face-down; the four-Standby cap is read from the text. Console-validated in the Lab on 2026-12-04 (Pumpking 2100 -> 3300)."
@@ -6229,7 +6229,7 @@
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/RedMoonBaby.cs",
         "src/Joey.Core/Commands/QueuedBattlePhase.cs",
-        "docs/evidence/card-callback-catalog.csv"
+        "RE/docs/evidence/card-callback-catalog.csv"
       ],
       "limitations": [
         "Native 0058F9F0 / 00582890. Needs Red-Moon Baby face-up on the field when the Battle Phase ends. Console-validated in the Lab on 2026-12-04."
@@ -6287,7 +6287,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/NamedTributeSummons.cs",
-        "docs/evidence/card-callback-catalog.csv"
+        "RE/docs/evidence/card-callback-catalog.csv"
       ],
       "limitations": [
         "Native 005877E0 / 00580100 for the second effect. Tributes from the hand are not offered yet (the Tribute choice only picks field monsters). Console-validated in the Lab on 2026-12-04."

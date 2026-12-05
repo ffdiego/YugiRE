@@ -92,7 +92,7 @@ toda classe com `[CardId]`. Monstro sem efeito não precisa de classe.
 | `RespondsTo` + `OnEvent` (`EventResponseTrap`) | os mesmos, `Damage`, `ChooseMonster`, `Destroy` | Attack and Receive, Numinous Healer (`DamageTaken`); Michizure (`MonsterSentToGraveyard`); Shadow of Eyes (`MonsterSet`, `FlipFaceUpAttack`); Chain Destruction (`MonsterSummoned`, `DestroyInHandAndDeck`) |
 
 `EventResponseTrap` responde aos eventos que, no original, abrem o prompt
-"quer ativar uma Quick-play ou armadilha?" ([lista nativa](../research/native-activation-prompt-events-2026-11-28.md)).
+"quer ativar uma Quick-play ou armadilha?" ([lista nativa](../../RE/docs/research/native-activation-prompt-events-2026-11-28.md)).
 `DuelEventKind` cresce conforme as cartas precisarem; hoje existe
 `DamageTaken`. Depois do evento, a engine pergunta ao dono de cada armadilha
 elegível; no sim, paga a carta e roda os passos. `ctx.AdditionalCopiesInGraveyard()`
@@ -196,6 +196,6 @@ Próximos ganchos e passos entram junto com as famílias que os usarem
 
 ## Validar
 
-`dotnet build YugiRE.sln`, `scripts/duel_smoke.sh` (duelos CPU contra CPU,
+`dotnet build YugiRE.sln`, `RE/scripts/duel_smoke.sh` (duelos CPU contra CPU,
 DAT local) e, quando houver, o teste de infraestrutura do passo novo. Não é
 necessário teste por carta.

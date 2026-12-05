@@ -2,7 +2,7 @@ using System.Buffers.Binary;
 using System.Text;
 namespace Joey.Core;
 
-// RE evidence: docs/02-file-formats.md, KCEJYUGI index and 0x0054A000.
+// RE evidence: RE/docs/02-file-formats.md, KCEJYUGI index and 0x0054A000.
 public sealed class Archive : IDisposable
 {
     private const int ResourceByteLimit = 16 * 1024 * 1024;

@@ -5,7 +5,7 @@ com `joey_pc.exe`. PR empilhado sobre P164/P006/P018; `main` inalterada.
 
 ## Evidência e identidades
 
-O catálogo `docs/evidence/card-callback-catalog.json` associa o perfil P168
+O catálogo `RE/docs/evidence/card-callback-catalog.json` associa o perfil P168
 a Nimble Momonga (recurso `1115`, índice interno `453`) e Giant Germ
 (recurso `1114`, índice interno `383`). O perfil P169 é Spear Cretin
 (recurso `1116`, índice interno `516`).

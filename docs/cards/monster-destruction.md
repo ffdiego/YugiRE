@@ -136,16 +136,16 @@ locais das exceções. O modelo transcrito cobre 64 combinações de lado,
 bloco de destino, desvio e IDs, incluindo os limites externos 0x77F/0x784.
 Não executa funções nativas nem emula os filtros e eventos completos.
 
-Evidências: [orquestração](../evidence/monster-destruction-core.txt),
-[filtros e preparação](../evidence/monster-destruction-filters.txt),
-[elegibilidade](../evidence/monster-destruction-eligibility.txt),
-[dispatch e remoção/inserção](../evidence/monster-destruction-commands.txt),
-[consumidor e listas](../evidence/monster-destruction-application.txt),
-[operações vinculadas](../evidence/monster-destruction-links.txt),
-[instruções selecionadas](../evidence/monster-destruction-selected-instructions.txt),
-[escritas e zeragem](../evidence/monster-destruction-write-instructions.txt),
-[produtor já exportado](../evidence/parasite-initial-transfer.txt),
-[relatório de validação](../evidence/monster-destruction-validation.json).
+Evidências: [orquestração](../../RE/docs/evidence/monster-destruction-core.txt),
+[filtros e preparação](../../RE/docs/evidence/monster-destruction-filters.txt),
+[elegibilidade](../../RE/docs/evidence/monster-destruction-eligibility.txt),
+[dispatch e remoção/inserção](../../RE/docs/evidence/monster-destruction-commands.txt),
+[consumidor e listas](../../RE/docs/evidence/monster-destruction-application.txt),
+[operações vinculadas](../../RE/docs/evidence/monster-destruction-links.txt),
+[instruções selecionadas](../../RE/docs/evidence/monster-destruction-selected-instructions.txt),
+[escritas e zeragem](../../RE/docs/evidence/monster-destruction-write-instructions.txt),
+[produtor já exportado](../../RE/docs/evidence/parasite-initial-transfer.txt),
+[relatório de validação](../../RE/docs/evidence/monster-destruction-validation.json).
 
 Pendências dinâmicas: monstro comum, Banisher ativa, Banisher incluída na
 operação, ficha e carta controlada por outro lado. Comparar pedido, fila,

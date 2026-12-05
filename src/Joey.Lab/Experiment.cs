@@ -38,7 +38,9 @@ public static class Experiment
         if (!exeHash.Equals(expectedExeHash, StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("Executable SHA256 mismatch: " + exeHash);
         foreach (string key in new[] { "--deck-0", "--deck-1" }) if (options.TryGetValue(key, out var path)) { path = Path.GetFullPath(path); if (!File.Exists(path)) throw new ArgumentException("Missing deck: " + path); options[key] = path; }
         string repo = Path.GetFullPath(options.GetValueOrDefault("--repo", Directory.GetCurrentDirectory()));
-        if (!File.Exists(Path.Combine(repo, "yugilab", "__main__.py"))) throw new ArgumentException("--repo must point to the repository root");
+        // The Python laboratory lives in RE/yugilab and runs with RE/ as its working directory.
+        string lab = Path.Combine(repo, "RE");
+        if (!File.Exists(Path.Combine(lab, "yugilab", "__main__.py"))) throw new ArgumentException("--repo must point to the repository root");
         string root = Path.GetFullPath(options.GetValueOrDefault("--output-dir", Path.Combine(repo, "scratch", "experiments")));
         string relativeRoot = Path.GetRelativePath(repo, root);
         if (!Path.IsPathRooted(relativeRoot) && relativeRoot != ".." && !relativeRoot.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) &&
@@ -49,7 +51,7 @@ public static class Experiment
         Directory.CreateDirectory(run);
         string backend = Path.Combine(run, "backend"), stop = Path.Combine(run, "STOP"); Directory.CreateDirectory(backend);
         string log = Path.Combine(run, "backend.log");
-        var start = new ProcessStartInfo(options.GetValueOrDefault("--python", "python")) { WorkingDirectory = repo, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true };
+        var start = new ProcessStartInfo(options.GetValueOrDefault("--python", "python")) { WorkingDirectory = lab, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true };
         foreach (string arg in new[] { "-u", "-m", "yugilab", "--exe", exe, "--duels", duels.ToString(), "--workers", workers.ToString(), "--speed-value", speed.ToString(), "--output-dir", backend, "--cancel-file", stop }) start.ArgumentList.Add(arg);
         foreach (string key in new[] { "--deck-0", "--deck-1", "--seed" }) if (options.TryGetValue(key, out var value)) { start.ArgumentList.Add(key); start.ArgumentList.Add(value); }
         if (trace) start.ArgumentList.Add("--trace-ai");

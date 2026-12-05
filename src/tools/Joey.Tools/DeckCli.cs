@@ -72,7 +72,7 @@ internal static class DeckCli
             default: throw new ArgumentException($"Unknown deck command: {args[0]}");
         }
     }
-    // Candidate native table (scripts/extract_joey_banlist.py; docs/research/joey-native-banlist.md): not Verified.
+    // Candidate native table (RE/scripts/extract_joey_banlist.py; RE/docs/research/joey-native-banlist.md): not Verified.
     private static Dictionary<ushort, int> LoadLimits(string path)
     {
         var limits = new Dictionary<ushort, int>();

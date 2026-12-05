@@ -8,7 +8,7 @@ using Joey.Lab;
 // (update + draw, fixed 1/60 s) each time the worker needs the queue to advance, strictly ping-pong, so the two
 // threads never run at once. The headless pump (update half only) stalled on draw-driven state (flights, poses).
 // Output: per mapped command, the frame at which its presentation started and completed; 60 FPS frames, the
-// profile (Classic by default) converts them to 30 Hz updates. The original's side is scripts/native_replay_timing.py.
+// profile (Classic by default) converts them to 30 Hz updates. The original's side is RE/scripts/native_replay_timing.py.
 
 /// <summary>Hands control back and forth between the replay worker and the render loop.</summary>
 sealed class ReplayDriver

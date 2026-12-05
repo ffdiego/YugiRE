@@ -143,19 +143,19 @@ dispatch de quantidades 1/2/5, seleção tipo 2, despacho de 0x8E, trechos de
 instruções e oito exemplos do modelo de elegibilidade da mão. O modelo é
 transcrito; não executa nem prova equivalência com funções nativas.
 
-Evidências: [callbacks](../evidence/tribute-cost-callbacks.txt),
-[pré-condição](../evidence/tribute-cost-precondition.txt),
-[descritor e ordem de callbacks](../evidence/tribute-discard-request.txt),
-[ativação do descritor](../evidence/tribute-discard-scheduler.txt),
-[interface e mensagens](../evidence/tribute-discard-processing.txt),
-[seleção tipo 2](../evidence/tribute-discard-selection.txt),
-[aplicação](../evidence/tribute-discard-application.txt),
-[movimentação](../evidence/tribute-discard-movement.txt),
-[prioridade do controlador](../evidence/tribute-discard-priority.txt),
-[produtor e compactação](../evidence/tribute-discard-command.txt),
-[consumidor](../evidence/tribute-discard-consumer.txt),
-[instruções](../evidence/tribute-cost-selected-instructions.txt),
-[validação](../evidence/tribute-cost-validation.json).
+Evidências: [callbacks](../../RE/docs/evidence/tribute-cost-callbacks.txt),
+[pré-condição](../../RE/docs/evidence/tribute-cost-precondition.txt),
+[descritor e ordem de callbacks](../../RE/docs/evidence/tribute-discard-request.txt),
+[ativação do descritor](../../RE/docs/evidence/tribute-discard-scheduler.txt),
+[interface e mensagens](../../RE/docs/evidence/tribute-discard-processing.txt),
+[seleção tipo 2](../../RE/docs/evidence/tribute-discard-selection.txt),
+[aplicação](../../RE/docs/evidence/tribute-discard-application.txt),
+[movimentação](../../RE/docs/evidence/tribute-discard-movement.txt),
+[prioridade do controlador](../../RE/docs/evidence/tribute-discard-priority.txt),
+[produtor e compactação](../../RE/docs/evidence/tribute-discard-command.txt),
+[consumidor](../../RE/docs/evidence/tribute-discard-consumer.txt),
+[instruções](../../RE/docs/evidence/tribute-cost-selected-instructions.txt),
+[validação](../../RE/docs/evidence/tribute-cost-validation.json).
 
 Execução futura: confirmar seleção/descarte de uma carta comum e depois a
 resolução do alvo; comparar contadores, entradas e descritor. Para testar o

@@ -2,7 +2,7 @@
 
 **Situação:** fatia de apresentação implementada no duelo demo e na Alpha.
 Cartas ativadas da mão se movem até a zona e então brilham. Uma carta
-ativada na própria zona começa pelo brilho. [Scheduler e evidências](../research/native-action-scheduler.md#aplicação-à-alpha).
+ativada na própria zona começa pelo brilho. [Scheduler e evidências](../../RE/docs/research/native-action-scheduler.md#aplicação-à-alpha).
 
 ## O que pode ser experimentado
 

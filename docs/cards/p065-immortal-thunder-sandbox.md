@@ -63,7 +63,7 @@ incluindo **14 verificações P065**. Ainda não há comparação com o Joey ori
 ## Native evidence and follow-up
 
 The cumulative SQLite includes the bundle from
-`scripts/completed/08-immortal-thunder-graveyard-ghidra.sh`, which requested assembly and decompilation of `00581040`, `0057C5F0`,
+`RE/scripts/completed/08-immortal-thunder-graveyard-ghidra.sh`, which requested assembly and decompilation of `00581040`, `0057C5F0`,
 `00585970`, `00576F40`, `00577CF0`, `0056AF90`,
 `005784E0` and callback / card movement queue helpers.
 

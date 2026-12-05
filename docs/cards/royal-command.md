@@ -42,7 +42,7 @@ magia/armadilha dos dois lados procurando
 **Prohibition** (`0x48A`) ativa e examina
 vínculos de tipo 9/11; os detalhes de
 `FUN_005674E0` ainda estão pendentes.
-Ver [estudo do filtro](../evidence/ai-combat-computed-stats-2026-11-04.md).
+Ver [estudo do filtro](../../RE/docs/evidence/ai-combat-computed-stats-2026-11-04.md).
 
 ## 2. Callback de Royal Command sobre outro pedido
 
@@ -129,10 +129,10 @@ identidade e registro de Royal Command, trechos de instruções e despacho
 de 0xB1. **São verificações estáticas; nenhum ramo foi executado no jogo.**
 Timing, janelas de resposta e interações com outras cartas permanecem futuros.
 
-Evidências: [verificações e helper de bloqueio](../evidence/flip-suppression-checks.txt),
-[flags globais](../evidence/royal-command-global-flags.txt),
-[desvio e consumidor 0xB1](../evidence/royal-command-command-b1.txt),
-[escritas e contadores](../evidence/royal-command-state-writes.txt),
-[callback compartilhado](../evidence/royal-command-shared-callback.txt),
-[instruções selecionadas](../evidence/royal-command-selected-instructions.txt),
-[relatório](../evidence/royal-command-validation.json).
+Evidências: [verificações e helper de bloqueio](../../RE/docs/evidence/flip-suppression-checks.txt),
+[flags globais](../../RE/docs/evidence/royal-command-global-flags.txt),
+[desvio e consumidor 0xB1](../../RE/docs/evidence/royal-command-command-b1.txt),
+[escritas e contadores](../../RE/docs/evidence/royal-command-state-writes.txt),
+[callback compartilhado](../../RE/docs/evidence/royal-command-shared-callback.txt),
+[instruções selecionadas](../../RE/docs/evidence/royal-command-selected-instructions.txt),
+[relatório](../../RE/docs/evidence/royal-command-validation.json).

@@ -4,7 +4,7 @@ Estado: contrato de implementação aprovado para iniciar A02; não é uma fila 
 
 ## Proveniência
 
-- [Análise estática do scheduler](../research/native-action-scheduler.md), [turno](../20-turn-scheduling.md), [custo de descarte](../cards/tribute-discard-cost.md) e [invocação/tributos](../26-normal-summon-tributes.md).
+- [Análise estática do scheduler](../../RE/docs/research/native-action-scheduler.md), [turno](../../RE/docs/20-turn-scheduling.md), [custo de descarte](../cards/tribute-discard-cost.md) e [invocação/tributos](../../RE/docs/26-normal-summon-tributes.md).
 - EXE SHA-256 db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de.
 - SQLite privado recebido: joey-knowledge-visual-decoded.sqlite, SHA-256 db798e9153a7374c13bf341f18089c804a7254d4a96b3e28141ae66ecac44bdb. Leitura somente; PRAGMA integrity_check = ok; 6518 funções e 6518 decompilações status ok. O fingerprint da tabela metadata coincide. Não há nova execução nativa nem novo disassembly neste lote. As confirmações de assembly vêm dos relatórios anteriores; a consulta ao SQLite corrobora ou limita sua interpretação. Não versionar banco, código decompilado integral ou dumps.
 - O dispatcher 005B9470 tem switch comprimido (tabela de índices 005B9AEC e stubs 005B9838). Os números de case da decompilação **não são opcodes**. Usar tabelas/bytes ou produtores rastreados; não inventar mapeamentos.
@@ -84,4 +84,4 @@ Demais opcodes são Pending (não catalogados por A01); não interpretar como no
 
 ## Lacunas e continuidade
 
-A07: ligar o byte baixo de A577FE aos bits de fase em A577FA e ao display. O SQLite v2 contém as dez VAs do roteiro 11 em `visual_evidence_functions` e as duas tabelas em `visual_evidence_memory`. O índice do dispatcher segue distinto do rótulo da fase. A correspondência observável ainda precisa ser demonstrada. [Roteiro e auditoria](../../scripts/pending/README.md#actions--evidência-de-fases). Ponte indireta superior 00410B50 → cena, remoto, FLIP em ataque ponta a ponta, consumidor B1 e opcodes Draw/Heal/ChangePosition ficam explicitamente Pending; não impedem a fila local tipada. A02 deve começar por executor isolado/testes, sem reescrever Duel de uma vez.
+A07: ligar o byte baixo de A577FE aos bits de fase em A577FA e ao display. O SQLite v2 contém as dez VAs do roteiro 11 em `visual_evidence_functions` e as duas tabelas em `visual_evidence_memory`. O índice do dispatcher segue distinto do rótulo da fase. A correspondência observável ainda precisa ser demonstrada. [Roteiro e auditoria](../../RE/scripts/pending/README.md#actions--evidência-de-fases). Ponte indireta superior 00410B50 → cena, remoto, FLIP em ataque ponta a ponta, consumidor B1 e opcodes Draw/Heal/ChangePosition ficam explicitamente Pending; não impedem a fila local tipada. A02 deve começar por executor isolado/testes, sem reescrever Duel de uma vez.

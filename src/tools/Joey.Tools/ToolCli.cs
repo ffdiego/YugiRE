@@ -20,7 +20,7 @@ public static class ToolCli
         deck build reads a text spec ([main]/[fusion]/[side], lines "3 Card Name" or "#ID"),
         writes a .ydc and reads it back. --pad fills [main] to 40 cards (the game's minimum)
         with that card. --limits reads the candidate native Forbidden/Limited table
-        (scripts/extract_joey_banlist.py) and reports cards over their limit; --strict fails. Existing outputs need --force. See Joey.Core/Decks/DeckSpec.cs.
+        (RE/scripts/extract_joey_banlist.py) and reports cards over their limit; --strict fails. Existing outputs need --force. See Joey.Core/Decks/DeckSpec.cs.
 
         Filters (combined with AND; case insensitive):
           --name NAME    Exact basename or full internal path

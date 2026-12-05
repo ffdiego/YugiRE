@@ -12,7 +12,7 @@ com relatórios de análise estática
 e
 [`activation-effect.md`](https://github.com/ffdiego/YugiRE/blob/analise-visual/docs/research/visual/activation-effect.md).
 A investigação anterior da mão está em
-[`duel-hand-pause.md`](../visual/duel-hand-pause.md).
+[`duel-hand-pause.md`](../../RE/docs/visual/duel-hand-pause.md).
 **Este commit extrai somente os contratos sustentados pela evidência**, não
 importa automaticamente toda a branch de pesquisa nem dados do jogo.
 
@@ -173,7 +173,7 @@ despacho. Os percentis 10 e 90 para o ramo regular foram 32,50 e
 
 Os breakpoints afetam os intervalos. Esta amostra cobre o despacho da
 cena. As contagens dos ramos são específicas a essas demonstrações.
-[Roteiro 46](../../scripts/regression/README.md#46--v17-despacho-da-cena-em-proton).
+[Roteiro 46](../../RE/scripts/regression/README.md#46--v17-despacho-da-cena-em-proton).
 
 ### Entrega do buffer ao DirectDraw em Proton
 
@@ -200,7 +200,7 @@ As medições incluem as pausas do GDB. O ponto final observado é
 o retorno da chamada DirectDraw. A exibição pelo backend, a
 sincronização com o display, os caminhos alternativos de cópia
 e o comportamento no Windows seguem em aberto.
-[Roteiro 47](../../scripts/regression/README.md#47--v17-entrega-do-buffer-em-proton).
+[Roteiro 47](../../RE/scripts/regression/README.md#47--v17-entrega-do-buffer-em-proton).
 
 ### Notificações de desenho em Xvfb
 
@@ -222,7 +222,7 @@ cadência do drawable do Xvfb. Os retângulos descrevem áreas
 afetadas por operações de desenho. O teste deixa em aberto a
 correspondência individual com o BltFast, as diferenças entre
 pixels de quadros consecutivos e o momento em que um quadro chega a um
-monitor físico. [Roteiro 48](../../scripts/regression/README.md#48--v17-notificações-de-desenho-em-xvfb),
+monitor físico. [Roteiro 48](../../RE/scripts/regression/README.md#48--v17-notificações-de-desenho-em-xvfb),
 [protocolo DAMAGE da X.Org](https://www.x.org/releases/current/doc/damageproto/damageproto.txt).
 
 ## Primeira prévia em raylib (posterior à análise estática)
@@ -261,7 +261,7 @@ políticas do protótipo. A trilha de ataque ainda usa uma duração provisória
   (200 × 290) e `mini\card_ura.bmp` (50 × 72).
 - O DAT contém imagens de dígitos e dano em `j\duel\font\`. O executável
   referencia `duel/font/number.txt` via `00413DB0` durante a preparação
-  da apresentação das cartas. [Decompilação](../evidence/hand-hover-animation-references.txt).
+  da apresentação das cartas. [Decompilação](../../RE/docs/evidence/hand-hover-animation-references.txt).
 - Para texto, o executável chama `GDI32.CreateFontA` em `0054524B` e
   `005453C1`, e a rotina `00545570` usa `TextOutW`. Esse caminho pede ao
   Windows uma fonte por nome ou passa uma string vazia para a seleção do GDI.

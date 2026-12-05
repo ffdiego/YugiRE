@@ -18,7 +18,7 @@ public static class NativeDetailPanel
     public const int TextHeight = TextBottom - TextY;
 
     // The original DAT card front/back is 200x290, drawn 1:1. Five Proton
-    // captures (scripts/proton_capture.sh) put its outline at x=2..201 and
+    // captures (RE/scripts/proton_capture.sh) put its outline at x=2..201 and
     // y=74..363, one pixel above the text window (0041BE80: y=365). The
     // static Draw that places the picture is not yet identified.
     public static CardBounds PreviewBounds => new(2, 74, 200, 290);

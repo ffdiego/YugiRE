@@ -47,7 +47,7 @@ Entregue:
 - `Joey.Lab online-local --dat data.dat [--seeds 1-60]`: valida com o DAT local.
 
 Validação:
-- Linhas de base antes da troca da CPU, comparadas depois byte a byte: `scripts/duel_smoke.sh 1 60` (60/60, 949 ataques, logs idênticos) e hashes por passo das seeds 1–30 (idênticos).
+- Linhas de base antes da troca da CPU, comparadas depois byte a byte: `RE/scripts/duel_smoke.sh 1 60` (60/60, 949 ataques, logs idênticos) e hashes por passo das seeds 1–30 (idênticos).
 - Admissão sem mutação: hash antes e depois de cada `Step` da CPU e de cada `SubmitDecision`, 30 seeds DAT: só a abertura de fusão muda o estado (5 de 5822 ações); 0 de 794 decisões.
 - `OnlineMatchChecks` (12 checks, sem DAT): cobertura por reflexão dos produtores; nenhum intent de laboratório; round-trip JSON; fora de vez, recusado pela regra e mensagem de servidor vinda do cliente são rejeitados só ao remetente sem mudar o hash; jogada aceita gera `applied` + `settled`; ninguém age com a fila ocupada; seeds 1, 2, 3 e 1979 em processo iguais ao duelo direto (comandos executados sem origem, hash final, espelhos, vencedor). Suíte: 51420 checks; testes Python verdes.
 - `online-local` com o DAT, seeds 1–60: 60/60 partidas iguais ao duelo direto do `--duel-headless` (comandos, hash final, vencedor, os dois espelhos), 25 s no total.

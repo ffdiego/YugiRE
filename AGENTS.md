@@ -1,6 +1,6 @@
 # AGENTS.md — YugiRE
 
-Reimplementar **Yu-Gi-Oh! Power of Chaos: Joey the Passion** em C# / .NET 10. `Joey.Core` = regras; `Joey.Cards` = definições e planos de efeitos; `Joey.App` (raylib-cs) + `Joey.LookAndFeel` = apresentação; `Joey.AI` = decisões CPU; `Joey.Lab` = análise offline; `yugilab/` + `native_hooks/` = captura do original.
+Reimplementar **Yu-Gi-Oh! Power of Chaos: Joey the Passion** em C# / .NET 10. `Joey.Core` = regras; `Joey.Cards` = definições e planos de efeitos; `Joey.App` (raylib-cs) + `Joey.LookAndFeel` = apresentação; `Joey.AI` = decisões CPU; `Joey.Lab` = análise offline; `RE/yugilab/` + `RE/native_hooks/` = captura do original.
 
 Este arquivo contém instruções permanentes. Prioridades, estado e histórico ficam nos planos; políticas especializadas são carregadas sob demanda.
 
@@ -37,7 +37,7 @@ Carregar apenas os documentos pertinentes, antes de decidir ou implementar a tar
 ## Validação e restrições
 
 - Validação principal: [duelos diferenciais](docs/architecture/duel-differential-policy.md), build/CI, infraestrutura, scheduler e visual. Não executar testes históricos de cartas por obrigação nem criar novos testes individuais por carta.
-- Consultar [guia do SQLite](docs/research/joey-knowledge-sqlite.md) e evidência existente antes de pedir coleta; usar `scripts/pending/` para dependências de outra máquina, sem rodá-las automaticamente no CI.
+- Consultar [guia do SQLite](RE/docs/research/joey-knowledge-sqlite.md) e evidência existente antes de pedir coleta; usar `RE/scripts/pending/` para dependências de outra máquina, sem rodá-las automaticamente no CI.
 - Não alegar teste executado sem executá-lo. Declarar validações pendentes. Não versionar EXE, DAT, saves, SQLite, ZIPs privados, dumps integrais ou traces brutos; usar `scratch/`. Não alterar o executável original nem encerrar PIDs alheios; preservar integridade e proveniência.
 - Consultar mantenedor para mudança destrutiva, decisão arquitetural fora dos contratos ou conflito sem resolução segura.
 

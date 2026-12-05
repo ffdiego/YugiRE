@@ -6,7 +6,7 @@ no PR #16 e não modifica `main`.
 
 ## Callback / semântica
 
-`docs/evidence/card-callback-catalog.json` registra:
+`RE/docs/evidence/card-callback-catalog.json` registra:
 
 | Magia | Resource ID | Índice DAT | Callback | Escopo |
 | --- | ---: | ---: | --- | --- |

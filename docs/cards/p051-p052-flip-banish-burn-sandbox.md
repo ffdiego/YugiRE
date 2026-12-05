@@ -11,7 +11,7 @@
 - Availability `00582E60` and `00582EA0`, preparations
   `0057DDD0` and `0057DDF0`, and the hand-mode consumer are
   **not decompiled in the supplied SQLite**. The existing static
-  sweep `docs/research/card-static-sweep/01-lp-destruicao-respostas.jsonl`
+  sweep `RE/docs/research/card-static-sweep/01-lp-destruicao-respostas.jsonl`
   reports deck≥3, hand≥2 and banishment paths
   `00578B80` → command `0x62`, `005BCEA0` → mode 4.
 - Historical DAT texts and official card descriptions distinguish:
@@ -60,7 +60,7 @@ states, action sequence, and RNG observation.
 ## Native follow-up
 
 The cumulative SQLite includes the bundle from
-`scripts/completed/07-flip-banish-burn-ghidra.sh`, which requested
+`RE/scripts/completed/07-flip-banish-burn-ghidra.sh`, which requested
 `00582E60`, `00582EA0`, `0057DDD0`, `0057DDF0`,
 `005BCEA0`, `005BCC70`, `00578B80` and the command
 `0x62` consumer. Confirm whether insufficient cost skips

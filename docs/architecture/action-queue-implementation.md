@@ -15,7 +15,7 @@ ActionQueueChecks está registrado no runner Joey.Tests. Inclui admissão atômi
 ```sh
 dotnet build YugiRE.sln
 dotnet run --project src/tests/Joey.Tests
-python scripts/publish_actions_progress.py --check
+python RE/scripts/publish_actions_progress.py --check
 ```
 
 CI do PR #67, commit 7ddc808, run 45316422970: sucesso (A02.1). A02.2 ainda não executada neste ambiente (SDK .NET indisponível). A02 continua Parcial, badge permanece 1/8; A03–A06/A08 continuam bloqueados.

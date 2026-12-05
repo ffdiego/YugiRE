@@ -9,7 +9,7 @@ ou gravação do banco. Timing e interações ficam para o Windows.
 
 Índice **614**, ID **300 / 0x12C**, registro **24**. A descrição local exige
 Warrior e informa aumento de **300 ATK e 300 DEF**. O
-[catálogo](../17-card-callback-catalog.md) coloca a carta em **P025**, com
+[catálogo](../../RE/docs/17-card-callback-catalog.md) coloca a carta em **P025**, com
 41 registros que compartilham os mesmos cinco ponteiros:
 
 | Slot | VA | Papel seguido neste caso |
@@ -120,16 +120,16 @@ originais/banco; confere identidade, registro, combinação de 41 membros,
 destinos das tabelas para ID 300, instruções de tipo/valor/soma e dispatch
 de 0xB2. **Nenhuma função nativa foi executada pelo validador.**
 
-Evidências: [callbacks](../evidence/legendary-sword-callbacks.txt),
-[filtro/seleção](../evidence/legendary-sword-link-and-filter.txt),
-[emissão da associação](../evidence/legendary-sword-associations.txt),
-[consumidor](../evidence/legendary-sword-link-consumer.txt),
-[escrita/cálculo](../evidence/legendary-sword-state-and-stats.txt),
-[helper de bônus](../evidence/legendary-sword-bonus-table.txt),
-[instruções](../evidence/legendary-sword-selected-instructions.txt),
-[escritas/chamadas](../evidence/legendary-sword-write-and-call-instructions.txt),
-[xrefs dos acessores base](../evidence/legendary-sword-attribute-accessors.txt),
-[relatório](../evidence/legendary-sword-validation.json).
+Evidências: [callbacks](../../RE/docs/evidence/legendary-sword-callbacks.txt),
+[filtro/seleção](../../RE/docs/evidence/legendary-sword-link-and-filter.txt),
+[emissão da associação](../../RE/docs/evidence/legendary-sword-associations.txt),
+[consumidor](../../RE/docs/evidence/legendary-sword-link-consumer.txt),
+[escrita/cálculo](../../RE/docs/evidence/legendary-sword-state-and-stats.txt),
+[helper de bônus](../../RE/docs/evidence/legendary-sword-bonus-table.txt),
+[instruções](../../RE/docs/evidence/legendary-sword-selected-instructions.txt),
+[escritas/chamadas](../../RE/docs/evidence/legendary-sword-write-and-call-instructions.txt),
+[xrefs dos acessores base](../../RE/docs/evidence/legendary-sword-attribute-accessors.txt),
+[relatório](../../RE/docs/evidence/legendary-sword-validation.json).
 
 Retirada e compactação foram seguidas na continuação. Permanecem pendentes
 outras rotas de movimento, mudanças posteriores de tipo, composição/ordem

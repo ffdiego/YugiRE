@@ -52,7 +52,7 @@ Sparks: comparação 584eb4/584ebb; Hinotama: 584f37/584f3c; Final Flame:
 Reprodução somente de leitura:
 
 ```bash
-python3 scripts/inspect_p045.py --exe ../passion/joey_pc.exe
+python3 RE/scripts/inspect_p045.py --exe ../passion/joey_pc.exe
 objdump -d -Mintel --start-address=0x584e60 --stop-address=0x585124 ../passion/joey_pc.exe
 objdump -d -Mintel --start-address=0x593cc0 --stop-address=0x593ce1 ../passion/joey_pc.exe
 ```
@@ -100,7 +100,7 @@ CanActivateFromHand reconhece os cinco IDs; o fixture inicial não foi ampliado.
 
 Baseline da implementação e dos testes:
 `0a9b4434dd7d185b5c44c20680b11258f7f6e164`.
-O registry novo em docs/coverage/p045.annotations.json registra três mecanismos
+O registry novo em RE/docs/coverage/p045.annotations.json registra três mecanismos
 estreitos e quinze vínculos, com fontes e testes pinados nesse commit. Os
 inventários de carta ficam Open; validação integral Unknown. Não há promoção
 por P045 nem reinterpretação de evidências das branches experimentais.

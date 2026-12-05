@@ -6,7 +6,7 @@ Relatos movidos sem alteração de [CARDS.md](../CARDS.md) em 04/12/2026. O esta
 
 <a id="c01"></a>
 
-Roteiro 14 executado com o DAT local em Fedora/.NET 10. O fingerprint e as 771 entradas conferem com `docs/cards/pack-index.json`. Rotas: 264 sem efeito aplicável, 433 com fila/resposta, 72 para revisão e duas candidatas triviais (uma de compra já Done e uma de cura Pending). A classificação serve para triagem, preserva os status do manifesto e mantém as descrições apenas no pipe privado. [Reprodução e limites](../../../scripts/completed/README.md#14--c01-taxonomia-de-efeitos-pelo-dat-local).
+Roteiro 14 executado com o DAT local em Fedora/.NET 10. O fingerprint e as 771 entradas conferem com `docs/cards/pack-index.json`. Rotas: 264 sem efeito aplicável, 433 com fila/resposta, 72 para revisão e duas candidatas triviais (uma de compra já Done e uma de cura Pending). A classificação serve para triagem, preserva os status do manifesto e mantém as descrições apenas no pipe privado. [Reprodução e limites](../../../RE/scripts/completed/README.md#14--c01-taxonomia-de-efeitos-pelo-dat-local).
 
 ## C02 — Lotes triviais por família
 
@@ -27,7 +27,7 @@ Após C12.1, usar a triagem de C01/C18 e confirmar a mecânica antes de implemen
   C02.8: Offerings to the Doomed (1451/P105, Joey) adiciona skip de Draw Phase por dono/turno, coalescido, independente da destruição e das compras por efeito; preserva Standby. [Contrato](../../../docs/cards/c02-offerings-to-the-doomed.md). Done condicionado ao CI; janela Quick-Play fora da Main própria e correntes pendentes de ACTIONS. Script 30 ampliado com 2 callbacks ausentes.
   C02.9: Final Destiny (1067/P144, Kaiba) exige cinco ocorrências distintas da mão; custo completo e gasto precedem snapshot não seletivo de monstros, S/T e FIELD, com limpeza vinculada única. [Contrato](../../../docs/cards/c02-final-destiny.md). Done condicionado ao CI; script 30 ampliado com dois callbacks ausentes no v3.
   C02.9: P123 (1015/1016/1075/1076/1082, Yugi/Kaiba) usa gasto e ATK/DEF temporário por ocorrência, Main/Battle ociosa, expiração na troca de turno. [Contrato](../../../docs/cards/c02-p123-temporary-stats.md). Done headless condicionado ao CI, sem Damage Step, correntes ou Verified.
-  `python scripts/card_effect_backlog.py scratch/card-taxonomy.json` resume Pending e Partial por rota e família usando o manifesto atual. Use `--pack joey` para filtrar o pack Joey. Exportações iniciais v1 que também rotulavam compra simples como busca são aceitas como compra.
+  `python RE/scripts/card_effect_backlog.py scratch/card-taxonomy.json` resume Pending e Partial por rota e família usando o manifesto atual. Use `--pack joey` para filtrar o pack Joey. Exportações iniciais v1 que também rotulavam compra simples como busca são aceitas como compra.
 
 ### C02.10 — Card Destruction
 
@@ -59,7 +59,7 @@ do outro lado. O DAT confirma o recorte e `0056B7D0` no SQLite
 v7 consulta 1352 no lado adversário e bloqueia o tipo dinâmico 10.
 Mudanças de tipo, supressão e comparação dinâmica com Joey
 seguem pendentes.
-[Pesquisa de restrições de ataque](../../research/card-static-sweep/04-regras-globais-e-continuacoes.jsonl).
+[Pesquisa de restrições de ataque](../../../RE/docs/research/card-static-sweep/04-regras-globais-e-continuacoes.jsonl).
 [PR #221](https://github.com/ffdiego/YugiRE/pull/221) ·
 [CI aprovado](https://github.com/ffdiego/YugiRE/actions/runs/45877885467).
 
@@ -78,7 +78,7 @@ mesmo monstro, segundo ataque de Hayabusa, remoção de fontes
 e a decisão da CPU. A saída do primeiro atacante, múltiplas
 cópias e alterações da fonte durante a Battle Phase aguardam
 comparação dinâmica com Joey.
-[Pesquisa de restrições de ataque](../../research/card-static-sweep/04-regras-globais-e-continuacoes.jsonl).
+[Pesquisa de restrições de ataque](../../../RE/docs/research/card-static-sweep/04-regras-globais-e-continuacoes.jsonl).
 [PR #223](https://github.com/ffdiego/YugiRE/pull/223) ·
 [CI aprovado](https://github.com/ffdiego/YugiRE/actions/runs/45879047129).
 
@@ -119,7 +119,7 @@ por 500 LP. Germ Infection (1046) e Stim-Pack (1060) ganham
 Standby do controlador do monstro na própria ligação do equipamento, então o
 efeito some quando o equipamento sai. O `state` do console passou a mostrar
 ATK/DEF dos monstros. Validado no console do Lab; testes C# e
-`scripts/duel_smoke.sh` 60/60. Cobertura 641/771.
+`RE/scripts/duel_smoke.sh` 60/60. Cobertura 641/771.
 
 ### C02.15 — Waboku, Share the Pain, Goddess of Whim, Minar e Electric Snake (04/12/2026)
 
@@ -135,7 +135,7 @@ evento (`ctx.Arrival`). Correção de engine: gatilhos de chegada ao cemitério
 levantados no meio de um efeito pausado ou de uma corrente aberta (o descarte
 aleatório do Delinquent Duo) esperam o fim dela, como os gatilhos de cartas
 face-up; antes o Electric Snake tentava comprar com a escolha do Duo pendente.
-Validado no console do Lab; testes C# e `scripts/duel_smoke.sh` 60/60. A partir
+Validado no console do Lab; testes C# e `RE/scripts/duel_smoke.sh` 60/60. A partir
 daqui a cobertura é medida só sobre as 771 cartas. Cobertura 646/771.
 
 ### C02.16 — Barrel Dragon, Crass Clown, Yado Karu e Robbin' Goblin (04/12/2026)
@@ -148,7 +148,7 @@ para ataque), e devolve um monstro do oponente à mão. Yado Karu (496) pergunta
 e põe cartas da mão no fundo do Deck na ordem escolhida; a CPU nunca usa, como
 no nativo (00585B10). Robbin' Goblin (1045) descarta uma carta aleatória do
 oponente a cada dano de batalha (005842E0). Validado no console do Lab; testes
-C# e `scripts/duel_smoke.sh` 60/60. Cobertura 650/771.
+C# e `RE/scripts/duel_smoke.sh` 60/60. Cobertura 650/771.
 
 ### C02.17 — Blast Juggler, Invader of the Throne, Darkness Approaches e Monster Recovery (04/12/2026)
 
@@ -160,7 +160,7 @@ novo; 0057FAC0/00586330). Darkness Approaches (1072) descarta 2 como custo e
 vira um monstro face para baixo na posição atual. Monster Recovery (1316) usa o
 passo novo `ReturnHandToDeck` (conta a mão) para devolver monstro e mão ao Deck,
 embaralhar e comprar o mesmo número. Validado no console do Lab; testes C# e
-`scripts/duel_smoke.sh` 60/60. Cobertura 654/771.
+`RE/scripts/duel_smoke.sh` 60/60. Cobertura 654/771.
 
 ### C02.18 — Ameba e Griggle (04/12/2026)
 
@@ -170,7 +170,7 @@ troca de controle (lado novo, lado anterior e dono), e o gancho
 monstro virado para cima para o oponente; Ameba (483) causa 2000 ao novo
 controlador e Griggle (546) dá 3000 LP ao dono. Não há callback nativo
 catalogado; "uma vez enquanto virado para cima" é aproximado. Validado no
-console do Lab com Change of Heart; testes C# e `scripts/duel_smoke.sh` 60/60.
+console do Lab com Change of Heart; testes C# e `RE/scripts/duel_smoke.sh` 60/60.
 Cobertura 656/771.
 
 ### C02.19 — Kazejin, Suijin, Sanga, Mesmeric Control e The Unhappy Maiden (04/12/2026)
@@ -184,7 +184,7 @@ Control (970) usa o passo novo `LockPositionsThroughNextTurn` (nativo 00588380 �
 00579790); o bloqueio também impede Flip Summon, o que é inferido. The Unhappy
 Maiden (1044) usa o passo novo `EndBattlePhase` quando vai ao Cemitério por
 batalha (nativo 0058CFA0, opcode 0x37). Validado no console do Lab; testes C# e
-`scripts/duel_smoke.sh` 60/60. Cobertura 661/771.
+`RE/scripts/duel_smoke.sh` 60/60. Cobertura 661/771.
 
 ### C02.20 — Elegant Egotist, Harpie Lady Sisters, Electric Lizard, Steel Scorpion, Dreamsprite e Maha Vailo (04/12/2026)
 
@@ -195,7 +195,7 @@ Harpie Lady Sisters (62) da mão ou do Deck com uma Harpie Lady no campo (nativo
 `DestroyAtEndOfTurn.TurnsLater`, ambos pelo gancho `OnAttacked`. Dreamsprite
 (1522) é um `AttackedMonsterEffect` que redireciona o ataque (nativo 0058D970).
 Maha Vailo (492) soma 500 por equipamento via `StatTarget.EquipCount`. Validado
-no console do Lab; testes C# e `scripts/duel_smoke.sh` 60/60. Cobertura 667/771.
+no console do Lab; testes C# e `RE/scripts/duel_smoke.sh` 60/60. Cobertura 667/771.
 
 ### C02.21 — Jirai Gumo, Castle of Dark Illusions e Pumpking (04/12/2026)
 
@@ -206,7 +206,7 @@ de moeda; se errar, o controlador perde metade dos LP e o ataque segue.
 Castle of Dark Illusions (82, nativo 00584040) e Pumpking (98) usam contadores
 por carta (`AddCounter`, `CounterModifier`, `FieldMonster`/`StatTarget.Counters`):
 bônus contínuo de 200 (Zumbis) e 100 (Pumpking) por contador, até quatro Standby
-Phases. Validado no console do Lab; testes C# e `scripts/duel_smoke.sh` 60/60.
+Phases. Validado no console do Lab; testes C# e `RE/scripts/duel_smoke.sh` 60/60.
 Cobertura 670/771.
 
 ### C02.22 — Total Defense Shogun (04/12/2026)
@@ -216,7 +216,7 @@ Total Defense Shogun (796) Done com duas propriedades novas de `MonsterCard`:
 `AttacksFromDefense` (`Duel.BlockedByDefense` substitui o teste de posição nas
 verificações de ataque, inclusive na recusa da interface). A batalha usa o ATK.
 Sem callback nativo catalogado. Validado no console do Lab; testes C# e
-`scripts/duel_smoke.sh` 60/60. Cobertura 671/771.
+`RE/scripts/duel_smoke.sh` 60/60. Cobertura 671/771.
 
 ### C02.23 — Red-Moon Baby (04/12/2026)
 
@@ -225,7 +225,7 @@ Red-Moon Baby (1340) Done com o gancho novo
 batalha do turno e, ao sair da Battle Phase, oferece a Special Summon da vítima
 no Cemitério para o lado do Baby, se ele ainda estiver virado para cima no campo
 (nativo 0058F9F0/00582890). Validado no console do Lab; testes C# e
-`scripts/duel_smoke.sh` 60/60. Cobertura 672/771.
+`RE/scripts/duel_smoke.sh` 60/60. Cobertura 672/771.
 
 ### C02.24 — Kuriboh, Rocket Warrior e Exodia (04/12/2026)
 
@@ -237,7 +237,7 @@ modificador até o fim do turno, aplicado no cálculo da batalha
 Forbidden One (20) entra no manifesto: a vitória já era regra do motor
 (`ExodiaRules`) e o replay exodia fecha em Match. Os 8 replays: 7 Match e
 relinquished Inconclusive em 987, como antes. Testes C# e
-`scripts/duel_smoke.sh` 60/60. Cobertura 676/771.
+`RE/scripts/duel_smoke.sh` 60/60. Cobertura 676/771.
 
 ### C02.25 — Gate Guardian e Valkyrion (04/12/2026)
 
@@ -250,7 +250,7 @@ ignorava The Fiend Megacyber); a CPU usa `NamedTributeZones`. Gate Guardian
 (373) Done. Valkyrion (845) Partial: o segundo efeito (tributar-se e trazer
 Alpha, Beta e Gamma do Cemitério, nativo 005877E0) está feito, mas tributos da
 mão ainda não. Console aceita três tributos. Replays sem mudança (7 Match,
-relinquished 987); testes C# e `scripts/duel_smoke.sh` 60/60. Cobertura 677/771.
+relinquished 987); testes C# e `RE/scripts/duel_smoke.sh` 60/60. Cobertura 677/771.
 
 ### C02.26 — Magical Labyrinth e Wall Shadow (04/12/2026)
 
@@ -262,7 +262,7 @@ que leva o equipamento junto) e o efeito invoca Wall Shadow (368) do Deck com a
 janela de posição. O link reativado é marcado para não cair na regra de
 "equipamento destruído na corrente não faz nada". No App, clicar na magia
 virada tenta essa ativação antes da escolha de equipamento. Ambos Done, validados
-no console do Lab; testes C# e `scripts/duel_smoke.sh` 60/60.
+no console do Lab; testes C# e `RE/scripts/duel_smoke.sh` 60/60.
 
 ### C02.27 — Metalmorph, Metalzoa e Red-Eyes Black Metal Dragon (04/12/2026)
 
@@ -275,7 +275,7 @@ metade do ATK atual do alvo. `TrapCard.ActivatesAgainWhileFaceUp` vale também
 para armadilhas não contínuas: equipada em Zoa ou Red-Eyes B. Dragon, a
 Metalmorph é ativada de novo (0057F360), tributa o monstro e invoca Metalzoa
 (391) ou Red-Eyes Black Metal Dragon (741) do Deck, embaralhando-o. Todos Done,
-validados no console do Lab; testes C#, `scripts/duel_smoke.sh` 60/60 e
+validados no console do Lab; testes C#, `RE/scripts/duel_smoke.sh` 60/60 e
 replays sem mudança (7 Match, relinquished 987).
 
 ### C02.28 — Cocoon of Evolution e as mariposas (04/12/2026)
@@ -288,7 +288,7 @@ equipamento guardam o turno (`Equipment.Turn`, `FieldSpellTrap.EquippedTo` /
 `EquippedTurn`), e `MonsterCard.AcceptsNamedTribute` filtra tributos nomeados:
 Larvae Moth, Great Moth e Perfectly Ultimate Great Moth (55, 56, 66) exigem a
 Petit Moth com o casulo há 2, 4 ou 6 turnos do controlador (nativo 00579A00).
-Done, validados no console do Lab; testes C#, `scripts/duel_smoke.sh` 60/60 e
+Done, validados no console do Lab; testes C#, `RE/scripts/duel_smoke.sh` 60/60 e
 replays sem mudança.
 
 ### C02.29 — Curse of Fiend (04/12/2026)
@@ -298,7 +298,7 @@ jogador que ativou (nativo 00589860). Monstros virados para baixo em Defesa
 ficam virados para cima em Ataque com o efeito FLIP ativado, e as posições
 ficam travadas no turno (`FlipFaceUpAttack.LocksForTurn`, como o já existente
 `ChangePosition.LocksForTurn`). Done, validado no console do Lab; testes C#,
-`scripts/duel_smoke.sh` 60/60 e replays sem mudança.
+`RE/scripts/duel_smoke.sh` 60/60 e replays sem mudança.
 
 ### C02.30 — Família do Umi (04/12/2026)
 
@@ -311,7 +311,7 @@ imunes a Magias com Umi (nativo 0056C460); o Fisherman também não pode ser
 atacado (0056BD80). Tornado Wall (1423) exige Umi, zera o dano de batalha do
 controlador (o nativo 005B8210 só zera dano de batalha) e é destruída quando o
 Umi vai ao Cemitério. Done, validados no console do Lab; testes C#,
-`scripts/duel_smoke.sh` 60/60 e replays sem mudança.
+`RE/scripts/duel_smoke.sh` 60/60 e replays sem mudança.
 
 ### C02.31 — Anti-Spell Fragrance e Gamble (04/12/2026)
 
@@ -321,7 +321,7 @@ Magia Setada só ativa a partir do turno seguinte (`SetSpellReady`), em todas as
 portas de ativação. Novo passo `SkipNextTurn`: Gamble (1303) exige mão do
 oponente ≥ 6 e a própria ≤ 2; acerto na moeda compra até 5, erro pula o próximo
 turno do controlador (nativo 00582370 / 0058ED20). Done, validados no console
-do Lab; testes C#, `scripts/duel_smoke.sh` 60/60 e replays sem mudança.
+do Lab; testes C#, `RE/scripts/duel_smoke.sh` 60/60 e replays sem mudança.
 
 ### C02.32 — Ancient Lamp, Kycoo the Ghost Destroyer e Gilasaurus (04/12/2026)
 
@@ -337,7 +337,7 @@ bloqueia Gravedigger Ghoul, Soul Release, Skull Lair, Bazoo e as invocações po
 banimento do Cemitério do oponente. Gilasaurus (1520): após a Invocação-Normal o
 controlador pode tratá-la como Especial e o oponente revive 1 monstro do próprio
 Cemitério (00590870); a CPU não usa. Validados no console do Lab; testes C#,
-`scripts/duel_smoke.sh` 60/60 e replays sem mudança.
+`RE/scripts/duel_smoke.sh` 60/60 e replays sem mudança.
 
 ## C03 — Monstros de efeito restantes (193 Effect)
 
@@ -390,7 +390,7 @@ S/T baixada e FIELD adversários, exclusão das próprias S/T, campo
 vazio, dano de batalha antes do FLIP, dano letal e supressão. Compatibilidade
 com configurações de batalha ainda legadas e comparação dinâmica
 seguem pendentes.
-[Estudo de P044](../../research/card-static-sweep/01-lp-destruicao-respostas.jsonl).
+[Estudo de P044](../../../RE/docs/research/card-static-sweep/01-lp-destruicao-respostas.jsonl).
 [PR #214](https://github.com/ffdiego/YugiRE/pull/214) ·
 [CI aprovado](https://github.com/ffdiego/YugiRE/actions/runs/45833101536).
 
@@ -409,7 +409,7 @@ varredura do cemitério e o ganho de 200 por Marie elegível. O
 sandbox resolve campo por família e slot crescente e depois
 cemitério. A ordem entre cópias e supressão por Prohibition
 permanecem pendentes. Os testes não promovem nenhuma carta a Verified.
-[Pesquisa de Standby](../../research/card-static-sweep/09-efeitos-fora-da-tabela.jsonl).
+[Pesquisa de Standby](../../../RE/docs/research/card-static-sweep/09-efeitos-fora-da-tabela.jsonl).
 [PR #215](https://github.com/ffdiego/YugiRE/pull/215) ·
 [CI aprovado](https://github.com/ffdiego/YugiRE/actions/runs/45833952772).
 
@@ -423,7 +423,7 @@ turno do controlador, inclusive quando já estava em defesa.
 contagem `00569D50` e o registro `0x11`. Os testes C# cobrem
 ambos os lados, gate, Set, companhia e expiração. Supressão
 nativa e comparação dinâmica seguem pendentes.
-[Pesquisa de posição e fase](../../research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl).
+[Pesquisa de posição e fase](../../../RE/docs/research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl).
 [PR #216](https://github.com/ffdiego/YugiRE/pull/216) ·
 [CI aprovado](https://github.com/ffdiego/YugiRE/actions/runs/45874384265).
 
@@ -438,7 +438,7 @@ confirma a fase e o destino e `005A4480` no SQLite v7 chama
 encaminhar o retorno. A posição em relação ao descarte e à
 resolução de outras cartas de fim de turno ainda é política do
 sandbox. Supressão nativa e controle trocado aguardam validação.
-[Pesquisa de retorno e fase](../../research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl).
+[Pesquisa de retorno e fase](../../../RE/docs/research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl).
 
 ### C03.7 — Modificadores do cálculo de dano
 
@@ -453,7 +453,7 @@ O DAT local e as VAs `005B7C50` e `005B8210` do SQLite v7
 sustentam as regras. Composição com Reverse Trap e efeitos fora
 da batalha admitida pela fila seguem pendentes. Comparação
 dinâmica com Joey pendente.
-[Pesquisa do cálculo de dano](../../research/card-static-sweep/09-efeitos-fora-da-tabela.jsonl).
+[Pesquisa do cálculo de dano](../../../RE/docs/research/card-static-sweep/09-efeitos-fora-da-tabela.jsonl).
 [PR #220](https://github.com/ffdiego/YugiRE/pull/220) ·
 [CI aprovado](https://github.com/ffdiego/YugiRE/actions/runs/45877151923).
 
@@ -469,7 +469,7 @@ A CPU segue para outro ataque ou encerra a fase caso o segundo
 ataque exija uma configuração ainda fora da fila.
 Reset após mudança de controle e instante nativo em ataques
 interrompidos aguardam comparação dinâmica.
-[Pesquisa de uso por batalha](../../research/card-static-sweep/09-efeitos-fora-da-tabela.jsonl).
+[Pesquisa de uso por batalha](../../../RE/docs/research/card-static-sweep/09-efeitos-fora-da-tabela.jsonl).
 [PR #222](https://github.com/ffdiego/YugiRE/pull/222) ·
 [CI aprovado](https://github.com/ffdiego/YugiRE/actions/runs/45878520337).
 
@@ -484,7 +484,7 @@ bônus contra alvos visíveis. Testes C# cobrem adversário
 revelado, defesa oculta, outro atributo e a carta sendo atacada.
 Inversão de modificadores e mudança de atributo seguem fora
 do recorte. Comparação dinâmica com Joey pendente.
-[Pesquisa de atributos de batalha](../../research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl).
+[Pesquisa de atributos de batalha](../../../RE/docs/research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl).
 [PR #224](https://github.com/ffdiego/YugiRE/pull/224) ·
 [CI aprovado](https://github.com/ffdiego/YugiRE/actions/runs/45879438477).
 
@@ -499,7 +499,7 @@ regras e o SQLite v7 contém a guarda em `0056B7D0` e a
 contribuição de −200 em `0056DD30`. A cardinalidade, o reset
 ao deixar o campo e a ordem exata com outros modificadores
 seguem pendentes de comparação dinâmica com Joey.
-[Pesquisa de atributos de batalha](../../research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl).
+[Pesquisa de atributos de batalha](../../../RE/docs/research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl).
 [PR #226](https://github.com/ffdiego/YugiRE/pull/226) ·
 [CI aprovado](https://github.com/ffdiego/YugiRE/actions/runs/45880591858).
 
@@ -515,7 +515,7 @@ O DAT e os ramos de `0056DD30` no SQLite v7 indicam os deltas.
 O catálogo aponta `0058AFE0` para P166, sem corpo nas tabelas
 consultadas. A janela nativa, revelação por efeito externo e
 os casos de reinversão de atributos seguem pendentes.
-[Pesquisa de efeitos compostos](../../research/card-static-sweep/08-efeitos-compostos-e-eventos.jsonl).
+[Pesquisa de efeitos compostos](../../../RE/docs/research/card-static-sweep/08-efeitos-compostos-e-eventos.jsonl).
 [PR #227](https://github.com/ffdiego/YugiRE/pull/227) ·
 [CI aprovado](https://github.com/ffdiego/YugiRE/actions/runs/45881159153).
 
@@ -535,8 +535,8 @@ porque `00569D50` conta zonas preenchidas em `0056DD30`.
 destruição. A exigência de Flip Summon segue o DAT local.
 A ordem nativa da resposta e as restrições em todos os
 procedimentos do Joey aguardam comparação dinâmica.
-[Pesquisa de invocação e atributos](../../research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl).
-[Pesquisa de Nuvia](../../research/card-static-sweep/10-efeitos-sem-registro.jsonl).
+[Pesquisa de invocação e atributos](../../../RE/docs/research/card-static-sweep/11-ataque-invocacao-e-fases.jsonl).
+[Pesquisa de Nuvia](../../../RE/docs/research/card-static-sweep/10-efeitos-sem-registro.jsonl).
 [PR #228](https://github.com/ffdiego/YugiRE/pull/228) ·
 [CI aprovado](https://github.com/ffdiego/YugiRE/actions/runs/45911333190).
 
@@ -553,7 +553,7 @@ e da trava. O DAT fixa as fases. A declaração negada contar
 como ataque é política do sandbox. A sequência exata, o
 tratamento de supressão e a troca de controle aguardam
 comparação dinâmica.
-[Pesquisa de uso por batalha](../../research/card-static-sweep/09-efeitos-fora-da-tabela.jsonl).
+[Pesquisa de uso por batalha](../../../RE/docs/research/card-static-sweep/09-efeitos-fora-da-tabela.jsonl).
 [PR #229](https://github.com/ffdiego/YugiRE/pull/229) ·
 [CI aprovado](https://github.com/ffdiego/YugiRE/actions/runs/45911763813).
 
@@ -570,7 +570,7 @@ revalidação e chamada de `005751E0`. O wrapper `005751E0`
 consta no SQLite v7. Alvo marcado, revelações por efeitos
 externos e gatilhos de posição forçada aguardam validação ou
 integração. Nenhuma comparação dinâmica foi realizada.
-[Pesquisa de FLIPs de campo](../../research/card-static-sweep/05-janelas-invocacao-batalha.jsonl).
+[Pesquisa de FLIPs de campo](../../../RE/docs/research/card-static-sweep/05-janelas-invocacao-batalha.jsonl).
 [PR #230](https://github.com/ffdiego/YugiRE/pull/230) ·
 [CI aprovado](https://github.com/ffdiego/YugiRE/actions/runs/45912243443).
 
@@ -590,7 +590,7 @@ O catálogo lista `00586EF0` como primário de P098, sem corpo nas
 tabelas consultadas. A ordem com a resposta de invocação, a
 escolha de alvo oculto e a duração quando a fonte é ocultada
 seguem as políticas do sandbox e aguardam comparação dinâmica.
-[Pesquisa de vínculos](../../research/card-static-sweep/02-zonas-e-modificadores.jsonl).
+[Pesquisa de vínculos](../../../RE/docs/research/card-static-sweep/02-zonas-e-modificadores.jsonl).
 [PR #231](https://github.com/ffdiego/YugiRE/pull/231) ·
 [CI aprovado](https://github.com/ffdiego/YugiRE/actions/runs/45912879637).
 
@@ -630,7 +630,7 @@ removido, então a CPU volta a equipá-los. Validado no console do Lab
 (destruir o monstro equipado: dano, PutInDeck, decisão aceita com custo e
 Tributo). Tributo só entre monstros do controlador (regra, exceto Soul Exchange;
 confirmado pelo mantenedor). Sword não reage a descarte da mão: pedido de
-evidência `docs/evidence-requests/sword-of-deep-seated-discard.md` para a
+evidência `RE/docs/evidence-requests/sword-of-deep-seated-discard.md` para a
 passada com replays. Sem comparação nativa. Cobertura 621/771.
 
 ### C04.8 — Ring of Magnetism e Dragonic Attack (04/12/2026)
@@ -676,7 +676,7 @@ comparação do empate com o Joey segue pendente.
 
 <a id="c06"></a>
 
-Evidência nativa (28/11/2026): lista dos 35 eventos que abrem o prompt de ativação, em [native-activation-prompt-events](../../research/native-activation-prompt-events-2026-11-28.md). Base para a janela de resposta genérica.
+Evidência nativa (28/11/2026): lista dos 35 eventos que abrem o prompt de ativação, em [native-activation-prompt-events](../../../RE/docs/research/native-activation-prompt-events-2026-11-28.md). Base para a janela de resposta genérica.
 
 As cinco já feitas reaproveitam janelas de Summon/ataque. Faltam as outras, Special Summon como gatilho e correntes/respostas, **sem fingir que uma fila simples cobre todos os casos**.
 
@@ -687,7 +687,7 @@ carta ativável (zonas dos dois lados e mão do lado indicado, com
 `0057E160` + `005976F0` pelo tipo de tempo). Depois de uma ativação, a janela
 é rearmada, e é daí que vem o "Chain another card?". O texto desse caminho é
 o dlg 0x10D, *"Activate the effect of a card?"*. Detalhes e pendências em
-[native-response-window](../../research/native-response-window-2026-11-29.md).
+[native-response-window](../../../RE/docs/research/native-response-window-2026-11-29.md).
 Próximo: unificar a janela do Core como "evento registrado → gate → uma
 pergunta → escolha → rearmar para corrente", no lugar das janelas por tipo
 de ação.
@@ -737,7 +737,7 @@ de ação.
 - Smoke: 60/60 duelos, 1077 ataques.
 
 *Corrente (29/11/2026):*
-- O assembly foi lido em `005BAFD0`/`005BAAB0`/`0057EF90`; ver a [pesquisa](../../research/native-response-window-2026-11-29.md).
+- O assembly foi lido em `005BAFD0`/`005BAAB0`/`0057EF90`; ver a [pesquisa](../../../RE/docs/research/native-response-window-2026-11-29.md).
 - Ativar uma carta numa janela abre uma corrente. Depois de cada elo, o
   oponente do controlador é perguntado primeiro, com "X is activated. Chain
   another card?" (dlg 8, ou dlg 7 para efeito de monstro). Em seguida vem o
@@ -926,7 +926,7 @@ de ação.
   está nesta máquina (o `passion/saves/replay.ydr` local é de 31/10); copiar para
   `scratch/replays/` sem versionar.
 - Replay de correntes do mantenedor lido em
-  [chain-replay-2026-11-30](../../research/chain-replay-2026-11-30.md): resultado e ordem
+  [chain-replay-2026-11-30](../../../RE/docs/research/chain-replay-2026-11-30.md): resultado e ordem
   iguais no YugiRE. Gatilhos de cartas face-up que disparam juntos formam uma corrente
   (LIFO) quando a corrente aberta termina; uma carta que ouviu dois eventos vira dois elos.
 - Vínculo de ATK pela metade (`HalveAttack`, `HalvedAttackModifier`): metade nativa por
@@ -1013,7 +1013,7 @@ de ação.
   `SpecialSummonAskingPosition(toSide:)`; o alvo é escolhido na ativação (preparação 00593530) e o
   primário 005886C0 invoca no campo de quem ativou pela janela V42. O monstro guarda o dono e volta ao
   cemitério dele. Removido o produtor legado (seletor Graveyard→Field, `select-revive` do console e
-  comandos de revival). Evidência docs/evidence/c06-monster-reborn*.txt; roteiro scratch/c06-reborn/script.txt.
+  comandos de revival). Evidência RE/docs/evidence/c06-monster-reborn*.txt; roteiro scratch/c06-reborn/script.txt.
 - Mask of Brutality e Sword of Dragon's Soul (30/11/2026): classes ao lado da entrada de
   `EquipmentEffects` (o bônus segue na tabela). Mask paga 1000 PV na Standby do dono (`OnStandbyPhase`,
   como Mirror Wall) ou é destruída. Sword usa a propriedade genérica
@@ -1085,7 +1085,7 @@ Sete armadilhas pelo texto do DAT, sem passo novo:
 - Seven Tools of the Bandit (1030): paga 1000 LP na ativação e anula um elo de Armadilha. Horn of Heaven (1031): tributa um monstro próprio e destrói o monstro invocado pelo oponente, como o ramo de invocação do Solemn Judgment.
 - `NamedSpellAnswer(nome)`: Call of the Grave (Monster Reborn), Anti Raigeki (Raigeki) e White Hole (Dark Hole). As duas últimas destroem os monstros de quem jogou a magia e anulam a magia. No White Hole o campo final é o do texto, mas a destruição sai pela armadilha.
 
-Validação: roteiros do console no Lab com o DAT local (Raigeki/Dark Hole/Monster Reborn respondidos; Kuriboh destruído por Eatgaboon e Adhesive Tape; Axe Raider sobrevive ao Trap Hole anulado pelo Seven Tools; Horn of Heaven com tributo). Build, 51398 checks e `scripts/duel_smoke.sh 1 20` (20/20). Manifesto: 615/771.
+Validação: roteiros do console no Lab com o DAT local (Raigeki/Dark Hole/Monster Reborn respondidos; Kuriboh destruído por Eatgaboon e Adhesive Tape; Axe Raider sobrevive ao Trap Hole anulado pelo Seven Tools; Horn of Heaven com tributo). Build, 51398 checks e `RE/scripts/duel_smoke.sh 1 20` (20/20). Manifesto: 615/771.
 
 ## C07 — Gatilhos de cemitério/batalha e refinamento de FLIP
 
@@ -1308,7 +1308,7 @@ Manifesto sem reclassificação: os caminhos removidos já não eram usados
 por App/CPU; divergências de cobertura serão corrigidas pelos duelos com
 o executável real (A09).
 
-Validação: suíte ativa 51604 checks, 0 falhas; `scripts/duel_smoke.sh 1 60`:
+Validação: suíte ativa 51604 checks, 0 falhas; `RE/scripts/duel_smoke.sh 1 60`:
 60/60, 1479 ataques. Cinco arquivos históricos saíram da compilação.
 
 ### C12 — Últimas entradas diretas retiradas (28/11/2026)
@@ -1330,7 +1330,7 @@ histórico embutido de `Program.cs` (`HistoricalInlineChecks.cs`). A
 suíte histórica já não completava (parava na checagem 43).
 
 Validação: suíte ativa 51606 checks, 0 falhas; testes Python offline
-verdes; `scripts/duel_smoke.sh 1 60`: 60/60, 1479 ataques.
+verdes; `RE/scripts/duel_smoke.sh 1 60`: 60/60, 1479 ataques.
 
 Resta para fechar C12: confirmar que não há segunda fila de regras nem
 estados `Pending*` sem produtor e reclassificar o manifesto pelo suporte
@@ -1473,7 +1473,7 @@ fechou no commit `852c06c`. A cobertura de referência é 440 de
 ### Histórico das fatias
 
 Reexpressar FLIP, seleções, P037/P039/P092, armadilhas e fusões como comandos (invariantes 1–5). Registrar aqui as cartas implementadas fora da fila enquanto `A02` não existir. Dívida inicial inclui as famílias dos lotes 6–14 (ver nota de consolidação abaixo), além das famílias listadas neste item.
-  Dívida adicional: 21 equipamentos P025 (C04), fluxo legado de mão a migrar. Fatia C12: dez magias LP já têm admissão e executor opt-in para mão/Set, ainda falta migrar os produtores UI/CPU. [Contrato](../../../docs/cards/c12-queued-lp-spells.md). Pot of Greed e Upstart Goblin também usam admissão opt-in mão/Set, gasto separado e compras individuais; [C12 compra](../../../docs/cards/c12-queued-draw-spells.md). P037/P039/P092: nove magias de destruição de monstros migradas ao executor opt-in mão/Set, com vínculos e gatilhos após lote; [C12 wipe](../../../docs/cards/c12-queued-monster-wipes.md). P094/P141: Duster e Heavy Storm migradas, uma destruição por S/T ou FIELD e limpeza de vínculo; [C12 S/T](../../../docs/cards/c12-queued-spelltrap-wipes.md). MST/Remove Trap: consulta de candidatos e admissão por ocorrências, gasto, alvo primário e cascata Destiny Board; prompt bloqueante/UI/CPU pendentes em A06. [C12 seletivas](../../../docs/cards/c12-queued-targeted-spelltrap.md). Man-Eater Bug, Hane-Hane e Penguin Soldier: resposta de Flip Summon na fila, ReturnToHandCommand e cleanup separado; batalha, prompt UI/CPU e seleção de GY pendentes. [C12 FLIP](../../../docs/cards/c12-queued-monster-flips.md). P018: Magician of Faith e Mask of Darkness com recuperação de ocorrência do GY para mão por comando, resposta manual e finalização após gate; deck/batalha pendentes. [C12 GY](../../../docs/cards/c12-queued-graveyard-recovery.md). P006: Sangan/Witch com ocorrências Deck, MoveToHandCommand e ShuffleDeckCommand após transferência bem-sucedida; [C12 busca](../../../docs/cards/c12-queued-deck-search.md). P164: seis recrutadores com resposta opt-in após batalha legada, SpecialSummonCommand Deck → Field e shuffle somente após sucesso; [C12 recrutamento](../../../docs/cards/c12-queued-elemental-recruiters.md). P168 (Nimble Momonga/Giant Germ) e Bubonic Vermin: seleção de até duas cópias, invocação face-down quando exigida e shuffle único; efeitos de LP de batalha e FLIP durante ataque continuam legados. [C12 mesmo nome](../../../docs/cards/c12-queued-same-name-recruitment.md). P169: Spear Cretin com respostas obrigatórias dos dois donos, SpecialSummonCommand GY → Field e finalização após gate; [C12 ressurreição](../../../docs/cards/c12-queued-graveyard-revival.md). P165 Sonic Bird/Senju: resposta opcional Deck → Hand reutiliza P006, recusa sem RNG. [Contrato](../../../docs/cards/c12-queued-ritual-search.md). P082/P088: Needle Worm e Hiro's Shadow Scout em Flip Summon manual, mill individual ou draw seguido de descartes por ocorrência e finalização Exodia/deck-out. Bistro Butcher/Masked Sorcerer aguardam dano de batalha na fila (A07). [C12 deck flow](../../../docs/cards/c12-queued-flip-deck-flow.md). Greenkappa/Tornado Bird e Four-Starred Ladybug: par S/T/FIELD e wipe de Level 4 em Flip Summon manual; [contrato](../../../docs/cards/c12-queued-flip-field.md). P051/P052: banimento individual de Deck/Hand e dano após pagamento completo em Flip Summon manual; [C12 banish](../../../docs/cards/c12-queued-flip-banish-burn.md). Morphing Jar #2: ReturnToDeckCommand reservado, shuffle por dono e escavação por cota com SpecialSummon/SendToGraveyard individuais; [C12 Jar #2](../../../docs/cards/c12-queued-morphing-jar-2.md). C16: seis procedimentos Partial de invocação inerente por banimento GY, 0059DEF0/00599E30, comando Hand → Field com custo reservado; efeitos pós-invocação e UI/CPU pendentes. [Contrato](../../../docs/cards/c16-queued-graveyard-banish-summon.md). 1515/1516/1518: modificadores de batalha nativos em 0056DD30, invocação por fila e combate testado; Done no escopo headless após CI. [C16 atributos](../../../docs/cards/c16-elemental-battle-attributes.md). P117/P159/P160 ainda sem resolvedor; coleta direcionada `scripts/completed/16-cards-revival-spells-ghidra.sh` e propriedade/controle/vínculos a coordenar A06/A08. [Lacuna](../../../docs/cards/p117-p159-p160-revival-spells-gap.md).
+  Dívida adicional: 21 equipamentos P025 (C04), fluxo legado de mão a migrar. Fatia C12: dez magias LP já têm admissão e executor opt-in para mão/Set, ainda falta migrar os produtores UI/CPU. [Contrato](../../../docs/cards/c12-queued-lp-spells.md). Pot of Greed e Upstart Goblin também usam admissão opt-in mão/Set, gasto separado e compras individuais; [C12 compra](../../../docs/cards/c12-queued-draw-spells.md). P037/P039/P092: nove magias de destruição de monstros migradas ao executor opt-in mão/Set, com vínculos e gatilhos após lote; [C12 wipe](../../../docs/cards/c12-queued-monster-wipes.md). P094/P141: Duster e Heavy Storm migradas, uma destruição por S/T ou FIELD e limpeza de vínculo; [C12 S/T](../../../docs/cards/c12-queued-spelltrap-wipes.md). MST/Remove Trap: consulta de candidatos e admissão por ocorrências, gasto, alvo primário e cascata Destiny Board; prompt bloqueante/UI/CPU pendentes em A06. [C12 seletivas](../../../docs/cards/c12-queued-targeted-spelltrap.md). Man-Eater Bug, Hane-Hane e Penguin Soldier: resposta de Flip Summon na fila, ReturnToHandCommand e cleanup separado; batalha, prompt UI/CPU e seleção de GY pendentes. [C12 FLIP](../../../docs/cards/c12-queued-monster-flips.md). P018: Magician of Faith e Mask of Darkness com recuperação de ocorrência do GY para mão por comando, resposta manual e finalização após gate; deck/batalha pendentes. [C12 GY](../../../docs/cards/c12-queued-graveyard-recovery.md). P006: Sangan/Witch com ocorrências Deck, MoveToHandCommand e ShuffleDeckCommand após transferência bem-sucedida; [C12 busca](../../../docs/cards/c12-queued-deck-search.md). P164: seis recrutadores com resposta opt-in após batalha legada, SpecialSummonCommand Deck → Field e shuffle somente após sucesso; [C12 recrutamento](../../../docs/cards/c12-queued-elemental-recruiters.md). P168 (Nimble Momonga/Giant Germ) e Bubonic Vermin: seleção de até duas cópias, invocação face-down quando exigida e shuffle único; efeitos de LP de batalha e FLIP durante ataque continuam legados. [C12 mesmo nome](../../../docs/cards/c12-queued-same-name-recruitment.md). P169: Spear Cretin com respostas obrigatórias dos dois donos, SpecialSummonCommand GY → Field e finalização após gate; [C12 ressurreição](../../../docs/cards/c12-queued-graveyard-revival.md). P165 Sonic Bird/Senju: resposta opcional Deck → Hand reutiliza P006, recusa sem RNG. [Contrato](../../../docs/cards/c12-queued-ritual-search.md). P082/P088: Needle Worm e Hiro's Shadow Scout em Flip Summon manual, mill individual ou draw seguido de descartes por ocorrência e finalização Exodia/deck-out. Bistro Butcher/Masked Sorcerer aguardam dano de batalha na fila (A07). [C12 deck flow](../../../docs/cards/c12-queued-flip-deck-flow.md). Greenkappa/Tornado Bird e Four-Starred Ladybug: par S/T/FIELD e wipe de Level 4 em Flip Summon manual; [contrato](../../../docs/cards/c12-queued-flip-field.md). P051/P052: banimento individual de Deck/Hand e dano após pagamento completo em Flip Summon manual; [C12 banish](../../../docs/cards/c12-queued-flip-banish-burn.md). Morphing Jar #2: ReturnToDeckCommand reservado, shuffle por dono e escavação por cota com SpecialSummon/SendToGraveyard individuais; [C12 Jar #2](../../../docs/cards/c12-queued-morphing-jar-2.md). C16: seis procedimentos Partial de invocação inerente por banimento GY, 0059DEF0/00599E30, comando Hand → Field com custo reservado; efeitos pós-invocação e UI/CPU pendentes. [Contrato](../../../docs/cards/c16-queued-graveyard-banish-summon.md). 1515/1516/1518: modificadores de batalha nativos em 0056DD30, invocação por fila e combate testado; Done no escopo headless após CI. [C16 atributos](../../../docs/cards/c16-elemental-battle-attributes.md). P117/P159/P160 ainda sem resolvedor; coleta direcionada `RE/scripts/completed/16-cards-revival-spells-ghidra.sh` e propriedade/controle/vínculos a coordenar A06/A08. [Lacuna](../../../docs/cards/p117-p159-p160-revival-spells-gap.md).
 
 ## C13 — Conferir os 264 Normal com o DAT real
 
@@ -1497,7 +1497,7 @@ Reexpressar FLIP, seleções, P037/P039/P092, armadilhas e fusões como comandos
 
 <a id="c16"></a>
 
-Reutilizar `GraveyardBanishSummonRules`, seleção genérica e zona de banimento para Dark Necrofear (P252), Soul of Purity and Light, Spirit of Flames, Aqua Spirit, Garuda the Wind Spirit e demais membros confirmados da família. Validar filtro, quantidade, identidade, custo atômico, gates e seleção UI/CPU; não declarar implementados gates ainda desconhecidos. [Contrato P252](../../../docs/research/p252-necrofear-control-contract.md). Se A02/A08 já estiverem disponíveis, usar a API de comandos; caso contrário registrar migração em C12. Controle na End Phase fica separado. P253: contrato puro de oportunidade Aqua (Standby adversária) / Garuda (End adversária), produtores 005A76E0/005A4990, callback compartilhado ausente; [contrato](../../../docs/cards/c16-elemental-position-opportunities.md). Roteiro 17 coleta complementar ao 11; integração depende A06/A07/A08. Ambos Partial.
+Reutilizar `GraveyardBanishSummonRules`, seleção genérica e zona de banimento para Dark Necrofear (P252), Soul of Purity and Light, Spirit of Flames, Aqua Spirit, Garuda the Wind Spirit e demais membros confirmados da família. Validar filtro, quantidade, identidade, custo atômico, gates e seleção UI/CPU; não declarar implementados gates ainda desconhecidos. [Contrato P252](../../../RE/docs/research/p252-necrofear-control-contract.md). Se A02/A08 já estiverem disponíveis, usar a API de comandos; caso contrário registrar migração em C12. Controle na End Phase fica separado. P253: contrato puro de oportunidade Aqua (Standby adversária) / Garuda (End adversária), produtores 005A76E0/005A4990, callback compartilhado ausente; [contrato](../../../docs/cards/c16-elemental-position-opportunities.md). Roteiro 17 coleta complementar ao 11; integração depende A06/A07/A08. Ambos Partial.
 
 C12.1 integra os produtores CPU e console dos seis procedimentos C16 pelo executor existente. Em modo fila, após tentar a invocação normal, a CPU escolhe a primeira fonte elegível da mão, as primeiras ocorrências elegíveis do cemitério e a primeira zona livre. O console App/Lab aceita as ocorrências escolhidas pelo operador. O teste cobre ambos os lados, cópias, rejeição de custo inválido, origem e o gate entre banimento e invocação. O seletor gráfico reutiliza o produtor. A comparação visual e os efeitos posteriores pendentes continuam no escopo de C16/C17.
 
@@ -1511,7 +1511,7 @@ Pendências distintas: identidade/owner/controller, saída do campo, vínculo e 
 
 <a id="c18"></a>
 
-**Objetivo:** orientar o custo de investigação, não substituir a interpretação do DAT ou o teste funcional. Fonte de slots: `docs/evidence/card-callback-catalog.json` (primary, candidate, availability, preparation, target_preparation). A proposta de 25/11 registra 443 entradas: 0 = 15, 1 = 94, 2 = 134, 3 = 146, 4 = 47, 5 = 7. Contagens reproduzidas em 25/11 cruzando os 269 perfis com os 443 registros de callback do catálogo versionado; não representam os 771 IDs jogáveis.
+**Objetivo:** orientar o custo de investigação, não substituir a interpretação do DAT ou o teste funcional. Fonte de slots: `RE/docs/evidence/card-callback-catalog.json` (primary, candidate, availability, preparation, target_preparation). A proposta de 25/11 registra 443 entradas: 0 = 15, 1 = 94, 2 = 134, 3 = 146, 4 = 47, 5 = 7. Contagens reproduzidas em 25/11 cruzando os 269 perfis com os 443 registros de callback do catálogo versionado; não representam os 771 IDs jogáveis.
 
 | Slots preenchidos | Risco inicial |
 | --- | --- |
@@ -1522,7 +1522,7 @@ Pendências distintas: identidade/owner/controller, saída do campo, vínculo e 
 
 Ajustar pelo comportamento: dano/cura/compra simples e bônus fixo tendem a baixo; busca/FLIP com seleção a médio; correntes/negação, controle, efeitos contínuos com timing complexo, vitória especial ou texto ambíguo a maior. Um único callback não prova simplicidade; muitos callbacks não provam complexidade. Divergência observada aumenta a prioridade de investigação e vira teste de regressão.
 
-**Fluxo:** cruzar por resource ID (não índice interno), preservar os casos sem correspondência e os status de playability; acrescentar risco inicial, risco ajustado, justificativa e lacunas à taxonomia C01. Começar pela descrição local e evidências existentes; usar o SQLite cumulativo/bundles antes de pedir Ghidra. Para dúvidas materiais, investigar os predicados availability/candidate e demais callbacks pertinentes por família, agrupando apenas as lacunas em scripts/pending. Não exigir exportação de todas as cartas de risco maior, nem promover uma hipótese a Verified. Se a dúvida impedir regra confiável, registrar Partial/Pending e seguir com outra família. Não versionar texto proprietário do DAT.
+**Fluxo:** cruzar por resource ID (não índice interno), preservar os casos sem correspondência e os status de playability; acrescentar risco inicial, risco ajustado, justificativa e lacunas à taxonomia C01. Começar pela descrição local e evidências existentes; usar o SQLite cumulativo/bundles antes de pedir Ghidra. Para dúvidas materiais, investigar os predicados availability/candidate e demais callbacks pertinentes por família, agrupando apenas as lacunas em RE/scripts/pending. Não exigir exportação de todas as cartas de risco maior, nem promover uma hipótese a Verified. Se a dúvida impedir regra confiável, registrar Partial/Pending e seguir com outra família. Não versionar texto proprietário do DAT.
 
 **Pronto quando:** a classificação é reproduzível e testada (incluindo 0 slots, IDs ausentes e ajustes por mecânica), com contagens auditáveis, exemplos, justificativas e fila de dúvidas direcionadas. C18 pode avançar antes de C12.1 como triagem/testes independentes; nenhuma nova implementação de cartas antes do gate. Depois, usar o risco para ordenar lotes e registrar testes por ID/família, sem tornar C18 inteiro pré-requisito de uma carta clara.
 
@@ -1542,7 +1542,7 @@ Base `66f1fe1`, catálogo versionado e pack-index (771 entradas únicas nesta re
 
 Sem Verified nesta base. Dos 48 Pending sem registro, 31 pertencem ao pack Joey e todos são classificados Effect no inventário de subtipos. Ausência de registro NÃO prova ausência de efeito; revisar regras por ID e callbacks globais existentes antes de solicitar Ghidra.
 
-`python scripts/card_effect_risk.py` cruza os metadados públicos sem DAT/EXE e escreve somente IDs, slots, risco inicial, status atual e motivos em scratch. `python scripts/card_effect_risk.py --taxonomy scratch/card-taxonomy.json --pack joey` usa C01 real (valida fingerprints/referência) e eleva risco por famílias detectadas. Não baixa risco alto automaticamente e distingue ausência de registro, zero slots e Normal. O campo `reviewResourceIds` orienta a revisão, não prescreve extração nativa. O C01 é triagem lexical: vitória especial, timing contínuo, custos e efeitos específicos ainda exigem leitura semântica do texto local; nenhum resultado automático serve como ruling. O script não altera o manifesto, o catálogo nem as badges. Sem C01 local, a classificação semântica permanece explicitamente não avaliada. Testes offline em `tests/test_card_effect_risk.py` cobrem joins, fingerprints, risco, registros inválidos e a distribuição real. CI pendente na criação do PR.
+`python RE/scripts/card_effect_risk.py` cruza os metadados públicos sem DAT/EXE e escreve somente IDs, slots, risco inicial, status atual e motivos em scratch. `python RE/scripts/card_effect_risk.py --taxonomy scratch/card-taxonomy.json --pack joey` usa C01 real (valida fingerprints/referência) e eleva risco por famílias detectadas. Não baixa risco alto automaticamente e distingue ausência de registro, zero slots e Normal. O campo `reviewResourceIds` orienta a revisão, não prescreve extração nativa. O C01 é triagem lexical: vitória especial, timing contínuo, custos e efeitos específicos ainda exigem leitura semântica do texto local; nenhum resultado automático serve como ruling. O script não altera o manifesto, o catálogo nem as badges. Sem C01 local, a classificação semântica permanece explicitamente não avaliada. Testes offline em `RE/tests/test_card_effect_risk.py` cobrem joins, fingerprints, risco, registros inválidos e a distribuição real. CI pendente na criação do PR.
 
 No fechamento de C12.1, o C01 local e os estudos estáticos produziram
 4 Pending de risco baixo, 121 de risco médio e 197 de risco alto,
@@ -1553,7 +1553,7 @@ Os relatórios `scratch/c12-c18-risk-all.json` e
 
 ### C18.2 — Reutilizar a campanha estática antes de pedir Ghidra
 
-Cruzamento adicional sobre `66f1fe1`: 15 JSONL, 998 IDs sem duplicatas, 133 famílias. Entre as 331 entradas Pending/Partial do manifesto, 183 têm registro Mapeado, 127 Parcial, 1 Pendente e 20 não aparecem nos JSONL (ver estudos anteriores em [reconciliação](../../research/card-static-sweep/reconciliacao.md); ausência no JSONL não é ausência de evidência). Status estático nunca promove playability.
+Cruzamento adicional sobre `66f1fe1`: 15 JSONL, 998 IDs sem duplicatas, 133 famílias. Entre as 331 entradas Pending/Partial do manifesto, 183 têm registro Mapeado, 127 Parcial, 1 Pendente e 20 não aparecem nos JSONL (ver estudos anteriores em [reconciliação](../../../RE/docs/research/card-static-sweep/reconciliacao.md); ausência no JSONL não é ausência de evidência). Status estático nunca promove playability.
 
 As 60 entradas inacabadas sem slots úteis já estão nos JSONL: 48 sem registro (33 Mapeado, 15 Parcial) e 12 com slots nulos (9 Mapeado, 2 Parcial, 1 Pendente). O script agora cruza os 15 estudos e inclui fonte/família/status/lacunas por ID, contagem de pendências por família e pisos semânticos conservadores para as famílias auditadas sem slots. Não exporta descrições nem duplica os estudos. C18 continua Parcial até a execução do C01 real e a revisão dirigida dos riscos por família.
 

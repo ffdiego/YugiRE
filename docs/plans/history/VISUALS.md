@@ -6,10 +6,10 @@ Relatos movidos sem alteração de [VISUALS.md](../VISUALS.md) em 04/12/2026. O 
 
 <a id="v01"></a>
 
-O snapshot privado v3 contém os 512 valores x16.16 de `00A52EE8`, capturados após a inicialização em `0055DCF0`. A geração por truncamento reproduz todos os valores e é o padrão do cliente. O loader `--native-cosine=` continua disponível para comparação, e F12 registra a origem usada. [Evidência e teste](../../../docs/research/native-cosine-runtime-2026-11-24.md).
+O snapshot privado v3 contém os 512 valores x16.16 de `00A52EE8`, capturados após a inicialização em `0055DCF0`. A geração por truncamento reproduz todos os valores e é o padrão do cliente. O loader `--native-cosine=` continua disponível para comparação, e F12 registra a origem usada. [Evidência e teste](../../../RE/docs/research/native-cosine-runtime-2026-11-24.md).
   Falta registrar o primitivo de blit comum por frame de duelo (rotina Draw, recurso, x, y, alpha/blend, ângulo/escala, quadro) para comparar as rotinas do inventário com o original.
 
-V01.1 (27/11/2026). A coleta 34 observa as entradas de Update e Draw da espada e quatro chamadas de blit rotacionado, agrupadas por chamada da cena. O traço guarda coordenadas e parâmetros brutos, além da chave de manifesto confirmada pelos chamadores. A captura no Windows permanece pendente. [Roteiro e critério](../../../scripts/pending/README.md#v01v04--34-attack-draw-runtimepy-aguardando-windows).
+V01.1 (27/11/2026). A coleta 34 observa as entradas de Update e Draw da espada e quatro chamadas de blit rotacionado, agrupadas por chamada da cena. O traço guarda coordenadas e parâmetros brutos, além da chave de manifesto confirmada pelos chamadores. A captura no Windows permanece pendente. [Roteiro e critério](../../../RE/scripts/pending/README.md#v01v04--34-attack-draw-runtimepy-aguardando-windows).
 
 ## V02 — Contrato nativo de renderização da carta
 
@@ -22,9 +22,9 @@ Ambos os lados, rotação (ataque/defesa e face-up/down), dimensões/pivô, e po
 <a id="v03"></a>
 
 Substituir remanescentes do fluxo visual padrão por sprites carregados do DAT local, usando manifests e seleção de variantes por estado; não versionar os assets. Aviso explícito de asset faltante; nada de substituição silenciosa.
-  V03.1: preflight de mappings grandes/mini para cartas jogáveis, validação de mini BMPs e verso original, sem substituição geométrica/nome no duelo; diagnóstico de registro não jogável só com --include-unused fora do duelo. Tema explícito preservado. Controles transitórios de seleção/descarte e validação DAT real ainda pendentes. [Evidência](../../../docs/24-dat-graphics.md#v031-assets-obrigatórios-e-fallback-explícito).
+  V03.1: preflight de mappings grandes/mini para cartas jogáveis, validação de mini BMPs e verso original, sem substituição geométrica/nome no duelo; diagnóstico de registro não jogável só com --include-unused fora do duelo. Tema explícito preservado. Controles transitórios de seleção/descarte e validação DAT real ainda pendentes. [Evidência](../../../RE/docs/24-dat-graphics.md#v031-assets-obrigatórios-e-fallback-explícito).
 
-V03.2 (27/11/2026). Com o DAT original, a validação parava ao atingir o BMP indexado do painel de detalhes. O leitor aceita agora BMPs BI_RGB de 1 e 8 bits com validação de paleta e dos índices dos pixels. `--check-graphics` decodificou 1.690 recursos BMP/YGA no App e `--inspect-visual-dat` validou 1.078 registros de imagem. Os controles de seleção e descarte continuam pendentes. [Formatos constatados no DAT](../../../docs/24-dat-graphics.md#v032--bmps-indexados-do-dat).
+V03.2 (27/11/2026). Com o DAT original, a validação parava ao atingir o BMP indexado do painel de detalhes. O leitor aceita agora BMPs BI_RGB de 1 e 8 bits com validação de paleta e dos índices dos pixels. `--check-graphics` decodificou 1.690 recursos BMP/YGA no App e `--inspect-visual-dat` validou 1.078 registros de imagem. Os controles de seleção e descarte continuam pendentes. [Formatos constatados no DAT](../../../RE/docs/24-dat-graphics.md#v032--bmps-indexados-do-dat).
 
 Movido do fim do PLANS.md em 04/12/2026: V02/V03 complemento de integração Set/Summon: NativePlacementTravel usa centro cosseno, escala linear, pose e face interpoladas (00418B60; largura candidata 00418EF0). Duelo local também usa voo. Manifestos v3 set/summon/sacrifice validados; Set monster amarelo, S/T azul; summon segundo passe usa rainbow, não miniatura rolando. Recorte horizontal/blend/raster ainda candidatos, scratch +AC não portado. Sem alteração de regra/gate. Desktop pendente.
 
@@ -32,10 +32,10 @@ Movido do fim do PLANS.md em 04/12/2026: V02/V03 complemento de integração Set
 
 <a id="v04"></a>
 
-Roteiro 21 recebido: Draw 004142C0 confirma chaves 0/2/1 e ângulo recalculado no voo; sampler ajustado. V04.2: NativeRotatedQuad porta geometria inteira e pivô de 00422840/00422C00 confirmados pelo assembly no SQLite v3 (bundle de fusão); âncora de ataque direto 525,64/536 confirmada. Testes de vértices adicionados; renderer normal preservado, faltam x87, compositor final e comparação. V04.3: NativeSwordAngle porta operandos FPATAN, perspectiva e truncamento da interpolação (sete checks); constantes e __ftol não constam no v3, roteiro 32 direcionado. CI do PR #151 verde. Pivô/compositor e constantes x87 pendentes; [contrato](../../../docs/research/native-attack-life-routing-2026-11-24.md).
+Roteiro 21 recebido: Draw 004142C0 confirma chaves 0/2/1 e ângulo recalculado no voo; sampler ajustado. V04.2: NativeRotatedQuad porta geometria inteira e pivô de 00422840/00422C00 confirmados pelo assembly no SQLite v3 (bundle de fusão); âncora de ataque direto 525,64/536 confirmada. Testes de vértices adicionados; renderer normal preservado, faltam x87, compositor final e comparação. V04.3: NativeSwordAngle porta operandos FPATAN, perspectiva e truncamento da interpolação (sete checks); constantes e __ftol não constam no v3, roteiro 32 direcionado. CI do PR #151 verde. Pivô/compositor e constantes x87 pendentes; [contrato](../../../RE/docs/research/native-attack-life-routing-2026-11-24.md).
   Reconstituir estaticamente e validar a troca ao atingir a carta (`j\duel\effect\atk_icon.bmp` e `atk_icon2.bmp`): frame/estado de transição, clipping, pivô e camada. Preservar a ilusão de penetração observada no vídeo, sem declarar seus detalhes como comprovados antes da análise. Rotina Draw `004142C0` (Partial).
 
-V04.4 (27/11/2026). A coleta 32 em Ghidra local obteve a função `005C3E40` e os dois blocos de constantes. O assembly confirma truncamento x87 e restauração da palavra de controle, e os bytes do PE confirmam os três doubles. A evidência foi integrada ao snapshot privado v8. O formato de superfície, a chave de transparência e os frames pareados continuam pendentes. [Achados e proveniência](../../../docs/research/native-attack-life-routing-2026-11-24.md#v044--constantes-e-conversão-x87-2711).
+V04.4 (27/11/2026). A coleta 32 em Ghidra local obteve a função `005C3E40` e os dois blocos de constantes. O assembly confirma truncamento x87 e restauração da palavra de controle, e os bytes do PE confirmam os três doubles. A evidência foi integrada ao snapshot privado v8. O formato de superfície, a chave de transparência e os frames pareados continuam pendentes. [Achados e proveniência](../../../RE/docs/research/native-attack-life-routing-2026-11-24.md#v044--constantes-e-conversão-x87-2711).
 
 V04.5. O roteiro 54 capturou um ataque adversário a monstro e um
 ataque direto do lado próprio em Proton. Os dois confirmaram a lâmina
@@ -44,7 +44,7 @@ a mudança de compositor no contador 400.
 As espadas chegaram em RGB565 com chave `0x07E0`, e o impacto usou
 o formato 10 com destino RGB565. A comparação em Python conferiu
 os 80 pedidos dos dois ataques. Faltam vértices do compositor e
-quadros pareados. [Evidência e roteiro](../../../docs/research/native-attack-life-routing-2026-11-24.md#v045--despacho-da-espada-observado-em-proton).
+quadros pareados. [Evidência e roteiro](../../../RE/docs/research/native-attack-life-routing-2026-11-24.md#v045--despacho-da-espada-observado-em-proton).
 
 V04.6. O roteiro 54 agora inclui os quadriláteros da origem e
 do destino. Em dois ataques a monstros, um de cada lado,
@@ -52,30 +52,30 @@ do destino. Em dois ataques a monstros, um de cada lado,
 uma das 78 chamadas aos compositores, com dimensões do DAT e
 coeficientes lidos no processo. Ainda faltam a comparação de
 pixels, o clipping final e o ataque direto nesse recorte.
-[Validação dos vértices](../../../docs/research/native-attack-life-routing-2026-11-24.md#v046--vértices-entregues-aos-compositores).
+[Validação dos vértices](../../../RE/docs/research/native-attack-life-routing-2026-11-24.md#v046--vértices-entregues-aos-compositores).
 
 V04.7. Em um ataque direto do lado próprio, o roteiro 54
 confirmou a âncora (525,64) e a projeção C# coincidiu nas 39
 chamadas aos compositores. Os dois últimos quadriláteros de
 impacto chegaram com dois vértices acima da área de 800×600.
 A aplicação do recorte dentro do rasterizador segue pendente.
-[Validação do ataque direto](../../../docs/research/native-attack-life-routing-2026-11-24.md#v047--vértices-do-ataque-direto).
+[Validação do ataque direto](../../../RE/docs/research/native-attack-life-routing-2026-11-24.md#v047--vértices-do-ataque-direto).
 
 O roteiro 59 observou a escrita do impacto na borda inferior.
 O quadrilátero terminou em Y=610 e as faixas de saída pararam
 em Y=599. A borda superior e os pixels compostos seguem
-pendentes de comparação. [Recorte em Proton](../../../docs/research/native-quad-raster-contract-2026-11-24.md#recorte-vertical-do-impacto-em-proton).
+pendentes de comparação. [Recorte em Proton](../../../RE/docs/research/native-quad-raster-contract-2026-11-24.md#recorte-vertical-do-impacto-em-proton).
 
 O perfil battle reúne Update/Draw da espada, LP, explosão, viagem e
 subestado/busy dos comandos. A primeira aceitação de input depois
 da resolução e a sobreposição entre estágios aguardam a coleta
-pareada. [Auditoria](../../research/native-card-transfer-and-battle-handoff.md#batalha).
+pareada. [Auditoria](../../../RE/docs/research/native-card-transfer-and-battle-handoff.md#batalha).
 
 ## V05 — ATK/DEF em monstros no campo
 
 <a id="v05"></a>
 
-Já ligados: BMPs originais, separador, variantes normal/aumentado/reduzido, `0xA0/0x100`, tween 7/8, gate nativo de `00418EF0 → 004194D0` (movimento `0x100`, saída estado 5, zona, lado, face-up `0x8000`, identidade do ocupante `0056DD30`); renderer e JSON F12 compartilham a visibilidade, evitando revelar atributos da CPU antes do contato da espada. V05.1: gate distingue preservar/resetar/avançar; DuelScreen mantém tween durante slot ocupado em movimento. DAT confirma glifos 7x10, roteiro 33 recebido e importado no v4-visuals: confirma todos os centros e Y 398/202, sem deslocamento novo; 50 checks extras. CI do PR #152 verde. Faltam blending, comparação gráfica/cadência e sprites dos indicadores adicionais (overlays `00419B70/0041A3B0/0041A070` não são números). **Partial, não Verified.** Ver [pesquisa](../../../docs/research/native-field-attributes-2026-11-22.md) ; bundle 03 recebido e absorvido em 23/11, não repetir coleta. Ver [handoff dos bundles](../../../docs/research/visual-contract-bundles-2026-11-23.md).
+Já ligados: BMPs originais, separador, variantes normal/aumentado/reduzido, `0xA0/0x100`, tween 7/8, gate nativo de `00418EF0 → 004194D0` (movimento `0x100`, saída estado 5, zona, lado, face-up `0x8000`, identidade do ocupante `0056DD30`); renderer e JSON F12 compartilham a visibilidade, evitando revelar atributos da CPU antes do contato da espada. V05.1: gate distingue preservar/resetar/avançar; DuelScreen mantém tween durante slot ocupado em movimento. DAT confirma glifos 7x10, roteiro 33 recebido e importado no v4-visuals: confirma todos os centros e Y 398/202, sem deslocamento novo; 50 checks extras. CI do PR #152 verde. Faltam blending, comparação gráfica/cadência e sprites dos indicadores adicionais (overlays `00419B70/0041A3B0/0041A070` não são números). **Partial, não Verified.** Ver [pesquisa](../../../RE/docs/research/native-field-attributes-2026-11-22.md) ; bundle 03 recebido e absorvido em 23/11, não repetir coleta. Ver [handoff dos bundles](../../../RE/docs/research/visual-contract-bundles-2026-11-23.md).
 
 V05.3. Em dois recortes da demonstração em Proton, a comparação
 em Python conferiu as posições, intensidades e ordem de 4.557
@@ -86,7 +86,7 @@ Na comparação com o DAT, todos os 431 pixels de primeiro plano
 dos dois números em intensidade 256 coincidiram após a conversão
 para RGB565. O cliente filtra verde puro nesses atlas. Faltam a
 reconciliação da chave, a mistura a 160 e a coleta das variantes
-de valor. [Evidência e roteiros](../../../docs/research/native-field-attributes-2026-11-22.md#v053--argumentos-e-chave-do-atlas-em-proton).
+de valor. [Evidência e roteiros](../../../RE/docs/research/native-field-attributes-2026-11-22.md#v053--argumentos-e-chave-do-atlas-em-proton).
 
 V05.4. Em Proton, os três passes de intensidade 160 chegaram
 ao compositor retangular RGB565 com peso de origem 160 e peso
@@ -95,7 +95,7 @@ conferiu nos 1.067 pixels dos glifos e a cor-chave preservou o
 fundo nos outros 333 pixels. O cliente ainda usa o alpha da
 raylib nesse caminho. As variantes de valores modificados e a
 cadência do tween seguem pendentes.
-[Evidência e roteiro](../../../docs/research/native-field-attributes-2026-11-22.md#v054--composição-em-intensidade-160).
+[Evidência e roteiro](../../../RE/docs/research/native-field-attributes-2026-11-22.md#v054--composição-em-intensidade-160).
 
 V05.5. O roteiro 53 observou o ATK e a DEF de Tiger Axe subirem
 de 1300/1100 a 1700/1500 em 34 Draws consecutivos no original.
@@ -103,13 +103,13 @@ O ATK de Zombyra the Dark desceu de 2100 a 1900 em 29 Draws.
 O contador do laço avançou uma vez entre amostras, e a
 comparação em Python conferiu a fórmula e a escolha dos atlas
 2 e 3 com os valores de base do DAT.
-[Evidência e roteiro](../../../docs/research/native-field-attributes-2026-11-22.md#v055--aumento-e-redução-observados-em-proton).
+[Evidência e roteiro](../../../RE/docs/research/native-field-attributes-2026-11-22.md#v055--aumento-e-redução-observados-em-proton).
 
 ## V06 — LP flutuante por origem do dano/cura
 
 <a id="v06"></a>
 
-NativeLifeDeltaRequest seleciona slot do lado afetado ou -1 (direto/flags 8 e 10h); entrada opt-in RequestNativeChange preserva hold de consumo, segundo pedido libera sem substituir delta e slot. Roteiro 21 recebido: Draw confirma slot -1 → S/T central e centralização do número; renderer atualizado. V06.1: coleta 33 confirma centros absolutos; assembly integral de 004806F0 recuperado das janelas existentes, corrige entrada phase=0 por glifo e despacho estático >=256, com rampa completa 0..512 e 50 checks adicionais. CI do PR #153 verde. [Contrato](../../../docs/research/native-attack-life-routing-2026-11-24.md).
+NativeLifeDeltaRequest seleciona slot do lado afetado ou -1 (direto/flags 8 e 10h); entrada opt-in RequestNativeChange preserva hold de consumo, segundo pedido libera sem substituir delta e slot. Roteiro 21 recebido: Draw confirma slot -1 → S/T central e centralização do número; renderer atualizado. V06.1: coleta 33 confirma centros absolutos; assembly integral de 004806F0 recuperado das janelas existentes, corrige entrada phase=0 por glifo e despacho estático >=256, com rampa completa 0..512 e 50 checks adicionais. CI do PR #153 verde. [Contrato](../../../RE/docs/research/native-attack-life-routing-2026-11-24.md).
 
 V06.2 usa o slot reservado do combatente atingido no comando de dano do combate comum, inclusive contra defensor revelado. O App lê o comando aplicado enquanto o gate aguarda a apresentação de LP. Dano direto, cura e efeitos gerais usam a fileira central de magias/armadilhas. Dano perfurante mantém essa âncora provisória até recuperar a origem das flags. A matriz C# cobre os dois lados, defensor em ataque/defesa e oculto. O smoke headless do App verifica a seleção de âncora no perfil clássico e a ausência de animação no Instant. Faltam integrar o hold ao agendador e comparar composição, frames e cadência com o original.
   Remover a escolha universal de ponto médio entre as fileiras. Rastrear `00414110` (combate), `00408470` (caso geral), `0047C4F0` (registro do delta/identificador), `0047C660` (Draw) e `004806F0` (números) até a passagem real de X/Y/slot. Comparar dano de batalha sobre monstro, dano direto/cura sobre a região de magias, ambos os lados, ataque direto e alvo face-down. **Nada de ajustar pela captura sem entender a seleção nativa de âncora.**
@@ -118,7 +118,7 @@ V06.2 usa o slot reservado do combatente atingido no comando de dano do combate 
 
 <a id="v07"></a>
 
-NativeTurnNoticePlan: aviso tipo 6 inicia junto ao giro dos botões; fase posterior começa ao atingir 512/64 updates, exceto fase -1. Preloads relativos à perspectiva e parser NativePhaseNoticeResources. Roteiro 23 recebido: Draw/Update e chaves/ângulo confirmados, DrawAtCounter implementado; NativeNoticeProjection recupera geometria candidata de 004223F0 (decompilação, ABI EBX/EBP pendente); rasterizador 0051EBD0 ainda não fechado. V07.1: predicado virtual +4 (004812B0) confirmado nas janelas da coleta 23: +150<512 ou +14C<128; NativePhasePanelState porta contadores e início de fase, gates 16/24 updates após virada de 64. Integração do predicado permanece com A03/A07; sem alterar PhaseBusy. Roteiro 25. Texto integrado ao cliente: manifest v3 validado (46 registros), sampler DrawAtCounter sobre turnFlipElapsed existente, 48/64 updates concorrentes. Projeção candidata renderizada por colunas raylib, compositor ainda não nativo; sem novo gate ou crédito Verified, smoke desktop pendente. [Contrato](../../../docs/research/native-turn-notice-contract-2026-11-24.md).
+NativeTurnNoticePlan: aviso tipo 6 inicia junto ao giro dos botões; fase posterior começa ao atingir 512/64 updates, exceto fase -1. Preloads relativos à perspectiva e parser NativePhaseNoticeResources. Roteiro 23 recebido: Draw/Update e chaves/ângulo confirmados, DrawAtCounter implementado; NativeNoticeProjection recupera geometria candidata de 004223F0 (decompilação, ABI EBX/EBP pendente); rasterizador 0051EBD0 ainda não fechado. V07.1: predicado virtual +4 (004812B0) confirmado nas janelas da coleta 23: +150<512 ou +14C<128; NativePhasePanelState porta contadores e início de fase, gates 16/24 updates após virada de 64. Integração do predicado permanece com A03/A07; sem alterar PhaseBusy. Roteiro 25. Texto integrado ao cliente: manifest v3 validado (46 registros), sampler DrawAtCounter sobre turnFlipElapsed existente, 48/64 updates concorrentes. Projeção candidata renderizada por colunas raylib, compositor ainda não nativo; sem novo gate ou crédito Verified, smoke desktop pendente. [Contrato](../../../RE/docs/research/native-turn-notice-contract-2026-11-24.md).
   Investigar `j/duel/phase_name/nex_e_b*.yga` / `nex_e_r*.yga`, transição e ordem relativas aos banners de fase. Seguir `00480B40`/`00480BC0`, `00480C20`, `00480C60` e seus chamadores antes de implementar texto e timeline no cliente.
 
 V07.3 (03/12). Alpha do "Next player's turn": os `nex_e_*.yga` têm alpha de 256 níveis com contorno escuro e halo, visíveis na captura Proton (`scratch/proton-capture.Xki90N`, quadro 1796354630.481). O App aplicava a chave preta dos sprites de efeito e apagava ~2.900 pixels escuros com alpha; agora usa o alpha da fonte (`NativePhaseNoticeResources.UsesSourceAlpha`). A cor segue o lado de quem olha: no Replay Mode (perspectiva do lado 1) a virada 1→2 vai de vermelho a azul, como no original (`PanelPerspective`). Modo de foto `YUGIRE_TIMING_SHOT=TurnNotice:u1,u2`. Limite: o original quantiza em RGB565 + alpha de 4 bits, o que não é reproduzido.
@@ -129,7 +129,7 @@ V07.2: NativePhaseBannerDraw recupera os passes +10/+8/+B0 dos tipos 0..5 e chav
 
 <a id="v08"></a>
 
-Bundle 04 recebido: 17/17 funções e 12/12 janelas; `NativeStatusDrawLayout` implementa a geometria de sprites 4..9 (miniatura, quadros do atlas, âncoras A/B, espelhamento tipo/atributo e flashes 10..13); `NativeCardStatusDigits` usa atlas amarelo original. Preservar seletores, comandos `0x5F/0x60/0x69` e countdown 512→0 em 32 updates já isolados. Compositor ordenado e modo `--review-card-status=` usam os divisores do `card.txt` local e os contratos existentes; os dados sintéticos são exclusivos da revisão. V08.1: v4-visuals confirma card.txt 14 registros e dimensões 4..13, A=ampulheta/B=caveira (ícones, não semântica completa). Review valida banco/atlas; gate de região+slot<=10 e identidade ordinária região<5 corrigidos. CI do PR #156 verde. **Pending no duelo:** faltam smoke DAT em runtime, semântica A/B, compositor nativo e integração normal. São subpasses da Draw 004194D0 já contabilizada; não somar três novas Draws. [Contrato](../../../docs/research/native-card-status-digits-2026-11-22.md); [pesquisa](../../../docs/research/native-card-status-overlays-2026-11-22.md). Não repetir coleta 04.
+Bundle 04 recebido: 17/17 funções e 12/12 janelas; `NativeStatusDrawLayout` implementa a geometria de sprites 4..9 (miniatura, quadros do atlas, âncoras A/B, espelhamento tipo/atributo e flashes 10..13); `NativeCardStatusDigits` usa atlas amarelo original. Preservar seletores, comandos `0x5F/0x60/0x69` e countdown 512→0 em 32 updates já isolados. Compositor ordenado e modo `--review-card-status=` usam os divisores do `card.txt` local e os contratos existentes; os dados sintéticos são exclusivos da revisão. V08.1: v4-visuals confirma card.txt 14 registros e dimensões 4..13, A=ampulheta/B=caveira (ícones, não semântica completa). Review valida banco/atlas; gate de região+slot<=10 e identidade ordinária região<5 corrigidos. CI do PR #156 verde. **Pending no duelo:** faltam smoke DAT em runtime, semântica A/B, compositor nativo e integração normal. São subpasses da Draw 004194D0 já contabilizada; não somar três novas Draws. [Contrato](../../../RE/docs/research/native-card-status-digits-2026-11-22.md); [pesquisa](../../../RE/docs/research/native-card-status-overlays-2026-11-22.md). Não repetir coleta 04.
 
 ## V09 — Cursor `Attack` na Battle Phase
 
@@ -144,16 +144,16 @@ V09/V10 (27/11/2026). Smoke Linux com DAT original, debug desligado e Alpha no c
 <a id="v10"></a>
 
 Recuperar condições/alternância nativas de mudança de posição e as variantes `cursor_e_setatk.yga`/`cursor_e_setdef.yga`; não exibir ação ilegal nem assumir que os nomes do DAT provam o fluxo.
-  NativeCursorActionSelector isola ciclo de 005B8910 (máscara, ordem injetada, pedido raw 005BF490/4B0). Roteiro 26 citado como recebido, porém ausente no v4-visuals consultado; localizar coleta antes de repetir. V09/V10.1: manifesto inglês e 16 dimensões confirmados; Flip/SetAttack/SetDefense no hover do duelo pelo gate CanChangePosition do Core. Parser de manifesto isolado; prioridade code→asset/hotspot, smoke e integração do preflight pendentes. [Contrato](../../../docs/research/native-cursor-dispatch-2026-11-24.md).
+  NativeCursorActionSelector isola ciclo de 005B8910 (máscara, ordem injetada, pedido raw 005BF490/4B0). Roteiro 26 citado como recebido, porém ausente no v4-visuals consultado; localizar coleta antes de repetir. V09/V10.1: manifesto inglês e 16 dimensões confirmados; Flip/SetAttack/SetDefense no hover do duelo pelo gate CanChangePosition do Core. Parser de manifesto isolado; prioridade code→asset/hotspot, smoke e integração do preflight pendentes. [Contrato](../../../RE/docs/research/native-cursor-dispatch-2026-11-24.md).
 
 No mesmo smoke, a Main Phase registrou `SetDefense`, `SetAttack` e `Flip` respectivamente sobre ataque próprio revelado, defesa própria revelada e carta própria oculta. Sobre o adversário, registrou o ponteiro padrão. Antes da correção, a Alpha ainda anunciava `SetDefense` sobre o campo atrás do console. A seleção do cursor passou a consultar o mesmo bloqueio de entrada `ConsoleCapturesInput` que já controla os cliques. Repetindo o cenário na mesma zona, o console aberto produziu o ponteiro padrão e os demais resultados se mantiveram. Capturas privadas `yugire-20261127-052630` a `yugire-20261127-052633`. A branch histórica `origin/visuals/V10-cursor-hotspots-followup` ainda não está integrada. A auditoria usou a implementação presente na main e deixa em aberto a comparação de hotspot e precedência nativos.
 
-V09/V10.2 (28/11). Manifesto v14 confirma cursor00 OFF, cursor01 ON e cursor_pow (onda de choque). Branch histórica documenta 0047FEF3..0047FF15: pedido explícito tem prioridade, sem pedido usa variante de input. App usa MouseDown esquerdo no ponteiro base como adaptação da observação; sem duplicar o cursor. Roteiro 77 pendente para assembly completo do consumidor e onda de choque. Hotspot, cadência, comparação de pixels e input nativo não confirmados nesta fatia. [Contrato](../../../docs/research/native-cursor-dispatch-2026-11-24.md).
+V09/V10.2 (28/11). Manifesto v14 confirma cursor00 OFF, cursor01 ON e cursor_pow (onda de choque). Branch histórica documenta 0047FEF3..0047FF15: pedido explícito tem prioridade, sem pedido usa variante de input. App usa MouseDown esquerdo no ponteiro base como adaptação da observação; sem duplicar o cursor. Roteiro 77 pendente para assembly completo do consumidor e onda de choque. Hotspot, cadência, comparação de pixels e input nativo não confirmados nesta fatia. [Contrato](../../../RE/docs/research/native-cursor-dispatch-2026-11-24.md).
 
 A coleta estática 77 localizou a borda esquerda e o ciclo da onda de
 choque no cursor de aplicação. O perfil cursor registra input,
 passagens e objetos. A execução pareada nas três telas permanece
-pendente. [Contrato V10.3](../../research/native-cursor-dispatch-2026-11-24.md#v103--ciclo-da-onda-de-choque).
+pendente. [Contrato V10.3](../../../RE/docs/research/native-cursor-dispatch-2026-11-24.md#v103--ciclo-da-onda-de-choque).
 
 O renderer global apresenta um anel dourado próprio do cliente por 240 ms.
 Pressionar o botão esquerdo cria um pulso na posição lógica original, que
@@ -164,20 +164,20 @@ renderer aplica o hotspot do manifesto com a mesma escala do ponteiro.
 
 <a id="v11"></a>
 
-`NativeSelectionWindow` modela cinco slots, scroll, entrada e saída. A seleção estável `0043B280` é Partial no duelo, com fundo do manifesto, variante por total>5 e slots de 64 px. O Core valida opções e materiais. As transições, os controles de scroll e os ícones continuam provisórios, com `--legacy-selection` disponível para comparação. Os roteiros 01 e 13 foram concluídos, e V01 confirmou a tabela C em runtime. As duas rotinas de fusão têm clocks e composição próprios. `004877F0` fica em revisão isolada, com flag de liberação controlada na revisão. [Contrato](../../../docs/research/native-selection-window-fusion-2026-11-22.md)
+`NativeSelectionWindow` modela cinco slots, scroll, entrada e saída. A seleção estável `0043B280` é Partial no duelo, com fundo do manifesto, variante por total>5 e slots de 64 px. O Core valida opções e materiais. As transições, os controles de scroll e os ícones continuam provisórios, com `--legacy-selection` disponível para comparação. Os roteiros 01 e 13 foram concluídos, e V01 confirmou a tabela C em runtime. As duas rotinas de fusão têm clocks e composição próprios. `004877F0` fica em revisão isolada, com flag de liberação controlada na revisão. [Contrato](../../../RE/docs/research/native-selection-window-fusion-2026-11-22.md)
 
 A reconciliação de #143 usa o snapshot imutável `DuelSpecialSummon.FusionMaterials` entregue em #179. A fusão geral `004524F0` desenha sobre o tabuleiro com recursos do DAT e é Partial. No caminho enfileirado, sua apresentação e a invocação especial ocupam o gate do comando de invocação. O resultado fica oculto no campo e no hover durante a primeira etapa. As fases logicamente posteriores aguardam liberação do mesmo comando. A variante sem fila usa a sequência de apresentação existente. A composição intermediária, o pass `+AC`, o epílogo e a associação de áudio seguem pendentes de validação. Falta também a comparação gráfica pareada.
 
 V11/V14 (27/11/2026). No laboratório gráfico com DAT real, a seleção de cemitério para o recurso 1008 abriu `list_grave0.bmp` com uma opção elegível. O clique na miniatura resolveu a escolha e o recurso 81 apareceu no campo. O canvas F12 da lista contém 19.933 pixels RGB `00FF00`. O assembly da Draw estável em `0043B47E` chama o slot virtual `+4C` do destino. A vtable candidata `005DC6EC` aponta esse slot para `0041AB40`, que escolhe entre `+08` e `+28` pelo resultado de `+40` da superfície de origem. Falta demonstrar o receptor ativo e a origem da cor-chave antes de modificar a composição. Capturas privadas `yugire-20261127-050448-500` e `yugire-20261127-050531-688`.
 
-V11/V01 (27/11/2026). A amostra dos BMPs do DAT mostrou dois valores de canto superior esquerdo, `00FF30` nas duas variantes de seleção do deck e `00FF00` nas variantes de fusão, cemitério e exclusão observadas. O carregador de superfície confirma um caminho que amostra a chave por coordenada. A coleta 34 ganhou o modo `selection` para registrar receptor, chave e formato no blit estável. [Rastreio estático](../../../docs/research/native-selection-window-fusion-2026-11-22.md#cor-chave-do-fundo-da-seleção).
+V11/V01 (27/11/2026). A amostra dos BMPs do DAT mostrou dois valores de canto superior esquerdo, `00FF30` nas duas variantes de seleção do deck e `00FF00` nas variantes de fusão, cemitério e exclusão observadas. O carregador de superfície confirma um caminho que amostra a chave por coordenada. A coleta 34 ganhou o modo `selection` para registrar receptor, chave e formato no blit estável. [Rastreio estático](../../../RE/docs/research/native-selection-window-fusion-2026-11-22.md#cor-chave-do-fundo-da-seleção).
 
 V11/V17 (27/11/2026). A coleta 40 ligou o blit estável aos ramos
 de cor-chave e alpha para a vtable `005DC6EC`. O modo `selection`
 agora registra o compositor, os formatos e o getter de chave
 observado durante a mesma passagem. Os cenários simulados
 passaram. Faltam as amostras da execução original.
-[Ramos da composição](../../../docs/research/native-selection-window-fusion-2026-11-22.md#v11v17--ramos-de-composição-do-fundo-estável).
+[Ramos da composição](../../../RE/docs/research/native-selection-window-fusion-2026-11-22.md#v11v17--ramos-de-composição-do-fundo-estável).
 
 V11/V17 (27/11/2026, execução no Proton). Num duelo individual do
 original, a lista estável do cemitério adversário passou posição
@@ -186,20 +186,20 @@ original, a lista estável do cemitério adversário passou posição
 Nas capturas de 800×600, o canto manteve os pixels do tabuleiro e o
 interior da lista mudou. Faltam o lado próprio, as demais variantes
 de seleção, os formatos de Windows e a comparação pareada com o
-cliente. [Coleta reproduzível](../../../scripts/regression/README.md#42--v11v17-compositor-do-cemitério-adversário-em-proton).
+cliente. [Coleta reproduzível](../../../RE/scripts/regression/README.md#42--v11v17-compositor-do-cemitério-adversário-em-proton).
 
 V11/V17. O renderer da seleção agora prepara os fundos conhecidos com
 chave amostrada RGB565 e alpha binário. Cemitério sem scroll confirmado
 no Proton; variantes restantes inferidas pelo DAT e contrato estático.
 Fallback preservado para cantos divergentes. CI, smoke com DAT real e
 comparação pareada ainda pendentes.
-[Contrato](../../../docs/research/native-selection-window-fusion-2026-11-22.md#v11v17--composição-do-fundo-no-cliente).
+[Contrato](../../../RE/docs/research/native-selection-window-fusion-2026-11-22.md#v11v17--composição-do-fundo-no-cliente).
 
 ## V12 — Indicador de corrente desativada (`004531C0`)
 
 <a id="v12"></a>
 
-Bundle 02 concluído: opcode bruto 0xB1 (índice 0x72), gates, descritor, rotação 0x4000, 24 updates (dois ciclos de seis quadros), bit 0x40 e seis texturas inteiras documentados. `NativeDisabledChainTimeline` tem testes sintéticos. **Draw Pending no duelo:** modo de revisão isolada `--review-disabled-chain=` carrega as seis entradas de `disable.txt` em runtime, usa descritor/centro/rotação e captura F12. Faltam a confirmação do compositor e a associação dos gatilhos do comando à fila. Produtores 00583510/00588D90/0059CCF0/005BB720. [Auditoria de despacho](../../../docs/research/native-visual-dispatch-opcode-audit-2026-11-25.md). [Contrato](../../../docs/research/native-chain-disabled-2026-11-22.md).
+Bundle 02 concluído: opcode bruto 0xB1 (índice 0x72), gates, descritor, rotação 0x4000, 24 updates (dois ciclos de seis quadros), bit 0x40 e seis texturas inteiras documentados. `NativeDisabledChainTimeline` tem testes sintéticos. **Draw Pending no duelo:** modo de revisão isolada `--review-disabled-chain=` carrega as seis entradas de `disable.txt` em runtime, usa descritor/centro/rotação e captura F12. Faltam a confirmação do compositor e a associação dos gatilhos do comando à fila. Produtores 00583510/00588D90/0059CCF0/005BB720. [Auditoria de despacho](../../../RE/docs/research/native-visual-dispatch-opcode-audit-2026-11-25.md). [Contrato](../../../RE/docs/research/native-chain-disabled-2026-11-22.md).
 
 V12.1 (27/11/2026). A revisão em Xvfb com o DAT local validou os dois
 lados e as orientações de 0° e 90° com os descritores `0081` e `4080`.
@@ -214,7 +214,7 @@ pede B1 para armadilhas reveladas nos dois lados. O modo
 `disabled-chain` do roteiro 34 registra pedidos e execuções, a
 escrita do bit 5 e o descritor entregue ao construtor. Os testes
 simulados passaram. Falta capturar o cenário e o controle no
-original. [Rastreio](../../../docs/research/native-chain-disabled-2026-11-22.md#v122--varredura-disparada-pelo-ramo-de-jinzo-2711).
+original. [Rastreio](../../../RE/docs/research/native-chain-disabled-2026-11-22.md#v122--varredura-disparada-pelo-ramo-de-jinzo-2711).
 
 V12.3: v7 confirma seis YGAs cha_mukou1..6 (50x72), vtable +4 00403080 (ativo). Invocação normal/especial revelada de Jinzo no cliente gera substeps de 24 Updates para as armadilhas reveladas em ordem lado/slot, sem segunda fila e sem afetar as regras. Outras negações e Flip Summon ainda não ligados, composição aproximada e captura original pendente. Draw Partial.
 
@@ -244,7 +244,7 @@ V14.3 (27/11/2026). Com debug desligado, os cenários em 800×600 mostraram as r
 <a id="v15"></a>
 
 Coordenadas/dimensões/ângulos e contagem de updates por estado/quadro-chave contra o Joey original; registrar valores ainda provisórios em vez de arredondar silenciosamente. Usar `compare_visual_frames.py` e o log de `V01`.
-  O comparador aceita regiões nomeadas e registra seus retângulos de divergência em coordenadas do canvas. A matriz de pares agrega diferenças de pixels e contadores fornecidos pelo operador, com limites opcionais e diagnósticos por quadro-chave. Testes com PNGs sintéticos incluídos no CI. Comparações pareadas com o executável continuam pendentes. [Protocolo](../../../docs/research/visual-frame-comparison-2026-11-22.md).
+  O comparador aceita regiões nomeadas e registra seus retângulos de divergência em coordenadas do canvas. A matriz de pares agrega diferenças de pixels e contadores fornecidos pelo operador, com limites opcionais e diagnósticos por quadro-chave. Testes com PNGs sintéticos incluídos no CI. Comparações pareadas com o executável continuam pendentes. [Protocolo](../../../RE/docs/research/visual-frame-comparison-2026-11-22.md).
 
 V15.1 (27/11/2026). A matriz aceita regiões por quadro-chave e orçamentos independentes por elemento. O relatório inclui os retângulos das divergências em coordenadas do canvas. Os testes sintéticos verificam que uma diferença localizada pode reprovar o par mesmo dentro do limite global, que o limiar RGB é respeitado e que regiões inválidas são rejeitadas antes de gravar diagnósticos. Faltam pares do mesmo estado e contador no original e no cliente.
 
@@ -261,7 +261,7 @@ captura e checar campos de estado antes de pontuar pixels. Com
 capturas locais do YugiRE, dois frames limpos ficaram idênticos
 e a comparação com debug ligado ficou sem pontuação. A suite
 da matriz e do comparador passou. Falta o par equivalente no
-original. [Formato dos pares](../../../docs/research/visual-frame-comparison-2026-11-22.md#matriz-de-quadros-chave).
+original. [Formato dos pares](../../../RE/docs/research/visual-frame-comparison-2026-11-22.md#matriz-de-quadros-chave).
 
 ## V16 — Demais Draws do inventário
 
@@ -304,7 +304,7 @@ Para um índice de recurso válido, a previsão estática é 15
 blits (intensidades 240 a 16), seguidos pela desativação na
 16ª chamada de Draw. O modo `result` do roteiro 34 registra
 esse recorte e aguarda execução no Windows.
-[Coleta de saída](../../../scripts/pending/README.md#v16--saída-do-resultado-no-roteiro-34).
+[Coleta de saída](../../../RE/scripts/pending/README.md#v16--saída-do-resultado-no-roteiro-34).
 
 V16.2. Em duelo individual no Proton com `-speedy`, após
 uma derrota por LP zero e a recusa de salvar o replay,
@@ -327,16 +327,16 @@ observada em `0044777F` ocorreu na fase 6 após a confirmação
 do placar intermediário. A evidência cobre essa passagem em
 Proton. A rotina continua como Pending no inventário de
 implementação.
-[Roteiro 64](../../../scripts/regression/README.md#64--v16-avanço-da-cena-de-resultado).
+[Roteiro 64](../../../RE/scripts/regression/README.md#64--v16-avanço-da-cena-de-resultado).
 
 ## V17 — Cadência nativa de update/draw e blending
 
 <a id="v17"></a>
 
-NativeSurfaceCopy porta cópia opaca/escala/clipping e quatro formatos de surface+74h (004AD9C0/00547180), sem assumir blend ou máscara. Roteiro 24 lê vtable 005DC6EC e alvos ainda desconhecidos; confirmar assembly das fronteiras. Roteiro 25 separa geometria de quadrilátero de 0051EBD0 e família de intensidade 00422E30 (<256); NativeQuadRasterDispatch porta a fronteira. NativeIntensityPixel porta mistura por delta signed /255 (BGR24/BGRX32) e soma de escalas packed /15 (565/555), chaves e byte X, a partir do inicializador 00546D70; NativeSourceAlphaPixel porta kernels de mesma cor 12/13, modulação alpha/global e diferença do copy >=256; NativeSurfaceColorLayout porta máscaras DirectDraw, COLORREF→chave e upload alpha 10/11 (packed + nibble)/12 BGRA/13 RGBA; seleção +E0 e vínculo YGA ainda pendentes. NativePackedAlphaPixel porta 10/11 same-format (produtos /255, alpha/storage preservados) e 10->3/11->4 (q/15), base same-format copia três bytes. NativeQuadScanlines porta candidato de scanline 20 bits (0052CF10/00433150), incluindo arredondamentos, flag de divisor e clipping. NativeBgr24QuadRaster combina esse sampler com cópia/chave/mistura em CPU; domínio convexo não degenerado. ABI, assembly e comparação pendentes; demais formatos e máscaras não ligados. Roteiro 25 inclui inicializador e janelas dos kernels para confirmação assembly. [Contrato](../../../docs/research/native-quad-raster-contract-2026-11-24.md). [Contrato](../../../docs/research/native-surface-copy-contract-2026-11-24.md).
+NativeSurfaceCopy porta cópia opaca/escala/clipping e quatro formatos de surface+74h (004AD9C0/00547180), sem assumir blend ou máscara. Roteiro 24 lê vtable 005DC6EC e alvos ainda desconhecidos; confirmar assembly das fronteiras. Roteiro 25 separa geometria de quadrilátero de 0051EBD0 e família de intensidade 00422E30 (<256); NativeQuadRasterDispatch porta a fronteira. NativeIntensityPixel porta mistura por delta signed /255 (BGR24/BGRX32) e soma de escalas packed /15 (565/555), chaves e byte X, a partir do inicializador 00546D70; NativeSourceAlphaPixel porta kernels de mesma cor 12/13, modulação alpha/global e diferença do copy >=256; NativeSurfaceColorLayout porta máscaras DirectDraw, COLORREF→chave e upload alpha 10/11 (packed + nibble)/12 BGRA/13 RGBA; seleção +E0 e vínculo YGA ainda pendentes. NativePackedAlphaPixel porta 10/11 same-format (produtos /255, alpha/storage preservados) e 10->3/11->4 (q/15), base same-format copia três bytes. NativeQuadScanlines porta candidato de scanline 20 bits (0052CF10/00433150), incluindo arredondamentos, flag de divisor e clipping. NativeBgr24QuadRaster combina esse sampler com cópia/chave/mistura em CPU; domínio convexo não degenerado. ABI, assembly e comparação pendentes; demais formatos e máscaras não ligados. Roteiro 25 inclui inicializador e janelas dos kernels para confirmação assembly. [Contrato](../../../RE/docs/research/native-quad-raster-contract-2026-11-24.md). [Contrato](../../../RE/docs/research/native-surface-copy-contract-2026-11-24.md).
   Confirmar cadência e pixel blending com capturas Windows; não traduzir contadores estáticos em milissegundos sem medição.
 
-V17.1 (27/11/2026). O modo `cadence` da coleta 34 registra timestamps de `QueryPerformanceCounter` na entrada da cena e dos dispatchers, filtrados pelo thread e pelos dois pares de chamadas de `0044DD00`. O resumo distingue frames sem despacho, com Update→Draw e com sequência inesperada. A mediana dos intervalos de cena é derivada por thread, e o valor nominal é registrado separadamente. Testam-se localmente, por simulação, os dois ramos, máscaras, filtros, conversão de ticks e frames incompletos. A cadência do executável e a apresentação do buffer ainda aguardam observação no Windows. [Protocolo](../../../scripts/pending/README.md#v01v17--cadência-da-cena-no-roteiro-34).
+V17.1 (27/11/2026). O modo `cadence` da coleta 34 registra timestamps de `QueryPerformanceCounter` na entrada da cena e dos dispatchers, filtrados pelo thread e pelos dois pares de chamadas de `0044DD00`. O resumo distingue frames sem despacho, com Update→Draw e com sequência inesperada. A mediana dos intervalos de cena é derivada por thread, e o valor nominal é registrado separadamente. Testam-se localmente, por simulação, os dois ramos, máscaras, filtros, conversão de ticks e frames incompletos. A cadência do executável e a apresentação do buffer ainda aguardam observação no Windows. [Protocolo](../../../RE/scripts/pending/README.md#v01v17--cadência-da-cena-no-roteiro-34).
 
 V17, 27/11/2026. O assembly e a tabela recuperada pela coleta 39
 ligaram o caminho YGA à alocação alpha 10–13 e à amostra de cor em (0,0).
@@ -345,7 +345,7 @@ visíveis no alpha original e informa os formatos possíveis por código
 do dispositivo. Conferidos 520 YGAs no DAT, as sete entradas da tabela,
 o build e os testes C#. Faltam o consumidor da chave e o formato
 efetivamente ativo durante os passes nativos.
-[Alocação YGA](../../../docs/research/native-surface-copy-contract-2026-11-24.md#v17-complemento--alocação-do-yga-e-amostra-de-cor-chave-2711).
+[Alocação YGA](../../../RE/docs/research/native-surface-copy-contract-2026-11-24.md#v17-complemento--alocação-do-yga-e-amostra-de-cor-chave-2711).
 
 V17 (27/11/2026, piloto em Proton). Uma cópia do PE com o fingerprint
 do inventário e o DAT local iniciou com Proton 9.0 em Xvfb de 800×600.
@@ -356,7 +356,7 @@ Em três entradas de `0044DD00`, GDB observou vtable `005DC6EC`,
 formato 3 (RGB565) e `+78h=0` no destino. As imagens e o log seguem
 privados em `scratch/native-runtime/`. A origem da seleção, o compositor
 efetivo e a cadência em Windows continuam pendentes.
-[Amostragem reproduzível](../../../scripts/regression/README.md#41--v17-formato-da-superfície-da-cena-em-wine).
+[Amostragem reproduzível](../../../RE/scripts/regression/README.md#41--v17-formato-da-superfície-da-cena-em-wine).
 
 V17.2. Em duas demonstrações do original no Proton, o roteiro 46
 registrou 360 entradas por preset. Em cada amostra, 344 entradas
@@ -390,7 +390,7 @@ V17.5. No ramo 10→3 de `00422E30`, o roteiro 59 registrou
 138 faixas consecutivas dentro do buffer RGB565 e 6.022 pixels
 com alteração entre a entrada e a saída das faixas. Falta
 confrontar as cores de entrada com o resultado do compositor
-e do modelo C#. [Recorte em Proton](../../../docs/research/native-quad-raster-contract-2026-11-24.md#recorte-vertical-do-impacto-em-proton).
+e do modelo C#. [Recorte em Proton](../../../RE/docs/research/native-quad-raster-contract-2026-11-24.md#recorte-vertical-do-impacto-em-proton).
 
 V17.6. O roteiro 60 comparou 144 pixels de uma chamada 10→3
 do impacto em intensidade 224 com `NativePackedAlphaPixel`.
@@ -398,21 +398,21 @@ Os resultados RGB565 coincidiram em todos os pontos, com
 71 amostras de cor-chave e 57 pixels cujo conteúdo mudou.
 O comparador .NET aceita o mesmo formato de traço para 11→4.
 Ainda faltam outras intensidades, o caminho base e amostras
-do par 11→4. [Validação dos pixels](../../../docs/research/native-surface-copy-contract-2026-11-24.md#validação-de-pixels-do-par-10-para-3-em-proton).
+do par 11→4. [Validação dos pixels](../../../RE/docs/research/native-surface-copy-contract-2026-11-24.md#validação-de-pixels-do-par-10-para-3-em-proton).
 
 V17.7. O compositor base 10→3 usa o nibble diretamente
 como peso. O helper `NativePackedAlphaPixel.ApplyBaseToRgb565`
 coincidiu com os 144 pixels capturados pelo roteiro 61 em
 intensidade 256. O teste cobre o helper em execução e deixa
 em aberto a rasterização do cliente e o par 11→4.
-[Validação do caminho base](../../../docs/research/native-surface-copy-contract-2026-11-24.md#validação-do-caminho-base-10-para-3-em-proton).
+[Validação do caminho base](../../../RE/docs/research/native-surface-copy-contract-2026-11-24.md#validação-do-caminho-base-10-para-3-em-proton).
 
 V17.8. O roteiro 60 passou a aceitar uma intensidade
 selecionada. A comparação .NET conferiu todos os 288
 pixels amostrados nas intensidades 32 e 128 em Proton,
 incluindo casos fora da chave cujo alpha efetivo ficou
 zero após a quantização.
-[Amostras adicionais](../../../docs/research/native-surface-copy-contract-2026-11-24.md#amostras-de-intensidade-32-e-128).
+[Amostras adicionais](../../../RE/docs/research/native-surface-copy-contract-2026-11-24.md#amostras-de-intensidade-32-e-128).
 
 V17.9. Em Proton, `NativeQuadScanlines` coincidiu com
 os texels selecionados pelo ramo 10→3 em impactos alinhados
@@ -421,7 +421,7 @@ diferentes e usaram a flag de divisor da chamada original.
 O roteiro 62 reproduz a comparação. Ainda faltam outros
 quadriláteros e o par 11→4. A comparação no caminho base
 10→3 conferiu 144 texels em um impacto 1:1, com intensidade 256.
-[Seleção de texels](../../../docs/research/native-quad-raster-contract-2026-11-24.md#seleção-de-texels-do-impacto-em-proton).
+[Seleção de texels](../../../RE/docs/research/native-quad-raster-contract-2026-11-24.md#seleção-de-texels-do-impacto-em-proton).
 
 V17.10. No teste em Xvfb de profundidade 15, o descritor
 da superfície de duelo chegou ao DirectDraw sem formato de
@@ -429,14 +429,14 @@ pixel explícito. O retorno para a mesma interface trouxe RGB565
 e pitch 1600. O roteiro 41 agora registra o ponteiro usado na
 correlação. A execução 11→4 depende de um backend que exponha
 RGB555 para essa superfície.
-[Negociação do formato](../../../docs/research/native-surface-copy-contract-2026-11-24.md#seleção-do-formato-pelo-directdraw-em-proton).
+[Negociação do formato](../../../RE/docs/research/native-surface-copy-contract-2026-11-24.md#seleção-do-formato-pelo-directdraw-em-proton).
 
 V17.11. As coletas do kernel 3→3 compararam 288 texels
 em dois quadriláteros inclinados dentro do canvas. As coordenadas
 coincidiram em C# e no original em Proton. Recorte lateral
 e escrita da cor seguem em aberto para esse kernel. O roteiro
 63 reproduz a comparação.
-[Amostragem inclinada](../../../docs/research/native-quad-raster-contract-2026-11-24.md#quadrilátero-inclinado-em-rgb565-em-proton).
+[Amostragem inclinada](../../../RE/docs/research/native-quad-raster-contract-2026-11-24.md#quadrilátero-inclinado-em-rgb565-em-proton).
 
 V17.12. A sonda 63 passou a comparar a escrita RGB565
 do compositor base 3→3. Duas amostras somaram 288 valores
@@ -447,43 +447,43 @@ precisa dessa comparação.
 V17.13. No compositor 3→3 com intensidade 32 e 224, os 288
 texels e valores RGB565 coincidiram com os modelos C#.
 Houve 264 amostras de cor-chave e 22 alterações no destino.
-[Intensidade reduzida](../../../docs/research/native-quad-raster-contract-2026-11-24.md#intensidade-reduzida-em-rgb565-em-proton).
+[Intensidade reduzida](../../../RE/docs/research/native-quad-raster-contract-2026-11-24.md#intensidade-reduzida-em-rgb565-em-proton).
 
 V17.14. Em um duelo individual no Proton, um ataque direto
 adversário produziu um impacto 10→3 que atravessou a borda
 inferior. Os 288 texels amostrados em duas chamadas nas
 linhas 593 a 599 coincidiram com o modelo C#. Recorte lateral e superior
 seguem em aberto.
-[Recorte vertical](../../../docs/research/native-quad-raster-contract-2026-11-24.md#recorte-vertical-do-impacto-em-proton).
+[Recorte vertical](../../../RE/docs/research/native-quad-raster-contract-2026-11-24.md#recorte-vertical-do-impacto-em-proton).
 
 V17.15. A configuração `-win` com Xvfb de 8 bits levou o
 original a alocar a superfície da cena em RGB555. O GDB
 confirmou o par 11→4. Na intensidade 224, os 144 valores
 em execução coincidiram com o modelo C#. O caminho base
 11→4 permanece em aberto.
-[Configuração e resultado](../../../docs/research/native-surface-copy-contract-2026-11-24.md#rgb555-com-display-indexado-em-proton).
+[Configuração e resultado](../../../RE/docs/research/native-surface-copy-contract-2026-11-24.md#rgb555-com-display-indexado-em-proton).
 
 ## V18 — Áudio e vozes
 
 <a id="v18"></a>
 
 Integração gráfica inicial: DuelAudioPlayer abre Voice.dat adjacente ou --voice-dat, recursos originais por nome, cues de apresentação, música menu/duel1. --no-audio/--no-music. Associações provisórias, tabela de descritores ausente; vozes, música dinâmica e validação desktop pendentes.
-  Reproduzir vozes/áudio a partir dos arquivos locais do usuário (a opção `--mute-joey` só configura a política; ainda não existe player), preservando a apresentação clássica. NativeJoeyReaction porta índice de descritor e parâmetro de duração (decompilação), sem player; tabela de nomes e x87 no roteiro 27. V18.1: NativeAudioRouting distingue Internal/Stream, volume e transição; NativeWaveInfo valida RIFF. --inspect-voice-dat e --review-voice= permitem inspeção e reprodução isolada por nome real, sem mapear IDs ou bloquear duelo. Roteiro 28 retornou 129 rejeições RIFF, reproduzidas no Voice.dat local. A inspeção e o player isolado reconhecem a variante PCM observada por tamanho e estrutura, com 106/131 entradas aceitas. Raylib decodificou joey_01.wav usando ALSA nulo. Restam 24 WAVs com quadro estéreo incompleto e uma entrada acima do limite do Archive. Escuta real pendente. V18.2: NativeDuelAudioCues porta requests de ativação, invocação especial, break/explosion, início, aviso de turno e Vija; seleção de Stream por diferença de LP em 0044C320. Sem player automático nem nomes presumidos. [Contrato](../../../docs/research/native-joey-reaction-audio-2026-11-24.md).
+  Reproduzir vozes/áudio a partir dos arquivos locais do usuário (a opção `--mute-joey` só configura a política; ainda não existe player), preservando a apresentação clássica. NativeJoeyReaction porta índice de descritor e parâmetro de duração (decompilação), sem player; tabela de nomes e x87 no roteiro 27. V18.1: NativeAudioRouting distingue Internal/Stream, volume e transição; NativeWaveInfo valida RIFF. --inspect-voice-dat e --review-voice= permitem inspeção e reprodução isolada por nome real, sem mapear IDs ou bloquear duelo. Roteiro 28 retornou 129 rejeições RIFF, reproduzidas no Voice.dat local. A inspeção e o player isolado reconhecem a variante PCM observada por tamanho e estrutura, com 106/131 entradas aceitas. Raylib decodificou joey_01.wav usando ALSA nulo. Restam 24 WAVs com quadro estéreo incompleto e uma entrada acima do limite do Archive. Escuta real pendente. V18.2: NativeDuelAudioCues porta requests de ativação, invocação especial, break/explosion, início, aviso de turno e Vija; seleção de Stream por diferença de LP em 0044C320. Sem player automático nem nomes presumidos. [Contrato](../../../RE/docs/research/native-joey-reaction-audio-2026-11-24.md).
 
-V18.3 (27/11/2026). A coleta 27 já continha as duas tabelas de descritores. A verificação no v8 e no PE confirmou 110 entradas Internal e 14 Stream até as sentinelas. Todos os nomes existem no Voice.dat local. A inspeção atual aceita 106 efeitos e falas, mas rejeita todas as 20 entradas da pasta Stream, 19 pela inconsistência PCM e uma pelo limite de tamanho. A música configurada no cliente está entre as rejeitadas. [Mapeamento e limites da inspeção](../../../docs/research/native-joey-reaction-audio-2026-11-24.md#v183--descritores-e-estado-do-voicedat).
+V18.3 (27/11/2026). A coleta 27 já continha as duas tabelas de descritores. A verificação no v8 e no PE confirmou 110 entradas Internal e 14 Stream até as sentinelas. Todos os nomes existem no Voice.dat local. A inspeção atual aceita 106 efeitos e falas, mas rejeita todas as 20 entradas da pasta Stream, 19 pela inconsistência PCM e uma pelo limite de tamanho. A música configurada no cliente está entre as rejeitadas. [Mapeamento e limites da inspeção](../../../RE/docs/research/native-joey-reaction-audio-2026-11-24.md#v183--descritores-e-estado-do-voicedat).
 
-V18.4 (27/11/2026). As 24 entradas que falhavam por alinhamento têm PCM estéreo de 16 bits com dois bytes restantes depois do último quadro completo. O adaptador de decodificação remove essa amostra isolada apenas na variante do contêiner do Voice.dat e preserva o tamanho declarado na inspeção, que validou 131/131 entradas. A música passa a decodificar em blocos, com buffer de origem retido pela vida do stream. O smoke Linux com ALSA nulo avançou a reprodução de menu e duelo, inclusive após GC compactante e troca de faixa, e tocou `card_move.wav`. Ainda falta escuta no Windows e comparação de seleção, transição e volume com o original. [Contrato e validação](../../../docs/research/native-joey-reaction-audio-2026-11-24.md#v184--quadros-pcm-e-streaming-no-cliente).
+V18.4 (27/11/2026). As 24 entradas que falhavam por alinhamento têm PCM estéreo de 16 bits com dois bytes restantes depois do último quadro completo. O adaptador de decodificação remove essa amostra isolada apenas na variante do contêiner do Voice.dat e preserva o tamanho declarado na inspeção, que validou 131/131 entradas. A música passa a decodificar em blocos, com buffer de origem retido pela vida do stream. O smoke Linux com ALSA nulo avançou a reprodução de menu e duelo, inclusive após GC compactante e troca de faixa, e tocou `card_move.wav`. Ainda falta escuta no Windows e comparação de seleção, transição e volume com o original. [Contrato e validação](../../../RE/docs/research/native-joey-reaction-audio-2026-11-24.md#v184--quadros-pcm-e-streaming-no-cliente).
 
-V18.5 (28/11). Captura Windows privada de 90 s (2700 frames, 1249 eventos, zero perdas/erros): CE/CF de Set e Summon pedem Internal 0F antes do primeiro Update da viagem; 91 de revelação no campo pede 10; 72 pede 0D no primeiro Update do brilho. A viagem chega a 256 em oito updates e confirma o descritor no nono. Set começa no offset 9 (três amostras) e Summon no 11 (duas amostras de mão); 22/33 updates respectivamente. O cliente passa a tocar card_move na primeira amostra e conserva a pose terminal até a fronteira observada; não generalizar o atraso para outros opcodes. Ativação previamente baixada tem espera variável (inclui fala), não fixada neste recorte. CI e comparação local pendentes; badge inalterada. [Evidência](../../research/native-basic-placement-cadence-2026-11-28.md).
+V18.5 (28/11). Captura Windows privada de 90 s (2700 frames, 1249 eventos, zero perdas/erros): CE/CF de Set e Summon pedem Internal 0F antes do primeiro Update da viagem; 91 de revelação no campo pede 10; 72 pede 0D no primeiro Update do brilho. A viagem chega a 256 em oito updates e confirma o descritor no nono. Set começa no offset 9 (três amostras) e Summon no 11 (duas amostras de mão); 22/33 updates respectivamente. O cliente passa a tocar card_move na primeira amostra e conserva a pose terminal até a fronteira observada; não generalizar o atraso para outros opcodes. Ativação previamente baixada tem espera variável (inclui fala), não fixada neste recorte. CI e comparação local pendentes; badge inalterada. [Evidência](../../../RE/docs/research/native-basic-placement-cadence-2026-11-28.md).
 
-V18.6 (28/11). Segunda captura Windows: Change of Heart da mão, transferência e tributo. CF usa 8 amostras + commit, raw 7/0F, voz 57 antes de 72/0D; 83 gira 180° em 8 updates, 8F move magia ao GY; CE->6F repete offset 11 após tributo. Assembly 0048708E confirma ikenie no contador pós-update 0x88. Cliente compartilha o renderer de placement na viagem CF, toca card_move no primeiro Update, conserva commit e cue de glow sem atravessar estágios; som do tributo cruza 0x88. Voz/gate local, ordem reação CPU, revelação baixada, transferência e GY seguem pendentes; nenhum atraso fixo inventado. [Evidência](../../research/native-basic-placement-cadence-2026-11-28.md). CI e validação local pendentes.
+V18.6 (28/11). Segunda captura Windows: Change of Heart da mão, transferência e tributo. CF usa 8 amostras + commit, raw 7/0F, voz 57 antes de 72/0D; 83 gira 180° em 8 updates, 8F move magia ao GY; CE->6F repete offset 11 após tributo. Assembly 0048708E confirma ikenie no contador pós-update 0x88. Cliente compartilha o renderer de placement na viagem CF, toca card_move no primeiro Update, conserva commit e cue de glow sem atravessar estágios; som do tributo cruza 0x88. Voz/gate local, ordem reação CPU, revelação baixada, transferência e GY seguem pendentes; nenhum atraso fixo inventado. [Evidência](../../../RE/docs/research/native-basic-placement-cadence-2026-11-28.md). CI e validação local pendentes.
 
-V18.7 (28/11). 91 revelação no campo: snapshot face-down pré-mutação, 8 amostras + commit, cue card_open na primeira amostra; não virar cartas já abertas. Seletor 004030F0 e produtor CF 00405CB0 identificam reaction04/57 após viagem (CPU reaction07 antes da viagem permanece). Manifesto reaction04 tem header 12; compositor e nome do descritor aguardam confirmação. Sem mudança de Core/fila, badge ou duração de voz. [Evidência](../../research/native-basic-placement-cadence-2026-11-28.md). CI/cliente pendentes.
+V18.7 (28/11). 91 revelação no campo: snapshot face-down pré-mutação, 8 amostras + commit, cue card_open na primeira amostra; não virar cartas já abertas. Seletor 004030F0 e produtor CF 00405CB0 identificam reaction04/57 após viagem (CPU reaction07 antes da viagem permanece). Manifesto reaction04 tem header 12; compositor e nome do descritor aguardam confirmação. Sem mudança de Core/fila, badge ou duração de voz. [Evidência](../../../RE/docs/research/native-basic-placement-cadence-2026-11-28.md). CI/cliente pendentes.
 
 A coleta 76 fechou o nome do áudio, o seletor do header 12 e o
 predicado de término de reaction04. Os quadros de composição e a
 validação Windows do coletor continuam pendentes.
-[Evidência V18.7](../../research/native-basic-placement-cadence-2026-11-28.md#v187--descritor-e-término-de-reaction04).
+[Evidência V18.7](../../../RE/docs/research/native-basic-placement-cadence-2026-11-28.md#v187--descritor-e-término-de-reaction04).
 
 A ativação local de magias genéricas agora apresenta o indicador
 `Spell activated` após a viagem ou revelação e antes do brilho. O
@@ -502,15 +502,15 @@ Depois da fatia carta/ATK/DEF, sem congelar o progresso funcional da alpha.
 
 <a id="v20"></a>
 
-Bundle 16 recebido; NativeCoinTimeline porta relógio 96/128, bits/defasagem, centros e escala. NativeCoinPassLayout recupera keys 0/1/2, recortes de giro/sombra, âncoras, halo e fade global, sinaliza ramo scratch/reflexo; SQLite v3 confirma coin.txt (14/4 divisores) e dimensões dos seis assets. NativeCoinResources e --review-coin=COUNT,BITS,X,Y,HIGHLIGHT renderizam passes 0/1/2 isoladamente com captura F12; NativeCoinExtraLayout confirma brilho key5 (cinco fases) e plano de scratch 3/4; review desenha brilho, exporta plano de reflexo sem inventar máscara. Remap, +94/+A0 e composição nativa pendentes. Ponte A03 exercitada pelo console lab (coin), sem produtor de carta ou RNG; não contar como gameplay real. [Draws](../../../docs/research/native-bank-effect-draws-2026-11-24.md).
-  Rotas brutas E0/E1 (índices 8E/8F) confirmadas por coleta 29; corrigido NativeEffectCommandRouting e testes. Produtores/RNG ainda não mapeados. [Auditoria](../../../docs/research/native-visual-dispatch-opcode-audit-2026-11-25.md); [contrato](../../../docs/research/native-coin-dice-break-contract-2026-11-23.md).
+Bundle 16 recebido; NativeCoinTimeline porta relógio 96/128, bits/defasagem, centros e escala. NativeCoinPassLayout recupera keys 0/1/2, recortes de giro/sombra, âncoras, halo e fade global, sinaliza ramo scratch/reflexo; SQLite v3 confirma coin.txt (14/4 divisores) e dimensões dos seis assets. NativeCoinResources e --review-coin=COUNT,BITS,X,Y,HIGHLIGHT renderizam passes 0/1/2 isoladamente com captura F12; NativeCoinExtraLayout confirma brilho key5 (cinco fases) e plano de scratch 3/4; review desenha brilho, exporta plano de reflexo sem inventar máscara. Remap, +94/+A0 e composição nativa pendentes. Ponte A03 exercitada pelo console lab (coin), sem produtor de carta ou RNG; não contar como gameplay real. [Draws](../../../RE/docs/research/native-bank-effect-draws-2026-11-24.md).
+  Rotas brutas E0/E1 (índices 8E/8F) confirmadas por coleta 29; corrigido NativeEffectCommandRouting e testes. Produtores/RNG ainda não mapeados. [Auditoria](../../../RE/docs/research/native-visual-dispatch-opcode-audit-2026-11-25.md); [contrato](../../../RE/docs/research/native-coin-dice-break-contract-2026-11-23.md).
 
 ## V21 — Banco dice (00456B90)
 
 <a id="v21"></a>
 
-Bundle 16 recebido; NativeDiceTimeline porta 128 updates, mutação no Draw, bancos, recortes, sombra e fade; --review-dice exige DAT. Remap/blend pendentes; ponte A03 pelo console lab (dice) com Draw cacheado por contador, sem produtor de carta; não contar como gameplay real. [Draws](../../../docs/research/native-bank-effect-draws-2026-11-24.md).
-  Rotas brutas E2/E3/E4 (índices 90/91/92) confirmadas pela coleta 29. [Auditoria](../../../docs/research/native-visual-dispatch-opcode-audit-2026-11-25.md).
+Bundle 16 recebido; NativeDiceTimeline porta 128 updates, mutação no Draw, bancos, recortes, sombra e fade; --review-dice exige DAT. Remap/blend pendentes; ponte A03 pelo console lab (dice) com Draw cacheado por contador, sem produtor de carta; não contar como gameplay real. [Draws](../../../RE/docs/research/native-bank-effect-draws-2026-11-24.md).
+  Rotas brutas E2/E3/E4 (índices 90/91/92) confirmadas pela coleta 29. [Auditoria](../../../RE/docs/research/native-visual-dispatch-opcode-audit-2026-11-25.md).
 
 V21.1. O SQLite v14 associa o callback primário `0058CA70`
 a Graceful Dice (1203) e Skull Dice (1204). No assembly, o callback
@@ -528,7 +528,7 @@ O handler comum `0040A6A0` lê o segundo argumento como índice
 do banco e repassa a região ao construtor. O construtor inicia o
 contador em `-256`. O Update soma 8 por chamada e libera o gate
 a 768, o que prevê 128 Updates.
-[Coleta em duelo](../../../scripts/pending/README.md#v21--comando-e-cadência-do-dado-em-duelo-69).
+[Coleta em duelo](../../../RE/scripts/pending/README.md#v21--comando-e-cadência-do-dado-em-duelo-69).
 
 V21.2 (28/11). Graceful Dice passa pelo produtor legal do jogador
 e da CPU. O Core sorteia uma vez e envia a face ao renderer após
@@ -537,7 +537,7 @@ Axe Raider com o DAT real. O cenário C# confirmou mão, Set
 anterior e expiração do bônus. Build, 51.773 checks e testes dos
 geradores passam. A cobertura de 00456B90 é Partial. Comparação
 de E2 no original e produtores E3/E4 ficam pendentes.
-[Contrato e validação](../../research/native-coin-dice-break-contract-2026-11-23.md#v212--produtor-jogável-de-graceful-dice).
+[Contrato e validação](../../../RE/docs/research/native-coin-dice-break-contract-2026-11-23.md#v212--produtor-jogável-de-graceful-dice).
 
 ## V22 — Remoção break (00450FD0)
 
@@ -545,7 +545,7 @@ de E2 no original e produtores E3/E4 ficam pendentes.
 
 As coletas 16 e 29 sustentam o modelo de cinco partículas e a dispersão da carta. A rota bruta `79 → 4F → 00404B40` identifica Break. Explosion usa `7C → 52 → 00405190`. A reconciliação de #160, #168 e #186 reúne o divisor inteiro, a orientação antes da partição 4×2, a revisão de campo com miniatura ou verso do DAT e o snapshot de batalha com slot FF. A consulta de liberação de Break deixa de bloquear após quatro updates, enquanto o objeto permanece ativo por 16.
 
-`--review-break` é uma revisão isolada. O compositor nativo +AC/+C, a leitura da ocorrência antes da mutação, a integração via A03 e a comparação gráfica permanecem abertas. `00450FD0` é Partial no recorte vivo V22.3: causa de remoção orienta Break de monstros/S/T por efeito, Explosion preservada para batalha. Materiais de fusão, ritual e tributo têm causas separadas; review e composição pareada permanecem pendentes. [Contrato e revisão](../../../docs/research/native-break-field-review-2026-11-25.md)
+`--review-break` é uma revisão isolada. O compositor nativo +AC/+C, a leitura da ocorrência antes da mutação, a integração via A03 e a comparação gráfica permanecem abertas. `00450FD0` é Partial no recorte vivo V22.3: causa de remoção orienta Break de monstros/S/T por efeito, Explosion preservada para batalha. Materiais de fusão, ritual e tributo têm causas separadas; review e composição pareada permanecem pendentes. [Contrato e revisão](../../../RE/docs/research/native-break-field-review-2026-11-25.md)
 
 O App adia a contagem visível do cemitério enquanto a etapa de tributo
 está na sequência de apresentação. Enquanto aguarda, o snapshot retém
@@ -557,7 +557,7 @@ continua pendente.
 
 <a id="v23"></a>
 
-NativeChainTimeline porta estados e seletores de 0041F810/830/870; comandos brutos 0A/0B (índices 08/09; produtor 005BA230) e espera 128 não equivalem a bloqueio contínuo. Roteiro 17 e manifests v3 confirmam lista de sprites, recortes e geometria dos dígitos. Revisão isolada `--review-chain=` usa DAT, contagem manual e compositor diagnóstico. Integração à fila e comparação de pixels pendentes. [Contrato](../../../docs/research/native-chain-affect-contract-2026-11-24.md).
+NativeChainTimeline porta estados e seletores de 0041F810/830/870; comandos brutos 0A/0B (índices 08/09; produtor 005BA230) e espera 128 não equivalem a bloqueio contínuo. Roteiro 17 e manifests v3 confirmam lista de sprites, recortes e geometria dos dígitos. Revisão isolada `--review-chain=` usa DAT, contagem manual e compositor diagnóstico. Integração à fila e comparação de pixels pendentes. [Contrato](../../../RE/docs/research/native-chain-affect-contract-2026-11-24.md).
 
 V23.1 (27/11/2026). A revisão em Xvfb com o DAT local produziu cinco
 pares F12, um por acionamento. Um F7 adicional em contador 128 manteve
@@ -567,7 +567,7 @@ o indicador e restaurou o canvas inicial pixel a pixel. O teste cobre
 a revisão manual do cliente. A fila do duelo e a comparação com
 quadros do executável original continuam pendentes.
 
-V23.2: assembly do produtor 005BA230 confirma emissão de todos os elos com número 1-based, e liberação do topo antes de cada resolução. Integrar somente quando fatos reais de formação e resolução estiverem disponíveis. [Produtor](../../research/native-chain-affect-contract-2026-11-24.md#v232--início-e-liberação-por-elo-2711).
+V23.2: assembly do produtor 005BA230 confirma emissão de todos os elos com número 1-based, e liberação do topo antes de cada resolução. Integrar somente quando fatos reais de formação e resolução estiverem disponíveis. [Produtor](../../../RE/docs/research/native-chain-affect-contract-2026-11-24.md#v232--início-e-liberação-por-elo-2711).
 
 V23.3 (29/11/2026): integração ao duelo, sobre a corrente real (C06).
 - O Core emite dois comandos só de apresentação:
@@ -591,7 +591,7 @@ V23.3 (29/11/2026): integração ao duelo, sobre a corrente real (C06).
   - o 2 solta e resolve primeiro, depois o 1.
 - Status do `0041F870` no inventário: `Partial`.
 
-V23.4 (29/11/2026): a sonda 82 (`scripts/regression/82-wine-chain-link-frames.gdb`)
+V23.4 (29/11/2026): a sonda 82 (`RE/scripts/regression/82-wine-chain-link-frames.gdb`)
 registrou sob Proton uma corrente real da demo CPU×CPU, com um efeito de
 monstro como elo 1 e Skull Dice como elo 2.
 - Os indicadores não nascem juntos: o elo 2 surge quando o elo 1 está no
@@ -609,7 +609,7 @@ monstro como elo 1 e Skull Dice como elo 2.
 
 <a id="v24"></a>
 
-NativeAffectTimeline porta fase, reset por identidade visual e ramo recuperável de vínculos. Foco por hit-test e comandos brutos 1F/21 (índices 19/1B). O roteiro 17 e o DAT confirmam scratch 50×50, recortes verticais com wrap e recomposição por troca de seletor. O PR #139 porta o plano de composição e testa a ordem dos passes. Faltam ramos de vínculos, compositor e validação em tela. V24.2 corrige reset por Draw (0040E288); viagem específica de equipamento separada em V32. V24.3 confirma Jar key2 nos dois sentidos, TER key4 no próprio foco, distinção de resource consultado nos links e os ramos campo/poder. Roteiro 58 para três jump tables e callback Spellbinding Circle. [Evidência](../../research/native-affect-scratch-2026-11-24.md).
+NativeAffectTimeline porta fase, reset por identidade visual e ramo recuperável de vínculos. Foco por hit-test e comandos brutos 1F/21 (índices 19/1B). O roteiro 17 e o DAT confirmam scratch 50×50, recortes verticais com wrap e recomposição por troca de seletor. O PR #139 porta o plano de composição e testa a ordem dos passes. Faltam ramos de vínculos, compositor e validação em tela. V24.2 corrige reset por Draw (0040E288); viagem específica de equipamento separada em V32. V24.3 confirma Jar key2 nos dois sentidos, TER key4 no próprio foco, distinção de resource consultado nos links e os ramos campo/poder. Roteiro 58 para três jump tables e callback Spellbinding Circle. [Evidência](../../../RE/docs/research/native-affect-scratch-2026-11-24.md).
 
 V24.4: Affect integrado ao duelo: projeção de vínculos reais pelo Core, equipamentos, campo, aura e restrições já modelados. Foco por ocorrência; somente extremos revelados, sem novo gate. Scratch com atlas de 32 fases e máscara azul aproximada do DAT. Instant mantém ícone estático. Roteiro 58 e relações contínuas não modeladas permanecem pendentes; sem pixel-perfect. Draw Partial.
 
@@ -618,9 +618,9 @@ V24.4: Affect integrado ao duelo: projeção de vínculos reais pelo Core, equip
 <a id="v25"></a>
 
 Bundle 18 recebido: NativeAlternativeActivationTimeline.Sample porta carta grande, escala/fade e glow herdado; revisão --review-alternative=ID,CATEGORY com DAT. Integração A03 e comparação pendentes.
-  NativeAlternativeActivationTimeline: -128, passo 16, 33 Updates, som em entrada zero, centro 525/300, camada 0x110; rotas brutas 72/73/1E (índices 48/49/18; coleta 29). Produtores e [auditoria](../../../docs/research/native-visual-dispatch-opcode-audit-2026-11-25.md). [Contrato](../../../docs/research/native-alternative-activation-exclusion-2026-11-24.md).
+  NativeAlternativeActivationTimeline: -128, passo 16, 33 Updates, som em entrada zero, centro 525/300, camada 0x110; rotas brutas 72/73/1E (índices 48/49/18; coleta 29). Produtores e [auditoria](../../../RE/docs/research/native-visual-dispatch-opcode-audit-2026-11-25.md). [Contrato](../../../RE/docs/research/native-alternative-activation-exclusion-2026-11-24.md).
 
-V25.1: wrappers 72/73 e três chamadores de 73 confirmados por assembly no v7; Graverobber (duas rotas) e Crush Card. Não aplicar a ativações comuns. [Produtores](../../research/native-alternative-activation-exclusion-2026-11-24.md#v251--produtores-identificados-de-7273-2711).
+V25.1: wrappers 72/73 e três chamadores de 73 confirmados por assembly no v7; Graverobber (duas rotas) e Crush Card. Não aplicar a ativações comuns. [Produtores](../../../RE/docs/research/native-alternative-activation-exclusion-2026-11-24.md#v251--produtores-identificados-de-7273-2711).
 
 V25.2. O replay local contém uma ativação `0x73` de
 Lightforce Sword. Em Proton com `-speedy`, o roteiro 66
@@ -631,7 +631,7 @@ terminal 400. Houve 32 chamadas de Draw, com contadores de
 e a desativação encerrou a sequência. A captura cobre
 esse replay. Faltam os gatilhos em duelo ao vivo e as rotas
 `0x72` e `0x1E`.
-[Roteiro 66](../../../scripts/regression/README.md#66--v25-cadência-da-ativação-alternativa-em-replay).
+[Roteiro 66](../../../RE/scripts/regression/README.md#66--v25-cadência-da-ativação-alternativa-em-replay).
 
 ## V26 — Exclusão (0043DBE0)
 
@@ -668,7 +668,7 @@ Uma demonstração separada registrou 73 transferências em
 `0043D440` permaneceu sem chamadas. O vínculo de uma
 movimentação real com destino `0x0F` ao despacho ainda
 precisa de captura positiva.
-[Roteiro 65](../../../scripts/regression/README.md#65--v26-associação-das-zonas-de-exclusão).
+[Roteiro 65](../../../RE/scripts/regression/README.md#65--v26-associação-das-zonas-de-exclusão).
 
 V26.5: BanishCommand aplicado emite observação da movimentação, liga efeito não bloqueante à zona 0F. Tabela 005DB5F0 do v7 confirma (762,308)/(292,292). Deck/mão mascarados, cemitério público; 24 Draws e terminal retido por uma amostra. Rota inferida pela associação do produtor 0043D440/0041E829, ainda sem captura positiva. Não estender a destruição de batalha ou materiais de fusão. Blend aproximado e som pendente. Draw Partial.
 
@@ -689,7 +689,7 @@ passou pelos testes offline e aguarda execução no Windows.
 
 <a id="v27"></a>
 
-Modelo Draw +4 módulo 256, modo 5/7, âncora 788/588, intensidade por C; revisão isolada com DAT. Compositor e integração em modo nativo ainda pendentes; roteiro 19. [Contrato](../../../docs/research/native-layerfont-help-2026-11-24.md).
+Modelo Draw +4 módulo 256, modo 5/7, âncora 788/588, intensidade por C; revisão isolada com DAT. Compositor e integração em modo nativo ainda pendentes; roteiro 19. [Contrato](../../../RE/docs/research/native-layerfont-help-2026-11-24.md).
 
 ## V28 — Layerfont B (00456360)
 
@@ -701,9 +701,9 @@ Modelo Draw de entrada/saída condicionado a 005BDAD0/0044BA10, modo 3; revisão
 
 <a id="v29"></a>
 
-Roteiro 19 recebido no SQLite v2: NativeHelpTimeline porta request por update, gates, identidade 0x3FFF, escala vertical em 4 updates, clamps e âncora contextual. NativeHelpMailbox e NativeHelpProducers portam last-write-wins e precedência de requests de posição, batalha, hover, invocação normal e custo (decompilação dos produtores; não duplicam regras). Faltam textos/remap dos IDs, manifest help.txt, resolução/medidas DAT, compositor +4C e integração de apresentação. Não repetir coleta 19; não contar modelo isolado como Draw. [Contrato](../../../docs/research/native-layerfont-help-2026-11-24.md).
+Roteiro 19 recebido no SQLite v2: NativeHelpTimeline porta request por update, gates, identidade 0x3FFF, escala vertical em 4 updates, clamps e âncora contextual. NativeHelpMailbox e NativeHelpProducers portam last-write-wins e precedência de requests de posição, batalha, hover, invocação normal e custo (decompilação dos produtores; não duplicam regras). Faltam textos/remap dos IDs, manifest help.txt, resolução/medidas DAT, compositor +4C e integração de apresentação. Não repetir coleta 19; não contar modelo isolado como Draw. [Contrato](../../../RE/docs/research/native-layerfont-help-2026-11-24.md).
 
-V29.2 (27/11/2026). A inspeção do DAT passou a listar as 24 chaves da ajuda contextual por ordem do manifesto, com as dimensões e os idiomas disponíveis por chave. O resolvedor padrão passa o índice adiante sem alteração. Os cinco bancos ocidentais estão completos e oito variantes japonesas estão ausentes. Faltam compositor, entrega do contexto e validação no original. [Banco e resolvedor](../../../docs/research/native-layerfont-help-2026-11-24.md#v292--banco-de-ajuda-e-resolvedor-padrão).
+V29.2 (27/11/2026). A inspeção do DAT passou a listar as 24 chaves da ajuda contextual por ordem do manifesto, com as dimensões e os idiomas disponíveis por chave. O resolvedor padrão passa o índice adiante sem alteração. Os cinco bancos ocidentais estão completos e oito variantes japonesas estão ausentes. Faltam compositor, entrega do contexto e validação no original. [Banco e resolvedor](../../../RE/docs/research/native-layerfont-help-2026-11-24.md#v292--banco-de-ajuda-e-resolvedor-padrão).
 
 V29.3. Em Proton 9.0 Beta, clicar em Flame Cerebrus na mão
 com o campo próprio vazio exibiu o aviso de tributo. Apenas
@@ -718,9 +718,9 @@ era renovada. Ao mover o cursor para fora da mão, o objeto fechou
 com solicitação `-1`. Foram 139 e 196 Draws ao todo, com durações
 de permanência diferentes em cada piloto. A evidência cobre a chave
 0 e sua transição, com as demais chaves e a composição pendentes.
-[Reprodução](../../../scripts/regression/README.md#70--v29-aviso-de-tributo-na-ajuda-contextual).
+[Reprodução](../../../RE/scripts/regression/README.md#70--v29-aviso-de-tributo-na-ajuda-contextual).
 
-V29.4: primeira integração em revisão no cliente para rejeição de alvo nos seletores de magia/equipamento já existentes, com key 9, asset 179×38 e timeline nativa. Gating adaptado e compositor aproximado. Build/CI e teste interativo pendentes; cobertura não promovida antes da validação. [Evidência](../../research/native-layerfont-help-2026-11-24.md#v293--primeira-integração-de-ajuda-no-duelo-2711).
+V29.4: primeira integração em revisão no cliente para rejeição de alvo nos seletores de magia/equipamento já existentes, com key 9, asset 179×38 e timeline nativa. Gating adaptado e compositor aproximado. Build/CI e teste interativo pendentes; cobertura não promovida antes da validação. [Evidência](../../../RE/docs/research/native-layerfont-help-2026-11-24.md#v293--primeira-integração-de-ajuda-no-duelo-2711).
 
 V29.5 (28/11/2026). O PR #263 incorpora a captura de tributo da main e liga a chave 0 a uma tentativa de invocação normal sem tributos suficientes, pela consulta de legalidade do Core. Hover sem clique não solicita a ajuda; sair da carta, mudar a ocorrência ou perder a elegibilidade encerra o pedido. O DAT v14 confirma help01_e.yga, 179×38; o descritor de mão usa região 11 e índice do slot. A geometria usa a mão projetada e a altura do banco grande. Sem gate, mutação de regras ou fila adicional. CI e revisão interativa do novo recorte ainda pendentes; cobertura não promovida.
 
@@ -733,7 +733,7 @@ aguardando um alvo. Chave e geometria foram conferidas com o
 assembly/DAT. A captura dessa chave no original fica no roteiro
 75. Build, 51.773 checks com DAT e testes da badge passaram.
 Draw 0045E4A0 passa a Partial.
-[Comparação](../../research/native-layerfont-help-2026-11-24.md#v296--validação-do-cliente-e-comparação).
+[Comparação](../../../RE/docs/research/native-layerfont-help-2026-11-24.md#v296--validação-do-cliente-e-comparação).
 
 V29.6 (30/11/2026): todas as mensagens. `NativeHelpResources.ResolveAll` resolve as 24 chaves,
 exigindo que a linha N do manifesto seja `helpNN+1_?.yga`. `NativeHelpKey` nomeia cada chave pelo
@@ -750,13 +750,13 @@ de 10, 13, 14, 15, 16 e 21; ordem nativa entre motivos (inferida); captura nativ
 
 <a id="v30"></a>
 
-NativeVijaContract porta inicialização e predicado virtual +4 para ambos os modos; NativeVijaResources preserva manifesto e parâmetros de atlas. Roteiro 20 recebido: NativeVijaTimeline porta ordem dos passes, centros, fade, scratch e deformação por linha, 97/177 Draws. Máscara +98/remap e renderer ainda pendentes; não bloquear A03. [Contrato](../../../docs/research/native-vija-selection-origins-2026-11-24.md). Roteiro 20 recebido: centros estáticos V11 em NativeSelectionOrigin; descritor D requer ajuste X vivo, sem assumir zero. Ver [handoff](../../../docs/research/pending-bundles-handoff-2026-11-24.md).
+NativeVijaContract porta inicialização e predicado virtual +4 para ambos os modos; NativeVijaResources preserva manifesto e parâmetros de atlas. Roteiro 20 recebido: NativeVijaTimeline porta ordem dos passes, centros, fade, scratch e deformação por linha, 97/177 Draws. Máscara +98/remap e renderer ainda pendentes; não bloquear A03. [Contrato](../../../RE/docs/research/native-vija-selection-origins-2026-11-24.md). Roteiro 20 recebido: centros estáticos V11 em NativeSelectionOrigin; descritor D requer ajuste X vivo, sem assumir zero. Ver [handoff](../../../RE/docs/research/pending-bundles-handoff-2026-11-24.md).
 
 ## V31 — Bust-up de reações do Joey
 
 <a id="v31"></a>
 
-Modelo de roteamento de dano 00403900, distinção som-only/bust-up 00402E00, duração raw 00416B80. O roteiro 27 recuperou a tabela de severidade→manifesto e as vtables das cenas. NativeJoeyCinematicRouting porta 00403310 (ATK original, lado, códigos de evento e duas falas), 004152D0 e 00415C90 (start/result e variantes RNG). A integração com o cliente continua pendente. [Contrato](../../../docs/research/native-joey-reaction-audio-2026-11-24.md).
+Modelo de roteamento de dano 00403900, distinção som-only/bust-up 00402E00, duração raw 00416B80. O roteiro 27 recuperou a tabela de severidade→manifesto e as vtables das cenas. NativeJoeyCinematicRouting porta 00403310 (ATK original, lado, códigos de evento e duas falas), 004152D0 e 00415C90 (start/result e variantes RNG). A integração com o cliente continua pendente. [Contrato](../../../RE/docs/research/native-joey-reaction-audio-2026-11-24.md).
 
 V31, 27/11/2026. A coleta 35 confirmou os pares Update/Draw das
 quatro famílias no assembly e recuperou o gate `00416BB0`. Esse
@@ -774,13 +774,13 @@ origem para os dez bancos de reação. O build, a inspeção do DAT local
 e a validação dos vértices e dimensões passaram. O assembly também
 mostrou que os pedidos de som e o encerramento por contador/predicado
 de áudio acontecem no Draw. Faltam os passes adicionais e uma
-comparação pareada. [Geometria e término](../../../docs/research/native-joey-reaction-audio-2026-11-24.md#v311--quadrilátero-base-e-término-da-reação-2711).
+comparação pareada. [Geometria e término](../../../RE/docs/research/native-joey-reaction-audio-2026-11-24.md#v311--quadrilátero-base-e-término-da-reação-2711).
 
 O modo `reaction` do roteiro 34 registra o ciclo de vida e a chamada
 do quadrilátero base no executável, com contadores e IDs de som
 antes/depois do Draw. O formato só é lido para a vtable reconhecida.
 A execução do roteiro no original segue pendente.
-[Coleta Windows](../../../scripts/pending/README.md#v01v31--reação-no-roteiro-34).
+[Coleta Windows](../../../RE/scripts/pending/README.md#v01v31--reação-no-roteiro-34).
 
 V31.2. Em Proton, a demonstração do original confirmou em execução
 os oito vértices de origem e destino de `reaction07.txt`, com
@@ -788,7 +788,7 @@ superfícies RGB565. Foram observadas 63 chamadas ao Draw base, do
 contador 8 ao 504, quando o objeto foi desativado. O SHA-256 da
 cópia e do original foi conferido após a execução. Faltam os passes
 adicionais, o caminho de duas falas e a comparação pareada com o cliente.
-[Evidência e reprodução](../../../docs/research/native-joey-reaction-audio-2026-11-24.md#v312--quadrilátero-base-observado-em-proton-2711).
+[Evidência e reprodução](../../../RE/docs/research/native-joey-reaction-audio-2026-11-24.md#v312--quadrilátero-base-observado-em-proton-2711).
 
 V31.3. Na demonstração em Proton, o roteiro 44 registrou as camadas
 da boca e dos olhos de `reaction07.txt`. As quatro variantes e a
@@ -797,7 +797,7 @@ no DAT e as omissões conferidas com o seletor do assembly. O término
 ocorreu no contador 520 nesta execução, ante 504 no piloto anterior.
 Os demais seletores, a troca de fala e a comparação pareada do
 resultado composto continuam pendentes.
-[Evidência e reprodução](../../../docs/research/native-joey-reaction-audio-2026-11-24.md#v313--camadas-da-reação-observadas-em-proton-2711).
+[Evidência e reprodução](../../../RE/docs/research/native-joey-reaction-audio-2026-11-24.md#v313--camadas-da-reação-observadas-em-proton-2711).
 
 V31.4. O roteiro 45 observou uma reação com duas falas na
 demonstração em Proton. O pedido inicial saiu no contador 8.
@@ -806,20 +806,20 @@ promoveu e pediu a segunda fala no contador 880. O mesmo objeto
 foi desativado no contador 1520. A validação em Python conferiu a
 sequência e os campos do objeto. A alternância dos seletores de
 camada em outras reações e a comparação de pixels continuam pendentes.
-[Evidência e reprodução](../../../docs/research/native-joey-reaction-audio-2026-11-24.md#v314--troca-de-fala-observada-em-proton-2711).
+[Evidência e reprodução](../../../RE/docs/research/native-joey-reaction-audio-2026-11-24.md#v314--troca-de-fala-observada-em-proton-2711).
 
 V31.5. No original iniciado com `-nosound`, o flag de áudio ficou
 zerado e uma reação de fala única foi desativada no contador 256.
 O assembly confirma que, nesse modo, o predicado de áudio deixa
 passar o primeiro Draw que atinge o limiar.
-[Evidência e reprodução](../../../docs/research/native-joey-reaction-audio-2026-11-24.md#v315--término-com-áudio-desativado).
+[Evidência e reprodução](../../../RE/docs/research/native-joey-reaction-audio-2026-11-24.md#v315--término-com-áudio-desativado).
 
 V31.6. Review isolado `--review-reaction=07` usa base e grupos 1/2
 confirmados, passos e predicado de áudio simulado; F12 exporta o
 estado pós-step. Lifecycle puro cobre uma e duas falas. Composição
 Raylib provisória, reprodução real, outros seletores, ligação à fila
  e captura pareada pendentes. CI e DAT real ainda por validar.
-[Contrato](../../../docs/research/native-joey-reaction-audio-2026-11-24.md#v316--renderer-isolado-de-reaction07).
+[Contrato](../../../RE/docs/research/native-joey-reaction-audio-2026-11-24.md#v316--renderer-isolado-de-reaction07).
 
 V31.7. O busto de abertura (`00415840`, Pending no inventário) foi
 observado em Proton antes de pedra, papel e tesoura. A chamada em
@@ -838,7 +838,7 @@ O roteiro 67 registrou 352 Updates e 352 Draws com áudio (variante
 (variante 2, salto de 388 a `0x10000`). Os dois Draws terminais
 chegaram a `0x10100`. As contagens descrevem essas amostras.
 Faltam medir as outras falas e avaliar a composição.
-[Reprodução](../../../scripts/regression/README.md#67--v31-gatilho-e-duração-do-busto-de-abertura).
+[Reprodução](../../../RE/scripts/regression/README.md#67--v31-gatilho-e-duração-do-busto-de-abertura).
 
 V31.8. O SQLite v14 e o assembly identificam outro contrato para o
 busto de resultado (`00416260`, Pending). A chamada `004180DE`
@@ -859,15 +859,15 @@ Um segundo duelo individual, com áudio e o mesmo ID de fala,
 saltou de 1504 a `0x10004` e teve 408 Updates e 408 Draws,
 com o mesmo terminal. Os dois bustos terminaram sem outro clique.
 Vitória, empate e outras falas ainda não foram medidos.
-[Reprodução](../../../scripts/regression/README.md#68--v31-duração-do-busto-de-resultado).
+[Reprodução](../../../RE/scripts/regression/README.md#68--v31-duração-do-busto-de-resultado).
 
 V31.9 (28/11/2026). O SQLite v14 confirmou o manifesto start.txt, posições e dimensões dos oito recursos ingleses e o assembly 00415580/00415840. NativeOpeningPlayback separa Update e Draw, pede fala no input 128, aceita áudio a partir de 388, salta para 0x10000 e termina no Draw 0x10100. NativeOpeningBank porta plano de camadas e slide por SAR 5. Review isolado `--review-reaction=start:0` (variantes 0..2), F7, F5, F8 e F12; a boca só é desenhada com tabela explicitamente fornecida, nunca presumida. Testes sintéticos reproduzem as duas contagens observadas (162/352). Roteiro 71 pendente para os valores de 005DA798 e as strings dos três IDs de áudio. Sem execução .NET/DAT nesta sessão, compositor aproximado, sem gate no duelo; cobertura continua Pending.
 
-V31.10 (28/11). Roteiro 71 recebido: tabela 005DA798 = 0,5,6,5; descritores 0x10000025..27 = Joey_01..03.wav. Review usa boca automaticamente e fala real opcional com Voice.dat; sem áudio preserva 162 Updates. Mantenedor confirmou composição anterior após color key. CI, nova captura e escuta pendentes; ainda sem integração live. [Contrato](../../research/native-opening-bust-2026-11-28.md).
+V31.10 (28/11). Roteiro 71 recebido: tabela 005DA798 = 0,5,6,5; descritores 0x10000025..27 = Joey_01..03.wav. Review usa boca automaticamente e fala real opcional com Voice.dat; sem áudio preserva 162 Updates. Mantenedor confirmou composição anterior após color key. CI, nova captura e escuta pendentes; ainda sem integração live. [Contrato](../../../RE/docs/research/native-opening-bust-2026-11-28.md).
 
 V31.11 (28/11). Busto de abertura ligado ao Alpha vs CPU por tela de apresentação anterior ao Duel Start/deal. O Core e a fila permanecem intactos; a tela usa o mesmo banco/renderer do review, RNG de apresentação, cadência do perfil e áudio sem alterar pitch. Instant pula, Silent mantém animação sem voz, ausência de DAT/áudio não bloqueia. Escape encerra a fala e volta ao menu. RPS ainda não existe no Alpha. O mantenedor confirmou a mesma velocidade das falas e identificou falta de sombra projetada (kage.yga); lacuna registrada sem aprofundar compositor neste marco. CI e validação live pendentes; badge inalterada até aceite.
 
-V31.12 (28/11). SQLite v14 reaberto em modo somente leitura (quick_check=ok). Review de resultado porta Update 00416050 e Draw 00416260: três bancos ingleses, slide do personagem, recomposição e letreiro pelo cosseno nativo. Testes incluem 153/408 pares observados. Roteiro 72 coleta seletor 005DA7E0 e nomes dos IDs 59..5F. Olhos/boca e voz real do resultado ainda não ligados; não presumir a tabela de abertura. Sombra/compositor continuam pendentes, sem aprofundamento agora. Resultado ainda isolado, sem mapear código local ou antecipar o gatilho pós-replay. [Contrato](../../research/native-result-bust-2026-11-28.md).
+V31.12 (28/11). SQLite v14 reaberto em modo somente leitura (quick_check=ok). Review de resultado porta Update 00416050 e Draw 00416260: três bancos ingleses, slide do personagem, recomposição e letreiro pelo cosseno nativo. Testes incluem 153/408 pares observados. Roteiro 72 coleta seletor 005DA7E0 e nomes dos IDs 59..5F. Olhos/boca e voz real do resultado ainda não ligados; não presumir a tabela de abertura. Sombra/compositor continuam pendentes, sem aprofundamento agora. Resultado ainda isolado, sem mapear código local ou antecipar o gatilho pós-replay. [Contrato](../../../RE/docs/research/native-result-bust-2026-11-28.md).
 
 V31.13 (28/11). Roteiro 72 completo: 005DA7E0 = -1,0,1,0; IDs 59..5F = Joey_53..59.wav. Review usa grupos 4/5 (olhos) e 6/7 (boca), offset relativo ao personagem, gates de fase e de saída separados; player de voz reutilizado sem alterar pitch. Testes sintéticos dos seletores, coordenadas e nomes adicionados. CI e validação audiovisual pendentes; sem novo gatilho live ou mudança de cobertura.
 
@@ -887,7 +887,7 @@ Os dois Draws passam a Partial, com composição e comparação
 pareada ainda pendentes (27/39 no inventário). Os roteiros 71/72
 foram consolidados no SQLite v15. O próximo recorte V31 é a rota
 de reação durante o duelo.
-[Contrato e evidência](../../research/native-result-bust-2026-11-28.md#v3114--resultado-no-alpha).
+[Contrato e evidência](../../../RE/docs/research/native-result-bust-2026-11-28.md#v3114--resultado-no-alpha).
 
 V31.15 (28/11). A demonstração em Proton confirmou que a colocação
 de Card of Safe Return no lado 1, com orientação 0, pediu a
@@ -901,14 +901,14 @@ A reprodução da captura usou a ativação legal pelo console vivo
 no turno do Joey. Build e 51.765 checks com DAT passaram.
 Partial para 00416BC0. A composição pareada e os outros
 produtores continuam em aberto.
-[Contrato e captura](../../research/native-joey-reaction-audio-2026-11-24.md#v3115--reação-à-colocação-de-uma-magia-do-joey).
+[Contrato e captura](../../../RE/docs/research/native-joey-reaction-audio-2026-11-24.md#v3115--reação-à-colocação-de-uma-magia-do-joey).
 
 V31.16 (28/11). Confirmados por assembly o gate de E6, a vtable,
 os pedidos de áudio, os contadores de entrada/saída e as dimensões
 dos dois manifestos de invocação característica. A demonstração
 em Proton não produziu os IDs candidatos em 95 segundos. O roteiro
 74 aguarda replay dirigido para confirmar tipos, lado e composição.
-[Contrato](../../research/native-joey-reaction-audio-2026-11-24.md#v3116--invocação-característica).
+[Contrato](../../../RE/docs/research/native-joey-reaction-audio-2026-11-24.md#v3116--invocação-característica).
 
 V31.17 (03/12). O App toca a reação de ativação ou revelação em qualquer banco suportado, com os códigos de grupo
 1/2/9, 3/8, 10, 4, 11 e 12 do Draw `00416BC0`. A base é recortada pelo quadrilátero do manifesto. Os seletores são
@@ -921,12 +921,12 @@ Limites:
 - O modo de seis escolhas foi ligado depois, com a regra nativa (`00A577FA`).
 - Pixels, sombra e mistura ainda não foram comparados com o original.
 
-Badge inalterada. [Tempo](../../research/replay-timing-comparison.md#reações-do-joey-no-app-8ª-rodada).
+Badge inalterada. [Tempo](../../../RE/docs/research/replay-timing-comparison.md#reações-do-joey-no-app-8ª-rodada).
 
 V31.18 (03/12). Reação ao baixar carta do Joey: `00403700` cria a reaction05 com a fala `0x41`, no máximo uma vez a cada
 8 turnos, e o voo da carta espera. O modo de seis escolhas de `00402BE0` vale no Battle Phase do oponente
 (`00A577FA`). O código 13 da reaction10 (máscara com fundo rolando, `004AD9C0`) continua sem porte até haver quadros
-nativos. [Tempo](../../research/replay-timing-comparison.md#reação-do-joey-ao-baixar-carta-e-modo-de-seis-escolhas-9ª-rodada).
+nativos. [Tempo](../../../RE/docs/research/replay-timing-comparison.md#reação-do-joey-ao-baixar-carta-e-modo-de-seis-escolhas-9ª-rodada).
 
 ### V05.6 — composição dos glifos em RGB565 no cliente
 
@@ -934,7 +934,7 @@ Implementado no fluxo real do App: cache por atlas/intensidade, chave
 0x8D85 em domínio RGB565, escala inteira 10/15 para intensidade 160 e
 alpha binário. Nenhuma alteração no Core ou timeline. Checks exaustivos
 sintéticos; CI, captura pareada e outros formatos Windows pendentes.
-[Contrato](../../research/native-field-attributes-2026-11-22.md#v056--composição-rgb565-no-cliente).
+[Contrato](../../../RE/docs/research/native-field-attributes-2026-11-22.md#v056--composição-rgb565-no-cliente).
 
 ### V04.8 — geometria nativa no fluxo real do ataque
 
@@ -943,7 +943,7 @@ cantos inclusivos, preservando vértices fora do canvas. Ângulo de contato
 usa o vetor assinado original; mira interativa, timeline, áudio e gate
 inalterados. Recorte e raster GPU não equivalem ao compositor nativo;
 comparação de pixels e precisão x87 nas fronteiras continuam pendentes.
-[Contrato](../../research/native-attack-life-routing-2026-11-24.md#v048--quadriláteros-inteiros-no-renderer-de-ataque).
+[Contrato](../../../RE/docs/research/native-attack-life-routing-2026-11-24.md#v048--quadriláteros-inteiros-no-renderer-de-ataque).
 
 ## V32 — Viagem visual de equipamento (00456740)
 
@@ -954,14 +954,14 @@ construtor 00456490, geometria 00456740 recuperada das janelas Layerfont.
 Live EquipCommand emite snapshot e apresenta viagem depois de ativação;
 24 Updates e Draw terminal. Roteiro 57 pendente para vtable e despacho,
 compositor, áudio e captura pareada. Fora da métrica até auditoria da
-nova entrada Draw. [Evidência](../../../docs/research/native-equipment-travel-2026-11-27.md).
+nova entrada Draw. [Evidência](../../../RE/docs/research/native-equipment-travel-2026-11-27.md).
 
 A coleta 78 confirma os consumidores 83, 8F e 8E e o pedido comum
 `0040CDB0`. Os perfis activation e battle correlacionam os
 produtores com descritores, som e commit. Faltam amostras de retorno,
 equipamento de controle, defesa e oculto, além da sequência de
 destruição até o cemitério.
-[Evidência](../../research/native-card-transfer-and-battle-handoff.md#controle-e-cemitério).
+[Evidência](../../../RE/docs/research/native-card-transfer-and-battle-handoff.md#controle-e-cemitério).
 
 Colocação e revelação existentes agora compartilham a amostragem de
 duas poses independentes, com posição, dimensões, ângulo e face.
@@ -1042,7 +1042,7 @@ não emite `MonsterPositionChanged` e segue instantânea; sem pareamento quadro 
 
 <a id="v44"></a>
 
-Evidência estática (30/11/2026, docs/evidence/c06-time-wizard.txt, v-coin-dialog.txt): o resolvedor de
+Evidência estática (30/11/2026, RE/docs/evidence/c06-time-wizard.txt, v-coin-dialog.txt): o resolvedor de
 Time Wizard `005835F0` (estado 0x80) mostra dlg 0x38 e chama `005BF9A0(7, 0)` para o humano; a CPU
 sorteia a chamada (`005BDDB0(2)`). O despacho de UI (p002-ui-dispatch.txt) cria o tipo 7 com
 `004409F0`: objeto de 0x17C bytes, vtable final `005DAE18`, lê `data\J\duel\effect\coin.txt` (o banco
@@ -1058,7 +1058,7 @@ o valor 0 (inferido: cara) e comparação com o original.
 
 O App mostra a pergunta de ativação (C06/A10) num painel provisório. No
 original é a caixa de diálogo de sim/não do despachante de UI (`FUN_005BF9C0`,
-tipo 1; ver [P002](../../research/p002-native-decision-dispatch-2026-11-21.md)) com
+tipo 1; ver [P002](../../../RE/docs/research/p002-native-decision-dispatch-2026-11-21.md)) com
 o texto do evento + dlg 0xCC. Observação do mantenedor: o botão direito
 responde "não" e segurá-lo pula o prompt (já implementado como entrada); com o
 prompt aberto, o clique direito não acende o botão "Não": a caixa só faz a
@@ -1086,7 +1086,7 @@ sintético e a fonte diverge.
 
 Limitações: avanços horizontais do GDI cerca de 5% maiores que os do raylib,
 deslizar do cursor até o "yes" (`0047FCB0`), hover por máscara e navegação por
-teclado. [Pesquisa](../../research/v33-native-yesno-dialog-2026-11-29.md).
+teclado. [Pesquisa](../../../RE/docs/research/v33-native-yesno-dialog-2026-11-29.md).
 
 *Janelas de resposta (29/11/2026):* as respostas à invocação e à declaração de
 ataque também usam a caixa nativa, com o texto do evento + `<BR>` + dlg 0xCC.
@@ -1151,7 +1151,7 @@ e nas bordas da carta. A transparência dos dígitos ainda diverge do original
 transparente o verde puro do `lp_123.bmp`, e o modo de blend nativo do
 `004803C0` não foi investigado. Pendentes: placar de partida (`rengame_*`, `match.txt`),
 brilho e explosão de dano e números flutuantes, todos ainda Partial em
-`0047C660`. [Pesquisa](../../research/native-life-point-presentation.md#hud-nativo-lifepointtxt-29112026).
+`0047C660`. [Pesquisa](../../../RE/docs/research/native-life-point-presentation.md#hud-nativo-lifepointtxt-29112026).
 
 ## V35 — Ritmo entre ativação e resolução de uma resposta
 
@@ -1176,14 +1176,14 @@ A fila já separa as etapas em comandos distintos, nesta ordem:
 Falta dar a cada etapa a duração do original, sem mudar a ordem lógica.
 
 V35.1 (29/11/2026): investigação nativa e correção.
-- A sonda 86 (`scripts/regression/86-wine-visual-queue-trace.gdb`) traçou
+- A sonda 86 (`RE/scripts/regression/86-wine-visual-queue-trace.gdb`) traçou
   a fila visual do original: o despacho `005B9470` é chamado uma vez por
   update até o handler liberar. Isso foi conferido pelo 0A (5 updates) e
   pelo 0B (17).
 - Toda ativação (opcode 72, handler `00406B20`) segurou a fila por
   20 updates nos 8 casos. O 0E que precede uma armadilha setada só liga um
   bit da zona (`0040B560`) e dura 1 update.
-- A sonda 87 (`scripts/regression/87-wine-activation-frames.gdb`)
+- A sonda 87 (`RE/scripts/regression/87-wine-activation-frames.gdb`)
   fotografou um Torrential Tribute setado:
   1. a carta já está virada quando o 72 começa;
   2. o brilho cresce e some sobre ela, que clareia em vez de escurecer;
@@ -1278,7 +1278,7 @@ Evidência:
 - O número usa o recurso 0 de `number.txt` (`duel_fonts.bmp`, 11 colunas de
   6×8, mesma chave 0x8D85 das fontes `duel_fontm`) por `004803C0`, com
   avanço de 7 px, das unidades para a esquerda.
-- A sonda 84 (`scripts/regression/84-wine-pile-count-digits.gdb`) mediu as
+- A sonda 84 (`RE/scripts/regression/84-wine-pile-count-digits.gdb`) mediu as
   âncoras: (297,176) deck e (297,270) cemitério do adversário;
   (767,496) deck e (767,402) cemitério próprios.
   - Borda direita = centro X + 7.
@@ -1302,7 +1302,7 @@ V36.2 (29/11/2026): altura da pilha.
   3. a carta do topo, com o centro deslocado em (±degrau, −degrau); o sinal
      de X vem de `0043CD2C` (centro ≥ 0x190 desloca para a direita);
   4. a contagem, ancorada no centro sem deslocamento.
-- A sonda 85 (`scripts/regression/85-wine-pile-stack-blits.gdb`) registrou
+- A sonda 85 (`RE/scripts/regression/85-wine-pile-stack-blits.gdb`) registrou
   os retângulos de cada blit para as contagens 1 e 35–42 nos dois lados.
   `NativePileStack` reproduz todos.
 - As pilhas do adversário são desenhadas giradas 180°, e o cemitério mostra
@@ -1327,7 +1327,7 @@ V36.3 (29/11/2026): destino das viagens.
     `005F32E0[lado]`: (x ± degrau, y − degrau), como a carta do topo.
     Índice 0 devolve o centro.
   - No deck, o índice 0 é o deslocado (`005F32D8`).
-- A sonda 88 (`scripts/regression/88-wine-pile-travel-destination.gdb`)
+- A sonda 88 (`RE/scripts/regression/88-wine-pile-travel-destination.gdb`)
   viu as viagens ao cemitério pedirem o índice da carta na pilha (1, 3,
   5, 6, 7) e a compra pedir o deck com índice 0. A pilha vazia usa
   índice 0, cujo degrau seria 0 de qualquer forma.
@@ -1420,9 +1420,9 @@ Relato do mantenedor (29/11/2026): a ordem dos acontecimentos de um
 monstro destruindo outro em combate estava diferente do original.
 
 V38.1 (29/11/2026): linha do tempo nativa e correção.
-- A sonda 89 (`scripts/regression/89-wine-visual-queue-frames.gdb`)
+- A sonda 89 (`RE/scripts/regression/89-wine-visual-queue-frames.gdb`)
   registrou as trocas da fila visual na demo. A sonda 90
-  (`scripts/regression/90-wine-battle-frames.gdb`) fotografou cada
+  (`RE/scripts/regression/90-wine-battle-frames.gdb`) fotografou cada
   update de três batalhas.
 - Ordem nativa, nas três batalhas:
   1. `033` (33 updates): a espada vai até o alvo;
@@ -1468,7 +1468,7 @@ V38.2 (29/11/2026): FLIP em batalha no original.
   (`bust_up_reaction04/05.txt`). Fica com o Joey.AI, como a de `043`.
 
 V38.3 (30/11/2026): efeito de dano em batalha.
-- Sonda 91 (`scripts/regression/91-wine-battle-damage-effect-order.gdb`):
+- Sonda 91 (`RE/scripts/regression/91-wine-battle-damage-effect-order.gdb`):
   no demo CPU × CPU troca a carta que causou o dano por White Magical Hat.
   - A palavra em `param_3 + 2` de `00578540` é índice interno.
   - `004022E0` converte esse índice no ID por `CARD_ID.bin`.
