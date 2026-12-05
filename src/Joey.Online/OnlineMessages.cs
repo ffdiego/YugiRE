@@ -33,7 +33,11 @@ public static class OnlineProtocol
 }
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
+[JsonDerivedType(typeof(HelloMessage), "hello")]
+[JsonDerivedType(typeof(JoinMessage), "join")]
 [JsonDerivedType(typeof(SubmitIntentMessage), "intent")]
+[JsonDerivedType(typeof(WaitingMessage), "waiting")]
+[JsonDerivedType(typeof(ErrorMessage), "error")]
 [JsonDerivedType(typeof(MatchStartedMessage), "matchStarted")]
 [JsonDerivedType(typeof(AppliedMessage), "applied")]
 [JsonDerivedType(typeof(SettledMessage), "settled")]
@@ -43,10 +47,24 @@ public abstract record OnlineMessage;
 
 // Client → server.
 
+/// <summary>First message of a connection. The server refuses another protocol, build or card catalogue:
+/// the duel is replayed on both ends, so both need the same rules code and the same local DAT.</summary>
+public sealed record HelloMessage(int Protocol, string Build, string CatalogHash) : OnlineMessage;
+
+/// <summary>Enter a match with a name and a deck (resource IDs). Players with the same <paramref name="Room"/>
+/// are paired; without a room, the first two waiting players are.</summary>
+public sealed record JoinMessage(string Name, OnlineDeck Deck, string? Room = null) : OnlineMessage;
+
 /// <summary>A move. <paramref name="ClientSeq"/> numbers the client's own submissions; a rejection echoes it.</summary>
 public sealed record SubmitIntentMessage(long ClientSeq, DuelIntent Intent) : OnlineMessage;
 
 // Server → client.
+
+/// <summary>The join was accepted; waiting for an opponent.</summary>
+public sealed record WaitingMessage(string? Room) : OnlineMessage;
+
+/// <summary>Fatal: the server closes the connection after it.</summary>
+public sealed record ErrorMessage(string Reason) : OnlineMessage;
 
 /// <summary>A main deck and Fusion Deck as resource IDs, in the order the server gave them to <see cref="Duel.FromDecks"/>.</summary>
 public sealed record OnlineDeck(IReadOnlyList<ushort> Main, IReadOnlyList<ushort> Fusion);

@@ -60,7 +60,7 @@ Conteúdo:
 
 Aceitação: o bot headless (`Joey.Lab online-bot`) joga contra outro bot por loopback, com o mesmo critério de trace/hash de O02.
 
-Depende de O02 (concluído). Status: `Pronto`.
+Status: `Concluído` (05/12/2026). [Relato](history/ONLINE.md#o03)
 
 ## O04
 
@@ -78,7 +78,7 @@ Conteúdo:
 
 Aceitação: o App contra o bot do O03 termina o duelo sem divergência de hash. Captura de tela no lobby e no duelo.
 
-Depende de O03.
+Depende de O03 (concluído). Status: `Pronto`.
 
 ## O05
 

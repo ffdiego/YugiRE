@@ -100,6 +100,21 @@ internal static class OnlineMatchChecks
         check(direct.Submit(new TurnDrawIntent(), out _) && direct.Actions.IsBusy && direct.ExpectedActor is null,
             "O02 nobody may act while the queue runs");
 
+        // A client must not move between an applied message and its settled check (it would queue behind it).
+        var paced = new MatchSession("paced", new("A", deck, []), new("B", deck, []), 7);
+        var pacedStart = (MatchStartedMessage)paced.Start().Single(o => o.To == 0).Message;
+        var mover = new MatchClient(OnlineProtocol.RoundTrip(pacedStart), resolve);
+        check(mover.CanAct && mover.Mirror.Submit(new TurnDrawIntent(), out _) && !mover.CanAct && mover.AwaitingConfirmation,
+            "O02 a local move holds the mirror until the server answers");
+        var answer = paced.Receive(0, OnlineProtocol.RoundTrip(mover.TakeOutgoing().Single()));
+        mover.Receive(OnlineProtocol.RoundTrip(answer[0].Message));
+        mover.Pump();
+        bool heldForCheck = !mover.CanAct && !mover.AwaitingConfirmation && !mover.Queue.IsBusy;
+        mover.Receive(OnlineProtocol.RoundTrip(answer[1].Message));
+        mover.Pump();
+        check(heldForCheck && mover.CanAct && mover.State == MatchClientState.Playing,
+            "O02 a client acts again only after the settled check of its last move");
+
         // In-process matches equal the direct CPU duel.
         foreach (int seed in new[] { 1, 2, 3, 1979 })
         {

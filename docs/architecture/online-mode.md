@@ -29,7 +29,7 @@ Onde fica cada parte, com `Joey.Core` continuando sem rede (a divisão em `Joey.
 | `Joey.Core/Snapshot/` | `DuelSnapshot`, `DuelStateHash` | O01 |
 | `Joey.Core/Intents/` | `DuelIntent` (um por produtor), `Duel.Submit`, `Duel.IntentAdmitted`, `Duel.ExpectedActor`. No Core porque a CPU monta intents. | O02 |
 | `Joey.Online` | Mensagens e JSON (`OnlineProtocol`), `MatchSession` (servidor, sem sockets), `MatchClient` (espelho), `HoldingGate`, `CpuParticipant`, `LocalMatch` | O02 |
-| `Joey.Server` | Host ASP.NET Core: WebSocket, lobby, catálogo DAT local | O03 |
+| `Joey.Server` | Host ASP.NET Core: `/ws` (WebSocket) e `/` (status JSON), handshake, lobby por sala, laço serial por partida, catálogo do DAT local | O03 |
 | `Joey.App` | Cliente WebSocket (`ClientWebSocket`), tela de lobby, participante local | O04 |
 
 ## Tecnologia de comunicação: WebSocket + JSON
@@ -157,14 +157,25 @@ O01 cria `DuelSnapshot`, um record imutável com:
 
 ## Handshake, lobby e partida
 
-1. `hello { protocol, build, catalogHash }`. O servidor recusa versão ou catálogo diferentes, porque o determinismo e os IDs de carta dependem do mesmo DAT local. Assets e o DAT nunca trafegam.
+1. `hello { protocol, build, catalogHash }`. `build` é a versão informacional do `Joey.Core` (inclui o commit git); `catalogHash` é o SHA-256 de ID, índice, propriedades e nome de todas as cartas (`OnlineIdentity`). O servidor recusa versão ou catálogo diferentes, porque o determinismo e os IDs de carta dependem do mesmo DAT local. Assets e o DAT nunca trafegam.
 2. `join { name, deck: { main: [resourceId...], fusion: [resourceId...] } }`.
-   - O servidor valida contra o catálogo: IDs existentes, 40–80 no deck principal (já exigido por `FromDecks`) e o limite de cópias vigente.
+   - O servidor valida contra o catálogo: IDs existentes, 40–80 no deck principal, no máximo 3 cópias de cada carta (principal + fusão), até 15 Monstros de Fusão no Fusion Deck.
    - O nome é aparado e limitado em tamanho.
-3. Lobby da fase 1: uma fila simples em que os dois primeiros formam uma partida. Opcionalmente, um código de sala (`join { room }`). Sem contas nem autenticação.
+3. Lobby da fase 1: o servidor responde `waiting` e forma a partida com o próximo `join` da mesma sala (`room`; sem sala, a fila pública). Quem entrou primeiro é o lado 0 e começa. Sem contas nem autenticação. Erros de handshake ou deck recebem `error { reason }` e a conexão é fechada.
 4. `matchStarted { matchId, you: side, players: [{name, side}], decks, seed, firstPlayer, snapshot }`.
 5. Durante o duelo: `intent` ↑; `applied`, `settled`, `rejected` ↓.
 6. `matchEnded { winner | draw, reason }`. As razões são LP, deck-out, Exodia, Destiny Board, desistência e desconexão.
+
+Para rodar (O03):
+
+```sh
+dotnet run --project src/Joey.Server -- --dat ../passion/data.dat [--urls http://0.0.0.0:5180]
+dotnet run --project src/Joey.Lab -- online-bot --dat ../passion/data.dat --url ws://127.0.0.1:5180/ws --name Joey --room teste
+```
+
+**Política provisória de desconexão** (até O05): quem cai durante a partida perde; o adversário recebe `matchEnded { winner, reason: Disconnect }`.
+
+**Ritmo do cliente:** o cliente só joga de novo depois de conferir o `settled` da última jogada. Pela rede, o `applied` pode chegar antes do `settled`; jogar nesse intervalo enfileirava a jogada nova atrás da conferência e travava o cliente (achado de O03).
 
 ## Concorrência
 

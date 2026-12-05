@@ -31,6 +31,8 @@ public sealed class MatchClient
     private long lastComparedCommand;
     private bool applyingRemote;
     private bool settled = true;
+    // An applied move whose settled check has not arrived yet: acting now would queue a move behind that check.
+    private bool awaitingCheck;
 
     public MatchClient(MatchStartedMessage start, Func<ushort, Card> resolve, IPresentationGate? presentation = null)
     {
@@ -64,8 +66,8 @@ public sealed class MatchClient
     public bool AwaitingConfirmation => unconfirmed is not null;
 
     /// <summary>The local participant may move: nothing pending from the server and the mirror waits on this side.</summary>
-    public bool CanAct => State == MatchClientState.Playing && unconfirmed is null && settled && inbox.Count == 0 &&
-        Mirror.ExpectedActor == Side;
+    public bool CanAct => State == MatchClientState.Playing && unconfirmed is null && settled && !awaitingCheck &&
+        inbox.Count == 0 && Mirror.ExpectedActor == Side;
 
     public void Receive(OnlineMessage message) => inbox.Enqueue(message);
 
@@ -145,8 +147,10 @@ public sealed class MatchClient
                     if (!admitted) { Desync("The opponent's move is not legal on this copy: " + reason); return; }
                 }
                 settled = false;
+                awaitingCheck = true;
                 break;
             case SettledMessage check:
+                awaitingCheck = false;
                 if (check.Seq != LastSeq) { Desync($"Settled {check.Seq} does not follow move {LastSeq}."); return; }
                 var executed = MatchSession.ExecutedSince(Queue, lastComparedCommand);
                 if (!executed.SequenceEqual(check.Executed))

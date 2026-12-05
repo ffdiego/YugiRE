@@ -55,3 +55,19 @@ Validação:
 Inventário dos passos automáticos do App: só a compra de turno (`DuelPhaseScreen.cs`, para qualquer lado). Os outros ~45 pontos de chamada de produtor no App são entradas do jogador; migram para `Duel.Submit` em O04.
 
 Limites: sem rede (O03). A comparação de comandos ignora a origem (o servidor admite como `Player`, a CPU direta como `Cpu`). Recusa da jogada local já admitida no espelho leva à dessincronização até existir resync (O05).
+
+## O03 — `Joey.Server` com WebSocket e lobby (05/12/2026)
+
+<a id="o03"></a>
+
+Entregue:
+- `src/Joey.Server` (ASP.NET Core, no `YugiRE.sln`): `OnlineServer.Map(app)` expõe `/ws` e `/` (status JSON com protocolo, build, hash do catálogo, partidas). Handshake `hello` (protocolo, build = versão informacional do Core com o commit, hash do catálogo), `join` (nome limpo até 24 caracteres; deck validado), lobby por sala, `MatchHost` com laço serial (`Channel`) por partida e um escritor por conexão. Erro na regra encerra a partida para os dois com `error`.
+- `Joey.Online`: mensagens `hello`, `join`, `waiting`, `error`; `OnlineIdentity` (build, hash do catálogo, validação de deck, nome); `OnlineSocket` (uma mensagem por texto WebSocket, limite 1 MiB); `OnlineBot` (cliente CPU headless).
+- `Joey.Lab online-bot --dat … [--url] [--name] [--room] [--matches N]`.
+
+Validação:
+- `OnlineServerChecks` (9 checks, loopback, sem DAT): recusa de catálogo diferente, de deck fora de 40–80 e de primeira mensagem que não é `hello`; dois bots na mesma sala terminam a partida; o primeiro espera no lobby; assentos na ordem de entrada e nome limpo; o duelo pela rede é igual ao duelo direto do seed sorteado; conexões recusadas não criam partida; desconexão no meio dá a vitória ao adversário (`Disconnect`). Mais um check em `OnlineMatchChecks` para o ritmo do cliente. Suíte: 51431 checks; Python verde; `online-local` 60/60 de novo.
+- Ponta a ponta com o DAT: `Joey.Server` real em `127.0.0.1:5199` e dois processos `online-bot` (Joey e Mai, sala `e2e`, deck inicial) jogaram 10 partidas seguidas. Todas terminaram por duelo, sem dessincronização (hash conferido em todo `settled`), com o mesmo hash final nos dois lados.
+- Achado: a primeira versão travava pela rede. O cliente podia jogar depois do `applied` e antes do `settled`, e a jogada nova ficava atrás da conferência. `MatchClient.CanAct` agora espera o `settled` da última jogada. Em processo não aparecia, porque as duas mensagens chegavam juntas.
+
+Limites: sem TLS nem autenticação; quem cai perde (política provisória até O05); sem tempo limite de jogada; o servidor confia que os dois lados usam o mesmo build e DAT, conferidos no handshake.
