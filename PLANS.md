@@ -154,6 +154,17 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [ ] **I03 — Comparador de decisões.** Status: `Pronto`. Comparar snapshots independentes; medir equivalência, divergências e inconclusivos. [Detalhes](docs/plans/AI.md#i03)
 - [ ] **I04 — Validação IA vs IA ponta a ponta.** Status: `Pronto`. Duelos equivalentes, corpus separado de ajuste e validação. [Detalhes](docs/plans/AI.md#i04)
 
+## Trilha ONLINE
+
+> Duelo online com servidor autoritativo (pedido de 04/12/2026), sem informação oculta por ora. WebSocket + JSON, intents tipados e espelho verificado por hash. [Arquitetura](docs/architecture/online-mode.md)
+
+- [ ] **O01 — `DuelSnapshot` + `StateHash`.** Status: `Pronto`. Snapshot completo, canônico e com `ProjectFor(side)`. [Detalhes](docs/plans/ONLINE.md#o01)
+- [ ] **O02 — Protocolo + `MatchSession` em processo.** Status: `Pronto` após O01. Intents por produtor público, validação de remetente, trace/hash idênticos ao duelo direto. [Detalhes](docs/plans/ONLINE.md#o02)
+- [ ] **O03 — `Joey.Server` WebSocket + lobby.** Status: `Bloqueado por O02`. Nome + deck validados no DAT local, bots por loopback. [Detalhes](docs/plans/ONLINE.md#o03)
+- [ ] **O04 — Cliente online no App.** Status: `Bloqueado por O03`. Espelho com gate visual normal e verificação de hash. [Detalhes](docs/plans/ONLINE.md#o04)
+- [ ] **O05 — Resync, reconexão e desconexão.** Status: `Bloqueado por O04`. Política de abandono com o mantenedor. [Detalhes](docs/plans/ONLINE.md#o05)
+- [ ] **O06 — CPU como oponente online.** Status: `Bloqueado por O02`. Opcional. [Detalhes](docs/plans/ONLINE.md#o06)
+
 ## Arquitetura-alvo (propostas, não funcionalidades já existentes)
 
 - **Fila de ações** no `Joey.Core` (ACTIONS `A02`): comandos tipados, um ativo por vez, gate de apresentação injetável.
@@ -167,7 +178,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
   - apresentação sobrescrevível por herança, com uma base por pasta do LookAndFeel;
   - Core funcional `Next(estado, comando)`;
   - modo online com participantes local/CPU/replay/remoto que produzem os mesmos comandos.
-  [Proposta](docs/architecture/extension-horizon.md)
+  [Proposta](docs/architecture/extension-horizon.md); online detalhado em [online-mode.md](docs/architecture/online-mode.md) (trilha ONLINE)
 
 ## Como validar com pouco atrito
 

@@ -49,6 +49,7 @@ Esta é a direção pedida pelo mantenedor para quando o port estiver completo: 
   - replay (`Joey.Lab` já faz isso com `.ydr`);
   - remoto, que envia e recebe os mesmos comandos pela rede.
 - Como a regra só aceita comandos tipados, a rede precisa apenas serializar comandos e conferir o estado. O replay `.ydr` é o primeiro exemplo desse caminho.
+- Plano detalhado (04/12/2026): [online-mode.md](online-mode.md), trilha [ONLINE](../plans/ONLINE.md). O cliente envia intents (um por produtor público), não `DuelCommand`.
 
 ## Relação com a organização atual
 
