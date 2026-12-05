@@ -65,6 +65,8 @@ internal sealed record TurnFaceDownCommand(int Side, CardTarget Target) : DuelCo
 
 /// <summary>The face-up Spell/Trap stays linked to the monster like an Equip Card (no stat change).</summary>
 internal sealed record LinkEquipmentCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
+/// <summary>A Graveyard card becomes an Equip Card in <see cref="Slot"/> of <see cref="DuelCommand.Side"/> (EquipFromGraveyard).</summary>
+internal sealed record EquipFromGraveyardCommand(int Side, CardTarget Source, CardTarget Target, int Slot) : DuelCommand(Side);
 
 public sealed partial class Duel
 {
@@ -888,6 +890,12 @@ public sealed partial class Duel
                         ? [new SetCommand(set.Card.Side, setSource, DuelZone.FieldSpell, 0) { ByCardEffect = true }] : [];
                 int setSlot = Enumerable.Range(0, 5).FirstOrDefault(z => Spells[set.Card.Side, z] is null, -1);
                 return setSlot < 0 ? [] : [new SetCommand(set.Card.Side, setSource, DuelZone.SpellTrap, setSlot) { ByCardEffect = true }];
+            case EquipFromGraveyard fromGrave:
+                if (fromGrave.Card.Zone != CardZone.Graveyard || !CaptureZoneCard(fromGrave.Card, out var equipSource) ||
+                    !TryCaptureCardTarget(fromGrave.Monster.Side, DuelZone.Monster, fromGrave.Monster.Slot, out var equipTarget))
+                    return [];
+                int equipSlot = Enumerable.Range(0, 5).FirstOrDefault(z => Spells[fromGrave.Controller, z] is null, -1);
+                return equipSlot < 0 ? [] : [new EquipFromGraveyardCommand(fromGrave.Controller, equipSource, equipTarget, equipSlot)];
             case GiveControl give:
                 return give.Monster.Side != give.Side &&
                     TryCaptureCardTarget(give.Monster.Side, DuelZone.Monster, give.Monster.Slot, out var given)
@@ -1614,6 +1622,26 @@ public sealed partial class Duel
         if (equipment.Any(e => e.Owner == command.Side && e.SourceZone == slot))
             return new(CommandOutcome.Rejected, "The card is already linked.");
         equipment.Add(new(card, command.Side, slot, command.Target.Side, zone, monster) { LinkOnly = true, Turn = Turn });
+        return new(CommandOutcome.Applied);
+    }
+
+    internal CommandResult EquipFromGraveyard(EquipFromGraveyardCommand command)
+    {
+        if (!TryResolveCardTarget(command.Source, out int index, out var card) ||
+            !TryResolveCardTarget(command.Target, out int zone, out var monster) || MonsterFaceDown[command.Target.Side, zone])
+            return new(CommandOutcome.Skipped, "The card left the Graveyard or the monster is no longer face-up.");
+        if (Spells[command.Side, command.Slot] is not null)
+            return new(CommandOutcome.Skipped, "The Spell & Trap Zone is no longer free.");
+        graves[command.Source.Side].RemoveAt(index);
+        CommitEquipmentActivation(command.Side, command.Slot, null, card, command.Target.Side, zone, monster);
+        Spells[command.Side, command.Slot] = card;
+        spellSetTurn[command.Side, command.Slot] = 0;
+        EquipmentActivated?.Invoke(new(card, command.Side, command.Slot, command.Target.Side, zone));
+        RaiseEvent(new(DuelEventKind.EquipmentAttached, command.Target.Side)
+        {
+            Monster = Monster(command.Target.Side, zone, monster),
+            SpellTrap = new(command.Side, command.Slot, CardEffects.Info(card), false),
+        }, monster);
         return new(CommandOutcome.Applied);
     }
 

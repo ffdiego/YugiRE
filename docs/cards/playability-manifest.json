@@ -6593,6 +6593,26 @@
       "limitations": [
         "Native availability 00582ED0 (hand not empty, no face-up Banisher of the Light), cost 0057DE10 (005BCE50 random discard), primary 00590410 (flag bit 3 of A55E00 via 0057C2B0), lock 00570AF0. The native destroys all marked monsters in one batch (00576940); here they are destroyed one after another in field order, like the other wipes. Lab script on 2026-12-05; no native comparison."
       ]
+    },
+    {
+      "id": "monster.beast-of-gilfer",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Optional trigger when sent to the Graveyard: becomes an Equip Card from the Graveyard on 1 face-up monster (EquipFromGraveyard step), ATK -500 through EquipmentEffects; it leaves like any Equip Card"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1242
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/BeastOfGilfer.cs",
+        "src/Joey.Core/Effects/CardActivation.cs",
+        "RE/docs/evidence/c03-gilfer-kiseitai.txt"
+      ],
+      "limitations": [
+        "Native P219 trigger 005965E0 (free Spell & Trap Zone 0056A400, Equip filter 0057A470, dlg 0x42 question, CPU picks an opponent's monster through 005B0150 and refuses Gearfried 0x547), primary 0058E580. The CPU here does not avoid Gearfried; the human picks in the generic monster choice instead of the native zone cursor 005AA440. Lab script on 2026-12-05; no native comparison."
+      ]
     }
   ]
 }

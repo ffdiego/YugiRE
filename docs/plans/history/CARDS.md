@@ -1136,6 +1136,14 @@ Monstros invocados por Special Summon ganham a marca `SpecialSummonedModifier` e
 
 Validação: console no Lab. O Monster Reborn ativado antes do Jowgen invoca o monstro; o segundo Monster Reborn é recusado com o Jowgen face-up; o efeito descarta 1 carta e destrói só o monstro revivido. Build, 51445 checks, checagens de CI do App e do trace, `RE/scripts/duel_smoke.sh 1 60` (60/60, 949 ataques), 8 replays inalterados, testes Python. Cobertura 704/771.
 
+### C04 — Beast of Gilfer (05/12/2026)
+
+Novo passo `EquipFromGraveyard` (comando `EquipFromGraveyardCommand`): uma carta do cemitério vai face-up para uma zona de Spell & Trap livre do controlador e fica ligada a um monstro face-up como Equip Card. O bônus vem de `EquipmentEffects`, ela conta como equipamento e sai como qualquer Equip Card. Beast of Gilfer (1242): o gatilho opcional ao chegar ao cemitério (P219, 005965E0) exige zona livre e um alvo do filtro de Equip (0057A470), pergunta ao jogador e equipa com ATK -500 (0058E580). A CPU sempre equipa um monstro do oponente. Evidência: `RE/docs/evidence/c03-gilfer-kiseitai.txt`.
+
+Sword Hunter (1327) fica pendente: o perfil P001 não tem callbacks de carta, e o efeito não foi achado no motor nativo.
+
+Validação: console no Lab (Gilfer destruído equipa o Summoned Skull do oponente, que cai para 2000; destruído o monstro, o Gilfer volta ao cemitério). Build, 51445 checks, checagens de CI do App e do trace, `RE/scripts/duel_smoke.sh 1 60` (60/60, 949 ataques), 8 replays inalterados, testes Python. Cobertura 705/771.
+
 ## C07 — Gatilhos de cemitério/batalha e refinamento de FLIP
 
 <a id="c07"></a>

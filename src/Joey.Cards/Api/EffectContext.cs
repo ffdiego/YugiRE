@@ -135,6 +135,8 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     /// <summary>Free Monster Zones on this card's owner's side.</summary>
     public int FreeMonsterZones => FreeMonsterZonesOf(Owner);
     public int FreeMonsterZonesOf(int side) => 5 - Board.MonstersOf(side).Count();
+    public int FreeSpellTrapZonesOf(int side) => 5 - Board.SpellTrapsOf(side).Count(card => !card.IsFieldSpell);
+    public EffectStep EquipFromGraveyard(ZoneCard card, FieldMonster monster) => new EquipFromGraveyard(card, monster, Owner);
 
     /// <summary>Let <paramref name="side"/> pick cards from their own Graveyard.</summary>
     public ChooseFromZone ChooseFromGraveyardOf(int side, Func<CardInfo, bool> filter, int min, int max,

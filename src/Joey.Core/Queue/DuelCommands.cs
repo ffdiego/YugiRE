@@ -635,6 +635,10 @@ internal static class DuelCommandValidation
             case TurnFaceDownCommand hide:
                 Target(hide.Target, hide.Side, DuelZone.Monster);
                 break;
+            case EquipFromGraveyardCommand fromGrave when fromGrave.Slot is >= 0 and < 5:
+                Target(fromGrave.Source, fromGrave.Source.Side, DuelZone.Graveyard);
+                Target(fromGrave.Target, fromGrave.Target.Side, DuelZone.Monster);
+                break;
             case LinkEquipmentCommand link:
                 Target(link.Source, link.Side, DuelZone.SpellTrap);
                 if (link.Target.Zone != DuelZone.Monster) throw new ArgumentException("An equipment link targets a monster.");

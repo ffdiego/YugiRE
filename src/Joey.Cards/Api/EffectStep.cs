@@ -143,6 +143,13 @@ public sealed record SpecialSummon(ZoneCard Card, bool FaceDownDefense = false) 
 /// </summary>
 public sealed record EquipSelf(FieldMonster Monster) : EffectStep;
 
+/// <summary>
+/// A card in a Graveyard is treated as an Equip Card: it goes face-up to a free Spell &amp; Trap Zone of
+/// <see cref="Controller"/>, linked to the face-up <see cref="Monster"/> (Beast of Gilfer). Its stat change comes
+/// from <see cref="EquipmentEffects"/>; it leaves the field like any Equip Card (to its owner's Graveyard).
+/// </summary>
+public sealed record EquipFromGraveyard(ZoneCard Card, FieldMonster Monster, int Controller) : EffectStep;
+
 /// <summary>Shuffle a player's Deck.</summary>
 public sealed record ShuffleDeck(int Side) : EffectStep;
 

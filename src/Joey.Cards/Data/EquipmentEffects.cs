@@ -21,6 +21,7 @@ public static class EquipmentEffects
     public static EquipmentEffect? For(ushort id) => id switch
     {
         303 => new(1000, 0), // Axe of Despair
+        1242 => new(-500, 0), // Beast of Gilfer from the Graveyard (Cards/Monsters/BeastOfGilfer.cs)
         71 => new(0, 0, RequiredCard: 277, MonsterAsEquip: true, SetsOwnStats: true), // Cocoon of Evolution on Petit Moth
         657 => new(300, 300), // Metalmorph (an Equip Trap linked by its class: Cards/Traps/Metalmorph.cs)
         310 => new(500, 0), // Black Pendant

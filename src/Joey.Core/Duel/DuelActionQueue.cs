@@ -690,6 +690,8 @@ public sealed partial class Duel
                     return duel.TurnFaceDown(hide);
                 case LinkEquipmentCommand link:
                     return duel.LinkEquipment(link);
+                case EquipFromGraveyardCommand fromGrave:
+                    return duel.EquipFromGraveyard(fromGrave);
                 case ResolvePositionCommand resolve:
                     return ResolvePosition(resolve, followups);
                 case SendToGraveyardCommand send when send.Target.Zone == DuelZone.Deck:
