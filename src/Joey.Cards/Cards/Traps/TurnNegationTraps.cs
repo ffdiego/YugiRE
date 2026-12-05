@@ -20,9 +20,16 @@ public abstract class TurnNegationTrap(NegatedCardKind kind) : TrapCard
     }
 }
 
-// Armored Glass (1136) and World Suppression (1137) share this base, but are not classes yet: Field Spells and the
-// console/App Equip Spells are activated outside the chain, and the engine has no response window after an equip
-// (native event 0x680), so neither would ever be offered.
+// Armored Glass (1136) shares this base, but is not a class yet: the console/App Equip Spells are activated outside
+// the chain, and the engine has no response window after an equip (native event 0x680), so it would never be offered.
+
+// "You can activate this card when a Field Spell Card is activated. Negate the Field Spell Card during the turn this
+// card is activated."
+[CardId(1137)]
+public sealed class WorldSuppression() : TurnNegationTrap(NegatedCardKind.FieldSpells)
+{
+    protected override bool Answers(CardInfo activated) => activated.IsSpell && activated.SpellSubtype == 2;
+}
 
 // "You can activate this card when a Continuous Spell Card is activated. Negate all Continuous Spell Cards during
 // the turn this card is activated."

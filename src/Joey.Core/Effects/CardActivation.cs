@@ -300,6 +300,11 @@ public sealed partial class Duel
         return new(CommandOutcome.Applied);
     }
 
+    // An activated Field Spell as link 1 of a chain: it has no steps of its own and stays in the Field Zone.
+    internal ActionContinuationStep BeginFieldSpellChain(CardTarget field, Card card) =>
+        new Chain(ChainableCards, (linked, at) => at.Zone == DuelZone.FieldSpell ? []
+            : CardRegistry.For(linked.Id).OnActivate(ActivationContext(linked, at.Side, at)), null, null).Begin(this, field, card);
+
     /// <summary>
     /// Run a card's steps as queued commands, one visible event per command. A
     /// choice pauses the effect (the enumerator keeps its place) until it is
@@ -1295,7 +1300,7 @@ public sealed partial class Duel
                 link.Zone != DuelZone.Monster && card.SpellSubtype != 3 && duel.NegatedThisTurn(card) ? Enumerable.Empty<EffectStep>().GetEnumerator()
                 : rest ?? (linkSteps[index]?.Invoke() ?? steps(card, link)).GetEnumerator();
             return duel.RunSteps(card, effect, () =>
-                !duel.GameOver && link.Zone != DuelZone.Monster && !card.IsContinuous && !CardRegistry.For(card.Id).StaysFaceUpAfterResolving &&
+                !duel.GameOver && link.Zone is not (DuelZone.Monster or DuelZone.FieldSpell) && !card.IsContinuous && !CardRegistry.For(card.Id).StaysFaceUpAfterResolving &&
                 duel.TryResolveCardTarget(link, out _, out _) && !duel.IsEquipmentSource(link)
                     ? CardRegistry.For(card.Id).ShufflesIntoDeckAfterResolving
                         ? new([new SendToGraveyardCommand(link.Side, link) { ToOwnerDeck = true }, new ShuffleDeckCommand(duel.OwnerOr(card, link.Side))], paid => Resolve(duel, index - 1))

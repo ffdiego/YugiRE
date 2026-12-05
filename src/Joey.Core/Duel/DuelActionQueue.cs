@@ -603,7 +603,7 @@ public sealed partial class Duel
                 case PrepareFieldSpellActivationCommand fieldPrepare:
                     return PrepareFieldActivation(fieldPrepare,followups);
                 case ActivateFieldSpellCommand fieldActivate:
-                    return ApplyFieldActivation(fieldActivate);
+                    return ApplyFieldActivation(fieldActivate, followups);
                 case ActivateContinuousSpellCommand continuous:
                     return duel.ApplyContinuousSpell(continuous);
                 case ActivateSpellTrapWipeCommand spellTrapWipe:
@@ -835,7 +835,7 @@ public sealed partial class Duel
             return new(CommandOutcome.Applied);
         }
 
-        private CommandResult ApplyFieldActivation(ActivateFieldSpellCommand command)
+        private CommandResult ApplyFieldActivation(ActivateFieldSpellCommand command, IActionCommandSink followups)
         {
             if(fieldActivationSource!=command.Source)
                 return new(CommandOutcome.Rejected,"No matching Field Spell activation.");
@@ -848,6 +848,9 @@ public sealed partial class Duel
                 return new(CommandOutcome.Skipped,"Field activation source or replacement changed.");
             duel.CommitFieldActivation(command.Side,
                 command.Source.Zone == DuelZone.Hand ? index : null);
+            // The activated Field Spell is chain link 1 (005BAFD0): the other player, then its controller, may chain.
+            if (duel.TryCaptureCardTarget(command.Side, DuelZone.FieldSpell, 0, out var placed))
+                followups.ScheduleContinuation(start => duel.BeginFieldSpellChain(placed, card));
             var result=new CommandResult(CommandOutcome.Applied);
             return command.Source.Zone==DuelZone.Hand?result with
             {Placement=new(command.Source,card.Id,index,DuelZone.FieldSpell,0,false,false,0)}:result;

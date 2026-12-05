@@ -6552,6 +6552,26 @@
       "limitations": [
         "Native P171 primary 0058B5E0 / availability 005818C0 (turn flags 0x15-0x18). Chained to the activation link of the card; the native marks each negated card (record 0xB1), not shown in C#. A Continuous card activated and negated in the same chain resolves with no effect and stays face-up. Lab script on 2026-12-05; no native comparison."
       ]
+    },
+    {
+      "id": "trap.world-suppression",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "Chains to the activation of a Field Spell: Field Spells are negated until the end of the turn (NegateCardsThisTurn); the Field Spell stays in the Field Zone"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1137
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/TurnNegationTraps.cs",
+        "src/Joey.Core/Duel/DuelActionQueue.cs",
+        "RE/docs/evidence/c06-p171-turn-negation.txt"
+      ],
+      "limitations": [
+        "Native P171 0058B5E0 / 005818C0 (Field Spell: class 0x16, subtype 2; flag 0x16). A Field Spell activation now opens a chain with the Field Spell as link 1 (no steps of its own, it stays in the Field Zone); the native chain question after a Field Spell is assumed from the generic chain (005BAFD0), not observed. The negated-card mark (record 0xB1) is not shown. Lab script on 2026-12-05; no native comparison."
+      ]
     }
   ]
 }

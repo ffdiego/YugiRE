@@ -1124,6 +1124,12 @@ Nota: em C# 14, `field` dentro de um acessor de propriedade é a palavra-chave d
 
 Validação: console no Lab (Metal Detector encadeado ao Gravity Bind: Summoned Skull ataca direto no turno; Mystic Probe encadeado ao Insect Barrier). Build, 51445 checks, checagens de CI do App e do trace, `RE/scripts/duel_smoke.sh 1 60` (60/60, 949 ataques), 8 replays inalterados, testes Python. Cobertura 702/771.
 
+### C06 — Corrente após Field Spell e World Suppression (05/12/2026)
+
+A ativação de Field Spell agora abre corrente (`Duel.BeginFieldSpellChain`): a Field Spell é o elo 1, sem passos próprios, e não vai ao cemitério ao resolver; o oponente e depois o controlador podem encadear, como em qualquer ativação (005BAFD0). Com isso World Suppression (1137) volta como classe de `TurnNegationTrap`. Armored Glass continua fora: equipar pelo console/App ainda não passa pela corrente, e abrir corrente só depois de equipar mudaria o sentido das respostas que anulam a ativação.
+
+Validação: console no Lab (Yami ativado, World Suppression encadeado: Summoned Skull 2500/1200 no turno, 2700/1400 dois turnos depois, Yami continua no campo). Build, 51445 checks, checagens de CI do App e do trace, `RE/scripts/duel_smoke.sh 1 60` (60/60, 949 ataques), 8 replays inalterados, testes Python. Cobertura 703/771.
+
 ## C07 — Gatilhos de cemitério/batalha e refinamento de FLIP
 
 <a id="c07"></a>
