@@ -56,6 +56,11 @@ public abstract class CardBehavior
     /// cannot be changed by its controller (Dragon Capture Jar, native 0056B5A0); effects may still change it.</summary>
     public virtual bool HoldsPosition(EffectContext ctx, FieldMonster monster) => false;
 
+    /// <summary>While this card is face-up on the field, a monster just Flip Summoned for which this is true is
+    /// destroyed at once: its FLIP effect is not activated and the summon gets no response window (Goblin Fan, native
+    /// Flip Summon procedure 005AC990).</summary>
+    public virtual bool DestroysFlipSummoned(EffectContext ctx, FieldMonster monster) => false;
+
     /// <summary>
     /// While this card is face-up on the field, each opponent's monster that declares an attack
     /// is linked to it as by <see cref="HalveAttack"/> (Mirror Wall, native 0058D860).

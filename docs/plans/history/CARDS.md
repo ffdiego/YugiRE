@@ -1102,6 +1102,12 @@ Novo `DuelEventKind.AttackDeclared`: na declaração de um ataque, as cartas fac
 
 Validação: console no Lab (chamada errada: dano normal; chamada certa: Red-Eyes com ATK 0 destruído por 1800). Build, 51445 checks, checagens de CI do App e do trace, `RE/scripts/duel_smoke.sh 1 60` (60/60, 949 ataques), 8 replays inalterados, testes Python. Cobertura 698/771.
 
+### C06 — Goblin Fan (05/12/2026)
+
+Novo gancho `CardBehavior.DestroysFlipSummoned`, consultado em `ResolvePosition` logo após o Flip Summon: como no procedimento nativo 005AC990 (estágio 2), o Goblin Fan (686) face-up é mostrado, o monstro de nível ≤2 é destruído e a invocação termina, sem FLIP, sem evento de invocação e sem janela de resposta (`RE/docs/evidence/c06-goblin-fan.txt`).
+
+Validação: console no Lab (Hane-Hane e Jigen Bakudan virados sob o Fan vão ao cemitério; o monstro do oponente fica). Build, 51445 checks, startup do App, `RE/scripts/duel_smoke.sh 1 60` (60/60, 949 ataques), 8 replays inalterados, testes Python. Cobertura 699/771.
+
 ## C07 — Gatilhos de cemitério/batalha e refinamento de FLIP
 
 <a id="c07"></a>

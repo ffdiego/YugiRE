@@ -1362,6 +1362,13 @@ public sealed partial class Duel
             int side = position.Side;
             var change = new DuelMonsterPositionChange(side, slot, card, position.WasFaceDown,
                 position.WasInDefense, duel.MonsterFaceDown[side, slot], duel.DefensePosition[side, slot]);
+            // 005AC990 stage 2: a face-up Goblin Fan is shown and the monster is destroyed; the summon ends there.
+            if (change.FlipSummoned && duel.FlipSummonDestroyer(side, slot) is { } fan)
+            {
+                followups.Enqueue(new ShowCardEffectCommand(fan.Side, fan));
+                followups.Enqueue(new DestroyCommand(side, position.Target));
+                return new(CommandOutcome.Applied, "Flip Summon: destroyed at once.");
+            }
             if (!change.FlipSummoned || duel.FlipEffectsNegated || CardRegistry.For(card.Id) is not FlipMonster flipper)
             {
                 duel.FinishManualPosition(change, out var message);

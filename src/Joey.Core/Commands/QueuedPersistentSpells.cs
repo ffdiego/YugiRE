@@ -62,6 +62,21 @@ public sealed partial class Duel
         return false;
     }
 
+    // The face-up card that destroys this just Flip Summoned monster (Goblin Fan, native 005AC990), if any.
+    internal CardTarget? FlipSummonDestroyer(int side, int slot)
+    {
+        if (Monsters[side, slot] is not Card monster) return null;
+        var view = Monster(side, slot, monster);
+        for (int owner = 0; owner < 2; owner++)
+        for (int at = 0; at < 5; at++)
+            if (Spells[owner, at] is Card card && !SpellFaceDown[owner, at] &&
+                !CardEffectsNegated(card, owner) && Overrides(card, nameof(CardBehavior.DestroysFlipSummoned)) &&
+                TryCaptureCardTarget(owner, DuelZone.SpellTrap, at, out var source) &&
+                CardRegistry.For(card.Id).DestroysFlipSummoned(ActivationContext(card, owner, source), view))
+                return source;
+        return null;
+    }
+
     // Bounded window; do not simulate a negated chain.
     private bool CanActivateOwnMainTrap(CardTarget source, int slot) =>
         source.Side == ActivePlayer && Phase == DuelPhase.Main &&

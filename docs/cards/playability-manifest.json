@@ -6472,6 +6472,26 @@
       "limitations": [
         "Native 0058DA80 / availability 00582BF0 (event 0x480, coin call dlg 0x38, ATK set by 005747E0 mode 6). The ATK 0 lasts until the end of the turn, not only the Battle Phase. The call uses the provisional yes/no box (Heads = yes) shared with Time Wizard; the CPU calls Heads (native: random). The trigger is shown as a link (ShowCardEffect) before the window; the original's presentation is not observed. Lab script on 2026-12-05; no native comparison."
       ]
+    },
+    {
+      "id": "trap.goblin-fan",
+      "kind": "Trap",
+      "subtype": "Continuous",
+      "mechanics": [
+        "While face-up, a monster of Level 2 or lower that is Flip Summoned is destroyed at once (CardBehavior.DestroysFlipSummoned): the Fan is shown, the monster destroyed, and the summon ends without FLIP effect, summon event or response window"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        686
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/GoblinFan.cs",
+        "src/Joey.Core/Duel/DuelActionQueue.cs",
+        "RE/docs/evidence/c06-goblin-fan.txt"
+      ],
+      "limitations": [
+        "Native Flip Summon procedure 005AC990 stage 2 (Fan counted by 005699C0(0x2AE), notice 0x1E, destruction 00577840; primary 00583F30 is empty). Only Flip Summons are covered (a monster flipped by an effect or by an attack is not a Flip Summon). Lab script on 2026-12-05; no native comparison."
+      ]
     }
   ]
 }
