@@ -149,6 +149,7 @@ public sealed partial class Duel
             SummonedTurn = MonsterSummonTurn[side, slot],
             SummonedThisTurn = MonsterSummonTurn[side, slot] == Turn,
             Counters = Counters(monster),
+            WasFlipped = MonsterWasFlipped[side, slot],
         };
 
     /// <summary>Context of a monster's own effect while it is on the field (FLIP, summon).</summary>

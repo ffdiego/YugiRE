@@ -6390,6 +6390,65 @@
       "limitations": [
         "Native availability 005830B0, primary 00590870 (005BCF40 / 005BCFC0 / 005ADB10). The CPU never takes the option. Console-validated in the Lab on 2026-12-04."
       ]
+    },
+    {
+      "id": "trap.dragon-capture-jar",
+      "kind": "Trap",
+      "subtype": "Continuous",
+      "mechanics": [
+        "On activation every face-up Dragon in Attack Position on both sides switches to Defense, one position change each (ChangePosition)",
+        "While face-up: manual position changes of face-up Dragons are refused on both sides (CardBehavior.HoldsPosition); a Dragon that later shows up face-up in Attack Position (summon, change, control) is switched again (OnDuelEvent)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        328
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/DragonCaptureJar.cs",
+        "src/Joey.Core/Commands/QueuedPersistentSpells.cs",
+        "RE/docs/evidence/batch-dcj.txt"
+      ],
+      "limitations": [
+        "Native 005849D0 and position check 0056B5A0 (Jar counted by 005699C0(0x148), message 0x12). The later re-switch runs as a trigger link (ShowCardEffect first); the original's presentation of it is not observed. Effects may still change a Dragon's position (only manual changes are refused, as 0056B5A0 is the manual check). Lab script on 2026-12-05; no native comparison."
+      ]
+    },
+    {
+      "id": "monster.flip.dragon-piper",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "FLIP: destroys every face-up Dragon Capture Jar on both sides; only if one was destroyed, every face-up Dragon in Defense Position switches to Attack"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        39
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/Flip/DragonPiper.cs",
+        "RE/docs/evidence/batch-dcj.txt"
+      ],
+      "limitations": [
+        "Native 00583BE0: the switch stage is reached only when the first stage destroyed a Jar (it returns 1 otherwise), so without a face-up Jar the Dragons stay as they are, unlike a literal reading of the text. Lab script on 2026-12-05; no native comparison."
+      ]
+    },
+    {
+      "id": "monster.flip.jigen-bakudan",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "After it was flipped, offered in its controller's Standby Phase while it can be Tributed (Confirm): Tributes itself, destroys every other own monster (face-down too) and the opponent takes half their total current ATK"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        731
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/JigenBakudan.cs",
+        "RE/docs/evidence/batch-dcj.txt"
+      ],
+      "limitations": [
+        "Native 005870C0 / availability 0057FFD0 / preparation 0057CC80. The availability also rejects monster flag 0x200 (meaning unknown); the C# version asks that the card was flipped (FieldMonster.WasFlipped), from the text. The offer uses the generic yes/no box. Lab script on 2026-12-05; no native comparison."
+      ]
     }
   ]
 }

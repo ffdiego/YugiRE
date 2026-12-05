@@ -1087,6 +1087,15 @@ Sete armadilhas pelo texto do DAT, sem passo novo:
 
 Validação: roteiros do console no Lab com o DAT local (Raigeki/Dark Hole/Monster Reborn respondidos; Kuriboh destruído por Eatgaboon e Adhesive Tape; Axe Raider sobrevive ao Trap Hole anulado pelo Seven Tools; Horn of Heaven com tributo). Build, 51398 checks e `RE/scripts/duel_smoke.sh 1 20` (20/20). Manifesto: 615/771.
 
+### C06 — Dragon Capture Jar, Dragon Piper e Jigen Bakudan (05/12/2026)
+
+Três cartas pelo DAT e pelo nativo (`RE/docs/evidence/batch-dcj.txt`):
+- Dragon Capture Jar (328): na ativação, cada Dragão face-up em Ataque, dos dois lados, vai para Defesa (005849D0). Novo gancho `CardBehavior.HoldsPosition`: enquanto o Jar está face-up, a mudança manual de posição de um Dragão face-up é recusada (checagem nativa 0056B5A0, mensagem 0x12), no Core por `PositionHeldByCards`, usado pelos dois portões de posição. Um Dragão que aparece depois em Ataque é trocado de novo via `OnDuelEvent` (elo de gatilho).
+- Dragon Piper (39): FLIP destrói os Jars face-up; só se destruiu algum, os Dragões face-up em Defesa vão para Ataque (00583BE0 encerra no estágio 0x80 sem Jar).
+- Jigen Bakudan (731): na Standby do dono, face-up, já virado (`FieldMonster.WasFlipped`, novo) e tributável, pergunta (sim/não); tributa a si mesmo, destrói os demais monstros próprios (face-down inclusive) e causa metade do ATK somado ao oponente (005870C0/0057FFD0/0057CC80). O bit 0x200 da disponibilidade nativa ficou sem significado.
+
+Validação: roteiros do console no Lab (Jar ativado no turno do oponente troca os dois Red-Eyes; posição manual recusada; Winged Dragon invocado é trocado de novo; Piper destrói o Jar e volta os Dragões a Ataque; Jigen com Red-Eyes e um face-down causa 2100). Build, 51445 checks, `RE/scripts/duel_smoke.sh 1 60` (60/60, 949 ataques), 8 replays inalterados (7 Match, relinquished 987), testes Python de `RE/tests`. Cobertura 697/771.
+
 ## C07 — Gatilhos de cemitério/batalha e refinamento de FLIP
 
 <a id="c07"></a>

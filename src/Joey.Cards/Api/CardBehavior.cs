@@ -52,6 +52,10 @@ public abstract class CardBehavior
     /// returned monster (Ring of Magnetism); null leaves the attacker free.</summary>
     public virtual FieldMonster? ForcedAttackTarget(EffectContext ctx, FieldMonster attacker) => null;
 
+    /// <summary>While this card is face-up on the field, the battle position of the face-up <paramref name="monster"/>
+    /// cannot be changed by its controller (Dragon Capture Jar, native 0056B5A0); effects may still change it.</summary>
+    public virtual bool HoldsPosition(EffectContext ctx, FieldMonster monster) => false;
+
     /// <summary>
     /// While this card is face-up on the field, each opponent's monster that declares an attack
     /// is linked to it as by <see cref="HalveAttack"/> (Mirror Wall, native 0058D860).

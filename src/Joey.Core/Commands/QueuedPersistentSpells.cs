@@ -47,6 +47,21 @@ public sealed partial class Duel
         return !forced;
     }
 
+    // Face-up cards whose class holds this face-up monster in its position (Dragon Capture Jar, native 0056B5A0).
+    private bool PositionHeldByCards(int side, int slot)
+    {
+        if (Monsters[side, slot] is not Card monster || MonsterFaceDown[side, slot]) return false;
+        FieldMonster? view = null;
+        for (int owner = 0; owner < 2; owner++)
+        for (int at = 0; at < 5; at++)
+            if (Spells[owner, at] is Card card && !SpellFaceDown[owner, at] &&
+                !CardEffectsNegated(card, owner) && Overrides(card, nameof(CardBehavior.HoldsPosition)) &&
+                TryCaptureCardTarget(owner, DuelZone.SpellTrap, at, out var source) &&
+                CardRegistry.For(card.Id).HoldsPosition(ActivationContext(card, owner, source), view ??= Monster(side, slot, monster)))
+                return true;
+        return false;
+    }
+
     // Bounded window; do not simulate a negated chain.
     private bool CanActivateOwnMainTrap(CardTarget source, int slot) =>
         source.Side == ActivePlayer && Phase == DuelPhase.Main &&

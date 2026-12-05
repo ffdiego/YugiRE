@@ -18,6 +18,9 @@ public sealed record FieldMonster(int Side, int Slot, CardInfo Card, bool FaceDo
 
     /// <summary>Spell Cards do not affect it now (<see cref="MonsterCard.UnaffectedBySpells"/>).</summary>
     public bool UnaffectedBySpells { get; init; }
+
+    /// <summary>It has been turned face-up (flipped) since it arrived on the field.</summary>
+    public bool WasFlipped { get; init; }
 }
 
 /// <summary>
