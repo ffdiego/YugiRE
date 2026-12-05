@@ -21,6 +21,9 @@ public sealed partial class Duel
         }
     }
 
+    /// <summary>The owned queue for read-only inspection (snapshots): unlike <see cref="Actions"/>, it does not seal the configuration.</summary>
+    internal ActionQueue InspectActions => primitiveActionQueue;
+
     /// <summary>Explicit host configuration before first use. Returns the
     /// same owned queue; it cannot replace a gate or elevate privileges later.</summary>
     public ActionQueue ConfigureActionQueue(IPresentationGate? gate = null, bool allowLabEdits = false)

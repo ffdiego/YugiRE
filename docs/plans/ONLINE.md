@@ -24,7 +24,7 @@ Aceitação:
 
 Sem reidratação ainda.
 
-Status: `Pronto`.
+Status: `Concluído` (05/12/2026). `src/Joey.Core/Snapshot/`: `DuelSnapshot` (estado observável, JSON) e `DuelStateHash` (snapshot + digest canônico dos campos privados do `Duel`, inclusive a RNG). [Relato](history/ONLINE.md#o01)
 
 ## O02
 
@@ -42,7 +42,7 @@ Aceitação: dois `CpuDuelController` jogam pelo `MatchSession`, com round-trip 
 
 Inclui testes de remetente: fora de vez, dono errado, fila ocupada, e intents de laboratório inexistentes no protocolo.
 
-Depende de O01.
+Depende de O01 (concluído). Status: `Pronto`.
 
 ## O03
 

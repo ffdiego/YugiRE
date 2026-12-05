@@ -12,6 +12,9 @@ public sealed partial class Duel
 
     public int? OriginalOwner(Card card) => originalOwners.TryGetValue(card, out int side) ? side : null;
 
+    /// <summary>The per-duel occurrence number of this physical card, or null for an unregistered card object.</summary>
+    public long? OccurrenceOf(Card card) => occurrenceIds.TryGetValue(card, out var id) ? id.Value : null;
+
     private int OwnerOr(Card card, int controller) => OriginalOwner(card) ?? controller;
 
     private Card NewOccurrence(Card template, int owner)

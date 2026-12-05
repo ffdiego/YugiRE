@@ -158,8 +158,8 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 
 > Duelo online com servidor autoritativo (pedido de 04/12/2026), sem informação oculta por ora. WebSocket + JSON, intents tipados e espelho verificado por hash. [Arquitetura](docs/architecture/online-mode.md)
 
-- [ ] **O01 — `DuelSnapshot` + `StateHash`.** Status: `Pronto`. Snapshot completo, canônico e com `ProjectFor(side)`. [Detalhes](docs/plans/ONLINE.md#o01)
-- [ ] **O02 — Protocolo + `MatchSession` em processo.** Status: `Bloqueado por O01`. Intents por produtor público, validação de remetente, trace/hash idênticos ao duelo direto. [Detalhes](docs/plans/ONLINE.md#o02)
+- [x] **O01 — `DuelSnapshot` + `StateHash`.** Status: `Concluído`. Snapshot observável + digest dos campos privados; hash igual entre processos em 30 duelos reais. [Detalhes](docs/plans/ONLINE.md#o01)
+- [ ] **O02 — Protocolo + `MatchSession` em processo.** Status: `Pronto`. Intents por produtor público, validação de remetente, trace/hash idênticos ao duelo direto. [Detalhes](docs/plans/ONLINE.md#o02)
 - [ ] **O03 — `Joey.Server` WebSocket + lobby.** Status: `Bloqueado por O02`. Nome + deck validados no DAT local, bots por loopback. [Detalhes](docs/plans/ONLINE.md#o03)
 - [ ] **O04 — Cliente online no App.** Status: `Bloqueado por O03`. Espelho com gate visual normal e verificação de hash. [Detalhes](docs/plans/ONLINE.md#o04)
 - [ ] **O05 — Resync, reconexão e desconexão.** Status: `Bloqueado por O04`. Política de abandono com o mantenedor. [Detalhes](docs/plans/ONLINE.md#o05)

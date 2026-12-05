@@ -57,6 +57,7 @@ CpuDifficultyProgressionTests.Run(Check);
 NativeDefaultQueuePacketTests.Run(Check);
 ActionQueueChecks.Run(Check);
 ActionTraceProjectionChecks.Run(Check);
+OnlineSnapshotChecks.Run(Check);
 QueuedDirectAttackChecks.Run(Check);
 QueuedEndTurnChecks.Run(Check);
 QueuedTargetedAttackChecks.Run(Check);
