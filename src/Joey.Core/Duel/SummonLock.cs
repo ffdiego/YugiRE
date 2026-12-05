@@ -34,6 +34,10 @@ public sealed partial class Duel
                 _ => true,
             });
 
+    /// <summary>The side cannot Special Summon now: every summon lock, or a face-up card's CannotSpecialSummon rule.</summary>
+    internal bool SpecialSummonsLocked(int side, Card? exceptSource = null) =>
+        SummonsLocked(side, exceptSource) || FieldRuleActive(FieldRule.CannotSpecialSummon, side);
+
     /// <summary>No monster of the side can be offered as a Tribute (a face-up card's CannotTribute rule).</summary>
     internal bool TributesForbidden(int side) => FieldRuleActive(FieldRule.CannotTribute, side);
 
@@ -179,7 +183,7 @@ public sealed partial class Duel
 
     private IEnumerable<DuelCommand> TokenSummons(Card source, SummonTokens step)
     {
-        if (Catalog.Find(step.Token) is null || SummonsLocked(step.Side, source)) yield break;
+        if (Catalog.Find(step.Token) is null || SpecialSummonsLocked(step.Side, source)) yield break;
         int count = step.Count ?? 5;
         for (int slot = 0; slot < 5 && count > 0; slot++)
             if (ZoneFree(step.Side, slot))

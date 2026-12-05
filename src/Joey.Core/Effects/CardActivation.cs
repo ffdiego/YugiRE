@@ -86,7 +86,7 @@ public sealed partial class Duel
         {
             SpellTraps = spellTraps, BlockedMonsterZones = BlockedMonsterZones, LifePoints = [Life[0], Life[1]], HandCounts = [hands[0].Count, hands[1].Count],
             ActivePlayer = ActivePlayer, Turn = Turn, IsMainPhase1 = Phase == DuelPhase.Main && !battlePhaseEndedThisTurn, IsBattlePhase = Phase == DuelPhase.Battle,
-            SummonedThisTurn = [SummonedThisTurn(0), SummonedThisTurn(1)], SummonsLocked = [SummonsLocked(0), SummonsLocked(1)],
+            SummonedThisTurn = [SummonedThisTurn(0), SummonedThisTurn(1)], SummonsLocked = [SpecialSummonsLocked(0), SpecialSummonsLocked(1)], GraveyardBanishes = GraveyardBanishes,
             GraveyardBanishLocked = [GraveyardBanishLocked(0), GraveyardBanishLocked(1)],
             DestroyedInBattleThisTurn = [DestroyedInBattleThisTurnCount(0), DestroyedInBattleThisTurnCount(1)],
             SpellsSentByOpponentEffectThisTurn = [SpellsSentByOpponentEffectThisTurnCount(0), SpellsSentByOpponentEffectThisTurnCount(1)],
@@ -154,6 +154,7 @@ public sealed partial class Duel
             SummonedThisTurn = MonsterSummonTurn[side, slot] == Turn,
             Counters = Counters(monster),
             WasFlipped = MonsterWasFlipped[side, slot],
+            SpecialSummoned = Modifier<SpecialSummonedModifier>(monster) is not null,
         };
 
     /// <summary>Context of a monster's own effect while it is on the field (FLIP, summon).</summary>
@@ -448,7 +449,7 @@ public sealed partial class Duel
                 {
                     int copyAt = decks[sameName.Side].Select((card, i) => (card, i)).FirstOrDefault(pair => pair.card.Id == sameName.ResourceId, (null!, -1)).Item2;
                     int freeAt = Enumerable.Range(0, 5).FirstOrDefault(z => ZoneFree(sameName.Side, z), -1);
-                    sameName.Available = copyAt >= 0 && freeAt >= 0 && !SummonsLocked(sameName.Side, source);
+                    sameName.Available = copyAt >= 0 && freeAt >= 0 && !SpecialSummonsLocked(sameName.Side, source);
                     sameName.Summoned = false;
                     if (sameName.ProbeOnly || !sameName.Available) continue;
                     if (commands.Count > 0) return new(commands, flushed => RunSteps(source, Prepend(sameName, steps), after));
@@ -466,7 +467,7 @@ public sealed partial class Duel
                     // One at a time, so each summon takes the first zone still free.
                     if (commands.Count > 0) return new(commands, flushed => RunSteps(source, Prepend(summon, steps), after));
                     int owner = summon.ToSide ?? summon.Card.Side;
-                    if (SummonsLocked(owner, source)) continue;
+                    if (SpecialSummonsLocked(owner, source)) continue;
                     int slot = Enumerable.Range(0, 5).FirstOrDefault(z => ZoneFree(owner, z), -1);
                     if (slot < 0 || !CaptureZoneCard(summon.Card, out var recruit))
                         continue;

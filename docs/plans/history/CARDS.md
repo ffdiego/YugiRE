@@ -1130,6 +1130,12 @@ A ativação de Field Spell agora abre corrente (`Duel.BeginFieldSpellChain`): a
 
 Validação: console no Lab (Yami ativado, World Suppression encadeado: Summoned Skull 2500/1200 no turno, 2700/1400 dois turnos depois, Yami continua no campo). Build, 51445 checks, checagens de CI do App e do trace, `RE/scripts/duel_smoke.sh 1 60` (60/60, 949 ataques), 8 replays inalterados, testes Python. Cobertura 703/771.
 
+### C03 — Jowgen the Spiritualist (05/12/2026)
+
+Monstros invocados por Special Summon ganham a marca `SpecialSummonedModifier` em `Duel.PlaceSelectedMonster` (ponto único de Special Summon, tokens incluídos), exposta como `FieldMonster.SpecialSummoned`. Ela some quando o monstro deixa o campo e segue o monstro na troca de controle. Essa marca equivale ao bit 3 da palavra de zona em A55E00, lido por 0057C2B0. Nova regra `FieldRule.CannotSpecialSummon` com `Duel.SpecialSummonsLocked`, que substitui `SummonsLocked` em todas as portas de Special Summon (efeitos, tokens, Fusão, Ritual, Toon, banir do cemitério e `BoardView.SummonsLocked`). Isso segue 00570AF0, que recusa qualquer Special Summon com o 0x5E6 face-up. Jowgen (1510): o efeito de ignição descarta 1 carta aleatória como custo (0057DE10) e destrói todos os monstros marcados (00590410). Sem limite por turno. Ele não pode ser ativado com a mão vazia nem com Banisher of the Light face-up (`BoardView.GraveyardBanishes`, 00582ED0). Evidência: `RE/docs/evidence/c03-jowgen.txt`.
+
+Validação: console no Lab. O Monster Reborn ativado antes do Jowgen invoca o monstro; o segundo Monster Reborn é recusado com o Jowgen face-up; o efeito descarta 1 carta e destrói só o monstro revivido. Build, 51445 checks, checagens de CI do App e do trace, `RE/scripts/duel_smoke.sh 1 60` (60/60, 949 ataques), 8 replays inalterados, testes Python. Cobertura 704/771.
+
 ## C07 — Gatilhos de cemitério/batalha e refinamento de FLIP
 
 <a id="c07"></a>

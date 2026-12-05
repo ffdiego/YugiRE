@@ -34,6 +34,8 @@ public enum FieldRule
     /// <summary>No card in either Graveyard can be removed from play by the affected player (Kycoo the Ghost
     /// Destroyer, native 00570BB0 in the Graveyard-banish availabilities and summon procedure 005AB640).</summary>
     CannotBanishFromGraveyards,
+    /// <summary>No monster can be Special Summoned (Jowgen the Spiritualist, native 00570AF0).</summary>
+    CannotSpecialSummon,
 }
 
 /// <summary>Which players a field rule applies to, seen from the card's controller. <see cref="EquippedMonster"/>

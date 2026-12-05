@@ -1605,7 +1605,7 @@ public sealed partial class Duel
         {
             if (!duel.TryResolveCardTarget(summon.Source, out int index, out var card))
                 return new(CommandOutcome.Skipped, "Special Summon source occurrence gone.");
-            if (duel.SummonsLocked(summon.Side))
+            if (duel.SpecialSummonsLocked(summon.Side))
                 return new(CommandOutcome.Skipped, "Summons are locked for this side.");
             if (!card.IsMonster || NormalSummonRules.IsFlipOnlySummon(card) ||
                 duel.Monsters[summon.Side, summon.Slot] is not null || duel.ZoneBlocked(summon.Side, summon.Slot))

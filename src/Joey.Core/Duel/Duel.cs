@@ -391,10 +391,10 @@ public sealed partial class Duel
         index >= 0 && index < Hand.Count && HandSpecialSummonAllowed(ActivePlayer, Hand[index]);
 
     internal bool HandSpecialSummonAllowed(int side, Card card) =>
-        CardEffects.Behavior(card).SummonedFromHandOnlyWith is { } needed && !SummonsLocked(side) &&
+        CardEffects.Behavior(card).SummonedFromHandOnlyWith is { } needed && !SpecialSummonsLocked(side) &&
         Enumerable.Range(0, 5).Any(zone => Spells[side, zone] is { } spell && !SpellFaceDown[side, zone] && spell.Name == needed) ||
-        NamedTributes(card) is not null && !SummonsLocked(side) && NamedTributeZones(side, card) is not null ||
-        !SummonsLocked(side) && SummonedFromHandByFaceUpMonster(card);
+        NamedTributes(card) is not null && !SpecialSummonsLocked(side) && NamedTributeZones(side, card) is not null ||
+        !SpecialSummonsLocked(side) && SummonedFromHandByFaceUpMonster(card);
 
     private bool SummonedFromHandByFaceUpMonster(Card card) =>
         Enumerable.Range(0, 2).Any(owner => Enumerable.Range(0, 5).Any(slot =>
@@ -458,7 +458,7 @@ public sealed partial class Duel
     /// <summary>Inherent Special Summon: P252 cost only. This does not grant
     /// the delayed Equip/control effect or model summon negation chains.</summary>
     public bool CanSpecialSummonByGraveyardBanish(int handIndex) =>
-        !ActionsBlocked && Phase == DuelPhase.Main && !SummonsLocked(ActivePlayer) && !GraveyardBanishLocked(ActivePlayer) &&
+        !ActionsBlocked && Phase == DuelPhase.Main && !SpecialSummonsLocked(ActivePlayer) && !GraveyardBanishLocked(ActivePlayer) &&
         handIndex >= 0 && handIndex < Hand.Count &&
         Hand[handIndex].IsMonster &&
         GraveyardBanishSummonRules.RequiredCount(Hand[handIndex].Id) is int required &&
@@ -955,6 +955,7 @@ public sealed partial class Duel
         changedPosition[owner, zone] = true;
         attackDeclarations[owner, zone] = 0;
         MonsterSummonTurn[owner, zone] = Turn;
+        SetModifier(card, new SpecialSummonedModifier());
         MonsterSpecialSummoned?.Invoke(new(owner, zone, card, faceDownDefense, faceUpDefense) { FusionMaterials = fusionMaterials });
         RaiseMonsterEvent(DuelEventKind.MonsterSummoned, owner, zone, specialSummon: true, summonedFrom: from);
     }

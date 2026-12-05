@@ -97,7 +97,7 @@ public sealed partial class Duel
 
     public bool CanStartRitualSelection(CardTarget spell)
     {
-        if (SummonsLocked(spell.Side) || TributesForbidden(spell.Side) || !TryReadRitualSelectionSource(spell, null, out var binding, out var monster)) return false;
+        if (SpecialSummonsLocked(spell.Side) || TributesForbidden(spell.Side) || !TryReadRitualSelectionSource(spell, null, out var binding, out var monster)) return false;
         return SuggestRitualMaterials(spell, monster, GetRitualMaterials(),
             binding.RequiredLevel, FirstFreeMonsterZone()) is not null;
     }

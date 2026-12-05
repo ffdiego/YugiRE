@@ -18,7 +18,7 @@ public sealed partial class Duel
         !ActionsBlocked && Phase == DuelPhase.Main && IsActiveFusionGate(owner) &&
         HasFusionCombination();
 
-    internal bool HasFusionCombination() => !SummonsLocked(ActivePlayer) && FusionOptions(ActivePlayer).Any();
+    internal bool HasFusionCombination() => !SpecialSummonsLocked(ActivePlayer) && FusionOptions(ActivePlayer).Any();
 
     public bool BeginFusionGate(int owner, out string message)
     {

@@ -6572,6 +6572,27 @@
       "limitations": [
         "Native P171 0058B5E0 / 005818C0 (Field Spell: class 0x16, subtype 2; flag 0x16). A Field Spell activation now opens a chain with the Field Spell as link 1 (no steps of its own, it stays in the Field Zone); the native chain question after a Field Spell is assumed from the generic chain (005BAFD0), not observed. The negated-card mark (record 0xB1) is not shown. Lab script on 2026-12-05; no native comparison."
       ]
+    },
+    {
+      "id": "monster.jowgen-the-spiritualist",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Ignition effect: discard 1 random card from the hand as the cost, then destroy every Special Summoned monster on the field (SpecialSummonedModifier set by Duel.PlaceSelectedMonster)",
+        "While face-up, neither player can Special Summon (FieldRule.CannotSpecialSummon read by Duel.SpecialSummonsLocked)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1510
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/JowgenTheSpiritualist.cs",
+        "src/Joey.Core/Duel/SummonLock.cs",
+        "RE/docs/evidence/c03-jowgen.txt"
+      ],
+      "limitations": [
+        "Native availability 00582ED0 (hand not empty, no face-up Banisher of the Light), cost 0057DE10 (005BCE50 random discard), primary 00590410 (flag bit 3 of A55E00 via 0057C2B0), lock 00570AF0. The native destroys all marked monsters in one batch (00576940); here they are destroyed one after another in field order, like the other wipes. Lab script on 2026-12-05; no native comparison."
+      ]
     }
   ]
 }

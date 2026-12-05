@@ -21,6 +21,9 @@ public sealed record FieldMonster(int Side, int Slot, CardInfo Card, bool FaceDo
 
     /// <summary>It has been turned face-up (flipped) since it arrived on the field.</summary>
     public bool WasFlipped { get; init; }
+
+    /// <summary>It was Special Summoned (tokens included) and has stayed on the field since.</summary>
+    public bool SpecialSummoned { get; init; }
 }
 
 /// <summary>
@@ -83,8 +86,11 @@ public sealed record BoardView(IReadOnlyList<FieldMonster> Monsters, IReadOnlyLi
     /// <summary>Per side: it cannot offer monsters as Tributes now (Mask of Restrict).</summary>
     public IReadOnlyList<bool> TributesForbidden { get; init; } = [false, false];
 
-    /// <summary>Per side: a summon lock (this turn, or a face-up card's rule) applies to it.</summary>
+    /// <summary>Per side: it cannot Special Summon now (a summon lock this turn, or a face-up card's rule).</summary>
     public IReadOnlyList<bool> SummonsLocked { get; init; } = [false, false];
+
+    /// <summary>Cards sent to the Graveyard are removed from play instead (Banisher of the Light is face-up).</summary>
+    public bool GraveyardBanishes { get; init; }
 
     /// <summary>Per side: it cannot remove cards in either Graveyard from play now (Kycoo the Ghost Destroyer).</summary>
     public IReadOnlyList<bool> GraveyardBanishLocked { get; init; } = [false, false];
