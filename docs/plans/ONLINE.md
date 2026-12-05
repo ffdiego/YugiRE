@@ -94,7 +94,7 @@ Conteúdo:
 
 As decisões de política (tempo, vitória por W.O.) ficam com o mantenedor.
 
-Depende de O04.
+Status: `Parcial`. Tempo de jogada feito (05/12/2026): 60 s por padrão no `appsettings.json`, quem estoura perde (`Timeout`). Falta resync, retomada e decidir se a desconexão vira W.O. imediato ou dá prazo de volta. [Relato](history/ONLINE.md#o05)
 
 ## O06
 
@@ -105,3 +105,19 @@ Depende de O04.
 O servidor ocupa um lado com `CpuDuelController`, para jogar online sem segundo humano e para testes.
 
 Depende de O02.
+
+## O07
+
+<a id="o07"></a>
+
+**Busto do Joey decidido pelo servidor** (ideia do mantenedor, 05/12/2026).
+
+Hoje o App sorteia as reações com o seu próprio `Random`: `reactionRandom` em `LiveActivationReaction`, `Random.Shared` em `LiveOpeningBust` e `LiveResultBust`. A escolha é feita pelos seletores nativos de `Joey.LookAndFeel/Joey` (`NativeReactionSelector`, `NativeJoeyCinematicRouting`). Online, cada cliente sortearia um busto diferente para o mesmo momento.
+
+Proposta:
+- O servidor sorteia com a própria RNG, pelos mesmos seletores (o `Joey.LookAndFeel` não depende de raylib), e envia `cue { seq, reação, som }` junto do `applied`/`settled` que provocou o busto.
+- O cliente toca no mesmo ponto da apresentação de hoje, com a escolha recebida no lugar do sorteio local. Tempo e quadros continuam os nativos; só a decisão muda de lugar.
+- Os gatilhos são os de hoje: ativação da mão ou de carta Setada, a reação de Set a cada 8 turnos, abertura e resultado.
+- Em humano × humano, quem é o "Joey"? Recomendação: para cada jogador, o lado de lá (o adversário), como no original. Assim o servidor manda um fluxo de bustos por espectador.
+
+Status: `Bloqueado por O04`.

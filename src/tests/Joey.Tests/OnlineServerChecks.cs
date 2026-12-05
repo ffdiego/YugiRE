@@ -78,5 +78,33 @@ internal static class OnlineServerChecks
                 result.Winner == stayed.Client.Side, "O03 a disconnect ends the match for the opponent, who wins");
         }
         await app.StopAsync();
+
+        // Move time limit: the side that must move and does not loses the match.
+        var quick = WebApplication.CreateBuilder();
+        quick.Logging.ClearProviders();
+        quick.WebHost.UseUrls("http://127.0.0.1:0");
+        await using var timed = quick.Build();
+        new OnlineServer(catalog, moveTimeout: TimeSpan.FromSeconds(1)).Map(timed);
+        await timed.StartAsync();
+        var timedUri = new Uri(timed.Urls.First().Replace("http://", "ws://") + "/ws");
+        using var idle = new ClientWebSocket();
+        using var other = new ClientWebSocket();
+        foreach (var (socket, name) in new[] { (idle, "Idle"), (other, "Other") })
+        {
+            await socket.ConnectAsync(timedUri, timeout.Token);
+            await OnlineSocket.SendAsync(socket, OnlineIdentity.Hello(catalog), timeout.Token);
+            await OnlineSocket.SendAsync(socket, new JoinMessage(name, onlineDeck, "slow"), timeout.Token);
+            await Task.Delay(100, timeout.Token); // join order decides the sides
+        }
+        async Task<MatchEndedMessage?> EndOf(ClientWebSocket socket)
+        {
+            while (await OnlineSocket.ReceiveAsync(socket, timeout.Token) is { } message)
+                if (message is MatchEndedMessage ended) return ended;
+            return null;
+        }
+        var ends = await Task.WhenAll(EndOf(idle), EndOf(other));
+        check(ends.All(e => e is { Reason: MatchEndReason.Timeout, Winner: 1 }),
+            "O05 the side that does not move within the time limit loses the match");
+        await timed.StopAsync();
     }
 }

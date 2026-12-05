@@ -19,8 +19,12 @@ public sealed class OnlineServer
     private readonly Dictionary<string, (Connection Connection, MatchPlayer Player)> waiting = [];
     private int matchCount;
 
-    public OnlineServer(IEnumerable<Card> cards, Action<string>? log = null)
+    /// <summary>The server's default move time limit (appsettings <c>Online:MoveTimeoutSeconds</c>).</summary>
+    public static readonly TimeSpan DefaultMoveTimeout = TimeSpan.FromSeconds(60);
+
+    public OnlineServer(IEnumerable<Card> cards, Action<string>? log = null, TimeSpan? moveTimeout = null)
     {
+        MoveTimeout = moveTimeout ?? DefaultMoveTimeout;
         var list = cards.ToArray();
         catalog = list.GroupBy(c => c.Id).ToDictionary(g => g.Key, g => g.First());
         catalogHash = OnlineIdentity.CatalogHash(list);
@@ -28,6 +32,10 @@ public sealed class OnlineServer
     }
 
     public int MatchesStarted => matchCount;
+
+    /// <summary>How long the side that must move (<see cref="Duel.ExpectedActor"/>) has after the server settles; it loses
+    /// the match when the time runs out. The clock restarts with every accepted move.</summary>
+    public TimeSpan MoveTimeout { get; }
 
     /// <summary>Map the WebSocket endpoint <c>/ws</c> and a status page <c>/</c>.</summary>
     public void Map(WebApplication app)
@@ -40,6 +48,7 @@ public sealed class OnlineServer
             build = OnlineIdentity.Build,
             catalogHash,
             matches = matchCount,
+            moveTimeoutSeconds = MoveTimeout.TotalSeconds,
         }));
         app.Map("/ws", async context =>
         {
@@ -99,7 +108,7 @@ public sealed class OnlineServer
                 int id = Interlocked.Increment(ref matchCount);
                 var session = new MatchSession($"m{id}-{RandomNumberGenerator.GetHexString(6, lowercase: true)}",
                     opponent.Player, player, RandomNumberGenerator.GetInt32(1, int.MaxValue));
-                host = new MatchHost(session, [opponent.Connection, connection], log);
+                host = new MatchHost(session, [opponent.Connection, connection], log, MoveTimeout);
             }
             else
             {
@@ -166,10 +175,15 @@ public sealed class OnlineServer
         private readonly MatchSession session;
         private readonly Connection[] connections;
         private readonly Action<string> log;
-        private readonly Channel<(int Side, OnlineMessage? Message)> inbox = Channel.CreateUnbounded<(int, OnlineMessage?)>(new() { SingleReader = true });
+        private readonly TimeSpan moveTimeout;
+        // A message from a side, a disconnect (null message), or a clock that ran out (Clock = the move it timed).
+        private readonly Channel<(int Side, OnlineMessage? Message, long? Clock)> inbox =
+            Channel.CreateUnbounded<(int, OnlineMessage?, long?)>(new() { SingleReader = true });
+        private long clockSeq = -1;
 
-        public MatchHost(MatchSession session, Connection[] connections, Action<string> log)
+        public MatchHost(MatchSession session, Connection[] connections, Action<string> log, TimeSpan moveTimeout)
         {
+            this.moveTimeout = moveTimeout;
             this.session = session;
             this.connections = connections;
             this.log = log;
@@ -181,7 +195,7 @@ public sealed class OnlineServer
         }
 
         /// <summary>A message from a side, or null when that side disconnected.</summary>
-        public void Post(int side, OnlineMessage? message) => inbox.Writer.TryWrite((side, message));
+        public void Post(int side, OnlineMessage? message) => inbox.Writer.TryWrite((side, message, null));
 
         public void Start()
         {
@@ -194,9 +208,15 @@ public sealed class OnlineServer
             try
             {
                 Route(session.Start());
-                await foreach (var (side, message) in inbox.Reader.ReadAllAsync())
+                await foreach (var (side, message, clock) in inbox.Reader.ReadAllAsync())
                 {
                     if (session.Ended) break;
+                    if (clock is long timed)
+                    {
+                        // Only the clock of the current position counts: an accepted move since then restarted it.
+                        if (timed == session.Seq) Route(session.Abandon(side, MatchEndReason.Timeout));
+                        continue;
+                    }
                     Route(message is null ? session.Abandon(side, MatchEndReason.Disconnect) : session.Receive(side, message));
                 }
             }
@@ -218,7 +238,16 @@ public sealed class OnlineServer
             foreach (var o in outbound)
                 for (int side = 0; side < 2; side++)
                     if (o.To is null || o.To == side) connections[side].Send(o.Message);
-            if (session.Ended) inbox.Writer.TryComplete();
+            if (session.Ended) { inbox.Writer.TryComplete(); return; }
+            StartClock();
+        }
+
+        /// <summary>Start the move clock of the side that must act, once per accepted move (a rejected one keeps it running).</summary>
+        private void StartClock()
+        {
+            if (clockSeq == session.Seq || session.Duel.ExpectedActor is not int actor) return;
+            long seq = clockSeq = session.Seq;
+            _ = Task.Delay(moveTimeout).ContinueWith(_ => inbox.Writer.TryWrite((actor, null, seq)), TaskScheduler.Default);
         }
     }
 }

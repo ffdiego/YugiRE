@@ -71,3 +71,17 @@ Validação:
 - Achado: a primeira versão travava pela rede. O cliente podia jogar depois do `applied` e antes do `settled`, e a jogada nova ficava atrás da conferência. `MatchClient.CanAct` agora espera o `settled` da última jogada. Em processo não aparecia, porque as duas mensagens chegavam juntas.
 
 Limites: sem TLS nem autenticação; quem cai perde (política provisória até O05); sem tempo limite de jogada; o servidor confia que os dois lados usam o mesmo build e DAT, conferidos no handshake.
+
+## O05 — tempo de jogada (05/12/2026)
+
+<a id="o05"></a>
+
+O mantenedor pediu um padrão generoso de 60 s no `appsettings`. Entregue:
+- `src/Joey.Server/appsettings.json` com `Online:MoveTimeoutSeconds: 60`. A raiz de conteúdo é a pasta do binário, então o arquivo é lido de qualquer diretório de trabalho.
+- O status `/` mostra `moveTimeoutSeconds`.
+- `MatchHost` arma um relógio para o `ExpectedActor` a cada jogada aceita. Quando estoura na mesma posição, a partida termina com `MatchEndReason.Timeout` e vitória do outro lado.
+
+Validação:
+- Check `O05` com servidor de limite 1 s: o lado 0 não joga, e os dois clientes recebem `matchEnded { Timeout, winner 1 }`.
+- Servidor real com o DAT: o status mostra 60 s e o log diz "move time limit 60 s".
+- Suíte completa e testes Python verdes.

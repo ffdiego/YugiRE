@@ -175,6 +175,8 @@ dotnet run --project src/Joey.Lab -- online-bot --dat ../passion/data.dat --url 
 
 **Política provisória de desconexão** (até O05): quem cai durante a partida perde; o adversário recebe `matchEnded { winner, reason: Disconnect }`.
 
+**Tempo de jogada** (mantenedor, 05/12/2026): o lado que deve agir (`ExpectedActor`) tem `Online:MoveTimeoutSeconds` (padrão generoso de 60 s, em `src/Joey.Server/appsettings.json`) a partir do momento em que o servidor assenta; senão perde com `reason: Timeout`. O relógio recomeça a cada jogada aceita; uma jogada recusada não o reinicia. O tempo conta no servidor, então inclui a animação das jogadas do adversário no cliente; por isso o padrão é folgado.
+
 **Ritmo do cliente:** o cliente só joga de novo depois de conferir o `settled` da última jogada. Pela rede, o `applied` pode chegar antes do `settled`; jogar nesse intervalo enfileirava a jogada nova atrás da conferência e travava o cliente (achado de O03).
 
 ## Concorrência

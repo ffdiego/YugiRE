@@ -14,11 +14,14 @@ if (dat is null || !File.Exists(dat))
 IReadOnlyList<Card> catalog;
 using (var archive = new Archive(dat)) catalog = Catalog.Load(archive);
 
-var builder = WebApplication.CreateBuilder(args);
+// appsettings.json sits next to the binary, whatever the working directory.
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = args, ContentRootPath = AppContext.BaseDirectory });
 if (builder.Configuration["urls"] is null) builder.WebHost.UseUrls("http://0.0.0.0:5180");
 var app = builder.Build();
-var server = new OnlineServer(catalog, message => app.Logger.LogInformation("{Message}", message));
+double timeoutSeconds = app.Configuration.GetValue("Online:MoveTimeoutSeconds", OnlineServer.DefaultMoveTimeout.TotalSeconds);
+var server = new OnlineServer(catalog, message => app.Logger.LogInformation("{Message}", message), TimeSpan.FromSeconds(timeoutSeconds));
 server.Map(app);
-app.Logger.LogInformation("Catalogue {Count} cards, hash {Hash}", catalog.Count, Joey.Online.OnlineIdentity.CatalogHash(catalog));
+app.Logger.LogInformation("Catalogue {Count} cards, hash {Hash}; move time limit {Seconds} s", catalog.Count,
+    Joey.Online.OnlineIdentity.CatalogHash(catalog), server.MoveTimeout.TotalSeconds);
 await app.RunAsync();
 return 0;

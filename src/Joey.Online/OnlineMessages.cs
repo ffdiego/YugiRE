@@ -88,6 +88,7 @@ public sealed record SettledMessage(long Seq, string StateHash, int? ExpectedAct
 /// <summary>Only to the sender: the move was out of turn or refused by the rules. The duel did not change.</summary>
 public sealed record RejectedMessage(long ClientSeq, string Reason) : OnlineMessage;
 
-public enum MatchEndReason { Duel, Forfeit, Disconnect }
+/// <summary>Timeout: the side that had to move did not move within the server's move time limit.</summary>
+public enum MatchEndReason { Duel, Forfeit, Disconnect, Timeout }
 
 public sealed record MatchEndedMessage(int? Winner, bool IsDraw, MatchEndReason Reason) : OnlineMessage;
