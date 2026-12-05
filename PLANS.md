@@ -12,7 +12,7 @@
 
 ## Como despachar um agente
 
-Quatro trilhas com IDs estáveis: ACTIONS (fila/scheduler, console, traces), CARDS (regras e cobertura), VISUALS (fidelidade visual), AI (decisões CPU). Comandos: `continue o trabalho`, `continue o trabalho em <TRILHA>`, `faça <ID>` ou `/goal <objetivo>`. **Preferência (25/11/2026): um agente único, uma fatia ativa por vez, com objetivo explícito e execução autônoma.** As quatro trilhas são uma organização do backlog, não uma obrigação de paralelizar.
+Quatro trilhas com IDs estáveis: ACTIONS (fila/scheduler, console, traces), CARDS (regras e cobertura), VISUALS (fidelidade visual), AI (decisões CPU). A trilha ONLINE (modo online, 04/12/2026) também tem IDs estáveis, mas não tem badge. Comandos: `continue o trabalho`, `continue o trabalho em <TRILHA>`, `faça <ID>` ou `/goal <objetivo>`. **Preferência (25/11/2026): um agente único, uma fatia ativa por vez, com objetivo explícito e execução autônoma.** As quatro trilhas são uma organização do backlog, não uma obrigação de paralelizar.
 
 1. Ler Foco atual, Contrato da fila e a trilha pedida, se houver. Respeitar objetivo/ID explícito, gates e dependências; conferir PRs/branches ativos. Na dúvida, escolher a frente e o item Pronto ou Parcial com maior ganho funcional provável por esforço (desbloqueios, cobertura jogável, fidelidade, evidência disponível, risco e custo de validação). Executar dependências mínimas de outras trilhas sem delegação por padrão. CARDS começa por A08/C12 e pode implementar novas famílias imediatamente pela fila; C18 é consulta opcional.
 2. Entregar uma fatia vertical pequena (regra → fila → integração jogável → manifesto; sem teste por carta).
@@ -159,7 +159,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 > Duelo online com servidor autoritativo (pedido de 04/12/2026), sem informação oculta por ora. WebSocket + JSON, intents tipados e espelho verificado por hash. [Arquitetura](docs/architecture/online-mode.md)
 
 - [ ] **O01 — `DuelSnapshot` + `StateHash`.** Status: `Pronto`. Snapshot completo, canônico e com `ProjectFor(side)`. [Detalhes](docs/plans/ONLINE.md#o01)
-- [ ] **O02 — Protocolo + `MatchSession` em processo.** Status: `Pronto` após O01. Intents por produtor público, validação de remetente, trace/hash idênticos ao duelo direto. [Detalhes](docs/plans/ONLINE.md#o02)
+- [ ] **O02 — Protocolo + `MatchSession` em processo.** Status: `Bloqueado por O01`. Intents por produtor público, validação de remetente, trace/hash idênticos ao duelo direto. [Detalhes](docs/plans/ONLINE.md#o02)
 - [ ] **O03 — `Joey.Server` WebSocket + lobby.** Status: `Bloqueado por O02`. Nome + deck validados no DAT local, bots por loopback. [Detalhes](docs/plans/ONLINE.md#o03)
 - [ ] **O04 — Cliente online no App.** Status: `Bloqueado por O03`. Espelho com gate visual normal e verificação de hash. [Detalhes](docs/plans/ONLINE.md#o04)
 - [ ] **O05 — Resync, reconexão e desconexão.** Status: `Bloqueado por O04`. Política de abandono com o mantenedor. [Detalhes](docs/plans/ONLINE.md#o05)
