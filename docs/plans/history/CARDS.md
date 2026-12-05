@@ -1150,6 +1150,12 @@ Novo gancho `EffectMonster.OnAttackedFaceDown`, consultado em `EnqueueTargetedBa
 
 Validação: console no Lab (Summoned Skull ataca o Kiseitai face-down, que vira Equip sem batalha e cura 1250 no Standby; com o Blast Sphere, o Skull e a esfera são destruídos e o atacante sofre 2500). Build, 51445 checks, checagens de CI do App e do trace, `RE/scripts/duel_smoke.sh 1 60` (60/60, 949 ataques), 8 replays inalterados, testes Python. Cobertura 707/771.
 
+### C12 — Supply (05/12/2026)
+
+O cemitério agora guarda quais cartas chegaram como material de Fusão (`Duel.SentAsFusionMaterial`, equivalente à flag 0x100000 do registro nativo lida em 00599E30). A marca entra logo depois de o pagamento de Fusão mandar o material ao cemitério, da mão ou do campo, e sai a cada nova chegada da carta. Isso é exposto como `ChooseFromZone.OnlySentAsFusionMaterial` e `BoardView.FusionMaterialsInGraveyard`. Supply (1524): o FLIP só age com 2 ou mais marcadas (00583150) e faz duas escolhas seguidas, cada uma de volta à mão (00590A20). O console do Lab ganhou `spawn ID SIDE fusion` (Fusion Deck), `fusion-begin hand|set I` e `fuse DECKINDEX hand:I|field:Z ... [defense]`, que usam o mesmo intent do App.
+
+Validação: console no Lab (Thousand Dragon por Baby Dragon na mão + Time Wizard no campo; o FLIP do Supply oferece só os dois materiais e os devolve, a Polymerization fica). Build, 51445 checks, checagens de CI do App e do trace, `RE/scripts/duel_smoke.sh 1 60` (60/60, 949 ataques), 8 replays inalterados, testes Python. Cobertura 708/771.
+
 ## C07 — Gatilhos de cemitério/batalha e refinamento de FLIP
 
 <a id="c07"></a>

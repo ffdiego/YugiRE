@@ -1,0 +1,59 @@
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+TRANSIENT FUNCTION 00590a20
+TRANSIENT FUNCTION 00583150
+FUNCTION FUN_00590a20 @00590a20
+
+short __thiscall FUN_00590a20(undefined4 param_1,undefined2 *param_2)
+
+{
+  undefined2 uVar1;
+  int iVar2;
+  undefined4 uVar3;
+  uint uVar4;
+  
+  if ((*(byte *)(param_2 + 2) & 4) == 0) {
+    uVar1 = (undefined2)((uint)param_1 >> 0x10);
+    switch(DAT_00a55c88._2_1_ - 0x7c) {
+    case 0:
+    case 1:
+      uVar4 = CONCAT22(uVar1,param_2[1]) & 0xffff0001;
+      if (((DAT_00a54e5c >> 1 & 3) >> (sbyte)uVar4 & 1) == 0) {
+        FUN_0040ccb0((DAT_00a55c88._2_1_ == 0x7c) + '\x01');
+      }
+      else {
+        FUN_005af5a0(param_2[1] & 1,CONCAT22((short)(uVar4 >> 0x10),*param_2),0);
+      }
+      uVar3 = FUN_0040cab0();
+      FUN_00575d50(param_2,*(byte *)(param_2 + 1) & 1,uVar3);
+      return DAT_00a55c88._2_1_ - 1;
+    case 2:
+      uVar1 = FUN_004022e0(CONCAT22(uVar1,*param_2),0);
+      FUN_0040c940(*(byte *)(param_2 + 1) & 1,8,uVar1);
+      return 0x7d;
+    case 3:
+      if (((DAT_00a54e5c >> 1 & 3) >> (*(byte *)(param_2 + 1) & 1) & 1) == 0) {
+        FUN_005bf800(0x58);
+        return 0x7e;
+      }
+      return 0x7d;
+    case 4:
+      iVar2 = FUN_00599e30(*(byte *)(param_2 + 1) & 1,0x5f4,0);
+      return ((1 < iVar2) - 1 & 0xff81) + 0x7f;
+    }
+  }
+  return 0;
+}
+
+
+FUNCTION FUN_00583150 @00583150
+
+bool FUN_00583150(int param_1)
+
+{
+  int iVar1;
+  
+  iVar1 = FUN_00599e30(*(byte *)(param_1 + 2) & 1,0x5f4,0);
+  return 1 < iVar1;
+}
+
+

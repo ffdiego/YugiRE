@@ -11,6 +11,7 @@ public sealed partial class Duel
         DuelZone.Deck => decks[side].Count < 80,
         DuelZone.Graveyard => graves[side].Count < 160,
         DuelZone.Banished => banished[side].Count < 160,
+        DuelZone.FusionDeck => card.IsMonster && fusionDecks[side].Count < 80,
         DuelZone.Monster => card.IsMonster && Monsters[side, slot] is null,
         DuelZone.SpellTrap => card.ClassCode is 21 or 22 or 23 && !FieldSpellRules.Supports(card.Id) &&
             !DestinyBoardRules.IsMessage(card.Id) && Spells[side, slot] is null,
@@ -26,6 +27,7 @@ public sealed partial class Duel
             case DuelZone.Deck: decks[side].Enqueue(card); break;
             case DuelZone.Graveyard: graves[side].Add(card); break;
             case DuelZone.Banished: banished[side].Add(card); break;
+            case DuelZone.FusionDeck: fusionDecks[side].Add(card); break;
             case DuelZone.Monster:
                 Monsters[side, slot] = card;
                 MonsterFaceDown[side, slot] = faceDown;

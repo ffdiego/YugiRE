@@ -6636,6 +6636,26 @@
       "limitations": [
         "Native P190 availability 00582140 and primary 0058CDF0 (00575750 move, 00574990 link, 00577840 destruction without a free zone, then message 0x39). The Standby effects follow the card text: their native routines were not located. The face-down card shows its effect (ShowCardEffect) before it moves; the native presentation of that moment is not checked. Lab scripts on 2026-12-05; no native comparison."
       ]
+    },
+    {
+      "id": "monster.supply",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "FLIP: with 2 or more Graveyard cards sent there as Fusion Material, the owner picks one, then another, and each returns to the hand (ChooseFromZone.OnlySentAsFusionMaterial, BoardView.FusionMaterialsInGraveyard)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1524
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/Flip/Supply.cs",
+        "src/Joey.Core/Duel/GraveyardHistory.cs",
+        "RE/docs/evidence/c12-supply.txt"
+      ],
+      "limitations": [
+        "Native P256 availability 00583150 and primary 00590A20 (states 0x80-0x7C, candidates by Graveyard record flag 0x100000 in 00599E30 case 0x5F4, 00575D50 to hand). The mark is set when a Fusion Summon sends a material to the Graveyard and dropped on any later arrival. The human message 0x58 before the list is not shown. Lab script on 2026-12-05; no native comparison."
+      ]
     }
   ]
 }

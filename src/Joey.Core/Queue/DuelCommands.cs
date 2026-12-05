@@ -665,7 +665,7 @@ internal static class DuelCommandValidation
             DuelZone.Monster => slot is >= 0 and < 5 && (!faceDown || defense),
             DuelZone.SpellTrap => slot is >= 0 and < 5 && faceDown && !defense,
             DuelZone.FieldSpell => slot == 0 && faceDown && !defense,
-            DuelZone.Hand or DuelZone.Deck or DuelZone.Graveyard or DuelZone.Banished => slot == -1 && !faceDown && !defense,
+            DuelZone.Hand or DuelZone.Deck or DuelZone.Graveyard or DuelZone.Banished or DuelZone.FusionDeck => slot == -1 && !faceDown && !defense,
             _ => false
         };
         if (!valid) throw new ArgumentException("Invalid laboratory destination.");

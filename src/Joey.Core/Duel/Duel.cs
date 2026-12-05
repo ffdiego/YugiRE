@@ -730,6 +730,7 @@ public sealed partial class Duel
     private void RaiseCardSentEvent(int owner, Card card, bool discarded = false, bool byHandLimit = false)
     {
         if (currentEffectSide is int actor && actor != owner) sentByOpponentEffectTurn[card] = Turn;
+        sentAsFusionMaterial.Remove(card); // a new arrival; a Fusion payment marks it again right after
         RaiseCardSentEventCore(owner, card, discarded, byHandLimit);
     }
 

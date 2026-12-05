@@ -93,6 +93,7 @@ public sealed partial class Duel
             GraveyardBanishLocked = [GraveyardBanishLocked(0), GraveyardBanishLocked(1)],
             DestroyedInBattleThisTurn = [DestroyedInBattleThisTurnCount(0), DestroyedInBattleThisTurnCount(1)],
             SpellsSentByOpponentEffectThisTurn = [SpellsSentByOpponentEffectThisTurnCount(0), SpellsSentByOpponentEffectThisTurnCount(1)],
+            FusionMaterialsInGraveyard = [FusionMaterialsInGraveyardCount(0), FusionMaterialsInGraveyardCount(1)],
             TributesForbidden = [TributesForbidden(0), TributesForbidden(1)],
             DeckHas = (side, filter) => decks[side].Any(card => filter(CardEffects.Info(card))),
             HandHas = (side, filter) => hands[side].Any(card => filter(CardEffects.Info(card))),

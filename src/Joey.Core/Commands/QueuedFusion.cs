@@ -178,7 +178,12 @@ public sealed partial class Duel
                 throw new InvalidOperationException("Reserved Fusion material changed.");
             if (target.Zone == DuelZone.Hand)
             {
-                if (!banish) return SendHandToGraveyard(target, discard: false);
+                if (!banish)
+                {
+                    var sent = SendHandToGraveyard(target, discard: false);
+                    duel.MarkSentAsFusionMaterial(duel.OwnerOr(card, target.Side), card);
+                    return sent;
+                }
                 return BanishFromSource(target);
             }
             if (!batch.Links.TryGetValue(target, out var expected) ||
@@ -196,6 +201,7 @@ public sealed partial class Duel
                 duel.deferringFieldRemovalTriggers = true;
                 try { duel.RemoveMonster(target.Side, index, isFusionMaterial: true, queueLinkedConsequences: true); }
                 finally { duel.deferringFieldRemovalTriggers = false; }
+                duel.MarkSentAsFusionMaterial(duel.OwnerOr(card, target.Side), card);
             }
             return new(CommandOutcome.Applied);
         }

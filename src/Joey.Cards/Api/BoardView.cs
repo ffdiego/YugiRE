@@ -83,6 +83,9 @@ public sealed record BoardView(IReadOnlyList<FieldMonster> Monsters, IReadOnlyLi
     /// <summary>Per side: Spell/Trap cards in its Graveyard sent there this turn by a card effect of its opponent.</summary>
     public IReadOnlyList<int> SpellsSentByOpponentEffectThisTurn { get; init; } = [0, 0];
 
+    /// <summary>Per side: Graveyard cards that were sent there as Fusion Material for a Fusion Summon.</summary>
+    public IReadOnlyList<int> FusionMaterialsInGraveyard { get; init; } = [0, 0];
+
     /// <summary>Per side: it cannot offer monsters as Tributes now (Mask of Restrict).</summary>
     public IReadOnlyList<bool> TributesForbidden { get; init; } = [false, false];
 

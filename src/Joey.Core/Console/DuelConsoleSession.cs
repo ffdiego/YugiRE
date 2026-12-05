@@ -110,6 +110,7 @@ public sealed partial class DuelConsoleSession
         // the source labelled Console only for tracing, not for rule bypass.
         if (op == "summon-banish") return ExecuteBanishSummon(words);
         if (op == "ritual") return ExecuteRitualSummon(words);
+        if (op is "fusion-begin" or "fuse") return ExecuteFusion(op, words);
         if (op is "summon" or "set" or "flip" or "position" or "activate" or "equip" or "battle" or "turn" or "discard-end" or "attack")
             return ExecuteLegal(op, words);
         // Replay projection is a setup edit, not a legal input. Capture the
@@ -245,6 +246,34 @@ public sealed partial class DuelConsoleSession
             : PendingHandSelection is not null ? operation is ("choices" or "select-hand")
             : HasPendingEndDiscard ? operation == "discard-end"
             : duel.PendingCardChoice is not null && operation is ("choices" or "select-flip");
+    }
+
+    // fusion-begin hand|set INDEX opens the Fusion selection of a Polymerization-class card;
+    // fuse DECKINDEX hand:I|field:Z ... [defense] answers it through the same intent as the App.
+    private DuelConsoleResult ExecuteFusion(string op, string[] words)
+    {
+        if (op == "fusion-begin")
+        {
+            if (words.Length != 3 || words[1] is not ("hand" or "set") || !Index(words[2], out int index))
+                return new(false, "Expected fusion-begin hand|set INDEX.");
+            bool begun = duel.Submit(new BeginFusionSelectionIntent(words[1] == "hand" ? DuelZone.Hand : DuelZone.SpellTrap, index),
+                out string beginMessage, ActionOrigin.Console);
+            return new(begun, begun && duel.PendingFusionSummon is { } pending
+                ? "Fusion options: " + string.Join("; ", pending.Options.Select(o => $"{o.DeckIndex}={o.Result.Id}")) : beginMessage);
+        }
+        if (words.Length < 3 || !Index(words[1], out int deckIndex))
+            return new(false, "Expected fuse DECKINDEX hand:I|field:Z ... [defense].");
+        bool defense = words[^1] == "defense";
+        var materials = new List<FusionMaterialRef>();
+        foreach (var word in words.Skip(2).Where(word => word != "defense"))
+        {
+            var parts = word.Split(':');
+            if (parts.Length != 2 || parts[0] is not ("hand" or "field") || !Index(parts[1], out int at))
+                return new(false, "Expected fuse DECKINDEX hand:I|field:Z ... [defense].");
+            materials.Add(new(parts[0] == "hand" ? FusionMaterialZone.Hand : FusionMaterialZone.Field, at));
+        }
+        bool fused = duel.Submit(new FusionSummonIntent(deckIndex, materials, defense), out string message, ActionOrigin.Console);
+        return new(fused, message, fused);
     }
 
     private DuelConsoleResult ExecuteBanishSummon(string[] words)
@@ -485,7 +514,7 @@ public sealed partial class DuelConsoleSession
         {
             "hand" => DuelZone.Hand, "deck" => DuelZone.Deck, "grave" => DuelZone.Graveyard,
             "banished" => DuelZone.Banished, "monster" => DuelZone.Monster,
-            "spell" => DuelZone.SpellTrap, "field" => DuelZone.FieldSpell, _ => (DuelZone)(-1)
+            "spell" => DuelZone.SpellTrap, "field" => DuelZone.FieldSpell, "fusion" => DuelZone.FusionDeck, _ => (DuelZone)(-1)
         };
         return Enum.IsDefined(zone);
     }
