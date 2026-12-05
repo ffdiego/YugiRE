@@ -77,7 +77,7 @@ Limites: sem TLS nem autenticação; quem cai perde (política provisória até 
 <a id="o04"></a>
 
 Entregue no branch, sem merge:
-- Todas as chamadas de produtor do App (45 pontos em 11 arquivos, fora o console de laboratório) passam por `duel.Submit(intent)`, com os mesmos argumentos e a mesma origem. Inclui o laço `--duel-headless` e as respostas de decisão.
+- Todas as chamadas de produtor do App (39 pontos em 9 arquivos, fora o console de laboratório) passam por `duel.Submit(intent)`, com os mesmos argumentos e a mesma origem. Inclui o laço `--duel-headless` e as respostas de decisão.
 - `tests/test_online_intent_guard.py`: falha se algum arquivo do App, ou a CPU, chamar um produtor público direto. Online, uma chamada direta mudaria o espelho sem avisar o servidor, e o cliente dessincronizaria no `settled` seguinte.
 
 Validação feita: build; suíte C# (51431 checks); testes Python; `--check-console-startup`; `scripts/duel_smoke.sh 1 60` com logs idênticos byte a byte à base de antes da troca da CPU.
