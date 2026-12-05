@@ -38,9 +38,10 @@ static partial class Game
     {
         try
         {
-            var deck = StarterDeck.Create(playableCards);
-            var fusion = StarterDeck.CreateFusionDeck(playableCards);
-            duel = Duel.FromDecks(deck, deck, Random.Shared.Next(), fusion, fusion);
+            // Each side gets its own random Deck of implemented cards (RandomDeck); the headless run keeps the starter deck.
+            var (deck, fusion) = RandomDeck.Create(playableCards, Random.Shared);
+            var (cpuDeck, cpuFusion) = RandomDeck.Create(playableCards, Random.Shared);
+            duel = Duel.FromDecks(deck, cpuDeck, Random.Shared.Next(), fusion, cpuFusion);
         }
         catch (InvalidDataException ex)
         {
@@ -62,9 +63,20 @@ static partial class Game
     static int RunCpuDuelHeadless()
     {
         int seed = int.TryParse(Environment.GetEnvironmentVariable("YUGIRE_DUEL_SEED"), out int chosen) ? chosen : 1979;
-        var deck = StarterDeck.Create(playableCards);
-        var fusion = StarterDeck.CreateFusionDeck(playableCards);
-        var match = Duel.FromDecks(deck, deck, seed, fusion, fusion);
+        Duel match;
+        if (Environment.GetEnvironmentVariable("YUGIRE_RANDOM_DECK") == "1")
+        {
+            var random = new Random(seed);
+            var (deck0, fusion0) = RandomDeck.Create(playableCards, random);
+            var (deck1, fusion1) = RandomDeck.Create(playableCards, random);
+            match = Duel.FromDecks(deck0, deck1, seed, fusion0, fusion1);
+        }
+        else
+        {
+            var deck = StarterDeck.Create(playableCards);
+            var fusion = StarterDeck.CreateFusionDeck(playableCards);
+            match = Duel.FromDecks(deck, deck, seed, fusion, fusion);
+        }
         var queue = match.Actions;
         CpuDuelController[] sides = [new(0), new(1)];
         for (int i = 0; i < 5000 && !match.GameOver; i++)

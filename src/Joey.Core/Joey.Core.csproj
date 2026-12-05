@@ -13,5 +13,6 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="../../docs/cards/monster-subtypes.json" LogicalName="Joey.Core.monster-subtypes.json" />
+    <EmbeddedResource Include="../../docs/cards/playability-manifest.json" LogicalName="Joey.Core.playability-manifest.json" />
   </ItemGroup>
 </Project>

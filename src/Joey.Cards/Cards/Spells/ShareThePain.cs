@@ -12,7 +12,7 @@ public sealed class ShareThePain : SpellCard
 
     // Worth it when the opponent's weakest monster is stronger than our weakest.
     public override bool CpuWantsToActivate(EffectContext ctx) =>
-        ctx.Board.MonstersOf(ctx.Opponent).Min(Value) > ctx.Board.MonstersOf(ctx.Owner).Min(Value);
+        CanActivate(ctx) && ctx.Board.MonstersOf(ctx.Opponent).Min(Value) > ctx.Board.MonstersOf(ctx.Owner).Min(Value);
 
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
     {

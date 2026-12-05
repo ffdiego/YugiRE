@@ -9,7 +9,7 @@ public sealed class MysticBox : SpellCard
         ctx.Board.MonstersOf(ctx.Opponent).Any() && ctx.Board.MonstersOf(ctx.Owner).Any();
 
     // The CPU trades its weakest monster for a stronger face-up one.
-    public override bool CpuWantsToActivate(EffectContext ctx) =>
+    public override bool CpuWantsToActivate(EffectContext ctx) => CanActivate(ctx) &&
         ctx.Board.MonstersOf(ctx.Opponent).Where(monster => !monster.FaceDown).Select(monster => monster.Attack)
             .DefaultIfEmpty(-1).Max() > ctx.Board.MonstersOf(ctx.Owner).Min(monster => monster.Attack);
 
