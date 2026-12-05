@@ -43,6 +43,10 @@ public enum DuelEventKind
     /// <summary>A monster changed controller; <see cref="DuelEventView.Side"/> is the new controller,
     /// <see cref="DuelEventView.FieldSide"/> the previous one and <see cref="DuelEventView.CardOwner"/> its owner.</summary>
     MonsterControlChanged,
+
+    /// <summary>A monster declared an attack (<see cref="DuelEventView.Monster"/> is the attacker, <see cref="DuelEventView.Side"/>
+    /// its controller). Heard only by face-up cards, as a trigger before the attack's response window (Fairy Box).</summary>
+    AttackDeclared,
 }
 
 /// <summary>

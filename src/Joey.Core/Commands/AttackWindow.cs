@@ -102,7 +102,7 @@ public sealed partial class Duel
     private bool TryOpenAttackWindow(int side, CardTarget attacker, CardTarget? defender, IActionCommandSink followups)
     {
         var attack = DescribeQueuedAttack(attacker, defender) is { } declared ? DescribeAttack(declared) : null;
-        if (!HasAttackOffers(side, attack)) return false;
+        if (!HasAttackOffers(side, attack) && AttackTriggers(side, attacker).Count == 0) return false;
         ActionOrigin? presentAs = HasDefenderAttackOffers(side, attack)
             ? primitiveActionQueue?.Active?.Origin ?? ActionOrigin.Effect : null;
         followups.Enqueue(new OfferAttackResponsesCommand(side, attacker, defender, presentAs));
@@ -139,9 +139,20 @@ public sealed partial class Duel
             return negated ? new([]) :
                 new([new ContinueAttackCommand(command.Side, command.Attacker, defender, command.PresentAs)]);
         }
-        followups.ScheduleContinuation(start => AskEach(Offers, Steps, Resolve, [],
-            new(ActivationPromptEvent.BattleDeclared, command.Side), Snapshot));
+        // Face-up cards that act on each attack (Fairy Box) trigger first; then the response window.
+        followups.ScheduleContinuation(start => RunTriggers(AttackTriggers(command.Side, command.Attacker),
+            () => AskEach(Offers, Steps, Resolve, [], new(ActivationPromptEvent.BattleDeclared, command.Side), Snapshot)));
         return new(CommandOutcome.Applied);
+    }
+
+    // Face-up cards whose OnDuelEvent acts on this attack declaration (DuelEventKind.AttackDeclared).
+    private List<(Card Card, CardTarget At, DuelEventView Event)> AttackTriggers(int side, CardTarget attacker)
+    {
+        if (!TryResolveCardTarget(attacker, out int slot, out var card) || MonsterFaceDown[side, slot]) return [];
+        var e = new DuelEventView(DuelEventKind.AttackDeclared, side) { Monster = Monster(side, slot, card), Card = CardEffects.Info(card) };
+        return EventWatchers().Where(watcher =>
+                CardRegistry.For(watcher.Card.Id).OnDuelEvent(ActivationContext(watcher.Card, watcher.At.Side, watcher.At), e).Any())
+            .Select(watcher => (watcher.Card, watcher.At, e)).ToList();
     }
 
     private CommandResult RedirectAttack(RedirectAttackCommand command)

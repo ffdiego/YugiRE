@@ -1096,6 +1096,12 @@ Três cartas pelo DAT e pelo nativo (`RE/docs/evidence/batch-dcj.txt`):
 
 Validação: roteiros do console no Lab (Jar ativado no turno do oponente troca os dois Red-Eyes; posição manual recusada; Winged Dragon invocado é trocado de novo; Piper destrói o Jar e volta os Dragões a Ataque; Jigen com Red-Eyes e um face-down causa 2100). Build, 51445 checks, `RE/scripts/duel_smoke.sh 1 60` (60/60, 949 ataques), 8 replays inalterados (7 Match, relinquished 987), testes Python de `RE/tests`. Cobertura 697/771.
 
+### C06 — Fairy Box e o evento de declaração de ataque (05/12/2026)
+
+Novo `DuelEventKind.AttackDeclared`: na declaração de um ataque, as cartas face-up cujo `OnDuelEvent` reage a ele disparam como gatilhos antes da janela de resposta (`AttackTriggers` em `AttackWindow.cs`); a janela abre também quando só há gatilho. Fairy Box (1424) usa o evento: o dono chama a moeda e, acertando, o ATK do atacante vai a 0 até o fim do turno (nativo 0058DA80: até o fim da Battle Phase); upkeep de 500 LP como o Mirror Wall.
+
+Validação: console no Lab (chamada errada: dano normal; chamada certa: Red-Eyes com ATK 0 destruído por 1800). Build, 51445 checks, checagens de CI do App e do trace, `RE/scripts/duel_smoke.sh 1 60` (60/60, 949 ataques), 8 replays inalterados, testes Python. Cobertura 698/771.
+
 ## C07 — Gatilhos de cemitério/batalha e refinamento de FLIP
 
 <a id="c07"></a>

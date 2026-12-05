@@ -6451,6 +6451,27 @@
         "Native 005870C0 / availability 0057FFD0 / preparation 0057CC80. The availability also rejects monster flag 0x200 (meaning unknown); the C# version asks that the card was flipped (FieldMonster.WasFlipped), from the text. The offer uses the generic yes/no box. Lab script on 2026-12-05; no native comparison.",
         "The FLIP itself shows nothing in C#; the original emits record 0x94 (a visible notice), not ported."
       ]
+    },
+    {
+      "id": "trap.fairy-box",
+      "kind": "Trap",
+      "subtype": "Continuous",
+      "mechanics": [
+        "While face-up, each attack declared by an opponent's monster triggers it before the response window (DuelEventKind.AttackDeclared): its controller calls a coin toss (CallCoinToss); a right call sets the attacker's ATK to 0 (ChangeStats)",
+        "Upkeep: pays 500 LP in each of its controller's Standby Phases, or is destroyed"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1424
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/FairyBox.cs",
+        "src/Joey.Core/Commands/AttackWindow.cs",
+        "RE/docs/evidence/batch-dcj.txt"
+      ],
+      "limitations": [
+        "Native 0058DA80 / availability 00582BF0 (event 0x480, coin call dlg 0x38, ATK set by 005747E0 mode 6). The ATK 0 lasts until the end of the turn, not only the Battle Phase. The call uses the provisional yes/no box (Heads = yes) shared with Time Wizard; the CPU calls Heads (native: random). The trigger is shown as a link (ShowCardEffect) before the window; the original's presentation is not observed. Lab script on 2026-12-05; no native comparison."
+      ]
     }
   ]
 }
