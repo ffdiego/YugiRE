@@ -65,8 +65,9 @@ internal sealed record TurnFaceDownCommand(int Side, CardTarget Target) : DuelCo
 
 /// <summary>The face-up Spell/Trap stays linked to the monster like an Equip Card (no stat change).</summary>
 internal sealed record LinkEquipmentCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
-/// <summary>A Graveyard card becomes an Equip Card in <see cref="Slot"/> of <see cref="DuelCommand.Side"/> (EquipFromGraveyard).</summary>
-internal sealed record EquipFromGraveyardCommand(int Side, CardTarget Source, CardTarget Target, int Slot) : DuelCommand(Side);
+/// <summary>A Graveyard or field monster card becomes an Equip Card in <see cref="Slot"/> of <see cref="DuelCommand.Side"/>
+/// (EquipFromGraveyard, EquipFromField).</summary>
+internal sealed record BecomeEquipCardCommand(int Side, CardTarget Source, CardTarget Target, int Slot) : DuelCommand(Side);
 
 public sealed partial class Duel
 {
@@ -895,7 +896,14 @@ public sealed partial class Duel
                     !TryCaptureCardTarget(fromGrave.Monster.Side, DuelZone.Monster, fromGrave.Monster.Slot, out var equipTarget))
                     return [];
                 int equipSlot = Enumerable.Range(0, 5).FirstOrDefault(z => Spells[fromGrave.Controller, z] is null, -1);
-                return equipSlot < 0 ? [] : [new EquipFromGraveyardCommand(fromGrave.Controller, equipSource, equipTarget, equipSlot)];
+                return equipSlot < 0 ? [] : [new BecomeEquipCardCommand(fromGrave.Controller, equipSource, equipTarget, equipSlot)];
+            case EquipFromField fromField:
+                if (!TryCaptureCardTarget(fromField.Card.Side, DuelZone.Monster, fromField.Card.Slot, out var fieldSource) ||
+                    !TryCaptureCardTarget(fromField.Monster.Side, DuelZone.Monster, fromField.Monster.Slot, out var fieldTarget))
+                    return [];
+                int fieldSlot = Enumerable.Range(0, 5).FirstOrDefault(z => Spells[fromField.Controller, z] is null, -1);
+                return fieldSlot < 0 ? [new DestroyCommand(fieldSource.Side, fieldSource)]
+                    : [new BecomeEquipCardCommand(fromField.Controller, fieldSource, fieldTarget, fieldSlot)];
             case GiveControl give:
                 return give.Monster.Side != give.Side &&
                     TryCaptureCardTarget(give.Monster.Side, DuelZone.Monster, give.Monster.Slot, out var given)
@@ -1625,14 +1633,15 @@ public sealed partial class Duel
         return new(CommandOutcome.Applied);
     }
 
-    internal CommandResult EquipFromGraveyard(EquipFromGraveyardCommand command)
+    internal CommandResult BecomeEquipCard(BecomeEquipCardCommand command)
     {
         if (!TryResolveCardTarget(command.Source, out int index, out var card) ||
             !TryResolveCardTarget(command.Target, out int zone, out var monster) || MonsterFaceDown[command.Target.Side, zone])
-            return new(CommandOutcome.Skipped, "The card left the Graveyard or the monster is no longer face-up.");
+            return new(CommandOutcome.Skipped, "The card left its zone or the monster is no longer face-up.");
         if (Spells[command.Side, command.Slot] is not null)
             return new(CommandOutcome.Skipped, "The Spell & Trap Zone is no longer free.");
-        graves[command.Source.Side].RemoveAt(index);
+        if (command.Source.Zone == DuelZone.Graveyard) graves[command.Source.Side].RemoveAt(index);
+        else ClearMonsterSlot(command.Source.Side, index);
         CommitEquipmentActivation(command.Side, command.Slot, null, card, command.Target.Side, zone, monster);
         Spells[command.Side, command.Slot] = card;
         spellSetTurn[command.Side, command.Slot] = 0;

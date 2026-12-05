@@ -635,9 +635,9 @@ internal static class DuelCommandValidation
             case TurnFaceDownCommand hide:
                 Target(hide.Target, hide.Side, DuelZone.Monster);
                 break;
-            case EquipFromGraveyardCommand fromGrave when fromGrave.Slot is >= 0 and < 5:
-                Target(fromGrave.Source, fromGrave.Source.Side, DuelZone.Graveyard);
-                Target(fromGrave.Target, fromGrave.Target.Side, DuelZone.Monster);
+            case BecomeEquipCardCommand becomeEquip when becomeEquip.Slot is >= 0 and < 5:
+                Target(becomeEquip.Source, becomeEquip.Source.Side, DuelZone.Graveyard, DuelZone.Monster);
+                Target(becomeEquip.Target, becomeEquip.Target.Side, DuelZone.Monster);
                 break;
             case LinkEquipmentCommand link:
                 Target(link.Source, link.Side, DuelZone.SpellTrap);

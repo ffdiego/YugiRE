@@ -150,6 +150,10 @@ public sealed record EquipSelf(FieldMonster Monster) : EffectStep;
 /// </summary>
 public sealed record EquipFromGraveyard(ZoneCard Card, FieldMonster Monster, int Controller) : EffectStep;
 
+/// <summary>A monster on the field is treated as an Equip Card on <see cref="Monster"/>, like <see cref="EquipFromGraveyard"/>
+/// (Kiseitai, Blast Sphere); with no free Spell &amp; Trap Zone of <see cref="Controller"/> it is destroyed instead (native 00577840).</summary>
+public sealed record EquipFromField(FieldMonster Card, FieldMonster Monster, int Controller) : EffectStep;
+
 /// <summary>Shuffle a player's Deck.</summary>
 public sealed record ShuffleDeck(int Side) : EffectStep;
 

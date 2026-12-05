@@ -257,6 +257,11 @@ public abstract class EffectMonster : MonsterCard
     /// itself is destroyed by the battle.</summary>
     public virtual IEnumerable<EffectStep> OnAttacked(EffectContext ctx) => [];
 
+    /// <summary>This face-down Defense Position monster is being attacked by <see cref="EffectContext.BattleAttacker"/>,
+    /// before it is revealed. Returned steps replace the battle: no reveal and no damage calculation (native P190
+    /// availability 00582140, Kiseitai and Blast Sphere). With none, the battle goes on.</summary>
+    public virtual IEnumerable<EffectStep> OnAttackedFaceDown(EffectContext ctx) => [];
+
     /// <summary>This face-up monster's battle just inflicted battle damage to its controller's opponent
     /// (<c>e.Amount</c>; native 00578540 hands it to the monster's trigger).</summary>
     public virtual IEnumerable<EffectStep> OnBattleDamageInflicted(EffectContext ctx, DuelEventView e) => [];

@@ -115,6 +115,15 @@ public sealed partial class Duel
     {
         if (MonsterFaceDown[b.Target.Side,b.Slot])
         {
+            // A face-down monster whose effect replaces the battle (Kiseitai, Blast Sphere): no reveal, no damage.
+            if (DefensePosition[b.Target.Side,b.Slot] && Overrides(b.Card, nameof(EffectMonster.OnAttackedFaceDown)) &&
+                CardRegistry.For(b.Card.Id) is EffectMonster attacked && attacked.OnAttackedFaceDown(FieldContext(b.Card, b.Target.Side, b.Slot) with
+                    { BattleAttacker = Monster(a.Target.Side, a.Slot, a.Card) }).ToList() is { Count: > 0 } replaced)
+            {
+                queue.Enqueue(new ShowCardEffectCommand(b.Target.Side, b.Target));
+                queue.ScheduleContinuation(_ => RunSteps(b.Card, replaced.GetEnumerator()));
+                return null;
+            }
             // Reveal is a separate operation after the declaration gate.
             // Never turn this into a Flip Summon or invoke its triggers.
             queuedBattleReveal=new(a,b,Turn);

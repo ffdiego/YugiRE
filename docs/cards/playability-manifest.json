@@ -6613,6 +6613,29 @@
       "limitations": [
         "Native P219 trigger 005965E0 (free Spell & Trap Zone 0056A400, Equip filter 0057A470, dlg 0x42 question, CPU picks an opponent's monster through 005B0150 and refuses Gearfried 0x547), primary 0058E580. The CPU here does not avoid Gearfried; the human picks in the generic monster choice instead of the native zone cursor 005AA440. Lab script on 2026-12-05; no native comparison."
       ]
+    },
+    {
+      "id": "monster.attacker-equip",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "mechanics": [
+        "Attacked while face-down in Defense Position by an opposing monster: becomes an Equip Card on the attacker, no reveal and no damage calculation (EffectMonster.OnAttackedFaceDown, EquipFromField step; destroyed when no Spell & Trap Zone is free)",
+        "Kiseitai: each of the opponent's Standby Phases its controller gains half the equipped monster's ATK",
+        "Blast Sphere: at the opponent's next Standby Phase it and the equipped monster are destroyed, then the opponent takes the monster's ATK as damage"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1170,
+        735
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/AttackerEquipMonsters.cs",
+        "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
+        "RE/docs/evidence/c03-gilfer-kiseitai.txt"
+      ],
+      "limitations": [
+        "Native P190 availability 00582140 and primary 0058CDF0 (00575750 move, 00574990 link, 00577840 destruction without a free zone, then message 0x39). The Standby effects follow the card text: their native routines were not located. The face-down card shows its effect (ShowCardEffect) before it moves; the native presentation of that moment is not checked. Lab scripts on 2026-12-05; no native comparison."
+      ]
     }
   ]
 }

@@ -1144,6 +1144,12 @@ Sword Hunter (1327) fica pendente: o perfil P001 não tem callbacks de carta, e 
 
 Validação: console no Lab (Gilfer destruído equipa o Summoned Skull do oponente, que cai para 2000; destruído o monstro, o Gilfer volta ao cemitério). Build, 51445 checks, checagens de CI do App e do trace, `RE/scripts/duel_smoke.sh 1 60` (60/60, 949 ataques), 8 replays inalterados, testes Python. Cobertura 705/771.
 
+### C04 — Kiseitai e Blast Sphere (05/12/2026)
+
+Novo gancho `EffectMonster.OnAttackedFaceDown`, consultado em `EnqueueTargetedBattleResolution` antes de revelar um defensor face-down em Defesa: os passos devolvidos substituem a batalha (sem revelação e sem cálculo de dano). Novo passo `EquipFromField`, que usa o mesmo comando `BecomeEquipCardCommand` do `EquipFromGraveyard`: o monstro vai para uma zona de Spell & Trap livre do controlador como Equip Card do atacante ou, sem zona livre, é destruído (P190: 00582140, 0058CDF0, 00577840). Kiseitai (1170) cura metade do ATK do equipado em cada Standby do oponente. Blast Sphere (735), no Standby seguinte do oponente, destrói a si e ao equipado e causa dano igual ao ATK dele. As partes de Standby seguem o texto da carta, porque as rotinas nativas não foram localizadas. A fixture de `test_publish_playability` agora usa o Patrol Robo (579).
+
+Validação: console no Lab (Summoned Skull ataca o Kiseitai face-down, que vira Equip sem batalha e cura 1250 no Standby; com o Blast Sphere, o Skull e a esfera são destruídos e o atacante sofre 2500). Build, 51445 checks, checagens de CI do App e do trace, `RE/scripts/duel_smoke.sh 1 60` (60/60, 949 ataques), 8 replays inalterados, testes Python. Cobertura 707/771.
+
 ## C07 — Gatilhos de cemitério/batalha e refinamento de FLIP
 
 <a id="c07"></a>

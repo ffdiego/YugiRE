@@ -50,9 +50,9 @@ class PublishedPlayabilityTests(unittest.TestCase):
                          f"{expected['done']}/{expected['total']} ({expected['pct']:.2f}%) | {expected['statuses']['Partial']} partial")
 
     def test_card_csv_classifier_keeps_generic_monster_pending(self):
-        card = {"internalIndex": 463, "resourceId": 1170,
-                "name": "Kiseitai", "classCode": 3,
-                "properties": 3 << 20, "pack": 4}
+        card = {"internalIndex": 721, "resourceId": 579,
+                "name": "Patrol Robo", "classCode": 7,
+                "properties": 7 << 20, "pack": 4}
         rows, summary = build({"cards": [card]}, read_manifest(MANIFEST),
                               read_callbacks(CATALOG), read_subtypes())
         self.assertEqual(rows[0]["subtype"], "Effect")
