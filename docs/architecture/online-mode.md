@@ -175,7 +175,7 @@ dotnet run --project src/Joey.Lab -- online-bot --dat ../passion/data.dat --name
 dotnet run --project src/Joey.Lab -- online-watch --dat ../passion/data.dat --room teste
 ```
 
-Com `dotnet run --project src/Joey.Server`, o diretório de trabalho é o do projeto. Os logs das partidas vão então para `src/Joey.Server/match-logs/`, que é ignorado pelo Git.
+O `Joey.Server.csproj` define `RunWorkingDirectory` como a pasta de onde `dotnet run` foi chamado (um projeto Web roda, por padrão, na pasta do projeto, e aí `../passion/data.dat` não era encontrado). Rodando da raiz do repositório, os caminhos relativos funcionam como nas outras ferramentas, e os logs das partidas vão para `match-logs/`, ignorado pelo Git.
 
 **Política provisória de desconexão** (até O05): quem cai durante a partida perde; o adversário recebe `matchEnded { winner, reason: Disconnect }`.
 

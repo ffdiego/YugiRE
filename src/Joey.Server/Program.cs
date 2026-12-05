@@ -8,7 +8,9 @@ for (int i = 0; i < args.Length - 1; i++)
 dat ??= Environment.GetEnvironmentVariable("YUGIRE_DAT");
 if (dat is null || !File.Exists(dat))
 {
-    Console.Error.WriteLine("Pass the local data.dat: --dat PATH (or YUGIRE_DAT). The DAT never travels over the network.");
+    Console.Error.WriteLine(dat is null
+        ? "Pass the local data.dat: --dat PATH (or YUGIRE_DAT). The DAT never travels over the network."
+        : $"data.dat not found at {Path.GetFullPath(dat)} (relative paths start at {Environment.CurrentDirectory}).");
     return 2;
 }
 IReadOnlyList<Card> catalog;
