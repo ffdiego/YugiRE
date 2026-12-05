@@ -161,7 +161,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [x] **O01 — `DuelSnapshot` + `StateHash`.** Status: `Concluído`. Snapshot observável + digest dos campos privados; hash igual entre processos em 30 duelos reais. [Detalhes](docs/plans/ONLINE.md#o01)
 - [x] **O02 — Protocolo + `MatchSession` em processo.** Status: `Concluído`. `Joey.Online`; CPU joga por intents; 60/60 partidas reais pelo protocolo iguais ao duelo direto. [Detalhes](docs/plans/ONLINE.md#o02)
 - [x] **O03 — `Joey.Server` WebSocket + lobby.** Status: `Concluído`. Handshake, salas, W.O. por desconexão; 10 partidas reais entre processos sem divergência. [Detalhes](docs/plans/ONLINE.md#o03)
-- [ ] **O04 — Cliente online no App.** Status: `Pronto`. Espelho com gate visual normal e verificação de hash. [Detalhes](docs/plans/ONLINE.md#o04)
+- [ ] **O04 — Cliente online no App.** Status: `Parcial`. Branch `online-o04-submit`: App joga por `Duel.Submit` (guarda estático), aguardando conferência visual do mantenedor. Próximo: lado local, compra automática, decisões remotas e cola de apresentação do oponente remoto. [Detalhes](docs/plans/ONLINE.md#o04)
 - [ ] **O05 — Resync, reconexão e desconexão.** Status: `Bloqueado por O04`. Política de abandono com o mantenedor. [Detalhes](docs/plans/ONLINE.md#o05)
 - [ ] **O06 — CPU como oponente online.** Status: `Pronto`. Opcional. [Detalhes](docs/plans/ONLINE.md#o06)
 
