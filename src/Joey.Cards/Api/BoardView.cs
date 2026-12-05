@@ -45,6 +45,9 @@ public sealed record FieldSpellTrap(int Side, int Slot, CardInfo Card, bool Face
 
     /// <summary>The turn it was linked to <see cref="EquippedTo"/>.</summary>
     public int EquippedTurn { get; init; }
+
+    /// <summary>Its effects are negated now (Imperial Order, Jinzo, World Suppression...).</summary>
+    public bool Negated { get; init; }
 }
 
 public sealed record AttackView(FieldMonster Attacker, FieldMonster? Target);
@@ -120,7 +123,7 @@ public sealed record BoardView(IReadOnlyList<FieldMonster> Monsters, IReadOnlyLi
 
     /// <summary>A face-up Field Spell with this ID is on the field (the active field, native 0056B220).</summary>
     public static bool FieldIsActive(IReadOnlyList<FieldSpellTrap> spellTraps, ushort id) =>
-        spellTraps.Any(card => card.IsFieldSpell && !card.FaceDown && card.Card.Id == id);
+        spellTraps.Any(card => card.IsFieldSpell && !card.FaceDown && !card.Negated && card.Card.Id == id);
     public int HandCount(int side) => HandCounts[side];
 
     public IReadOnlyList<CardInfo> GraveyardOf(int side) => Graveyards[side];

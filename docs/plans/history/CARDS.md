@@ -1114,6 +1114,16 @@ Novo passo `ReverseStatChangesThisTurn` (comando `ReverseStatChangesCommand`): c
 
 Validação: console no Lab (Summoned Skull sob Yami 2700/1400 → 2300/1000 no turno, 2700/1400 no seguinte). Build, 51445 checks, checagens de CI do App e do trace, `RE/scripts/duel_smoke.sh 1 60` (60/60, 949 ataques), 8 replays inalterados, testes Python. Cobertura 700/771.
 
+### C06 — Anulação por um turno (P171): Mystic Probe e Metal Detector (05/12/2026)
+
+As quatro cartas P171 compartilham o nativo 0058B5E0/005818C0 (`RE/docs/evidence/c06-p171-turn-negation.txt`): respondem à ativação de um tipo de carta e ligam uma flag de turno (0x15–0x18) que anula todas as cartas daquele tipo. Novo passo `NegateCardsThisTurn(NegatedCardKind)`: `Duel.NegatedThisTurn` entra em `CardEffectsNegated`, na resolução de elos (Field/Continuous anulados resolvem sem efeito; Equip Spell ainda equipa, sem bônus), em `ActiveFieldSpell` e em `FieldSpellTrap.Negated` (lido por `BoardView.FieldIsActive`). `CardInfo.SpellSubtype` exposto às cartas. Base `TurnNegationTrap` com Mystic Probe (1138) e Metal Detector (1139).
+
+Armored Glass (1136) e World Suppression (1137) ficam sem classe: Field Spells e Equip Spells do console/App são ativados fora da corrente, e não há janela de resposta depois de equipar (evento nativo 0x680). Os tipos `EquipCards` e `FieldSpells` já existem na engine.
+
+Nota: em C# 14, `field` dentro de um acessor de propriedade é a palavra-chave do campo de apoio; uma variável de padrão chamada `field` em `ActiveFieldSpell` virou null e quebrou 7 duelos do smoke antes de ser renomeada.
+
+Validação: console no Lab (Metal Detector encadeado ao Gravity Bind: Summoned Skull ataca direto no turno; Mystic Probe encadeado ao Insect Barrier). Build, 51445 checks, checagens de CI do App e do trace, `RE/scripts/duel_smoke.sh 1 60` (60/60, 949 ataques), 8 replays inalterados, testes Python. Cobertura 702/771.
+
 ## C07 — Gatilhos de cemitério/batalha e refinamento de FLIP
 
 <a id="c07"></a>

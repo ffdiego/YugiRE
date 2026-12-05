@@ -6512,6 +6512,46 @@
       "limitations": [
         "Native 00586B10 sets flag 0x100000 read by 0056DD30. Changes stored as modifiers that set a value (ATK becomes 0: Fairy Box, Kazejin) are deltas in C# and reverse as well; how the original stores them is not checked. Lab script on 2026-12-05; no native comparison."
       ]
+    },
+    {
+      "id": "trap.mystic-probe",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "Chains to the activation of a Continuous Spell: every Continuous Spell on the field is negated until the end of the turn (NegateCardsThisTurn)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1138
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/TurnNegationTraps.cs",
+        "src/Joey.Core/Duel/SummonLock.cs",
+        "RE/docs/evidence/c06-p171-turn-negation.txt"
+      ],
+      "limitations": [
+        "Native P171 primary 0058B5E0 / availability 005818C0 (turn flags 0x15-0x18). Chained to the activation link of the card; the native marks each negated card (record 0xB1), not shown in C#. A Continuous card activated and negated in the same chain resolves with no effect and stays face-up. Lab script on 2026-12-05; no native comparison."
+      ]
+    },
+    {
+      "id": "trap.metal-detector",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "Chains to the activation of a Continuous Trap: every Continuous Trap on the field is negated until the end of the turn (NegateCardsThisTurn)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1139
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/TurnNegationTraps.cs",
+        "src/Joey.Core/Duel/SummonLock.cs",
+        "RE/docs/evidence/c06-p171-turn-negation.txt"
+      ],
+      "limitations": [
+        "Native P171 primary 0058B5E0 / availability 005818C0 (turn flags 0x15-0x18). Chained to the activation link of the card; the native marks each negated card (record 0xB1), not shown in C#. A Continuous card activated and negated in the same chain resolves with no effect and stays face-up. Lab script on 2026-12-05; no native comparison."
+      ]
     }
   ]
 }

@@ -33,6 +33,10 @@ public sealed record CardInfo(ushort Id, string Name, bool IsMonster, int Attack
     public int MonsterType { get; init; }
     public bool IsTrap { get; init; }
 
+    /// <summary>A Spell's or Trap's DAT subtype (Properties bits 17-19): 2 Field, 3 Equip, 4 Continuous, 5 Quick-Play;
+    /// 0 for monsters.</summary>
+    public int SpellSubtype { get; init; }
+
     /// <summary>A monster with a "FLIP:" effect (its class, or its DAT text).</summary>
     public bool HasFlipEffect { get; init; }
 }

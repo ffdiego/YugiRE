@@ -22,6 +22,7 @@ internal static class CardEffects
             IsSpell = card.ClassCode == 22,
             MonsterType = card.IsMonster ? card.ClassCode : 0,
             IsTrap = card.ClassCode == 21,
+            SpellSubtype = card.SpellSubtype,
             HasFlipEffect = card.IsMonster && (CardRegistry.For(card.Id) is FlipMonster ||
                 card.Description.TrimStart().StartsWith("FLIP", StringComparison.Ordinal)),
         };

@@ -97,6 +97,26 @@ public sealed partial class Duel
         return new(CommandOutcome.Applied);
     }
 
+    // P171 (Armored Glass, World Suppression, Mystic Probe, Metal Detector): the turn each kind of card is negated.
+    private Dictionary<NegatedCardKind, int>? kindNegatedTurn;
+
+    private CommandResult NegateCardsThisTurn(NegatedCardKind kind)
+    {
+        (kindNegatedTurn ??= [])[kind] = Turn;
+        return new(CommandOutcome.Applied);
+    }
+
+    // Native 0058B5E0 stage 0x80: Equip Spells and monsters used as Equip Cards, Field Spells, Continuous Spells or
+    // Continuous Traps.
+    internal bool NegatedThisTurn(Card card) => kindNegatedTurn is { Count: > 0 } && Enum.GetValues<NegatedCardKind>().Any(kind =>
+        kindNegatedTurn.TryGetValue(kind, out int turn) && turn == Turn && kind switch
+        {
+            NegatedCardKind.EquipCards => card.IsMonster || card.ClassCode == 22 && card.SpellSubtype == 3,
+            NegatedCardKind.FieldSpells => card.ClassCode == 22 && card.SpellSubtype == 2,
+            NegatedCardKind.ContinuousSpells => card.ClassCode == 22 && card.SpellSubtype == 4,
+            _ => card.ClassCode == 21 && card.SpellSubtype == 4,
+        });
+
     // Makiu: the rest of the turn plays as Main Phase 2 (the Battle Phase is no longer reachable).
     private CommandResult SkipBattlePhase(SkipBattlePhaseCommand command)
     {

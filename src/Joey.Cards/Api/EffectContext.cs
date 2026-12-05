@@ -187,6 +187,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public EffectStep SkipNextStandbyPhase(int side) => new SkipNextStandbyPhase(side);
     public EffectStep SkipBattlePhase() => new SkipBattlePhase(Owner);
     public EffectStep ReverseStatChangesThisTurn() => new ReverseStatChangesThisTurn(Owner);
+    public EffectStep NegateCardsThisTurn(NegatedCardKind kind) => new NegateCardsThisTurn(Owner, kind);
     public EffectStep EndBattlePhase() => new EndBattlePhase(Owner);
     public EffectStep LockPositionsThroughNextTurn(int side) => new LockPositionsThroughNextTurn(side);
     public EffectStep PreventBattleDamageThisTurn() => new PreventBattleDamageThisTurn(Owner);

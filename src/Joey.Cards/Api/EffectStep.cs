@@ -208,6 +208,13 @@ public sealed record SkipBattlePhase(int Side) : EffectStep;
 /// <summary>For the rest of the turn every ATK/DEF increase and decrease applies reversed (Reverse Trap, native flag 0x100000
 /// read by the stat calculation 0056DD30).</summary>
 public sealed record ReverseStatChangesThisTurn(int Side) : EffectStep;
+
+/// <summary>A kind of Spell/Trap whose effects a card negates for a turn (native P171 flags 0x15-0x18).</summary>
+public enum NegatedCardKind { EquipCards, FieldSpells, ContinuousSpells, ContinuousTraps }
+
+/// <summary>Until the end of the turn the effects of every card of <paramref name="Kind"/> on the field are negated
+/// (Armored Glass, World Suppression, Mystic Probe, Metal Detector).</summary>
+public sealed record NegateCardsThisTurn(int Side, NegatedCardKind Kind) : EffectStep;
 /// <summary>The current Battle Phase ends now (The Unhappy Maiden, native opcode 0x37); nothing happens outside it.</summary>
 public sealed record EndBattlePhase(int Side) : EffectStep;
 /// <summary><paramref name="Side"/> cannot change its monsters' battle positions through its next turn

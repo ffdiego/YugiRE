@@ -658,6 +658,8 @@ public sealed partial class Duel
                     return duel.SkipBattlePhase(skipBattle);
                 case ReverseStatChangesCommand:
                     return duel.ReverseStatChanges();
+                case NegateCardsThisTurnCommand negateKind:
+                    return duel.NegateCardsThisTurn(negateKind.Kind);
                 case EndBattlePhaseCommand endBattle:
                     return duel.EndBattlePhase(endBattle, followups);
                 case LockPositionsCommand lockPositions:

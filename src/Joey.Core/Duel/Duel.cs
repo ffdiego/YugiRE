@@ -156,7 +156,7 @@ public sealed partial class Duel
     public Card?[] FieldSpells { get; } = new Card?[2];
     public bool[] FieldSpellFaceDown { get; } = new bool[2];
     public Card? ActiveFieldSpell => Enumerable.Range(0, 2)
-        .Where(p => !FieldSpellFaceDown[p])
+        .Where(p => !FieldSpellFaceDown[p] && !(FieldSpells[p] is Card placed && CardEffectsNegated(placed, p)))
         .Select(p => FieldSpells[p]).FirstOrDefault(card => card is not null);
     public int[] Life { get; } = [8000, 8000];
     public int Turn { get; private set; } = 1;

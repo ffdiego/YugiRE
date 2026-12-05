@@ -70,7 +70,7 @@ public sealed partial class Duel
 
     /// <summary>The effects of this face-up Spell/Trap, controlled by <paramref name="side"/>, are negated
     /// (Jinzo for Traps, Imperial Order for Spells, The Emperor's Holiday for Equip Cards).</summary>
-    internal bool CardEffectsNegated(Card card, int side) => card.ClassCode switch
+    internal bool CardEffectsNegated(Card card, int side) => NegatedThisTurn(card) || card.ClassCode switch
     {
         21 => TrapEffectsNegated(side),
         22 => SpellEffectsNegated(side) || card.SpellSubtype == 3 && FieldRuleActive(FieldRule.NegateEquipEffects, side),

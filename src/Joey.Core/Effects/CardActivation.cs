@@ -20,6 +20,7 @@ internal sealed record SkipNextTurnCommand(int Side) : DuelCommand(Side);
 internal sealed record SkipNextStandbyPhaseCommand(int Side) : DuelCommand(Side);
 internal sealed record SkipBattlePhaseCommand(int Side) : DuelCommand(Side);
 internal sealed record ReverseStatChangesCommand(int Side) : DuelCommand(Side);
+internal sealed record NegateCardsThisTurnCommand(int Side, NegatedCardKind Kind) : DuelCommand(Side);
 internal sealed record EndBattlePhaseCommand(int Side) : DuelCommand(Side);
 internal sealed record LockPositionsCommand(int Side) : DuelCommand(Side);
 internal sealed record PreventBattleDamageCommand(int Side) : DuelCommand(Side);
@@ -107,12 +108,14 @@ public sealed partial class Duel
                 if (Spells[side, slot] is Card spell)
                     spellTraps.Add(new(side, slot, CardEffects.Info(spell), SpellFaceDown[side, slot])
                     {
+                        Negated = CardEffectsNegated(spell, side),
                         EquippedTo = equipment.FirstOrDefault(e => ReferenceEquals(e.Card, spell) && e.Owner == side &&
                             e.SourceZone == slot) is { } link ? (link.TargetPlayer, link.TargetZone) : null,
                         EquippedTurn = equipment.FirstOrDefault(e => ReferenceEquals(e.Card, spell))?.Turn ?? 0,
                     });
             if (FieldSpells[side] is Card field)
-                spellTraps.Add(new(side, 5, CardEffects.Info(field), FieldSpellFaceDown[side], IsFieldSpell: true));
+                spellTraps.Add(new(side, 5, CardEffects.Info(field), FieldSpellFaceDown[side], IsFieldSpell: true)
+                    { Negated = CardEffectsNegated(field, side) });
         }
         return spellTraps;
     }
@@ -802,6 +805,8 @@ public sealed partial class Duel
                 return [new SkipBattlePhaseCommand(skipBattle.Side)];
             case ReverseStatChangesThisTurn reverse:
                 return [new ReverseStatChangesCommand(reverse.Side)];
+            case NegateCardsThisTurn negate:
+                return [new NegateCardsThisTurnCommand(negate.Side, negate.Kind)];
             case EndBattlePhase endBattle:
                 return [new EndBattlePhaseCommand(endBattle.Side)];
             case LockPositionsThroughNextTurn lockPositions:
@@ -1285,7 +1290,9 @@ public sealed partial class Duel
             // (relinquished 603-615: Mystical Space Typhoon answers Snatch Steal and no control changes).
             bool equipGone = card.ClassCode == 22 && card.SpellSubtype == 3 && link.Zone != DuelZone.Hand &&
                 !duel.reactivatedLinks.Contains(link) && !duel.TryResolveCardTarget(link, out _, out _);
-            var effect = negated.Contains(index) || equipGone || card.ClassCode == 22 && duel.SpellEffectsNegated(link.Side) ? Enumerable.Empty<EffectStep>().GetEnumerator()
+            var effect = negated.Contains(index) || equipGone || card.ClassCode == 22 && duel.SpellEffectsNegated(link.Side) ||
+                // A Field or Continuous card negated for the turn (P171) does nothing; an Equip Spell still equips, without its bonus.
+                link.Zone != DuelZone.Monster && card.SpellSubtype != 3 && duel.NegatedThisTurn(card) ? Enumerable.Empty<EffectStep>().GetEnumerator()
                 : rest ?? (linkSteps[index]?.Invoke() ?? steps(card, link)).GetEnumerator();
             return duel.RunSteps(card, effect, () =>
                 !duel.GameOver && link.Zone != DuelZone.Monster && !card.IsContinuous && !CardRegistry.For(card.Id).StaysFaceUpAfterResolving &&
