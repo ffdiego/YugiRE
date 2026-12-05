@@ -179,6 +179,14 @@ dotnet run --project src/Joey.Lab -- online-bot --dat ../passion/data.dat --url 
 
 **Ritmo do cliente:** o cliente só joga de novo depois de conferir o `settled` da última jogada. Pela rede, o `applied` pode chegar antes do `settled`; jogar nesse intervalo enfileirava a jogada nova atrás da conferência e travava o cliente (achado de O03).
 
+## Participantes, personagens e espectadores (mantenedor, 05/12/2026)
+
+- **Todo duelista é um participante de rede.** Humano, CPU ou bot ocupam um assento da mesma forma: `hello` + `join` e intents. A CPU não tem lado fixo; `CpuDuelController(side)` já joga qualquer lado, e `online-bot` já joga como lado 0 ou 1. Assim, CPU × CPU (Joey × Yugi) é uma partida comum entre dois participantes CPU.
+- **Personagem (persona) é apresentação, não regra.** Joey, Kaiba e Yugi, as CPUs dos outros jogos da série, usam a mesma IA (a do Joey). Mudam só o busto, as reações e a voz. Cada assento declara uma persona opcional em `join` (`persona: "joey"`). Ela vai em `matchStarted.seats` e escolhe o banco de reações daquele lado.
+- **O servidor decide os bustos** (O07): sorteia as reações com a sua RNG pelos seletores nativos, conforme a persona do lado que reage, e envia `cue`. Os clientes e espectadores mostram o mesmo busto, no tempo nativo.
+- **Espectadores** (O08): `watch { matchId | room, viewSide }`. O espectador recebe `matchStarted` sem lado próprio e todo o fluxo `applied`/`settled` desde o início. O servidor guarda o log da partida, e o espectador reconstrói o duelo reaplicando os intents no espelho. Isso funciona para entrar no meio sem precisar reidratar um snapshot. O lado de baixo da tela é escolha de quem assiste e pode trocar durante a partida.
+- **Consequência para o App** (O04): nenhuma suposição de "humano = lado 0" nem de "CPU = lado 1". O App tem um lado de vista (`ViewPlayer`) e zero, um ou dois lados controlados localmente.
+
 ## Concorrência
 
 `Duel` é single-thread.

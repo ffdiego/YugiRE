@@ -85,3 +85,12 @@ Validação:
 - Check `O05` com servidor de limite 1 s: o lado 0 não joga, e os dois clientes recebem `matchEnded { Timeout, winner 1 }`.
 - Servidor real com o DAT: o status mostra 60 s e o log diz "move time limit 60 s".
 - Suíte completa e testes Python verdes.
+
+## Requisitos novos do mantenedor (05/12/2026)
+
+- Kaiba e Yugi, as CPUs dos outros jogos, entram no futuro com a mesma IA do Joey; muda só busto e som.
+- Toda CPU funciona como um jogador de rede, permitindo por exemplo Joey × Yugi.
+- Nenhuma restrição de lado para a CPU.
+- Assistir partidas é importante, inclusive pelo lado da CPU.
+
+Registrados em [online-mode.md](../../architecture/online-mode.md#participantes-personagens-e-espectadores-mantenedor-05122026): O06 redefinido (CPU com persona como participante), O07 (bustos por persona, decididos pelo servidor), O08 novo (espectadores), item 8 da lista do O04.

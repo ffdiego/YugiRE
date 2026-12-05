@@ -163,8 +163,9 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [x] **O03 — `Joey.Server` WebSocket + lobby.** Status: `Concluído`. Handshake, salas, W.O. por desconexão; 10 partidas reais entre processos sem divergência. [Detalhes](docs/plans/ONLINE.md#o03)
 - [ ] **O04 — Cliente online no App.** Status: `Parcial`. Branch `online-o04-submit`: App joga por `Duel.Submit` (guarda estático), aguardando conferência visual do mantenedor. Próximo: lado local, compra automática, decisões remotas e cola de apresentação do oponente remoto. [Detalhes](docs/plans/ONLINE.md#o04)
 - [ ] **O05 — Resync, reconexão e desconexão.** Status: `Parcial`. Tempo de jogada de 60 s no `appsettings.json` (quem estoura perde). Falta resync e retomada. [Detalhes](docs/plans/ONLINE.md#o05)
-- [ ] **O06 — CPU como oponente online.** Status: `Pronto`. Opcional. [Detalhes](docs/plans/ONLINE.md#o06)
-- [ ] **O07 — Busto do Joey decidido pelo servidor.** Status: `Bloqueado por O04`. O servidor sorteia e envia as reações; o cliente toca no tempo nativo. [Detalhes](docs/plans/ONLINE.md#o07)
+- [ ] **O06 — CPU com persona como participante de rede.** Status: `Pronto`. Joey, Kaiba e Yugi com a mesma IA; CPU de qualquer lado, CPU × CPU. [Detalhes](docs/plans/ONLINE.md#o06)
+- [ ] **O07 — Bustos decididos pelo servidor.** Status: `Bloqueado por O04`. Reações por persona, sorteadas no servidor, iguais para jogadores e espectadores. [Detalhes](docs/plans/ONLINE.md#o07)
+- [ ] **O08 — Assistir partidas.** Status: `Pronto`. `watch` com log completo da partida; lado de vista livre. [Detalhes](docs/plans/ONLINE.md#o08)
 
 ## Arquitetura-alvo (propostas, não funcionalidades já existentes)
 

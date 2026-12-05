@@ -100,11 +100,14 @@ Status: `Parcial`. Tempo de jogada feito (05/12/2026): 60 s por padrão no `apps
 
 <a id="o06"></a>
 
-**Bot CPU como oponente online (opcional).**
+**CPU com persona como participante de rede** (redefinido pelo mantenedor em 05/12/2026).
 
-O servidor ocupa um lado com `CpuDuelController`, para jogar online sem segundo humano e para testes.
+A CPU joga como qualquer jogador: um participante que entra com `join { name, deck, persona }` e joga por intents, de qualquer lado. Isso permite Joey × Yugi entre duas CPUs.
+- `persona` opcional no `join` e em `matchStarted.seats` (Joey; depois Kaiba e Yugi). A IA é a mesma (`CpuDuelController`); muda só busto e voz.
+- O servidor pode ocupar um assento com uma CPU embutida (`join` com `cpu: true` ou sala com CPU). O `online-bot` já cobre a CPU em processo separado.
+- Os assets de Kaiba e Yugi vêm dos DATs dos outros jogos. Até lá, só o Joey tem banco de reações.
 
-Depende de O02.
+Status: `Pronto` (parte de rede); bustos dependem de O07.
 
 ## O07
 
@@ -120,4 +123,18 @@ Proposta:
 - Os gatilhos são os de hoje: ativação da mão ou de carta Setada, a reação de Set a cada 8 turnos, abertura e resultado.
 - Em humano × humano, quem é o "Joey"? Recomendação: para cada jogador, o lado de lá (o adversário), como no original. Assim o servidor manda um fluxo de bustos por espectador.
 
+Atualização (05/12/2026): os bustos passam a ser por **persona do lado que reage** (Joey, Kaiba, Yugi), não "o lado de lá". O servidor manda o mesmo `cue` a todos: os dois jogadores e os espectadores.
+
 Status: `Bloqueado por O04`.
+
+## O08
+
+<a id="o08"></a>
+
+**Assistir partidas.**
+- `watch { matchId | room, viewSide }`. O espectador recebe `matchStarted` sem lado próprio e o log completo `applied`/`settled`.
+- Reconstrói o duelo reaplicando os intents. Assim entra no meio da partida sem reidratar um snapshot.
+- O lado de baixo da tela é escolha do espectador, trocável durante a partida, e vale também para olhar pelo lado da CPU.
+- No servidor: guardar o log de mensagens da partida e uma lista de partidas em andamento no status `/`.
+
+Status: `Pronto` (servidor e bot espectador headless); a tela depende de O04.
