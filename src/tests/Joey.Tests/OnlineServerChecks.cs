@@ -19,7 +19,8 @@ internal static class OnlineServerChecks
         builder.Logging.ClearProviders();
         builder.WebHost.UseUrls("http://127.0.0.1:0");
         await using var app = builder.Build();
-        var server = new OnlineServer(catalog);
+        string matchLogs = Path.Combine(Path.GetTempPath(), "yugire-match-logs-" + Guid.NewGuid().ToString("N"));
+        var server = new OnlineServer(catalog, matchLogDirectory: matchLogs);
         server.Map(app);
         await app.StartAsync();
         var uri = new Uri(app.Urls.First().Replace("http://", "ws://") + "/ws");
@@ -63,6 +64,11 @@ internal static class OnlineServerChecks
             a.Result?.Winner == reference.Winner && b.Result?.Winner == reference.Winner && a.Result?.Reason == MatchEndReason.Duel,
             $"O03 the networked match equals the direct duel of its seed ({results[0].Moves + results[1].Moves} moves)");
         check(server.MatchesStarted == 1, "O03 refused connections start no match");
+        var logFile = server.MatchLogPath(a.Start.MatchId);
+        var logLines = logFile is not null && File.Exists(logFile) ? File.ReadAllLines(logFile) : [];
+        check(logLines.Length > 2 && logLines[0].StartsWith($"Match {a.Start.MatchId}: P0 Joey vs P1 Mai", StringComparison.Ordinal) &&
+            logLines[^1].StartsWith("Match over", StringComparison.Ordinal),
+            $"O03 the server writes a readable log of each match ({logLines.Length} lines)");
 
         // A player who drops mid-match loses it (provisional policy until O05).
         using (var leaver = new ClientWebSocket())
@@ -78,13 +84,17 @@ internal static class OnlineServerChecks
                 result.Winner == stayed.Client.Side, "O03 a disconnect ends the match for the opponent, who wins");
         }
         await app.StopAsync();
+        try { Directory.Delete(matchLogs, true); } catch (IOException) { }
 
         // Move time limit: the side that must move and does not loses the match.
         var quick = WebApplication.CreateBuilder();
         quick.Logging.ClearProviders();
         quick.WebHost.UseUrls("http://127.0.0.1:0");
         await using var timed = quick.Build();
-        new OnlineServer(catalog, moveTimeout: TimeSpan.FromSeconds(1)).Map(timed);
+        var timedServer = new OnlineServer(catalog, moveTimeout: TimeSpan.FromSeconds(1));
+        timedServer.Map(timed);
+        check(OnlineServer.DefaultMoveTimeout == TimeSpan.FromMinutes(5) && timedServer.MatchLogDirectory is null,
+            "O05 the default move time limit is five minutes; no folder, no match log");
         await timed.StartAsync();
         var timedUri = new Uri(timed.Urls.First().Replace("http://", "ws://") + "/ws");
         using var idle = new ClientWebSocket();

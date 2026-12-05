@@ -21,14 +21,17 @@ public sealed class MatchSession
     private long seq;
     private long lastReportedCommand;
     private bool ended;
+    private readonly MatchLog? log;
 
-    public MatchSession(string matchId, MatchPlayer first, MatchPlayer second, int seed)
+    /// <param name="log">Receives the readable match log (<see cref="MatchLog"/>), one line per call.</param>
+    public MatchSession(string matchId, MatchPlayer first, MatchPlayer second, int seed, Action<string>? log = null)
     {
         MatchId = matchId;
         players = [first, second];
         Seed = seed;
         Duel = Duel.FromDecks(first.Main, second.Main, seed, first.Fusion, second.Fusion);
         Queue = Duel.ConfigureActionQueue(ImmediatePresentationGate.Instance);
+        if (log is not null) this.log = new(Duel, Queue, [first.Name, second.Name], log);
     }
 
     public string MatchId { get; }
@@ -43,6 +46,10 @@ public sealed class MatchSession
     {
         var seats = players.Select((p, side) => new OnlineSeat(side, p.Name,
             new([.. p.Main.Select(c => c.Id)], [.. p.Fusion.Select(c => c.Id)]))).ToArray();
+        log?.Line($"Match {MatchId}: P0 {players[0].Name} vs P1 {players[1].Name}, seed {Seed}");
+        for (int side = 0; side < 2; side++)
+            log?.Line($"Opening hand [P{side} {players[side].Name}]: " +
+                string.Join(", ", Duel.HandFor(side).Select(c => MatchLog.CardName(c.Name))));
         var snapshot = DuelSnapshot.Capture(Duel);
         string hash = DuelStateHash.Compute(Duel);
         var messages = Enumerable.Range(0, 2)
@@ -63,8 +70,11 @@ public sealed class MatchSession
         if (Duel.ExpectedActor != side)
             return [new(side, new RejectedMessage(submit.ClientSeq,
                 Duel.ExpectedActor is int actor ? $"It is side {actor}'s move." : "Nobody may act now."))];
+        log?.Executed(); // anything the queue did since (normally nothing)
+        string? answer = log?.Choice(submit.Intent);
         if (!Duel.Submit(submit.Intent, out string reason, ActionOrigin.Player))
             return [new(side, new RejectedMessage(submit.ClientSeq, reason))];
+        if (answer is not null) log!.Say(side, answer);
 
         seq++;
         var outbound = new List<Outbound> { new(null, new AppliedMessage(seq, side, submit.Intent)) };
@@ -79,12 +89,16 @@ public sealed class MatchSession
     {
         if (ended) return [];
         ended = true;
+        log?.Line($"Match over: P{1 - loser} {players[1 - loser].Name} wins ({reason}, P{loser} {players[loser].Name})");
         return [new(null, new MatchEndedMessage(1 - loser, false, reason))];
     }
 
     private Outbound End(MatchEndReason reason)
     {
         ended = true;
+        log?.Line(Duel.IsDraw ? $"Match over: draw ({reason})" : Duel.Winner is int winner
+            ? $"Match over: P{winner} {players[winner].Name} wins (LP {Duel.Life[0]} / {Duel.Life[1]})"
+            : $"Match over ({reason})");
         return new(null, new MatchEndedMessage(Duel.Winner, Duel.IsDraw, reason));
     }
 
@@ -94,7 +108,9 @@ public sealed class MatchSession
         for (int i = 0; i < SettleTickLimit; i++)
         {
             if (!Queue.IsBusy) return;
-            if (Queue.Tick() == ActionTickResult.WaitingForDecision) return;
+            var tick = Queue.Tick();
+            log?.Executed();
+            if (tick == ActionTickResult.WaitingForDecision) return;
         }
         throw new InvalidOperationException("The action queue did not settle.");
     }

@@ -94,7 +94,7 @@ Conteúdo:
 
 As decisões de política (tempo, vitória por W.O.) ficam com o mantenedor.
 
-Status: `Parcial`. Tempo de jogada feito (05/12/2026): 60 s por padrão no `appsettings.json`, quem estoura perde (`Timeout`). Falta resync, retomada e decidir se a desconexão vira W.O. imediato ou dá prazo de volta. [Relato](history/ONLINE.md#o05)
+Status: `Parcial`. Tempo de jogada feito (05/12/2026): 5 min por padrão no `appsettings.json` (o mantenedor trocou de 60 s para 5 min em 05/12/2026), quem estoura perde (`Timeout`). Falta resync, retomada e decidir se a desconexão vira W.O. imediato ou dá prazo de volta. [Relato](history/ONLINE.md#o05)
 
 ## O06
 

@@ -94,3 +94,12 @@ Validação:
 - Assistir partidas é importante, inclusive pelo lado da CPU.
 
 Registrados em [online-mode.md](../../architecture/online-mode.md#participantes-personagens-e-espectadores-mantenedor-05122026): O06 redefinido (CPU com persona como participante), O07 (bustos por persona, decididos pelo servidor), O08 novo (espectadores), item 8 da lista do O04.
+
+## Tempo de 5 min e log da partida (05/12/2026)
+
+- O mantenedor pediu tempo de jogada de 5 min: `Online:MoveTimeoutSeconds = 300` e `OnlineServer.DefaultMoveTimeout`.
+- Também pediu um log por partida com as ações da fila e os nomes das cartas sem espaço. Feito com `MatchLog`: `Online:MatchLogDirectory` no servidor e `--logs` no `online-local`.
+- Validação:
+  - `online-local --seeds 1-60 --logs` com o DAT: 60/60 partidas iguais ao duelo direto e 15751 linhas de log.
+  - Suíte C# com 51437 checks.
+  - Testes Python: 302, OK.

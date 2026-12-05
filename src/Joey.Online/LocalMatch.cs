@@ -13,9 +13,9 @@ public static class LocalMatch
         string? Failure);
 
     public static Outcome RunCpu(MatchPlayer first, MatchPlayer second, int seed, Func<ushort, Card> resolve,
-        int maxRounds = 50_000)
+        int maxRounds = 50_000, Action<string>? log = null)
     {
-        var session = new MatchSession($"local-{seed}", first, second, seed);
+        var session = new MatchSession($"local-{seed}", first, second, seed, log);
         var starts = new MatchStartedMessage?[2];
         var early = new List<Outbound>();
         int messages = 0;

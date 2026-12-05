@@ -21,7 +21,7 @@ public static class Program
             output.WriteLine("       dotnet run --project src/Joey.Lab -- duel-sim --dat data.dat --manifest pool.json --duels 2 --seed 42 --output scratch/sandbox.jsonl");
             output.WriteLine("       dotnet run --project src/Joey.Lab -- compare LEFT RIGHT [--strict-raw] [--strict-unverified]");
             output.WriteLine("       dotnet run --project src/Joey.Lab -- combat-contexts capture.jsonl [--expected-sha256 HASH]");
-            output.WriteLine("       dotnet run --project src/Joey.Lab -- online-local --dat data.dat [--seeds 1-60]");
+            output.WriteLine("       dotnet run --project src/Joey.Lab -- online-local --dat data.dat [--seeds 1-60] [--logs DIR]");
             output.WriteLine("       dotnet run --project src/Joey.Lab -- online-bot --dat data.dat [--url ws://127.0.0.1:5180/ws] [--name NAME] [--room ROOM] [--matches N]");
             output.WriteLine("       dotnet run --project src/Joey.Lab -- experiment --exe PATH --duels N [--workers N] [--python PATH] [--trace-ai]");
             output.WriteLine("Reads ring-buffer and live_duels JSONL. Analysis does not evaluate missing game context; experiment delegates execution to yugilab.");

@@ -175,9 +175,31 @@ dotnet run --project src/Joey.Lab -- online-bot --dat ../passion/data.dat --url 
 
 **Política provisória de desconexão** (até O05): quem cai durante a partida perde; o adversário recebe `matchEnded { winner, reason: Disconnect }`.
 
-**Tempo de jogada** (mantenedor, 05/12/2026): o lado que deve agir (`ExpectedActor`) tem `Online:MoveTimeoutSeconds` (padrão generoso de 60 s, em `src/Joey.Server/appsettings.json`) a partir do momento em que o servidor assenta; senão perde com `reason: Timeout`. O relógio recomeça a cada jogada aceita; uma jogada recusada não o reinicia. O tempo conta no servidor, então inclui a animação das jogadas do adversário no cliente; por isso o padrão é folgado.
+**Tempo de jogada** (mantenedor, 05/12/2026): o lado que deve agir (`ExpectedActor`) tem `Online:MoveTimeoutSeconds` (padrão de 5 min, em `src/Joey.Server/appsettings.json`; era 60 s até o mantenedor pedir 5 min em 05/12/2026) a partir do momento em que o servidor assenta; senão perde com `reason: Timeout`. O relógio recomeça a cada jogada aceita; uma jogada recusada não o reinicia. O tempo conta no servidor, então inclui a animação das jogadas do adversário no cliente; por isso o padrão é folgado.
 
 **Ritmo do cliente:** o cliente só joga de novo depois de conferir o `settled` da última jogada. Pela rede, o `applied` pode chegar antes do `settled`; jogar nesse intervalo enfileirava a jogada nova atrás da conferência e travava o cliente (achado de O03).
+
+## Log legível da partida (mantenedor, 05/12/2026)
+
+Cada partida grava um log em texto para pessoas: `Online:MatchLogDirectory` (padrão `match-logs/`, relativo ao diretório de trabalho; vazio desliga), um arquivo `<matchId>.log`. O diretório está no `.gitignore`. O `MatchLog` (Joey.Online) escreve:
+- o cabeçalho com os jogadores e a seed, e as mãos iniciais;
+- as respostas de cada lado a prompts (`chose "Yes" for RevivalJam (OptionalEffect)`, `chose MysticHorseman for Michizure`, seleções);
+- os comandos de duelo que a fila executou, com o nome da carta sem espaços. Por exemplo: `drew`, `summoned`, `set`, `activated`, `X attacks Y`, `destroyed in battle`, `took 600 damage (LP 7400)`, `ended the turn`;
+- o resultado.
+
+Os passos internos da fila (continuações, janelas de resposta) ficam de fora. Exemplo real (seed 2 do `online-local`, decks iniciais):
+
+```
+T2 [P1 B] BattleOx attacks Skelengel
+T2 [P0 A] chose "Yes" for MaskOfWeakness (ActivateCard)
+T2 [P0 A] activated MaskOfWeakness
+T2 [P0 A] Skelengel revealed
+T2 [P0 A] chose "Yes" for Skelengel (OptionalEffect)
+T2 [P0 A] drew Michizure
+T2 [P0 A] Skelengel destroyed in battle
+```
+
+O `Joey.Lab online-local --logs DIR` grava o mesmo log para as partidas locais. O log só lê o estado: as partidas com e sem log têm o mesmo hash.
 
 ## Participantes, personagens e espectadores (mantenedor, 05/12/2026)
 

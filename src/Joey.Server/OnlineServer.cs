@@ -20,11 +20,15 @@ public sealed class OnlineServer
     private int matchCount;
 
     /// <summary>The server's default move time limit (appsettings <c>Online:MoveTimeoutSeconds</c>).</summary>
-    public static readonly TimeSpan DefaultMoveTimeout = TimeSpan.FromSeconds(60);
+    public static readonly TimeSpan DefaultMoveTimeout = TimeSpan.FromMinutes(5);
 
-    public OnlineServer(IEnumerable<Card> cards, Action<string>? log = null, TimeSpan? moveTimeout = null)
+    /// <param name="matchLogDirectory">Where each match writes its readable log (<see cref="MatchLog"/>) as
+    /// <c>&lt;matchId&gt;.log</c>; null writes none.</param>
+    public OnlineServer(IEnumerable<Card> cards, Action<string>? log = null, TimeSpan? moveTimeout = null,
+        string? matchLogDirectory = null)
     {
         MoveTimeout = moveTimeout ?? DefaultMoveTimeout;
+        MatchLogDirectory = string.IsNullOrWhiteSpace(matchLogDirectory) ? null : Path.GetFullPath(matchLogDirectory);
         var list = cards.ToArray();
         catalog = list.GroupBy(c => c.Id).ToDictionary(g => g.Key, g => g.First());
         catalogHash = OnlineIdentity.CatalogHash(list);
@@ -36,6 +40,9 @@ public sealed class OnlineServer
     /// <summary>How long the side that must move (<see cref="Duel.ExpectedActor"/>) has after the server settles; it loses
     /// the match when the time runs out. The clock restarts with every accepted move.</summary>
     public TimeSpan MoveTimeout { get; }
+
+    /// <summary>The folder of the per-match readable logs, or null.</summary>
+    public string? MatchLogDirectory { get; }
 
     /// <summary>Map the WebSocket endpoint <c>/ws</c> and a status page <c>/</c>.</summary>
     public void Map(WebApplication app)
@@ -106,9 +113,11 @@ public sealed class OnlineServer
             if (waiting.Remove(key, out var opponent))
             {
                 int id = Interlocked.Increment(ref matchCount);
-                var session = new MatchSession($"m{id}-{RandomNumberGenerator.GetHexString(6, lowercase: true)}",
-                    opponent.Player, player, RandomNumberGenerator.GetInt32(1, int.MaxValue));
-                host = new MatchHost(session, [opponent.Connection, connection], log, MoveTimeout);
+                string matchId = $"m{id}-{RandomNumberGenerator.GetHexString(6, lowercase: true)}";
+                var file = OpenMatchLog(matchId);
+                var session = new MatchSession(matchId, opponent.Player, player, RandomNumberGenerator.GetInt32(1, int.MaxValue),
+                    file is null ? null : file.WriteLine);
+                host = new MatchHost(session, [opponent.Connection, connection], log, MoveTimeout, file);
             }
             else
             {
@@ -118,6 +127,25 @@ public sealed class OnlineServer
         if (host is null) connection.Send(new WaitingMessage(key.Length == 0 ? null : key));
         else host.Start();
     }
+
+    private StreamWriter? OpenMatchLog(string matchId)
+    {
+        if (MatchLogDirectory is null) return null;
+        try
+        {
+            Directory.CreateDirectory(MatchLogDirectory);
+            return new StreamWriter(Path.Combine(MatchLogDirectory, matchId + ".log")) { AutoFlush = true };
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            log($"{matchId}: no match log ({ex.Message})");
+            return null;
+        }
+    }
+
+    /// <summary>The readable log file of a match, when <see cref="MatchLogDirectory"/> is set.</summary>
+    public string? MatchLogPath(string matchId) =>
+        MatchLogDirectory is null ? null : Path.Combine(MatchLogDirectory, matchId + ".log");
 
     private void Leave(Connection connection)
     {
@@ -180,9 +208,12 @@ public sealed class OnlineServer
         private readonly Channel<(int Side, OnlineMessage? Message, long? Clock)> inbox =
             Channel.CreateUnbounded<(int, OnlineMessage?, long?)>(new() { SingleReader = true });
         private long clockSeq = -1;
+        private readonly StreamWriter? matchLog;
 
-        public MatchHost(MatchSession session, Connection[] connections, Action<string> log, TimeSpan moveTimeout)
+        public MatchHost(MatchSession session, Connection[] connections, Action<string> log, TimeSpan moveTimeout,
+            StreamWriter? matchLog)
         {
+            this.matchLog = matchLog;
             this.moveTimeout = moveTimeout;
             this.session = session;
             this.connections = connections;
@@ -229,6 +260,7 @@ public sealed class OnlineServer
             finally
             {
                 log($"{session.MatchId}: ended, winner {session.Duel.Winner?.ToString() ?? "-"}, {session.Seq} moves");
+                matchLog?.Dispose();
                 foreach (var connection in connections) connection.Close();
             }
         }

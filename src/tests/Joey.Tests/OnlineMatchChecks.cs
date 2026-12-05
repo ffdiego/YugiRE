@@ -115,6 +115,21 @@ internal static class OnlineMatchChecks
         check(heldForCheck && mover.CanAct && mover.State == MatchClientState.Playing,
             "O02 a client acts again only after the settled check of its last move");
 
+        // Readable match log: card names without spaces, draws, attacks, the end of the match; logging changes nothing.
+        check(MatchLog.CardName("Pot of Greed") == "PotOfGreed" && MatchLog.CardName("7 Colored Fish") == "7ColoredFish" &&
+            MatchLog.CardName("Harpie's Brother") == "HarpiesBrother" && MatchLog.CardName("Blue-Eyes White Dragon") == "BlueEyesWhiteDragon",
+            "O02 the match log writes card names without spaces");
+        var lines = new List<string>();
+        var logged = LocalMatch.RunCpu(new("Joey", deck, []), new("Mai", deck, []), 1, resolve, log: lines.Add);
+        var silent = LocalMatch.RunCpu(new("Joey", deck, []), new("Mai", deck, []), 1, resolve);
+        check(lines[0] == "Match local-1: P0 Joey vs P1 Mai, seed 1" && lines[1].StartsWith("Opening hand [P0 Joey]: Fixture", StringComparison.Ordinal) &&
+            lines.Any(l => l.StartsWith("T1 [P0 Joey] drew Fixture", StringComparison.Ordinal)) &&
+            lines.Any(l => l.Contains("] ended the turn", StringComparison.Ordinal)) &&
+            lines.Any(l => l.Contains(" attacks ", StringComparison.Ordinal)) &&
+            lines[^1].StartsWith("Match over: P", StringComparison.Ordinal) &&
+            DuelStateHash.Compute(logged.Session.Duel) == DuelStateHash.Compute(silent.Session.Duel),
+            $"O02 the match log follows the queue and changes nothing ({lines.Count} lines)");
+
         // In-process matches equal the direct CPU duel.
         foreach (int seed in new[] { 1, 2, 3, 1979 })
         {

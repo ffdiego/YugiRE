@@ -12,11 +12,12 @@ internal static class OnlineLocalRunner
 {
     public static int Run(string[] args, TextWriter output, TextWriter error)
     {
-        string? dat = null;
+        string? dat = null, logs = null;
         int first = 1, last = 60;
         for (int i = 0; i < args.Length; i++)
         {
             if (args[i] == "--dat" && i + 1 < args.Length) dat = args[++i];
+            else if (args[i] == "--logs" && i + 1 < args.Length) logs = args[++i];
             else if (args[i] == "--seeds" && i + 1 < args.Length)
             {
                 var range = args[++i].Split('-');
@@ -26,7 +27,7 @@ internal static class OnlineLocalRunner
         }
         if (dat is null)
         {
-            error.WriteLine("Usage: online-local --dat data.dat [--seeds FIRST-LAST]");
+            error.WriteLine("Usage: online-local --dat data.dat [--seeds FIRST-LAST] [--logs DIR]");
             return 2;
         }
         using var archive = new Archive(dat);
@@ -38,7 +39,9 @@ internal static class OnlineLocalRunner
         int failed = 0;
         for (int seed = first; seed <= last; seed++)
         {
-            var outcome = LocalMatch.RunCpu(new("A", deck, fusion), new("B", deck, fusion), seed, id => byId[id]);
+            using var logFile = logs is null ? null : new StreamWriter(Path.Combine(Directory.CreateDirectory(logs).FullName, $"local-{seed}.log"));
+            var outcome = LocalMatch.RunCpu(new("A", deck, fusion), new("B", deck, fusion), seed, id => byId[id],
+                log: logFile is null ? null : logFile.WriteLine);
             var reference = Direct(deck, fusion, seed);
             var server = outcome.Session;
             string hash = DuelStateHash.Compute(server.Duel);

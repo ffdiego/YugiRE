@@ -19,9 +19,12 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = ar
 if (builder.Configuration["urls"] is null) builder.WebHost.UseUrls("http://0.0.0.0:5180");
 var app = builder.Build();
 double timeoutSeconds = app.Configuration.GetValue("Online:MoveTimeoutSeconds", OnlineServer.DefaultMoveTimeout.TotalSeconds);
-var server = new OnlineServer(catalog, message => app.Logger.LogInformation("{Message}", message), TimeSpan.FromSeconds(timeoutSeconds));
+// Readable per-match logs; a relative folder is taken from the working directory, an empty value turns them off.
+string? matchLogs = app.Configuration.GetValue<string?>("Online:MatchLogDirectory", "match-logs");
+var server = new OnlineServer(catalog, message => app.Logger.LogInformation("{Message}", message),
+    TimeSpan.FromSeconds(timeoutSeconds), matchLogs);
 server.Map(app);
-app.Logger.LogInformation("Catalogue {Count} cards, hash {Hash}; move time limit {Seconds} s", catalog.Count,
-    Joey.Online.OnlineIdentity.CatalogHash(catalog), server.MoveTimeout.TotalSeconds);
+app.Logger.LogInformation("Catalogue {Count} cards, hash {Hash}; move time limit {Seconds} s; match logs {Logs}", catalog.Count,
+    Joey.Online.OnlineIdentity.CatalogHash(catalog), server.MoveTimeout.TotalSeconds, server.MatchLogDirectory ?? "off");
 await app.RunAsync();
 return 0;

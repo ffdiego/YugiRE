@@ -9,3 +9,4 @@ __pycache__/
 .vs/
 *.csproj.user
 **.venv-frida/
+match-logs/
