@@ -142,14 +142,14 @@ public sealed class CpuDuelController
             var best = cardChoice.Options.MaxBy(cardChoice.CpuPreference)!;
             CardTarget? pick = cardChoice.MayDecline && cardChoice.CpuPreference(best) <= 0 ? null : best.Target;
             return Act(CpuAction.Selection, (out string m) =>
-                duel.TrySubmitCardChoice(cardChoice, pick, out m, ActionOrigin.Cpu));
+                duel.Submit(new CardChoiceIntent(cardChoice.Id, pick), out m, ActionOrigin.Cpu));
         }
         if (duel.PendingFusionSummon is { } fusion)
         {
             var option = fusion.Options.MaxBy(option => option.Result.Attack)!;
-            return Act(CpuAction.Spell, (out string m) => duel.TryQueueFusionSummon(
-                fusion, option.DeckIndex, option.SuggestedMaterials, out m, PrefersDefense(duel, Player, option.Result),
-                origin: ActionOrigin.Cpu));
+            return Act(CpuAction.Spell, (out string m) => duel.Submit(new FusionSummonIntent(option.DeckIndex,
+                [.. option.SuggestedMaterials.Select(material => new FusionMaterialRef(material.Zone, material.Index))],
+                PrefersDefense(duel, Player, option.Result)), out m, ActionOrigin.Cpu));
         }
         if (duel.PendingCardSelection is { } zoneSelection && duel.UsesZoneChoice(zoneSelection))
         {
@@ -161,7 +161,7 @@ public sealed class CpuDuelController
                 zoneSelection.EligibleCards.First(option => option.SourceIndex == picks[0]).Card is { } pickCard &&
                 pickCard.Defense > pickCard.Attack;
             return Act(CpuAction.Selection, (out string m) =>
-                duel.TrySubmitZoneChoice(zoneSelection, picks, out m, ActionOrigin.Cpu, setDefense));
+                duel.Submit(new ZoneChoiceIntent(picks, setDefense), out m, ActionOrigin.Cpu));
         }
         if (duel.PendingCardSelection is { } selection)
         {
@@ -172,23 +172,23 @@ public sealed class CpuDuelController
             if (duel.UsesQueuedHandSelection(selection))
             {
                 if (candidate is not null || selection.MinSelections == 0)
-                    return Act(CpuAction.Selection, (out string m) => duel.TrySubmitQueuedHandSelection(
-                        selection, candidate?.SourceIndex, out m, ActionOrigin.Cpu), candidate?.Card);
+                    return Act(CpuAction.Selection, (out string m) => duel.Submit(
+                        new HandSelectionIntent(candidate?.SourceIndex), out m, ActionOrigin.Cpu), candidate?.Card);
                 return Idle(CpuStepStatus.Blocked, "Mandatory queued hand selection has no candidate.");
             }
             return Idle(CpuStepStatus.Blocked, "Unsupported card selection.");
         }
-        bool DrawTurnCard(out string pending) => duel.TryQueueTurnDraw(out pending, ActionOrigin.Cpu);
-        bool EnterBattle(out string pending) => duel.TryQueueBattlePhaseChange(true, out pending, ActionOrigin.Cpu);
-        bool LeaveBattle(out string pending) => duel.TryQueueBattlePhaseChange(false, out pending, ActionOrigin.Cpu);
-        bool EndTurn(out string pending) => duel.TryQueueEndTurn(out pending, ActionOrigin.Cpu);
+        bool DrawTurnCard(out string pending) => duel.Submit(new TurnDrawIntent(), out pending, ActionOrigin.Cpu);
+        bool EnterBattle(out string pending) => duel.Submit(new BattlePhaseIntent(true), out pending, ActionOrigin.Cpu);
+        bool LeaveBattle(out string pending) => duel.Submit(new BattlePhaseIntent(false), out pending, ActionOrigin.Cpu);
+        bool EndTurn(out string pending) => duel.Submit(new EndTurnIntent(), out pending, ActionOrigin.Cpu);
         bool AttackFrom(int source, int target, out string pending) =>
-            duel.TryQueueAttack(source, target, out pending, ActionOrigin.Cpu);
+            duel.Submit(new AttackIntent(source, target), out pending, ActionOrigin.Cpu);
 
         if (duel.PendingEndDiscards > 0)
         {
             int discard = Enumerable.Range(0, duel.Hand.Count).OrderBy(i => CardValue(duel.Hand[i])).ThenBy(i => i).First();
-            return Act(CpuAction.Discard, (out string m) => duel.TryQueueEndTurnDiscard(discard, out m, ActionOrigin.Cpu));
+            return Act(CpuAction.Discard, (out string m) => duel.Submit(new EndTurnDiscardIntent(discard), out m, ActionOrigin.Cpu));
         }
         if (tacticalActions >= TacticalActionLimit)
             return Act(CpuAction.EndTurn, EndTurn);
@@ -197,12 +197,12 @@ public sealed class CpuDuelController
         {
             int gate = Enumerable.Range(0, 2).FirstOrDefault(duel.CanUseFusionGate, -1);
             if (gate >= 0)
-                return Act(CpuAction.Selection, (out string m) => duel.BeginFusionGate(gate, out m));
+                return Act(CpuAction.Selection, (out string m) => duel.Submit(new FusionGateIntent(gate), out m, ActionOrigin.Cpu));
             int gateInHand = Enumerable.Range(0, duel.Hand.Count)
                 .FirstOrDefault(i => duel.Hand[i].Id == FusionRules.FusionGate, -1);
             if (gateInHand >= 0 && duel.HasFusionCombination() &&
                 duel.CanQueueFixedSpellActivation(DuelZone.Hand, gateInHand))
-                return Act(CpuAction.Spell, (out string m) => duel.TryQueueActivation(gateInHand, false, out m, ActionOrigin.Cpu), duel.Hand[gateInHand],
+                return Act(CpuAction.Spell, (out string m) => duel.Submit(new ActivationIntent(gateInHand, false), out m, ActionOrigin.Cpu), duel.Hand[gateInHand],
                     handIndex: gateInHand, fieldOwner: Player);
             {
                 // Preserve the existing LP/draw/S/T-clear priorities. The
@@ -231,7 +231,7 @@ public sealed class CpuDuelController
                             !duel.CanQueueFixedSpellActivation(zone, i)) continue;
                         int index = i;
                         return Act(CpuAction.Spell, (out string m) =>
-                            duel.TryQueueActivation(index, zone == DuelZone.SpellTrap, out m, ActionOrigin.Cpu));
+                            duel.Submit(new ActivationIntent(index, zone == DuelZone.SpellTrap), out m, ActionOrigin.Cpu));
                     }
                 }
             }
@@ -239,27 +239,27 @@ public sealed class CpuDuelController
             {
                 int zone = slot;
                 if (duel.CanQueueMonsterEffect(zone) && duel.CpuWantsMonsterEffect(zone))
-                    return Act(CpuAction.Selection, (out string m) => duel.TryQueueMonsterEffect(zone, out m, ActionOrigin.Cpu));
+                    return Act(CpuAction.Selection, (out string m) => duel.Submit(new MonsterEffectIntent(zone), out m, ActionOrigin.Cpu));
             }
             if (FindTargetedMonsterSpell(duel, Player) is { } targetedSpell)
                 return Act(CpuAction.Selection, (out string m) =>
-                    duel.TryQueueTargetedMonsterSpell(targetedSpell.Source, targetedSpell.Target, out m, ActionOrigin.Cpu));
+                    duel.Submit(new TargetedMonsterSpellIntent(targetedSpell.Source, targetedSpell.Target), out m, ActionOrigin.Cpu));
             {
                 int searchInHand = Enumerable.Range(0, duel.Hand.Count)
                     .FirstOrDefault(i => duel.CanQueueDeckSearchSpell(DuelZone.Hand, i), -1);
                 if (searchInHand >= 0)
                     return Act(CpuAction.Selection, (out string m) =>
-                        duel.TryQueueDeckSearchSpell(DuelZone.Hand, searchInHand, out m, ActionOrigin.Cpu));
+                        duel.Submit(new ZoneSpellIntent(ZoneSpellFamily.DeckSearch, DuelZone.Hand, searchInHand), out m, ActionOrigin.Cpu));
                 int searchSet = Enumerable.Range(0, 5)
                     .FirstOrDefault(i => duel.CanQueueDeckSearchSpell(DuelZone.SpellTrap, i), -1);
                 if (searchSet >= 0)
                     return Act(CpuAction.Selection, (out string m) =>
-                        duel.TryQueueDeckSearchSpell(DuelZone.SpellTrap, searchSet, out m, ActionOrigin.Cpu));
+                        duel.Submit(new ZoneSpellIntent(ZoneSpellFamily.DeckSearch, DuelZone.SpellTrap, searchSet), out m, ActionOrigin.Cpu));
             }
             int fusionSpell = Enumerable.Range(0, duel.Hand.Count)
                 .FirstOrDefault(i => duel.CanBeginQueuedFusionSelection(DuelZone.Hand, i), -1);
             if (fusionSpell >= 0)
-                return Act(CpuAction.Selection, (out string m) => duel.TryBeginQueuedFusionSelection(DuelZone.Hand, fusionSpell, out m));
+                return Act(CpuAction.Selection, (out string m) => duel.Submit(new BeginFusionSelectionIntent(DuelZone.Hand, fusionSpell), out m, ActionOrigin.Cpu));
             {
                 foreach (var zone in new[] { DuelZone.Hand, DuelZone.SpellTrap })
                 {
@@ -274,13 +274,13 @@ public sealed class CpuDuelController
                             .FirstOrDefault(c => c.Target.Side != Player);
                         if (target is not null)
                             return Act(CpuAction.Selection, (out string m) =>
-                                duel.TryQueueTargetedSpellTrap(source, target.Target, out m, ActionOrigin.Cpu));
+                                duel.Submit(new TargetedSpellTrapIntent(source, target.Target), out m, ActionOrigin.Cpu));
                     }
                 }
             }
             if (duel.SuggestQueuedRitualSummon() is { } ritual)
-                return Act(CpuAction.Spell, (out string m) => duel.TryQueueRitualSummon(
-                    ritual.Spell, ritual.Monster, ritual.Slot, ritual.Materials, ritual.Defense, out m, ActionOrigin.Cpu));
+                return Act(CpuAction.Spell, (out string m) => duel.Submit(new RitualSummonIntent(
+                    ritual.Spell, ritual.Monster, ritual.Slot, ritual.Materials, ritual.Defense), out m, ActionOrigin.Cpu));
 
             for (int z = 0; z < 5; z++)
             {
@@ -298,7 +298,7 @@ public sealed class CpuDuelController
                     duel.MonsterFaceDown[Player, z] && !wantDefense && duel.AttackValue(Player, z) >= 1000)
                 {
                     int zone = z;
-                    return Act(CpuAction.Position, (out string m) => duel.TryQueueChangePosition(zone, out m, ActionOrigin.Cpu), duel.Monsters[Player, zone], zone);
+                    return Act(CpuAction.Position, (out string m) => duel.Submit(new ChangePositionIntent(zone), out m, ActionOrigin.Cpu), duel.Monsters[Player, zone], zone);
                 }
             }
             int summonIndex = Enumerable.Range(0, duel.Hand.Count).Where(duel.CanSummonFromHand)
@@ -322,7 +322,7 @@ public sealed class CpuDuelController
                     card.Attack < MaxVisibleEnemyAttack(duel) && card.Defense > card.Attack);
                 int destination = duel.FirstFreeMonsterZone(tributes);
                 return Act(set ? CpuAction.Set : CpuAction.Summon,
-                    (out string m) => duel.TryQueueNormalPlacement(summonIndex, destination, set, out m, tributes, ActionOrigin.Cpu),
+                    (out string m) => duel.Submit(new NormalPlacementIntent(summonIndex, destination, set, tributes), out m, ActionOrigin.Cpu),
                     card, target: destination, handIndex: summonIndex);
             }
             int specialSlot = duel.FirstFreeMonsterZone();
@@ -339,7 +339,7 @@ public sealed class CpuDuelController
                     var cost = candidates.Take(required).Select(candidate => candidate.Target).ToArray();
                     bool defense = card.Attack < MaxVisibleEnemyAttack(duel) && card.Defense > card.Attack;
                     return Act(CpuAction.Summon, (out string m) =>
-                        duel.TryQueueGraveyardBanishSummon(source, specialSlot, cost, defense, out m, ActionOrigin.Cpu),
+                        duel.Submit(new GraveyardBanishSummonIntent(source, specialSlot, cost, defense), out m, ActionOrigin.Cpu),
                         card, target: specialSlot, handIndex: index);
                 }
             }
@@ -366,7 +366,7 @@ public sealed class CpuDuelController
                             .OrderByDescending(c => sign * duel.AttackValue(side, c.Slot)).ThenBy(c => c.Slot).FirstOrDefault();
                         if (target is not null)
                             return Act(CpuAction.Equip, (out string m) =>
-                                duel.TryQueueEquipment(source, target.Target, out m, ActionOrigin.Cpu));
+                                duel.Submit(new EquipmentIntent(source, target.Target), out m, ActionOrigin.Cpu));
                     }
                 }
             }
@@ -374,7 +374,7 @@ public sealed class CpuDuelController
                 (IsResponseTrap(duel.Hand[i]) ||
                  duel.Hand[i].ClassCode == 21 && Duel.SupportsQueuedFixedSpell(duel.Hand[i])) && duel.CanSetFromHand(i), -1);
             if (trapIndex >= 0)
-                return Act(CpuAction.Set, (out string m) => duel.TryQueueSpellTrapSet(trapIndex, out m, ActionOrigin.Cpu), duel.Hand[trapIndex], target: duel.FirstFreeSpellZone(), handIndex: trapIndex);
+                return Act(CpuAction.Set, (out string m) => duel.Submit(new SpellTrapSetIntent(trapIndex), out m, ActionOrigin.Cpu), duel.Hand[trapIndex], target: duel.FirstFreeSpellZone(), handIndex: trapIndex);
             if (duel.CanBeginBattle) return Act(CpuAction.BeginBattle, EnterBattle);
         }
         if (duel.Phase == DuelPhase.Battle)

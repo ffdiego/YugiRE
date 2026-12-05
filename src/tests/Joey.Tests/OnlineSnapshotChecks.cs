@@ -11,8 +11,9 @@ internal static class OnlineSnapshotChecks
         var cards = new List<Card>();
         for (int i = 0; cards.Count < 40; i++)
         {
+            // Properties depend only on the resource ID, so an online client can rebuild the deck from IDs.
             ushort id = NormalIds[i % NormalIds.Length];
-            uint level = (uint)(1 + i % 4), attack = (uint)(50 + 25 * (i % 7)), defense = (uint)(40 + 30 * (i % 5));
+            uint level = (uint)(1 + id % 4), attack = (uint)(50 + 25 * (id % 7)), defense = (uint)(40 + 30 * (id % 5));
             cards.Add(new Card(id, id, $"Fixture {id}", "", (7u << 20) | (level << 25) | (attack << 9) | defense));
         }
         return cards;

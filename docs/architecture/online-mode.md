@@ -22,14 +22,15 @@ Pedido do mantenedor em 04/12/2026: duelo online entre dois jogadores, com servi
           ▲  Joey.Protocol (DTOs, sem rede) compartilhado  ▲
 ```
 
-Projetos novos, com `Joey.Core` continuando sem rede:
+Onde fica cada parte, com `Joey.Core` continuando sem rede (a divisão em `Joey.Protocol` + `Joey.Online` da proposta virou um projeto só em O02):
 
-| Projeto | Conteúdo | Depende de |
+| Local | Conteúdo | Estado |
 | --- | --- | --- |
-| `Joey.Protocol` | DTOs de mensagem, intents, snapshot, hash, versão do protocolo, opções de `System.Text.Json` | Core |
-| `Joey.Online` (ou pasta em Core) | `MatchSession`: dono do `Duel`, valida remetente, despacha intents, produz o fluxo de saída. Sem sockets. | Core, Protocol |
-| `Joey.Server` | Host ASP.NET Core: WebSocket, lobby, catálogo DAT local | Online |
-| `Joey.App` | Cliente WebSocket (`ClientWebSocket`), tela de lobby, participante remoto | Protocol |
+| `Joey.Core/Snapshot/` | `DuelSnapshot`, `DuelStateHash` | O01 |
+| `Joey.Core/Intents/` | `DuelIntent` (um por produtor), `Duel.Submit`, `Duel.IntentAdmitted`, `Duel.ExpectedActor`. No Core porque a CPU monta intents. | O02 |
+| `Joey.Online` | Mensagens e JSON (`OnlineProtocol`), `MatchSession` (servidor, sem sockets), `MatchClient` (espelho), `HoldingGate`, `CpuParticipant`, `LocalMatch` | O02 |
+| `Joey.Server` | Host ASP.NET Core: WebSocket, lobby, catálogo DAT local | O03 |
+| `Joey.App` | Cliente WebSocket (`ClientWebSocket`), tela de lobby, participante local | O04 |
 
 ## Tecnologia de comunicação: WebSocket + JSON
 
@@ -47,15 +48,18 @@ Projetos novos, com `Joey.Core` continuando sem rede:
 - TCP/UDP cru: o navegador não alcança.
 - HTTP com polling: latência e complexidade sem ganho.
 
-### Envelope
+### Mensagens
+
+Uma mensagem JSON por quadro, com propriedades em camelCase, enums por nome e o discriminador `type` (implementado em O02, `Joey.Online/OnlineMessages.cs`):
 
 ```json
-{ "type": "intent", "seq": 12, "payload": { ... } }
+{ "type": "intent", "clientSeq": 4, "intent": { "kind": "normalPlacement", "handIndex": 2, "zone": 1, "faceDown": false } }
+{ "type": "applied", "seq": 12, "side": 0, "intent": { ... } }
+{ "type": "settled", "seq": 12, "stateHash": "…", "expectedActor": 1, "executed": [ { "sequence": 57, "command": "SummonCommand", "side": 0, "outcome": "Applied" } ] }
 ```
 
-- `type` discrimina a mensagem.
-- `seq` é monotônico por direção. O servidor numera o fluxo da partida, e o cliente usa esse número para pedir retomada (O05).
-- `protocol` (um inteiro) é trocado no handshake.
+- `seq` numera a partida (um por intent aceito); `clientSeq` numera os envios de um cliente e volta no `rejected`.
+- `OnlineProtocol.Version` (hoje 1) é trocado no handshake (O03).
 
 ## Entrada: intents tipados, nunca `DuelCommand`
 
@@ -87,14 +91,15 @@ Muitos produtores agem sobre o `ActivePlayer` implícito. Antes de despachar, `M
 2. Senão, se a fila está ociosa, só o `ActivePlayer` pode agir.
 3. Com a fila ocupada, ninguém age. O servidor drena a fila antes de reabrir a entrada.
 
-Intent fora de vez, malformado ou recusado pelo produtor recebe `rejected(seq, motivo)` só para o remetente, e o estado não muda.
+Intent fora de vez, malformado ou recusado pelo produtor recebe `rejected(clientSeq, motivo)` só para o remetente, e o estado não muda.
+
+Implementado como `Duel.ExpectedActor`: dono da primeira pergunta de `DuelSnapshot.PromptsOf` (decisão da fila, escolha de carta, seleção, fusão, descarte de fim de turno), senão o jogador ativo com a fila ociosa, senão ninguém. Um teste de reflexão garante um intent para cada produtor público (`bool` com `out string`) e nenhum para edição de laboratório.
 
 ### Fluxo do turno é do servidor
 
 Hoje parte do fluxo de turno nasce no App: `DuelPhaseScreen` chama `TryQueueTurnDraw` e `TryQueueEndTurn`. No online:
 - `TurnDraw` continua sendo um intent do jogador ativo, como é hoje no App.
-- Um passo automático (compra obrigatória, fases sem escolha) que o App dispara sem o jogador decidir passa a ser disparado pelo `MatchSession`, que é o único dono do duelo.
-- O02 deve inventariar esses disparos automáticos.
+- Inventário de O02: o único passo que o App dispara sem o jogador decidir é a compra de turno (`DuelPhaseScreen`, para qualquer lado, inclusive o da CPU). No online, o cliente do jogador ativo a envia como `TurnDraw`; a do adversário chega como `applied`. Os demais pontos de chamada do App são entradas do jogador e passam a usar `Duel.Submit` em O04.
 
 ## Saída: fluxo autoritativo + espelho no cliente
 
@@ -113,12 +118,14 @@ Um fluxo de deltas ou snapshots puros não alimenta essa apresentação sem rees
 2. `matchStarted` leva aos dois clientes: nomes, decks (IDs de recurso), seed, quem começa e o snapshot inicial.
 3. A cada intent **aceito**, o servidor difunde `applied(seq, side, intent)` e roda a fila com `ImmediatePresentationGate` até `Idle` ou `WaitingForDecision`.
 4. Ao assentar, o servidor envia `settled(seq, stateHash, expectedActor, executedCommands)`. `executedCommands` é a projeção do `ActionTrace` (`ActionTraceProjection`): tipo, lado e resultado de cada comando executado.
-5. O cliente aplica o mesmo intent ao seu espelho, pelo mesmo produtor. A fila local gera **a mesma sequência de comandos** (contrato 6 da fila), e o App anima com o gate normal.
+5. O cliente aplica o intent do adversário ao seu espelho pelo mesmo produtor, quando o espelho assentou. A fila local gera **a mesma sequência de comandos** (contrato 6 da fila), e o App anima com o gate normal.
    - Quando a fila do espelho assenta, o cliente compara o hash com o do servidor e a lista de comandos com o trace local.
 6. Divergência é dessincronização: o cliente pede `resync` e recebe o snapshot completo (O05). Até O05 existir, divergência encerra a partida com log.
 
+**A jogada local (como ficou em O02).** O participante local (UI ou CPU) joga no espelho por `Duel.Submit`, como joga hoje. A admissão só enfileira: medido em 5822 ações de CPU e 794 decisões (30 seeds, DAT real), nenhum produtor muda o estado na admissão, exceto abrir ou cancelar a seleção de fusão (`TryBeginQueuedFusionSelection`, `BeginFusionGate`, `CancelFusionSummon`), que só abre ou fecha a pergunta. O `MatchClient` captura o intent admitido (`IntentAdmitted`), envia-o e **segura a fila** (`HoldingGate`) até o `applied` correspondente. Se o servidor recusar, o espelho já não acompanha e o cliente entra em dessincronização (resync em O05); como só o `ExpectedActor` pode agir e o espelho tem o mesmo estado, isso não deve ocorrer fora de bug.
+
 Assim o servidor **tem a autoridade**:
-- O cliente nunca aplica a própria jogada antes de receber `applied`.
+- Nenhum comando da jogada local executa antes de o servidor aceitá-la.
 - O cliente nunca decide aleatoriedade nem regra.
 - O hash e os comandos executados fazem o servidor declarar, a cada passo, as mudanças de estado que aconteceram.
 

@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Joey.Core/Joey.Core.csproj" />
+    <ProjectReference Include="../Joey.Online/Joey.Online.csproj" />
   </ItemGroup>
 </Project>

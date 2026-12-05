@@ -35,6 +35,7 @@ public sealed record DuelSnapshot(int Turn, DuelPhase Phase, int ActivePlayer, b
     public static readonly JsonSerializerOptions JsonOptions = new()
     {
         WriteIndented = false,
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         Converters = { new JsonStringEnumConverter() },
     };
 

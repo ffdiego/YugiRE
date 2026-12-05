@@ -30,7 +30,7 @@ Status: `Concluído` (05/12/2026). `src/Joey.Core/Snapshot/`: `DuelSnapshot` (es
 
 <a id="o02"></a>
 
-**`Joey.Protocol` + `MatchSession` em processo, sem rede.**
+**Protocolo + `MatchSession` em processo, sem rede** (projeto `Joey.Online`; intents em `Joey.Core/Intents/`).
 
 Conteúdo:
 - Intents tipados, um por produtor público (`TryQueue*`) e por resposta de decisão, com despacho no modelo de `DuelConsoleSession.Execute`.
@@ -42,7 +42,7 @@ Aceitação: dois `CpuDuelController` jogam pelo `MatchSession`, com round-trip 
 
 Inclui testes de remetente: fora de vez, dono errado, fila ocupada, e intents de laboratório inexistentes no protocolo.
 
-Depende de O01 (concluído). Status: `Pronto`.
+Status: `Concluído` (05/12/2026). [Relato](history/ONLINE.md#o02)
 
 ## O03
 
@@ -60,7 +60,7 @@ Conteúdo:
 
 Aceitação: o bot headless (`Joey.Lab online-bot`) joga contra outro bot por loopback, com o mesmo critério de trace/hash de O02.
 
-Depende de O02.
+Depende de O02 (concluído). Status: `Pronto`.
 
 ## O04
 

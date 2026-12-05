@@ -58,6 +58,7 @@ NativeDefaultQueuePacketTests.Run(Check);
 ActionQueueChecks.Run(Check);
 ActionTraceProjectionChecks.Run(Check);
 OnlineSnapshotChecks.Run(Check);
+OnlineMatchChecks.Run(Check);
 QueuedDirectAttackChecks.Run(Check);
 QueuedEndTurnChecks.Run(Check);
 QueuedTargetedAttackChecks.Run(Check);
