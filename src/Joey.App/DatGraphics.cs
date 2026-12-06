@@ -94,8 +94,8 @@ sealed class DatGraphics : IDisposable
     private static string[] PhaseButtonImages(char variant) => PhaseCodes
         .Select(phase => $@"j\duel\phase\pha_{variant}_{phase}.bmp").ToArray();
 
-    readonly DatGraphicsManager cache = new();
-    public DatGraphicsManager Cache => cache;
+    readonly DatResourceManager cache = new();
+    public DatResourceManager Resources => cache;
     Archive? archive;
     public MenuResources? Menu { get; private set; }
     public CardListResources CardList { get; private set; } = null!;
@@ -155,13 +155,13 @@ sealed class DatGraphics : IDisposable
     }
     // Evict between frames, after the previous Raylib batch has been submitted.
     public void BeginFrame() => cache.BeginFrame();
-    bool duelFixedLoaded;
+    bool duelFixedQueued;
 
-    /// <summary>Duel UI and effect sprites. Loaded once, kept until the app closes.</summary>
-    public void PreloadDuelFixed()
+    /// <summary>Queues the duel UI and effect sprites. Loaded once, kept until the app closes.</summary>
+    public void QueueDuelFixed()
     {
-        if (duelFixedLoaded) return;
-        duelFixedLoaded = true;
+        if (duelFixedQueued) return;
+        duelFixedQueued = true;
         string[] names = [DuelBoard, DuelBack, MiniCardBack, AttackSword, AttackSwordPartial, AttackImpact,
             SetAuraBlue, SetAuraYellow, DuelDetailBackground, DuelDetailLine, DuelDetailScrollbar,
             DuelStartEnglish, ShuffleFrameEnglish, NativePlacementAssets.Rainbow,
@@ -171,29 +171,25 @@ sealed class DatGraphics : IDisposable
             .. ExplosionSprites, .. PhaseButtons, .. PhaseFlipToBlue, .. PhaseFlipToRed,
             .. PhaseBannersBlue, .. PhaseBannersRed, .. BattleBannersBlue, .. BattleBannersRed,
             .. ActivationSpriteNames.All];
-        using (cache.Loading(DatGraphicsManager.Group.Fixed))
-        {
-            foreach (string name in names.Distinct(StringComparer.OrdinalIgnoreCase)) _ = Texture(name);
-            foreach (string font in FieldAttributeFonts)
+        foreach (string name in names.Distinct(StringComparer.OrdinalIgnoreCase))
+            cache.Enqueue(DatResourceManager.Group.Fixed, () => _ = Texture(name));
+        foreach (string font in FieldAttributeFonts)
+            cache.Enqueue(DatResourceManager.Group.Fixed, () =>
             {
                 _ = FieldAttributeTexture(font, NativeFieldAttributeFrame.ActiveOpacity);
                 _ = FieldAttributeTexture(font, NativeFieldAttributeFrame.InactiveOpacity);
-            }
-        }
+            });
     }
 
-    /// <summary>Loads the artwork (full size and miniature) of every given card into the duel group,
-    /// releasing the previous duel's cards. Call before the duel starts, never per frame.</summary>
+    /// <summary>Releases the previous duel's cards and queues the artwork (full size and miniature) of the
+    /// given ones. Nothing loads here: <see cref="DatResourceManager.Pump"/> does it, over frames.</summary>
     public void BeginDuel(IEnumerable<Card> cards)
     {
-        PreloadDuelFixed();
         cache.BeginDuel();
-        using (cache.Loading(DatGraphicsManager.Group.Duel))
-        {
-            foreach (string name in cards.SelectMany(card => new[] { Artwork.For(card), Artwork.MiniFor(card) })
-                         .OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase))
-                _ = Texture(name);
-        }
+        QueueDuelFixed();
+        foreach (string name in cards.SelectMany(card => new[] { Artwork.For(card), Artwork.MiniFor(card) })
+                     .OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase))
+            cache.Enqueue(DatResourceManager.Group.Duel, () => _ = Texture(name), "duel preload");
     }
 
     public void EndDuel() => cache.EndDuel();

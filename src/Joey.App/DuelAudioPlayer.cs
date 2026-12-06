@@ -83,6 +83,24 @@ internal sealed class DuelAudioPlayer : IDisposable
         }
     }
 
+    /// <summary>Decodes a sound into the cache ahead of its first Play. Safe to repeat.</summary>
+    internal void Preload(string path)
+    {
+        if(disposed||effects.ContainsKey(path))return;
+        if(Load(path) is { } sound)effects.Add(path,sound);
+    }
+
+    /// <summary>Everything a duel plays as a one-shot: the effects, and Joey's voices (opening, activation
+    /// reactions and results are all in the 0x10000025..0x1000006D request range).</summary>
+    internal static IEnumerable<string> DuelPreloadPaths()
+    {
+        // Opening voices (the first thing a duel plays) come first, then the effects heard right after it.
+        for(uint request=0x10000025u;request<=0x10000027u;request++)yield return NativeOpeningPlayback.VoicePath(request);
+        foreach(var cue in Enum.GetValues<DuelSoundCue>())yield return DuelSoundAssets.Effect(cue);
+        for(uint request=0x10000028u;request<=0x1000006Du;request++)
+            if(NativeJoeyVoice.Path(request) is { } path)yield return path;
+    }
+
     internal void Play(DuelSoundCue cue)
     {
         if(disposed)return;

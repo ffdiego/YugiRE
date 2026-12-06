@@ -276,6 +276,7 @@ static partial class Game
             duelAudio?.UpdateMusic(args.Contains("--no-music") ? null : screen == "duel" && duel is not null
                 ? DuelSoundAssets.DuelMusic(duel.Life[0], duel.Life[1]) : DuelSoundAssets.Music(screen));
             graphics.BeginFrame();
+            PumpResources();
             float scale = Math.Min(Raylib.GetScreenWidth() / (float)width, Raylib.GetScreenHeight() / (float)height);
             Vector2 origin = new((Raylib.GetScreenWidth() - width * scale) / 2, (Raylib.GetScreenHeight() - height * scale) / 2);
             mouse = (Raylib.GetMousePosition() - origin) / scale;
@@ -442,6 +443,7 @@ static partial class Game
             replayDriver?.EndFrame();
         }
         duelAudio = null;
+        duelSoundsQueued = false;
         audio?.Dispose();
         if (useNativeCursor) Raylib.ShowCursor();
         Raylib.UnloadRenderTexture(canvas);

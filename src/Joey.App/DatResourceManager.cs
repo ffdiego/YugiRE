@@ -1,7 +1,8 @@
 using Raylib_cs;
 
 /// <summary>
-/// Owns every GPU texture that <see cref="DatGraphics"/> creates and decides how long it lives.
+/// Owns every GPU texture that <see cref="DatGraphics"/> creates, decides how long it lives, and runs the
+/// preload queue (textures and sounds) that is spread over frames so a duel never reads the DAT mid-play.
 /// Three groups with distinct lifetimes:
 /// <list type="bullet">
 /// <item><b>Fixed</b>: duel UI and effect sprites, loaded once and kept until the app closes.</item>
@@ -12,7 +13,7 @@ using Raylib_cs;
 /// </list>
 /// Only the transient group is ever evicted, so a duel never reloads a resource from the DAT.
 /// </summary>
-sealed class DatGraphicsManager : IDisposable
+sealed class DatResourceManager : IDisposable
 {
     public enum Group { Transient, Fixed, Duel }
 
@@ -27,6 +28,51 @@ sealed class DatGraphicsManager : IDisposable
     readonly HashSet<string> reportedLateLoads = new(StringComparer.OrdinalIgnoreCase);
 
     Group? loading;
+
+    readonly record struct Job(Group Group, Action Load);
+    Queue<Job> jobs = new();
+    readonly System.Diagnostics.Stopwatch batchWatch = new();
+    int batchJobs;
+    double batchMaxMs;
+    string batchLabel = "";
+
+    /// <summary>Preload jobs still waiting.</summary>
+    public int Pending => jobs.Count;
+
+    /// <summary>Queues a load. It runs on the thread that calls <see cref="Pump"/> (the GL/audio thread);
+    /// textures it creates go to <paramref name="group"/>.</summary>
+    public void Enqueue(Group group, Action load, string label = "preload")
+    {
+        if (jobs.Count == 0) { batchJobs = 0; batchMaxMs = 0; batchWatch.Reset(); batchLabel = label; }
+        jobs.Enqueue(new Job(group, load));
+    }
+
+    /// <summary>Runs queued loads until the time budget is spent (always at least one). Returns true when the
+    /// queue is empty. Spread over frames, each load is small enough not to be felt.</summary>
+    public bool Pump(TimeSpan budget)
+    {
+        var spent = System.Diagnostics.Stopwatch.StartNew();
+        batchWatch.Start();
+        while (jobs.Count > 0)
+        {
+            var job = jobs.Dequeue();
+            var one = System.Diagnostics.Stopwatch.StartNew();
+            using (Loading(job.Group)) job.Load();
+            batchJobs++;
+            batchMaxMs = Math.Max(batchMaxMs, one.Elapsed.TotalMilliseconds);
+            if (spent.Elapsed >= budget) break;
+        }
+        batchWatch.Stop();
+        if (jobs.Count > 0) return false;
+        if (batchJobs > 0)
+            Console.WriteLine($"[resources] {batchLabel}: {batchJobs} loads, {batchWatch.ElapsedMilliseconds} ms of load time, " +
+                $"slowest {batchMaxMs:F1} ms");
+        batchJobs = 0;
+        return true;
+    }
+
+    /// <summary>Finishes every queued load now (a stall, for when nothing hides the wait).</summary>
+    public void Complete() => Pump(TimeSpan.MaxValue);
 
     public bool DuelActive { get; private set; }
     public int FixedCount => fixedSet.Count;
@@ -72,7 +118,7 @@ sealed class DatGraphicsManager : IDisposable
         return new Scope(this);
     }
 
-    sealed class Scope(DatGraphicsManager owner) : IDisposable
+    sealed class Scope(DatResourceManager owner) : IDisposable
     {
         public void Dispose() => owner.loading = null;
     }
@@ -81,6 +127,8 @@ sealed class DatGraphicsManager : IDisposable
     public void BeginDuel()
     {
         EndDuel();
+        // Cards of a duel that never finished loading are stale; UI and sound jobs stay queued.
+        jobs = new Queue<Job>(jobs.Where(job => job.Group != Group.Duel));
         DuelActive = true;
     }
 

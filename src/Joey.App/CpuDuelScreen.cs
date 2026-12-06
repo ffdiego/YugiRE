@@ -112,8 +112,9 @@ static partial class Game
         queuedDuel = duel.ConfigureActionQueue(new AppActionPresentationGate(), allowLabEdits: true);
     }
 
-    /// <summary>Loads the duel's UI and the artwork of every card in it before the first frame of the duel,
-    /// so the duel itself never reads the DAT. Skipped in headless runs (no window, no GPU).</summary>
+    /// <summary>Queues the duel's UI, sounds and the artwork of every card in it. Nothing loads here: the main
+    /// loop pumps the queue a little per frame during Joey's opening speech, and finishes it before the duel
+    /// itself shows. Skipped in headless runs (no window, no GPU).</summary>
     static void PreloadDuelGraphics()
     {
         if (!Raylib.IsWindowReady() || graphics.Artwork is null) return;
@@ -126,10 +127,26 @@ static partial class Game
             cards.AddRange(duel.Graveyard(player));
             cards.AddRange(duel.Banished(player));
         }
-        var watch = System.Diagnostics.Stopwatch.StartNew();
+        // Voices and the start sound first: they are needed before the cards are.
+        if (duelAudio is { } audio && !duelSoundsQueued)
+        {
+            duelSoundsQueued = true;
+            foreach (string path in DuelAudioPlayer.DuelPreloadPaths())
+                graphics.Resources.Enqueue(DatResourceManager.Group.Fixed, () => audio.Preload(path), "duel preload");
+        }
         graphics.BeginDuel(cards);
-        Console.WriteLine($"[graphics] duel preload: {graphics.Cache.DuelCount} card textures, " +
-            $"{graphics.Cache.FixedCount} fixed, {watch.ElapsedMilliseconds} ms");
+    }
+
+    static bool duelSoundsQueued;
+
+    /// <summary>Per-frame pump of the preload queue. A short budget while Joey speaks (the animation is
+    /// frame-paced and must not hitch); anywhere else nothing hides a wait, so it finishes at once.</summary>
+    static void PumpResources()
+    {
+        var resources = graphics.Resources;
+        if (resources.Pending == 0) return;
+        if (screen == "opening-bust") resources.Pump(TimeSpan.FromMilliseconds(2));
+        else resources.Complete();
     }
 
     static void ResetDuelPresentation()
