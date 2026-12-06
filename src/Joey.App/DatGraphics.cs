@@ -94,8 +94,8 @@ sealed class DatGraphics : IDisposable
     private static string[] PhaseButtonImages(char variant) => PhaseCodes
         .Select(phase => $@"j\duel\phase\pha_{variant}_{phase}.bmp").ToArray();
 
-    readonly Dictionary<string, Texture2D> textures = new(StringComparer.OrdinalIgnoreCase);
-    readonly Queue<string> loaded = new();
+    readonly DatGraphicsManager cache = new();
+    public DatGraphicsManager Cache => cache;
     Archive? archive;
     public MenuResources? Menu { get; private set; }
     public CardListResources CardList { get; private set; } = null!;
@@ -154,15 +154,50 @@ sealed class DatGraphics : IDisposable
         }
     }
     // Evict between frames, after the previous Raylib batch has been submitted.
-    public void BeginFrame()
+    public void BeginFrame() => cache.BeginFrame();
+    bool duelFixedLoaded;
+
+    /// <summary>Duel UI and effect sprites. Loaded once, kept until the app closes.</summary>
+    public void PreloadDuelFixed()
     {
-        while (textures.Count > 64)
+        if (duelFixedLoaded) return;
+        duelFixedLoaded = true;
+        string[] names = [DuelBoard, DuelBack, MiniCardBack, AttackSword, AttackSwordPartial, AttackImpact,
+            SetAuraBlue, SetAuraYellow, DuelDetailBackground, DuelDetailLine, DuelDetailScrollbar,
+            DuelStartEnglish, ShuffleFrameEnglish, NativePlacementAssets.Rainbow,
+            NativeDuelCursor.DefaultPointer, NativeDuelCursor.AlternatePointer,
+            .. SetSprites, .. CursorActionSprites, .. ShuffleSprites, .. DuelResultsEnglish,
+            .. LifeSprites, .. LifeFloatingFonts, .. SpecialSummonAttackSprites, .. SpecialSummonDefenseSprites,
+            .. ExplosionSprites, .. PhaseButtons, .. PhaseFlipToBlue, .. PhaseFlipToRed,
+            .. PhaseBannersBlue, .. PhaseBannersRed, .. BattleBannersBlue, .. BattleBannersRed,
+            .. ActivationSpriteNames.All];
+        using (cache.Loading(DatGraphicsManager.Group.Fixed))
         {
-            string name = loaded.Dequeue();
-            Raylib.UnloadTexture(textures[name]);
-            textures.Remove(name);
+            foreach (string name in names.Distinct(StringComparer.OrdinalIgnoreCase)) _ = Texture(name);
+            foreach (string font in FieldAttributeFonts)
+            {
+                _ = FieldAttributeTexture(font, NativeFieldAttributeFrame.ActiveOpacity);
+                _ = FieldAttributeTexture(font, NativeFieldAttributeFrame.InactiveOpacity);
+            }
         }
     }
+
+    /// <summary>Loads the artwork (full size and miniature) of every given card into the duel group,
+    /// releasing the previous duel's cards. Call before the duel starts, never per frame.</summary>
+    public void BeginDuel(IEnumerable<Card> cards)
+    {
+        PreloadDuelFixed();
+        cache.BeginDuel();
+        using (cache.Loading(DatGraphicsManager.Group.Duel))
+        {
+            foreach (string name in cards.SelectMany(card => new[] { Artwork.For(card), Artwork.MiniFor(card) })
+                         .OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase))
+                _ = Texture(name);
+        }
+    }
+
+    public void EndDuel() => cache.EndDuel();
+
     public Archive Open(string path)
     {
         archive = new Archive(path);
@@ -210,7 +245,7 @@ sealed class DatGraphics : IDisposable
     {
         string cacheKey = cornerKey ? name + "#corner-key" :
             fieldIntensity == NativeFieldAttributeFrame.ActiveOpacity ? name : name + "#field-160";
-        if (textures.TryGetValue(cacheKey, out var cached)) return cached;
+        if (cache.TryGet(cacheKey, out var cached)) return cached;
         Texture2D texture;
         if (name.EndsWith(".yga", StringComparison.OrdinalIgnoreCase))
         {
@@ -230,15 +265,14 @@ sealed class DatGraphics : IDisposable
         }
         if (texture.Id == 0) throw new InvalidDataException($"Cannot upload texture {name}");
         Raylib.SetTextureFilter(texture, TextureFilter.Point);
-        textures.Add(cacheKey, texture);
-        loaded.Enqueue(cacheKey);
+        cache.Add(cacheKey, texture);
         return texture;
     }
     // Derived assets are owned and disposed with the usual texture cache.
     public unsafe Texture2D AffectTexture(string background,string mask)
     {
         string key=mask+"#affect-atlas";
-        if(textures.TryGetValue(key,out var cached))return cached;
+        if(cache.TryGet(key,out var cached))return cached;
         byte[] Pixels(string path,int width,int height)
         {
             var image=ReadImage(path);
@@ -264,8 +298,7 @@ sealed class DatGraphics : IDisposable
             var texture=Raylib.LoadTextureFromImage(image);
             if(texture.Id==0)throw new InvalidDataException("Cannot upload Affect atlas.");
             Raylib.SetTextureFilter(texture,TextureFilter.Point);
-            textures.Add(key,texture);
-            loaded.Enqueue(key);
+            cache.Add(key,texture);
             return texture;
         }
     }
@@ -483,8 +516,7 @@ sealed class DatGraphics : IDisposable
     }
     public void Dispose()
     {
-        foreach (var texture in textures.Values) Raylib.UnloadTexture(texture);
-        textures.Clear();
+        cache.Dispose();
         archive?.Dispose();
     }
 }

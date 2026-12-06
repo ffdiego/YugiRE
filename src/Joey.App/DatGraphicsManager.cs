@@ -1,0 +1,128 @@
+using Raylib_cs;
+
+/// <summary>
+/// Owns every GPU texture that <see cref="DatGraphics"/> creates and decides how long it lives.
+/// Three groups with distinct lifetimes:
+/// <list type="bullet">
+/// <item><b>Fixed</b>: duel UI and effect sprites, loaded once and kept until the app closes.</item>
+/// <item><b>Duel</b>: card artwork of the current duel, loaded before it starts and released after.
+/// Card artwork requested while a duel is active but not in the preloaded set (a token, a card an
+/// effect brings in) joins the set instead of the evictable cache.</item>
+/// <item><b>Transient</b>: everything else (menus, review screens), FIFO-evicted above a limit.</item>
+/// </list>
+/// Only the transient group is ever evicted, so a duel never reloads a resource from the DAT.
+/// </summary>
+sealed class DatGraphicsManager : IDisposable
+{
+    public enum Group { Transient, Fixed, Duel }
+
+    const int TransientLimit = 64;
+
+    readonly Dictionary<string, Texture2D> transient = new(StringComparer.OrdinalIgnoreCase);
+    readonly Queue<string> transientOrder = new();
+    readonly Dictionary<string, Texture2D> fixedSet = new(StringComparer.OrdinalIgnoreCase);
+    Dictionary<string, Texture2D> duelSet = new(StringComparer.OrdinalIgnoreCase);
+    // Released at the next frame boundary: the previous Raylib batch may still draw them.
+    readonly List<Dictionary<string, Texture2D>> retired = [];
+    readonly HashSet<string> reportedLateLoads = new(StringComparer.OrdinalIgnoreCase);
+
+    Group? loading;
+
+    public bool DuelActive { get; private set; }
+    public int FixedCount => fixedSet.Count;
+    public int DuelCount => duelSet.Count;
+    public int TransientCount => transient.Count;
+    /// <summary>Card textures loaded after the duel started (not covered by the preload).</summary>
+    public int LateDuelLoads { get; private set; }
+
+    public bool TryGet(string key, out Texture2D texture) =>
+        fixedSet.TryGetValue(key, out texture) ||
+        duelSet.TryGetValue(key, out texture) ||
+        transient.TryGetValue(key, out texture);
+
+    /// <summary>Registers a freshly created texture in the group that fits it.</summary>
+    public void Add(string key, Texture2D texture)
+    {
+        if (loading is Group group) { Store(group, key, texture); return; }
+        if (DuelActive && IsCardArtwork(key))
+        {
+            LateDuelLoads++;
+            if (reportedLateLoads.Add(key))
+                Console.Error.WriteLine("[graphics] card artwork loaded during the duel (not preloaded): " + key);
+            Store(Group.Duel, key, texture);
+            return;
+        }
+        Store(Group.Transient, key, texture);
+    }
+
+    void Store(Group group, string key, Texture2D texture)
+    {
+        switch (group)
+        {
+            case Group.Fixed: fixedSet.Add(key, texture); break;
+            case Group.Duel: duelSet.Add(key, texture); break;
+            default: transient.Add(key, texture); transientOrder.Enqueue(key); break;
+        }
+    }
+
+    /// <summary>Textures created while the returned scope is open go to <paramref name="group"/>.</summary>
+    public IDisposable Loading(Group group)
+    {
+        loading = group;
+        return new Scope(this);
+    }
+
+    sealed class Scope(DatGraphicsManager owner) : IDisposable
+    {
+        public void Dispose() => owner.loading = null;
+    }
+
+    /// <summary>Starts a duel: the previous duel's cards are released; new ones load into the duel group.</summary>
+    public void BeginDuel()
+    {
+        EndDuel();
+        DuelActive = true;
+    }
+
+    public void EndDuel()
+    {
+        DuelActive = false;
+        LateDuelLoads = 0;
+        reportedLateLoads.Clear();
+        if (duelSet.Count > 0) retired.Add(duelSet);
+        duelSet = new(StringComparer.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Call between frames, after the previous Raylib batch has been submitted.</summary>
+    public void BeginFrame()
+    {
+        foreach (var set in retired) Unload(set);
+        retired.Clear();
+        while (transient.Count > TransientLimit)
+        {
+            string name = transientOrder.Dequeue();
+            Raylib.UnloadTexture(transient[name]);
+            transient.Remove(name);
+        }
+    }
+
+    static bool IsCardArtwork(string key) =>
+        key.StartsWith(@"card\", StringComparison.OrdinalIgnoreCase) ||
+        key.StartsWith(@"mini\", StringComparison.OrdinalIgnoreCase);
+
+    static void Unload(Dictionary<string, Texture2D> set)
+    {
+        foreach (var texture in set.Values) Raylib.UnloadTexture(texture);
+        set.Clear();
+    }
+
+    public void Dispose()
+    {
+        Unload(transient);
+        transientOrder.Clear();
+        Unload(fixedSet);
+        Unload(duelSet);
+        foreach (var set in retired) Unload(set);
+        retired.Clear();
+    }
+}

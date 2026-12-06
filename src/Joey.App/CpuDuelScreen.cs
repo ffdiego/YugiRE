@@ -107,8 +107,29 @@ static partial class Game
 
     static void StartDuelPresentation()
     {
+        PreloadDuelGraphics();
         ResetDuelPresentation();
         queuedDuel = duel.ConfigureActionQueue(new AppActionPresentationGate(), allowLabEdits: true);
+    }
+
+    /// <summary>Loads the duel's UI and the artwork of every card in it before the first frame of the duel,
+    /// so the duel itself never reads the DAT. Skipped in headless runs (no window, no GPU).</summary>
+    static void PreloadDuelGraphics()
+    {
+        if (!Raylib.IsWindowReady() || graphics.Artwork is null) return;
+        var cards = new List<Card>();
+        for (int player = 0; player < 2; player++)
+        {
+            cards.AddRange(duel.DeckSnapshot(player));
+            cards.AddRange(duel.HandFor(player));
+            cards.AddRange(duel.FusionDeck(player));
+            cards.AddRange(duel.Graveyard(player));
+            cards.AddRange(duel.Banished(player));
+        }
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        graphics.BeginDuel(cards);
+        Console.WriteLine($"[graphics] duel preload: {graphics.Cache.DuelCount} card textures, " +
+            $"{graphics.Cache.FixedCount} fixed, {watch.ElapsedMilliseconds} ms");
     }
 
     static void ResetDuelPresentation()
