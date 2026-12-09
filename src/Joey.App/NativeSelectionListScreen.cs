@@ -10,8 +10,13 @@ static partial class Game
     // A partial renderer of the stable branch of 0043B280, integrated
     // into live Core selections. The existing controls still submit the
     // same requests; no synthetic card effects or second rules queue.
-    sealed class SelectionListView(NativeSelectionManifest manifest, int count)
+    sealed class SelectionListView(NativeSelectionManifest manifest, int count, int mode, NativeListScrollBar? scroll)
     {
+        public int Mode { get; } = mode;
+        /// <summary>V48: the native scroll bar, when the list holds more than five cards (not the fusion mode 1).</summary>
+        public NativeListScrollBar? Scroll { get; } = scroll;
+        public PresentationTickClock ScrollClock { get; } = new();
+        public bool ScrollPressPending { get; set; }
         public NativeSelectionManifest Manifest { get; } = manifest;
         public NativeSelectionWindow Window { get; } = new(count);
         public NativeSelectionBackground Background => Manifest.Background(Window.TotalCards);
@@ -37,7 +42,20 @@ static partial class Game
             Console.Error.WriteLine("[selection] legacy fallback: missing original miniature");
             return null;
         }
-        var view = new SelectionListView(manifest, candidates.Count);
+        NativeListScrollBar? scroll = null;
+        if (candidates.Count > NativeSelectionWindow.VisibleSlots && mode != 1)
+        {
+            try
+            {
+                scroll = NativeListScrollBar.Parse(graphics.ReadText(manifest.ScrollManifest), @"j\duel\list\");
+                scroll.SetRange(candidates.Count);
+            }
+            catch (Exception ex) when (ex is InvalidDataException or IOException or KeyNotFoundException)
+            {
+                Console.Error.WriteLine("[selection] provisional navigation: " + ex.Message);
+            }
+        }
+        var view = new SelectionListView(manifest, candidates.Count, mode, scroll);
         view.EnterStableBranch();
         return view;
     }
@@ -52,6 +70,8 @@ static partial class Game
         {
             Raylib.DrawTexture(texture, bounds.X, bounds.Y, Color.White);
             if (!dragging) onCard = FocusSelectionUnderPointer(view, candidateAt, texture.Height);
+            // 0043B487: the scroll bar is drawn over the background, under the cards.
+            if (view.Scroll is { } scroll && AdvanceAndDrawListScroll(view, scroll, bounds, dragging)) onCard = true;
         }
         if (!dragging) BeginWindowDrag(view.Drag, true, texture.Width, texture.Height, onCard);
     }
@@ -117,8 +137,52 @@ static partial class Game
         return focused && Raylib.IsKeyPressed(KeyboardKey.Enter);
     }
 
+    /// <summary>004869A0 Updates and 0043BDE0, in window space. True when the bar took the press.</summary>
+    static bool AdvanceAndDrawListScroll(SelectionListView view, NativeListScrollBar scroll, CardBounds background,
+        bool dragging)
+    {
+        var (x0, y0) = NativeListScrollBar.Origin(scroll, background.X + background.Width / 2, background.Y,
+            view.Manifest.ScrollAuxiliary);
+        int along = (int)MathF.Floor(mouse.X) - x0, across = (int)MathF.Floor(mouse.Y) - y0;
+        bool held = !dragging && !ConsoleCapturesInput && Raylib.IsMouseButtonDown(MouseButton.Left);
+        bool pressed = !dragging && PointerPressed(MouseButton.Left);
+        scroll.SetPosition(view.Window.ScrollOffset);
+        // A press waits for the next native Update instead of being lost between ticks.
+        view.ScrollPressPending |= pressed;
+        int updates = presentation.Style.PlayAnimations
+            ? view.ScrollClock.Advance(TimeSpan.FromSeconds(Raylib.GetFrameTime()), presentation.Style) : 1;
+        bool taken = view.ScrollPressPending && scroll.Region(along, across) != 0;
+        for (int i = 0; i < updates; i++)
+        {
+            scroll.Update(along, across, held, view.ScrollPressPending);
+            view.ScrollPressPending = false;
+        }
+        view.Window.ScrollTo(scroll.Position);
+
+        var bar = scroll.Sprites[0];
+        if (!NativeListScrollBar.IsBlank(bar.Resource))
+        {
+            var texture = graphics.CornerKeyedBitmapTexture(bar.Resource);
+            Raylib.DrawTexture(texture, background.X + background.Width / 2 - texture.Width / 2, y0, Color.White);
+        }
+        DrawScrollSprite(scroll.Sprites[1], x0 + scroll.Button + scroll.BoxPosition(), y0);
+        DrawScrollSprite(scroll.Sprites[scroll.ArrowSprite(-1)], x0, y0);
+        DrawScrollSprite(scroll.Sprites[scroll.ArrowSprite(1)], x0 + scroll.Button + scroll.Bar, y0);
+        return taken || scroll.Region(along, across) != 0;
+    }
+
+    static void DrawScrollSprite(NativeScrollSprite sprite, int x, int y)
+    {
+        if (NativeListScrollBar.IsBlank(sprite.Resource)) return;
+        var texture = sprite.Resource.EndsWith(".bmp", StringComparison.OrdinalIgnoreCase)
+            ? graphics.CornerKeyedBitmapTexture(sprite.Resource) : graphics.Texture(sprite.Resource);
+        Raylib.DrawTexture(texture, x - sprite.OffsetX, y - sprite.OffsetY, Color.White);
+    }
+
     static void DrawNativeSelectionNavigation(SelectionListView view)
     {
+        // V48: the native bar replaces these; without more than five cards the list has no navigation.
+        if (view.Scroll is not null || view.Window.TotalCards <= NativeSelectionWindow.VisibleSlots) return;
         // Client adapters for the native event 3/4 navigation. Reuse the
         // provisional buttons until the scroll submanifest geometry is known.
         var window = view.Window;

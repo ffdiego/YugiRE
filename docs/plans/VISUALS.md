@@ -380,7 +380,9 @@ Status: `Parcial`. Observado pelo mantenedor (09/12/2026): as janelas do origina
 
 <a id="v48"></a>
 
-Status: `Pronto`. Inventário (09/12/2026) do que ainda usa `Button`/`Label`/retângulos do raylib fora do debug (F3):
+Status: `Parcial`. Feito (09/12/2026): a barra de rolagem nativa das listas substitui "< Prev / Next >" e o contador. Objeto em lista +1C0h (vtable `005DAC0C`): manifesto `*_scroll*.txt` (`0043BA30`, número = espessura/botão/caixa/barra, ex. 21/26/17/260 no cemitério; sprites barra, caixa, setas normal/acesa/pressionada com deslocamento xxxyyy), só com mais de 5 cartas, posição = primeira carta visível 0..total−5, página 5. Hit test `004867F0` (seta −1/1, trilha −2/2, caixa 3), Update `004869A0` (passo no clique, repetição a cada Update depois de 16, caixa segue o ponteiro), Draw `0043BDE0` (barra centrada no topo + valor do manifesto pai, caixa e setas). Conferido sob Xvfb no cemitério com 8 cartas (seta acesa no hover, clique avança uma carta). Pendente: modo 1 (fusão), que desenha a caixa com ondulação pelo cosseno (`0043BE72`) e tem hit test próprio, segue com os botões provisórios; comparação de pixels sob Proton.
+
+Inventário (09/12/2026) do que ainda usa `Button`/`Label`/retângulos do raylib fora do debug (F3):
 - Listas nativas (`NativeSelectionListScreen`): "< Prev"/"Next >" e o contador "n/N" no lugar da rolagem `grave_scroll`; contorno Lime (escolhida) e Gray (não selecionável) nas miniaturas.
 - Seleções sobre lista nativa (`CardSelectionScreen`, `FusionSelectionScreen`, `BanishSummonSelectionScreen`): cabeçalho e linhas de ajuda em texto raylib; botões "Done", "Skip", "Cancel", "Choose result", "Summon", "Position: ATK/Set DEF"; contador "Selected: n/N". O painel escuro 555×502 só aparece quando o manifesto nativo falta.
 - Escolha na própria mão (V45): rótulo em (10,587) e botões "Done"/"Skip" em y 562.

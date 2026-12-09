@@ -111,6 +111,9 @@ public sealed class NativeSelectionWindow
         return true;
     }
 
+    /// <summary>The list scroll bar moved the first visible card (0043AE7B reads its position).</summary>
+    public void ScrollTo(int offset) => ScrollOffset = Math.Clamp(offset, 0, MaximumScroll);
+
     /// <summary>Client mouse adapter. It changes focus, not scroll or rules.</summary>
     public bool FocusVisibleSlot(int slot)
     {
