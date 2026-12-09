@@ -577,11 +577,10 @@ static partial class Game
                     == NativeFieldAttributeDisposition.ResetToBase)
                     fieldAttributeTimelines[player, zone]?.Reset();
 
-                if (own && (attacker == zone || tributeZones.Contains(zone)))
-                    Raylib.DrawRectangleLinesEx(monsterRect, 3, tributeZones.Contains(zone) ? Color.Red : Color.White);
-                if (duel.PendingCardChoice is { } choiceHighlight &&
-                    choiceHighlight.Options.Any(option => option.Target.Side == player && option.Monster?.Slot == zone))
-                    Raylib.DrawRectangleLinesEx(monsterRect, 4, Color.SkyBlue);
+                // The original marks no eligible card nor the chosen attacker (maintainer, 09/12/2026); only the
+                // tributes already picked keep a client marker until the native tribute cursor is ported.
+                if (own && tributeZones.Contains(zone))
+                    Raylib.DrawRectangleLinesEx(monsterRect, 3, Color.Red);
                 if (duel.Spells[player, zone] is Card spell && !InFlight(player, zone, true) && !ActivationInFlight(spellRect))
                 {
                     var geometry = DuelCardLayout.OnBoard(
@@ -590,9 +589,6 @@ static partial class Game
                     if (Hit(spellRect) && CanHighlightSpell(player, zone) && !IsJoeySpeaking())
                         DrawFieldSelectionFrame(geometry, own);
                 }
-                if (!blockInput && own && duel.CanAttack(zone) && attacker != zone)
-                    DrawEffectStamp(DatGraphics.AttackSword, NativeAttackFrame.SwordAnchor(zone, own),
-                        0, 0x10000, 0xa0);
                 // Right-click switches an own monster between its effect and a position change.
                 if (!blockInput && own && duel.Phase == DuelPhase.Main && Hit(monsterRect) &&
                     PointerPressed(MouseButton.Right) && duel.CanQueueMonsterEffect(zone) && duel.CanChangePosition(zone))

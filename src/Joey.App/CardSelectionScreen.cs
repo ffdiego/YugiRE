@@ -34,6 +34,12 @@ static partial class Game
                     request.Owner, request.EligibleCards.Select(option => option.Card).ToArray());
         }
 
+        if (IsOwnHandPick(request))
+        {
+            ReadOwnHandPick(request);
+            return;
+        }
+
         int lastPage = Math.Max(0, (request.EligibleCards.Count - 1) / CardSelectionPageSize);
         cardSelectionPage = Math.Clamp(cardSelectionPage, 0, lastPage);
         if (cardSelectionList is { } native)
@@ -147,6 +153,57 @@ static partial class Game
         Label($"{cardSelectionPage + 1}/{lastPage + 1}", 474, 537, 17, Gold);
         if (Button("Next >", 614, 531, 105, 30, cardSelectionPage < lastPage))
             cardSelectionPage++;
+    }
+
+    /// <summary>A pick from the chooser's own hand is made on the hand itself, as in the original: its prompts say
+    /// "Select a Monster card for discard from your hand." (dlg 0x29), "Please select the Spell Card you wish to
+    /// discard from your hand." (0x0C), "Discard from your hand." (0xEB), with no list, where list picks say
+    /// "Select ... from the list" (0x16, 0x33, 0x3C). No window opens; the cards in hand are clicked.</summary>
+    static bool IsOwnHandPick(PendingCardSelection request) =>
+        request is { Source: CardSelectionSource.Hand } && request.Owner == ViewPlayer &&
+        request.SourceSide == ViewPlayer && queuedDuel is not null &&
+        (duel.UsesQueuedHandSelection(request) || duel.UsesZoneChoice(request));
+
+    /// <summary>The hand card under the pointer (hoverHand, lifted by the usual hand hover) answers the pick when
+    /// it is eligible. The original marks no eligible card (maintainer, 09/12/2026), so nothing is outlined; the
+    /// prompt line with the pick count and the Skip/Done buttons are client adapters (native hand-pick cursor pending).</summary>
+    static void ReadOwnHandPick(PendingCardSelection request)
+    {
+        bool zoneChoice = duel.UsesZoneChoice(request);
+        var visible = VisibleHand(ViewPlayer);
+        CardSelectionCandidate? OptionAt(int slot) => slot < 0 || slot >= visible.Count ? null :
+            request.EligibleCards.FirstOrDefault(option => ReferenceEquals(option.Card, visible[slot]));
+        string what = request.Destination == CardSelectionDestination.Graveyard ||
+                      request.Destination == CardSelectionDestination.Effect && request.Source == CardSelectionSource.Hand
+            ? "Select from your hand" : $"Select from your hand ({request.Destination})";
+        Label(request.MaxSelections > 1 ? $"{what}: {queuedFieldPicks.Count}/{request.MaxSelections}" : what + ".",
+            10, 587, 11, Gold);
+        if (OptionAt(hoverHand) is { } hovered && PointerPressed(MouseButton.Left))
+        {
+            if (zoneChoice)
+            {
+                if (queuedFieldPicks.Any(p => p.Index == hovered.SourceIndex)) return;
+                queuedFieldPicks.Add((hovered.SourceIndex, default));
+                if (queuedFieldPicks.Count == request.MaxSelections && !SubmitZonePicks(request))
+                    queuedFieldPicks.RemoveAt(queuedFieldPicks.Count - 1);
+                return;
+            }
+            if (duel.Submit(new HandSelectionIntent(hovered.SourceIndex), out message) &&
+                !ReferenceEquals(request, duel.PendingCardSelection))
+                ClearDuelSelection();
+            return;
+        }
+        if (request.MaxSelections > 1 && queuedFieldPicks.Count >= Math.Max(1, request.MinSelections) &&
+            Button("Done", 608, 562, 110, 30) && zoneChoice && SubmitZonePicks(request))
+        {
+            ClearDuelSelection();
+            return;
+        }
+        if (request.MinSelections == 0 && queuedFieldPicks.Count == 0 && Button("Skip", 247, 562, 85, 30))
+        {
+            bool skipped = zoneChoice ? SubmitZonePicks(request) : duel.Submit(new HandSelectionIntent(null), out message);
+            if (skipped) ClearDuelSelection();
+        }
     }
 
     static bool SubmitZonePicks(PendingCardSelection request)
