@@ -12,6 +12,7 @@ static partial class Game
     {
         public long Id { get; } = id;
         public NativeCoinCallDialog Model { get; } = new();
+        public NativeWindowDrag Drag { get; } = new();
         public PresentationTickClock Clock { get; } = new();
         public bool Submitted { get; set; }
     }
@@ -39,18 +40,25 @@ static partial class Game
         var strip = graphics.CornerKeyedBitmapTexture(CoinStrip);
         int coinWidth = strip.Width / NativeCoinCallDialog.CoinFrames;
 
-        if (model.AcceptsInput && !ConsoleCapturesInput)
+        bool dragging = ContinueWindowDrag(view.Drag, model.AcceptsInput, baseTexture.Width, frameHeight);
+        bool onCoin = false;
+        if (model.AcceptsInput && !dragging && !ConsoleCapturesInput)
         {
+            using var space = new WindowSpace(view.Drag, draw: false);
             // 00440FA5..00440FEC: left/right put the pointer on a coin.
             if (Raylib.IsKeyPressed(KeyboardKey.Left) || Raylib.IsKeyPressed(KeyboardKey.Right))
             {
                 int coin = Raylib.IsKeyPressed(KeyboardKey.Left) ? 0 : 1;
                 var (x, y) = NativeCoinCallDialog.CoinOrigin(coin, frameHeight, coinWidth, strip.Height);
-                WarpPointer(x + coinWidth / 2, y + strip.Height / 2);
+                WarpPointer(x + coinWidth / 2 + view.Drag.OffsetX, y + strip.Height / 2 + view.Drag.OffsetY);
+                mouse = new System.Numerics.Vector2(mouse.X - view.Drag.OffsetX, mouse.Y - view.Drag.OffsetY);
             }
-            model.SetHover(HoveredCoin(frameHeight, coinWidth, strip.Height));
+            int? hovered = HoveredCoin(frameHeight, coinWidth, strip.Height);
+            model.SetHover(hovered);
+            onCoin = hovered is not null;
             if (PointerPressed(MouseButton.Left) || Raylib.IsKeyPressed(KeyboardKey.Enter)) model.Click();
         }
+        if (!dragging) BeginWindowDrag(view.Drag, model.AcceptsInput, baseTexture.Width, frameHeight, onCoin);
 
         int updates = presentation.Style.PlayAnimations ? view.Clock.Advance(elapsed, presentation.Style) : 64;
         for (int i = 0; i < updates && !model.Closed; i++)
@@ -69,6 +77,13 @@ static partial class Game
             return;
         }
 
+        using (new WindowSpace(view.Drag, draw: true))
+            DrawCoinCallDialog(model, baseTexture, frameHeight, textWidth, strip, coinWidth);
+    }
+
+    static void DrawCoinCallDialog(NativeCoinCallDialog model, Texture2D baseTexture, int frameHeight, int textWidth,
+        Texture2D strip, int coinWidth)
+    {
         int centerY = NativeYesNoDialog.CenterY + NativeYesNoDialog.VerticalOffset(model.Counter, effectCosine);
         var bottomTexture = DialogTexture(dialogFrameEntries[1].Name);
         var rect = NativeYesNoDialog.BaseRect(centerY, frameHeight, baseTexture.Width, dialogFrameEntries[0].Value);

@@ -16,6 +16,8 @@ static partial class Game
         public NativeSelectionWindow Window { get; } = new(count);
         public NativeSelectionBackground Background => Manifest.Background(Window.TotalCards);
         public Vector2? LastPointer { get; set; }
+        /// <summary>V47: the list is a native window too (0043AD50 → 0043E140).</summary>
+        public NativeWindowDrag Drag { get; } = new();
 
         public void EnterStableBranch()
         {
@@ -44,7 +46,26 @@ static partial class Game
     {
         var texture = graphics.Texture(view.Background.Resource);
         var bounds = NativeSelectionManifest.BackgroundBounds(texture.Width, texture.Height);
-        Raylib.DrawTexture(texture, bounds.X, bounds.Y, Color.White);
+        bool dragging = ContinueWindowDrag(view.Drag, true, texture.Width, texture.Height);
+        bool onCard = false;
+        using (var space = new WindowSpace(view.Drag, draw: true))
+        {
+            Raylib.DrawTexture(texture, bounds.X, bounds.Y, Color.White);
+            if (!dragging) onCard = FocusSelectionUnderPointer(view, candidateAt, texture.Height);
+        }
+        if (!dragging) BeginWindowDrag(view.Drag, true, texture.Width, texture.Height, onCard);
+    }
+
+    /// <summary>Keyboard and pointer focus, in window space. True when the pointer is on a card.</summary>
+    static bool FocusSelectionUnderPointer(SelectionListView view, Func<int, Card> candidateAt, int backgroundHeight)
+    {
+        bool onCard = false;
+        for (int slot = 0; slot < view.Window.VisibleCount; slot++)
+        {
+            var art = graphics.Texture(graphics.Artwork.MiniFor(candidateAt(view.Window.CardIndexAtSlot(slot)))!);
+            if (Hit(ToRectangle(NativeSelectionManifest.SlotBounds(slot, backgroundHeight,
+                    view.Background.SlotYOffset, art.Width, art.Height)))) onCard = true;
+        }
         if (Raylib.IsKeyPressed(KeyboardKey.Right)) view.Window.MoveNext();
         else if (Raylib.IsKeyPressed(KeyboardKey.Left)) view.Window.MovePrevious();
         else if (view.LastPointer != mouse)
@@ -56,7 +77,7 @@ static partial class Game
                 int index = view.Window.CardIndexAtSlot(slot);
                 var card = candidateAt(index);
                 var art = graphics.Texture(graphics.Artwork.MiniFor(card)!);
-                var cardBounds = NativeSelectionManifest.SlotBounds(slot, texture.Height,
+                var cardBounds = NativeSelectionManifest.SlotBounds(slot, backgroundHeight,
                     view.Background.SlotYOffset, art.Width, art.Height);
                 if (Hit(ToRectangle(cardBounds)))
                 {
@@ -66,6 +87,7 @@ static partial class Game
             }
         }
         view.LastPointer = mouse;
+        return onCard;
     }
 
     static bool DrawNativeSelectionCard(SelectionListView view, Card card, int slot,
@@ -76,6 +98,7 @@ static partial class Game
         var bounds = NativeSelectionManifest.SlotBounds(slot, bg.Height,
             view.Background.SlotYOffset, texture.Width, texture.Height);
         var rect = ToRectangle(bounds);
+        using var space = new WindowSpace(view.Drag, draw: true);
         Raylib.DrawTexture(texture, bounds.X, bounds.Y, Color.White);
         bool focused = view.Window.SelectedSlot == slot;
         // Reuse the already integrated original mini focus sprite. The

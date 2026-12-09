@@ -16,6 +16,7 @@ static partial class Game
         public Func<bool> IsCurrent { get; } = isCurrent;
         public Action<bool> Answer { get; } = answer;
         public NativePositionDialog Model { get; } = new();
+        public NativeWindowDrag Drag { get; } = new();
         public PresentationTickClock Clock { get; } = new();
         public bool Submitted { get; set; }
     }
@@ -53,8 +54,12 @@ static partial class Game
         var (textWidth, textHeight) = MeasureDialogText(PositionDialogText, DialogTextWrapWidth(baseTexture.Width));
         int frameHeight = NativePositionDialog.FrameHeight(textHeight + NativeDialogText.BlockPadding);
 
-        if (model.Settled && model.Selected is null && !view.Submitted && !ConsoleCapturesInput)
+        bool active = model.Settled && model.Selected is null && !view.Submitted;
+        bool dragging = ContinueWindowDrag(view.Drag, active, baseTexture.Width, frameHeight);
+        bool onCard = false;
+        if (active && !dragging && !ConsoleCapturesInput)
         {
+            using var space = new WindowSpace(view.Drag, draw: false);
             int? hovered = null;
             for (int i = 0; i < 2; i++)
                 if (Hit(PositionCardBounds(i, NativeYesNoDialog.CenterY, frameHeight))) hovered = i;
@@ -62,7 +67,9 @@ static partial class Game
             int? pick = PointerPressed(MouseButton.Left) ? hovered
                 : Raylib.IsKeyPressed(KeyboardKey.Enter) ? hovered : null;
             if (pick is int chosen && model.Select(chosen)) PlayDuelSound(DuelSoundCue.Decide);
+            onCard = hovered is not null;
         }
+        if (!dragging) BeginWindowDrag(view.Drag, active && model.Selected is null, baseTexture.Width, frameHeight, onCard);
 
         int updates = presentation.Style.PlayAnimations ? view.Clock.Advance(elapsed, presentation.Style) : 64;
         for (int i = 0; i < updates && !model.Closed; i++) model.Update();
@@ -77,6 +84,13 @@ static partial class Game
             return;
         }
 
+        using (new WindowSpace(view.Drag, draw: true))
+            DrawPositionDialog(view, baseTexture, frameHeight, textWidth);
+    }
+
+    static void DrawPositionDialog(PositionDialogView view, Texture2D baseTexture, int frameHeight, int textWidth)
+    {
+        var model = view.Model;
         int centerY = NativeYesNoDialog.CenterY + NativeYesNoDialog.VerticalOffset(model.Counter, effectCosine);
         var bottomTexture = DialogTexture(dialogFrameEntries[1].Name);
         var rect = NativeYesNoDialog.BaseRect(centerY, frameHeight, baseTexture.Width, dialogFrameEntries[0].Value);

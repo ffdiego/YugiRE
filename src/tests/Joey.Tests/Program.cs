@@ -84,6 +84,7 @@ if (historicalCards) DestinyBoardChecks.Run(Check);
 LookAndFeelChecks.Run(Check);
 NativeYesNoDialogChecks.Run(Check);
 NativeCoinCallDialogChecks.Run(Check);
+NativeWindowDragChecks.Run(Check);
 CursorLegalityChecks.Run(Check);
 DebugOverlayChecks.Run(Check);
 NativeCursorActionSelectorChecks.Run(Check, Reject);

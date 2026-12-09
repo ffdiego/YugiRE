@@ -25,6 +25,7 @@ static partial class Game
         public Func<bool> IsCurrent { get; } = isCurrent;
         public Action<bool> Answer { get; } = answer;
         public NativeYesNoDialog Model { get; } = new();
+        public NativeWindowDrag Drag { get; } = new();
         public PresentationTickClock Clock { get; } = new();
         public bool Submitted { get; set; }
     }
@@ -194,8 +195,13 @@ static partial class Game
         var layout = MeasureYesNoDialog(view);
 
         // Input is read once per render frame, before the native Updates.
-        if (model.Settled && !model.AnswerPending && !view.Submitted && !ConsoleCapturesInput)
+        bool active = model.Settled && !model.AnswerPending && !view.Submitted;
+        bool dragging = ContinueWindowDrag(view.Drag, active, layout.BaseWidth, layout.FrameHeight);
+        bool onButton = false;
+        if (active && !dragging && !ConsoleCapturesInput)
         {
+            using var space = new WindowSpace(view.Drag, draw: false);
+            onButton = HoveredYesNoButton(layout) is not null;
             model.SetHover(HoveredYesNoButton(layout));
             // Capture 81: the cancel closes on the right-button release, without
             // lighting "no". Holding it earlier skips the prompt (AdvanceQueuedDuel).
@@ -209,6 +215,7 @@ static partial class Game
                     model.Click(model.Hovered ?? NativeYesNoButton.Yes);
             }
         }
+        if (!dragging) BeginWindowDrag(view.Drag, active && !model.AnswerPending, layout.BaseWidth, layout.FrameHeight, onButton);
 
         int updates = presentation.Style.PlayAnimations ? view.Clock.Advance(elapsed, presentation.Style) : 64;
         for (int i = 0; i < updates && !model.Closed; i++)
@@ -228,7 +235,8 @@ static partial class Game
             yesNoDialog = null;
             return;
         }
-        DrawYesNoDialog(view, layout);
+        using (new WindowSpace(view.Drag, draw: true))
+            DrawYesNoDialog(view, layout);
     }
 
     readonly record struct YesNoLayout(int FrameHeight, int BaseWidth, int TextWidth, int TextHeight);
