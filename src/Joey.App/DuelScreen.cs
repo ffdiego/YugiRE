@@ -581,6 +581,14 @@ static partial class Game
                 // tributes already picked keep a client marker until the native tribute cursor is ported.
                 if (own && tributeZones.Contains(zone))
                     Raylib.DrawRectangleLinesEx(monsterRect, 3, Color.Red);
+                // 004142C0, battle state active: on every monster of the attacking side that may still attack
+                // (0056B730), atk_icon at intensity 0xA0, scale 0x10000, turned 0x100 (half a turn) on the far side.
+                // Drawn for both sides, whatever the input; only the attacker in flight (states 3..5) is skipped.
+                if (player == duel.ActivePlayer && monster is not null && duel.ShowsAttackReady(zone) &&
+                    !InFlight(player, zone, false) &&
+                    attackCue?.Origin != NativeAttackFrame.SwordAnchor(zone, own))
+                    DrawEffectStamp(DatGraphics.AttackSword, NativeAttackFrame.SwordAnchor(zone, own),
+                        own ? 0 : 0x100, 0x10000, 0xa0);
                 if (duel.Spells[player, zone] is Card spell && !InFlight(player, zone, true) && !ActivationInFlight(spellRect))
                 {
                     var geometry = DuelCardLayout.OnBoard(

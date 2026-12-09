@@ -551,6 +551,10 @@ public sealed partial class Duel
         !IsManualPositionLocked(ActivePlayer, zone, card) &&
         !(MonsterFaceDown[ActivePlayer, zone] && SummonsLocked(ActivePlayer)); // Flip Summon
     public bool CanAttack(int zone) => !ActionsBlocked && Phase == DuelPhase.Battle && MayAttackInBattle(zone);
+    /// <summary>The Battle Phase's ready-to-attack mark (004142C0 via 0056B730): the active player's monster may still
+    /// declare an attack. Unlike <see cref="CanAttack"/> it ignores whether input is blocked, so it stays while other
+    /// things animate, and goes once the monster has attacked.</summary>
+    public bool ShowsAttackReady(int zone) => Phase == DuelPhase.Battle && !GameOver && MayAttackInBattle(zone);
 
     // Whether the monster could declare an attack in a Battle Phase, whatever the current phase.
     private bool MayAttackInBattle(int zone) =>
