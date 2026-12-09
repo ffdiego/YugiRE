@@ -571,6 +571,11 @@ public sealed partial class Duel
 
     public bool CanAttackDirectly(int zone) => CanAttack(zone) &&
         DirectAttackAllowed(ActivePlayer, Monsters[ActivePlayer, zone]!);
+    /// <summary>For a plan made before the Battle Phase: <see cref="CanAttack"/> and <see cref="CanAttackDirectly"/>
+    /// without the phase and input conditions (the CPU looks ahead from its Main Phase 1).</summary>
+    public bool CouldAttackInBattle(int zone) => MayAttackInBattle(zone);
+    public bool CouldAttackDirectlyInBattle(int zone) => MayAttackInBattle(zone) &&
+        DirectAttackAllowed(ActivePlayer, Monsters[ActivePlayer, zone]!);
 
     // A face-up Toon (any monster that "cannot attack in the same turn that it is summoned") summoned this turn.
     private bool AttacksTooSoon(Card attacker) =>

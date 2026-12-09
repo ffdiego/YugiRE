@@ -375,42 +375,48 @@ public sealed class CpuDuelController
                  duel.Hand[i].ClassCode == 21 && Duel.SupportsQueuedFixedSpell(duel.Hand[i])) && duel.CanSetFromHand(i), -1);
             if (trapIndex >= 0)
                 return Act(CpuAction.Set, (out string m) => duel.Submit(new SpellTrapSetIntent(trapIndex), out m, ActionOrigin.Cpu), duel.Hand[trapIndex], target: duel.FirstFreeSpellZone(), handIndex: trapIndex);
-            if (duel.CanBeginBattle) return Act(CpuAction.BeginBattle, EnterBattle);
+            // Joey enters the Battle Phase only to attack: with no attack planned he ends the turn from Main Phase 1,
+            // skipping the Battle Phase and Main Phase 2 (maintainer's observation of the original, 09/12/2026).
+            if (duel.CanBeginBattle && PlannedAttacks(duel, inBattle: false).Any()) return Act(CpuAction.BeginBattle, EnterBattle);
         }
         if (duel.Phase == DuelPhase.Battle)
         {
-            int enemy = 1 - Player;
-            foreach (int source in Enumerable.Range(0, 5).Where(duel.CanAttack)
-                .OrderByDescending(z => duel.AttackValue(Player, z)))
+            foreach (var (source, target) in PlannedAttacks(duel, inBattle: true))
             {
-                int power = duel.AttackValue(Player, source);
-                var enemies = Enumerable.Range(0, 5).Where(z => duel.Monsters[enemy, z] is not null).ToArray();
-                if ((power > 0 || enemies.Length == 0) && duel.CanAttackDirectly(source))
-                {
-                    // A queue rejection (e.g. outside the battle pilot) skips this
-                    // candidate; it never leaves the CPU retrying the same attack.
-                    var directAttempt = Act(CpuAction.Attack, (out string m) => AttackFrom(source, -1, out m),
-                        duel.Monsters[Player, source], source, -1);
-                    if (directAttempt.Status != CpuStepStatus.Blocked) return directAttempt;
-                }
-                var targets = enemies.Select(z => (Zone: z,
-                        Margin: !duel.MonsterFaceDown[enemy, z]
-                            ? duel.QueuedTargetedBattlePower(Player, source, z).Difference
-                            : power - KnownPower(duel, enemy, z)))
-                    .Where(candidate => candidate.Margin > 0)
-                    .OrderByDescending(candidate => !duel.MonsterFaceDown[enemy, candidate.Zone] &&
-                        !duel.DefensePosition[enemy, candidate.Zone] ? candidate.Margin + 1000 : 500)
-                    .ThenBy(candidate => candidate.Zone).Select(candidate => candidate.Zone);
-                foreach (int target in targets)
-                {
-                    var targetedAttempt = Act(CpuAction.Attack, (out string m) => AttackFrom(source, target, out m),
-                        duel.Monsters[Player, source], source, target);
-                    if (targetedAttempt.Status != CpuStepStatus.Blocked) return targetedAttempt;
-                }
+                // A queue rejection (e.g. outside the battle pilot) skips this
+                // candidate; it never leaves the CPU retrying the same attack.
+                var attempt = Act(CpuAction.Attack, (out string m) => AttackFrom(source, target, out m),
+                    duel.Monsters[Player, source], source, target);
+                if (attempt.Status != CpuStepStatus.Blocked) return attempt;
             }
             return Act(CpuAction.EndBattle, LeaveBattle);
         }
         return Act(CpuAction.EndTurn, EndTurn);
+    }
+
+    /// <summary>The attacks the CPU would declare, best first (target -1: direct). From Main Phase 1
+    /// (<paramref name="inBattle"/> false) it is the same choice, looked at before the phase changes.</summary>
+    private IEnumerable<(int Source, int Target)> PlannedAttacks(Duel duel, bool inBattle)
+    {
+        int enemy = 1 - Player;
+        foreach (int source in Enumerable.Range(0, 5).Where(z => inBattle ? duel.CanAttack(z) : duel.CouldAttackInBattle(z))
+            .OrderByDescending(z => duel.AttackValue(Player, z)))
+        {
+            int power = duel.AttackValue(Player, source);
+            var enemies = Enumerable.Range(0, 5).Where(z => duel.Monsters[enemy, z] is not null).ToArray();
+            if ((power > 0 || enemies.Length == 0) &&
+                (inBattle ? duel.CanAttackDirectly(source) : duel.CouldAttackDirectlyInBattle(source)))
+                yield return (source, -1);
+            var targets = enemies.Select(z => (Zone: z,
+                    Margin: !duel.MonsterFaceDown[enemy, z]
+                        ? duel.QueuedTargetedBattlePower(Player, source, z).Difference
+                        : power - KnownPower(duel, enemy, z)))
+                .Where(candidate => candidate.Margin > 0)
+                .OrderByDescending(candidate => !duel.MonsterFaceDown[enemy, candidate.Zone] &&
+                    !duel.DefensePosition[enemy, candidate.Zone] ? candidate.Margin + 1000 : 500)
+                .ThenBy(candidate => candidate.Zone).Select(candidate => candidate.Zone);
+            foreach (int target in targets) yield return (source, target);
+        }
     }
 
     private bool ShouldClearSpellTraps(Duel duel, ushort resourceId, int excludedSlot = -1)
