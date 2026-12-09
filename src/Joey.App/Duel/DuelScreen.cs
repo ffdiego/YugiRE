@@ -51,12 +51,17 @@ static partial class Game
     static void StartQueuedFissure(int index, bool fromSet)
     {
         ClearDuelSelection();
+        var zone = fromSet ? DuelZone.SpellTrap : DuelZone.Hand;
+        Card? card = fromSet ? duel.Spells[ViewPlayer, index] : index < ViewHand.Count ? ViewHand[index] : null;
         if (duel.Submit(new ActivationIntent(index, fromSet), out message)) return;
-        if (!duel.TryCaptureCardTarget(ViewPlayer, fromSet ? DuelZone.SpellTrap : DuelZone.Hand, index, out var source))
+        if (!duel.TryCaptureCardTarget(ViewPlayer, zone, index, out var source))
             return;
         var choices = duel.QueuedTargetedMonsterSpellCandidates(source);
-        if (choices.Count != 0)
-            fissureSelection = (source, choices, duel.Turn);
+        if (choices.Count == 0) return;
+        void Begin() => fissureSelection = (source, choices, duel.Turn);
+        if (card is null || !TargetPromptPending(("board-target", source), card,
+                () => duel.TryCaptureCardTarget(ViewPlayer, zone, index, out var current) && current == source, Begin))
+            Begin();
     }
 
     static bool IsFissureTarget(int player, int zone) =>
@@ -74,6 +79,8 @@ static partial class Game
     // An uncommitted input selection, not a second rules queue. Both
     // the source and the clicked target retain their physical identities.
     static (CardTarget Source, IReadOnlyList<QueuedSpellTrapCandidate> Choices, int Turn)? queuedSpellTrapSelection;
+    // The source showed its native target text (00592BB0) first, so the field pick has no caption.
+    static bool queuedSpellTrapNativePrompt;
 
     static void StartQueuedSpellTrapTarget(int index, bool fromSet)
     {
@@ -90,7 +97,12 @@ static partial class Game
             message = "No legal Spell/Trap target or activation unavailable.";
             return;
         }
-        queuedSpellTrapSelection = (source, choices, duel.Turn);
+        Card? card = fromSet ? duel.Spells[ViewPlayer, index] : index < ViewHand.Count ? ViewHand[index] : null;
+        queuedSpellTrapNativePrompt = card is not null && HasNativeTargetPrompt(card);
+        void Begin() => queuedSpellTrapSelection = (source, choices, duel.Turn);
+        if (card is null || !TargetPromptPending(("spell-trap-target", source), card,
+                () => duel.TryCaptureCardTarget(ViewPlayer, zone, index, out var current) && current == source, Begin))
+            Begin();
         message = "Choose a Spell or Trap (Backspace cancels).";
     }
 
@@ -840,6 +852,11 @@ static partial class Game
         bool handInput = actionInput && handHovered;
         actionInput &= queuedDuel?.IsBusy != true;
         choiceInput &= queuedDuel?.IsBusy != true;
+        // A card's own field-target text (00592BB0) comes first in the OK window; the field waits for it.
+        if (choiceInput && duel.PendingCardChoice is { } promptedChoice &&
+            TargetPromptPending(("card-choice", promptedChoice.Id), promptedChoice.Source,
+                () => ReferenceEquals(duel.PendingCardChoice, promptedChoice)))
+            choiceInput = false;
         bool flipInput = choiceInput && duel.PendingCardChoice is not null;
         if (choiceInput && duel.PendingCardChoice is { PicksSpellTrap: true } spellTrapChoice) ReadSpellTrapChoice(spellTrapChoice);
         if (choiceInput && duel.PendingCardChoice is { MayDecline: true } optionalChoice && Button("Done", 132, 584, 76, 16, choiceInput))
@@ -877,10 +894,11 @@ static partial class Game
         DrawPhaseNotice();
         DrawLiveHelp(hoverUpdates, actionInput && !joeySpeaking && hoverCpuHand < 0 &&
             !selectingCard && !MotionBusy && !PhaseBusy && queuedDuel?.IsBusy == false, handHovered);
-        if (duel.PendingCardChoice is { } pendingChoice)
+        // Provisional caption, only for card choices without a native target text.
+        if (duel.PendingCardChoice is { } pendingChoice && !HasNativeTargetPrompt(pendingChoice.Source))
             Label($"{pendingChoice.Source.Name}: select {(pendingChoice.PicksSpellTrap ? "a Spell/Trap" : "a monster")}" +
                   (pendingChoice.MayDecline ? " or Done" : ""), 10, 587, 11, Gold);
-        if (actionInput && queuedSpellTrapSelection is not null)
+        if (actionInput && queuedSpellTrapSelection is not null && !queuedSpellTrapNativePrompt)
             Label("Choose a Spell or Trap (Backspace cancels)", 10, 587, 11, Gold);
         else if (actionInput && ritualBoardChoice is { } ritual)
             Label($"Ritual: {ritual.Selection.RemainingLevel} levels left. Right-click: {(ritual.Defense ? "DEF" : "ATK")}. Backspace cancels.",

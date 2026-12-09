@@ -1672,3 +1672,17 @@ sim/não, depois a escolha no campo; nenhum dos dois tem legenda nem dlg 0x03/0x
 (`ShowYesNoDialog` / `ShowPromptDialog`, legendas do rodapé removidas). Validação: 51483 checks C#, 303 testes RE
 (8 pulados). Xvfb em `--duel` com o console ao vivo (`spawn 50 0 monster 2`, `spawn 21 0 hand`): sim/não igual à
 captura, Sim → escolha no campo. O OK do equipamento não foi conferido na tela.
+
+### 09/12/2026 — V48 textos de alvo por carta (`00592BB0`)
+
+Leitura estática (decompilação de `00592BB0`/`00593440`, `card_callback_slots`, varredura rel32 do `.text`): o passo
+comum de alvo no campo `00593440` tem 13 chamadores, todos callbacks `target_preparation` de 63 cartas. No passo 0, com
+candidatos (`0059DCA0`), `00592BB0` troca o resource ID (CARD_ID.bin, `004022E0`) por um texto dlg e chama `005BF800`
+sem tipo, então a janela de OK mostra o texto; no passo 1 a escolha é no campo. Quatro textos montam `%s` por
+`005BDF40` (só o primeiro `%s`): Dragon Seeker 0x6C + 0x1F5, Makiu 0x97 + nome do card 0x15 + 0x207, Jam Defender 0x99 +
+nome do card 0x57D, 0x4E7 0x98 + 0x1FB. Seis cartas caem no padrão 0x6F. Portado: `NativeTargetPrompt` e
+`NativeDialogTable` (lê `bin#\dlg_indxeng.bin`/`dlg_texteng.bin` do DAT) em Joey.LookAndFeel; o App abre o OK antes da
+escolha de efeito (`PendingCardChoice`), do alvo de magia em monstro e do alvo de Magia/Armadilha, e tira a legenda do
+rodapé dessas cartas. Validação: 51490 checks C#, testes RE verdes, Xvfb no laboratório (Stop Defense: dlg 0x66, OK,
+clique no monstro em defesa vira ataque; MST: dlg 0x8D, OK, clique destrói a armadilha). Pendente: captura nativa de
+uma dessas cartas sob Proton; cartas fora das 63 mantêm a legenda provisória.

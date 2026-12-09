@@ -38,9 +38,20 @@ Segunda sessão `scratch/proton-capture.HCCmGy` (humano = lado 1; cartas forçad
   (`shots/tribute-yesno-0x01.png`); dlg 0x02 para 2 tributos. Com Sim, os tributos são escolhidos direto no
   campo, sem legenda e sem dlg 0x03 (`shots/tribute-field-pick.png`).
 
+## Textos de alvo por carta (estático)
+
+- `00593440` é o passo comum de alvo no campo; seus 13 chamadores (`00593970`, `00593BA0`, `005944D0`, `00594810`,
+  `00594860`, `00594A10`, `00594B70`, `00594BB0`, `005952C0`, `00595310`, `005974D0`, `00597520`, `00597570`) são
+  callbacks `target_preparation` de 63 cartas (`card_callback_slots`).
+- Passo 0: com candidatos (`0059DCA0`), `00592BB0(card)` lê o resource ID (`004022E0`, CARD_ID.bin) e chama
+  `005BF800(dlg)` sem tipo → janela de OK. Passo 1: escolha no campo (`005929D0`, `005BEED0`, `0059DC50`, `00592B00`).
+- Tabela em `src/Joey.LookAndFeel/Dialogs/NativeTargetPrompt.cs`; `%s` por `005BDF40` (só o primeiro). Padrão 0x6F
+  ("Designate 1 monster.") para Chain Destruction (969), Shadow of Eyes (1325), Bite Shoes (1330) e Collected
+  Power (1527).
+- Não capturado sob Proton; conferido no App sob Xvfb (Stop Defense, MST).
+
 ## Pendente
 
-- Textos por carta de `00592BB0` (ID de carta → dlg); quando aparecem 0x03–0x05/0x43 (não vistos nos fluxos
-  normais de tributo e equipamento).
+- Quando aparecem 0x03–0x05/0x43 (não vistos nos fluxos normais de tributo e equipamento).
 - O botão direito na janela de OK (vtable `005DACF8`) não foi lido.
 - Na lista do original a miniatura mostra ATK/DEF embaixo e um ícone em cima; a nossa ainda não.

@@ -217,6 +217,10 @@ sealed class DatGraphics : IDisposable
     }
     public Texture2D Texture(string name) => Texture(name, NativeFieldAttributeFrame.ActiveOpacity);
 
+    /// <summary>A raw resource from the open DAT.</summary>
+    public byte[] ReadBytes(string name) =>
+        (archive ?? throw new InvalidOperationException("No DAT open")).Read(name);
+
     /// <summary>A Latin-1 text resource (manifest) from the open DAT.</summary>
     public string ReadText(string name) => System.Text.Encoding.Latin1.GetString(
         (archive ?? throw new InvalidOperationException("No DAT open")).Read(name));
