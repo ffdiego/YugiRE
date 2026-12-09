@@ -50,9 +50,7 @@ static partial class Game
     {
         EffectDecisionKind.OptionalEffect => request.Text ?? $"Activate the effect of @2{request.Source.Name}@0?", // 0xFA
         EffectDecisionKind.ActivateCard => ActivationPromptText(request.Prompt, request.Owner),
-        // Provisional: the native call is its own window (type 7, vtable 005DAE18, coin bank buttons
-        // "Heads"/"Tails" dlg 0x12C/0x12D), not yet ported; yes calls Heads, no calls Tails.
-        EffectDecisionKind.CoinCall => "Coin-toss Selection:\n@2Heads@0?", // 0x38
+        EffectDecisionKind.CoinCall => CoinCallText, // legacy fallback only; the native window is type 7
         _ => $"Do you wish to pay @3{request.LifePointCost}LP@0 to Special-Summon @2{request.Source.Name}@0 " +
              "in your next @2Standby Phase@0?" // 0x48
     };
@@ -149,6 +147,11 @@ static partial class Game
                     ClearDuelSelection();
                 },
                 () => queuedDuel?.PendingDecision?.Id == id);
+            return;
+        }
+        if (request.Kind == EffectDecisionKind.CoinCall)
+        {
+            ShowCoinCallDialog(id);
             return;
         }
         if (request.Kind == EffectDecisionKind.SummonPosition)

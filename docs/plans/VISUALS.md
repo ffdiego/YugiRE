@@ -290,7 +290,7 @@ Status: `Parcial`. Porta do Update `00418B60` do objeto de carta (opcode 0x80 �
 
 <a id="v44"></a>
 
-Status: `Pronto`. `005BF9A0(7)` → `004409F0` (vtable `005DAE18`, carrega `duel\effect\coin.txt`), título dlg 0x38 "Coin-toss Selection:" e escolhas "Heads"/"Tails" (dlg 0x12C/0x12D). Hoje a decisão `CoinCall` (Time Wizard) usa a caixa sim/não provisória (sim = cara). Portar Update/Draw da vtable e confirmar qual valor de chamada é cara.
+Status: `Parcial`. `NativeCoinCallDialog` (LookAndFeel) + `CoinCallDialogScreen` (App) portam o Update/Draw de `005DAE18`: base da V33 sem faixa de botões (texto + 0x32), dlg 0x38, moedas `coin_rotate.bmp` quadros 6 (chamada 0, esquerda) e 13 (chamada 1, direita) em 525∓50, 25 px acima da base; hover por pixel opaco a intensidade cheia, a outra a 0x80; clique/Enter fixa a chamada, pisca no bit 1 por 16 Updates e fecha. Setas levam o ponteiro às moedas. Chamada 0 = `Accept` = cara (inferido do estado 0x7F). Falta: captura Proton da janela (pixels, texto, piscar) e confirmar que a esquerda é cara.
 
 [Histórico](history/VISUALS.md#v44--janela-nativa-de-cara-ou-coroa-tipo-7)
 

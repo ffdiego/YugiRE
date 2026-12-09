@@ -44,6 +44,7 @@ static partial class Game
     static void ResetDuelPhases()
     {
         yesNoDialog = null;
+        coinCallDialog = null;
         responseTrapChoice = null;
         displayedTurn = 0;
         displayedPhase = DuelPhaseDisplay.Draw;

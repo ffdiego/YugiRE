@@ -83,6 +83,7 @@ if (historicalCards) GraveyardArrivalRuleChecks.Run(Check);
 if (historicalCards) DestinyBoardChecks.Run(Check);
 LookAndFeelChecks.Run(Check);
 NativeYesNoDialogChecks.Run(Check);
+NativeCoinCallDialogChecks.Run(Check);
 CursorLegalityChecks.Run(Check);
 DebugOverlayChecks.Run(Check);
 NativeCursorActionSelectorChecks.Run(Check, Reject);

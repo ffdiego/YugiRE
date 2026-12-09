@@ -814,7 +814,7 @@ static partial class Game
             TryOpenGraveyardBrowse();
         if (GraveyardBrowseOpen) actionInput = choiceInput = false;
         // The direct-attack prompt (0xDF) is modal: the field takes no clicks meanwhile.
-        if (yesNoDialog is not null || positionDialog is not null) actionInput = false;
+        if (yesNoDialog is not null || positionDialog is not null || coinCallDialog is not null) actionInput = false;
         if (positionDialog is not null) choiceInput = false;
         bool selectingQueuedSpellTrap = queuedSpellTrapSelection is not null;
         bool selectingQueuedEquip = queuedEquipChoice is not null;
@@ -906,6 +906,7 @@ static partial class Game
             DrawEffectDecisionOverlay();
         }
         AdvanceAndDrawYesNoDialog(frameElapsed);
+        AdvanceAndDrawCoinCallDialog(frameElapsed);
         AdvanceAndDrawPositionDialog(frameElapsed);
         DrawConsoleLab();
     }

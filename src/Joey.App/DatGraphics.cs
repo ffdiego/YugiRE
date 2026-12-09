@@ -229,6 +229,25 @@ sealed class DatGraphics : IDisposable
         return Texture(name,NativeFieldAttributeFrame.ActiveOpacity,cornerKey:true);
     }
 
+    readonly Dictionary<string, (int Width, bool[] Opaque)> keyedMasks = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Opaque pixels of a corner-keyed bitmap, for hit tests on the drawn shape (e.g. 00440D70).</summary>
+    public unsafe (int Width, bool[] Opaque) CornerKeyedMask(string name)
+    {
+        if (keyedMasks.TryGetValue(name, out var mask)) return mask;
+        var image = ReadImage(name, cornerKey: true);
+        try
+        {
+            var pixels = new ReadOnlySpan<byte>(image.Data, checked(image.Width * image.Height * 4));
+            var opaque = new bool[image.Width * image.Height];
+            for (int i = 0; i < opaque.Length; i++) opaque[i] = pixels[i * 4 + 3] != 0;
+            mask = (image.Width, opaque);
+        }
+        finally { Raylib.UnloadImage(image); }
+        keyedMasks[name] = mask;
+        return mask;
+    }
+
     public Texture2D FieldAttributeTexture(string name, int intensity)
     {
         if (!FieldAttributeFonts.Contains(name, StringComparer.OrdinalIgnoreCase) ||

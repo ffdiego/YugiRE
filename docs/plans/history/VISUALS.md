@@ -1068,6 +1068,17 @@ Provisório: a decisão `CoinCall` é apresentada na caixa sim/não da V33 com o
 "Coin-toss Selection: Heads?" (sim chama cara). Pendente: Update/Draw da vtable `005DAE18`, qual botão é
 o valor 0 (inferido: cara) e comparação com o original.
 
+Porte (09/12/2026, leitura estática de `004409F0` e da vtable `005DAE18`): a janela não desenha os rótulos
+"Heads"/"Tails"; mostra só dlg 0x38 e duas moedas do banco `coin.txt` chave 0 (`coin_rotate.bmp`, tira de 14
+quadros de 40 px, chave de cor no canto). Quadro `(i ? 7 : 0) + 6` (00441089); X = 525 - 50 + 100·i, Y = 25 px
+acima do fundo da base (00441119..0044113B); só depois de assentada (00441012). Hit test nos pixels opacos
+(00440D70); moeda sob o ponteiro em +4Ch (cheia), a outra em +48h (0x80), e a escolhida pisca no bit 1 de
++178h (004410B6..004411DE). Clique ou tecla de confirmação grava a chamada em +10h (00440F2F); 16 Updates
+depois a janela termina (00440F70) e sobe pelo fecho comum. Setas esquerda/direita põem o ponteiro na moeda
+(00440FA5..00440FEC); sem som (0044EF40 ignora os códigos 0/1). Validação: 11 checks V44 em Joey.Tests;
+App sob Xvfb com roteiro `spawn 15 0 monster 0 / spawn 81 1 monster 0 / activate monster 0` mostrou a janela
+e o hover na moeda esquerda. Pendente: captura Proton.
+
 ## V33 — Prompt nativo de ativação (sim/não)
 
 O App mostra a pergunta de ativação (C06/A10) num painel provisório. No
