@@ -29,14 +29,6 @@ static partial class Game
     static void SynchronizeHand(int player, IReadOnlyList<Card> visible, int updates = 0) =>
         handLayouts[player].Synchronize(visible, player == ViewPlayer, updates, presentation.Style.PlayAnimations);
 
-    // The action cloud is part of the cursor image and moves with the
-    // pointer; the card itself only has a native-free discard fallback.
-    static Rectangle DiscardActionBounds(int slot)
-    {
-        var card = HandBounds(slot);
-        return new(card.X, card.Y - 32, card.Width, 27);
-    }
-
     static bool CanActivateHandCard(int index) =>
         queuedDuel is not null && RitualSearchRules.IsRitualSpell(ViewHand[index])
             ? CanStartRitualBoardChoice(DuelZone.Hand, index)
@@ -362,7 +354,6 @@ static partial class Game
         ClearDuelSelection();
         return true;
     }
-    static string HandActionCaption(int index) => "Discard"; // sandbox fallback only
     static bool HandActionEnabled(int index) =>
         duel.PendingEndDiscards > 0 || CurrentHandAction(index) is not null;
     // Inspection and lifting are independent of Core action availability.
@@ -720,18 +711,9 @@ static partial class Game
                 : index == focused;
             if (selected) DrawHandSelectionFrame(rect, nearSide: true);
         }
-        // The cursor image itself switches to Summon/Set/Activate when
-        // a legal hand action is hovered. Do not draw a second action
-        // cloud tied to the card. Keep the sandbox discard caption only.
-        if (MotionBusy || PhaseBusy || hoverHand < 0 ||
-            hoverHand >= ViewHand.Count || duel.PendingEndDiscards == 0) return;
-        var bubble = DiscardActionBounds(hoverHand);
-        Raylib.DrawRectangleRounded(bubble, .3f, 6,
-            new Color(248, 229, 177, 255));
-        Vector2 tip = new(bubble.X + bubble.Width / 2, bubble.Y + bubble.Height + 5);
-        Raylib.DrawTriangle(new Vector2(tip.X - 6, tip.Y - 6), tip, new Vector2(tip.X + 6, tip.Y - 6), Gold);
-        string caption = HandActionCaption(hoverHand);
-        Label(caption, (int)(bubble.X + (bubble.Width - MeasureLabel(caption, 16)) / 2), (int)bubble.Y + 5, 16, Color.Black);
+        // The cursor image itself switches to Summon/Set/Activate when a legal hand action is hovered. The
+        // end-of-turn discard has no cursor of its own: the native type-8 window (DiscardCountDialogScreen)
+        // shows the discards left.
     }
     static bool IsJoeySpeaking() =>
         liveActivationReaction is not null ||
@@ -875,9 +857,9 @@ static partial class Game
         else if (actionInput && ritualBoardChoice is { } ritual)
             Label($"Ritual: {ritual.Selection.RemainingLevel} levels left. Right-click: {(ritual.Defense ? "DEF" : "ATK")}. Backspace cancels.",
                 10, 587, 11, Gold);
-        else if (actionInput && (choosingTributes || choosingEquip || duel.PendingEndDiscards > 0))
-            Label(choosingTributes ? "Choose tributes (Backspace cancels)" : choosingEquip
-                ? "Choose equip target (Backspace cancels)" : $"Discard {duel.PendingEndDiscards} to end turn", 10, 587, 11, Gold);
+        else if (actionInput && (choosingTributes || choosingEquip))
+            Label(choosingTributes ? "Choose tributes (Backspace cancels)" : "Choose equip target (Backspace cancels)",
+                10, 587, 11, Gold);
         if (message != previousDuelMessage)
         {
             DuelPresentationCue cue = message.Contains("FLIP", StringComparison.OrdinalIgnoreCase)
@@ -908,6 +890,7 @@ static partial class Game
         AdvanceAndDrawYesNoDialog(frameElapsed);
         AdvanceAndDrawCoinCallDialog(frameElapsed);
         AdvanceAndDrawPositionDialog(frameElapsed);
+        AdvanceAndDrawDiscardCountDialog(frameElapsed);
         DrawConsoleLab();
     }
     static void DrawDuelDebug(bool selectingCard)

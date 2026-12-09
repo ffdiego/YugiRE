@@ -1647,3 +1647,11 @@ ao clicar numa escolhida e o botão direito só encerra os modos "até N" (0x18.
 invocação que pode ser baixada sai pela janela tipo 6. Achado: os textos de pedido (`005BF800`) só aparecem nas
 janelas do despachante `005BF9C0`; o rodapé não existe no original (tipo 8 = `00441210` no descarte de fim de
 turno). Validação: 51476 checks C#, 303 testes RE (8 pulados). Pendente: conferir sob Xvfb/Proton.
+
+### 09/12/2026 — V48 janela de descarte de fim de turno
+
+O mantenedor lembrou que o original mostra uma janela com a quantidade a descartar, com a escolha feita na
+mão. Lido o tipo 8 (`00441210`, Update `004415E0`, Draw `00441620`): texto dlg 0xEB e um verso mini em meia
+escala por descarte pendente; fecha quando a contagem zera. Portado (`NativeDiscardCountDialog`,
+`DiscardCountDialogScreen`); a legenda e a bolha provisórias saíram. Validação: 51483 checks C# (7 novos),
+303 testes RE (8 pulados), Xvfb em duelo contra a CPU (abre, um verso, descarte fecha e passa o turno).
