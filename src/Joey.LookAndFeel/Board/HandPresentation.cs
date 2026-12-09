@@ -75,4 +75,8 @@ public static class NativeDuelLayout
 
     public static CardBounds DeckBounds(bool nearSide) =>
         DuelCardLayout.BoardPortrait(nearSide ? new(760, 460) : new(290, 140));
+
+    // 0045C280 region 0C (Fusion Deck), coordinate table 005DB5D0.
+    public static CardBounds FusionDeckBounds(bool nearSide) =>
+        DuelCardLayout.BoardPortrait(nearSide ? new(284, 460) : new(766, 140));
 }

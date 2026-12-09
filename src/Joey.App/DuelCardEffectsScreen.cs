@@ -379,6 +379,9 @@ static partial class Game
             if (cardEffects.Current?.Kind is ShuffleDeck shuffle && shuffle.Player == player)
                 deck = NativePileStack.ShuffleCount(deck, cardEffects.ElapsedUpdates);
             DrawPile(NativeDuelLayout.DeckBounds(near), deck, "DECK", near, null);
+            // V46: the Fusion Deck is the third pile object (region 0C), face down, without a count.
+            DrawPile(NativeDuelLayout.FusionDeckBounds(near), duel.FusionDeck(player).Count, "FUSION", near, null,
+                printCount: false);
             DrawBanishedPile(player, near);
         }
     }
@@ -418,7 +421,7 @@ static partial class Game
                 new System.Numerics.Vector2(pass.Destination.X, pass.Destination.Y), Color.White);
     }
 
-    static void DrawPile(CardBounds bounds, int count, string label, bool near, Card? faceUpTop)
+    static void DrawPile(CardBounds bounds, int count, string label, bool near, Card? faceUpTop, bool printCount = true)
     {
         if (duelDebug)
         {
@@ -442,6 +445,8 @@ static partial class Game
         // The top card is a field card object: its Draw (00418EF0) shows the selection frame on hover.
         if (Hit(ToRectangle(bounds)) && !IsJoeySpeaking())
             DrawFieldSelectionFrame(new CardRenderGeometry(top, near ? 0 : 180, false, null), near);
+        // 0043CFCB: only regions 0D and 0E (Deck and Graveyard) print the count.
+        if (!printCount) return;
         var font = graphics.CornerKeyedBitmapTexture(NativePileCount.FontResource);
         foreach (var pass in NativePileCount.Passes(center, count, font.Width, font.Height))
             Raylib.DrawTextureRec(font, ToRectangle(pass.Source),

@@ -366,4 +366,6 @@ Status: `Parcial`. Escolhas da própria mão por clique na mão; sem bordas de e
 
 <a id="v46"></a>
 
-Status: `Pronto`. Pedido do mantenedor (09/12/2026): o original mostra uma pilha com as cartas do Fusion Deck, e o clique nela abre a consulta dos monstros de fusão. O App ainda não desenha essa pilha. Investigar pelo assembly a Draw e a região da pilha (como V36/V40) e o modo da lista de consulta (como V37, cemitério em modo 3, banidas em modo 4).
+Status: `Parcial`. A pilha do Fusion Deck é o terceiro objeto de pilha (região 0C): centro de `0045C280` pela tabela `005DB5D0`, (284,460) no lado próximo e (766,140) no distante; mesmo Draw `0043C980` (sombra, faixa, verso no topo), sem contagem, que `0043CFCB` só imprime nas regiões 0D/0E. O clique na pilha própria chama `0040C940(lado, 1, −1, 0xC)` → lista `fusionlist` (modo 1), consulta igual à do cemitério. Falta: decidir pelo filtro `00599E30` se o Fusion Deck do adversário também abre (hoje não abre, hipótese conservadora) e comparar pixels com o original.
+
+[Histórico](history/VISUALS.md#v46--pilha-do-fusion-deck-e-consulta-dos-monstros-de-fusão)

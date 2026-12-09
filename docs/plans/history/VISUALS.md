@@ -1620,3 +1620,21 @@ painel provisório para `Source == Hand` da própria mão: o hover da mão e o c
 ou múltipla, com Done/Skip e uma linha de prompt como adaptadores do cliente). Saem a borda branca do
 atacante escolhido e a borda azul das opções de escolha; o frame de hover nativo fica. Pendentes: cursor
 nativo da escolha pela mão e o diálogo do prompt; marcador vermelho dos tributos ainda é do cliente.
+
+## V46 — Pilha do Fusion Deck e consulta dos monstros de fusão
+
+<a id="v46"></a>
+
+Pedido do mantenedor (09/12/2026). Leitura estática (joey_pc.exe db8fe7b7…, VA):
+- `0045C280` mapeia a região 0C para a tabela `005DB5D0` (byte table `0045C39C`, salto `0045C37C`):
+  (284,460) lado próximo, (766,140) distante. As tabelas vizinhas conferem com o deck (`005DB5B0`) e o
+  cemitério (`005DB5C0`) já usados.
+- O Draw de pilha `0043C980` só imprime a contagem quando a região é 0D ou 0E (`0043CFCB`: `[obj+24h] & 3Eh`
+  igual a 1Ah ou 1Ch). A pilha do Fusion Deck usa o mesmo empilhamento sem número.
+- O clique numa pilha (`005981FB`) chama `0040C940(lado, zona − 0xB, −1, zona)`; zona 0xC dá o modo 1, que
+  `0043A060` abre com `fusionlist1/2.txt`.
+
+Implementado: `NativeDuelLayout.FusionDeckBounds`, terceira `DrawPile` sem contagem, clique na pilha própria
+abre a lista modo 1 (fecha com botão direito/Esc). Conferido sob Xvfb com roteiro `spawn … fusion`: pilha nos
+dois lados, lista aberta com as cartas. Pendente: o ramo 0xFFFF de `00599E30` para a pilha do adversário
+(hoje fechada), pixels e a carta do topo (inferida virada para baixo).

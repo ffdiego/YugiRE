@@ -10,7 +10,7 @@ static partial class Game
     // every card of that Graveyard in storage order. A card click does nothing
     // in this mode (0043AD90 needs mode >= 6); right click or cancel closes it
     // (0043B043 -> 0043E0A0). Hovering a card focuses it.
-    sealed record GraveyardBrowse(int Owner, Card[] Cards, SelectionListView View, bool Banished = false);
+    sealed record GraveyardBrowse(int Owner, Card[] Cards, SelectionListView View, DuelZone Zone = DuelZone.Graveyard);
 
     static GraveyardBrowse? graveyardBrowse;
 
@@ -28,20 +28,33 @@ static partial class Game
             graveyardBrowse = new(player, cards, view);
             return true;
         }
+        // V46: the own Fusion Deck (zone 0xC) opens the fusionlist window (mode 1). Whether the
+        // opponent's can be browsed is not settled from the 00599E30 filter, so it stays closed.
+        var fusion = duel.FusionDeck(ViewPlayer).ToArray();
+        if (fusion.Length > 0 && Hit(ToRectangle(NativeDuelLayout.FusionDeckBounds(true))))
+        {
+            if (CreateSelectionList(1, ViewPlayer, fusion) is not { } view) return false;
+            graveyardBrowse = new(ViewPlayer, fusion, view, Zone: DuelZone.FusionDeck);
+            return true;
+        }
         // V40: the removed-from-play pile (region 0F) opens the excludelist window (mode 4).
         for (int player = 0; player < 2; player++)
         {
             var banished = duel.Banished(player).ToArray();
             if (banished.Length == 0 || !Hit(BanishedPileBounds(player == ViewPlayer))) continue;
             if (CreateSelectionList(4, player, banished) is not { } view) return false;
-            graveyardBrowse = new(player, banished, view, Banished: true);
+            graveyardBrowse = new(player, banished, view, Zone: DuelZone.Banished);
             return true;
         }
         return false;
     }
 
-    static int BrowsedCount(GraveyardBrowse browse) =>
-        browse.Banished ? duel.Banished(browse.Owner).Count : VisibleGraveCount(browse.Owner);
+    static int BrowsedCount(GraveyardBrowse browse) => browse.Zone switch
+    {
+        DuelZone.Banished => duel.Banished(browse.Owner).Count,
+        DuelZone.FusionDeck => duel.FusionDeck(browse.Owner).Count,
+        _ => VisibleGraveCount(browse.Owner)
+    };
 
     static void DrawGraveyardBrowse(bool canStayOpen)
     {
