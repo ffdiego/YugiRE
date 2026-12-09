@@ -369,3 +369,24 @@ Status: `Parcial`. Escolhas da própria mão por clique na mão; sem bordas de e
 Status: `Parcial`. A pilha do Fusion Deck é o terceiro objeto de pilha (região 0C): centro de `0045C280` pela tabela `005DB5D0`, (284,460) no lado próximo e (766,140) no distante; mesmo Draw `0043C980` (sombra, faixa, verso no topo), sem contagem, que `0043CFCB` só imprime nas regiões 0D/0E. O clique na pilha própria chama `0040C940(lado, 1, −1, 0xC)` → lista `fusionlist` (modo 1), consulta igual à do cemitério. Falta: decidir pelo filtro `00599E30` se o Fusion Deck do adversário também abre (hoje não abre, hipótese conservadora) e comparar pixels com o original.
 
 [Histórico](history/VISUALS.md#v46--pilha-do-fusion-deck-e-consulta-dos-monstros-de-fusão)
+
+## V47 — Janelas nativas arrastáveis
+
+<a id="v47"></a>
+
+Status: `Pronto`. Observado pelo mantenedor (09/12/2026): as janelas do original se movem ao clicar e segurar. Leitura estática: `0043E140` está no slot 5 de 11 vtables (`005DAC44` base das listas, `005DACF8`, `005DAD30`, `005DAD68` sim/não, `005DADA8`, `005DADE0` posição, `005DAE18` moeda, `005DAE50`, `005DAE88`, `005DAEC0`, `005DAEF8`) e as listas chegam a ele por `0043AD50`. Com a janela assentada (+14h = 0) e sem resposta (+19h = 0): sem arrasto, roda a entrada da janela (+20h) e, se o ponteiro está no corpo (`004881E0`, retângulo pelo centro e +2Ch/+30h) e o botão acabou de ser pressionado (entrada +2Ch), liga +18h e guarda a pega = ponteiro − centro. Durante o arrasto, enquanto o botão segue pressionado (entrada +0Ch), centro = ponteiro − pega, limitado a X ∈ [−largura/4, 800 + largura/4] e Y ∈ [−altura/4, 600 + altura/4]; ao soltar, +18h volta a 0. O centro nasce em (525,300) (`005DB570` e 0x12C, `00487E98` e `0043A3D2`), então cada janela nova volta ao meio. Falta: tornar o centro um estado dos modelos (`NativeYesNoDialog`, `NativePositionDialog`, `NativeCoinCallDialog`, listas) em vez da constante, ligar o arrasto no App e conferir sob Proton se o clique num botão também inicia o arrasto.
+
+## V48 — Substituir UI simples do raylib no modo fiel
+
+<a id="v48"></a>
+
+Status: `Pronto`. Inventário (09/12/2026) do que ainda usa `Button`/`Label`/retângulos do raylib fora do debug (F3):
+- Listas nativas (`NativeSelectionListScreen`): "< Prev"/"Next >" e o contador "n/N" no lugar da rolagem `grave_scroll`; contorno Lime (escolhida) e Gray (não selecionável) nas miniaturas.
+- Seleções sobre lista nativa (`CardSelectionScreen`, `FusionSelectionScreen`, `BanishSummonSelectionScreen`): cabeçalho e linhas de ajuda em texto raylib; botões "Done", "Skip", "Cancel", "Choose result", "Summon", "Position: ATK/Set DEF"; contador "Selected: n/N". O painel escuro 555×502 só aparece quando o manifesto nativo falta.
+- Escolha na própria mão (V45): rótulo em (10,587) e botões "Done"/"Skip" em y 562.
+- Rodapé do duelo (`DuelScreen`): legendas em (10,587) para escolha pendente, Spell/Trap, ritual, tributos, alvo de equipamento, descarte e Fusion Gate; botão "Done" (132,584) da escolha opcional.
+- Bolha de descarte (retângulo arredondado + texto) sobre a carta da mão no fim do turno.
+- Fallbacks sem DAT: caixa de decisão (`DrawLegacyEffectDecision`), LP em texto, painel de detalhe com fonte padrão.
+- Fora do duelo: menu principal e inspetor de deck inteiros em UI raylib (fora do escopo do modo fiel do duelo, por ora).
+- `DuelActivationScreen`: o retângulo branco da ativação é o scratch nativo (`00450260`), não UI provisória.
+Ordem sugerida: navegação das listas (V37), botões de confirmação das seleções (dlg/`button_e.txt`), depois legendas do rodapé (achar o equivalente nativo de cada uma antes; algumas podem não existir no original).
