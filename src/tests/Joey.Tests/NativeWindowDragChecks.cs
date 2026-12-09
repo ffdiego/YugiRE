@@ -8,8 +8,8 @@ internal static class NativeWindowDragChecks
         var drag = new NativeWindowDrag();
         check(drag is { CenterX: 525, CenterY: 300, OffsetX: 0, OffsetY: 0 }, "V47: a window is born at (525, 300)");
         check(!drag.Continue(600, 300, held: true, 400, 100), "V47: no drag before a press on the body");
-        check(!drag.TryBegin(500, 290, pressed: true, onBody: false), "V47: a press off the body does not drag");
-        check(drag.TryBegin(500, 290, pressed: true, onBody: true) && drag.Dragging, "V47: a press on the body grabs");
+        check(!drag.Grab(500, 290, pressed: true, onBody: false), "V47: a press off the body does not drag");
+        check(drag.Grab(500, 290, pressed: true, onBody: true) && drag.Dragging, "V47: a press on the body grabs");
 
         check(drag.Continue(560, 330, held: true, 400, 100) && drag.CenterX == 585 && drag.CenterY == 340,
             "V47: centre follows pointer minus grab");

@@ -46,7 +46,7 @@ public sealed class NativeWindowDrag
     }
 
     /// <summary>After the window's own input: a press on the body starts the drag.</summary>
-    public bool TryBegin(int pointerX, int pointerY, bool pressed, bool onBody)
+    public bool Grab(int pointerX, int pointerY, bool pressed, bool onBody)
     {
         if (Dragging || !pressed || !onBody) return false;
         Dragging = true;
