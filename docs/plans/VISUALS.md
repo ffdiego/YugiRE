@@ -353,3 +353,11 @@ Status: `Concluído no sandbox`. Estado nativo `005A1580`: atacante que pode ata
 Status: `Concluído no sandbox`. Seta `jyogai_*` na região 0F (0043D670) com contagem, piscar na chegada e realce ao passar o mouse; o clique abre a lista `excludelist` (modo 4); banir do campo dispara a animação de exclusão e o som 0x10000024 (`ignore.wav`, tabela de sons antes de 005EFD88). Sem comparação lado a lado com o nativo.
 
 [Histórico](history/VISUALS.md#v40--pilha-de-cartas-banidas)
+
+## V45 — Escolha pela própria mão e sem destaque de elegíveis
+
+<a id="v45"></a>
+
+Status: `Parcial`. Escolhas da própria mão por clique na mão; sem bordas de elegibilidade. Próximo: cursor nativo da escolha e diálogo do prompt (dlg 0x29/0x0C/0xEB), marcador de tributos.
+
+[Histórico](history/VISUALS.md#v45--escolha-pela-própria-mão-e-sem-destaque-de-elegíveis)

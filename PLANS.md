@@ -146,6 +146,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [ ] **V42 — Janela nativa de posição da invocação especial (dlg 0xF7).** Status: `Parcial`. Janela tipo 6 de posição (`004404E0`) nas invocações especiais que perguntam (passo `SpecialSummonAskingPosition`). Próximo: CPU nativa (`005AE270`/`005AE0A0`), setas do teclado, sobreposição branca exata e comparação. [Detalhes](docs/plans/VISUALS.md#v42)
 - [ ] **V43 — Giro e virada de carta assentada no campo.** Status: `Parcial`. Giro e virada pelo Update `00418B60` (8 updates, `card_open.wav`) em toda mudança de posição. Próximo: sprite durante a virada, revelação de defensor em batalha e comparação quadro a quadro. [Detalhes](docs/plans/VISUALS.md#v43)
 - [ ] **V44 — Janela nativa de cara ou coroa (tipo 7).** Status: `Pronto`. Janela tipo 7 (`004409F0`, `coin.txt`, Heads/Tails); hoje Time Wizard usa a sim/não provisória. Próximo: portar Update/Draw e confirmar o valor de cara. [Detalhes](docs/plans/VISUALS.md#v44)
+- [ ] **V45 — Escolha pela própria mão e sem destaque de elegíveis.** Status: `Parcial`. Descarte e escolhas da própria mão por clique na carta, sem painel; sem bordas de elegibilidade no campo. Próximo: cursor nativo da escolha e diálogo do prompt. [Detalhes](docs/plans/VISUALS.md#v45)
 
 ## Trilha AI
 
@@ -153,6 +154,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [ ] **I02 — Extrair Joey.AI.** Status: `Pronto`. API legal comum e estado somente leitura, sem fila própria. [Detalhes](docs/plans/AI.md#i02)
 - [ ] **I03 — Comparador de decisões.** Status: `Pronto`. Comparar snapshots independentes; medir equivalência, divergências e inconclusivos. [Detalhes](docs/plans/AI.md#i03)
 - [ ] **I04 — Validação IA vs IA ponta a ponta.** Status: `Pronto`. Duelos equivalentes, corpus separado de ajuste e validação. [Detalhes](docs/plans/AI.md#i04)
+- [ ] **I05 — Battle Phase só para atacar.** Status: `Parcial`. Sem ataque planejado, a CPU encerra o turno da Main Phase 1. Próximo: confirmar no despachante nativo da CPU. [Detalhes](docs/plans/AI.md#i05)
 
 ## Trilha ONLINE
 

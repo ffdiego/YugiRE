@@ -71,6 +71,14 @@ subestado/busy dos comandos. A primeira aceitação de input depois
 da resolução e a sobreposição entre estágios aguardam a coleta
 pareada. [Auditoria](../../../RE/docs/research/native-card-transfer-and-battle-handoff.md#batalha).
 
+V04.8 (09/12/2026). Espada de prontidão na Battle Phase, pelo assembly de `004142C0`: com o estado da batalha
+ativo (`+0x10 != 0`), a Draw percorre as 5 zonas do lado atacante (`+0x18`) e, para cada monstro que
+`0056B730(lado, zona, 1)` aprova, desenha `atk_icon` com intensidade 0xA0, escala 0x10000 e giro 0x100
+(meia volta) quando o lado é o de cima. Só a zona do atacante em voo (estados 3..5) fica de fora. O App
+desenhava só para o humano e escondia com o input bloqueado; agora usa `Duel.ShowsAttackReady` para os dois
+lados. Replay `jam.ydr` em Xvfb: espadas sobre os monstros que ainda podem atacar, ausente no que já atacou.
+Falta comparação de pixels com o original.
+
 ## V05 — ATK/DEF em monstros no campo
 
 <a id="v05"></a>
@@ -945,6 +953,12 @@ inalterados. Recorte e raster GPU não equivalem ao compositor nativo;
 comparação de pixels e precisão x87 nas fronteiras continuam pendentes.
 [Contrato](../../../RE/docs/research/native-attack-life-routing-2026-11-24.md#v048--quadriláteros-inteiros-no-renderer-de-ataque).
 
+V31.x (09/12/2026). Camadas da reação (olhos, boca, mão `te`, suor) passam a usar a chave de cor da
+superfície amostrada em (0,0) (`004AACDD` → `+64h(0,0)`, `004AC170`), como a abertura e o resultado. Relato do
+mantenedor: a mão do busto mostrava o fundo verde (`reaction05_te.bmp`, 55% em RGB(0,255,12)). As camadas
+são desenhadas por `+4Ch` (`0041AB40`) em `00416BC0`. Replay `jam.ydr` em Xvfb: nenhum pixel verde de chave.
+A base continua opaca recortada pelo quadrilátero.
+
 ## V32 — Viagem visual de equipamento (00456740)
 
 <a id="v32"></a>
@@ -1124,6 +1138,11 @@ card?"), ainda não investigado.
 Próximo: avanços de glifo do GDI (Arial Bold 18) para o texto dos diálogos e
 deslizar do cursor. Os outros tipos do despachante (0, 2–9) reutilizam a mesma
 base `00487E70`.
+
+V33.x (09/12/2026). Depois do sim em dlg 0xCC o jogador clica a carta (0xCD/0xCE), nunca o App a escolhe.
+Uma Quick-Play na mão (Typhoon no próprio turno) não era uma zona de Magia/Armadilha, então a janela caía
+na sim/não genérica, cujo sim deixava o Core ativar sozinho. O clique agora acha a carta na mão, na zona de
+campo e nas zonas de monstro (`ResponseOptionBounds`). A sim/não genérica só sobra para opção fora da tela.
 
 ## V34 — HUD de LP e carta em destaque
 
@@ -1377,6 +1396,13 @@ V36.5 (03/12/2026): composição e som do efeito de embaralhar (`00453560`).
 - Inferido: o topo do deck usado na viagem segue a contagem reduzida da pilha.
   Pendente: comparação de pixels com o original.
 
+V36.x (09/12/2026). Moldura do embaralhar `deck_shuf_waku_e.yga`: o carregador YGA (`004AAC8C` →
+`004AB460`) guarda o alpha em nibble (`alpha >> 4`) e liga a chave pela cor de (0,0) (`+78h = 1`). O
+interior da moldura é preto com alpha 102 (nibble 6), um painel escuro translúcido, e a chave é marrom
+(14,46,87), não preta. Novo `YgaTransparencyMode.NativeSurface` aplicado só a essa moldura; os demais YGAs
+mantêm `BlackColorKey`, sem mudança global não validada. A Draw `00453560` não rodou em 150 s do demo
+CPU×CPU no Proton; falta captura nativa e conferência visual do mantenedor.
+
 ## V37 — Consulta do cemitério e carta do topo no painel
 
 <a id="v37"></a>
@@ -1569,3 +1595,17 @@ Concluído (30/11/2026), `NativeBanishedPile` + `DrawBanishedPile`:
   `BreakDestruction` agora toca o cue `Break`.
 - Pendente: o título "Your/Opponent Removed Cards:" (dlg 0x3F0/0x3F1) não é desenhado, como
   na lista do cemitério; comparação com captura nativa.
+
+## V45 — Escolha pela própria mão e sem destaque de elegíveis
+
+<a id="v45"></a>
+
+V45.1 (09/12/2026). Relato do mantenedor: no original o descarte e as demais escolhas da própria mão são
+feitas clicando a carta na mão, sem janela de lista, e não há destaque de cartas elegíveis, nem na mão nem
+no campo. Os textos do DAT separam os casos: "Select a Monster card for discard from your hand." (0x29, de
+`00589030`), "Please select the Spell Card you wish to discard from your hand." (0x0C), "Discard from your
+hand." (0xEB), contra "Select ... from the list" (0x16, 0x33, 0x3C). `CardSelectionScreen` não abre mais o
+painel provisório para `Source == Hand` da própria mão: o hover da mão e o clique respondem (seleção única
+ou múltipla, com Done/Skip e uma linha de prompt como adaptadores do cliente). Saem a borda branca do
+atacante escolhido e a borda azul das opções de escolha; o frame de hover nativo fica. Pendentes: cursor
+nativo da escolha pela mão e o diálogo do prompt; marcador vermelho dos tributos ainda é do cliente.

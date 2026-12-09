@@ -17,3 +17,10 @@ Comparar decisões independentes do mesmo snapshot, incluindo alvo, ordem e RNG/
 ## I04
 
 Executar IA vs IA headless com decks/ordem/RNG controlados e comparar decisões e ações. Separar divergência de regra de escolha. Reusar corpus em CARDS/ACTIONS. Não declarar equivalência integral com registros desconhecidos.
+
+## I05
+
+Joey só entra na Battle Phase para atacar (observação do mantenedor no original, 09/12/2026): sem ataque
+planejado, encerra o turno da Main Phase 1, sem Battle Phase nem Main Phase 2. `CpuDuelController` usa a
+mesma escolha de ataque (`PlannedAttacks`) na previsão da Main Phase 1 e na Battle Phase. Smoke
+`RE/scripts/duel_smoke.sh`: 60/60 duelos, 957 ataques. Falta confirmar no despachante nativo da CPU.
