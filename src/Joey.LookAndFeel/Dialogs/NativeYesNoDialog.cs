@@ -2,7 +2,8 @@ using System.Globalization;
 
 namespace Joey.LookAndFeel;
 
-public enum NativeYesNoButton { Yes = 1, No = 2 }
+/// <summary>button_e.txt groups: 0 = OK (the type-0 one-button window, 0043F120), 1/2 = yes/no (0043F740).</summary>
+public enum NativeYesNoButton { Ok = 0, Yes = 1, No = 2 }
 
 public enum NativeYesNoButtonFace { Normal, Focus, Pressed }
 

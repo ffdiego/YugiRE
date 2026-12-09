@@ -1655,3 +1655,10 @@ mão. Lido o tipo 8 (`00441210`, Update `004415E0`, Draw `00441620`): texto dlg 
 escala por descarte pendente; fecha quando a contagem zera. Portado (`NativeDiscardCountDialog`,
 `DiscardCountDialogScreen`); a legenda e a bolha provisórias saíram. Validação: 51483 checks C# (7 novos),
 303 testes RE (8 pulados), Xvfb em duelo contra a CPU (abre, um verso, descarte fecha e passa o turno).
+
+### 09/12/2026 — V48 janela de OK e modo da lista de alvo
+
+Probe 94 (Single Duel sob Proton, Monster Reborn): todo texto de `005BF800` arma o despachante, e sem tipo
+explícito abre a janela tipo 0 com OK; a lista de alvo vem depois, no modo 6 (`selectlist`). Portado
+(`ShowPromptDialog`, `NativeYesNoButton.Ok`, `SelectionListMode`). Validação: 51483 checks C#, 303 testes RE
+(8 pulados), Xvfb no sandbox (`activate hand 0` com Monster Reborn): OK, lista de tijolos, janela de posição.

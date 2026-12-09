@@ -18,8 +18,12 @@ static partial class Game
     /// the view if something else answered it; <paramref name="answer"/> runs
     /// once, when closing starts (0043E0A0).
     /// </summary>
-    sealed class YesNoDialogView(object key, string text, Func<bool> isCurrent, Action<bool> answer)
+    sealed class YesNoDialogView(object key, string text, Func<bool> isCurrent, Action<bool> answer,
+        NativeYesNoButton[]? buttons = null)
     {
+        /// <summary>Yes/no (type 1, 0043F740) or the single OK of the type-0 prompt window (0043F120).</summary>
+        public NativeYesNoButton[] Buttons { get; } = buttons ?? [NativeYesNoButton.Yes, NativeYesNoButton.No];
+        public bool IsPrompt => Buttons.Length == 1;
         public object Key { get; } = key;
         public string Text { get; } = text;
         public Func<bool> IsCurrent { get; } = isCurrent;
@@ -181,6 +185,17 @@ static partial class Game
             yesNoDialog = new YesNoDialogView(key, text, isCurrent, answer);
     }
 
+    /// <summary>
+    /// The native type-0 window: any prompt text set by 005BF800 with no window type after it opens it (005BF800 arms
+    /// 00A53774 and resets the type 00A53770 to 0; the main loop 005BC669 calls the dispatcher 005BF9C0 → 0043F120).
+    /// One OK button (button_e.txt group 0); <paramref name="acknowledged"/> runs when it closes.
+    /// </summary>
+    static void ShowPromptDialog(object key, string text, Func<bool> isCurrent, Action acknowledged)
+    {
+        if (yesNoDialog is null || !Equals(yesNoDialog.Key, key))
+            yesNoDialog = new YesNoDialogView(key, text, isCurrent, _ => acknowledged(), [NativeYesNoButton.Ok]);
+    }
+
     /// <summary>Runs every duel frame so the closing slide outlives the Core decision.</summary>
     static void AdvanceAndDrawYesNoDialog(TimeSpan elapsed)
     {
@@ -201,18 +216,20 @@ static partial class Game
         if (active && !dragging && !ConsoleCapturesInput)
         {
             using var space = new WindowSpace(view.Drag, draw: false);
-            onButton = HoveredYesNoButton(layout) is not null;
-            model.SetHover(HoveredYesNoButton(layout));
+            var hovered = HoveredYesNoButton(view, layout);
+            onButton = hovered is not null;
+            model.SetHover(hovered);
             // Capture 81: the cancel closes on the right-button release, without
-            // lighting "no". Holding it earlier skips the prompt (AdvanceQueuedDuel).
-            if (!debugOverlay.CapturesPointerPress && Raylib.IsMouseButtonReleased(MouseButton.Right))
+            // lighting "no". Holding it earlier skips the prompt (AdvanceQueuedDuel). The OK window keeps only its
+            // button (its cancel is not read yet: conservative).
+            if (!view.IsPrompt && !debugOverlay.CapturesPointerPress && Raylib.IsMouseButtonReleased(MouseButton.Right))
                 model.Cancel();
             else
             {
                 if (PointerPressed(MouseButton.Left)) model.PointerDown();
                 if (Raylib.IsMouseButtonReleased(MouseButton.Left)) model.PointerUp();
                 if (Raylib.IsKeyPressed(KeyboardKey.Enter))
-                    model.Click(model.Hovered ?? NativeYesNoButton.Yes);
+                    model.Click(model.Hovered ?? view.Buttons[0]);
             }
         }
         if (!dragging) BeginWindowDrag(view.Drag, active && !model.AnswerPending, layout.BaseWidth, layout.FrameHeight, onButton);
@@ -253,9 +270,9 @@ static partial class Game
     static int DialogTextWrapWidth(int baseWidth) =>
         baseWidth - 2 * (dialogFrameEntries![0].Value / 1000) - 8;
 
-    static NativeYesNoButton? HoveredYesNoButton(YesNoLayout layout)
+    static NativeYesNoButton? HoveredYesNoButton(YesNoDialogView view, YesNoLayout layout)
     {
-        foreach (var button in new[] { NativeYesNoButton.Yes, NativeYesNoButton.No })
+        foreach (var button in view.Buttons)
         {
             int id = (int)button * 4;
             var mask = DialogTexture(dialogButtonEntries![id].Name);
@@ -285,7 +302,7 @@ static partial class Game
 
         var (tx, ty) = NativeYesNoDialog.TextOrigin(layout.FrameHeight, layout.TextWidth);
         DrawDialogText(view.Text, tx, ty, DialogTextWrapWidth(baseTexture.Width), model.RevealedUnits);
-        foreach (var button in new[] { NativeYesNoButton.Yes, NativeYesNoButton.No })
+        foreach (var button in view.Buttons)
         {
             int id = (int)button * 4;
             var mask = DialogTexture(dialogButtonEntries![id].Name);

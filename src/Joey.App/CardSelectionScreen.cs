@@ -7,6 +7,8 @@ static partial class Game
     private static int cardSelectionPage;
     private static PendingCardSelection? activeSelectionRequest;
     private static bool selectionFaceDownDefense;
+    private static bool selectionPromptPending;
+    const string ListTargetPrompt = "Select a card from the list that you wish to designate as target."; // dlg 0x5E
     private static SelectionListView? cardSelectionList;
     private static readonly List<(int Index, CardTarget Target)> queuedFieldPicks = [];
 
@@ -30,8 +32,20 @@ static partial class Game
             // The native hand-reveal layout belongs to VISUALS. Use the
             // existing generic list instead of claiming deck/GY geometry.
             cardSelectionList = request.Source == CardSelectionSource.Hand ? null :
-                CreateSelectionList(request.Source is CardSelectionSource.Graveyard or CardSelectionSource.Banished ? 3 : 2, // Banished reuses the Graveyard list layout (provisional)
-                    request.Owner, request.EligibleCards.Select(option => option.Card).ToArray());
+                CreateSelectionList(SelectionListMode(request), request.Owner,
+                    request.EligibleCards.Select(option => option.Card).ToArray());
+            // Proton capture 94 (Monster Reborn): 00593710 sets dlg 0x5E once 00599E30 finds candidates; the type-0
+            // window shows it with OK and only then the list opens. Other sources use per-card texts (00592BB0),
+            // not ported yet.
+            selectionPromptPending = cardSelectionList is not null && request.Source == CardSelectionSource.Graveyard &&
+                LoadDialogResources();
+        }
+        if (selectionPromptPending)
+        {
+            ShowPromptDialog(("list-prompt", request), ListTargetPrompt,
+                () => ReferenceEquals(duel.PendingCardSelection, request),
+                () => { if (ReferenceEquals(activeSelectionRequest, request)) selectionPromptPending = false; });
+            return;
         }
 
         if (IsOwnHandPick(request))
@@ -251,6 +265,19 @@ static partial class Game
         if (SubmitZonePicks(request)) ClearDuelSelection();
         else queuedFieldPicks.RemoveAt(queuedFieldPicks.Count - 1);
     }
+
+    /// <summary>
+    /// The 0040C940 mode of an effect's list. A pick from the Graveyard is a selectlist mode, not the gravelist browse
+    /// (3): Monster Reborn opens mode 6 (005936D4, Proton capture 94); multi-picks follow 0043AD90 (6 + N exactly N,
+    /// 0x17 + N up to N). Banished keeps the Graveyard layout and the Deck mode 2 (both provisional).
+    /// </summary>
+    static int SelectionListMode(PendingCardSelection request) => request.Source switch
+    {
+        CardSelectionSource.Graveyard => request.MaxSelections <= 1 ? 6
+            : request.MinSelections == request.MaxSelections ? 6 + request.MaxSelections : 0x17 + request.MaxSelections,
+        CardSelectionSource.Banished => 3,
+        _ => 2
+    };
 
     static bool SubmitZonePicks(PendingCardSelection request)
     {
