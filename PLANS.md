@@ -147,6 +147,7 @@ Estes pontos são o contrato de ACTIONS. Itens que dependem de hipótese estão 
 - [ ] **V43 — Giro e virada de carta assentada no campo.** Status: `Parcial`. Giro e virada pelo Update `00418B60` (8 updates, `card_open.wav`) em toda mudança de posição. Próximo: sprite durante a virada, revelação de defensor em batalha e comparação quadro a quadro. [Detalhes](docs/plans/VISUALS.md#v43)
 - [ ] **V44 — Janela nativa de cara ou coroa (tipo 7).** Status: `Pronto`. Janela tipo 7 (`004409F0`, `coin.txt`, Heads/Tails); hoje Time Wizard usa a sim/não provisória. Próximo: portar Update/Draw e confirmar o valor de cara. [Detalhes](docs/plans/VISUALS.md#v44)
 - [ ] **V45 — Escolha pela própria mão e sem destaque de elegíveis.** Status: `Parcial`. Descarte e escolhas da própria mão por clique na carta, sem painel; sem bordas de elegibilidade no campo. Próximo: cursor nativo da escolha e diálogo do prompt. [Detalhes](docs/plans/VISUALS.md#v45)
+- [ ] **V46 — Pilha do Fusion Deck e consulta dos monstros de fusão.** Status: `Pronto`. Pedido do mantenedor (09/12/2026): mostrar a pilha do Fusion Deck no campo; clicar nela abre a consulta dos monstros de fusão. Próximo: Draw e região da pilha e lista de consulta pelo assembly. [Detalhes](docs/plans/VISUALS.md#v46)
 
 ## Trilha AI
 

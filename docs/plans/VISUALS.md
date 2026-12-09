@@ -361,3 +361,9 @@ Status: `Concluído no sandbox`. Seta `jyogai_*` na região 0F (0043D670) com co
 Status: `Parcial`. Escolhas da própria mão por clique na mão; sem bordas de elegibilidade. Próximo: cursor nativo da escolha e diálogo do prompt (dlg 0x29/0x0C/0xEB), marcador de tributos.
 
 [Histórico](history/VISUALS.md#v45--escolha-pela-própria-mão-e-sem-destaque-de-elegíveis)
+
+## V46 — Pilha do Fusion Deck e consulta dos monstros de fusão
+
+<a id="v46"></a>
+
+Status: `Pronto`. Pedido do mantenedor (09/12/2026): o original mostra uma pilha com as cartas do Fusion Deck, e o clique nela abre a consulta dos monstros de fusão. O App ainda não desenha essa pilha. Investigar pelo assembly a Draw e a região da pilha (como V36/V40) e o modo da lista de consulta (como V37, cemitério em modo 3, banidas em modo 4).
