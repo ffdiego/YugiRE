@@ -1638,3 +1638,12 @@ Implementado: `NativeDuelLayout.FusionDeckBounds`, terceira `DrawPile` sem conta
 abre a lista modo 1 (fecha com botão direito/Esc). Conferido sob Xvfb com roteiro `spawn … fusion`: pilha nos
 dois lados, lista aberta com as cartas. Pendente: o ramo 0xFFFF de `00599E30` para a pilha do adversário
 (hoje fechada), pixels e a carta do topo (inferida virada para baixo).
+
+### 09/12/2026 — V48 confirmação das listas nativas
+
+Lido `0043AD90`: as listas nativas não têm botão de confirmar; terminam na última escolha permitida, desfazem
+ao clicar numa escolhida e o botão direito só encerra os modos "até N" (0x18..0x27). `CardSelectionScreen` e
+`BanishSummonSelectionScreen` perderam rótulos e Done/Skip/Cancel/Position no modo nativo; a posição de uma
+invocação que pode ser baixada sai pela janela tipo 6. Achado: os textos de pedido (`005BF800`) só aparecem nas
+janelas do despachante `005BF9C0`; o rodapé não existe no original (tipo 8 = `00441210` no descarte de fim de
+turno). Validação: 51476 checks C#, 303 testes RE (8 pulados). Pendente: conferir sob Xvfb/Proton.
