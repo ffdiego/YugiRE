@@ -132,12 +132,13 @@ static partial class Game
             return;
         }
         long id = request.Id;
-        // ActivateCard: "yes" only frees the field; the player then clicks one
-        // of the Core's choices (the native window never picks the card).
+        // ActivateCard: "yes" only frees the field; the player then clicks one of the Core's choices, on the
+        // field or in the own hand (the native window never picks the card: dlg 0xCC, then 0xCD/0xCE "Please
+        // select a Spell or Trap card to activate"). Only a choice nowhere on screen keeps the generic question.
         if (request is { Kind: EffectDecisionKind.ActivateCard, Choices: { Count: > 0 } choices } &&
-            ActivationChoiceSlots(choices) is { } slots)
+            choices.All(choice => ResponseOptionBounds(choice) is not null))
         {
-            RunResponseWindow(id, DecisionText(request), slots,
+            RunResponseWindow(id, DecisionText(request), choices,
                 index =>
                 {
                     if (index is not int i)
@@ -168,20 +169,6 @@ static partial class Game
                 if (ResolvePresentedDecision(id, yes ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline))
                     ClearDuelSelection();
             });
-    }
-
-    /// <summary>The field slot of each Set card choice, or null if one is not on the field.</summary>
-    static IReadOnlyList<(int Owner, int Zone)>? ActivationChoiceSlots(IReadOnlyList<CardTarget> choices)
-    {
-        List<(int, int)> slots = [];
-        foreach (var choice in choices)
-        {
-            int slot = Enumerable.Range(0, 5).FirstOrDefault(z =>
-                duel.TryCaptureCardTarget(choice.Side, DuelZone.SpellTrap, z, out var t) && t == choice, -1);
-            if (slot < 0) return null;
-            slots.Add((choice.Side, slot));
-        }
-        return slots;
     }
 
     static void ShowYesNoDialog(object key, string text, Func<bool> isCurrent, Action<bool> answer)
