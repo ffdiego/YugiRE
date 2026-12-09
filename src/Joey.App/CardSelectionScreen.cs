@@ -49,17 +49,18 @@ static partial class Game
             Raylib.DrawRectangle(230, 80, 555, 502, new Color(9, 17, 26, 246));
             Raylib.DrawRectangleLines(230, 80, 555, 502, Gold);
         }
+        bool nativeList = cardSelectionList is not null;
         string heading = $"P{request.Owner + 1}: {request.EffectResourceId} card selection";
         // Preserve the name that the legacy list printed below each card,
         // using the existing provisional heading (no new native geometry).
         if (cardSelectionList?.Window.SelectedCardIndex is int focus && focus >= 0 &&
             focus < request.EligibleCards.Count)
             heading = request.EligibleCards[focus].Card.Name;
-        Label(heading, 250, 95, 21, Gold);
+        if (!nativeList) Label(heading, 250, 95, 21, Gold);
         string rule = request.RequiredAttributeCode is byte attribute
             ? $"attribute {attribute}, ATK <= 1500" : request.Filter.ToString();
-        Label($"P{request.SourceSide + 1} {request.Source} -> {request.Destination} | {rule}", 250, 126, 17);
-        Label(request.MinSelections == 0
+        if (!nativeList) Label($"P{request.SourceSide + 1} {request.Source} -> {request.Destination} | {rule}", 250, 126, 17);
+        if (!nativeList) Label(request.MinSelections == 0
             ? request.MaxSelections > 1
                 ? $"Choose up to {request.MaxSelections} copies, then Done (or Skip)."
                 : request.Destination == CardSelectionDestination.Hand
@@ -89,13 +90,15 @@ static partial class Game
             {
                 if (zoneChoice)
                 {
-                    if (chosen) return;
-                    queuedFieldPicks.Add((option.SourceIndex, default));
-                    if (queuedFieldPicks.Count == request.MaxSelections)
+                    if (chosen)
                     {
-                        if (SubmitZonePicks(request)) ClearDuelSelection();
-                        else queuedFieldPicks.RemoveAt(queuedFieldPicks.Count - 1);
+                        // 0043AF42: a click on a picked card takes it back and renumbers the rest.
+                        if (nativeList) queuedFieldPicks.RemoveAll(p => p.Index == option.SourceIndex);
+                        return;
                     }
+                    queuedFieldPicks.Add((option.SourceIndex, default));
+                    // 0043AF1D: the list ends by itself on the last pick it allows.
+                    if (queuedFieldPicks.Count == request.MaxSelections) FinishZonePicks(request, option.Card);
                     else message = $"Selected {queuedFieldPicks.Count}/{request.MaxSelections}.";
                     return;
                 }
@@ -107,6 +110,25 @@ static partial class Game
                 }
                 return;
             }
+        }
+
+        if (nativeList)
+        {
+            // 0043B047: no confirm button. The right button ends an "up to" list with its picks (modes
+            // 0x18..0x27); with none picked, an optional list is skipped (inferred from the cancel of modes <= 5).
+            if (!debugOverlay.CapturesPointerPress && PointerPressed(MouseButton.Right))
+            {
+                int count = SelectedCount();
+                if (zoneChoice && count > 0 && count >= request.MinSelections)
+                    FinishZonePicks(request, request.EligibleCards.First(o => o.SourceIndex == queuedFieldPicks[^1].Index).Card);
+                else if (count == 0 && request.MinSelections == 0 &&
+                         (queuedHandSelection ? duel.Submit(new HandSelectionIntent(null), out message)
+                             : zoneChoice && SubmitZonePicks(request)))
+                    ClearDuelSelection();
+                return;
+            }
+            DrawNativeSelectionNavigation(cardSelectionList!);
+            return;
         }
 
         if (request.MaySelectFaceDownDefense &&
@@ -204,6 +226,30 @@ static partial class Game
             bool skipped = zoneChoice ? SubmitZonePicks(request) : duel.Submit(new HandSelectionIntent(null), out message);
             if (skipped) ClearDuelSelection();
         }
+    }
+
+    /// <summary>
+    /// The picks are complete. A summon that may be Set asks the position first, with the native type-6 window
+    /// (generic Special Summon processor 005AB830 → 005BF9C0 case 6), instead of a list button.
+    /// </summary>
+    static void FinishZonePicks(PendingCardSelection request, Card shown)
+    {
+        if (request.MaySelectFaceDownDefense && queuedFieldPicks.Count == 1 && cardSelectionList is not null)
+        {
+            var picks = queuedFieldPicks.ToList();
+            ShowPositionDialog(request, shown, defenseFaceDown: true,
+                () => ReferenceEquals(duel.PendingCardSelection, request),
+                defense =>
+                {
+                    queuedFieldPicks.Clear();
+                    queuedFieldPicks.AddRange(picks);
+                    selectionFaceDownDefense = defense;
+                    if (SubmitZonePicks(request)) ClearDuelSelection();
+                });
+            return;
+        }
+        if (SubmitZonePicks(request)) ClearDuelSelection();
+        else queuedFieldPicks.RemoveAt(queuedFieldPicks.Count - 1);
     }
 
     static bool SubmitZonePicks(PendingCardSelection request)

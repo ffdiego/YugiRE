@@ -99,8 +99,9 @@ static partial class Game
             Raylib.DrawRectangle(230, 80, 555, 502, new Color(9, 17, 26, 246));
             Raylib.DrawRectangleLines(230, 80, 555, 502, Gold);
         }
-        Label($"Choose {choice.Required} Graveyard card(s) to banish ({choice.Picks.Count}/{choice.Required})",
-            250, 95, 17, Gold);
+        if (list is null)
+            Label($"Choose {choice.Required} Graveyard card(s) to banish ({choice.Picks.Count}/{choice.Required})",
+                250, 95, 17, Gold);
 
         int visibleSlots = list?.Window.VisibleCount ?? CardSelectionPageSize;
         for (int slot = 0; slot < visibleSlots; slot++)
@@ -117,14 +118,16 @@ static partial class Game
             }
         }
 
+        if (list is not null)
+        {
+            // 0043AD90: modes 7..9 take exactly N picks and finish on the last one; right click does nothing
+            // there, so the native list has no cancel (a picked card is un-picked by clicking it again).
+            DrawNativeSelectionNavigation(list);
+            return;
+        }
         if (Button("Cancel", 247, 531, 85, 30))
         {
             ClearDuelSelection();
-            return;
-        }
-        if (list is not null)
-        {
-            DrawNativeSelectionNavigation(list);
             return;
         }
         int lastPage = (choice.Candidates.Count - 1) / CardSelectionPageSize;
