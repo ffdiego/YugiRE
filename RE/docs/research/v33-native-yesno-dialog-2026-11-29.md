@@ -46,7 +46,7 @@ O despachante `005BF9C0` só é chamado pelo construtor de prompt humano `0040BE
 
 - `Joey.LookAndFeel/Dialogs/NativeYesNoDialog.cs`: contadores, faces, círculo e geometria.
 - `NativeDialogText.cs`: tags, paleta, quebra de linha e revelação por token.
-- `Joey.App/EffectDecisionScreen.cs` substitui o painel provisório pelas três perguntas: 0xFA opcional, 0xCC de ativação e 0x48 de pagar LP.
+- `Joey.App/Dialogs/EffectDecisionScreen.cs` substitui o painel provisório pelas três perguntas: 0xFA opcional, 0xCC de ativação e 0x48 de pagar LP.
 - A resposta vai para o Core quando o fechamento começa, como em `0043E0A0`. O fechamento continua desenhando depois que a decisão sai da fila.
 - Sem os recursos do DAT, o painel antigo fica como fallback de diagnóstico.
 

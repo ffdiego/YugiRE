@@ -38,7 +38,7 @@ Os slots `+4` também incluem uma rotina comum `00403080` (`return *(obj+4)`) e 
 
 - `0043B0F0`: chama `0043E280`, verifica `obj+0x14==0` e `obj+0x19==0`, incrementa `obj+0x3c`, consulta os estados de entrada por `005664A0` com códigos 1, 2, 3, 4, modifica o índice `obj+0x1b8`, usa `obj+0x1fc` para habilitar rolagem estendida e atualiza cinco ponteiros iniciando em `obj+0x15c`. Reposiciona os objetos com `0043ABA0`, usando pares coordenados de X/Y.
 - `0043B280`: quando `obj+0x14==0`, compõe os objetos de lista e textos/atributos, iterando por cinco slots; existem caminhos específicos para flags em `obj+0x38`. Quando a condição não é satisfeita, há uma interpolação baseada na tabela trigonométrica `DAT_00A52EE8`, com deslocamento e escala. **A decompilação reporta `WARNING: Type propagation algorithm not settling`, então não devemos copiar seus registradores `unaff_*` como coordenadas exatas.**
-- A UI atual em `src/Joey.App/CardSelectionScreen.cs` ainda dispõe dez cartas em 2×5; o nativo gera até cinco objetos. Projetar a UI reutilizável no `LookAndFeel` e preservar seleção/elegibilidade no `Joey.Core`.
+- A UI atual em `src/Joey.App/Dialogs/CardSelectionScreen.cs` ainda dispõe dez cartas em 2×5; o nativo gera até cinco objetos. Projetar a UI reutilizável no `LookAndFeel` e preservar seleção/elegibilidade no `Joey.Core`.
 - O Draw recuperado `0043B280` é uma rotina **nova** para o inventário de cobertura e deve entrar como `Pending`, não como `Partial` só porque existe um overlay provisório.
 
 ## Outras famílias

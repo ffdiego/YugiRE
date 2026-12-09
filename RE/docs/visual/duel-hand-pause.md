@@ -6,7 +6,7 @@ realizada na interface web e publicada na `main` deve servir de base para a reto
 
 ## Entregue no protótipo
 
-- `src/Joey.App/DuelScreen.cs` concentra a tela de duelo, antes em `Program.cs`.
+- `src/Joey.App/Duel/DuelScreen.cs` concentra a tela de duelo, antes em `Program.cs`.
   Slots alinhados, jogador ativo embaixo, ordem espelhada do adversário.
 - Mão sobreposta na parte inferior, carta em foco desenhada por último e elevada.
   Balão Summon/Activate; botão direito alterna para Set; clique confirma.

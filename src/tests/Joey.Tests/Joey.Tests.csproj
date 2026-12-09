@@ -74,9 +74,9 @@
     <Compile Remove="QueuedInsectBarrierChecks.cs" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="../../Joey.App/DebugOverlayState.cs" Link="DebugOverlayState.cs" />
+    <Compile Include="../../Joey.App/Shell/DebugOverlayState.cs" Link="DebugOverlayState.cs" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="../../Joey.App/DuelArtworkPolicy.cs" Link="DuelArtworkPolicy.cs" />
+    <Compile Include="../../Joey.App/Duel/DuelArtworkPolicy.cs" Link="DuelArtworkPolicy.cs" />
   </ItemGroup>
 </Project>

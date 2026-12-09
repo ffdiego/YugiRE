@@ -30,7 +30,7 @@ def direct_calls(paths):
 
 class OnlineIntentGuardTests(unittest.TestCase):
     def test_app_moves_go_through_submit(self):
-        self.assertEqual(direct_calls(sorted((ROOT / "src/Joey.App").glob("*.cs"))), [])
+        self.assertEqual(direct_calls(sorted((p for p in (ROOT / "src/Joey.App").rglob("*.cs") if not {"bin", "obj"} & set(p.parts)))), [])
 
     def test_cpu_moves_go_through_submit(self):
         self.assertEqual(direct_calls([ROOT / "src/Joey.Core/Cpu/CpuDuelController.cs"]), [])

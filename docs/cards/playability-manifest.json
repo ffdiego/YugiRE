@@ -242,7 +242,7 @@
         "src/Joey.Core/Duel/Fusion.cs",
         "src/tests/Joey.Tests/FusionChecks.cs",
         "RE/docs/research/card-static-sweep/12-receitas-de-fusao.jsonl",
-        "src/Joey.App/FusionSelectionScreen.cs"
+        "src/Joey.App/Dialogs/FusionSelectionScreen.cs"
       ],
       "limitations": [
         "Sandbox scope. Native chain windows and generic destination replacement effects are pending."
@@ -265,7 +265,7 @@
         "src/Joey.Cards/Cards/Fields/FieldSpells.cs",
         "src/Joey.Core/Duel/Fusion.cs",
         "src/Joey.Core/Rules/FieldSpellRules.cs",
-        "src/Joey.App/FusionSelectionScreen.cs",
+        "src/Joey.App/Dialogs/FusionSelectionScreen.cs",
         "src/tests/Joey.Tests/FusionChecks.cs",
         "RE/docs/research/card-static-sweep/06-combate-diferido-e-invocacao.jsonl",
         "src/Joey.Core/Commands/QueuedPersistentSpells.cs",
@@ -380,7 +380,7 @@
       "evidence": [
         "src/Joey.Core/Rules/SpellTrapTargetRules.cs",
         "src/Joey.Core/Duel/Duel.cs",
-        "src/Joey.App/DuelScreen.cs",
+        "src/Joey.App/Duel/DuelScreen.cs",
         "src/tests/Joey.Tests/SpellTrapWipeChecks.cs",
         "RE/docs/research/card-static-sweep/02-zonas-e-modificadores.jsonl"
       ],
@@ -545,7 +545,7 @@
         "src/Joey.Cards/Cards/Traps/TrapHole.cs",
         "src/Joey.Cards/Cards/Traps/TorrentialTribute.cs",
         "src/Joey.Core/Effects/CardActivation.cs",
-        "src/Joey.App/ResponseWindowScreen.cs",
+        "src/Joey.App/Dialogs/ResponseWindowScreen.cs",
         "src/tests/Joey.Tests/QueuedSummonSelfDestructionChecks.cs",
         "RE/docs/research/native-response-window-2026-11-29.md"
       ],
@@ -573,7 +573,7 @@
       "evidence": [
         "src/Joey.Cards/Cards/Traps/MirrorForce.cs",
         "src/Joey.Core/Commands/AttackWindow.cs",
-        "src/Joey.App/ResponseWindowScreen.cs",
+        "src/Joey.App/Dialogs/ResponseWindowScreen.cs",
         "src/tests/Joey.Tests/QueuedTargetedAttackChecks.cs",
         "docs/cards/p201-mirror-force-attack-response-sandbox.md"
       ],
@@ -1100,7 +1100,7 @@
       "evidence": [
         "src/Joey.Core/Rules/CardSelectionRules.cs",
         "src/Joey.Core/Duel/Duel.cs",
-        "src/Joey.App/CardSelectionScreen.cs",
+        "src/Joey.App/Dialogs/CardSelectionScreen.cs",
         "src/tests/Joey.Tests/CardSelectionChecks.cs"
       ],
       "limitations": [
@@ -1241,7 +1241,7 @@
       "evidence": [
         "src/Joey.Core/Rules/CardSelectionRules.cs",
         "src/Joey.Core/Duel/Duel.cs",
-        "src/Joey.App/CardSelectionScreen.cs",
+        "src/Joey.App/Dialogs/CardSelectionScreen.cs",
         "src/tests/Joey.Tests/BattleGraveyardEffectChecks.cs",
         "docs/cards/p168-p169-battle-graveyard-sandbox.md"
       ],
@@ -1267,7 +1267,7 @@
       "evidence": [
         "src/Joey.Core/Rules/CardSelectionRules.cs",
         "src/Joey.Core/Duel/Duel.cs",
-        "src/Joey.App/CardSelectionScreen.cs",
+        "src/Joey.App/Dialogs/CardSelectionScreen.cs",
         "src/tests/Joey.Tests/BattleGraveyardEffectChecks.cs",
         "docs/cards/p168-p169-battle-graveyard-sandbox.md"
       ],
@@ -1421,7 +1421,7 @@
         "Queue-backed cost and face-up Special Summon, one command per occurrence, no summon before all costs are applied"
       ],
       "evidence": [
-        "src/Joey.App/BanishSummonSelectionScreen.cs",
+        "src/Joey.App/Dialogs/BanishSummonSelectionScreen.cs",
         "src/Joey.Core/Rules/GraveyardBanishSummonRules.cs",
         "src/Joey.Core/Duel/Duel.cs",
         "src/tests/Joey.Tests/GraveyardBanishSummonChecks.cs",
@@ -1575,7 +1575,7 @@
         1519
       ],
       "evidence": [
-        "src/Joey.App/BanishSummonSelectionScreen.cs",
+        "src/Joey.App/Dialogs/BanishSummonSelectionScreen.cs",
         "src/Joey.Core/Rules/GraveyardBanishSummonRules.cs",
         "src/Joey.Core/Commands/QueuedGraveyardBanishSummon.cs",
         "src/Joey.Core/Duel/DuelActionQueue.cs",
@@ -1608,7 +1608,7 @@
         "Recalculate stats and use in actual battle; no additional mutation outside queue for continuous modifiers"
       ],
       "evidence": [
-        "src/Joey.App/BanishSummonSelectionScreen.cs",
+        "src/Joey.App/Dialogs/BanishSummonSelectionScreen.cs",
         "src/Joey.Core/Rules/GraveyardBanishSummonRules.cs",
         "src/Joey.Core/Commands/QueuedGraveyardBanishSummon.cs",
         "src/Joey.Core/Rules/ElementalBattleAttributeRules.cs",
@@ -3063,7 +3063,7 @@
       "evidence": [
         "src/Joey.Cards/Data/EquipmentEffects.cs",
         "src/Joey.Core/Commands/QueuedEquipment.cs",
-        "src/Joey.App/DuelScreen.cs"
+        "src/Joey.App/Duel/DuelScreen.cs"
       ],
       "limitations": [
         "Native activation 00584500 / availability 0057A470 (the generic equip path). The App offers it with the Activate cursor in the hand action cycle; the CPU does not activate it as an equip yet. Console-validated in the Lab on 2026-12-04 (refused on a monster other than Petit Moth)."
@@ -4351,7 +4351,7 @@
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/TwoTributeIgnition.cs",
         "src/Joey.Core/Effects/CardActivation.cs",
-        "src/Joey.App/DuelScreen.cs"
+        "src/Joey.App/Duel/DuelScreen.cs"
       ],
       "limitations": [
         "005A0530 returns the activate action (bit 8) for a face-up monster when 005A0800 allows it; the right-click toggle between effect and position change is an App adapter (native priority not traced).",
@@ -4453,7 +4453,7 @@
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Traps/SpellNegation.cs",
-        "src/Joey.App/DuelChainPresentation.cs"
+        "src/Joey.App/Presentation/DuelChainPresentation.cs"
       ],
       "limitations": [
         "Same Spell-route limit as the Counter Traps. App capture scratch/c06/mary (vs Offerings to the Doomed) on 2026-11-30; no native comparison."

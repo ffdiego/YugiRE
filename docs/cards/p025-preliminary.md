@@ -142,7 +142,7 @@ incluí-la neste incremento. Nenhum dos outros 38 registros entra por callback.
 | ATK/DEF | NativeAiAttributes.EquipmentDelta | Já contém **os três deltas** (type300Both e attribute400Minus200). Reutilizar; não criar tabela duplicada. Demo.Bonus atualmente conta todos os equipamentos ×300: separar Attack/Defense e consumir o delta, sob manifesto explícito. |
 | Revalidação | Predicado comum de elegibilidade | Revalidar resolução e contribuição com contexto atual conhecido; não afirmar que recálculo zero exige retirar carta. A política de desvincular ao mudar tipo ainda precisa de evidência. |
 | Limpeza | Duel.RemoveMonster e Equipment.Owner | Reutilizar destruição comum por dono; especificar retirada isolada do equipamento e teste de reutilização de slot. Sem implementar troca de controle/Banisher ou gatilhos sem contrato. |
-| Interface | Seleção existente em Joey.App/DuelScreen.cs | Hoje fixa ID300/Warrior; futuro texto e seleção apenas para whitelist. Não decidir suporte de carta por descrição. |
+| Interface | Seleção existente em Joey.App/Duel/DuelScreen.cs | Hoje fixa ID300/Warrior; futuro texto e seleção apenas para whitelist. Não decidir suporte de carta por descrição. |
 
 NativeAiAttributes.FromPlainCard já extrai atributo estático de Properties>>29;
 só serve para contexto declarado sem remapeamento. FromResolvedContext continua
