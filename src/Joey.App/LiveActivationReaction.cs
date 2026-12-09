@@ -107,7 +107,9 @@ static partial class Game
         {
             try
             {
-                foreach (string resource in known.Resources) _ = graphics.Texture(resource);
+                _ = graphics.Texture(known.BaseResource);
+                foreach (string resource in known.Resources.Where(r => !r.Equals(known.BaseResource, StringComparison.OrdinalIgnoreCase)))
+                    _ = ReactionLayerTexture(resource);
                 bank = known;
             }
             catch (Exception ex) when (ex is IOException or InvalidDataException or KeyNotFoundException or OverflowException)
@@ -188,8 +190,15 @@ static partial class Game
         Rlgl.End();
         Rlgl.SetTexture(0);
         foreach (var layer in bank.Sample(counter, scene, voiceUpdates))
-            Raylib.DrawTexture(graphics.Texture(layer.Resource), layer.Position.X, layer.Position.Y, Color.White);
+            Raylib.DrawTexture(ReactionLayerTexture(layer.Resource), layer.Position.X, layer.Position.Y, Color.White);
     }
+
+    /// <summary>Eyes, mouth, hand and sweat over the base: the surface color key, sampled at (0,0) of the decoded
+    /// BMP (004AACDD -> +64h(0,0), 004AC170), as in the opening and result busts. reaction05_te.bmp has 55% of its
+    /// pixels on the green key RGB(0,255,12); reaction10_taki and reaction12_kuti1 also have green corners.</summary>
+    static Texture2D ReactionLayerTexture(string resource) =>
+        resource.EndsWith(".bmp", StringComparison.OrdinalIgnoreCase)
+            ? graphics.CornerKeyedBitmapTexture(resource) : graphics.Texture(resource);
 
     static void StopLiveActivationReaction()
     {
@@ -202,7 +211,8 @@ static partial class Game
 
     static void ValidateActivationReactionTextures(NativeReaction07 bank)
     {
-        foreach (string resource in bank.Resources) _ = graphics.Texture(resource);
+        _ = graphics.Texture(bank.BaseResource);
+        foreach (string resource in bank.Resources.Skip(1)) _ = ReactionLayerTexture(resource);
         var basis = graphics.Texture(bank.BaseResource);
         if (basis.Width != NativeReaction07.Width || basis.Height != NativeReaction07.Height)
             throw new InvalidDataException("Unexpected reaction07 base bitmap dimensions.");
@@ -212,6 +222,6 @@ static partial class Game
     {
         Raylib.DrawTexture(graphics.Texture(bank.BaseResource), bank.Origin.X, bank.Origin.Y, Color.White);
         foreach (var layer in bank.Sample(scene))
-            Raylib.DrawTexture(graphics.Texture(layer.Resource), layer.Position.X, layer.Position.Y, Color.White);
+            Raylib.DrawTexture(ReactionLayerTexture(layer.Resource), layer.Position.X, layer.Position.Y, Color.White);
     }
 }

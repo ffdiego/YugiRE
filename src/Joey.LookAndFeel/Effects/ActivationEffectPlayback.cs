@@ -7,7 +7,11 @@ namespace Joey.LookAndFeel;
 /// instead contain opaque black glyphs inside the action bubble, so they
 /// must use their source BGRA alpha without forcing black transparent.
 /// </summary>
-public enum YgaTransparencyMode { BlackColorKey, SourceAlpha }
+/// <summary>NativeSurface: what the YGA loader does (004AAC8C -> 004AB460, then 004AACDD +64h(0,0) and
+/// surface+78h = 1): the alpha is stored as a nibble (alpha >> 4, NativeSurfaceColorLayout upload 10/11) used as
+/// weight n/15 by the compositors (NativePackedAlphaPixel), and pixels whose RGB565 equals pixel (0,0) are the
+/// surface color key, never drawn. BlackColorKey is an older client policy kept for the other families.</summary>
+public enum YgaTransparencyMode { BlackColorKey, SourceAlpha, NativeSurface }
 
 /// <summary>
 /// Reads a single original YGA 32-bit BGRA sprite from data.dat. It owns no
@@ -48,15 +52,21 @@ public sealed record NativeYgaSprite(int Width, int Height, byte[] Rgba)
         // BGRA -> RGBA for raylib. Black-keying is an asset-family policy,
         // NOT an intrinsic part of YGA decoding: cursor action labels use
         // opaque black letters. Never erase them from the source alpha.
+        int key = Rgb565(pixels[2], pixels[1], pixels[0]);
         for (int i = 0; i < pixels.Length; i += 4)
         {
             (pixels[i], pixels[i + 2]) = (pixels[i + 2], pixels[i]);
             if (transparency == YgaTransparencyMode.BlackColorKey &&
                 pixels[i] == 0 && pixels[i + 1] == 0 && pixels[i + 2] == 0)
                 pixels[i + 3] = 0;
+            else if (transparency == YgaTransparencyMode.NativeSurface)
+                pixels[i + 3] = Rgb565(pixels[i], pixels[i + 1], pixels[i + 2]) == key
+                    ? (byte)0 : (byte)((pixels[i + 3] >> 4) * 17);
         }
         return new NativeYgaSprite(width, height, pixels);
     }
+
+    static int Rgb565(byte red, byte green, byte blue) => (red >> 3) << 11 | (green >> 2) << 5 | blue >> 3;
 }
 
 /// <summary>

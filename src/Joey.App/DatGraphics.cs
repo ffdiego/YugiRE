@@ -250,7 +250,10 @@ sealed class DatGraphics : IDisposable
                 static (data, size) => Archive.Decode(data, size),
                 NativeDuelCursor.UsesSourceAlpha(name) || NativePhaseNoticeResources.UsesSourceAlpha(name)
                     ? YgaTransparencyMode.SourceAlpha
-                    : YgaTransparencyMode.BlackColorKey);
+                    : name.Equals(ShuffleFrameEnglish, StringComparison.OrdinalIgnoreCase)
+                        // The frame's inside is black at alpha 102 (nibble 6): a dark see-through panel, not a hole.
+                        ? YgaTransparencyMode.NativeSurface
+                        : YgaTransparencyMode.BlackColorKey);
             texture = UploadYga(sprite);
         }
         else
