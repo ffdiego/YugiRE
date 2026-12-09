@@ -11,6 +11,9 @@ static partial class Game
     static int[] cpuHandDrop = [];
     static bool handActionsWereEnabled;
     static bool setHandAction, choosingTributes, choosingEquip;
+    const string TributeQuestion1 = "Summoning this monster requires @31 Tribute@0. Do you wish to @2Summon@0?"; // dlg 0x01
+    const string TributeQuestion2 = "Summoning this monster requires @32 Tributes@0. Do you wish to @2Summon@0?"; // dlg 0x02
+    const string EquipPrompt = "Designate the monster that you wish to equip."; // dlg 0x65
     // Right-click cycles through the legal actions of the hovered hand card (Special Summon / Summon / Set, Activate / Set).
     static int handActionCycle;
     static int[] handLift = [];
@@ -141,9 +144,18 @@ static partial class Game
             message = "No compatible tracked face-up monster.";
             return;
         }
-        queuedEquipChoice = (source, choices, duel.Turn);
-        choosingEquip = true;
-        hand = zone == DuelZone.Hand ? index : -1;
+        // Probe 94 (Horn of the Unicorn): dlg 0x65 in the type-0 OK window, then the target is picked on the field
+        // with no caption.
+        void Begin()
+        {
+            queuedEquipChoice = (source, choices, duel.Turn);
+            choosingEquip = true;
+            hand = zone == DuelZone.Hand ? index : -1;
+        }
+        if (LoadDialogResources())
+            ShowPromptDialog(("equip", source), EquipPrompt,
+                () => duel.TryCaptureCardTarget(ViewPlayer, zone, index, out var current) && current == source, Begin);
+        else Begin();
         message = "Choose a compatible face-up monster (Backspace cancels).";
     }
 
@@ -296,7 +308,23 @@ static partial class Game
             int needed = duel.SummonTributesFor(index);
             if (needed > 0)
             {
-                tributeZones.Clear(); choosingTributes = true;
+                // Probe 94 (Summoned Skull): the yes/no window asks first (dlg 0x01/0x02 from the table 005EFA30 by
+                // tribute count, 005BF9A0(1, 0) at 0059E7F7); "yes" goes straight to the field pick, with no
+                // caption or further prompt (dlg 0x03-0x05 are not shown there).
+                bool set = setHandAction;
+                if (LoadDialogResources())
+                    ShowYesNoDialog(("tribute", index, card), needed == 1 ? TributeQuestion1 : TributeQuestion2,
+                        () => index < ViewHand.Count && ReferenceEquals(ViewHand[index], card),
+                        yes =>
+                        {
+                            if (!yes) return;
+                            hand = index; setHandAction = set;
+                            tributeZones.Clear(); choosingTributes = true;
+                        });
+                else
+                {
+                    tributeZones.Clear(); choosingTributes = true;
+                }
                 message = $"Choose {needed} own monster(s) to tribute. Placement is automatic.";
                 return;
             }
@@ -856,9 +884,6 @@ static partial class Game
             Label("Choose a Spell or Trap (Backspace cancels)", 10, 587, 11, Gold);
         else if (actionInput && ritualBoardChoice is { } ritual)
             Label($"Ritual: {ritual.Selection.RemainingLevel} levels left. Right-click: {(ritual.Defense ? "DEF" : "ATK")}. Backspace cancels.",
-                10, 587, 11, Gold);
-        else if (actionInput && (choosingTributes || choosingEquip))
-            Label(choosingTributes ? "Choose tributes (Backspace cancels)" : "Choose equip target (Backspace cancels)",
                 10, 587, 11, Gold);
         if (message != previousDuelMessage)
         {

@@ -13,8 +13,9 @@ Alvo: `joey_pc.exe` SHA256 db8fe7b7…, endereços VA. Captura: probe 94
   ativa ele constrói a janela da tabela `005BFC8C`: 0 → `0043F120` (um botão OK, grupo 0 de `button_e.txt`),
   1 → `0043F740` (sim/não), 2/3 → `0043FD20` (N botões), 6 → `004404E0` (posição), 7 → `004409F0` (moeda),
   8 → `00441210` (contagem de descarte), 9 → `00441780`.
-- Logo, todo texto de pedido sem tipo explícito abre a janela de OK. É o caso dos textos de alvo
-  (dlg 0x03–0x05 tributos, 0x43 equipamento, 0x5E alvo da lista e os textos por carta de `00592BB0`).
+- Logo, todo texto de pedido sem tipo explícito abre a janela de OK (ex.: dlg 0x5E alvo da lista, 0x65
+  equipamento e, por hipótese, os textos por carta de `00592BB0`). Um texto seguido de `005BF9A0(1, 0)` vira
+  pergunta sim/não (tributos).
 
 ## Observado (Monster Reborn)
 
@@ -24,9 +25,22 @@ Alvo: `joey_pc.exe` SHA256 db8fe7b7…, endereços VA. Captura: probe 94
    (tijolos e areia), não o `gravelist` da consulta ao cemitério (`shots/list-after-ok.png`).
 3. Escolhida a carta, dlg 0xF7 + `005BF9A0(6, 800)` → janela de posição (`shots/position-0xf7.png`).
 
+## Observado (equipamento e tributo)
+
+Segunda sessão `scratch/proton-capture.HCCmGy` (humano = lado 1; cartas forçadas no topo do deck com
+`RE/scripts/native_force_cards.py`, ver [native-scenario-forcing](native-scenario-forcing-2026-12-09.md)).
+
+- Axe of Despair: `k=t dlg=101` (0x65 "Designate the monster that you wish to equip.", caller `00593B6E`), sem
+  `k=w` → janela de OK (`shots/equip-ok-0x65.png`). Depois do OK, a escolha é direto no campo, sem legenda
+  (`shots/equip-field-pick.png`).
+- Summoned Skull (1 tributo): `k=t dlg=1` (tabela `005EFA30`, caller `0059E7F3`) e `k=w type=1 arg=0` (caller
+  `0059E7FC`) → janela sim/não "Summoning this monster requires 1 Tribute. Do you wish to Summon?"
+  (`shots/tribute-yesno-0x01.png`); dlg 0x02 para 2 tributos. Com Sim, os tributos são escolhidos direto no
+  campo, sem legenda e sem dlg 0x03 (`shots/tribute-field-pick.png`).
+
 ## Pendente
 
-- Textos por carta de `00592BB0` (ID de carta → dlg) e de quais fluxos de tributo/equipamento saem 0x03–0x05/0x43
-  (o id é calculado; não aparece como constante).
+- Textos por carta de `00592BB0` (ID de carta → dlg); quando aparecem 0x03–0x05/0x43 (não vistos nos fluxos
+  normais de tributo e equipamento).
 - O botão direito na janela de OK (vtable `005DACF8`) não foi lido.
 - Na lista do original a miniatura mostra ATK/DEF embaixo e um ícone em cima; a nossa ainda não.

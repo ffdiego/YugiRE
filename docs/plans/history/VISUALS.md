@@ -1662,3 +1662,13 @@ Probe 94 (Single Duel sob Proton, Monster Reborn): todo texto de `005BF800` arma
 explícito abre a janela tipo 0 com OK; a lista de alvo vem depois, no modo 6 (`selectlist`). Portado
 (`ShowPromptDialog`, `NativeYesNoButton.Ok`, `SelectionListMode`). Validação: 51483 checks C#, 303 testes RE
 (8 pulados), Xvfb no sandbox (`activate hand 0` com Monster Reborn): OK, lista de tijolos, janela de posição.
+
+### 09/12/2026 — V48 tributo e equipamento
+
+Segunda captura 94 sob Proton, com Axe of Despair e Summoned Skull gravados no topo do deck do humano
+(`RE/scripts/native_force_cards.py`, documentado em `RE/docs/research/native-scenario-forcing-2026-12-09.md`).
+Equipamento: dlg 0x65 numa janela de OK, depois a escolha no campo. Tributo: dlg 0x01/0x02 e `005BF9A0(1, 0)`, que dá
+sim/não, depois a escolha no campo; nenhum dos dois tem legenda nem dlg 0x03/0x43. Portado em `DuelScreen`
+(`ShowYesNoDialog` / `ShowPromptDialog`, legendas do rodapé removidas). Validação: 51483 checks C#, 303 testes RE
+(8 pulados). Xvfb em `--duel` com o console ao vivo (`spawn 50 0 monster 2`, `spawn 21 0 hand`): sim/não igual à
+captura, Sim → escolha no campo. O OK do equipamento não foi conferido na tela.
