@@ -1,0 +1,104 @@
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+TRANSIENT FUNCTION 00441780
+FUNCTION FUN_00441780 @00441780
+ CALLER 005bfc20 FUN_005bf9c0
+
+undefined4 * __thiscall FUN_00441780(undefined4 *param_1,undefined4 *param_2,undefined4 param_3)
+
+{
+  undefined4 *puVar1;
+  char cVar2;
+  undefined4 uVar3;
+  undefined4 uVar4;
+  undefined1 auStack_54 [4];
+  undefined4 uStack_50;
+  char *pcStack_4c;
+  undefined4 *puStack_48;
+  int iStack_28;
+  void *local_1c;
+  void *local_c;
+  undefined1 *puStack_8;
+  undefined4 local_4;
+  
+  local_4 = 0xffffffff;
+  puStack_8 = &LAB_005d223c;
+  local_c = ExceptionList;
+  puStack_48 = (undefined4 *)0x1;
+  pcStack_4c = (char *)0x4417a9;
+  ExceptionList = &local_c;
+  FUN_0045cf80();
+  *param_1 = &PTR_FUN_005dac44;
+  param_1[4] = 0;
+  *(undefined1 *)(param_1 + 6) = 0;
+  *(undefined1 *)((int)param_1 + 0x19) = 0;
+  param_1[3] = 0x700;
+  param_1[5] = 0x100;
+  puStack_48 = (undefined4 *)0x0;
+  local_4 = 0;
+  *(undefined1 *)(param_1 + 0xd) = param_2._0_1_;
+  pcStack_4c = (char *)0x4417db;
+  FUN_00402850();
+  local_4._0_1_ = 1;
+  puStack_48 = (undefined4 *)0x4417e8;
+  FUN_0043f880();
+  local_4 = CONCAT31(local_4._1_3_,2);
+  puStack_48 = (undefined4 *)0x4417f5;
+  FUN_0041ae80();
+  puStack_48 = (undefined4 *)0x0;
+  pcStack_4c = (char *)param_2;
+  local_4 = 3;
+  *param_1 = &PTR_FUN_005dad30;
+  uStack_50 = 0x441810;
+  FUN_00487e70();
+  puVar1 = param_1 + 0x3a;
+  local_4 = 4;
+  puStack_48 = (undefined4 *)0x441829;
+  param_2 = puVar1;
+  FUN_00549520();
+  *puVar1 = &PTR_FUN_005da504;
+  local_4._0_1_ = 5;
+  puStack_48 = (undefined4 *)0x44183c;
+  FUN_0044c710();
+  *puVar1 = &PTR_FUN_005da4b0;
+  *(undefined1 *)(param_1 + 0x55) = 0;
+  param_1[0x58] = 0;
+  param_1[0x57] = 0;
+  param_1[0x56] = 0;
+  puStack_48 = (undefined4 *)0x0;
+  local_4._0_1_ = 6;
+  *(undefined1 *)(param_1 + 0x59) = param_2._0_1_;
+  pcStack_4c = (char *)0x441862;
+  FUN_00402850();
+  *puVar1 = &PTR_FUN_005da45c;
+  puStack_48 = &param_2;
+  pcStack_4c = s_duel_dialog_ritualdlg_txt_005eba84;
+  local_4._0_1_ = 7;
+  *param_1 = &PTR_FUN_005dae88;
+  param_1[0x5d] = param_3;
+  uStack_50 = 0x441890;
+  uVar3 = FUN_0040e960();
+  puStack_48 = &param_3;
+  pcStack_4c = s_data_J__005eb5e0;
+  local_4._0_1_ = 8;
+  uStack_50 = 0x4418aa;
+  uVar4 = FUN_0040e960();
+  local_4 = CONCAT31(local_4._1_3_,9);
+  FUN_0040eed0(auStack_54,uVar4,uVar3);
+  (**(code **)*puVar1)();
+  FUN_00402850(1);
+  if (iStack_28 != 0) {
+    cVar2 = *(char *)(iStack_28 + -1);
+    if ((cVar2 == '\0') || (cVar2 == -1)) {
+      FUN_0054a2d0((char *)(iStack_28 + -1));
+    }
+    else {
+      *(char *)(iStack_28 + -1) = cVar2 + -1;
+    }
+  }
+  FUN_00488140(param_1[0xb],param_1[0xc] + 0x28);
+  param_1[8] = param_1[8] - (int)param_1[0xc] / 2;
+  ExceptionList = local_1c;
+  return param_1;
+}
+
+

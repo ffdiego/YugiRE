@@ -73,6 +73,18 @@ Segunda sessão `scratch/proton-capture.HCCmGy` (humano = lado 1; cartas forçad
   [v48-tribute-mark.txt](../evidence/v48-tribute-mark.txt), [object](../evidence/v48-tribute-mark-object.txt) e
   [release](../evidence/v48-tribute-release.txt).
 
+## Ritual (estático, 10/12/2026)
+
+- `005999D0` estado 0x80: `00599850`/`00598ED0`/`00598F30` validam; m = 0xFF, devidas = nível do monstro; humano: dlg
+  0xCF e `005BF9A0(9, nível)` (estado 100); CPU: estado 0x78 (escolhe sozinho pelo mesmo `00599140`).
+- Janela tipo 9: construtor `00441780` (vtable `005DAE88`, `ritualdlg.txt`, +0x174 = nível), Update `00441AD0`
+  (`005995E0`; fecha com `0043E0A0` quando `00599840` = 0), Draw `00441B10` (estrelas; sprite 1 se i ≥ nível −
+  devidas). Evidência: [v48-ritual-window.txt](../evidence/v48-ritual-window.txt),
+  [draw](../evidence/v48-ritual-window-draw.txt), [ins](../evidence/v48-ritual-window-ins.txt).
+- `00599140`: legal se L ≥ R e L < m + R, senão `00599570(outros, n−1, R−L, min(m, L))`; da mão só com zona livre;
+  a cópia do monstro de Ritual fica de fora. Pagamento: campo `00577B30`, mão `00575AF0` (não é o comando 0x68).
+- Estados 100/99: acha o monstro na mão e abre a posição (`005ADB10`).
+
 ## Pendente
 
 - Quando aparecem 0x03–0x05/0x43 (não vistos nos fluxos normais de tributo e equipamento).

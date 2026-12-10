@@ -1738,3 +1738,10 @@ girando; o crescimento da aura solta é até 2× (não 3×).
 
 A legenda do rodapé deu lugar ao cursor Activate sobre a zona de campo, como a opção 8 de `005A08F0` no original.
 Validação: checks C#, testes RE e Xvfb (cursor e janela 0x5B ao clicar).
+
+### 10/12/2026 — V48 Ritual pela janela nativa tipo 9
+
+O Ritual do humano segue `005999D0`: a magia vai ao Cemitério, a janela tipo 9 (dlg 0xCF, estrelas do `ritualdlg.txt`)
+fica aberta enquanto cada clique legal no campo ou na mão paga na hora, e só então vem a janela de posição. Core:
+`BeginRitualSummonIntent` com decisões `RitualTribute` e `SummonPosition`; App: `NativeRitualDialog` e `RitualDialogScreen`.
+Validação: checks C# (51515), testes RE (303), smoke 20/20 e Xvfb (Dark Magic Ritual com escolha da mão e do campo).

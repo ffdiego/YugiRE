@@ -196,6 +196,7 @@ internal sealed record FinishFusionSummonCommand(int Side) : DuelCommand(Side);
 internal sealed record PrepareRitualSummonCommand(int Side, CardTarget Spell, CardTarget Monster,
     int Slot, bool Defense, IReadOnlyList<CardTarget> Materials) : DuelCommand(Side);
 internal sealed record FinishRitualSummonCommand(int Side) : DuelCommand(Side);
+internal sealed record BeginRitualSummonCommand(int Side, CardTarget Spell, CardTarget Monster) : DuelCommand(Side);
 internal sealed record PrepareGraveyardBanishSummonCommand(int Side, CardTarget Source, int Slot, bool Defense, CardTarget First, CardTarget? Second, CardTarget? Third) : DuelCommand(Side);
 internal sealed record FinishGraveyardBanishSummonCommand(int Side) : DuelCommand(Side);
 internal sealed record ResolveDeckSearchCommand(int Side, PendingCardSelection Request, CardTarget? Target) : DuelCommand(Side);
@@ -413,6 +414,10 @@ internal static class DuelCommandValidation
                     fusion.Request.FieldOwner is null ? (fusion.Request.FromSet ? DuelZone.SpellTrap : DuelZone.Hand) : DuelZone.FieldSpell);
                 Target(fusion.Result, fusion.Side, DuelZone.FusionDeck);
                 foreach (var payment in fusion.Payments) Target(payment, fusion.Side, DuelZone.Hand, DuelZone.Monster);
+                break;
+            case BeginRitualSummonCommand beginRitual:
+                Target(beginRitual.Spell, beginRitual.Side, DuelZone.Hand, DuelZone.SpellTrap);
+                Target(beginRitual.Monster, beginRitual.Side, DuelZone.Hand);
                 break;
             case PrepareRitualSummonCommand ritual when ritual.Slot is >= 0 and < 5:
                 Target(ritual.Spell, ritual.Side, DuelZone.Hand, DuelZone.SpellTrap);

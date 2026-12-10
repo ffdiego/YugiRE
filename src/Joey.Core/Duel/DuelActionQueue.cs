@@ -614,6 +614,8 @@ public sealed partial class Duel
                     return ActivateMonsterWipe(activate.Source, followups, requireRaigeki: true);
                 case PrepareRitualSummonCommand prepareRitual:
                     return PrepareRitualSummon(prepareRitual, followups);
+                case BeginRitualSummonCommand beginRitual:
+                    return BeginRitualSummon(beginRitual, followups);
                 case PrepareNormalPlacementCommand prepare:
                     return PreparePlacement(prepare, followups);
                 case TributeCommand tribute:

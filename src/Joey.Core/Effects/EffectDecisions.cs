@@ -6,7 +6,7 @@ namespace Joey.Core;
 /// </summary>
 /// <summary><see cref="SummonPosition"/>: Accept = Attack, Decline = Defense (native window 0xF7, index 0/1).</summary>
 /// <summary><see cref="CoinCall"/>: Accept calls Heads, Decline calls Tails.</summary>
-public enum EffectDecisionKind { PayLifePointsForRevival, ActivateCard, OptionalEffect, SummonPosition, CoinCall }
+public enum EffectDecisionKind { PayLifePointsForRevival, ActivateCard, OptionalEffect, SummonPosition, CoinCall, RitualTribute }
 public enum EffectDecisionAnswer { Accept, Decline }
 public enum EffectPromptMode { Ask, Automatic, Off }
 
@@ -19,6 +19,12 @@ public sealed record PendingEffectDecision(
     long Id, int Owner, Card Source, EffectDecisionKind Kind, int LifePointCost, int CreatedTurn,
     IReadOnlyList<CardTarget>? Choices = null, ActivationPrompt? Prompt = null)
 {
+    /// <summary>RitualTribute only: the stars the Ritual asks for (window type 9, 00441780).</summary>
+    public int RitualRequiredLevel { get; init; }
+
+    /// <summary>RitualTribute only: the stars still to match (00599840).</summary>
+    public int RitualRemainingLevel { get; init; }
+
     /// <summary>SummonPosition only: the Defense option is face-down.</summary>
     public bool DefenseFaceDown { get; init; }
 

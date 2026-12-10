@@ -23,6 +23,7 @@ namespace Joey.Core;
 [JsonDerivedType(typeof(CancelFusionIntent), "cancelFusion")]
 [JsonDerivedType(typeof(FusionSummonIntent), "fusionSummon")]
 [JsonDerivedType(typeof(RitualSummonIntent), "ritualSummon")]
+[JsonDerivedType(typeof(BeginRitualSummonIntent), "beginRitualSummon")]
 [JsonDerivedType(typeof(ActivationIntent), "activation")]
 [JsonDerivedType(typeof(FieldSpellActivationIntent), "fieldSpellActivation")]
 [JsonDerivedType(typeof(MonsterEffectIntent), "monsterEffect")]
@@ -69,6 +70,12 @@ public sealed record FusionMaterialRef(FusionMaterialZone Zone, int Index);
 /// original's selector 005921C0 does (state 100, then 005ADB10's window 0xF7).</param>
 public sealed record FusionSummonIntent(int DeckIndex, IReadOnlyList<FusionMaterialRef> Materials, bool? Defense) : DuelIntent;
 public sealed record RitualSummonIntent(CardTarget Spell, CardTarget Monster, int Slot, IReadOnlyList<CardTarget> Materials, bool Defense) : DuelIntent;
+/// <summary>
+/// The original's order (Ritual spell primary callback 005999D0): the spell is spent, then each tribute is one
+/// <see cref="EffectDecisionKind.RitualTribute"/> answer, paid at once, until the stars are matched; then
+/// <see cref="EffectDecisionKind.SummonPosition"/>. The Ritual monster is the first matching card in the hand.
+/// </summary>
+public sealed record BeginRitualSummonIntent(CardTarget Spell) : DuelIntent;
 
 // Activations.
 public sealed record ActivationIntent(int Index, bool FromSet) : DuelIntent;

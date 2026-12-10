@@ -68,6 +68,7 @@ public sealed partial class Duel
                 return TryQueueFusionSummon(request, i.DeckIndex, materials, out message, i.Defense, origin);
             }
             case RitualSummonIntent i: return TryQueueRitualSummon(i.Spell, i.Monster, i.Slot, i.Materials, i.Defense, out message, origin);
+            case BeginRitualSummonIntent i: return TryQueueBeginRitualSummon(i.Spell, out message, origin);
             case ActivationIntent i: return TryQueueActivation(i.Index, i.FromSet, out message, origin);
             case FieldSpellActivationIntent i: return TryQueueFieldSpellActivation(i.Zone, i.Index, out message, origin);
             case MonsterEffectIntent i: return TryQueueMonsterEffect(i.Slot, out message, origin);

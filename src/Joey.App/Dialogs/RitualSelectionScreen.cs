@@ -33,8 +33,16 @@ static partial class Game
 
     static bool TryStartRitualBoardChoice(DuelZone zone, int index)
     {
-        if (!TryCaptureRitualSpell(zone, index, out var spell) ||
-            duel.GetRitualSelection(spell, null, []) is not { } selection) return false;
+        if (!TryCaptureRitualSpell(zone, index, out var spell)) return false;
+        // Faithful mode: the Core spends the spell and asks each pick (RitualTribute) under the native type-9
+        // window (RitualDialogScreen), then the position, as 005999D0 does.
+        if (NativeRitualWindowAvailable())
+        {
+            if (!duel.CanStartRitualSelection(spell)) return false;
+            ClearDuelSelection();
+            return duel.Submit(new BeginRitualSummonIntent(spell), out message);
+        }
+        if (duel.GetRitualSelection(spell, null, []) is not { } selection) return false;
         ClearDuelSelection();
         ritualBoardChoice = new(spell, duel.Turn, selection);
         return true;

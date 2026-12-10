@@ -23,6 +23,56 @@ public sealed partial class Duel
         return true;
     }
 
+    /// <summary>Admits the native Ritual order: tributes are picked one at a time after the spell is spent.</summary>
+    private bool TryQueueBeginRitualSummon(CardTarget spell, out string message, ActionOrigin origin = ActionOrigin.Player)
+    {
+        message = "Choose a Ritual spell whose monster and tributes are available.";
+        if (primitiveActionQueue is not { IsBusy: false } queue || ActionsBlocked ||
+            !CanStartRitualSelection(spell) || !TryReadRitualSelectionSource(spell, null, out _, out var monster))
+            return false;
+        queue.Enqueue(new BeginRitualSummonCommand(spell.Side, spell, monster), origin);
+        message = "Ritual Summon admitted.";
+        return true;
+    }
+
+    /// <summary>
+    /// 005995E0 → 00599140: the cards the player may offer now. A card is legal when it matches the stars left
+    /// without a superfluous monster (level ≥ left and level &lt; smallest offered + left), or when the stars left
+    /// after it can still be matched by the other cards (00599570). Without a free Monster Zone the hand is refused
+    /// until a field monster frees one. The Ritual monster itself is never offered.
+    /// </summary>
+    internal IReadOnlyList<QueuedRitualMaterial> RitualPickChoices(CardTarget monster, int remaining, int smallest)
+    {
+        var materials = GetRitualMaterials().Where(item => item.Target != monster).ToArray();
+        bool freeZone = FirstFreeMonsterZone() >= 0;
+        return materials.Where(item => (freeZone || item.Target.Zone == DuelZone.Monster) &&
+                RitualPickLegal(item.Level, remaining, smallest,
+                    materials.Where(other => other != item).Select(other => other.Level).ToArray()))
+            .ToArray();
+    }
+
+    /// <summary>The "smallest level offered" before any offer (00599850 and 005999D0 store 0xFF).</summary>
+    internal const int RitualNoOffer = 0xFF;
+
+    internal static bool RitualPickLegal(int level, int remaining, int smallest, int[] others) =>
+        level >= remaining ? level < smallest + remaining
+            : RitualCanComplete(others, others.Length - 1, remaining - level, Math.Min(smallest, level));
+
+    /// <summary>00599570: some of levels[0..index] reach target without a superfluous card.</summary>
+    internal static bool RitualCanComplete(int[] levels, int index, int target, int smallest)
+    {
+        for (int i = index; i >= 0; i--)
+        {
+            int level = levels[i];
+            if (level < target)
+            {
+                if (i != 0 && RitualCanComplete(levels, i - 1, target - level, Math.Min(smallest, level))) return true;
+            }
+            else if (level < target + smallest) return true;
+        }
+        return false;
+    }
+
     private bool CanPrepareRitualSummon(PrepareRitualSummonCommand prepare)
     {
         var (side, spell, monster, slot, _, materials) = prepare;
@@ -257,6 +307,82 @@ public sealed partial class Duel
             paidTributes.Clear();
             queue.ScheduleContinuation(_ => new([new FinishRitualSummonCommand(prepare.Side)]));
             return new(CommandOutcome.Applied);
+        }
+
+        private CommandResult BeginRitualSummon(BeginRitualSummonCommand begin, IActionCommandSink followups)
+        {
+            if (ritualSummon is not null || placement is not null || finishScheduled ||
+                followups is not IActionBatchSink { PendingCount: 0 } queue ||
+                !duel.TryGetQueuedRitualBinding(begin.Spell, out var binding) ||
+                !duel.TryResolveCardTarget(begin.Monster, out _, out var monsterCard) ||
+                !monsterCard.IsMonster || monsterCard.Id != binding.MonsterId)
+                return new(CommandOutcome.Rejected, "Ritual source or monster changed.");
+
+            ritualSummon = new PrepareRitualSummonCommand(begin.Side, begin.Spell, begin.Monster, -1, false, []);
+            ritualSpellSpent = false;
+            paidTributes.Clear();
+            queue.EnqueueBatch([new SendToGraveyardCommand(begin.Side, begin.Spell)]);
+            queue.ScheduleContinuation(_ => NextRitualPick(binding.RequiredLevel, binding.RequiredLevel,
+                RitualNoOffer));
+            return new(CommandOutcome.Applied);
+        }
+
+        // 005999D0 state 0x80 → window type 9 (005995E0 pays each pick at once); state 100/99 → 005ADB10.
+        private ActionContinuationStep NextRitualPick(int required, int remaining, int smallest)
+        {
+            var ritual = ritualSummon!;
+            if (!ritualSpellSpent || !duel.TryResolveCardTarget(ritual.Monster, out _, out var monsterCard))
+                return new([new FinishRitualSummonCommand(ritual.Side)]);
+            if (remaining <= 0) return AskRitualPosition(monsterCard);
+            var choices = duel.RitualPickChoices(ritual.Monster, remaining, smallest);
+            // A cost that can no longer be completed (the board changed in between) ends without a summon.
+            if (choices.Count == 0) return new([new FinishRitualSummonCommand(ritual.Side)]);
+            var ask = new PendingEffectDecision(++duel.nextEffectDecisionId, ritual.Side, monsterCard,
+                EffectDecisionKind.RitualTribute, 0, duel.Turn,
+                Array.AsReadOnly(choices.Select(item => item.Target).ToArray()))
+            {
+                RitualRequiredLevel = required,
+                RitualRemainingLevel = remaining
+            };
+            return new([], answer =>
+            {
+                // No cancel in the original (005995E0 reads no right click): any answer pays a choice.
+                var chosen = duel.Actions.DecisionChoice ?? ask.Choices![0];
+                var material = choices.First(item => item.Target == chosen);
+                duel.effectDecisionHistory.Add(new(ask.Id, ritual.Side, ask.Kind, EffectDecisionAnswer.Accept,
+                    duel.Turn, duel.Life[ritual.Side], duel.Life[ritual.Side]));
+                var commands = new List<DuelCommand>
+                    { new TributeCommand(ritual.Side, chosen) { Cause = RemovalCause.RitualMaterial } };
+                if (chosen.Zone == DuelZone.Monster)
+                {
+                    if (!duel.TryPlanRemovalLinks(ritual.Side, material.Index, out var links))
+                        return new([new FinishRitualSummonCommand(ritual.Side)]);
+                    plannedLinks[chosen] = links;
+                    commands.AddRange(links);
+                }
+                ritualSummon = ritualSummon! with { Materials = [.. ritualSummon.Materials, chosen] };
+                return new(commands, _ => NextRitualPick(required, remaining - material.Level,
+                    Math.Min(smallest, material.Level)));
+            }, ask);
+        }
+
+        private ActionContinuationStep AskRitualPosition(Card monsterCard)
+        {
+            var ritual = ritualSummon!;
+            var ask = new PendingEffectDecision(++duel.nextEffectDecisionId, ritual.Side, monsterCard,
+                EffectDecisionKind.SummonPosition, 0, duel.Turn);
+            return new([], answer =>
+            {
+                var chosen = answer ?? EffectDecisionAnswer.Accept;
+                duel.effectDecisionHistory.Add(new(ask.Id, ritual.Side, ask.Kind, chosen, duel.Turn,
+                    duel.Life[ritual.Side], duel.Life[ritual.Side]));
+                int slot = duel.FirstFreeMonsterZone();
+                if (slot < 0) return new([new FinishRitualSummonCommand(ritual.Side)]);
+                bool defense = chosen == EffectDecisionAnswer.Decline;
+                ritualSummon = ritualSummon! with { Slot = slot, Defense = defense };
+                return new([new SpecialSummonCommand(ritual.Side, ritual.Monster, slot, FaceUpDefense: defense)],
+                    _ => new([new FinishRitualSummonCommand(ritual.Side)]));
+            }, ask);
         }
 
         private bool IsPaidRitualSummon(SpecialSummonCommand summon) =>
