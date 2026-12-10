@@ -60,8 +60,9 @@ public sealed class Fissure : SpellCard
             yield return ctx.Destroy(weakest[0]);
             yield break;
         }
+        // 005883C0: on a tie the human sees dlg 0x62 and clicks one of the tied monsters.
         var pick = ctx.ChooseMonster(monster => monster.Side == ctx.Opponent && !monster.FaceDown && monster.Attack == lowest,
-            monster => 1);
+            monster => 1) with { Prompt = "Designate the opponent's monster card that you wish to destroy." };
         yield return pick;
         if (pick.Chosen is { } chosen) yield return ctx.Destroy(chosen);
     }

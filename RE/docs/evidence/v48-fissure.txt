@@ -1,0 +1,104 @@
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+TRANSIENT FUNCTION 005883c0
+TRANSIENT FUNCTION 0057b180
+FUNCTION FUN_005883c0 @005883c0
+
+uint FUN_005883c0(undefined2 *param_1)
+
+{
+  undefined4 uVar1;
+  short sVar2;
+  undefined4 in_EAX;
+  int iVar3;
+  undefined2 extraout_var;
+  undefined2 uVar5;
+  uint uVar4;
+  undefined2 extraout_var_00;
+  undefined2 extraout_var_01;
+  int iVar6;
+  int iVar7;
+  int iStack_8;
+  int iStack_4;
+  
+  iVar7 = -1;
+  uVar4 = CONCAT31((int3)((uint)in_EAX >> 8),*(byte *)(param_1 + 2));
+  iVar6 = 0;
+  iStack_4 = -1;
+  iStack_8 = 0;
+  if ((*(byte *)(param_1 + 2) & 4) == 0) {
+    do {
+      iVar3 = FUN_0059dc50(param_1,1 - (*(byte *)(param_1 + 1) & 1),iVar6);
+      if (iVar3 != 0) {
+        iVar3 = FUN_0056f690(1 - (*(byte *)(param_1 + 1) & 1),iVar6);
+        if (iVar3 == iVar7) {
+          iStack_8 = iStack_8 + 1;
+        }
+        else {
+          sVar2 = FUN_004022e0(CONCAT22(extraout_var_00,*param_1));
+          if (sVar2 == 0x2ad) {
+            if ((iVar7 < 0) || (iVar7 < iVar3)) goto LAB_00588454;
+          }
+          else if ((sVar2 == 0x3e9) && ((iVar7 < 0 || (iVar3 < iVar7)))) {
+LAB_00588454:
+            iStack_8 = 1;
+            iVar7 = iVar3;
+            iStack_4 = iVar6;
+          }
+        }
+      }
+      iVar6 = iVar6 + 1;
+    } while (iVar6 < 5);
+    uVar4 = 0;
+    if (iStack_8 != 0) {
+      if (1 < iStack_8) {
+        if (DAT_00a55c88._2_1_ == '\x7f') {
+          FUN_005929d0();
+          iVar6 = FUN_005aa440(0xe00000);
+          uVar1 = DAT_00a55044;
+          if (iVar6 == 0) {
+LAB_0058857b:
+            return ((DAT_00a54e54 & 0x102) != 0) + 0x7f;
+          }
+          iStack_4 = DAT_00a5504c + DAT_00a55048;
+          iVar6 = FUN_0059dc50(param_1,DAT_00a55044,iStack_4);
+          if (((iVar6 == 0) || (iVar6 = FUN_0056f690(uVar1,iStack_4), iVar6 != iVar7)) ||
+             (iVar7 = FUN_005aa480(), iVar7 == 0)) goto LAB_0058857b;
+          uVar5 = (undefined2)((uint)iVar7 >> 0x10);
+          FUN_005b9170(CONCAT22(uVar5,param_1[1] << 0xf) | 8,
+                       CONCAT22(extraout_var_01,(undefined2)DAT_00a55044),
+                       (DAT_00a5504c & 0xff) << 8 | CONCAT22(uVar5,(ushort)(byte)DAT_00a55048),0);
+        }
+        else if ((DAT_00a55c88._2_1_ == -0x80) &&
+                (((DAT_00a54e5c >> 1 & 3) >> (*(byte *)(param_1 + 1) & 1) & 1) == 0)) {
+          FUN_005bf800(0x62);
+          return CONCAT22(extraout_var,0x7f);
+        }
+      }
+      uVar4 = FUN_00577880(param_1,1 - (*(byte *)(param_1 + 1) & 1),iStack_4);
+    }
+  }
+  return uVar4 & 0xffff0000;
+}
+
+
+FUNCTION FUN_0057b180 @0057b180
+
+byte FUN_0057b180(int param_1,uint param_2)
+
+{
+  uint uVar1;
+  
+  uVar1 = param_2 >> 8 & 0xff;
+  if (4 < uVar1) {
+    return 0;
+  }
+  if ((*(byte *)(param_1 + 2) & 1) == (param_2 & 0xff)) {
+    return 0;
+  }
+  if (((&DAT_00a55d74)[(param_2 & 1) * 0x351 + uVar1 * 0x24] & 0xfff) == 0) {
+    return 0;
+  }
+  return (byte)(&DAT_00a55d7a)[uVar1 * 0x90 + (param_2 & 1) * 0xd44] >> 1 & 1;
+}
+
+

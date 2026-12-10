@@ -1805,3 +1805,9 @@ Gilfer. Validação: 51515 checks C#, 303 testes RE (8 pulados), smoke 20/20, Xv
 
 Textos nativos 0x71/0xA1 (com 2) antes das duas escolhas de magia/armadilha; Aqua Spirit e Garuda com o sim/não 0xFA
 antes do alvo, sem o botão Done. Validação: 51515 checks C#, 303 testes RE (8 pulados), smoke 20/20, Xvfb (Tornado Bird).
+
+### 10/12/2026 — V48 Fissure em empate
+
+`005883C0`: com empate de ATK o humano vê OK dlg 0x62 e clica; portado como `Prompt`. Skull Lair e Kunai with Chain
+divergem do original em regra (ordem da escolha, resposta a ataque) e ficam registrados. Validação: 51515 checks C#,
+303 testes RE, smoke 20/20, Xvfb.
