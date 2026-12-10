@@ -300,6 +300,9 @@ public sealed record ReviveAtNextStandby(int Side) : EffectStep
 }
 
 /// <summary>Ask <paramref name="Side"/> "Activate the effect of [card]?" (pauses); see <see cref="Accepted"/>.</summary>
+/// <summary>Show <see cref="Side"/> a card's native text with OK (005BF800 without a window type), then go on.</summary>
+public sealed record Announce(int Side, string Text) : EffectStep;
+
 public sealed record Confirm(int Side) : EffectStep
 {
     public bool Accepted { get; internal set; }

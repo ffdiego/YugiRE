@@ -539,6 +539,10 @@ public sealed partial class Duel
                             answer ?? EffectDecisionAnswer.Decline, Turn, Life[confirm.Side], Life[confirm.Side]));
                         return RunSteps(source, steps, after);
                     }, question));
+                case Announce announce:
+                    var notice = new PendingEffectDecision(++nextEffectDecisionId, announce.Side, source,
+                        EffectDecisionKind.Notice, 0, Turn) { Text = announce.Text };
+                    return new(commands, flushed => new([], _ => RunSteps(source, steps, after), notice));
                 case ReviveAtNextStandby revive:
                     // Declared now; the payment and the schedule happen when the declaration resolves, after the response window
                     // (a Time Machine that returns the monster first makes it fizzle: chainlink 377-393 vs 414-416).

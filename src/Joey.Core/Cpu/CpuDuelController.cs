@@ -75,7 +75,8 @@ public sealed class CpuDuelController
         request.Prompt is { Event: ActivationPromptEvent.ChainLink, Actor: var linked } && linked == request.Owner
             ? EffectDecisionAnswer.Decline :
         request.Kind is EffectDecisionKind.ActivateCard or EffectDecisionKind.PayLifePointsForRevival or
-            EffectDecisionKind.OptionalEffect or EffectDecisionKind.CoinCall or EffectDecisionKind.RitualTribute
+            EffectDecisionKind.OptionalEffect or EffectDecisionKind.CoinCall or EffectDecisionKind.RitualTribute or
+            EffectDecisionKind.Notice
             ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline;
 
     /// <summary>

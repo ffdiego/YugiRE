@@ -6,7 +6,8 @@ namespace Joey.Core;
 /// </summary>
 /// <summary><see cref="SummonPosition"/>: Accept = Attack, Decline = Defense (native window 0xF7, index 0/1).</summary>
 /// <summary><see cref="CoinCall"/>: Accept calls Heads, Decline calls Tails.</summary>
-public enum EffectDecisionKind { PayLifePointsForRevival, ActivateCard, OptionalEffect, SummonPosition, CoinCall, RitualTribute }
+/// <summary><see cref="Notice"/>: a card's native text with OK only; any answer goes on.</summary>
+public enum EffectDecisionKind { PayLifePointsForRevival, ActivateCard, OptionalEffect, SummonPosition, CoinCall, RitualTribute, Notice }
 public enum EffectDecisionAnswer { Accept, Decline }
 public enum EffectPromptMode { Ask, Automatic, Off }
 

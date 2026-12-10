@@ -57,6 +57,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
 
     /// <summary>Ask this card's owner whether to apply an optional ("you can") effect.</summary>
     public Confirm Confirm() => new(Owner);
+    public Announce Announce(string text) => new(Owner, text);
     public EffectStep SetFromHand(ZoneCard card) => new SetFromHand(card);
     public ReturnToHand ReturnToHand(FieldMonster monster) => new(monster);
     public ChooseSpellTrap ChooseSpellTrap(Func<FieldSpellTrap, bool> filter, Func<FieldSpellTrap, int> cpuPrefers) =>

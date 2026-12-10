@@ -1767,3 +1767,8 @@ Escolhas de contagem fixa vão direto ao clique na mão. Validação: checks C#,
 
 `005846B0` mostra OK 0x19 e uma lista modo 6 com os candidatos da mão e do deck (`00599E30` caso 0x13D). Cards:
 `ChooseFromZone.AlsoFromDeck`; Core: candidatos com zona própria. Validação: checks C#, testes RE, smoke e Xvfb.
+
+### 10/12/2026 — V48 anúncio do sorteio do Chosen One
+
+Novo passo `Announce` (decisão `Notice`: texto nativo com OK; o CPU segue direto). Chosen One mostra ao dono
+"Your opponent selected …" (dlg 0x108) como o estado 0x78 de `0058FA90`. Validação: checks C#, testes RE, smoke e Xvfb.

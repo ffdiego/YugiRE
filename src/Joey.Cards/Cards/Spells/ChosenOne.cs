@@ -23,6 +23,9 @@ public sealed class ChosenOne : SpellCard
         if (monster.Chosen.Count != 1 || others.Chosen.Count != 2) yield break;
         var pick = ctx.PickAtRandom(3);
         yield return pick;
+        // 0058FA90 state 0x78: the owner is told which card the opponent took (dlg 0x108), with OK.
+        var taken = pick.Index == 0 ? monster.Chosen[0] : others.Chosen[pick.Index - 1];
+        yield return ctx.Announce($"Your opponent selected \"@2{taken.Card.Name}@0\".");
         bool summoned = pick.Index == 0 && ctx.FreeMonsterZones > 0 && ctx.CanSpecialSummon && monster.Chosen[0].Card.CanBeSpecialSummoned;
         if (summoned) yield return ctx.SpecialSummonAskingPosition(monster.Chosen[0]);
         else yield return ctx.Discard(monster.Chosen[0]);

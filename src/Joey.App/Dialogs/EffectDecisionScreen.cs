@@ -156,6 +156,12 @@ static partial class Game
                 () => queuedDuel?.PendingDecision?.Id == id);
             return;
         }
+        if (request.Kind == EffectDecisionKind.Notice)
+        {
+            ShowPromptDialog(id, request.Text ?? "", () => queuedDuel?.PendingDecision?.Id == id,
+                () => ResolvePresentedDecision(id, EffectDecisionAnswer.Accept));
+            return;
+        }
         if (request.Kind == EffectDecisionKind.CoinCall)
         {
             ShowCoinCallDialog(id);
