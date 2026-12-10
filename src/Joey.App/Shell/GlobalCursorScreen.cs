@@ -72,6 +72,11 @@ static partial class Game
                         duel.DefensePosition[ViewPlayer, zone], choosingTarget);
                 return NativeDuelCursor.CursorSprite(action, pressed);
             }
+
+            // 005A0150 region 10 → 005A08F0: an own face-up spell whose effect can start (00568030, 0057E490)
+            // offers option 8, the Activate cursor. Only Fusion Gate has such a field effect in the App.
+            if (Hit(FieldZoneBounds(ViewPlayer)) && duel.CanUseFusionGate(ViewPlayer))
+                return NativeDuelCursor.CursorSprite(NativeCursorAction.Activate, pressed);
         }
 
         return NativeDuelCursor.CursorSprite(null, pressed);

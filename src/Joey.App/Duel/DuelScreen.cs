@@ -577,7 +577,7 @@ static partial class Game
                 else if (!blockInput && fissureSelection is null && queuedSpellTrapSelection is null &&
                     queuedEquipChoice is null && Hit(fieldRect) && duel.CanUseFusionGate(player))
                 {
-                    Label("Click Fusion Gate to Fusion Summon", 10, 587, 11, Gold);
+                    // The original offers this through the Activate cursor (GlobalCursorScreen), with no caption.
                     if (PointerPressed(MouseButton.Left) && duel.Submit(new FusionGateIntent(player), out message))
                         ClearDuelSelection();
                 }

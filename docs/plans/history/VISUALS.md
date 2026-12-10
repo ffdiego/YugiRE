@@ -1733,3 +1733,8 @@ Xvfb (Dark Magician com dois tributos). Pendente: comparação sob Proton.
 Complemento (10/12/2026): o comando de tributo 0x68 (`004074F0`) libera a marca e espera o efeito acabar antes de tirar
 a carta do campo, um tributo por vez. O App passou a desenhar a carta sob o efeito inteiro e a manter a marca que espera
 girando; o crescimento da aura solta é até 2× (não 3×).
+
+### 10/12/2026 — V48 Fusion Gate pelo cursor Activate
+
+A legenda do rodapé deu lugar ao cursor Activate sobre a zona de campo, como a opção 8 de `005A08F0` no original.
+Validação: checks C#, testes RE e Xvfb (cursor e janela 0x5B ao clicar).
