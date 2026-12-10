@@ -157,7 +157,7 @@ public sealed class CpuDuelController
             var picks = zoneSelection.EligibleCards
                 .OrderByDescending(option => zoneSelection.CpuPreference?.Invoke(option.Card) ?? 0)
                 .ThenBy(option => option.SourceIndex)
-                .Take(zoneSelection.MaxSelections).Select(option => option.SourceIndex).ToArray();
+                .Take(zoneSelection.CpuSelections ?? zoneSelection.MaxSelections).Select(option => option.SourceIndex).ToArray();
             bool setDefense = zoneSelection.MaySelectFaceDownDefense && picks.Length == 1 &&
                 zoneSelection.EligibleCards.First(option => option.SourceIndex == picks[0]).Card is { } pickCard &&
                 pickCard.Defense > pickCard.Attack;

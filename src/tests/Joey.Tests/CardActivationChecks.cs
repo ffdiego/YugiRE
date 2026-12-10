@@ -168,11 +168,19 @@ internal static class CardActivationChecks
             for (int tick = 0; tick < 400 && (lair.Actions.IsBusy || lair.PendingCardChoice is not null ||
                      lair.PendingCardSelection is not null); tick++)
             {
-                if (lair.PendingCardChoice is { } pick)
+                // Native order: "Use the effect now?" (from Set), the count from the Graveyard, then the target.
+                if (lair.Actions.PendingDecision is { } ask)
+                    lair.Actions.SubmitDecision(ask.Id, ask.Kind == EffectDecisionKind.ActivateCard
+                        ? EffectDecisionAnswer.Decline : EffectDecisionAnswer.Accept);
+                else if (lair.PendingCardChoice is { } pick)
                     lair.TrySubmitCardChoice(pick, pick.Options.First().Target, out _, ActionOrigin.Test);
                 else if (lair.PendingCardSelection is { } cost && lair.UsesZoneChoice(cost))
-                    lair.TrySubmitZoneChoice(cost, [.. cost.EligibleCards.Take(cost.MinSelections).Select(c => c.SourceIndex)],
+                {
+                    int count = Enumerable.Range(0, 5).Select(slot => lair.Monsters[1, slot]).OfType<Card>()
+                        .Select(monster => (int)monster.Level).First(level => level >= 1 && level <= cost.MaxSelections);
+                    lair.TrySubmitZoneChoice(cost, [.. cost.EligibleCards.Take(count).Select(c => c.SourceIndex)],
                         out _, ActionOrigin.Test);
+                }
                 lair.Actions.Tick();
             }
         }
@@ -503,18 +511,29 @@ internal static class CardActivationChecks
         check(soldier.PendingCardSelection is null && soldier.Hand.Count == 2 && soldier.Graveyard(0).Count == 4,
             "A10 zone choice: the effect resumes and moves the picks to hand");
 
+        // Native 0057CE80: "Use the effect now?", the count from the Graveyard (asked again while no face-up
+        // monster has that Level), the banishment, then the Level-matching target.
         var skull = Fixture(lair, Slots(Monster(41, 1800)));
         check(skull.TryQueueActivation(0, fromSet: true, out _, ActionOrigin.Test), "A10 zone choice: two-step effect activates");
+        for (int tick = 0; tick < 100 && skull.Actions.IsBusy && skull.Actions.PendingDecision is null; tick++) skull.Actions.Tick();
+        check(skull.Actions.PendingDecision is { Owner: 0 } use && skull.Actions.SubmitDecision(use.Id, EffectDecisionAnswer.Accept),
+            "A10 zone choice: flipped from Set, the owner is asked to use the effect now");
         Drain(skull.Actions);
-        check(skull.PendingCardChoice is { } target && skull.TrySubmitCardChoice(target, target.Options[0].Target, out _, ActionOrigin.Test),
-            "A10 zone choice: the monster is chosen first");
+        var wrong = skull.PendingCardSelection;
+        check(wrong is { MinSelections: 1, MaxSelections: 5, Prompt: not (null or "") } &&
+              skull.TrySubmitZoneChoice(wrong, wrong.EligibleCards.Take(3).Select(c => c.SourceIndex).ToArray(), out _, ActionOrigin.Test),
+            "A10 zone choice: any count of Graveyard cards may be picked");
         Drain(skull.Actions);
         var cost = skull.PendingCardSelection;
-        check(cost is { MinSelections: 4, MaxSelections: 4 } &&
+        check(cost is { Prompt: "" } && !ReferenceEquals(cost, wrong) && skull.Banished(0).Count == 0 &&
               skull.TrySubmitZoneChoice(cost, cost.EligibleCards.Take(4).Select(c => c.SourceIndex).ToArray(), out _, ActionOrigin.Test),
-            "A10 zone choice: exactly as many Graveyard cards as the Level are chosen");
+            "A10 zone choice: a count no face-up monster matches reopens the list without its text");
         Drain(skull.Actions);
-        check(skull.Monsters[1, 0] is null && skull.Banished(0).Count == 4 && skull.Graveyard(0).Count == 2,
+        check(skull.Banished(0).Count == 4 && skull.PendingCardChoice is { Prompt: not null } target &&
+              skull.TrySubmitCardChoice(target, target.Options[0].Target, out _, ActionOrigin.Test),
+            "A10 zone choice: the picks are banished, then the monster of that Level is designated");
+        Drain(skull.Actions);
+        check(skull.Monsters[1, 0] is null && skull.Graveyard(0).Count == 2,
             "A10 zone choice: chosen cards are banished, then the monster is destroyed");
     }
 
@@ -588,24 +607,25 @@ internal static class CardActivationChecks
 
     private static void CheckMainPhaseChoices(Action<bool, string> check)
     {
-        const ushort ceasefire = 1150, kunai = 650, effectMonster = 427, normalMonster = 1;
+        const ushort ceasefire = 1150, twoPronged = 1005, effectMonster = 427, normalMonster = 1;
         var cease = SetAndWait(ceasefire, Slots(), Slots(Monster(effectMonster), Monster(normalMonster)), out _);
         cease.MonsterFaceDown[1, 0] = cease.DefensePosition[1, 0] = true;
         Activate(cease, check, "reveal");
         check(!cease.MonsterFaceDown[1, 0] && cease.DefensePosition[1, 0] && cease.Life[1] == 8000 - 500,
             "A10 reveal: face-down monsters turn face-up in place; damage counts Effect Monsters by catalog kind");
 
-        var chain = SetAndWait(kunai, Slots(Monster(46, 1000)), Slots(Monster(47, 1800)), out _);
-        Activate(chain, check, "two choices");
+        // Two-Pronged Attack: two own monsters, then one of the opponent's, each its own pick.
+        var chain = SetAndWait(twoPronged, Slots(Monster(46, 1000), Monster(48, 900)), Slots(Monster(47, 1800)), out _);
+        Activate(chain, check, "ordered choices");
         int answered = 0;
-        while (chain.PendingCardChoice is { } choice && answered < 3)
+        while (chain.PendingCardChoice is { } choice && answered < 4)
         {
             chain.TrySubmitCardChoice(choice, choice.Options[0].Target, out _, ActionOrigin.Test);
             Drain(chain.Actions);
             answered++;
         }
-        check(answered == 2 && chain.DefensePosition[1, 0] && chain.AttackValue(0, 0) == 1500,
-            "A10 two choices: each pick applies its own step in order");
+        check(answered == 3 && chain.Monsters[0, 0] is null && chain.Monsters[0, 1] is null && chain.Monsters[1, 0] is null,
+            "A10 ordered choices: each pick applies its own step in order");
     }
 
     // A card-class OnSentToGraveyard recruit opens the shared Deck → Field selection.

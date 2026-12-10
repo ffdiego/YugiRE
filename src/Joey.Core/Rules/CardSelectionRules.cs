@@ -36,6 +36,9 @@ public sealed record PendingCardSelection(
     /// <summary>One list of the hand's cards, then the Deck's (Elegant Egotist, native 00599E30 case 0x13D).</summary>
     public bool HandAndDeck { get; init; }
 
+    /// <summary>How many the CPU picks when the card decides it (null: <see cref="MaxSelections"/>).</summary>
+    public int? CpuSelections { get; init; }
+
     /// <summary>A selection whose eligibility comes from a card class (A10).</summary>
     public bool FromCardEffect => Filter == CardSelectionFilter.CardEffect;
 

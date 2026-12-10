@@ -40,9 +40,11 @@ static partial class Game
             // Proton capture 94 (Monster Reborn): 00593710 sets dlg 0x5E once 00599E30 finds candidates; the type-0
             // window shows it with OK and only then the list opens. Other sources use per-card texts (00592BB0),
             // not ported yet.
-            // A card's own text (ChooseFromZone.Prompt, e.g. Elegant Egotist dlg 0x19) replaces it.
+            // A card's own text (ChooseFromZone.Prompt, e.g. Elegant Egotist dlg 0x19) replaces it; "" opens the
+            // list with no window (Skull Lair reopening its list, 0057CE80).
             selectionPromptPending = cardSelectionList is not null &&
-                (request.Source == CardSelectionSource.Graveyard || request.Prompt is not null) && LoadDialogResources();
+                (request.Source == CardSelectionSource.Graveyard || request.Prompt is not null) &&
+                request.Prompt is not "" && LoadDialogResources();
         }
         if (selectionPromptPending)
         {

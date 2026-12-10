@@ -83,7 +83,8 @@ public sealed partial class Duel
             CpuPreference: card => choose.CpuPreference(CardEffects.Info(card)))
             {
                 Discards = choose.Discards && choose.Zone == CardZone.Hand, Prompt = choose.Prompt,
-                HandAndDeck = choose.AlsoFromDeck && choose.Zone == CardZone.Hand
+                HandAndDeck = choose.AlsoFromDeck && choose.Zone == CardZone.Hand,
+                CpuSelections = choose.CpuCount
             };
         zoneChoiceResume = (source, choose, steps, after);
         return new([]);

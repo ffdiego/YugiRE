@@ -25,6 +25,7 @@ public static class EquipmentEffects
         1170 or 735 => new(0, 0), // Kiseitai, Blast Sphere on their attacker (Cards/Monsters/AttackerEquipMonsters.cs)
         71 => new(0, 0, RequiredCard: 277, MonsterAsEquip: true, SetsOwnStats: true), // Cocoon of Evolution on Petit Moth
         657 => new(300, 300), // Metalmorph (an Equip Trap linked by its class: Cards/Traps/Metalmorph.cs)
+        650 => new(500, 0, OwnMonsterOnly: true), // Kunai with Chain (an Equip Trap linked by its class: Cards/Traps/KunaiWithChain.cs)
         310 => new(500, 0), // Black Pendant
         312 => new(0, 800), // Horn of Light
         313 => new(700, 700), // Horn of the Unicorn

@@ -51,6 +51,9 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     /// <summary>This Spell/Trap on the field (Set, or face-up as a chain link), when it is there.</summary>
     public FieldSpellTrap? SelfSpellTrap { get; init; }
 
+    /// <summary>This face-up Spell/Trap was activated again (it was already face-up, not flipped from Set).</summary>
+    public bool ActivatedWhileFaceUp { get; init; }
+
     /// <summary>The chain link this card answers: the last link while it may be activated,
     /// the link just below its own once it is part of the chain. Null outside a chain.</summary>
     public ChainLinkView? PreviousLink { get; init; }

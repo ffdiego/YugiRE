@@ -128,6 +128,9 @@ public sealed record ChooseFromZone(int Chooser, int Side, CardZone Zone, Func<C
 
     /// <summary>The native text the human is shown with OK before picking (005BF800 without a window type).</summary>
     public string? Prompt { get; init; }
+
+    /// <summary>How many cards the CPU picks (null: <see cref="Max"/>), when the card decides the count itself.</summary>
+    public int? CpuCount { get; init; }
 }
 
 /// <summary>Move a card from a Deck or Graveyard to its owner's hand.</summary>

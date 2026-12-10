@@ -177,6 +177,7 @@ public sealed partial class Duel
             PreviousLink = openChain?.PreviousLink(at),
             LinkedMonster = LinkedMonsterOf(card),
             SelfFaceUpSinceTurn = FaceUpSince(card, at),
+            ActivatedWhileFaceUp = at is { } again && reactivatedLinks.Contains(again),
         };
 
     // The turn a face-up Spell/Trap was first seen on the field (recorded the first time its context is built).

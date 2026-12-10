@@ -1,0 +1,110 @@
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+TRANSIENT FUNCTION 0043fd20
+FUNCTION FUN_0043fd20 @0043fd20
+ CALLER 005bfa8d FUN_005bf9c0
+ CALLER 005bfac7 FUN_005bf9c0
+
+undefined4 * __thiscall
+FUN_0043fd20(undefined4 *param_1,int param_2,undefined4 param_3,undefined4 param_4)
+
+{
+  char cVar1;
+  int *piVar2;
+  int iVar3;
+  int unaff_EBP;
+  undefined4 uStack_28;
+  undefined4 *local_24;
+  undefined4 uStack_20;
+  undefined **ppuStack_1c;
+  int *piStack_18;
+  undefined ***pppuStack_14;
+  undefined ***pppuStack_10;
+  void *pvStack_c;
+  undefined1 *puStack_8;
+  undefined4 local_4;
+  
+  local_4 = 0xffffffff;
+  puStack_8 = &LAB_005d1ed7;
+  pvStack_c = ExceptionList;
+  ExceptionList = &pvStack_c;
+  local_24 = param_1;
+  FUN_0043ff80();
+  local_4 = 0;
+  *(undefined1 *)(param_1 + 0xd) = (undefined1)param_2;
+  FUN_00402850(0);
+  local_4._0_1_ = 1;
+  FUN_0043f880();
+  local_4 = CONCAT31(local_4._1_3_,2);
+  FUN_0041ae80();
+  local_4 = 3;
+  *param_1 = &PTR_FUN_005dad30;
+  FUN_00487e70(param_2,0);
+  param_1[0x3a] = param_3;
+  param_1[0x3c] = param_4;
+  *(undefined1 *)(param_1 + 0x3d) = (undefined1)param_2;
+  param_1[0x3e] = 0;
+  param_1[0x3f] = 0;
+  param_1[0x40] = 0;
+  local_4._0_1_ = 5;
+  local_4._1_3_ = 0;
+  *param_1 = &PTR_FUN_005dada8;
+  if ((-1 < (int)param_1[0x3c]) && (cVar1 = (**(code **)(*DAT_005f33e0 + 8))(), cVar1 != '\0')) {
+    FUN_0043e0a0(param_1[0x3c]);
+    *(undefined1 *)(param_1 + 1) = 0;
+    ExceptionList = pvStack_c;
+    return param_1;
+  }
+  piVar2 = (int *)(**(code **)(param_1[0x12] + 8))();
+  (**(code **)(*piVar2 + 0x38))(&uStack_20,&uStack_28);
+  param_2 = 0;
+  if (0 < (int)param_1[0x3a]) {
+    do {
+      iVar3 = FUN_0054a1d0(0x38);
+      local_4._0_1_ = 6;
+      if (iVar3 == 0) {
+        piVar2 = (int *)0x0;
+      }
+      else {
+        piVar2 = (int *)FUN_0043e2d0(3,param_2);
+      }
+      local_4._0_1_ = 5;
+      (**(code **)(*piVar2 + 4))(param_1[7],param_1[8]);
+      (**(code **)(*piVar2 + 0xc))
+                (0,unaff_EBP + 0xe + ((param_2 - param_1[0x3a]) * 0x17 - (int)param_1[0xc] / 2));
+      uStack_28 = 0;
+      uStack_20 = 0;
+      local_24 = (undefined4 *)0x0;
+      pppuStack_14 = (undefined ***)CONCAT31(pppuStack_14._1_3_,7);
+      (*(code *)PTR_FUN_005dada4)();
+      if (piVar2 != (int *)0x0) {
+        pppuStack_10 = &ppuStack_1c;
+        pppuStack_14 = &ppuStack_1c;
+        piStack_18 = piVar2;
+      }
+      FUN_004430c0(param_1[0x3f],1,&ppuStack_1c);
+      ppuStack_1c = &PTR_FUN_005dada0;
+      local_4._0_1_ = 8;
+      if (pppuStack_14 != (undefined ***)0x0) {
+        if (pppuStack_14 == &ppuStack_1c) {
+          if (piStack_18 != (int *)0x0) {
+            (**(code **)*piStack_18)(1);
+          }
+        }
+        else {
+          pppuStack_14[3] = (undefined **)pppuStack_10;
+          pppuStack_10[2] = (undefined **)pppuStack_14;
+        }
+        pppuStack_10 = (undefined ***)0x0;
+        pppuStack_14 = (undefined ***)0x0;
+      }
+      param_2 = param_2 + 1;
+      piStack_18 = (int *)0x0;
+      local_4._0_1_ = 5;
+      ppuStack_1c = &PTR_LAB_005da448;
+    } while (param_2 < (int)param_1[0x3a]);
+  }
+  ExceptionList = pvStack_c;
+  return param_1;
+}
+
+

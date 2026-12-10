@@ -429,3 +429,11 @@ Inventário (09/12/2026) do que ainda usa `Button`/`Label`/retângulos do raylib
 - Fora do duelo: menu principal e inspetor de deck inteiros em UI raylib (fora do escopo do modo fiel do duelo, por ora).
 - `DuelActivationScreen`: o retângulo branco da ativação é o scratch nativo (`00450260`), não UI provisória.
 Ordem sugerida: navegação das listas (V37), botões de confirmação das seleções (dlg/`button_e.txt`), depois legendas do rodapé (achar o equivalente nativo de cada uma antes; algumas podem não existir no original).
+
+Kunai with Chain e Skull Lair (10/12/2026): passam a seguir o original (`00594520`/`0057FAE0`; `0057CE80`, evidências
+`v48-kunai.txt` e `v48-skull-lair.txt`). Kunai: texto "Designate one of your own monster that you wish to equip.",
+monstro próprio de face, +500 ATK como equipamento; falta o ramo 0x480 (resposta ao ataque mudando o atacante para
+Defesa). Skull Lair: sim/não 0x10E só quando virada do Set; OK 0xA4 e a lista modo 0x23 do próprio Cemitério,
+reaberta sem texto quando a contagem não acerta Nível algum; OK 0x6D e clique no alvo. Janela de N botões (tipos 2/3,
+`0043FD20`, `3taku_*`) lida em `v48-nbutton.txt`, ainda sem uso no App. Travamento da oferta do início do turno
+corrigido (`PhaseWaitsOnQueue`): o original pergunta com DP aceso.

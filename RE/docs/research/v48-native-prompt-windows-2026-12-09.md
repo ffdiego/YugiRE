@@ -110,3 +110,22 @@ idx 281 forçados no topo do deck, CPU com Armored Lizard). Estático em
   como já portado.
 - Rigras Leever (`0058EA30`) usa o tipo 1 (`005BCDC0`) para cada lado, isto é, cada jogador descarta da própria mão,
   diferente do texto da carta; não alterado.
+
+## Lido e observado (Kunai with Chain e Skull Lair, 10/12/2026)
+
+Evidência: [v48-kunai.txt](../evidence/v48-kunai.txt), [v48-skull-lair.txt](../evidence/v48-skull-lair.txt),
+[v48-nbutton.txt](../evidence/v48-nbutton.txt).
+
+- Kunai with Chain: `0057FAE0` só aceita fora do contexto 0x480 um monstro próprio de face; `00594520` mostra
+  "Designate one of your own monster that you wish to equip." (OK) e o humano clica; a carta fica equipada (+500).
+  Capturado sob Proton com o Kunai forçado no deck. No contexto 0x480 (declaração de ataque) a CPU muda o atacante
+  para Defesa; o "activate a card?" do humano não entrega esse contexto. Não portado.
+- Skull Lair: `00583240` devolve 3 para a carta baixada (sempre ativável) e 2 quando há monstro de face com Nível
+  entre 1 e o tamanho do próprio Cemitério; com 2 e virada do Set, sim/não 0x10E "Use the effect now?" (não: fica
+  de face sem efeito). `0057CE80`: OK 0xA4 "Select the number of monsters to remove from the graveyard.", lista
+  modo 0x23 (até 12, botão direito encerra), reaberta sem o texto enquanto `0059DCA0` não acha monstro de face do
+  Nível igual à contagem; banimento; `00591040` mostra OK 0x6D "Designate a monster that you wish to destroy." e o
+  clique (região 0xE000E0, `0057C1C0`) escolhe o alvo. A CPU toma a maior contagem que acerta um monstro do oponente,
+  senão um próprio.
+- `0043FD20`: janela de N botões (tipos 2/3 de `005BF9A0`), botões `3taku_*` de `button_e.txt` a 0x17 px um do outro.
+

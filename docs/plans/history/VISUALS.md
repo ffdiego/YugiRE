@@ -1811,3 +1811,15 @@ antes do alvo, sem o botão Done. Validação: 51515 checks C#, 303 testes RE (8
 `005883C0`: com empate de ATK o humano vê OK dlg 0x62 e clica; portado como `Prompt`. Skull Lair e Kunai with Chain
 divergem do original em regra (ordem da escolha, resposta a ataque) e ficam registrados. Validação: 51515 checks C#,
 303 testes RE, smoke 20/20, Xvfb.
+
+### 10/12/2026 — V48 Kunai with Chain e Skull Lair como no original
+
+Kunai with Chain (`00594520`, `0057FAE0`; captura Proton): o humano vê "Designate one of your own monster that you wish
+to equip." e escolhe um monstro próprio de face; a armadilha fica equipada (+500 ATK, `EquipmentEffects`). O ramo do
+contexto de ataque 0x480 (mudar o atacante para Defesa, caminho da CPU) não foi portado. Skull Lair (`0057CE80`,
+`00583240`, `0059DCA0`, `00591040`): virada do Set com alvo, sim/não 0x10E "Use the effect now?"; OK 0xA4 e a lista do
+próprio Cemitério (até 12), reaberta sem texto enquanto nenhum monstro de face tem o Nível igual à contagem; banimento;
+OK 0x6D e clique no monstro do Nível. Novos: `EffectContext.ActivatedWhileFaceUp`, `ChooseFromZone.CpuCount` (a CPU
+escolhe a maior contagem que acerta um monstro do oponente). Corrigido um travamento antigo do App: a oferta "activate
+a card?" do início do turno esperava a fase e a fase esperava a oferta (`PhaseWaitsOnQueue`). Validação: 51517 checks
+C#, 303 testes RE (8 pulados), smoke 20/20, Xvfb (Skull Lair completo na vez da CPU, com a contagem errada reaberta).
