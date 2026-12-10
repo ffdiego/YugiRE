@@ -86,6 +86,7 @@ NativeYesNoDialogChecks.Run(Check);
 NativeCoinCallDialogChecks.Run(Check);
 NativeDiscardCountDialogChecks.Run(Check);
 NativeTargetPromptChecks.Run(Check);
+FusionPositionChecks.Run(Check);
 NativeWindowDragChecks.Run(Check);
 NativeListScrollBarChecks.Run(Check);
 CursorLegalityChecks.Run(Check);

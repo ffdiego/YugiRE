@@ -93,7 +93,21 @@ static partial class Game
                 else fusionStage = FusionStage.Materials;
                 return;
             case FusionStage.Materials:
-                if (selectedFusionResult is { } result) ReadFusionMaterialPick(request, result);
+                if (selectedFusionResult is not { } result) return;
+                if (!fusionMarksReleasing)
+                {
+                    ReadFusionMaterialPick(request, result);
+                    return;
+                }
+                if (!PickMarksReleased) return;
+                // Then 005ADB10 asks the position: the Core's SummonPosition decision after the materials leave.
+                var materials = selectedFusionMaterials.Select(m => new FusionMaterialRef(m.Zone, m.Index)).ToArray();
+                if (duel.Submit(new FusionSummonIntent(result.DeckIndex, materials, null), out message))
+                {
+                    ClearDuelSelection();
+                    ResetFusionChoice();
+                }
+                else fusionMarksReleasing = false;
                 return;
         }
     }
@@ -102,6 +116,9 @@ static partial class Game
     static IReadOnlyList<FusionMaterial> PickedFusionMaterials() =>
         fusionStage == FusionStage.Materials && activeFusionRequest is { } request &&
         ReferenceEquals(duel.PendingFusionSummon, request) ? selectedFusionMaterials : [];
+
+    // The picks are complete and their marks play the release outro before the materials leave.
+    private static bool fusionMarksReleasing;
 
     // Bumped by each right-button restart so the 0x5C/0x5D window opens again.
     private static int fusionMaterialRound;
@@ -128,7 +145,8 @@ static partial class Game
         if (clicked is null || selectedFusionMaterials.Contains(clicked) ||
             !duel.CanCompleteFusionSelection(result, [.. selectedFusionMaterials, clicked])) return;
         selectedFusionMaterials.Add(clicked);
-        if (selectedFusionMaterials.Count == result.Recipe.Count) CommitHumanFusion(request, result);
+        // Complete: state 100 releases every mark (00407B70); the materials leave once all marks are done.
+        if (selectedFusionMaterials.Count == result.Recipe.Count) fusionMarksReleasing = true;
     }
 
     static void DrawLegacyFusionSelection(PendingFusionSummon request)
@@ -247,6 +265,7 @@ static partial class Game
         fusionListInitialized = false;
         fusionDefensePosition = false;
         fusionStage = FusionStage.ResultPrompt;
+        fusionMarksReleasing = false;
     }
 
     static void CommitHumanFusion(PendingFusionSummon request, FusionSummonOption result)

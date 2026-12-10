@@ -14,7 +14,7 @@ public sealed partial class Duel
         !deferringFieldRemovalTriggers;
 
     public bool TryQueueFusionSummon(PendingFusionSummon request, int deckIndex,
-        IReadOnlyList<FusionMaterial> materials, out string message, bool defense = false,
+        IReadOnlyList<FusionMaterial> materials, out string message, bool? defense = false,
         ActionOrigin origin = ActionOrigin.Player)
     {
         message = "Choose a current Fusion result and distinct tracked materials.";
@@ -29,7 +29,7 @@ public sealed partial class Duel
     }
 
     private bool TryPlanQueuedFusion(PendingFusionSummon request, int deckIndex,
-        IReadOnlyList<FusionMaterial> materials, bool defense, out PrepareFusionSummonCommand prepare,
+        IReadOnlyList<FusionMaterial> materials, bool? defense, out PrepareFusionSummonCommand prepare,
         out Dictionary<CardTarget, DuelCommand[]> links, out string message)
     {
         prepare = null!;
@@ -95,11 +95,34 @@ public sealed partial class Duel
                     new SendToGraveyardCommand(prepare.Side, payment) { Cause = RemovalCause.FusionMaterial });
                 if (links.TryGetValue(payment, out var linked)) commands.AddRange(linked);
             }
-            commands.Add(new SpecialSummonCommand(prepare.Side, prepare.Result, prepare.Slot, FaceUpDefense: prepare.Defense));
+            if (prepare.Defense is bool defense)
+                commands.Add(new SpecialSummonCommand(prepare.Side, prepare.Result, prepare.Slot, FaceUpDefense: defense));
             queue.EnqueueBatch(commands);
-            fusionBatch = new(prepare, commands, links);
+            var batch = fusionBatch = new(prepare, commands, links);
             duel.PendingFusionSummon = null;
-            queue.ScheduleContinuation(_ => new([new FinishFusionSummonCommand(prepare.Side)]));
+            if (prepare.Defense is not null)
+            {
+                queue.ScheduleContinuation(_ => new([new FinishFusionSummonCommand(prepare.Side)]));
+                return new(CommandOutcome.Applied);
+            }
+            // 005921C0 state 100 sends every material first; only then 005ADB10 asks the position (window 0xF7).
+            queue.ScheduleContinuation(materialsSent =>
+            {
+                if (!duel.TryResolveCardTarget(prepare.Result, out _, out var result))
+                    throw new InvalidOperationException("Reserved Fusion result changed.");
+                var ask = new PendingEffectDecision(++duel.nextEffectDecisionId, prepare.Side, result,
+                    EffectDecisionKind.SummonPosition, 0, duel.Turn);
+                return new([], answer =>
+                {
+                    var chosen = answer ?? EffectDecisionAnswer.Accept;
+                    duel.effectDecisionHistory.Add(new(ask.Id, prepare.Side, ask.Kind, chosen, duel.Turn,
+                        duel.Life[prepare.Side], duel.Life[prepare.Side]));
+                    var summon = new SpecialSummonCommand(prepare.Side, prepare.Result, prepare.Slot,
+                        FaceUpDefense: chosen == EffectDecisionAnswer.Decline);
+                    batch.Remaining.Enqueue(summon);
+                    return new([summon], summoned => new([new FinishFusionSummonCommand(prepare.Side)]));
+                }, ask);
+            });
             return new(CommandOutcome.Applied);
         }
 

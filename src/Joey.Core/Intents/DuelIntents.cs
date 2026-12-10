@@ -65,7 +65,9 @@ public sealed record FusionGateIntent(int Owner) : DuelIntent;
 public sealed record CancelFusionIntent : DuelIntent;
 /// <summary>A material of the pending Fusion Summon option, by zone and index (the card is resolved by the duel).</summary>
 public sealed record FusionMaterialRef(FusionMaterialZone Zone, int Index);
-public sealed record FusionSummonIntent(int DeckIndex, IReadOnlyList<FusionMaterialRef> Materials, bool Defense) : DuelIntent;
+/// <param name="Defense">Null: the position is asked (SummonPosition decision) after the materials leave, as the
+/// original's selector 005921C0 does (state 100, then 005ADB10's window 0xF7).</param>
+public sealed record FusionSummonIntent(int DeckIndex, IReadOnlyList<FusionMaterialRef> Materials, bool? Defense) : DuelIntent;
 public sealed record RitualSummonIntent(CardTarget Spell, CardTarget Monster, int Slot, IReadOnlyList<CardTarget> Materials, bool Defense) : DuelIntent;
 
 // Activations.

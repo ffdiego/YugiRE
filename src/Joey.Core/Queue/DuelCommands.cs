@@ -191,7 +191,7 @@ internal sealed record LabMoveCommand(int Side, CardTarget Source, DuelZone Dest
 // Neither of these stages claims a one-to-one native opcode mapping.
 internal sealed record PrepareFusionSummonCommand(int Side, PendingFusionSummon Request, int DeckIndex,
     IReadOnlyList<FusionMaterial> Materials, CardTarget Source, CardTarget Result,
-    IReadOnlyList<CardTarget> Payments, int Slot, bool Defense) : DuelCommand(Side);
+    IReadOnlyList<CardTarget> Payments, int Slot, bool? Defense) : DuelCommand(Side);
 internal sealed record FinishFusionSummonCommand(int Side) : DuelCommand(Side);
 internal sealed record PrepareRitualSummonCommand(int Side, CardTarget Spell, CardTarget Monster,
     int Slot, bool Defense, IReadOnlyList<CardTarget> Materials) : DuelCommand(Side);

@@ -1711,3 +1711,11 @@ O contorno vermelho dos tributos e materiais escolhidos deu lugar ao objeto vinc
 vez por `00486D20`. `004877F0` passou a Partial (cobertura visual 33/40). Achado: o original libera os marcadores
 (`00407B70`) e manda os materiais ao cemitério antes da janela de posição; o App pergunta a posição antes. Validação:
 51490 checks C#, testes RE verdes, Xvfb (campo e mão, botão direito limpa).
+
+### 10/12/2026 — V48 ordem da fusão como no original
+
+Pedido do mantenedor: seguir a ordem de `005921C0`. O App solta os marcadores (contador até 384) depois da última
+escolha e envia `FusionSummonIntent` sem posição; o Core manda magia e materiais e pausa numa decisão
+`SummonPosition` antes de invocar. Validação: 51500 checks C# (novo `FusionPositionChecks`, ataque e defesa), testes RE
+verdes, `duel_smoke.sh 1 30` 30/30 (468 ataques), `--check-console-startup`, Xvfb (saída dos marcadores, janela de
+posição com materiais no cemitério, Thousand Dragon em defesa). Tributos ainda não fazem a saída dos marcadores.
