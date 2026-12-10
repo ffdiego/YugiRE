@@ -52,6 +52,12 @@ static partial class Game
             return;
         }
 
+        if (IsOpponentHandPick(request))
+        {
+            ReadOpponentHandPick(request);
+            return;
+        }
+
         if (IsOwnHandPick(request))
         {
             ReadOwnHandPick(request);
@@ -320,6 +326,43 @@ static partial class Game
         var visible = VisibleHand(ViewPlayer);
         if (hoverHand < 0 || hoverHand >= visible.Count) return;
         var hovered = request.EligibleCards.FirstOrDefault(option => ReferenceEquals(option.Card, visible[hoverHand]));
+        if (hovered is null || queuedFieldPicks.Any(p => p.Index == hovered.SourceIndex)) return;
+        queuedFieldPicks.Add((hovered.SourceIndex, default));
+        if (queuedFieldPicks.Count < request.MaxSelections) return;
+        if (SubmitZonePicks(request)) ClearDuelSelection();
+        else queuedFieldPicks.RemoveAt(queuedFieldPicks.Count - 1);
+    }
+
+    /// <summary>
+    /// 005BCEC0 (005BCC70 kind 5, 005A9B50): a pick from the opponent's hand (Confiscation, The Forceful Sentry).
+    /// The human sees OK dlg 0xF4, then the opponent's hand turns face-up in place (00579930 bits 3 and 4) and the
+    /// hovered card is clicked (005AA440(0x10000)); the hand turns face-down again at once. Proton capture
+    /// (10/12/2026): the cards stay rotated, the hover drop, frame and detail panel are the usual ones.
+    /// </summary>
+    static bool IsOpponentHandPick(PendingCardSelection request) =>
+        request is { Source: CardSelectionSource.Hand } && request.Owner == ViewPlayer &&
+        request.SourceSide != ViewPlayer && cpuOpponent is not null && queuedDuel is not null &&
+        duel.UsesZoneChoice(request) && LoadDialogResources() && LoadDialogTable() is not null;
+
+    const int OpponentHandPromptText = 0xF4; // "Select 1 card from your opponent's hand."
+
+    /// <summary>The opponent's hand is face-up while its pick is open, after the OK of dlg 0xF4.</summary>
+    static bool OpponentHandRevealed => duel.PendingCardSelection is { } request &&
+        ReferenceEquals(request, activeSelectionRequest) && handPickIntroShown && IsOpponentHandPick(request);
+
+    static void ReadOpponentHandPick(PendingCardSelection request)
+    {
+        bool Current() => ReferenceEquals(duel.PendingCardSelection, request);
+        if (!handPickIntroShown)
+        {
+            ShowPromptDialog(("opponent-hand-prompt", request), LoadDialogTable()![OpponentHandPromptText], Current,
+                () => { if (Current()) handPickIntroShown = true; });
+            return;
+        }
+        if (yesNoDialog is not null || !PointerPressed(MouseButton.Left)) return;
+        var visible = VisibleHand(1 - ViewPlayer);
+        if (hoverCpuHand < 0 || hoverCpuHand >= visible.Count) return;
+        var hovered = request.EligibleCards.FirstOrDefault(option => ReferenceEquals(option.Card, visible[hoverCpuHand]));
         if (hovered is null || queuedFieldPicks.Any(p => p.Index == hovered.SourceIndex)) return;
         queuedFieldPicks.Add((hovered.SourceIndex, default));
         if (queuedFieldPicks.Count < request.MaxSelections) return;

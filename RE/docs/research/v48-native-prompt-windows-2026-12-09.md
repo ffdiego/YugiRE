@@ -89,3 +89,24 @@ Segunda sessão `scratch/proton-capture.HCCmGy` (humano = lado 1; cartas forçad
 
 - Quando aparecem 0x03–0x05/0x43 (não vistos nos fluxos normais de tributo e equipamento).
 - Na lista do original a miniatura mostra ATK/DEF embaixo e um ícone em cima; a nossa ainda não.
+
+## Observado (escolha na mão do oponente, 10/12/2026)
+
+Sessão `scratch/proton-capture.I65a9H` (não versionada; humano = lado 1; Confiscation idx 113 e The Forceful Sentry
+idx 281 forçados no topo do deck, CPU com Armored Lizard). Estático em
+[v48-opp-hand.txt](../evidence/v48-opp-hand.txt), [v48-bcec0.txt](../evidence/v48-bcec0.txt) e
+[v48-hand-reveal.txt](../evidence/v48-hand-reveal.txt).
+
+- Confiscation (`00589A90`) e The Forceful Sentry (`00589DB0`), com alvo no oponente (`00593CC0`), chamam `005BCEC0`
+  = `005BCC70` tipo 5 → `005A9B50`. Passo 0: dlg 0xF4 "Select 1 card from your opponent's hand." na janela de OK
+  (capturado nas duas cartas). Passo 1: `00579930(oponente, 3, 1)` e `(…, 4, 1)` ligam os bits 3/4 da mão; clique
+  na mão do oponente (`005AA440(0x10000)`). Passo 2: o comando `005B9170(8, oponente, índice << 8 | 0xB)`. Passo 3:
+  bits desligados.
+- Na tela: depois do OK as cartas da mão do oponente aparecem de face, no lugar de sempre e ainda giradas 180°, sem
+  legenda. O hover é o de sempre (a carta desce, moldura de seleção) e o painel de detalhe mostra a carta. Ao clicar,
+  a mão volta a ficar de costas na hora, e a carta escolhida vai ao Cemitério (Confiscation) ou ao Deck (Sentry, deck
+  35 → 36).
+- De brinde: o Delinquent Duo da CPU fez o humano descartar pela janela tipo 8 "Discard from your hand." com um verso,
+  como já portado.
+- Rigras Leever (`0058EA30`) usa o tipo 1 (`005BCDC0`) para cada lado, isto é, cada jogador descarta da própria mão,
+  diferente do texto da carta; não alterado.

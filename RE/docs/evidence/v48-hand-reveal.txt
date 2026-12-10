@@ -1,0 +1,35 @@
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+TRANSIENT FUNCTION 00579930
+FUNCTION FUN_00579930 @00579930
+ CALLER 005a4072 FUN_005a4010
+ CALLER 005ad905 FUN_005ad8c0
+ CALLER 0058bd68 null
+ CALLER 0058bd72 null
+ CALLER 0058be90 null
+ CALLER 0058e75e null
+ CALLER 0058e76e null
+ CALLER 0059fbf9 FUN_0059df40
+ CALLER 0059e228 FUN_0059df40
+ CALLER 005a4256 null
+ CALLER 005a88fd null
+ CALLER 005a9bce switchD_005a9b6a::caseD_1
+ CALLER 005a9bd8 switchD_005a9b6a::caseD_1
+ CALLER 005a9cfa FUN_005a9b50
+ CALLER 005ba15f FUN_005ba060
+ CALLER 005ba169 FUN_005ba060
+ CALLER 005ba178 FUN_005ba060
+ CALLER 005b7271 FUN_005b6ff0
+ CALLER 005b8e3c null
+ CALLER 005a59e5 null
+
+void FUN_00579930(uint param_1,undefined4 param_2,uint param_3)
+
+{
+  if ((*(uint *)(&DAT_00a56430 + (param_1 & 1) * 0xd44) >> ((byte)param_2 & 0x1f) & 1) != param_3) {
+    FUN_005706b0(param_1,param_2,param_3);
+    FUN_005b9170(-(uint)(param_1 != 0) & 0x8000 | 0xd,param_2,param_3,0);
+  }
+  return;
+}
+
+

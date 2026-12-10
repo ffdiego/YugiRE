@@ -518,7 +518,7 @@ static partial class Game
             if (i == hoverCpuHand || IncomingTransferInFlight(1, i, visible[i]))
                 continue;
             var rect = CpuHandBounds(i, count);
-            DrawCardBack((int)rect.X, (int)rect.Y, (int)rect.Width, (int)rect.Height, degrees: 180);
+            DrawCpuHandCard(visible[i], rect);
         }
         if (duelDebug) Label($"CPU hand {count}", 266, 76, 13, Gold);
     }
@@ -532,7 +532,15 @@ static partial class Game
         if (hoverCpuHand < 0 || hoverCpuHand >= count || IncomingTransferInFlight(1, hoverCpuHand, visible[hoverCpuHand]))
             return;
         var rect = CpuHandBounds(hoverCpuHand, count);
-        DrawCardBack((int)rect.X, (int)rect.Y, (int)rect.Width, (int)rect.Height, degrees: 180);
+        DrawCpuHandCard(visible[hoverCpuHand], rect);
         DrawHandSelectionFrame(rect, nearSide: false);
+    }
+
+    // Face-up only while an opponent-hand pick is open (005A9B50); always rotated like the rest of that hand.
+    static void DrawCpuHandCard(Card card, Rectangle rect)
+    {
+        if (OpponentHandRevealed)
+            DrawArtwork(card, (int)rect.X, (int)rect.Y, (int)rect.Width, (int)rect.Height, degrees: 180);
+        else DrawCardBack((int)rect.X, (int)rect.Y, (int)rect.Width, (int)rect.Height, degrees: 180);
     }
 }
