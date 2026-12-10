@@ -1800,3 +1800,8 @@ pulados), smoke 20/20, Xvfb (Confiscation: OK, mão de face, hover, clique, desc
 
 `ChooseMonster.SilentPick` (Prompt vazio): sem janela e sem legenda, como no original, para Penguin Soldier e Beast of
 Gilfer. Validação: 51515 checks C#, 303 testes RE (8 pulados), smoke 20/20, Xvfb (Penguin após o sim).
+
+### 10/12/2026 — V48 Greenkappa, Tornado Bird e espíritos elementais
+
+Textos nativos 0x71/0xA1 (com 2) antes das duas escolhas de magia/armadilha; Aqua Spirit e Garuda com o sim/não 0xFA
+antes do alvo, sem o botão Done. Validação: 51515 checks C#, 303 testes RE (8 pulados), smoke 20/20, Xvfb (Tornado Bird).

@@ -9,9 +9,14 @@ internal static class ElementalSpirit
     public static IEnumerable<EffectStep> ChangeOpponentPosition(EffectContext ctx, bool locksForTurn)
     {
         if (ctx.Board.ActivePlayer != ctx.Opponent) yield break;
-        // The CPU turns the strongest attacker to Defense.
-        var pick = ctx.ChooseMonster(monster => monster.Side == ctx.Opponent && !monster.FaceDown,
-            monster => monster.InDefensePosition ? -1 : monster.Attack) with { Optional = true };
+        bool Candidate(FieldMonster monster) => monster.Side == ctx.Opponent && !monster.FaceDown;
+        if (!ctx.Board.Monsters.Any(Candidate)) yield break;
+        // Preparation 0057CD40 asks the human dlg 0xFA ("Activate the effect of …?"); with yes, the target text of
+        // 005944D0 and the pick follow. The CPU turns the strongest attacker to Defense.
+        var use = ctx.Confirm() with { CpuAccepts = ctx.Board.Monsters.Any(m => Candidate(m) && !m.InDefensePosition) };
+        yield return use;
+        if (!use.Accepted) yield break;
+        var pick = ctx.ChooseMonster(Candidate, monster => monster.InDefensePosition ? -1 : monster.Attack);
         yield return pick;
         if (pick.Chosen is { } target) yield return new ChangePosition(target) { LocksForTurn = locksForTurn };
     }
