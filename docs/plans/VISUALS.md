@@ -360,6 +360,8 @@ Status: `Concluído no sandbox`. Seta `jyogai_*` na região 0F (0043D670) com co
 
 Status: `Parcial`. Escolhas da própria mão por clique na mão; sem bordas de elegibilidade. Próximo: cursor nativo da escolha e diálogo do prompt (dlg 0x29/0x0C/0xEB), marcador de tributos.
 
+Achado (10/12/2026): o banco `cursor\cursor_e.txt` não tem cursor de escolha (só `cursor00`/`cursor01` e os balões de ação), então a escolha pela mão usa o ponteiro comum, como o App já faz (`LegalHandActions` vazio com descarte pendente; o ramo de ações fica fora com escolha pendente). O pedido é por carta: The Cheerful Coffin (`00589030`, [evidência](../../RE/docs/evidence/v48-handpick.txt)) abre no estado 0x80 a janela de OK com dlg 0x29, pede uma carta na mão (`005BCDC0` → `005BCC70`), e depois de cada descarte, se ainda houver monstro, pergunta sim/não dlg 0x28 ("Do you wish to discard a Monster card…?", tipo 1) para continuar. Próximo: portar esse padrão (OK com texto da carta, uma escolha por vez, sim/não para continuar) no lugar da legenda e dos botões Skip/Done provisórios, começando pelas cartas cujo callback já foi lido.
+
 [Histórico](history/VISUALS.md#v45--escolha-pela-própria-mão-e-sem-destaque-de-elegíveis)
 
 ## V46 — Pilha do Fusion Deck e consulta dos monstros de fusão
