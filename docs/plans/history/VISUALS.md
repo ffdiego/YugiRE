@@ -1729,3 +1729,7 @@ Draw `004870B0` relido nas instruções: o renderizador antigo desenhava uma có
 (recurso 1) crescendo e girando, mais o brilho `card_pika_h` (recurso 0) depois de 128; estrelas na intensidade do
 brilho e com chave de cor. Evidência em `RE/docs/evidence/v48-tribute-*.txt`. Validação: 51501 checks C#, testes RE,
 Xvfb (Dark Magician com dois tributos). Pendente: comparação sob Proton.
+
+Complemento (10/12/2026): o comando de tributo 0x68 (`004074F0`) libera a marca e espera o efeito acabar antes de tirar
+a carta do campo, um tributo por vez. O App passou a desenhar a carta sob o efeito inteiro e a manter a marca que espera
+girando; o crescimento da aura solta é até 2× (não 3×).

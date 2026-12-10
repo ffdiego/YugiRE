@@ -36,6 +36,10 @@ static partial class Game
         public int Angle { get; set; }
         /// <summary>Set once the summon is submitted: the mark holds until Joey.Core tributes this card.</summary>
         public Card? Committed { get; set; }
+        /// <summary>Its TributePlacement is queued: it keeps turning until the step plays.</summary>
+        public bool Queued { get; set; }
+        /// <summary>The step is playing: the released counter and angle take over from here.</summary>
+        public bool Playing { get; set; }
     }
 
     static readonly Dictionary<(int Side, int Zone), TributeHold> tributeHolds = [];
@@ -65,9 +69,10 @@ static partial class Game
     static bool TryTakeTributeHold(DuelMonsterTribute tribute, out TributeHold hold)
     {
         if (tributeHolds.TryGetValue((tribute.Player, tribute.Zone), out hold!) &&
-            ReferenceEquals(hold.Committed, tribute.Card))
+            ReferenceEquals(hold.Committed, tribute.Card) && !hold.Queued)
         {
-            tributeHolds.Remove((tribute.Player, tribute.Zone));
+            if (presentation.Style.PlayAnimations) hold.Queued = true;
+            else tributeHolds.Remove((tribute.Player, tribute.Zone));
             return true;
         }
         return false;
@@ -77,7 +82,9 @@ static partial class Game
     {
         foreach (var (key, hold) in tributeHolds.ToList())
         {
-            bool stale = hold.Committed is { } card
+            bool stale = hold.Queued
+                ? hold.Playing || !cardEffects.Pending.Any(step => step.Kind is TributePlacement t && t.Hold == hold)
+                : hold.Committed is { } card
                 ? !ReferenceEquals(duel.Monsters[key.Side, key.Zone], card)
                 : !choosingTributes || key.Side != ViewPlayer || !tributeZones.Contains(key.Zone);
             if (stale) tributeHolds.Remove(key);
@@ -104,7 +111,8 @@ static partial class Game
                     hold.Angle += NativeTributeFrame.AngleStep(
                         NativeTributeFrame.CounterAt(hold.Updates, released: false), effectCosine);
                 }
-            if (duel.Monsters[side, zone] is null) continue;
+            // A queued hold is drawn by its waiting step, over the card snapshot.
+            if (hold.Queued || duel.Monsters[side, zone] is null) continue;
             DrawTributeFrame(side, zone, NativeTributeFrame.FromUpdate(hold.Updates, released: false, effectCosine,
                 duel.DefensePosition[side, zone]), hold.Angle, hold.Origins);
         }

@@ -63,8 +63,10 @@ Segunda sessão `scratch/proton-capture.HCCmGy` (humano = lado 1; cartas forçad
 - Escolha (`0059DF40` casos 3/5, `005AA440(0xf000f0)`): `00486CA0 → 004879A0 → 00486D80(…, 0)`, objeto de sacrifício
   (vtable `005DBD24`, `sacrifice.txt`) parado no contador 128. Mesma zona de novo: ignorada. Botão direito: `00486D20` e
   estado 1 (sim/não de novo).
-- Invocação: comandos `00407A90` (cria, `00486CA0`) e `00407AC0` (`00486CC0 → 00487B00`): com marca existente chama a
-  virtual +14h (libera, contador até 384); sem marca cria no modo 1.
+- `00486CC0 → 00487B00`: com marca existente chama a virtual +14h (libera, contador até 384); sem marca cria no modo 1.
+- Tributo na invocação: comando 0x68 (`004074F0`, um por carta): caso 0 espera a lista de efeitos esvaziar, caso 1
+  `00486CC0` (libera), caso 2 espera de novo, caso 3 tira a carta do campo (`005700F0`, `005675C0`, `0040CE10`). Os
+  comandos 0x34/0x35 (`00407A90`/`00407AC0`) são do fluxo de batalha (`005A0F00`, `005A1580`, `005A40F0`).
 - Draw `004870B0` e Update `00487060`: [v48-tribute-mark-draw.txt](../evidence/v48-tribute-mark-draw.txt) e as
   instruções em [v48-tribute-mark-draw-ins.txt](../evidence/v48-tribute-mark-draw-ins.txt) /
   [ins2](../evidence/v48-tribute-mark-draw-ins2.txt); criação e liberação em
