@@ -16,7 +16,11 @@ public sealed class BeastOfGilfer : EffectMonster
         if (ctx.SelfInOwnGraveyard() is null || ctx.FreeSpellTrapZonesOf(ctx.Owner) == 0 ||
             !ctx.Board.Monsters.Any(Candidate))
             yield break;
-        var ask = ctx.Confirm() with { CpuAccepts = ctx.Board.MonstersOf(ctx.Opponent).Any(Candidate) };
+        var ask = ctx.Confirm() with
+        {
+            Question = "@2Beast of Gilfer@0 has been sent to the @2Graveyard@0. Do you wish to @3equip@0 it to a monster on the Field?",
+            CpuAccepts = ctx.Board.MonstersOf(ctx.Opponent).Any(Candidate),
+        };
         yield return ask;
         if (!ask.Accepted) yield break;
         var pick = ctx.ChooseMonster(Candidate, monster => (monster.Side == ctx.Opponent ? 10000 : 0) + monster.Attack);

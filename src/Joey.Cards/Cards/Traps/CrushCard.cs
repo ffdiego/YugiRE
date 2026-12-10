@@ -17,7 +17,8 @@ public sealed class CrushCard : TrapCard
 
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
     {
-        var offered = (ctx.ChooseMonster(monster => Fodder(monster, ctx), monster => -monster.Attack) with { IgnoresShield = true }).OnActivation();
+        var offered = (ctx.ChooseMonster(monster => Fodder(monster, ctx), monster => -monster.Attack) with
+            { IgnoresShield = true, Prompt = "Select a DARK monster with ATK factors of 1000 or below as @3Tribute@0." }).OnActivation();
         yield return offered;
         if (offered.Chosen is not { } tribute) yield break;
         yield return ctx.Tribute(tribute).OnActivation();

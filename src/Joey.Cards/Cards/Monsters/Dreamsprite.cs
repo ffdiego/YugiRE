@@ -13,7 +13,7 @@ public sealed class Dreamsprite : AttackedMonsterEffect
     {
         // The CPU moves the attack to its sturdiest other monster.
         var pick = ctx.ChooseMonster(monster => monster.Side == ctx.Owner && monster.Slot != ctx.SelfOnField?.Slot,
-            monster => monster.InDefensePosition ? monster.Defense : monster.Attack);
+            monster => monster.InDefensePosition ? monster.Defense : monster.Attack) with { Prompt = Shift.ReplacementPrompt };
         yield return pick;
         if (pick.Chosen is { } to) yield return ctx.RedirectAttack(to);
     }

@@ -57,6 +57,10 @@ public sealed record ChooseMonster(int Chooser, Func<FieldMonster, bool> Filter,
     /// <summary>A cost (Tribute) rather than a target: shielded monsters (<see cref="FieldMonster.Shielded"/>)
     /// may be chosen. The native candidate filters of targeted cards call 0056C510; Tribute costs do not.</summary>
     public bool IgnoresShield { get; init; }
+
+    /// <summary>The card's own native text (dlg table), shown with OK before the field pick; none keeps the
+    /// card's 00593440 target text, when it has one.</summary>
+    public string? Prompt { get; init; }
 }
 
 /// <summary>Let <paramref name="Chooser"/> pick one Spell/Trap on the field (pauses); see <see cref="Chosen"/>.</summary>
@@ -65,6 +69,9 @@ public sealed record ChooseSpellTrap(int Chooser, Func<FieldSpellTrap, bool> Fil
 {
     public FieldSpellTrap? Chosen { get; internal set; }
     public bool Optional { get; init; }
+
+    /// <summary>The card's own native text, shown with OK before the field pick.</summary>
+    public string? Prompt { get; init; }
 }
 
 /// <summary>Destroy / return to its owner's hand a Spell or Trap on the field.</summary>

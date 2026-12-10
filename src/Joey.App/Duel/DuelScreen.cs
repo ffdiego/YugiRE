@@ -884,7 +884,7 @@ static partial class Game
         // A card's own field-target text (00592BB0) comes first in the OK window; the field waits for it.
         if (choiceInput && duel.PendingCardChoice is { } promptedChoice &&
             TargetPromptPending(("card-choice", promptedChoice.Id), promptedChoice.Source,
-                () => ReferenceEquals(duel.PendingCardChoice, promptedChoice)))
+                () => ReferenceEquals(duel.PendingCardChoice, promptedChoice), text: promptedChoice.Prompt))
             choiceInput = false;
         bool flipInput = choiceInput && duel.PendingCardChoice is not null;
         if (choiceInput && duel.PendingCardChoice is { PicksSpellTrap: true } spellTrapChoice) ReadSpellTrapChoice(spellTrapChoice);
@@ -925,7 +925,7 @@ static partial class Game
         DrawLiveHelp(hoverUpdates, actionInput && !joeySpeaking && hoverCpuHand < 0 &&
             !selectingCard && !MotionBusy && !PhaseBusy && queuedDuel?.IsBusy == false, handHovered);
         // Provisional caption, only for card choices without a native target text.
-        if (duel.PendingCardChoice is { } pendingChoice && !HasNativeTargetPrompt(pendingChoice.Source))
+        if (duel.PendingCardChoice is { Prompt: null } pendingChoice && !HasNativeTargetPrompt(pendingChoice.Source))
             Label($"{pendingChoice.Source.Name}: select {(pendingChoice.PicksSpellTrap ? "a Spell/Trap" : "a monster")}" +
                   (pendingChoice.MayDecline ? " or Done" : ""), 10, 587, 11, Gold);
         if (actionInput && queuedSpellTrapSelection is not null && !queuedSpellTrapNativePrompt)

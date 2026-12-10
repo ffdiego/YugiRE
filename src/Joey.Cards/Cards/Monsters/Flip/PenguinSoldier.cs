@@ -6,15 +6,39 @@ public sealed class PenguinSoldier : FlipMonster
 {
     public override IEnumerable<EffectStep> OnFlip(EffectContext ctx)
     {
+        // 00594200 asks before each pick: dlg 0x73, then 0x75 for the second monster.
         // The CPU returns opposing monsters, strongest first, and stops when none is left.
         int Prefer(FieldMonster monster) => monster.Side == ctx.Owner ? -1 : 1 + Math.Max(monster.Attack, monster.Defense);
-        var first = ctx.ChooseMonster(monster => true, Prefer) with { Optional = true };
+        bool CpuWants(FieldMonster? except) => ctx.Board.MonstersOf(ctx.Opponent)
+            .Any(monster => except is null || (monster.Side, monster.Slot) != (except.Side, except.Slot));
+        var ask = ctx.Confirm() with
+        {
+            Question = "Do you wish to return the monster to the owner's hand?",
+            CpuAccepts = CpuWants(null),
+        };
+        yield return ask;
+        if (!ask.Accepted) yield break;
+        var first = ctx.ChooseMonster(monster => true, Prefer);
         yield return first;
         if (first.Chosen is not { } one) yield break;
-        var second = ctx.ChooseMonster(monster => (monster.Side, monster.Slot) != (one.Side, one.Slot), Prefer) with { Optional = true };
-        yield return second;
+        var again = ctx.Confirm() with
+        {
+            Question = "Do you wish to return another monster to the owner's hand?",
+            CpuAccepts = CpuWants(one),
+        };
+        FieldMonster? two = null;
+        if (ctx.Board.Monsters.Any(monster => (monster.Side, monster.Slot) != (one.Side, one.Slot)))
+        {
+            yield return again;
+            if (again.Accepted)
+            {
+                var second = ctx.ChooseMonster(monster => (monster.Side, monster.Slot) != (one.Side, one.Slot), Prefer);
+                yield return second;
+                two = second.Chosen;
+            }
+        }
         yield return ctx.ReturnToHand(one);
-        if (second.Chosen is { } two) yield return ctx.ReturnToHand(two);
+        if (two is not null) yield return ctx.ReturnToHand(two);
     }
 
     public override bool CpuWantsToFlip(EffectContext ctx) => ctx.Board.MonstersOf(ctx.Opponent).Any();

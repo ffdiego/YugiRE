@@ -70,7 +70,9 @@ public sealed class Multiply : SpellCard
 
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
     {
-        var tribute = (ctx.ChooseMonster(monster => monster.Side == ctx.Owner && IsKuriboh(monster), _ => 0) with { IgnoresShield = true }).OnActivation();
+        // 0057D8F0: dlg 0x13 with the name of Kuriboh before the pick.
+        var tribute = (ctx.ChooseMonster(monster => monster.Side == ctx.Owner && IsKuriboh(monster), _ => 0) with
+            { IgnoresShield = true, Prompt = "Please select @2Kuriboh@0 as @2Tribute@0." }).OnActivation();
         yield return tribute;
         if (tribute.Chosen is not { } kuriboh) yield break;
         yield return ctx.Tribute(kuriboh).OnActivation();

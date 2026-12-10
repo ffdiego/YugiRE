@@ -38,13 +38,17 @@ public sealed class TwoProngedAttack : TrapCard
 
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
     {
-        var first = ctx.ChooseMonster(monster => monster.Side == ctx.Owner, monster => -monster.Attack);
+        // 00594C00 shows dlg 0x82, 0x83 and 0x84 before each pick.
+        var first = ctx.ChooseMonster(monster => monster.Side == ctx.Owner, monster => -monster.Attack) with
+            { Prompt = "Designate the 1st of your monsters." };
         yield return first;
         if (first.Chosen is not { } a) yield break;
-        var second = ctx.ChooseMonster(monster => monster.Side == ctx.Owner && monster.Slot != a.Slot, monster => -monster.Attack);
+        var second = ctx.ChooseMonster(monster => monster.Side == ctx.Owner && monster.Slot != a.Slot, monster => -monster.Attack) with
+            { Prompt = "Designate the 2nd of your monsters." };
         yield return second;
         if (second.Chosen is not { } b) yield break;
-        var third = ctx.ChooseMonster(monster => monster.Side == ctx.Opponent, monster => monster.Attack);
+        var third = ctx.ChooseMonster(monster => monster.Side == ctx.Opponent, monster => monster.Attack) with
+            { Prompt = "Designate the opponent's monster that you wish to destroy." };
         yield return third;
         if (third.Chosen is not { } c) yield break;
         yield return ctx.Destroy(a);

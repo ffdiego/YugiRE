@@ -15,7 +15,9 @@ public sealed class KunaiWithChain : TrapCard
         yield return shift;
         if (shift.Chosen is { } attacker) yield return ctx.ChangePosition(attacker);
 
-        var boost = ctx.ChooseMonster(monster => IsOwnFaceUp(ctx, monster), monster => monster.Attack);
+        // 00594520 step 2: dlg 0x79 before the own monster is picked.
+        var boost = ctx.ChooseMonster(monster => IsOwnFaceUp(ctx, monster), monster => monster.Attack) with
+            { Prompt = "Designate one of your own monster that you wish to equip." };
         yield return boost;
         if (boost.Chosen is { } own) yield return ctx.ChangeStats(own, attack: 500, untilEndOfTurn: false);
     }

@@ -14,10 +14,13 @@ public sealed class Shift : AttackResponseTrap
         if (attack.Target is not { } target) yield break;
         // The CPU shifts the blow to its sturdiest monster in Defense, else the strongest.
         var pick = ctx.ChooseMonster(monster => Others(ctx, target).Any(other => other.Slot == monster.Slot && other.Side == monster.Side),
-            monster => monster.Defense);
+            monster => monster.Defense) with { Prompt = ReplacementPrompt };
         yield return pick;
         if (pick.Chosen is { } to) yield return ctx.RedirectAttack(to);
     }
+
+    // 00596910 (Shift and Dreamsprite): dlg 0x0F before the new target is picked.
+    internal const string ReplacementPrompt = "As a replacement, select one of your monsters as a target for attack.";
 
     private static IEnumerable<FieldMonster> Others(EffectContext ctx, FieldMonster target) =>
         ctx.Board.MonstersOf(ctx.Owner).Where(monster => monster.Slot != target.Slot);

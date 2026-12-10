@@ -37,7 +37,9 @@ public sealed class Metalmorph : TrapCard
         }
         // The CPU equips its own strongest monster, Zoa or Red-Eyes B. Dragon first (FUN_005B0150).
         var target = ctx.ChooseMonster(Equippable, monster => monster.Side != ctx.Owner ? -1
-            : MetalForm(monster) is not null ? 100000 : monster.Attack).OnActivation();
+            : MetalForm(monster) is not null ? 100000 : monster.Attack) with
+            { Prompt = "Designate the monster that you wish to equip." };
+        target = target.OnActivation();
         yield return target;
         if (target.Chosen is { } chosen) yield return ctx.EquipSelfTo(chosen);
     }

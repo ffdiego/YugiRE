@@ -417,7 +417,7 @@ public sealed partial class Duel
                     if (options.Count == 0) { choose.Chosen = null; continue; }
                     return new(commands, opened => OpenCardChoice(source, choose.Chooser, options,
                         option => choose.CpuPreference(option.Monster!), choose.Optional,
-                        picked => choose.Chosen = picked?.Monster, steps, after));
+                        picked => choose.Chosen = picked?.Monster, steps, after, choose.Prompt));
                 case BlockFreeMonsterZones blockFree when FindOnField(source) is { } blocker:
                 {
                     var zones = Enumerable.Range(0, 5).Where(z => ZoneFree(blockFree.Side, z)).Take(blockFree.Count)
@@ -466,7 +466,7 @@ public sealed partial class Duel
                     if (spellOptions.Count == 0) { chooseSpell.Chosen = null; continue; }
                     return new(commands, opened => OpenCardChoice(source, chooseSpell.Chooser, spellOptions,
                         option => chooseSpell.CpuPreference(option.SpellTrap!), chooseSpell.Optional,
-                        picked => chooseSpell.Chosen = picked?.SpellTrap, steps, after));
+                        picked => chooseSpell.Chosen = picked?.SpellTrap, steps, after, chooseSpell.Prompt));
                 case Joey.Cards.SpecialSummon summon:
                     // One at a time, so each summon takes the first zone still free.
                     if (commands.Count > 0) return new(commands, flushed => RunSteps(source, Prepend(summon, steps), after));

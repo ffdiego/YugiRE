@@ -33,15 +33,17 @@ static partial class Game
     /// <summary>
     /// 00593440 step 0: once candidates exist, 00592BB0 sets the card's dlg text and the type-0 window shows it with
     /// OK; only then (step 1) is the target picked on the field, with no caption. Returns true while that window is
-    /// still owed for <paramref name="key"/>. Cards outside 00593440 and runs without the DAT skip it.
+    /// still owed for <paramref name="key"/>. Cards outside 00593440 and runs without the DAT skip it, unless the
+    /// card step brings its own native <paramref name="text"/>.
     /// </summary>
-    static bool TargetPromptPending(object key, Card source, Func<bool> isCurrent, Action? acknowledged = null)
+    static bool TargetPromptPending(object key, Card source, Func<bool> isCurrent, Action? acknowledged = null,
+        string? text = null)
     {
-        if (Equals(acknowledgedTargetPrompt, key) || !HasNativeTargetPrompt(source) || !LoadDialogResources() ||
-            LoadDialogTable() is not { } table) return false;
+        if (Equals(acknowledgedTargetPrompt, key) || (text is null && !HasNativeTargetPrompt(source)) ||
+            !LoadDialogResources() || LoadDialogTable() is not { } table) return false;
         // Another window (a chain question, say) is still up: the prompt waits for it, never replaces it.
         if (yesNoDialog is { } open && !Equals(open.Key, key)) return true;
-        ShowPromptDialog(key, NativeTargetPrompt.Resolve(source.Id, table, CardNameByResource), isCurrent, () =>
+        ShowPromptDialog(key, text ?? NativeTargetPrompt.Resolve(source.Id, table, CardNameByResource), isCurrent, () =>
         {
             acknowledgedTargetPrompt = key;
             acknowledged?.Invoke();

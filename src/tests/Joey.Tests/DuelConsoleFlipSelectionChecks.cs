@@ -70,7 +70,10 @@ internal static class DuelConsoleFlipSelectionChecks
         var optional=Duel.FromPartialObservation(0,[],Slots(Monster(601)),Slots(Monster(24)),8000);
         optional.MonsterFaceDown[0,0]=optional.DefensePosition[0,0]=true;
         var optionalConsole=new DuelConsoleSession(optional);
-        check(Run(optionalConsole,"flip 0","select-flip decline").Status==DuelScriptStatus.Completed &&
+        // Penguin Soldier asks first (dlg 0x73): declining the question returns nothing.
+        check(Run(optionalConsole,"flip 0").Status==DuelScriptStatus.WaitingForDecision &&
+            optionalConsole.Queue.PendingDecision is { } penguinAsk &&
+            Run(optionalConsole,$"decision {penguinAsk.Id} decline").Status==DuelScriptStatus.Completed &&
             optional.Monsters[1,0] is not null,"A06 optional FLIP may choose zero");
 
         foreach (ushort id in new ushort[]{585,1521})

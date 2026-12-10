@@ -17,7 +17,8 @@ public sealed class InsectImitation : SpellCard
 
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
     {
-        var tribute = (ctx.ChooseMonster(monster => monster.Side == ctx.Owner, monster => -monster.Attack) with { IgnoresShield = true }).OnActivation();
+        var tribute = (ctx.ChooseMonster(monster => monster.Side == ctx.Owner, monster => -monster.Attack) with
+            { IgnoresShield = true, Prompt = "Designate one of your monsters that you wish to offer as tribute." }).OnActivation();
         yield return tribute;
         if (tribute.Chosen is not { } offered) yield break;
         yield return ctx.Tribute(offered).OnActivation();

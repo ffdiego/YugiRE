@@ -70,7 +70,12 @@ public sealed class AxeOfDespair : EquipGraveyardRider
     protected override IEnumerable<EffectStep> OnSentToGraveyardFromField(EffectContext ctx, ZoneCard self)
     {
         if (!ctx.Board.MonstersOf(ctx.Owner).Any()) yield break;
-        var ask = ctx.Confirm() with { CpuAccepts = false };
+        // 0057C6E0: dlg 0x17 with the card name.
+        var ask = ctx.Confirm() with
+        {
+            Question = "@2Axe of Despair@0 has been sent to the Graveyard. Do you wish to offer a card to return it to your Deck?",
+            CpuAccepts = false,
+        };
         yield return ask;
         if (!ask.Accepted) yield break;
         var pick = ctx.ChooseMonster(monster => monster.Side == ctx.Owner, monster => -monster.Attack);

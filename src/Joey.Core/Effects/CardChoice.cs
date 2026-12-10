@@ -7,7 +7,7 @@ public sealed record CardChoiceOption(CardTarget Target, FieldMonster? Monster, 
 
 /// <summary>A card effect waiting for its chooser to pick a field card (A10).</summary>
 public sealed record PendingCardChoice(long Id, int Owner, Card Source, IReadOnlyList<CardChoiceOption> Options,
-    Func<CardChoiceOption, int> CpuPreference, bool MayDecline = false)
+    Func<CardChoiceOption, int> CpuPreference, bool MayDecline = false, string? Prompt = null)
 {
     public bool PicksSpellTrap => Options.Count > 0 && Options[0].SpellTrap is not null;
 }
@@ -303,9 +303,9 @@ public sealed partial class Duel
 
     private ActionContinuationStep OpenCardChoice(Card source, int chooser, IReadOnlyList<CardChoiceOption> options,
         Func<CardChoiceOption, int> cpuPreference, bool optional, Action<CardChoiceOption?> answer,
-        IEnumerator<EffectStep> steps, Func<ActionContinuationStep>? after)
+        IEnumerator<EffectStep> steps, Func<ActionContinuationStep>? after, string? prompt = null)
     {
-        PendingCardChoice = new(++nextCardChoiceId, chooser, source, options, cpuPreference, optional);
+        PendingCardChoice = new(++nextCardChoiceId, chooser, source, options, cpuPreference, optional, prompt);
         cardChoiceResume = (source, answer, steps, after);
         return new([]);
     }

@@ -1772,3 +1772,12 @@ Escolhas de contagem fixa vão direto ao clique na mão. Validação: checks C#,
 
 Novo passo `Announce` (decisão `Notice`: texto nativo com OK; o CPU segue direto). Chosen One mostra ao dono
 "Your opponent selected …" (dlg 0x108) como o estado 0x78 de `0058FA90`. Validação: checks C#, testes RE, smoke e Xvfb.
+
+### 10/12/2026 — V48 textos nativos das escolhas no campo
+
+`ChooseMonster`/`ChooseSpellTrap` ganham `Prompt` (→ `PendingCardChoice.Prompt`): o App mostra o texto com OK antes
+da escolha no campo e tira a legenda provisória. Portados os textos de Blast Juggler, Mystic Box, Two-Pronged Attack,
+Riryoku, Insect Imitation, Kunai with Chain, Metalmorph, Shift, Dreamsprite, Crush Card e Multiply; sim/não nativos de
+Penguin Soldier (0x73/0x75, troca as escolhas opcionais), Beast of Gilfer (0x42) e Axe of Despair (0x17). O check A06
+de FLIP opcional passa a recusar pela pergunta do Penguin. Validação: 51515 checks C#, 303 testes RE (8 pulados),
+smoke 20/20, Xvfb (Mystic Box e Penguin Soldier).
