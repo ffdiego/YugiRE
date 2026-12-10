@@ -499,7 +499,7 @@ static partial class Game
             [NativePlacementAssets.Rainbow,NativePlacementAssets.Star(false,0),NativePlacementAssets.Star(false,1)]);
         NativePlacementAssets.Validate(System.Text.Encoding.Latin1.GetString(
             archive.Read(NativePlacementAssets.Prefix+"sacrifice.txt")),
-            [NativePlacementAssets.Prefix+"card_pika_h.yga",NativePlacementAssets.Aura(false),
+            [NativePlacementAssets.TributeGlow,NativePlacementAssets.Aura(false),
              NativePlacementAssets.TributeStar(0),NativePlacementAssets.TributeStar(1)]);
     }
 

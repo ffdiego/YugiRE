@@ -58,6 +58,19 @@ Segunda sessão `scratch/proton-capture.HCCmGy` (humano = lado 1; cartas forçad
   (`0043F630`) é o do sim/não sem o segundo botão. Decompilação em
   [v48-ok-window-input.txt](../evidence/v48-ok-window-input.txt).
 
+## Marca do tributo (estático, 10/12/2026)
+
+- Escolha (`0059DF40` casos 3/5, `005AA440(0xf000f0)`): `00486CA0 → 004879A0 → 00486D80(…, 0)`, objeto de sacrifício
+  (vtable `005DBD24`, `sacrifice.txt`) parado no contador 128. Mesma zona de novo: ignorada. Botão direito: `00486D20` e
+  estado 1 (sim/não de novo).
+- Invocação: comandos `00407A90` (cria, `00486CA0`) e `00407AC0` (`00486CC0 → 00487B00`): com marca existente chama a
+  virtual +14h (libera, contador até 384); sem marca cria no modo 1.
+- Draw `004870B0` e Update `00487060`: [v48-tribute-mark-draw.txt](../evidence/v48-tribute-mark-draw.txt) e as
+  instruções em [v48-tribute-mark-draw-ins.txt](../evidence/v48-tribute-mark-draw-ins.txt) /
+  [ins2](../evidence/v48-tribute-mark-draw-ins2.txt); criação e liberação em
+  [v48-tribute-mark.txt](../evidence/v48-tribute-mark.txt), [object](../evidence/v48-tribute-mark-object.txt) e
+  [release](../evidence/v48-tribute-release.txt).
+
 ## Pendente
 
 - Quando aparecem 0x03–0x05/0x43 (não vistos nos fluxos normais de tributo e equipamento).

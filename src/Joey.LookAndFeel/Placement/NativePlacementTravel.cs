@@ -82,6 +82,8 @@ public static class NativePlacementAssets
         return SetBank()[2+(spell?2:0)+variant];
     }
     public static string TributeStar(int variant)=>Star(false,variant);
+    /// <summary>sacrifice.txt resource 0, the glow 004870B0 draws once the tribute is released.</summary>
+    public const string TributeGlow=Prefix+"card_pika_h.yga";
     public const string Rainbow=Prefix+"eff_rainbow.bmp";
 
     public static void Validate(string text,IReadOnlyList<string> expected)

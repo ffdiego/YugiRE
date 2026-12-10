@@ -4,7 +4,7 @@ using Raylib_cs;
 
 static partial class Game
 {
-    /// <summary>A picked tribute or Fusion material: a field monster slot, or a card in the own hand.</summary>
+    /// <summary>A picked Fusion material: a field monster slot, or a card in the own hand.</summary>
     readonly record struct PickMarkKey(int Side, int Slot, Card? HandCard);
 
     sealed class PickMark
@@ -23,7 +23,95 @@ static partial class Game
     static readonly PresentationTickClock pickMarkClock = new();
 
     /// <summary>
-    /// The mark on each picked tribute or Fusion material: the attached fusion object (00486CE0 → 00487C70 →
+    /// A picked tribute: the sacrifice object (0059DF40 → 00486CA0 → 004879A0 → 00486D80, vtable 005DBD24,
+    /// duel/effect/sacrifice.txt) created in mode 0, so its Update 00487060 stops at counter 128. The constructor
+    /// draws its eight star origins once. Committing the summon (00407AC0 → 00486CC0 → 00487B00) finds the mark and
+    /// releases it (virtual +14) instead of creating a new one; the hold then becomes the queued TributePlacement.
+    /// </summary>
+    sealed class TributeHold(CardPoint[] origins)
+    {
+        public CardPoint[] Origins { get; } = origins;
+        public int Updates { get; set; }
+        /// <summary>The aura angle (+18h) its Draws have accumulated.</summary>
+        public int Angle { get; set; }
+        /// <summary>Set once the summon is submitted: the mark holds until Joey.Core tributes this card.</summary>
+        public Card? Committed { get; set; }
+    }
+
+    static readonly Dictionary<(int Side, int Zone), TributeHold> tributeHolds = [];
+    static readonly PresentationTickClock tributeHoldClock = new();
+
+    static TributeHold NewTributeHold(int side, int zone)
+    {
+        Span<int> radii = stackalloc int[NativeSetFrame.ParticleCount];
+        for (int i = 0; i < radii.Length; i++)
+            radii[i] = Random.Shared.Next(NativeSetFrame.MinimumRadius, NativeSetFrame.MaximumRadius + 1);
+        var center = DuelCardLayout.Center(DuelCardZone.Monster, side == ViewPlayer, zone);
+        return new TributeHold(NativeTributeFrame.ParticleOrigins(center, radii, effectCosine));
+    }
+
+    /// <summary>The human summon was submitted: keep each picked mark held until its tribute event.</summary>
+    static void CommitTributeHolds()
+    {
+        foreach (int zone in tributeZones)
+        {
+            var key = (ViewPlayer, zone);
+            if (!tributeHolds.TryGetValue(key, out var hold)) tributeHolds[key] = hold = NewTributeHold(ViewPlayer, zone);
+            hold.Committed = duel.Monsters[ViewPlayer, zone];
+        }
+    }
+
+    /// <summary>00487B00 with an existing mark: the release continues from the held counter, with its origins.</summary>
+    static bool TryTakeTributeHold(DuelMonsterTribute tribute, out TributeHold hold)
+    {
+        if (tributeHolds.TryGetValue((tribute.Player, tribute.Zone), out hold!) &&
+            ReferenceEquals(hold.Committed, tribute.Card))
+        {
+            tributeHolds.Remove((tribute.Player, tribute.Zone));
+            return true;
+        }
+        return false;
+    }
+
+    static void DrawTributeHolds(TimeSpan elapsed)
+    {
+        foreach (var (key, hold) in tributeHolds.ToList())
+        {
+            bool stale = hold.Committed is { } card
+                ? !ReferenceEquals(duel.Monsters[key.Side, key.Zone], card)
+                : !choosingTributes || key.Side != ViewPlayer || !tributeZones.Contains(key.Zone);
+            if (stale) tributeHolds.Remove(key);
+        }
+        if (choosingTributes)
+            foreach (int zone in tributeZones)
+                if (!tributeHolds.ContainsKey((ViewPlayer, zone)))
+                    tributeHolds[(ViewPlayer, zone)] = NewTributeHold(ViewPlayer, zone);
+        if (tributeHolds.Count == 0)
+        {
+            tributeHoldClock.Reset();
+            return;
+        }
+
+        int updates = tributeHoldClock.Advance(elapsed, presentation.Style);
+        foreach (var ((side, zone), hold) in tributeHolds)
+        {
+            if (!presentation.Style.PlayAnimations) hold.Updates = NativeTributeFrame.HoldUpdates;
+            else
+                for (int i = 0; i < updates; i++)
+                {
+                    // Mode 0 holds the counter at 128, yet every Draw still turns the aura.
+                    hold.Updates = Math.Min(NativeTributeFrame.HoldUpdates, hold.Updates + 1);
+                    hold.Angle += NativeTributeFrame.AngleStep(
+                        NativeTributeFrame.CounterAt(hold.Updates, released: false), effectCosine);
+                }
+            if (duel.Monsters[side, zone] is null) continue;
+            DrawTributeFrame(side, zone, NativeTributeFrame.FromUpdate(hold.Updates, released: false, effectCosine,
+                duel.DefensePosition[side, zone]), hold.Angle, hold.Origins);
+        }
+    }
+
+    /// <summary>
+    /// The mark on each picked Fusion material: the attached fusion object (00486CE0 → 00487C70 →
     /// 004874C0, vtable 005DBD54, resource 0 of duel/effect/fusion.txt, Update 004877B0, Draw 004877F0) centred on
     /// the card. While the picks go on it is not released, so it grows to the wait counter 128 and spins there.
     /// A dropped pick disappears at once, as 00486D20 clears the active flag of every mark. Once the Fusion
@@ -33,9 +121,8 @@ static partial class Game
     /// </summary>
     static void DrawPickMarks(TimeSpan elapsed)
     {
+        DrawTributeHolds(elapsed);
         var wanted = new HashSet<PickMarkKey>();
-        if (choosingTributes)
-            foreach (int zone in tributeZones) wanted.Add(new(ViewPlayer, zone, null));
         foreach (var material in PickedFusionMaterials())
             wanted.Add(material.Zone == FusionMaterialZone.Hand
                 ? new(ViewPlayer, -1, material.Card) : new(ViewPlayer, material.Index, null));

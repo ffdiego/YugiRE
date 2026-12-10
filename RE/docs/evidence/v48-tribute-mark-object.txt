@@ -1,0 +1,109 @@
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+TRANSIENT FUNCTION 00486d80
+FUNCTION FUN_00486d80 @00486d80
+ CALLER 00487a4d FUN_004879a0
+ CALLER 00487bb6 FUN_00487b00
+
+undefined4 * __thiscall FUN_00486d80(undefined4 *param_1,ushort *param_2,undefined1 param_3)
+
+{
+  undefined4 *puVar1;
+  int iVar2;
+  ushort uVar3;
+  ushort *puVar4;
+  undefined4 uVar5;
+  undefined4 uVar6;
+  uint uVar7;
+  int iVar8;
+  int iVar9;
+  int *piVar10;
+  undefined8 uVar11;
+  undefined4 uStack_58;
+  uint uStack_54;
+  char *pcStack_50;
+  undefined4 *puStack_4c;
+  undefined1 local_35;
+  undefined4 *local_34;
+  undefined4 *local_30;
+  void *local_1c;
+  undefined1 uStack_14;
+  void *local_c;
+  undefined1 *puStack_8;
+  undefined4 local_4;
+  
+  local_4 = 0xffffffff;
+  puStack_8 = &LAB_005d71b3;
+  local_c = ExceptionList;
+  puStack_4c = (undefined4 *)0x1;
+  pcStack_50 = (char *)0x486da9;
+  ExceptionList = &local_c;
+  local_34 = param_1;
+  FUN_0045cf80();
+  *param_1 = &PTR_FUN_005dbd3c;
+  puVar1 = param_1 + 10;
+  local_4 = 0;
+  *(undefined1 *)(param_1 + 4) = param_3;
+  param_1[5] = 0;
+  param_1[6] = 0;
+  puStack_4c = (undefined4 *)0x486dd0;
+  local_30 = puVar1;
+  FUN_00417f80();
+  local_4._0_1_ = 1;
+  puStack_4c = (undefined4 *)0x486ddd;
+  FUN_0044c710();
+  *puVar1 = &PTR_FUN_005da4b0;
+  *(undefined1 *)(param_1 + 0x25) = 0;
+  param_1[0x28] = 0;
+  param_1[0x27] = 0;
+  param_1[0x26] = 0;
+  puStack_4c = (undefined4 *)&param_3;
+  local_4._0_1_ = 2;
+  pcStack_50 = (char *)0x486e01;
+  FUN_00486050();
+  puVar4 = param_2;
+  *puVar1 = &PTR_FUN_005da45c;
+  *param_1 = &PTR_FUN_005dbd24;
+  param_1[3] = 0x110;
+  uVar3 = *param_2;
+  local_4._0_1_ = 3;
+  puStack_4c = (undefined4 *)(uVar3 >> 6 & 0xff);
+  pcStack_50 = (char *)(uVar3 >> 1 & 0x1f);
+  uStack_54 = uVar3 & 1;
+  uStack_58 = 0x486e40;
+  uVar11 = FUN_0045c140();
+  puStack_4c = &param_2;
+  *(undefined8 *)(param_1 + 7) = uVar11;
+  pcStack_50 = s_duel_effect_sacrifice_txt_005ec7a0;
+  *(ushort *)(param_1 + 9) = *puVar4;
+  uStack_54 = 0x486e64;
+  uVar5 = FUN_0040e960();
+  puStack_4c = (undefined4 *)&local_35;
+  local_4._0_1_ = 4;
+  pcStack_50 = s_data_J__005eb5e0;
+  uStack_54 = 0x486e7e;
+  uVar6 = FUN_0040e960();
+  local_30 = &uStack_58;
+  local_4 = CONCAT31(local_4._1_3_,5);
+  FUN_0040eed0(&uStack_58,uVar6,uVar5);
+  (**(code **)*puVar1)();
+  uStack_14 = 4;
+  FUN_00402850(1);
+  uStack_14 = 3;
+  FUN_00402850(1);
+  iVar8 = 0;
+  piVar10 = param_1 + 0x2e;
+  do {
+    uVar7 = NextUiDeckMtUInt32_0055C140();
+    iVar2 = (uVar7 & 0x1f) + 0x10;
+    iVar9 = iVar8 + 0x200;
+    uVar7 = (int)(iVar8 + (iVar8 >> 0x1f & 7U)) >> 3;
+    piVar10[-1] = ((&DAT_00a52ee8)[uVar7 & 0x1ff] * iVar2 >> 0x10) + param_1[7];
+    *piVar10 = ((&DAT_00a52ee8)[uVar7 - 0x80 & 0x1ff] * iVar2 >> 0x10) + param_1[8];
+    iVar8 = iVar9;
+    piVar10 = piVar10 + 2;
+  } while (iVar9 < 0x1000);
+  ExceptionList = local_1c;
+  return param_1;
+}
+
+

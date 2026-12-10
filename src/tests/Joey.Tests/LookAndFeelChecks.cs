@@ -1116,7 +1116,8 @@ internal static class LookAndFeelChecks
         check(NativeTributeFrame.ReleasedUpdates == 49 &&
               tributeStart.Counter == 0 && tributeHeld.Counter == 128 &&
               tributeRelease.Counter == 128 && tributeEnd.Counter == 384 &&
-              tributeRelease.CardOpacity == 128 &&
+              tributeRelease.AuraOpacity == 128 && tributeRelease.AuraScaleFixed16 == 0x10000 &&
+              tributeRelease.Glows.Count == 0 && tributeStart.AuraScaleFixed16 == 0 &&
               tributeStart.Particles.Count == 0 &&
               tributeHeld.Particles.Count == 0 && tributeRelease.Particles.Count == 0,
               "Sacrifice: native 49-update released sequence and unlimited 128-counter hold");
@@ -1126,6 +1127,17 @@ internal static class LookAndFeelChecks
               tributeEnd.Particles[0].RisePixels == 64 &&
               tributeEnd.Particles[7].RisePixels == 20,
               "Sacrifice: eight delayed native particles alternate sprites and rise quadratically");
+        var tributeDefenseGlow = NativeTributeFrame.FromUpdate(17, released: true, tributeCosine, defense: true);
+        var tributeSpin = NativeTributeFrame.FromUpdate(32, released: true, tributeCosine);
+        check(NativeTributeFrame.AngleStep(128, tributeCosine) == 4 &&
+              NativeTributeFrame.AngleBetween(16, 40, released: false, tributeCosine) == 24 * 4 &&
+              NativeTributeFrame.FromUpdate(8, released: false, tributeCosine).AuraScaleFixed16 == 64 << 9 &&
+              tributeDefenseGlow.Glows.Count == 1 &&
+              tributeDefenseGlow.Glows[0] == new NativeEffectSpritePass(0, 128, 0x10000, tributeDefenseGlow.GlowOpacity) &&
+              tributeSpin.AuraScaleFixed16 == 0x10000 && tributeSpin.GlowOpacity == 255 &&
+              tributeSpin.Glows.SequenceEqual([new NativeEffectSpritePass(0, 0, 0x10000, 127),
+                  new NativeEffectSpritePass(0, 0, 0x10000, 255)]),
+              "Sacrifice 004870B0: aura grows and turns 4 per held Draw; glow quarter turn on defense; two spinning glows");
         var sacrificeRadii = Enumerable.Repeat(32, NativeSetFrame.ParticleCount).ToArray();
         check(NativeTributeFrame.ParticleOrigins(new CardPoint(400, 300),
                   sacrificeRadii, tributeCosine).SequenceEqual(

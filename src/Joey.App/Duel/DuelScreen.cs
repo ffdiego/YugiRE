@@ -320,23 +320,7 @@ static partial class Game
             int needed = duel.SummonTributesFor(index);
             if (needed > 0)
             {
-                // Probe 94 (Summoned Skull): the yes/no window asks first (dlg 0x01/0x02 from the table 005EFA30 by
-                // tribute count, 005BF9A0(1, 0) at 0059E7F7); "yes" goes straight to the field pick, with no
-                // caption or further prompt (dlg 0x03-0x05 are not shown there).
-                bool set = setHandAction;
-                if (LoadDialogResources())
-                    ShowYesNoDialog(("tribute", index, card), needed == 1 ? TributeQuestion1 : TributeQuestion2,
-                        () => index < ViewHand.Count && ReferenceEquals(ViewHand[index], card),
-                        yes =>
-                        {
-                            if (!yes) return;
-                            hand = index; setHandAction = set;
-                            tributeZones.Clear(); choosingTributes = true;
-                        });
-                else
-                {
-                    tributeZones.Clear(); choosingTributes = true;
-                }
+                AskTributeQuestion(index, card, needed);
                 message = $"Choose {needed} own monster(s) to tribute. Placement is automatic.";
                 return;
             }
@@ -372,6 +356,38 @@ static partial class Game
         }
     }
 
+    static void AskTributeQuestion(int index, Card card, int needed)
+    {
+        // Probe 94 (Summoned Skull): the yes/no window asks first (dlg 0x01/0x02 from the table 005EFA30 by
+        // tribute count, 005BF9A0(1, 0) at 0059E7F7); "yes" goes straight to the field pick, with no
+        // caption or further prompt (dlg 0x03-0x05 are not shown there).
+        bool set = setHandAction;
+        tributeZones.Clear();
+        choosingTributes = false;
+        if (LoadDialogResources())
+            ShowYesNoDialog(("tribute", index, card), needed == 1 ? TributeQuestion1 : TributeQuestion2,
+                () => index < ViewHand.Count && ReferenceEquals(ViewHand[index], card),
+                yes =>
+                {
+                    if (!yes) return;
+                    hand = index; setHandAction = set;
+                    tributeZones.Clear(); choosingTributes = true;
+                });
+        else
+            choosingTributes = true;
+    }
+
+    /// <summary>
+    /// 0059DF40 cases 3/5: a right click (00A54E54 &amp; 0x102) clears every mark (00486D20) and returns to state 1,
+    /// so the yes/no question is asked again.
+    /// </summary>
+    static void RestartTributeChoice()
+    {
+        if (hand < 0 || hand >= ViewHand.Count) return;
+        int needed = duel.SummonTributesFor(hand);
+        if (needed > 0) AskTributeQuestion(hand, ViewHand[hand], needed);
+    }
+
     static bool CommitHumanSummon(int index)
     {
         // A hand Special Summon (Toons) asks the position first: native kind 2 → 005AC870 → window 0xF7.
@@ -391,6 +407,7 @@ static partial class Game
         }
         int zone = duel.FirstFreeMonsterZone(tributeZones);
         if (!duel.Submit(new NormalPlacementIntent(index, zone, setHandAction, tributeZones), out message)) return false;
+        CommitTributeHolds();
         ClearDuelSelection();
         return true;
     }
@@ -565,6 +582,8 @@ static partial class Game
                         ClearDuelSelection();
                 }
             }
+            if (own && !blockInput && choosingTributes && yesNoDialog is null && PointerPressed(MouseButton.Right))
+                RestartTributeChoice();
             for (int zone = 0; zone < 5; zone++)
             {
                 var monsterRect = ZoneBounds(player, zone, false);
@@ -609,7 +628,7 @@ static partial class Game
                     fieldAttributeTimelines[player, zone]?.Reset();
 
                 // The original marks no eligible card nor the chosen attacker (maintainer, 09/12/2026); picked
-                // tributes carry the attached fusion mark (DrawPickMarks).
+                // tributes carry the sacrifice mark held at counter 128 (DrawPickMarks).
                 // 004142C0, battle state active: on every monster of the attacking side that may still attack
                 // (0056B730), atk_icon at intensity 0xA0, scale 0x10000, turned 0x100 (half a turn) on the far side.
                 // Drawn for both sides, whatever the input; only the attacker in flight (states 3..5) is skipped.
@@ -627,7 +646,7 @@ static partial class Game
                         DrawFieldSelectionFrame(geometry, own);
                 }
                 // Right-click switches an own monster between its effect and a position change.
-                if (!blockInput && own && duel.Phase == DuelPhase.Main && Hit(monsterRect) &&
+                if (!blockInput && own && !choosingTributes && duel.Phase == DuelPhase.Main && Hit(monsterRect) &&
                     PointerPressed(MouseButton.Right) && duel.CanQueueMonsterEffect(zone) && duel.CanChangePosition(zone))
                     monsterPositionRequest = monsterPositionRequest == zone ? -1 : zone;
                 if (blockInput || queuedSpellTrapSelection is not null || queuedEquipChoice is not null ||
@@ -650,7 +669,9 @@ static partial class Game
                     }
                     else if (choosingTributes && own && monster != null)
                     {
-                        if (!tributeZones.Remove(zone)) tributeZones.Add(zone);
+                        // 0059DF40 case 5: a click on an already picked tribute is ignored (no toggle).
+                        if (tributeZones.Contains(zone)) continue;
+                        tributeZones.Add(zone);
                         int needed = duel.SummonTributesFor(hand);
                         if (tributeZones.Count != needed || !CommitHumanSummon(hand))
                             message = $"Choose {needed - tributeZones.Count} more tribute(s).";

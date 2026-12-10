@@ -1719,3 +1719,13 @@ escolha e envia `FusionSummonIntent` sem posição; o Core manda magia e materia
 `SummonPosition` antes de invocar. Validação: 51500 checks C# (novo `FusionPositionChecks`, ataque e defesa), testes RE
 verdes, `duel_smoke.sh 1 30` 30/30 (468 ataques), `--check-console-startup`, Xvfb (saída dos marcadores, janela de
 posição com materiais no cemitério, Thousand Dragon em defesa). Tributos ainda não fazem a saída dos marcadores.
+
+### 10/12/2026 — V48 marcador do tributo pelo objeto de sacrifício
+
+O registro de 09/12 estava errado para tributos: `0059DF40` marca com `00486CA0 → 004879A0 → 00486D80`
+(`sacrifice.txt`, modo 0, segura em 128), não com o objeto de fusão. A invocação libera a mesma marca
+(`00407AC0 → 00486CC0 → 00487B00`, virtual +14h). Clique repetido ignorado; botão direito limpa e repergunta o sim/não.
+Draw `004870B0` relido nas instruções: o renderizador antigo desenhava uma cópia da carta onde o original desenha a aura
+(recurso 1) crescendo e girando, mais o brilho `card_pika_h` (recurso 0) depois de 128; estrelas na intensidade do
+brilho e com chave de cor. Evidência em `RE/docs/evidence/v48-tribute-*.txt`. Validação: 51501 checks C#, testes RE,
+Xvfb (Dark Magician com dois tributos). Pendente: comparação sob Proton.

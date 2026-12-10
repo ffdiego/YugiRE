@@ -19,7 +19,9 @@ static partial class Game
     }
     sealed record BreakDestruction(Card Card, NativeBreakFieldTarget Target,
         int Perspective, string CardPath, string ShinePath, NativeBreakTimeline Timeline) : CardEffect;
-    sealed record TributePlacement(DuelMonsterTribute Tribute, CardPoint[] ParticleOrigins) : CardEffect;
+    // StartUpdate > 0: a held pick mark released by 00487B00, continuing from its counter.
+    sealed record TributePlacement(DuelMonsterTribute Tribute, CardPoint[] ParticleOrigins,
+        int StartUpdate = 0, int StartAngle = 0) : CardEffect;
     // Capture the departure before Joey.Core's committed hand is reflowed.
     // The moving card is drawn independently while its neighbours shift.
     sealed record HandTransfer(DuelHandTransfer Transfer, CardBounds? Departure = null) : CardEffect;
@@ -164,7 +166,14 @@ static partial class Game
 
     static void QueueTributeEffect(DuelMonsterTribute tribute)
     {
+        bool held = TryTakeTributeHold(tribute, out var hold);
         if (!presentation.Style.PlayAnimations) return;
+        if (held)
+        {
+            QueueCardEffect(new TributePlacement(tribute, hold.Origins, hold.Updates, hold.Angle),
+                NativeTributeFrame.ReleasedUpdates - hold.Updates);
+            return;
+        }
         Span<int> radii = stackalloc int[NativeSetFrame.ParticleCount];
         for (int i = 0; i < radii.Length; i++)
             radii[i] = Random.Shared.Next(NativeSetFrame.MinimumRadius,
@@ -278,8 +287,8 @@ static partial class Game
         if (current.Kind is ShuffleDeck)
             for (int sound = NativeShuffleFrame.SoundCount(cardEffects.ElapsedUpdates, consumed); sound > 0; sound--)
                 PlayDuelSound(DuelSoundCue.CardMove);
-        if (current.Kind is TributePlacement &&
-            NativeTributeFrame.CrossesSoundUpdate(cardEffects.ElapsedUpdates,consumed))
+        if (current.Kind is TributePlacement tributeStep &&
+            NativeTributeFrame.CrossesSoundUpdate(tributeStep.StartUpdate + cardEffects.ElapsedUpdates,consumed))
             PlayDuelSound(DuelSoundCue.Tribute);
         // One virtual native Update/Draw per rendered step for these banks.
         // Drop excess catch-up rather than skip their Draw-dependent motion.
@@ -474,9 +483,16 @@ static partial class Game
         foreach (var step in cardEffects.Pending.Skip(playing ? 1 : 0))
             if (step.Kind is Destruction { Monster: var queued }) DrawDestructionCard(queued);
             else if (step.Kind is BreakDestruction queuedBreak) DrawPendingBreakCard(queuedBreak);
-            else if (step.Kind is TributePlacement { Tribute: var tribute })
+            else if (step.Kind is TributePlacement { Tribute: var tribute } waiting)
+            {
                 DrawDuelCard(tribute.Card, DuelCardLayout.OnBoard(DuelCardZone.Monster,
                     tribute.Player == ViewPlayer, tribute.Zone, tribute.Defense, tribute.FaceDown));
+                // A released pick mark keeps holding until its step plays.
+                if (waiting.StartUpdate > 0)
+                    DrawTributeFrame(tribute.Player, tribute.Zone,
+                        NativeTributeFrame.FromUpdate(waiting.StartUpdate, released: false, effectCosine, tribute.Defense),
+                        waiting.StartAngle, waiting.ParticleOrigins);
+            }
 
         // Detached tails continue during later commands and never enter
         // CardEffectsBusy / MotionBusy or keep a command scope alive.
@@ -606,38 +622,40 @@ static partial class Game
     static void DrawTributePlacement(TributePlacement placement, int elapsedUpdates)
     {
         var tribute = placement.Tribute;
-        var frame = NativeTributeFrame.FromUpdate(elapsedUpdates, released: true, effectCosine);
-        var center = DuelCardLayout.Center(DuelCardZone.Monster,
-            tribute.Player == ViewPlayer, tribute.Zone);
+        int update = placement.StartUpdate + elapsedUpdates;
+        DrawTributeFrame(tribute.Player, tribute.Zone,
+            NativeTributeFrame.FromUpdate(update, released: true, effectCosine, tribute.Defense),
+            placement.StartAngle + NativeTributeFrame.AngleBetween(placement.StartUpdate, update, true, effectCosine),
+            placement.ParticleOrigins);
+    }
 
-        // The native first pass transforms the sacrificed card. Reuse the
-        // source monster snapshot after Joey.Core has already moved it to GY.
-        // Native rotation/scratch blend and sacrifice.txt resource order
-        // remain unverified in this partial C# renderer.
-        string? art = graphics.Artwork.For(tribute.Card);
-        string name = tribute.FaceDown ? DatGraphics.DuelBack
-            : art is not null && art.StartsWith(@"card\", StringComparison.OrdinalIgnoreCase)
-                ? @"mini\" + art[5..] : DatGraphics.DuelBack;
-        var geometry = DuelCardLayout.OnBoard(DuelCardZone.Monster,
-            tribute.Player == ViewPlayer, tribute.Zone, tribute.Defense, tribute.FaceDown);
-        var tex = graphics.Texture(name);
-        if (frame.CardOpacity > 0)
-            Raylib.DrawTexturePro(tex,
-                new Rectangle(0, 0, tex.Width, tex.Height),
-                new Rectangle(center.X, center.Y, geometry.Bounds.Width, geometry.Bounds.Height),
-                new System.Numerics.Vector2(geometry.Bounds.Width / 2f, geometry.Bounds.Height / 2f),
-                geometry.Degrees, new Color(255, 255, 255, frame.CardOpacity));
+    /// <summary>
+    /// 004870B0 in its order: the card_pika_h glow passes (released, counter past 128), the aura drawn at the
+    /// negated accumulated angle, then the eight stars at the glow intensity. The Draw never paints the card itself.
+    /// The 00422C00 compositor is the existing raylib adapter (alpha blend), not a pixel-parity claim.
+    /// </summary>
+    static void DrawTributeFrame(int player, int zone, NativeTributeFrame frame, int auraAngle,
+        CardPoint[] particleOrigins)
+    {
+        var center = DuelCardLayout.Center(DuelCardZone.Monster, player == ViewPlayer, zone);
+        foreach (var glow in frame.Glows)
+            if (glow.Opacity > 0 && glow.ScaleFixed16 > 0)
+                DrawEffectStamp(NativePlacementAssets.TributeGlow, center, glow.RotationIndex, glow.ScaleFixed16,
+                    glow.Opacity);
+        if (frame.AuraOpacity > 0 && frame.AuraScaleFixed16 > 0)
+            DrawEffectStamp(NativePlacementAssets.Aura(false), center, -auraAngle, frame.AuraScaleFixed16,
+                frame.AuraOpacity);
 
-        // 004870B0 launches eight stars after counter 128, 16 units apart.
-        // sacrifice.txt key 2/3 are the yellow stars (v3 manifest).
+        // Stars 2/3 alternate every 8 counter units, 16 units apart (00487370).
         foreach (var particle in frame.Particles)
         {
-            var origin = placement.ParticleOrigins[particle.Sequence];
-            var sprite = graphics.Texture(NativePlacementAssets.TributeStar(particle.Variant));
+            var origin = particleOrigins[particle.Sequence];
+            // Same eff_star*_y.bmp as Set: black background keyed by the corner colour.
+            var sprite = graphics.CornerKeyedBitmapTexture(NativePlacementAssets.TributeStar(particle.Variant));
             Raylib.DrawTexture(sprite,
                 origin.X - sprite.Width / 2,
                 origin.Y - particle.RisePixels - sprite.Height / 2,
-                new Color(255, 255, 255, frame.CardOpacity));
+                new Color(255, 255, 255, frame.GlowOpacity));
         }
     }
 

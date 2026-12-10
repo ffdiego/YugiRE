@@ -1,0 +1,212 @@
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+TRANSIENT FUNCTION 00487b00
+FUNCTION FUN_00487b00 @00487b00
+ CALLER 00486cd2 FUN_00486cc0
+
+void __thiscall FUN_00487b00(int param_1,uint param_2,int param_3,int param_4)
+
+{
+  int *piVar1;
+  uint uVar2;
+  int iVar3;
+  uint uVar4;
+  undefined4 *puVar5;
+  undefined **local_1c;
+  undefined4 *local_18;
+  undefined ***local_14;
+  undefined ***local_10;
+  void *local_c;
+  undefined1 *puStack_8;
+  undefined4 local_4;
+  
+  iVar3 = param_4;
+  local_4 = 0xffffffff;
+  puStack_8 = &LAB_005d72ab;
+  local_c = ExceptionList;
+  ExceptionList = &local_c;
+  piVar1 = (int *)FUN_00487930(param_2,param_3,param_4);
+  puVar5 = (undefined4 *)0x0;
+  if (piVar1 == (int *)0x0) {
+    uVar4 = param_3 + iVar3;
+    if ((int)uVar4 < 5) {
+      uVar2 = (byte)(&DAT_00a55d7a)[(param_2 & 1) * 0xd44 + uVar4 * 0x90] & 1;
+    }
+    else {
+      uVar2 = 0;
+    }
+    param_4 = CONCAT22(param_4._2_2_,
+                       (ushort)(((uVar2 | 0xfffe) << 0xd | uVar4 & 0x1f) << 1) | (ushort)param_2 & 1
+                      );
+    iVar3 = FUN_0054a1d0(0xf4);
+    local_4 = 0;
+    if (iVar3 != 0) {
+      puVar5 = (undefined4 *)FUN_00486d80(&param_4,1);
+    }
+    local_18 = (undefined4 *)0x0;
+    local_1c = &PTR_FUN_005da438;
+    local_10 = (undefined ***)0x0;
+    local_14 = (undefined ***)0x0;
+    local_4 = 1;
+    (*(code *)PTR_FUN_005da43c)();
+    if (puVar5 != (undefined4 *)0x0) {
+      local_10 = &local_1c;
+      local_14 = &local_1c;
+      local_18 = puVar5;
+    }
+    FUN_0040c570(*(undefined4 *)(param_1 + 0xc),1,&local_1c);
+    local_1c = &PTR_FUN_005da438;
+    local_4 = 2;
+    if (local_14 != (undefined ***)0x0) {
+      if (local_14 == &local_1c) {
+        if (local_18 != (undefined4 *)0x0) {
+          (**(code **)*local_18)(1);
+        }
+      }
+      else {
+        local_14[3] = (undefined **)local_10;
+        local_10[2] = (undefined **)local_14;
+      }
+    }
+  }
+  else {
+    (**(code **)(*piVar1 + 0x14))();
+  }
+  ExceptionList = local_c;
+  return;
+}
+
+
+FUNCTION FUN_004074f0 @004074f0
+ CALLER 005b96d6 FUN_005b9470
+
+void FUN_004074f0(void)
+
+{
+  uint uVar1;
+  int iVar2;
+  char cVar3;
+  ushort uVar4;
+  ushort uVar5;
+  short sVar6;
+  uint *puVar7;
+  uint uVar8;
+  uint uVar9;
+  int iVar10;
+  uint uVar11;
+  uint local_c;
+  uint local_8;
+  ushort local_4 [2];
+  
+  iVar2 = DAT_005f3404;
+  uVar4 = DAT_00a550a0._2_2_;
+  uVar8 = (uint)DAT_00a550a0._2_2_;
+  uVar11 = DAT_00a550a4 & 0xffff;
+  local_8 = (DAT_00a550a0 & 0xffff) >> 0xf;
+  switch(DAT_00a558ac & 0x7f) {
+  case 0:
+    break;
+  case 1:
+    local_4[0] = CONCAT11((&DAT_00a55d7a)[local_8 * 0xd44 + uVar8 * 0x90],
+                          (char)(DAT_00a550a0 >> 0x10)) << 6 | (ushort)local_8;
+    FUN_00486cc0(local_8,uVar8);
+    DAT_00a558ac = ((DAT_00a558ac + 1 ^ DAT_00a558ac) & 0x7f ^ DAT_00a558ac) & 0xffffc07f;
+    return;
+  case 2:
+    iVar10 = *(int *)(DAT_005f3404 + 8);
+    if (iVar10 != *(int *)(DAT_005f3404 + 0xc)) {
+      do {
+        cVar3 = (**(code **)(**(int **)(iVar10 + 4) + 4))();
+        if (cVar3 != '\0') {
+          return;
+        }
+        iVar10 = iVar10 + 0x10;
+      } while (iVar10 != *(int *)(iVar2 + 0xc));
+    }
+    DAT_00a558ac = DAT_00a558ac ^ (DAT_00a558ac + 1 ^ DAT_00a558ac) & 0x7f;
+    return;
+  case 3:
+    puVar7 = (uint *)FUN_005700f0(local_8,uVar8,0);
+    uVar1 = *puVar7;
+    uVar9 = uVar1 & 0xff1fffff;
+    *puVar7 = uVar9;
+    if ((((local_8 == (uVar9 >> 0xc & 1)) && (uVar4 < 5)) && (uVar11 == 0)) &&
+       ((uVar4 = FUN_004022e0(uVar1 & 0xfff), uVar4 < 0x780 ||
+        (uVar4 = FUN_004022e0((ushort)*puVar7 & 0xfff), 0x783 < uVar4)))) {
+      *(uint *)(&DAT_00a56430 + (local_8 & 1) * 0xd44) =
+           *(uint *)(&DAT_00a56430 + (local_8 & 1) * 0xd44) | 0x1000000;
+    }
+    FUN_005675c0(&DAT_00a558b0,puVar7);
+    uVar5 = (ushort)local_8 & 1;
+    uVar4 = (ushort)(((uint)(ushort)(*(short *)(&DAT_00a55d7a + (local_8 & 1) * 0xd44 + uVar8 * 0x90
+                                               ) << 0xd) | uVar8 & 0x1f) << 1);
+    local_4[0] = uVar4 | uVar5;
+    local_c = CONCAT22(local_c._2_2_,
+                       ((byte)((byte)(DAT_00a558b0 >> 0xc) ^ (byte)local_c) & 1 ^ (ushort)local_c) &
+                       0xc041 | ((uVar11 != 0) + 0xe | 0x20) << 1);
+    FUN_00570790(uVar5,uVar4 >> 1 & 0x1f,0);
+    if (uVar11 == 0) {
+      uVar8 = local_c >> 6 & 0xff;
+    }
+    else {
+      uVar8 = 0;
+    }
+    FUN_005708d0(local_c & 1,(local_c & 0xffff) >> 1 & 0x1f,uVar8,&DAT_00a558b0);
+    uVar5 = FUN_005703a0(local_c & 1,(local_c & 0xffff) >> 1 & 0x1f,(local_c & 0xffff) >> 6 & 0xff);
+    uVar4 = (ushort)local_c;
+    local_c._0_2_ = (uVar5 & 1) << 0xe | uVar4 & 0xbfff;
+    sVar6 = FUN_00570420(uVar4 & 1,(uVar4 & 0x3e) >> 1,(uVar4 & 0x3fc0) >> 6);
+    local_c = CONCAT22(local_c._2_2_,sVar6 << 0xf | (ushort)local_c & 0x7fff);
+    FUN_0040ce10(DAT_00a558b0 & 0xfff,local_4,&local_c);
+    DAT_00a558ac = DAT_00a558ac ^ (DAT_00a558ac + 1 ^ DAT_00a558ac) & 0x7f;
+    return;
+  default:
+    DAT_00a558ac = DAT_00a558ac & 0xffffbfff;
+    return;
+  }
+  iVar10 = *(int *)(DAT_005f3404 + 8);
+  if (iVar10 != *(int *)(DAT_005f3404 + 0xc)) {
+    do {
+      cVar3 = (**(code **)(**(int **)(iVar10 + 4) + 4))();
+      if (cVar3 != '\0') {
+        return;
+      }
+      iVar10 = iVar10 + 0x10;
+    } while (iVar10 != *(int *)(iVar2 + 0xc));
+  }
+  DAT_00a558ac = DAT_00a558ac ^ (DAT_00a558ac + 1 ^ DAT_00a558ac) & 0x7f;
+  return;
+}
+
+
+FUNCTION FUN_00407ac0 @00407ac0
+ CALLER 005b95d7 FUN_005b9470
+
+void FUN_00407ac0(void)
+
+{
+  int iVar1;
+  
+  if ((DAT_00a558ac & 0x7f) == 0) {
+    FUN_00486cc0((DAT_00a550a0 & 0xffff) >> 0xf,(DAT_00a550a4 & 0xffff) + (DAT_00a550a0 >> 0x10));
+    DAT_00a558ac = DAT_00a558ac ^ (DAT_00a558ac + 1 ^ DAT_00a558ac) & 0x7f;
+  }
+  iVar1 = FUN_00486d30();
+  if (iVar1 == 0) {
+    DAT_00a558ac = DAT_00a558ac & 0xffffbfff;
+  }
+  return;
+}
+
+
+FUNCTION FUN_00407a90 @00407a90
+ CALLER 005b95d2 FUN_005b9470
+
+void FUN_00407a90(void)
+
+{
+  FUN_00486ca0((DAT_00a550a0 & 0xffff) >> 0xf,DAT_00a550a0 >> 0x10);
+  DAT_00a558ac = DAT_00a558ac & 0xffffbfff;
+  return;
+}
+
+
