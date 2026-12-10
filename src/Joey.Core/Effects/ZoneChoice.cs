@@ -49,6 +49,16 @@ public sealed partial class Duel
                     { Side = 1 - choose.Side, ZoneIndex = index }))
                 .Where(option => ZoneChoiceAllows(choose, source, option.Card)).ToArray();
         }
+        else if (choose.AlsoFromDeck && choose.Zone == CardZone.Hand)
+        {
+            var hand = ZoneCards(choose.Side, CardZone.Hand);
+            var deck = ZoneCards(choose.Side, CardZone.Deck);
+            options = hand.Select((card, index) => new CardSelectionCandidate(index, card)
+                    { Side = choose.Side, ZoneIndex = index, Zone = DuelZone.Hand })
+                .Concat(deck.Select((card, index) => new CardSelectionCandidate(hand.Count + index, card)
+                    { Side = choose.Side, ZoneIndex = index, Zone = DuelZone.Deck }))
+                .Where(option => ZoneChoiceAllows(choose, source, option.Card)).ToArray();
+        }
         else
             options = ZoneCards(choose.Side, choose.Zone).Select((card, index) => new CardSelectionCandidate(index, card))
                 .Where(option => ZoneChoiceAllows(choose, source, option.Card)).ToArray();
@@ -58,7 +68,7 @@ public sealed partial class Duel
             return null;
         }
         PendingCardSelection = new(choose.Chooser,
-            choose.Zone switch
+            choose.AlsoFromDeck && choose.Zone == CardZone.Hand ? CardSelectionSource.Deck : choose.Zone switch
             {
                 CardZone.Graveyard => CardSelectionSource.Graveyard,
                 CardZone.Hand => CardSelectionSource.Hand,
@@ -71,7 +81,10 @@ public sealed partial class Duel
             HandSourceSide: choose.Side, MaySelectFaceDownDefense: choose.OffersFaceDownDefense,
             Predicate: card => ZoneChoiceAllows(choose, source, card),
             CpuPreference: card => choose.CpuPreference(CardEffects.Info(card)))
-            { Discards = choose.Discards && choose.Zone == CardZone.Hand, Prompt = choose.Prompt };
+            {
+                Discards = choose.Discards && choose.Zone == CardZone.Hand, Prompt = choose.Prompt,
+                HandAndDeck = choose.AlsoFromDeck && choose.Zone == CardZone.Hand
+            };
         zoneChoiceResume = (source, choose, steps, after);
         return new([]);
     }
@@ -90,7 +103,7 @@ public sealed partial class Duel
         foreach (int index in sourceIndices)
         {
             if (request.EligibleCards.FirstOrDefault(option => option.SourceIndex == index) is not { } option ||
-                !TryCaptureCardTarget(option.Side ?? resume.Step.Side, ToDuelZone(resume.Step.Zone),
+                !TryCaptureCardTarget(option.Side ?? resume.Step.Side, option.Zone ?? ToDuelZone(resume.Step.Zone),
                     option.ZoneIndex ?? index, out var target))
                 return false;
             targets.Add(target);
@@ -111,7 +124,13 @@ public sealed partial class Duel
         foreach (var target in command.Targets)
             if (TryResolveCardTarget(target, out int index, out var card))
             {
-                var pick = new ZoneCard(target.Side, resume.Step.Zone, index, CardEffects.Info(card));
+                var zone = target.Zone switch
+                {
+                    DuelZone.Hand => CardZone.Hand,
+                    DuelZone.Deck => CardZone.Deck,
+                    _ => resume.Step.Zone,
+                };
+                var pick = new ZoneCard(target.Side, zone, index, CardEffects.Info(card));
                 zoneCardOccurrences.AddOrUpdate(pick, new(target));
                 chosen.Add(pick);
             }

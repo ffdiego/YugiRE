@@ -1762,3 +1762,8 @@ janela e sim/não 0x28. `ctx.ChooseDiscards` marca essas escolhas. Validação: 
 `ChooseFromZone.Prompt` carrega o texto nativo (OK antes da escolha). Chosen One mostra 0x49 e 0x4B; Yado Karu e The
 Flute of Summoning Dragon viraram laços de uma carta por pergunta (0x1E; 0x24 e 0x23), como `00585B10`/`00587F90`.
 Escolhas de contagem fixa vão direto ao clique na mão. Validação: checks C#, testes RE, smoke 20/20 e Xvfb.
+
+### 10/12/2026 — V48 Elegant Egotist pela lista nativa mão+deck
+
+`005846B0` mostra OK 0x19 e uma lista modo 6 com os candidatos da mão e do deck (`00599E30` caso 0x13D). Cards:
+`ChooseFromZone.AlsoFromDeck`; Core: candidatos com zona própria. Validação: checks C#, testes RE, smoke e Xvfb.

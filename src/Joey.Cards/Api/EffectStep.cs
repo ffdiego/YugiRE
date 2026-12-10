@@ -104,6 +104,10 @@ public sealed record ChooseFromZone(int Chooser, int Side, CardZone Zone, Func<C
     /// native 00599E30 case 0x3F0). Each pick's <see cref="ZoneCard.Side"/> says where it lies.</summary>
     public bool BothSides { get; init; }
 
+    /// <summary>From the hand: the Deck's matching cards follow in the same list (Elegant Egotist, native 005846B0
+    /// with 00599E30 case 0x13D). Each pick's <see cref="ZoneCard.Zone"/> says where it lies.</summary>
+    public bool AlsoFromDeck { get; init; }
+
     /// <summary>The chooser also picks face-up Attack or face-down Defense; see <see cref="FaceDownDefense"/>.</summary>
     public bool OffersFaceDownDefense { get; init; }
     public bool FaceDownDefense { get; internal set; }

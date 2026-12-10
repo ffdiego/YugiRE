@@ -3,9 +3,8 @@ namespace Joey.Cards;
 // "When there are 1 or more "Harpie Lady" cards on the field, you can Special Summon 1 "Harpie Lady" or
 // "Harpie Lady Sisters" card from your hand or your Deck."
 // Availability 0057F640: Special Summons allowed, a free Monster Zone, and Harpie Lady (0x3D) or Cyber Harpie
-// (0x4E1, "treated as Harpie Lady") on the field. The primary 005846B0 asks hand or Deck, then the card; the CPU
-// takes Harpie Lady Sisters (0x3E) first, then Cyber Harpie, then Harpie Lady. Here the hand is offered first
-// (the pick may be skipped when the Deck also has one) and then the Deck; the native hand/Deck menu is not drawn.
+// (0x4E1, "treated as Harpie Lady") on the field. The primary 005846B0 offers one list of hand and Deck
+// candidates; the CPU takes Harpie Lady Sisters (0x3E) first, then Cyber Harpie, then Harpie Lady.
 [CardId(317)]
 public sealed class ElegantEgotist : SpellCard
 {
@@ -18,21 +17,15 @@ public sealed class ElegantEgotist : SpellCard
 
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
     {
-        bool inDeck = ctx.Board.DeckHas(ctx.Owner, Summonable);
-        if (ctx.Board.HandHas(ctx.Owner, Summonable))
+        // Native 005846B0: OK with dlg 0x19, one list of the hand's and the Deck's candidates (00599E30 case 0x13D,
+        // list mode 6), then the position window.
+        var pick = ctx.ChooseFromHand(Summonable, min: 1, max: 1, Preference) with
         {
-            var fromHand = ctx.ChooseFromHand(Summonable, min: inDeck ? 0 : 1, max: 1, Preference);
-            yield return fromHand;
-            if (fromHand.Chosen.Count > 0)
-            {
-                yield return ctx.SpecialSummonAskingPosition(fromHand.Chosen[0]);
-                yield break;
-            }
-        }
-        if (!inDeck) yield break;
-        var fromDeck = ctx.ChooseFromDeck(Summonable, min: 1, max: 1, Preference);
-        yield return fromDeck;
-        foreach (var card in fromDeck.Chosen) yield return ctx.SpecialSummonAskingPosition(card);
+            AlsoFromDeck = true,
+            Prompt = "Select a monster from the list that you wish to @3Special-Summon@0 from your @2Deck@0 or your @2Hand@0."
+        };
+        yield return pick;
+        foreach (var card in pick.Chosen) yield return ctx.SpecialSummonAskingPosition(card);
     }
 
     private static bool Summonable(CardInfo card) => card.Id is HarpieLady or HarpieLadySisters or CyberHarpie;

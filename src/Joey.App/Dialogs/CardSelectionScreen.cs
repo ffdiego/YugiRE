@@ -40,12 +40,13 @@ static partial class Game
             // Proton capture 94 (Monster Reborn): 00593710 sets dlg 0x5E once 00599E30 finds candidates; the type-0
             // window shows it with OK and only then the list opens. Other sources use per-card texts (00592BB0),
             // not ported yet.
-            selectionPromptPending = cardSelectionList is not null && request.Source == CardSelectionSource.Graveyard &&
-                LoadDialogResources();
+            // A card's own text (ChooseFromZone.Prompt, e.g. Elegant Egotist dlg 0x19) replaces it.
+            selectionPromptPending = cardSelectionList is not null &&
+                (request.Source == CardSelectionSource.Graveyard || request.Prompt is not null) && LoadDialogResources();
         }
         if (selectionPromptPending)
         {
-            ShowPromptDialog(("list-prompt", request), ListTargetPrompt,
+            ShowPromptDialog(("list-prompt", request), request.Prompt ?? ListTargetPrompt,
                 () => ReferenceEquals(duel.PendingCardSelection, request),
                 () => { if (ReferenceEquals(activeSelectionRequest, request)) selectionPromptPending = false; });
             return;
@@ -365,7 +366,7 @@ static partial class Game
     /// (3): Monster Reborn opens mode 6 (005936D4, Proton capture 94); multi-picks follow 0043AD90 (6 + N exactly N,
     /// 0x17 + N up to N). Banished keeps the Graveyard layout and the Deck mode 2 (both provisional).
     /// </summary>
-    static int SelectionListMode(PendingCardSelection request) => request.Source switch
+    static int SelectionListMode(PendingCardSelection request) => request.HandAndDeck ? 6 : request.Source switch
     {
         CardSelectionSource.Graveyard => request.MaxSelections <= 1 ? 6
             : request.MinSelections == request.MaxSelections ? 6 + request.MaxSelections : 0x17 + request.MaxSelections,
