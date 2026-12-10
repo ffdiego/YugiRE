@@ -947,7 +947,7 @@ static partial class Game
         DrawLiveActivationReaction();
         DrawDuelResultNotice(frameElapsed);
         if (duelDebug) DrawDuelDebug(selectingCard);
-        if (!ConsoleCapturesInput && !visualReviewPaused && !cpuBlocked && !MotionBusy && !PhaseBusy &&
+        if (!ConsoleCapturesInput && !visualReviewPaused && !cpuBlocked && !MotionBusy && (!PhaseBusy || PhaseWaitsOnQueue) &&
             queuedDuel?.PendingDecision is { Owner: var decisionOwner } && decisionOwner == ViewPlayer)
             DrawEffectDecisionOverlay();
         else if (actionInput && !joeySpeaking && shownBanishChoice is not null &&

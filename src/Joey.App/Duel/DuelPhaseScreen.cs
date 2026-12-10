@@ -37,6 +37,10 @@ static partial class Game
     // The notice keeps fading after its hold, but no longer holds the duel (004812B0).
     static bool PhaseNoticeHolding => phaseUpdates > 0 && PhaseNoticeElapsed < NativePhaseNotice.HoldUpdates(displayedPhase == DuelPhaseDisplay.Battle);
     static int PhaseNoticeElapsed => (displayedPhase == DuelPhaseDisplay.Battle ? NativePhaseNotice.BattleUpdates : NativePhaseNotice.StandardUpdates) - phaseUpdates;
+    // The phase display only waits for the queue (no banner hold, turn flip or turn draw still due): a decision the
+    // queue is waiting on, such as the turn-start "activate a card?" offer, is shown over it, as the original asks it
+    // with DP lit (Proton capture, 10/12/2026). Without this both waited on each other.
+    static bool PhaseWaitsOnQueue => !PhaseNoticeHolding && !TurnFlipping && !drawNoticePending && !turnDrawDue;
     static bool PhaseBusy => !duel.GameOver && (PhaseNoticeHolding || turnDrawDue ||
         drawNoticePending || displayedTurn != duel.Turn || displayedPhase is DuelPhaseDisplay.Draw or DuelPhaseDisplay.Standby ||
         LivePhasePresentation && queuedDuel is not null && displayedPhase != LogicalPhase());
