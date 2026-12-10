@@ -392,6 +392,8 @@ Feito (09/12/2026, janela de OK): captura 94 sob Proton ([nota](../../RE/docs/re
 
 Feito (09/12/2026, textos de alvo por carta): `00593440` (passo de alvo no campo de 63 cartas, 13 callbacks `target_preparation`) chama `00592BB0`, que troca o resource ID por um dlg (ex. Stop Defense 0x66, MST 0x8D, Dragon Seeker 0x6C com "Dragon") e o mostra na janela de OK; depois a escolha é no campo, sem legenda. Portado em `NativeTargetPrompt` (tabela, `%s` de `005BDF40`) e `NativeDialogTable` (texto lido do DAT); o App abre o OK antes de `PendingCardChoice`, do alvo de magia em monstro e do alvo de Magia/Armadilha. Conferido sob Xvfb com Stop Defense e MST. Pendente: captura nativa sob Proton; cartas fora de `00593440` mantêm a legenda provisória.
 
+Feito (09/12/2026, botão direito do OK): a entrada da janela de OK (`005DACF8` +20h, `0043F4D0`) só roda o botão; a do sim/não (`0043FAF0`) é a que lê o botão direito e a tecla 0x14. O OK não tem cancelamento, como o App já fazia por hipótese; agora é leitura do assembly.
+
 Inventário (09/12/2026) do que ainda usa `Button`/`Label`/retângulos do raylib fora do debug (F3):
 - Listas nativas (`NativeSelectionListScreen`): "< Prev"/"Next >" e o contador "n/N" no lugar da rolagem `grave_scroll`; contorno Lime (escolhida) e Gray (não selecionável) nas miniaturas.
 - Seleções sobre lista nativa (`CardSelectionScreen`, `FusionSelectionScreen`, `BanishSummonSelectionScreen`): cabeçalho e linhas de ajuda em texto raylib; botões "Done", "Skip", "Cancel", "Choose result", "Summon", "Position: ATK/Set DEF"; contador "Selected: n/N". O painel escuro 555×502 só aparece quando o manifesto nativo falta.

@@ -1686,3 +1686,10 @@ escolha de efeito (`PendingCardChoice`), do alvo de magia em monstro e do alvo d
 rodapé dessas cartas. Validação: 51490 checks C#, testes RE verdes, Xvfb no laboratório (Stop Defense: dlg 0x66, OK,
 clique no monstro em defesa vira ataque; MST: dlg 0x8D, OK, clique destrói a armadilha). Pendente: captura nativa de
 uma dessas cartas sob Proton; cartas fora das 63 mantêm a legenda provisória.
+
+### 09/12/2026 — V48 botão direito da janela de OK
+
+Ghidra headless (`run-archive-query.sh`, funções transitórias): a entrada da janela de OK (`005DACF8` +20h,
+`0043F4D0`) só chama a entrada do botão; a do sim/não (`0043FAF0`) lê o botão direito ou a tecla 0x14 e responde
+"não". O OK não tem cancelamento; o App já ignorava o botão direito ali, então só o comentário mudou. Evidência:
+`RE/docs/evidence/v48-ok-window-input.txt`.

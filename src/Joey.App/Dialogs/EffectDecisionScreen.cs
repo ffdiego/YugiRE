@@ -220,8 +220,9 @@ static partial class Game
             onButton = hovered is not null;
             model.SetHover(hovered);
             // Capture 81: the cancel closes on the right-button release, without
-            // lighting "no". Holding it earlier skips the prompt (AdvanceQueuedDuel). The OK window keeps only its
-            // button (its cancel is not read yet: conservative).
+            // lighting "no". Holding it earlier skips the prompt (AdvanceQueuedDuel). The OK window has no cancel:
+            // its input entry (vtable 005DACF8 +20h, 0043F4D0) only runs the button, while the yes/no one (0043FAF0)
+            // reads the right button (+34h) or key 0x14.
             if (!view.IsPrompt && !debugOverlay.CapturesPointerPress && Raylib.IsMouseButtonReleased(MouseButton.Right))
                 model.Cancel();
             else

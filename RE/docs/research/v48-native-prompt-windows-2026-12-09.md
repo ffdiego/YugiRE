@@ -50,8 +50,15 @@ Segunda sessão `scratch/proton-capture.HCCmGy` (humano = lado 1; cartas forçad
   Power (1527).
 - Não capturado sob Proton; conferido no App sob Xvfb (Stop Defense, MST).
 
+## Botão direito (estático)
+
+- Janela de OK, vtable `005DACF8`: a entrada (+20h) é `0043F4D0`, que só chama a entrada do botão (+E8h, +30h). A do
+  sim/não (`005DAD68` +20h, `0043FAF0`) lê o botão direito (entrada +34h) ou a tecla 0x14, fecha com "não"
+  (`0043E0A0(0)`) e toca o som 2. Logo, o OK não tem cancelamento: botão direito e Esc não fazem nada. O Update
+  (`0043F630`) é o do sim/não sem o segundo botão. Decompilação em
+  [v48-ok-window-input.txt](../evidence/v48-ok-window-input.txt).
+
 ## Pendente
 
 - Quando aparecem 0x03–0x05/0x43 (não vistos nos fluxos normais de tributo e equipamento).
-- O botão direito na janela de OK (vtable `005DACF8`) não foi lido.
 - Na lista do original a miniatura mostra ATK/DEF embaixo e um ícone em cima; a nossa ainda não.
