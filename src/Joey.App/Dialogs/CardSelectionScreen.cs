@@ -28,7 +28,7 @@ static partial class Game
         {
             activeSelectionRequest = request;
             queuedFieldPicks.Clear();
-            discardIntroShown = false;
+            handPickIntroShown = false;
             discardAskPending = false;
             selectionFaceDownDefense = false;
             cardSelectionPage = 0;
@@ -213,6 +213,12 @@ static partial class Game
             ReadEffectDiscard(request, table);
             return;
         }
+        if (duel.UsesZoneChoice(request) && LoadDialogResources() &&
+            (request.Prompt is not null || request.MinSelections == request.MaxSelections))
+        {
+            ReadNativeHandPick(request);
+            return;
+        }
         bool zoneChoice = duel.UsesZoneChoice(request);
         var visible = VisibleHand(ViewPlayer);
         CardSelectionCandidate? OptionAt(int slot) => slot < 0 || slot >= visible.Count ? null :
@@ -250,7 +256,7 @@ static partial class Game
         }
     }
 
-    static bool discardIntroShown;
+    static bool handPickIntroShown;
     static bool discardAskPending;
 
     /// <summary>
@@ -262,10 +268,10 @@ static partial class Game
     {
         bool coffin = NativeDiscardCountDialog.AsksBeforeEachDiscard(request.EffectResourceId);
         bool Current() => ReferenceEquals(duel.PendingCardSelection, request);
-        if (coffin && !discardIntroShown)
+        if (coffin && !handPickIntroShown)
         {
             ShowPromptDialog(("discard-intro", request), table[NativeDiscardCountDialog.CoffinIntroText], Current,
-                () => { if (Current()) discardIntroShown = true; });
+                () => { if (Current()) handPickIntroShown = true; });
             return;
         }
         if (coffin && discardAskPending)
@@ -295,6 +301,31 @@ static partial class Game
         }
     }
 
+    /// <summary>
+    /// A card effect's pick from the own hand as the original asks it: the card's text with OK first when it has
+    /// one (Chosen One 0x49/0x4B, The Flute of Summoning Dragon 0x24), then clicks in the hand, with no caption or
+    /// buttons; the picks are admitted once the count is reached.
+    /// </summary>
+    static void ReadNativeHandPick(PendingCardSelection request)
+    {
+        bool Current() => ReferenceEquals(duel.PendingCardSelection, request);
+        if (request.Prompt is { } prompt && !handPickIntroShown)
+        {
+            ShowPromptDialog(("hand-pick-prompt", request), prompt, Current,
+                () => { if (Current()) handPickIntroShown = true; });
+            return;
+        }
+        if (yesNoDialog is not null || !PointerPressed(MouseButton.Left)) return;
+        var visible = VisibleHand(ViewPlayer);
+        if (hoverHand < 0 || hoverHand >= visible.Count) return;
+        var hovered = request.EligibleCards.FirstOrDefault(option => ReferenceEquals(option.Card, visible[hoverHand]));
+        if (hovered is null || queuedFieldPicks.Any(p => p.Index == hovered.SourceIndex)) return;
+        queuedFieldPicks.Add((hovered.SourceIndex, default));
+        if (queuedFieldPicks.Count < request.MaxSelections) return;
+        if (SubmitZonePicks(request)) ClearDuelSelection();
+        else queuedFieldPicks.RemoveAt(queuedFieldPicks.Count - 1);
+    }
+
     /// <summary>Cards a card effect still asks the viewed human to discard in the current native window.</summary>
     static int OwedEffectDiscards()
     {
@@ -302,7 +333,7 @@ static partial class Game
             !ReferenceEquals(request, activeSelectionRequest) || !duel.UsesZoneChoice(request)) return 0;
         if (!NativeDiscardCountDialog.AsksBeforeEachDiscard(request.EffectResourceId))
             return Math.Max(0, request.MaxSelections - queuedFieldPicks.Count);
-        return discardIntroShown && !discardAskPending && yesNoDialog is null ? 1 : 0;
+        return handPickIntroShown && !discardAskPending && yesNoDialog is null ? 1 : 0;
     }
 
     /// <summary>

@@ -27,6 +27,9 @@ public sealed record PendingCardSelection(
     /// <summary>A card effect discards the picks from the hand (presented by the native discard window).</summary>
     public bool Discards { get; init; }
 
+    /// <summary>The card's native text, shown with OK before the human picks.</summary>
+    public string? Prompt { get; init; }
+
     /// <summary>A selection whose eligibility comes from a card class (A10).</summary>
     public bool FromCardEffect => Filter == CardSelectionFilter.CardEffect;
 

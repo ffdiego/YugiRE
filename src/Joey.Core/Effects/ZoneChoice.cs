@@ -71,7 +71,7 @@ public sealed partial class Duel
             HandSourceSide: choose.Side, MaySelectFaceDownDefense: choose.OffersFaceDownDefense,
             Predicate: card => ZoneChoiceAllows(choose, source, card),
             CpuPreference: card => choose.CpuPreference(CardEffects.Info(card)))
-            { Discards = choose.Discards && choose.Zone == CardZone.Hand };
+            { Discards = choose.Discards && choose.Zone == CardZone.Hand, Prompt = choose.Prompt };
         zoneChoiceResume = (source, choose, steps, after);
         return new([]);
     }

@@ -13,9 +13,12 @@ public sealed class ChosenOne : SpellCard
 
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
     {
-        var monster = ctx.ChooseFromHand(card => card.IsMonster, min: 1, max: 1, card => 5000 - card.Attack);
+        // Native 0058FA90: OK with dlg 0x49, the monster; OK with dlg 0x4B (2), the two Spell/Trap Cards.
+        var monster = ctx.ChooseFromHand(card => card.IsMonster, min: 1, max: 1, card => 5000 - card.Attack)
+            with { Prompt = "Select a @2Monster card@0 from your hand." };
         yield return monster;
-        var others = ctx.ChooseFromHand(card => !card.IsMonster, min: 2, max: 2, _ => 0);
+        var others = ctx.ChooseFromHand(card => !card.IsMonster, min: 2, max: 2, _ => 0)
+            with { Prompt = "Select @22@0 Spell and/or Trap Cards from your Hand." };
         yield return others;
         if (monster.Chosen.Count != 1 || others.Chosen.Count != 2) yield break;
         var pick = ctx.PickAtRandom(3);

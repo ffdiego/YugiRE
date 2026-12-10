@@ -1756,3 +1756,9 @@ mostra Activate ali pelos mesmos predicados do Core que o clique usa. Validaçã
 `005BCC70` (tipos 1 e 2) leva os descartes de Graceful Charity, Tribute to the Doomed, Magic Jammer, Darkness
 Approaches e Return of the Doomed à janela tipo 8 do fim de turno; The Cheerful Coffin mostra OK 0x29, uma carta por
 janela e sim/não 0x28. `ctx.ChooseDiscards` marca essas escolhas. Validação: checks C#, testes RE, smoke 20/20 e Xvfb.
+
+### 10/12/2026 — V48/V45 pedidos por carta nas escolhas da mão
+
+`ChooseFromZone.Prompt` carrega o texto nativo (OK antes da escolha). Chosen One mostra 0x49 e 0x4B; Yado Karu e The
+Flute of Summoning Dragon viraram laços de uma carta por pergunta (0x1E; 0x24 e 0x23), como `00585B10`/`00587F90`.
+Escolhas de contagem fixa vão direto ao clique na mão. Validação: checks C#, testes RE, smoke 20/20 e Xvfb.

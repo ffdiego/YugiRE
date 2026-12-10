@@ -25,13 +25,20 @@ public sealed class YadoKaru : EffectMonster
 {
     public override IEnumerable<EffectStep> OnChangedToDefense(EffectContext ctx)
     {
-        int hand = ctx.Board.HandCount(ctx.Owner);
-        if (hand == 0) yield break;
-        var use = ctx.Confirm() with { CpuAccepts = false };
-        yield return use;
-        if (!use.Accepted) yield break;
-        var pick = ctx.ChooseFromHand(_ => true, min: 1, max: hand, _ => 0);
-        yield return pick;
-        foreach (var card in pick.Chosen) yield return ctx.ReturnHandCardToDeck(card);
+        // 00585B10 asks dlg 0x1E again after each card, while the hand is not empty.
+        while (ctx.Board.HandCount(ctx.Owner) > 0)
+        {
+            var use = ctx.Confirm() with
+            {
+                Question = "Do you wish to return a card from your hand to the bottom of your deck?",
+                CpuAccepts = false
+            };
+            yield return use;
+            if (!use.Accepted) yield break;
+            var pick = ctx.ChooseFromHand(_ => true, min: 1, max: 1, _ => 0);
+            yield return pick;
+            if (pick.Chosen.Count == 0) yield break;
+            yield return ctx.ReturnHandCardToDeck(pick.Chosen[0]);
+        }
     }
 }

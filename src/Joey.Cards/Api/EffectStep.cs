@@ -111,6 +111,9 @@ public sealed record ChooseFromZone(int Chooser, int Side, CardZone Zone, Func<C
     /// <summary>The picks are discarded from the hand: the native discard window (005BCC70 kinds 1/2 →
     /// 005A90E0/005A91F0, type 8) presents the pick, not a list.</summary>
     public bool Discards { get; init; }
+
+    /// <summary>The native text the human is shown with OK before picking (005BF800 without a window type).</summary>
+    public string? Prompt { get; init; }
 }
 
 /// <summary>Move a card from a Deck or Graveyard to its owner's hand.</summary>
