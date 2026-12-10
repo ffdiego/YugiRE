@@ -31,7 +31,7 @@ public sealed class HornOfHeaven : EventResponseTrap
     public override IEnumerable<EffectStep> OnEvent(EffectContext ctx, DuelEventView e)
     {
         if (e.Monster is not { } summoned) yield break;
-        var cost = ctx.ChooseMonster(monster => monster.Side == ctx.Owner, monster => -monster.Attack);
+        var cost = ctx.ChooseMonster(monster => monster.Side == ctx.Owner, monster => -monster.Attack) with { Prompt = TributePrompt.Text };
         yield return cost;
         if (cost.Chosen is not { } tribute) yield break;
         yield return ctx.Tribute(tribute);

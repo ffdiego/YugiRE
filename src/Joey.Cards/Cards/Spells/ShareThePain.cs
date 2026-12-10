@@ -17,7 +17,7 @@ public sealed class ShareThePain : SpellCard
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
     {
         var own = ctx.ChooseMonster(monster => monster.Side == ctx.Owner, monster => -Value(monster))
-            with { IgnoresShield = true };
+            with { IgnoresShield = true, Prompt = TributePrompt.Text };
         yield return own.OnActivation();
         if (own.Chosen is { } cost) yield return ctx.Tribute(cost).OnActivation();
         var theirs = new ChooseMonster(ctx.Opponent, monster => monster.Side == ctx.Opponent, monster => -Value(monster))

@@ -1,0 +1,77 @@
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+TRANSIENT FUNCTION 005bc9f0
+FUNCTION FUN_005bc9f0 @005bc9f0
+
+undefined4 __fastcall FUN_005bc9f0(char param_1,uint param_2)
+
+{
+  int *in_EAX;
+  int iVar1;
+  undefined2 uVar2;
+  int unaff_EBX;
+  
+  *in_EAX = *in_EAX + 1;
+  *(char *)(unaff_EBX + 0x3eac1d0) = *(char *)(unaff_EBX + 0x3eac1d0) + param_1;
+  iVar1 = (param_2 & 0x3f) - 1;
+  uVar2 = (undefined2)((uint)iVar1 >> 0x10);
+  switch(iVar1) {
+  case 0:
+    iVar1 = FUN_005a90e0((uint)in_EAX >> 2 & 1,DAT_00a57810._2_2_,DAT_00a57814 & 1,DAT_00a57814 & 2)
+    ;
+    break;
+  case 1:
+    iVar1 = FUN_005a91f0((uint)in_EAX >> 2 & 1,DAT_00a57810._2_2_,DAT_00a57814 & 1,DAT_00a57814 & 4,
+                         DAT_00a57814 & 8);
+    break;
+  case 2:
+    iVar1 = FUN_005a92d0((uint)in_EAX >> 2 & 1,DAT_00a57810._2_2_,DAT_00a57814 & 0xffff);
+    break;
+  case 3:
+    iVar1 = FUN_005a93c0((uint)in_EAX >> 2 & 1,DAT_00a57810._2_2_,DAT_00a57814 & 0xffff);
+    break;
+  case 4:
+    iVar1 = FUN_005a9b50((uint)in_EAX >> 2 & 1);
+    break;
+  case 5:
+    iVar1 = FUN_005a9d20((uint)in_EAX >> 2 & 1,DAT_00a57810._2_2_);
+    break;
+  case 6:
+    iVar1 = FUN_005a9f50((uint)in_EAX >> 2 & 1);
+    break;
+  case 7:
+    iVar1 = FUN_005a9500((uint)in_EAX >> 2 & 1,DAT_00a57810._2_2_,DAT_00a57814 & 0xffff);
+    break;
+  case 8:
+    iVar1 = FUN_005a9870((uint)in_EAX >> 2 & 1,DAT_00a57810._2_2_);
+    break;
+  case 9:
+    iVar1 = FUN_005a99c0((uint)in_EAX >> 2 & 1,DAT_00a57810._2_2_);
+    break;
+  case 10:
+    iVar1 = FUN_005aa020((uint)in_EAX >> 2 & 1,DAT_00a57810._2_2_);
+    break;
+  case 0xb:
+    iVar1 = FUN_005a9750((uint)in_EAX >> 2 & 1,CONCAT22(uVar2,DAT_00a57810._2_2_),
+                         DAT_00a57814 & 0xffff);
+    break;
+  case 0xc:
+    iVar1 = FUN_005bc7d0((uint)in_EAX >> 2 & 1,CONCAT22(uVar2,DAT_00a57810._2_2_),
+                         DAT_00a57814 & 0xffff);
+    break;
+  case 0xd:
+    iVar1 = FUN_005a40f0((uint)in_EAX >> 2 & 1,DAT_00a57810._2_2_);
+    break;
+  default:
+    return 0;
+  }
+  if (iVar1 != 0) {
+    if ((((ushort)DAT_00a57810 & 1) != 0) && (((ushort)DAT_00a57810 >> 2 & 1) == (DAT_00a54e5c & 1))
+       ) {
+      FUN_005bd090(0xf0a2,&DAT_00a57822,0x10);
+    }
+    DAT_00a57810._0_2_ = (ushort)DAT_00a57810 & 0xfffd;
+  }
+  return 1;
+}
+
+

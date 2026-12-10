@@ -1781,3 +1781,10 @@ Riryoku, Insect Imitation, Kunai with Chain, Metalmorph, Shift, Dreamsprite, Cru
 Penguin Soldier (0x73/0x75, troca as escolhas opcionais), Beast of Gilfer (0x42) e Axe of Despair (0x17). O check A06
 de FLIP opcional passa a recusar pela pergunta do Penguin. Validação: 51515 checks C#, 303 testes RE (8 pulados),
 smoke 20/20, Xvfb (Mystic Box e Penguin Soldier).
+
+### 10/12/2026 — V48 Tributo por efeito e Set do Dust Tornado
+
+Lidos `005BCF00`/`005BCEE0` e o despacho `005BC9F0` de `005BCC70`: tipo 8 (`005A9500`) = OK dlg 0xEC e clique num
+monstro próprio para o Tributo; tipo 6 (`005A9D20`) = OK 0x2E (Dust Tornado) ou 0x1F (The Forceful Sentry) e clique na
+mão. `TributePrompt.Text` em Axe of Despair, Share the Pain, Summoner of Illusions e Horn of Heaven; `Prompt` no Set do
+Dust Tornado. Validação: 51515 checks C#, 303 testes RE (8 pulados), smoke 20/20, Xvfb (Share the Pain).

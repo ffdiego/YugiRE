@@ -1,0 +1,50 @@
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+TRANSIENT FUNCTION 005bcf00
+TRANSIENT FUNCTION 005bcee0
+TRANSIENT FUNCTION 005bcc70
+FUNCTION FUN_005bcf00 @005bcf00
+ CALLER 0057c746 null
+
+void FUN_005bcf00(undefined4 param_1,undefined4 param_2,undefined4 param_3)
+
+{
+  FUN_005bcc70(param_1,8,param_2,param_3);
+  return;
+}
+
+
+FUNCTION FUN_005bcee0 @005bcee0
+ CALLER 0058a450 null
+ CALLER 0058be04 null
+
+void FUN_005bcee0(undefined4 param_1,undefined4 param_2)
+
+{
+  FUN_005bcc70(param_1,6,param_2,0);
+  return;
+}
+
+
+FUNCTION FUN_005bcc70 @005bcc70
+ CALLER 005bcf2b FUN_005bcf20
+ CALLER 005bce42 FUN_005bce00
+ CALLER 005bcdea FUN_005bcdc0
+ CALLER 005bceee FUN_005bcee0
+ CALLER 005bcf94 FUN_005bcf80
+ CALLER 005bcf4e FUN_005bcf40
+ CALLER 005bcfd1 FUN_005bcfc0
+ CALLER 005bcf71 FUN_005bcf60
+ CALLER 005bcf11 FUN_005bcf00
+ CALLER 005bce92 FUN_005bce50
+
+void FUN_005bcc70(byte param_1,byte param_2,undefined2 param_3,undefined2 param_4)
+
+{
+  DAT_00a57814._0_2_ = param_4;
+  DAT_00a57810 = CONCAT22(param_3,((param_2 & 0x3f) << 1 | param_1 & 1) << 2 |
+                                  (ushort)DAT_00a57810 & 0xfe03);
+  FUN_005bccc0();
+  return;
+}
+
+

@@ -21,7 +21,9 @@ public sealed class DustTornado : TrapCard
         var ask = ctx.Confirm() with { Question = "Do you wish to set Spell/Trap cards on the Field?", CpuAccepts = false };
         yield return ask;
         if (!ask.Accepted) yield break;
-        var pick = ctx.ChooseFromHand(IsSpellOrTrap, min: 1, max: 1, card => 0);
+        // 005BCEE0 (005BCC70 kind 6, 005A9D20): OK dlg 0x2E, then the card is clicked in the hand.
+        var pick = ctx.ChooseFromHand(IsSpellOrTrap, min: 1, max: 1, card => 0) with
+            { Prompt = "Select the Spell/Trap cards that you wish to set on the Field." };
         yield return pick;
         foreach (var card in pick.Chosen) yield return ctx.SetFromHand(card);
     }

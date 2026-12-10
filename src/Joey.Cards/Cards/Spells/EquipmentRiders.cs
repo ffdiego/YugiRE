@@ -78,7 +78,7 @@ public sealed class AxeOfDespair : EquipGraveyardRider
         };
         yield return ask;
         if (!ask.Accepted) yield break;
-        var pick = ctx.ChooseMonster(monster => monster.Side == ctx.Owner, monster => -monster.Attack);
+        var pick = ctx.ChooseMonster(monster => monster.Side == ctx.Owner, monster => -monster.Attack) with { Prompt = TributePrompt.Text };
         yield return pick;
         if (pick.Chosen is not { } tribute) yield break;
         yield return ctx.Tribute(tribute);

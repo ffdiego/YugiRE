@@ -18,7 +18,8 @@ public sealed class SummonerOfIllusions : FlipMonster
     {
         if (!Offerable(ctx).Any() || !ctx.Board.FusionDeckOf(ctx.Owner).Any(Summonable)) yield break;
         var offer = ctx.ChooseMonster(monster => monster.Side == ctx.Owner && monster.Slot != ctx.SelfOnField?.Slot,
-            monster => -monster.Attack).OnActivation();
+            monster => -monster.Attack) with { Prompt = TributePrompt.Text };
+        offer = offer.OnActivation();
         yield return offer;
         if (offer.Chosen is not { } tribute) yield break;
         yield return ctx.Tribute(tribute);
