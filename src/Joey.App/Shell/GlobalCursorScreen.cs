@@ -77,6 +77,12 @@ static partial class Game
             // offers option 8, the Activate cursor. Only Fusion Gate has such a field effect in the App.
             if (Hit(FieldZoneBounds(ViewPlayer)) && duel.CanUseFusionGate(ViewPlayer))
                 return NativeDuelCursor.CursorSprite(NativeCursorAction.Activate, pressed);
+            // 005A0150 region 5 → 005A08F0: an own Set card that can be activated (0057ED20), or a face-up spell
+            // whose effect can start (00568030, 0057E490), offers option 8 as well.
+            for (int zone = 0; zone < NativeDuelLayout.MonsterSlots; zone++)
+                if (Hit(ZoneBounds(ViewPlayer, zone, spell: true)) && duel.PendingCardChoice is null &&
+                    CanActivateOwnCard(DuelZone.SpellTrap, zone))
+                    return NativeDuelCursor.CursorSprite(NativeCursorAction.Activate, pressed);
         }
 
         return NativeDuelCursor.CursorSprite(null, pressed);

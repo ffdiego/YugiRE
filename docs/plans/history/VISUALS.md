@@ -1745,3 +1745,8 @@ O Ritual do humano segue `005999D0`: a magia vai ao Cemitério, a janela tipo 9 
 fica aberta enquanto cada clique legal no campo ou na mão paga na hora, e só então vem a janela de posição. Core:
 `BeginRitualSummonIntent` com decisões `RitualTribute` e `SummonPosition`; App: `NativeRitualDialog` e `RitualDialogScreen`.
 Validação: checks C# (51515), testes RE (303), smoke 20/20 e Xvfb (Dark Magic Ritual com escolha da mão e do campo).
+
+### 10/12/2026 — V48 cursor Activate sobre cartas baixadas
+
+`005A08F0` oferece a opção 8 sobre a própria carta da zona de magia/armadilha quando ela pode ser ativada; o App
+mostra Activate ali pelos mesmos predicados do Core que o clique usa. Validação: checks C#, testes RE e Xvfb.

@@ -32,19 +32,29 @@ static partial class Game
     static void SynchronizeHand(int player, IReadOnlyList<Card> visible, int updates = 0) =>
         handLayouts[player].Synchronize(visible, player == ViewPlayer, updates, presentation.Style.PlayAnimations);
 
-    static bool CanActivateHandCard(int index) =>
-        queuedDuel is not null && RitualSearchRules.IsRitualSpell(ViewHand[index])
-            ? CanStartRitualBoardChoice(DuelZone.Hand, index)
-            : queuedDuel is not null && TargetedMonsterSpellRules.UsesBoardSelection(ViewHand[index])
-            ? duel.TryCaptureCardTarget(ViewPlayer, DuelZone.Hand, index, out var source) &&
-              duel.QueuedTargetedMonsterSpellCandidates(source).Count != 0
-            : queuedDuel is not null && IsQueuedTargetedSpellTrap(ViewHand[index])
-                ? QueuedSpellTrapChoices(DuelZone.Hand, index).Count != 0
-                : queuedDuel is not null && IsQueuedEquip(ViewHand[index])
-                    ? QueuedEquipChoices(DuelZone.Hand, index).Count != 0
-                    : queuedDuel is not null && Duel.SupportsQueuedFixedSpell(ViewHand[index])
-                        ? duel.CanQueueFixedSpellActivation(DuelZone.Hand, index)
-                        : duel.CanBeginQueuedFusionSelection(DuelZone.Hand, index);
+    static bool CanActivateHandCard(int index) => CanActivateOwnCard(DuelZone.Hand, index);
+
+    /// <summary>
+    /// True when a click on the own card (hand, or Spell/Trap zone) would start its activation: the same Core
+    /// predicates the click path uses, so the Activate cursor (005A08F0 option 8) never promises a dead click.
+    /// </summary>
+    static bool CanActivateOwnCard(DuelZone zone, int index)
+    {
+        Card? card = zone == DuelZone.Hand ? index < ViewHand.Count ? ViewHand[index] : null
+            : index is >= 0 and < 5 ? duel.Spells[ViewPlayer, index] : null;
+        if (card is null || queuedDuel is null) return card is not null && duel.CanBeginQueuedFusionSelection(zone, index);
+        if (RitualSearchRules.IsRitualSpell(card)) return CanStartRitualBoardChoice(zone, index);
+        if (TargetedMonsterSpellRules.UsesBoardSelection(card))
+            return duel.TryCaptureCardTarget(ViewPlayer, zone, index, out var source) &&
+                duel.QueuedTargetedMonsterSpellCandidates(source).Count != 0;
+        if (IsQueuedTargetedSpellTrap(card)) return QueuedSpellTrapChoices(zone, index).Count != 0;
+        // A face-up Equip Spell whose effect can be used again (Magical Labyrinth) activates first.
+        if (zone == DuelZone.SpellTrap && !duel.SpellFaceDown[ViewPlayer, index] && Duel.SupportsQueuedFixedSpell(card) &&
+            duel.CanQueueFixedSpellActivation(zone, index)) return true;
+        if (IsQueuedEquip(card)) return QueuedEquipChoices(zone, index).Count != 0;
+        if (Duel.SupportsQueuedFixedSpell(card)) return duel.CanQueueFixedSpellActivation(zone, index);
+        return duel.CanBeginQueuedFusionSelection(zone, index);
+    }
 
     static (CardTarget Source, IReadOnlyList<QueuedTargetedMonsterSpellCandidate> Choices, int Turn)? fissureSelection;
 
