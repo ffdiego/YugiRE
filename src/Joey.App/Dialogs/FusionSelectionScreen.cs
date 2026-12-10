@@ -1,4 +1,5 @@
 using Joey.Core;
+using Joey.LookAndFeel;
 using Raylib_cs;
 
 static partial class Game
@@ -11,7 +12,18 @@ static partial class Game
     private static SelectionListView? fusionSelectionList;
     private static bool fusionListInitialized;
 
-    // Native stable list for results and materials; retain existing fusion decisions.
+    enum FusionStage { ResultPrompt, ResultList, MaterialPrompt, Materials }
+    private static FusionStage fusionStage;
+
+    /// <summary>
+    /// Polymerization's selector 005921C0 (also Fusion Gate, via 00591739), human side: state 0x80 sets dlg 0x5B
+    /// (type-0 OK window); 0x7F opens the list in mode 6 (0040C940(side, 6, …)), one pick that ends it; after it,
+    /// dlg 0x5C/0x5D (2/3 materials, 005919B0) in the OK window; 0x7D takes the materials by clicks on the own field
+    /// (region 0) or hand (region 0xB), refusing silently what 00592040/00568580/0056A030 reject; the right button
+    /// (00A54E54 &amp; 0x102) clears the marks (00486D20) and goes back to 0x7E, which asks 0x5C/0x5D again. When the
+    /// last one is taken the summon goes through 005ADB10 (position window). The native selector has no cancel;
+    /// Backspace is a client adapter. Without the DAT the procedural fallback stays.
+    /// </summary>
     static void DrawFusionSelection(PendingFusionSummon request)
     {
         if (!ReferenceEquals(request, activeFusionRequest))
@@ -26,6 +38,108 @@ static partial class Game
             ResetFusionChoice();
             return;
         }
+        if (request.Owner == ViewPlayer && LoadDialogResources() && LoadDialogTable() is { } table)
+            DrawNativeFusionSelection(request, table);
+        else DrawLegacyFusionSelection(request);
+    }
+
+    static void DrawNativeFusionSelection(PendingFusionSummon request, NativeDialogTable table)
+    {
+        bool Current() => ReferenceEquals(duel.PendingFusionSummon, request);
+        switch (fusionStage)
+        {
+            case FusionStage.ResultPrompt:
+                ShowPromptDialog(("fusion-result", request), table[0x5B], Current, () =>
+                {
+                    if (ReferenceEquals(activeFusionRequest, request)) fusionStage = FusionStage.ResultList;
+                });
+                return;
+            case FusionStage.ResultList:
+                if (!fusionListInitialized)
+                {
+                    fusionSelectionList = CreateSelectionList(6, request.Owner,
+                        request.Options.Select(option => option.Result).ToArray());
+                    fusionListInitialized = true;
+                }
+                if (fusionSelectionList is not { } list)
+                {
+                    DrawLegacyFusionSelection(request);
+                    return;
+                }
+                DrawNativeSelectionBackground(list, i => request.Options[i].Result);
+                for (int slot = 0; slot < list.Window.VisibleCount; slot++)
+                {
+                    int index = list.Window.CardIndexAtSlot(slot);
+                    if (index < 0 || index >= request.Options.Count) break;
+                    if (!DrawNativeSelectionCard(list, request.Options[index].Result, slot, false)) continue;
+                    // Mode 6: one pick ends the list (0043AD90).
+                    selectedFusionResult = request.Options[index];
+                    fusionSelectionList = null;
+                    fusionListInitialized = false;
+                    fusionStage = FusionStage.MaterialPrompt;
+                    return;
+                }
+                return;
+            case FusionStage.MaterialPrompt:
+                if (selectedFusionResult is not { } chosen) { fusionStage = FusionStage.ResultPrompt; return; }
+                selectedFusionMaterials.Clear();
+                // 005919B0 counts 2 or 3; only those set a text.
+                int? text = chosen.Recipe.Count switch { 2 => 0x5C, 3 => 0x5D, _ => null };
+                if (text is int id)
+                    ShowPromptDialog(("fusion-materials", request, chosen, fusionMaterialRound), table[id], Current, () =>
+                    {
+                        if (ReferenceEquals(activeFusionRequest, request)) fusionStage = FusionStage.Materials;
+                    });
+                else fusionStage = FusionStage.Materials;
+                return;
+            case FusionStage.Materials:
+                if (selectedFusionResult is { } result) ReadFusionMaterialPick(request, result);
+                return;
+        }
+    }
+
+    // Bumped by each right-button restart so the 0x5C/0x5D window opens again.
+    private static int fusionMaterialRound;
+
+    static void ReadFusionMaterialPick(PendingFusionSummon request, FusionSummonOption result)
+    {
+        var visible = VisibleHand(ViewPlayer);
+        Rectangle? Bounds(FusionMaterial material) => material.Zone switch
+        {
+            FusionMaterialZone.Field => ZoneBounds(request.Owner, material.Index, false),
+            FusionMaterialZone.Hand => visible.Select((card, slot) => (card, slot))
+                .Where(pair => ReferenceEquals(pair.card, material.Card)).Select(pair => (Rectangle?)HandBounds(pair.slot))
+                .FirstOrDefault(),
+            _ => null
+        };
+        // Client marker until the native attached fusion object (00486CE0 → 00487C70 → 004874C0, Draw 004877F0) is
+        // ported: not the original's look.
+        foreach (var picked in selectedFusionMaterials)
+            if (Bounds(picked) is { } mark) Raylib.DrawRectangleLinesEx(mark, 3, Color.Red);
+
+        if (Raylib.IsMouseButtonReleased(MouseButton.Right))
+        {
+            selectedFusionMaterials.Clear();
+            fusionMaterialRound++;
+            fusionStage = FusionStage.MaterialPrompt;
+            return;
+        }
+        if (!PointerPressed(MouseButton.Left)) return;
+        FusionMaterial? clicked = null;
+        if (hoverHand >= 0 && hoverHand < visible.Count)
+            clicked = result.Materials.FirstOrDefault(m => m.Zone == FusionMaterialZone.Hand &&
+                ReferenceEquals(m.Card, visible[hoverHand]));
+        clicked ??= result.Materials.FirstOrDefault(m => m.Zone == FusionMaterialZone.Field &&
+            Hit(ZoneBounds(request.Owner, m.Index, false)));
+        // 0x7D answers a refused click by staying put, with no message.
+        if (clicked is null || selectedFusionMaterials.Contains(clicked) ||
+            !duel.CanCompleteFusionSelection(result, [.. selectedFusionMaterials, clicked])) return;
+        selectedFusionMaterials.Add(clicked);
+        if (selectedFusionMaterials.Count == result.Recipe.Count) CommitHumanFusion(request, result);
+    }
+
+    static void DrawLegacyFusionSelection(PendingFusionSummon request)
+    {
 
         var result = selectedFusionResult;
         int options = result?.Materials.Count ?? request.Options.Count;
@@ -139,6 +253,7 @@ static partial class Game
         fusionSelectionList = null;
         fusionListInitialized = false;
         fusionDefensePosition = false;
+        fusionStage = FusionStage.ResultPrompt;
     }
 
     static void CommitHumanFusion(PendingFusionSummon request, FusionSummonOption result)

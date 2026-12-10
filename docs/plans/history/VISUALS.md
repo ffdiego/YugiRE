@@ -1693,3 +1693,13 @@ Ghidra headless (`run-archive-query.sh`, funções transitórias): a entrada da 
 `0043F4D0`) só chama a entrada do botão; a do sim/não (`0043FAF0`) lê o botão direito ou a tecla 0x14 e responde
 "não". O OK não tem cancelamento; o App já ignorava o botão direito ali, então só o comentário mudou. Evidência:
 `RE/docs/evidence/v48-ok-window-input.txt`.
+
+### 09/12/2026 — V48 fusão pelo fluxo nativo
+
+Decompilação de `005921C0` (Ghidra headless, `RE/docs/evidence/v48-polymerization-selector.txt`): resultado na lista
+modo 6 entre as janelas de OK 0x5B e 0x5C/0x5D; materiais clicados na mão/campo; botão direito recomeça os
+materiais; sem cancelamento. `FusionSelectionScreen` passou a seguir esse fluxo (a lista modo 1 com "Choose result",
+"Summon", "Cancel" e contador ficou só como fallback sem DAT). Validação: 51490 checks C#, testes RE verdes,
+`duel_smoke.sh 1 20` 20/20 (334 ataques), Xvfb em `--duel` com console: Thousand Dragon por Baby Dragon (mão) + Time
+Wizard (campo), botão direito reabrindo 0x5C, posição e invocação. Pendente: trace nativo sob Proton, caso sem zona
+livre, marcador nativo dos materiais.
