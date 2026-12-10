@@ -13,7 +13,7 @@ public sealed class ReturnOfTheDoomed : SpellCard
 
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
     {
-        var pick = ctx.ChooseFromHand(card => card.IsMonster, min: 1, max: 1, card => card.Attack).OnActivation();
+        var pick = ctx.ChooseDiscards(card => card.IsMonster, min: 1, max: 1, card => card.Attack).OnActivation();
         yield return pick;
         foreach (var card in pick.Chosen) yield return ctx.Discard(card).OnActivation();
     }

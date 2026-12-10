@@ -47,6 +47,20 @@ public sealed class NativeDiscardCountDialog
         if (remaining <= 0) Counter = -1;
     }
 
+    /// <summary>
+    /// Card effects that discard from the hand reuse this window through 005BCC70 (kind 1, 005BCDC0 → 005A90E0;
+    /// kind 2, cost 005BCE00 → 005A91F0): Graceful Charity (00588260), Tribute to the Doomed and Magic Jammer
+    /// (0057D7C0, 1), Darkness Approaches (2), Return of the Doomed (0057DC10, 1). The Cheerful Coffin (00589030)
+    /// asks one card per window: dlg 0x29 with OK first, then after each discard, while a Monster is left, the
+    /// yes/no dlg 0x28 to go on. Evidence: RE/docs/evidence/v48-handpick*.txt.
+    /// </summary>
+    public const int CheerfulCoffin = 1025;
+    public const int CoffinIntroText = 0x29;
+    public const int CoffinContinueText = 0x28;
+
+    /// <summary>True when the card discards one card per window and asks before each further one.</summary>
+    public static bool AsksBeforeEachDiscard(int resourceId) => resourceId == CheerfulCoffin;
+
     public static int FrameHeight(int textBlockHeight)
     {
         int height = textBlockHeight + ExtraHeight;

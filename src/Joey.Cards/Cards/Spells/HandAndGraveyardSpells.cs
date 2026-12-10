@@ -26,7 +26,7 @@ public sealed class TheCheerfulCoffin : SpellCard
 
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
     {
-        var pick = ctx.ChooseFromHand(card => card.IsMonster, min: 1, max: 3, card => -card.Attack);
+        var pick = ctx.ChooseDiscards(card => card.IsMonster, min: 1, max: 3, card => -card.Attack);
         yield return pick;
         foreach (var card in pick.Chosen) yield return ctx.Discard(card);
     }

@@ -14,7 +14,7 @@ public sealed class TributeToTheDoomed : SpellCard
 
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
     {
-        var cost = ctx.ChooseFromHand(card => true, min: 1, max: 1,
+        var cost = ctx.ChooseDiscards(card => true, min: 1, max: 1,
             card => card.IsMonster ? -card.Attack : -5000) with { ExcludeSource = true };
         yield return cost.OnActivation();
         foreach (var card in cost.Chosen) yield return ctx.Discard(card).OnActivation();

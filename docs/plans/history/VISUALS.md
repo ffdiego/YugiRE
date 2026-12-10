@@ -1750,3 +1750,9 @@ Validação: checks C# (51515), testes RE (303), smoke 20/20 e Xvfb (Dark Magic 
 
 `005A08F0` oferece a opção 8 sobre a própria carta da zona de magia/armadilha quando ela pode ser ativada; o App
 mostra Activate ali pelos mesmos predicados do Core que o clique usa. Validação: checks C#, testes RE e Xvfb.
+
+### 10/12/2026 — V48/V45 descartes por efeito na janela nativa
+
+`005BCC70` (tipos 1 e 2) leva os descartes de Graceful Charity, Tribute to the Doomed, Magic Jammer, Darkness
+Approaches e Return of the Doomed à janela tipo 8 do fim de turno; The Cheerful Coffin mostra OK 0x29, uma carta por
+janela e sim/não 0x28. `ctx.ChooseDiscards` marca essas escolhas. Validação: checks C#, testes RE, smoke 20/20 e Xvfb.

@@ -31,7 +31,7 @@ public sealed class GracefulCharity : SpellCard
     {
         yield return ctx.Draw(ctx.Owner, 3);
         // The CPU discards its weakest monsters first, then the rest.
-        var discards = ctx.ChooseFromHand(_ => true, 2, 2, card => card.IsMonster ? 5000 - card.Attack : 0);
+        var discards = ctx.ChooseDiscards(_ => true, 2, 2, card => card.IsMonster ? 5000 - card.Attack : 0);
         yield return discards;
         foreach (var card in discards.Chosen) yield return ctx.Discard(card);
     }

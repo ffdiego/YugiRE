@@ -1,3 +1,4 @@
+using Joey.LookAndFeel;
 using Joey.Core;
 using Raylib_cs;
 
@@ -27,6 +28,8 @@ static partial class Game
         {
             activeSelectionRequest = request;
             queuedFieldPicks.Clear();
+            discardIntroShown = false;
+            discardAskPending = false;
             selectionFaceDownDefense = false;
             cardSelectionPage = 0;
             // The native hand-reveal layout belongs to VISUALS. Use the
@@ -205,6 +208,11 @@ static partial class Game
     /// prompt line with the pick count and the Skip/Done buttons are client adapters (native hand-pick cursor pending).</summary>
     static void ReadOwnHandPick(PendingCardSelection request)
     {
+        if (request.Discards && duel.UsesZoneChoice(request) && LoadDialogResources() && LoadDialogTable() is { } table)
+        {
+            ReadEffectDiscard(request, table);
+            return;
+        }
         bool zoneChoice = duel.UsesZoneChoice(request);
         var visible = VisibleHand(ViewPlayer);
         CardSelectionCandidate? OptionAt(int slot) => slot < 0 || slot >= visible.Count ? null :
@@ -240,6 +248,61 @@ static partial class Game
             bool skipped = zoneChoice ? SubmitZonePicks(request) : duel.Submit(new HandSelectionIntent(null), out message);
             if (skipped) ClearDuelSelection();
         }
+    }
+
+    static bool discardIntroShown;
+    static bool discardAskPending;
+
+    /// <summary>
+    /// A card effect's discard from the own hand, as 005BCC70 presents it: the type-8 window (DiscardCountDialogScreen)
+    /// counts the cards still owed and the cards are clicked in the hand, with no caption or buttons. The Cheerful
+    /// Coffin (00589030) shows dlg 0x29 with OK first, takes one card per window and asks dlg 0x28 before each next.
+    /// </summary>
+    static void ReadEffectDiscard(PendingCardSelection request, NativeDialogTable table)
+    {
+        bool coffin = NativeDiscardCountDialog.AsksBeforeEachDiscard(request.EffectResourceId);
+        bool Current() => ReferenceEquals(duel.PendingCardSelection, request);
+        if (coffin && !discardIntroShown)
+        {
+            ShowPromptDialog(("discard-intro", request), table[NativeDiscardCountDialog.CoffinIntroText], Current,
+                () => { if (Current()) discardIntroShown = true; });
+            return;
+        }
+        if (coffin && discardAskPending)
+        {
+            ShowYesNoDialog(("discard-more", request, queuedFieldPicks.Count),
+                table[NativeDiscardCountDialog.CoffinContinueText], Current, yes =>
+                {
+                    if (!Current()) return;
+                    discardAskPending = false;
+                    if (!yes && SubmitZonePicks(request)) ClearDuelSelection();
+                });
+            return;
+        }
+        if (yesNoDialog is not null || !PointerPressed(MouseButton.Left)) return;
+        var visible = VisibleHand(ViewPlayer);
+        if (hoverHand < 0 || hoverHand >= visible.Count) return;
+        var hovered = request.EligibleCards.FirstOrDefault(option => ReferenceEquals(option.Card, visible[hoverHand]));
+        if (hovered is null || queuedFieldPicks.Any(p => p.Index == hovered.SourceIndex)) return;
+        queuedFieldPicks.Add((hovered.SourceIndex, default));
+        bool more = queuedFieldPicks.Count < request.MaxSelections && request.EligibleCards
+            .Any(option => queuedFieldPicks.All(p => p.Index != option.SourceIndex));
+        if (coffin && more) discardAskPending = true;
+        else if (queuedFieldPicks.Count >= request.MaxSelections || coffin)
+        {
+            if (SubmitZonePicks(request)) ClearDuelSelection();
+            else queuedFieldPicks.RemoveAt(queuedFieldPicks.Count - 1);
+        }
+    }
+
+    /// <summary>Cards a card effect still asks the viewed human to discard in the current native window.</summary>
+    static int OwedEffectDiscards()
+    {
+        if (duel.PendingCardSelection is not { Discards: true } request || !IsOwnHandPick(request) ||
+            !ReferenceEquals(request, activeSelectionRequest) || !duel.UsesZoneChoice(request)) return 0;
+        if (!NativeDiscardCountDialog.AsksBeforeEachDiscard(request.EffectResourceId))
+            return Math.Max(0, request.MaxSelections - queuedFieldPicks.Count);
+        return discardIntroShown && !discardAskPending && yesNoDialog is null ? 1 : 0;
     }
 
     /// <summary>

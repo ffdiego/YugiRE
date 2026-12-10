@@ -15,7 +15,7 @@ public sealed class MagicJammer : TrapCard
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
     {
         if (ctx.PreviousLink is not { } spell) yield break;
-        var cost = ctx.ChooseFromHand(card => true, min: 1, max: 1, card => card.IsMonster ? -card.Attack : -5000)
+        var cost = ctx.ChooseDiscards(card => true, min: 1, max: 1, card => card.IsMonster ? -card.Attack : -5000)
             .OnActivation();
         yield return cost;
         foreach (var card in cost.Chosen) yield return ctx.Discard(card).OnActivation();

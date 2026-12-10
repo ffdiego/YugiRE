@@ -17,7 +17,7 @@ public sealed class DarknessApproaches : SpellCard
 
     public override IEnumerable<EffectStep> OnActivate(EffectContext ctx)
     {
-        var cost = ctx.ChooseFromHand(_ => true, min: 2, max: 2,
+        var cost = ctx.ChooseDiscards(_ => true, min: 2, max: 2,
             card => card.IsMonster ? -card.Attack : -5000) with { ExcludeSource = true };
         yield return cost.OnActivation();
         foreach (var card in cost.Chosen) yield return ctx.Discard(card).OnActivation();

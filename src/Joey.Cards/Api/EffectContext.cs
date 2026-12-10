@@ -92,6 +92,9 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public Discard Discard(ZoneCard card) => new(card);
     public ChooseFromZone ChooseFromHand(Func<CardInfo, bool> filter, int min, int max, Func<CardInfo, int> cpuPrefers) =>
         new(Owner, Owner, CardZone.Hand, filter, min, max, cpuPrefers);
+    /// <summary>Pick cards of the own hand to discard (the card then yields <see cref="Discard"/> for each).</summary>
+    public ChooseFromZone ChooseDiscards(Func<CardInfo, bool> filter, int min, int max, Func<CardInfo, int> cpuPrefers) =>
+        ChooseFromHand(filter, min, max, cpuPrefers) with { Discards = true };
     public ChooseFromZone ChooseFromHandOf(int side, Func<CardInfo, bool> filter, int min, int max,
         Func<CardInfo, int> cpuPrefers) => new(side, side, CardZone.Hand, filter, min, max, cpuPrefers);
     public PickAtRandom PickAtRandom(int count) => new(count);

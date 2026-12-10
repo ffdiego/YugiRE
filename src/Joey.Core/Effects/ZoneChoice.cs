@@ -70,7 +70,8 @@ public sealed partial class Duel
             choose.Min, Math.Min(choose.Max, options.Length), source.Id,
             HandSourceSide: choose.Side, MaySelectFaceDownDefense: choose.OffersFaceDownDefense,
             Predicate: card => ZoneChoiceAllows(choose, source, card),
-            CpuPreference: card => choose.CpuPreference(CardEffects.Info(card)));
+            CpuPreference: card => choose.CpuPreference(CardEffects.Info(card)))
+            { Discards = choose.Discards && choose.Zone == CardZone.Hand };
         zoneChoiceResume = (source, choose, steps, after);
         return new([]);
     }

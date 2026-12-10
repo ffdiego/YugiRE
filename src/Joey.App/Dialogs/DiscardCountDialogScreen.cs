@@ -14,6 +14,9 @@ static partial class Game
 
     static DiscardCountDialogView? discardCountDialog;
 
+    /// <summary>Discards owed in the open window: end of turn, or a card effect's discard (005BCC70).</summary>
+    static int OwedHandDiscards => HumanOwesEndDiscards ? duel.PendingEndDiscards : OwedEffectDiscards();
+
     static bool HumanOwesEndDiscards =>
         duel.PendingEndDiscards > 0 && !duel.GameOver && duel.ActivePlayer == ViewPlayer &&
         (cpuOpponent is null || duel.ActivePlayer == 0);
@@ -26,13 +29,13 @@ static partial class Game
     {
         if (discardCountDialog is null)
         {
-            if (!HumanOwesEndDiscards || !LoadDialogResources()) return;
+            if (OwedHandDiscards <= 0 || !LoadDialogResources()) return;
             discardCountDialog = new DiscardCountDialogView();
         }
         if (dialogFrameEntries is null) return;
         var view = discardCountDialog;
         var model = view.Model;
-        int remaining = HumanOwesEndDiscards ? duel.PendingEndDiscards : 0;
+        int remaining = OwedHandDiscards;
         var baseTexture = DialogTexture(dialogFrameEntries[0].Name);
         string text = NativeDiscardCountDialog.DialogText;
         var (textWidth, textHeight) = MeasureDialogText(text, DialogTextWrapWidth(baseTexture.Width));

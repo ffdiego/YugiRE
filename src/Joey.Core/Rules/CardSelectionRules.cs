@@ -24,6 +24,9 @@ public sealed record PendingCardSelection(
 {
     public int SourceSide => HandSourceSide ?? Owner;
 
+    /// <summary>A card effect discards the picks from the hand (presented by the native discard window).</summary>
+    public bool Discards { get; init; }
+
     /// <summary>A selection whose eligibility comes from a card class (A10).</summary>
     public bool FromCardEffect => Filter == CardSelectionFilter.CardEffect;
 
