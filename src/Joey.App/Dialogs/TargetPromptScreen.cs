@@ -39,7 +39,7 @@ static partial class Game
     static bool TargetPromptPending(object key, Card source, Func<bool> isCurrent, Action? acknowledged = null,
         string? text = null)
     {
-        if (Equals(acknowledgedTargetPrompt, key) || (text is null && !HasNativeTargetPrompt(source)) ||
+        if (Equals(acknowledgedTargetPrompt, key) || text is "" || (text is null && !HasNativeTargetPrompt(source)) ||
             !LoadDialogResources() || LoadDialogTable() is not { } table) return false;
         // Another window (a chain question, say) is still up: the prompt waits for it, never replaces it.
         if (yesNoDialog is { } open && !Equals(open.Key, key)) return true;

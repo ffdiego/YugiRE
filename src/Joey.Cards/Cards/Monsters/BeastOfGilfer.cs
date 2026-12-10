@@ -23,7 +23,9 @@ public sealed class BeastOfGilfer : EffectMonster
         };
         yield return ask;
         if (!ask.Accepted) yield break;
-        var pick = ctx.ChooseMonster(Candidate, monster => (monster.Side == ctx.Opponent ? 10000 : 0) + monster.Attack);
+        // 005965E0 state 2: the pick follows the yes with no text.
+        var pick = ctx.ChooseMonster(Candidate, monster => (monster.Side == ctx.Opponent ? 10000 : 0) + monster.Attack) with
+            { Prompt = ChooseMonster.SilentPick };
         yield return pick;
         if (pick.Chosen is { } target && ctx.SelfInOwnGraveyard() is { } self)
             yield return ctx.EquipFromGraveyard(self, target);

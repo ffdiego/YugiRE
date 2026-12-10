@@ -1795,3 +1795,8 @@ Capturado sob Proton (Confiscation e The Forceful Sentry forçadas no deck): `00
 vira a mão do oponente de face no lugar e o humano clica a carta. Portado no App (`IsOpponentHandPick`,
 `DrawCpuHandCard`, detalhe da carta no hover), sem a lista raylib. Validação: 51515 checks C#, 303 testes RE (8
 pulados), smoke 20/20, Xvfb (Confiscation: OK, mão de face, hover, clique, descarte).
+
+### 10/12/2026 — V48 escolhas sem texto
+
+`ChooseMonster.SilentPick` (Prompt vazio): sem janela e sem legenda, como no original, para Penguin Soldier e Beast of
+Gilfer. Validação: 51515 checks C#, 303 testes RE (8 pulados), smoke 20/20, Xvfb (Penguin após o sim).

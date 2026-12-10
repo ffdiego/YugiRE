@@ -59,8 +59,11 @@ public sealed record ChooseMonster(int Chooser, Func<FieldMonster, bool> Filter,
     public bool IgnoresShield { get; init; }
 
     /// <summary>The card's own native text (dlg table), shown with OK before the field pick; none keeps the
-    /// card's 00593440 target text, when it has one.</summary>
+    /// card's 00593440 target text, when it has one. <see cref="SilentPick"/>: the original shows no text.</summary>
     public string? Prompt { get; init; }
+
+    /// <summary>A <see cref="Prompt"/> for a pick the original makes with no text and no window.</summary>
+    public const string SilentPick = "";
 }
 
 /// <summary>Let <paramref name="Chooser"/> pick one Spell/Trap on the field (pauses); see <see cref="Chosen"/>.</summary>

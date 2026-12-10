@@ -6,7 +6,7 @@ public sealed class PenguinSoldier : FlipMonster
 {
     public override IEnumerable<EffectStep> OnFlip(EffectContext ctx)
     {
-        // 00594200 asks before each pick: dlg 0x73, then 0x75 for the second monster.
+        // 00594200 asks before each pick: dlg 0x73, then 0x75 for the second monster; the picks have no text.
         // The CPU returns opposing monsters, strongest first, and stops when none is left.
         int Prefer(FieldMonster monster) => monster.Side == ctx.Owner ? -1 : 1 + Math.Max(monster.Attack, monster.Defense);
         bool CpuWants(FieldMonster? except) => ctx.Board.MonstersOf(ctx.Opponent)
@@ -18,7 +18,7 @@ public sealed class PenguinSoldier : FlipMonster
         };
         yield return ask;
         if (!ask.Accepted) yield break;
-        var first = ctx.ChooseMonster(monster => true, Prefer);
+        var first = ctx.ChooseMonster(monster => true, Prefer) with { Prompt = ChooseMonster.SilentPick };
         yield return first;
         if (first.Chosen is not { } one) yield break;
         var again = ctx.Confirm() with
@@ -32,7 +32,8 @@ public sealed class PenguinSoldier : FlipMonster
             yield return again;
             if (again.Accepted)
             {
-                var second = ctx.ChooseMonster(monster => (monster.Side, monster.Slot) != (one.Side, one.Slot), Prefer);
+                var second = ctx.ChooseMonster(monster => (monster.Side, monster.Slot) != (one.Side, one.Slot), Prefer) with
+                    { Prompt = ChooseMonster.SilentPick };
                 yield return second;
                 two = second.Chosen;
             }
