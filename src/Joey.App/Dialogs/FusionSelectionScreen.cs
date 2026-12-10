@@ -98,25 +98,18 @@ static partial class Game
         }
     }
 
+    /// <summary>Materials picked on the hand/field in the native flow, for the attached marks.</summary>
+    static IReadOnlyList<FusionMaterial> PickedFusionMaterials() =>
+        fusionStage == FusionStage.Materials && activeFusionRequest is { } request &&
+        ReferenceEquals(duel.PendingFusionSummon, request) ? selectedFusionMaterials : [];
+
     // Bumped by each right-button restart so the 0x5C/0x5D window opens again.
     private static int fusionMaterialRound;
 
     static void ReadFusionMaterialPick(PendingFusionSummon request, FusionSummonOption result)
     {
         var visible = VisibleHand(ViewPlayer);
-        Rectangle? Bounds(FusionMaterial material) => material.Zone switch
-        {
-            FusionMaterialZone.Field => ZoneBounds(request.Owner, material.Index, false),
-            FusionMaterialZone.Hand => visible.Select((card, slot) => (card, slot))
-                .Where(pair => ReferenceEquals(pair.card, material.Card)).Select(pair => (Rectangle?)HandBounds(pair.slot))
-                .FirstOrDefault(),
-            _ => null
-        };
-        // Client marker until the native attached fusion object (00486CE0 → 00487C70 → 004874C0, Draw 004877F0) is
-        // ported: not the original's look.
-        foreach (var picked in selectedFusionMaterials)
-            if (Bounds(picked) is { } mark) Raylib.DrawRectangleLinesEx(mark, 3, Color.Red);
-
+        // The picks carry the attached fusion mark (DrawPickMarks).
         if (Raylib.IsMouseButtonReleased(MouseButton.Right))
         {
             selectedFusionMaterials.Clear();

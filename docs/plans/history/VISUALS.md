@@ -1703,3 +1703,11 @@ materiais; sem cancelamento. `FusionSelectionScreen` passou a seguir esse fluxo 
 `duel_smoke.sh 1 20` 20/20 (334 ataques), Xvfb em `--duel` com console: Thousand Dragon por Baby Dragon (mão) + Time
 Wizard (campo), botão direito reabrindo 0x5C, posição e invocação. Pendente: trace nativo sob Proton, caso sem zona
 livre, marcador nativo dos materiais.
+
+### 09/12/2026 — V48 marcador dos tributos e materiais
+
+O contorno vermelho dos tributos e materiais escolhidos deu lugar ao objeto vinculado de `fusion.txt`
+(`004874C0`/`004877F0`), criado por `00407B30`, segurando no contador 128 enquanto a escolha segue e desligado de uma
+vez por `00486D20`. `004877F0` passou a Partial (cobertura visual 33/40). Achado: o original libera os marcadores
+(`00407B70`) e manda os materiais ao cemitério antes da janela de posição; o App pergunta a posição antes. Validação:
+51490 checks C#, testes RE verdes, Xvfb (campo e mão, botão direito limpa).

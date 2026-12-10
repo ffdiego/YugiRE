@@ -136,7 +136,8 @@
     {
       "address": "004877F0",
       "family": "Fusão",
-      "status": "Pending"
+      "status": "Partial",
+      "client": "src/Joey.App/Presentation/DuelPickMarkPresentation.cs"
     },
     {
       "address": "00453560",

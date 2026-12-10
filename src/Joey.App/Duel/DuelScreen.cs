@@ -608,10 +608,8 @@ static partial class Game
                     == NativeFieldAttributeDisposition.ResetToBase)
                     fieldAttributeTimelines[player, zone]?.Reset();
 
-                // The original marks no eligible card nor the chosen attacker (maintainer, 09/12/2026); only the
-                // tributes already picked keep a client marker until the native tribute cursor is ported.
-                if (own && tributeZones.Contains(zone))
-                    Raylib.DrawRectangleLinesEx(monsterRect, 3, Color.Red);
+                // The original marks no eligible card nor the chosen attacker (maintainer, 09/12/2026); picked
+                // tributes carry the attached fusion mark (DrawPickMarks).
                 // 004142C0, battle state active: on every monster of the attacking side that may still attack
                 // (0056B730), atk_icon at intensity 0xA0, scale 0x10000, turned 0x100 (half a turn) on the far side.
                 // Drawn for both sides, whatever the input; only the attacker in flight (states 3..5) is skipped.
@@ -876,6 +874,7 @@ static partial class Game
         DrawSidePiles();
         if (cpuOpponent is not null) DrawCpuHandHover();
         DrawDuelHand();
+        DrawPickMarks(frameElapsed);
         DrawCardEffects();
         DrawFlight();
         // Draw this AFTER queued destruction cards so no face-up card

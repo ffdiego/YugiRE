@@ -5,7 +5,7 @@ Denominador: **rotinas Draw nativas distintas identificadas** em
 compartilhada por várias famílias conta uma vez. Funções Draw ainda
 desconhecidas não entram no denominador, que poderá aumentar.
 
-**Implementadas (inclusive parciais): 32/40 (80.00%).**
+**Implementadas (inclusive parciais): 33/40 (82.50%).**
 **Validadas no Joey original: 0/40.**
 
 Partial indica um componente visual C# relacionado, mas divergências
@@ -41,7 +41,7 @@ desconhecido ainda não entram neste denominador. Ver
 | `00451980` | Abertura | Partial | `src/Joey.App/Duel/DuelCardEffectsScreen.cs` |
 | `00451E60` | Resultado do duelo | Partial | `src/Joey.App/Duel/DuelResultScreen.cs` |
 | `004524F0` | Fusão | Partial | `src/Joey.App/Presentation/DuelFusionPresentation.cs` |
-| `004877F0` | Fusão | Pending | — |
+| `004877F0` | Fusão | Partial | `src/Joey.App/Presentation/DuelPickMarkPresentation.cs` |
 | `00453560` | Embaralhamento | Partial | `src/Joey.App/Duel/DuelCardEffectsScreen.cs` |
 | `0041F870` | Corrente | Partial | `src/Joey.App/Presentation/DuelChainPresentation.cs` |
 | `004531C0` | Indicador de corrente desativada | Partial | `src/Joey.App/Presentation/DuelDisabledChainPresentation.cs` |
