@@ -6977,6 +6977,26 @@
       "limitations": [
         "Native availability 00583370 (timing 0xD, Defense bit 0x20 of the attacked battle block, ATK below DEF) and primary 0058DE30 (destroys the attacker) read. Hypothesis: offered in the engine's attack declaration window; the native window comes after the battle values are computed (005B7C50), so a face-down target would already be revealed there. Console-validated on 2026-12-11 (defense target: attacker destroyed, attack skipped; attack-position target: no window); no native comparison."
       ]
+    },
+    {
+      "id": "trap.fairys-hand-mirror",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "status": "Done",
+      "resourceIds": [
+        1073
+      ],
+      "mechanics": [
+        "Chained to an opponent's Spell that targets 1 monster: that Spell now targets another monster it could target"
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/FairysHandMirror.cs",
+        "RE/docs/evidence/c-fairys-hand-mirror.txt",
+        "RE/docs/evidence/c-fairys-hand-mirror-helpers.txt"
+      ],
+      "limitations": [
+        "Native availability 00581540, target preparation 00595360 (dlg 0x8A, CPU: first valid monster on its own side, then the other) and primary 00589C00 read; 00582520 excludes the current target and asks the Spell's own check. Engine: only Spells activated through the card-class chain whose activation made exactly 1 monster pick (ChainLinkView.OtherTargets with that pick's filter), not the native single-target list 00567C90, and not Equip Spells or legacy targeted Spells, which do not form chain links. The redirected link's steps get the new monster in place of the old one. The CPU always uses it when offered (native CPU choice not read). Lab console on 2026-12-11 (Change of Heart redirected; not offered without a second target); the App click test was not completed (the CPU did not play the scenario)."
+      ]
     }
   ]
 }

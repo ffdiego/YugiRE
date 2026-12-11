@@ -280,7 +280,7 @@ public sealed partial class Duel
         return found;
     }
 
-    private List<CardChoiceOption> ChoiceOptions(ChooseMonster choose, Card? source = null)
+    internal List<CardChoiceOption> ChoiceOptions(ChooseMonster choose, Card? source = null)
     {
         var options = new List<CardChoiceOption>();
         foreach (var monster in Board().Monsters)

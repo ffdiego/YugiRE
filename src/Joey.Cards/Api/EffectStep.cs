@@ -136,6 +136,10 @@ public sealed record ChooseFromZone(int Chooser, int Side, CardZone Zone, Func<C
     public int? CpuCount { get; init; }
 }
 
+/// <summary>The link below this card's own now targets <see cref="NewTarget"/> instead (Fairy's Hand Mirror),
+/// when it is still one of that link's <see cref="ChainLinkView.OtherTargets"/>.</summary>
+public sealed record RedirectPreviousLink(FieldMonster NewTarget) : EffectStep;
+
 /// <summary>Move a card from a Deck or Graveyard to its owner's hand.</summary>
 public sealed record AddToHand(ZoneCard Card) : EffectStep;
 

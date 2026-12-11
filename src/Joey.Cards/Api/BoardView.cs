@@ -66,7 +66,12 @@ public sealed record AttackView(FieldMonster Attacker, FieldMonster? Target);
 /// whether it is a monster's effect, and the monsters its activation picked as targets.
 /// </summary>
 public sealed record ChainLinkView(int Number, int Side, CardInfo Card, bool IsMonsterEffect,
-    IReadOnlyList<FieldMonster> TargetMonsters);
+    IReadOnlyList<FieldMonster> TargetMonsters)
+{
+    /// <summary>For a Spell whose activation picked exactly 1 monster: the other monsters that Spell could target now
+    /// (its own choice filter, not the current target); see <see cref="EffectContext.RedirectPreviousLink"/>.</summary>
+    public IReadOnlyList<FieldMonster> OtherTargets { get; init; } = [];
+}
 
 /// <summary>Read-only snapshot of the duel for deciding what an effect does.</summary>
 public sealed record BoardView(IReadOnlyList<FieldMonster> Monsters, IReadOnlyList<int> DeckCounts,

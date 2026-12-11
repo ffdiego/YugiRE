@@ -2001,3 +2001,17 @@ no histórico V48 de [VISUALS](VISUALS.md).
   (um alvo face-down já estaria revelado). Registrado no manifesto.
 - Validação: 51523 checks C#, 303 testes RE, 8 replays (7 Match, relinquished 987), smoke 60/60, console (alvo em
   defesa: atacante destruído e ataque encerrado; alvo em ataque: sem janela).
+
+### 11/12/2026 — C06 Fairy's Hand Mirror
+
+- Fairy's Hand Mirror ([evidência](../../../RE/docs/evidence/c-fairys-hand-mirror.txt),
+  [auxiliares](../../../RE/docs/evidence/c-fairys-hand-mirror-helpers.txt)): responde a um elo do oponente que é magia de
+  alvo único (`00581540`, lista `00567C90`); o novo alvo é outro monstro que a própria magia aceitaria, nunca o atual
+  (`00582520`); dlg 0x8A antes da escolha; a CPU pega o primeiro válido do próprio lado e depois do outro (`00595360`);
+  o primário `00589C00` grava o novo alvo no elo.
+- Engine: a corrente guarda a escolha única de alvo de cada elo de magia; `ChainLinkView.OtherTargets` lista as
+  alternativas pelo filtro dessa escolha; o passo `RedirectPreviousLink` troca `Chosen`. Como o passo seguinte à ativação
+  já foi lido quando a ativação termina, o elo redirecionado substitui o monstro antigo pelo novo nos passos que resolvem.
+- Limitação: só magias de classe na corrente (Equip Spells e magias de alvo legadas não formam elo).
+- Validação: 51523 checks C#, 303 testes RE, 8 replays (7 Match, relinquished 987), smoke 60/60 (966 ataques), console
+  (Change of Heart redirecionado; sem segundo alvo, sem oferta). Teste de clique no App não concluído.

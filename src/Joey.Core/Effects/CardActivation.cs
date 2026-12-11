@@ -179,7 +179,7 @@ public sealed partial class Duel
                 ? new(spot.Side, slot, CardEffects.Info(card), SpellFaceDown[spot.Side, slot]) : null,
             SelfOnField = at is { Zone: DuelZone.Monster } place && TryResolveCardTarget(place, out int zone, out var self)
                 ? Monster(place.Side, zone, self) : null,
-            PreviousLink = openChain?.PreviousLink(at),
+            PreviousLink = openChain?.PreviousLink(at) is { } previous ? openChain.WithOtherTargets(this, previous) : null,
             LinkedMonster = LinkedMonsterOf(card),
             LinkedSpellTrap = Modifier<SpellTrapLinkModifier>(card) is { } spellLink
                 ? SpellTrapViews().FirstOrDefault(view => ReferenceEquals(SpellTrapCardAt(view.Side, view.IsFieldSpell ? SpellTrapTargetRules.FieldZone : view.Slot), spellLink.Target))
@@ -449,6 +449,9 @@ public sealed partial class Duel
                         commands.Add(new RevealFaceUpAttackCommand(shieldSide, revealed, ToAttack: false, ActivateFlip: false));
                     continue;
                 }
+                case RedirectPreviousLink redirect:
+                    openChain?.Redirect(this, source, redirect.NewTarget);
+                    continue;
                 case RollDie roll:
                     // The die only rolls: later steps run after it has landed (one visible change per command).
                     var dieCommand = new RollDieCommand(roll.Side, DieRegion(source), roll);
@@ -1311,6 +1314,53 @@ public sealed partial class Duel
         private Chain? outer;
         // The monsters each link's activation picked (what "targets 1 monster" reads).
         private readonly Dictionary<int, IReadOnlyList<FieldMonster>> targets = [];
+        // Redirected links: their steps may already hold the old target (the step after the activation ones is read
+        // when the activation steps end), so each step resolving for that link gets the new one in its place.
+        private readonly Dictionary<int, (FieldMonster From, FieldMonster To)> redirected = [];
+
+        private static IEnumerator<EffectStep> Retargeted(IEnumerator<EffectStep> steps, FieldMonster from, FieldMonster to)
+        {
+            while (steps.MoveNext())
+            {
+                var step = steps.Current;
+                foreach (var property in step.GetType().GetProperties())
+                    if (property.PropertyType == typeof(FieldMonster) && property.CanWrite &&
+                        property.GetValue(step) is FieldMonster held &&
+                        held.Side == from.Side && held.Slot == from.Slot && held.Card.Id == from.Card.Id)
+                        property.SetValue(step, to);
+                yield return step;
+            }
+        }
+
+        // A link's single target pick at activation (not a cost), which a redirect may change.
+        private readonly Dictionary<int, ChooseMonster> targetPicks = [];
+
+        /// <summary>A Spell link that picked exactly 1 monster: the others its own pick would accept now (00582520).</summary>
+        public ChainLinkView WithOtherTargets(Duel duel, ChainLinkView link)
+        {
+            int index = link.Number - 1;
+            if (index < 0 || index >= links.Count || links[index].Card.ClassCode != 22 ||
+                !targetPicks.TryGetValue(index, out var pick) || pick.Chosen is not { } current) return link;
+            return link with
+            {
+                OtherTargets = [.. duel.ChoiceOptions(pick, links[index].Card).Select(option => option.Monster!)
+                    .Where(monster => !(monster.Side == current.Side && monster.Slot == current.Slot))],
+            };
+        }
+
+        /// <summary>The link below <paramref name="source"/>'s own now targets <paramref name="target"/> (00589C00).</summary>
+        public bool Redirect(Duel duel, Card source, FieldMonster target)
+        {
+            int index = links.FindIndex(link => ReferenceEquals(link.Card, source)) - 1;
+            if (index < 0 || !targetPicks.TryGetValue(index, out var pick)) return false;
+            var now = WithOtherTargets(duel, View(index)).OtherTargets
+                .FirstOrDefault(monster => monster.Side == target.Side && monster.Slot == target.Slot && monster.Card.Id == target.Card.Id);
+            if (now is null) return false;
+            if (pick.Chosen is { } before) redirected[index] = (before, now);
+            pick.Chosen = now;
+            targets[index] = [now];
+            return true;
+        }
 
         private ChainLinkView View(int index) => new(index + 1, links[index].Target.Side,
             CardEffects.Info(links[index].Card), links[index].Target.Zone == DuelZone.Monster,
@@ -1396,6 +1446,8 @@ public sealed partial class Duel
                 }
                 links[index] = (link, card, activation.Rest);
                 targets[index] = [.. activation.Ran.OfType<ChooseMonster>().Select(pick => pick.Chosen).OfType<FieldMonster>()];
+                if (activation.Ran.OfType<ChooseMonster>().ToList() is [{ IgnoresShield: false, Chosen: not null } single])
+                    targetPicks[index] = single;
                 return Used(then);
             });
 
@@ -1460,6 +1512,7 @@ public sealed partial class Duel
                 // A Field or Continuous card negated for the turn (P171) does nothing; an Equip Spell still equips, without its bonus.
                 link.Zone != DuelZone.Monster && card.SpellSubtype != 3 && duel.NegatedThisTurn(card) ? Enumerable.Empty<EffectStep>().GetEnumerator()
                 : rest ?? (linkSteps[index]?.Invoke() ?? steps(card, link)).GetEnumerator();
+            if (redirected.TryGetValue(index, out var swap)) effect = Retargeted(effect, swap.From, swap.To);
             return duel.RunSteps(card, effect, () =>
                 !duel.GameOver && link.Zone is not (DuelZone.Monster or DuelZone.FieldSpell) && !card.IsContinuous && !CardRegistry.For(card.Id).StaysFaceUpAfterResolving &&
                 duel.TryResolveCardTarget(link, out _, out _) && !duel.IsEquipmentSource(link)
