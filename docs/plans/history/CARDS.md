@@ -1908,3 +1908,16 @@ no histórico V48 de [VISUALS](VISUALS.md).
   controlador da carta vinculada na Standby dele (rotina nativa do dano não localizada; segue o texto).
 - Validação: 51523 checks C#, 8 replays (7 Match, relinquished 987), console (vínculo na Chain Energy do oponente, 500 na
   Standby dele, MST na Chain Energy destrói a Mask em seguida), 303 testes RE, smoke 60/60.
+
+### 11/12/2026 — C06 Soul Exchange
+
+- Soul Exchange ([evidência](../../../RE/docs/evidence/c-soul-exchange.txt)): disponível só na Main Phase 1 (`00582080`),
+  candidato `00579C40` (monstro do oponente), dlg 0x96, primário `0058E160` (pula a Battle Phase por `00579930(lado, 0x12,
+  1)` e vincula em modo 3). Passo novo `AllowTributeOf` → `AllowTributeCommand` (`TributableByModifier` com o turno);
+  `Duel.LentTributeSlot` oferece o monstro emprestado como tributo extra (`NormalPlacementIntent.OpponentTribute`, console
+  `oN`); a validação do tributo usa o lado de cada tributo. App: clicar no monstro emprestado durante a escolha de tributos.
+- Hipóteses: um monstro emprestado por invocação; o empréstimo vale só no turno da ativação; a CPU não a usa.
+- Pendente: clique no App sob Xvfb não exercitado (os cliques na mão não abriram a invocação no modo `--duel-script`).
+- Validação: 51522 checks C#, 303 testes RE, 8 replays (7 Match, relinquished 987), smoke 60/60 (966 ataques), console
+  (Soul Exchange no Feral Imp do oponente, Tribute Summon de nível 5–6 só com `o3`, Battle Phase
+  pulada).

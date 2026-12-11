@@ -35,6 +35,8 @@ public sealed record ChosenTypeModifier(int Type) : CardModifier;
 public sealed record ChosenOptionModifier(int Option) : CardModifier;
 /// <summary>This face-up Spell/Trap is linked to <paramref name="Target"/> (Mask of Dispel) and is destroyed when it leaves.</summary>
 public sealed record SpellTrapLinkModifier(Card Target) : CardModifier;
+/// <summary>The opponent <paramref name="Side"/> may tribute this monster during <paramref name="Turn"/> (Soul Exchange).</summary>
+public sealed record TributableByModifier(int Side, int Turn) : CardModifier;
 
 /// <summary>Manual position changes are refused through the given turn.</summary>
 public sealed record PositionLockModifier(int ThroughTurn) : CardModifier;

@@ -56,7 +56,9 @@ public sealed record EndTurnIntent : DuelIntent;
 public sealed record EndTurnDiscardIntent(int HandIndex) : DuelIntent;
 
 // Placement and summons.
-public sealed record NormalPlacementIntent(int HandIndex, int Zone, bool FaceDown, IReadOnlyList<int>? Tributes = null) : DuelIntent;
+/// <param name="OpponentTribute">The opponent's Monster Card Zone whose monster is one of the Tributes (Soul Exchange).</param>
+public sealed record NormalPlacementIntent(int HandIndex, int Zone, bool FaceDown, IReadOnlyList<int>? Tributes = null,
+    int? OpponentTribute = null) : DuelIntent;
 public sealed record SpellTrapSetIntent(int HandIndex) : DuelIntent;
 public sealed record ChangePositionIntent(int Zone) : DuelIntent;
 public sealed record GraveyardBanishSummonIntent(CardTarget Source, int Slot, IReadOnlyList<CardTarget> Cost, bool Defense) : DuelIntent;

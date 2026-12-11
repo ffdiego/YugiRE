@@ -6419,6 +6419,26 @@
       ]
     },
     {
+      "id": "spell.soul-exchange",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "mechanics": [
+        "Main Phase 1 only: designates an opponent's monster (dlg 0x96) that the activator may tribute for a Tribute Summon this turn (step AllowTributeOf, TributableByModifier, Duel.LentTributeSlot); the activator skips the Battle Phase"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1220
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/SoulExchange.cs",
+        "src/Joey.Core/Duel/LentTributes.cs",
+        "RE/docs/evidence/c-soul-exchange.txt"
+      ],
+      "limitations": [
+        "Native 00582080 (Main Phase 1), 00579C40 (candidate), 0058E160 (Battle Phase skip flag 00579930(side, 0x12, 1) and link mode 3) read. One lent monster per Tribute Summon; the lend lasts the activation turn only. The CPU never plays it (choice, not native). Console-validated in the Lab on 2026-12-11; the App picker (click on the opponent's monster while choosing tributes) was built but not click-tested under Xvfb; no native capture."
+      ]
+    },
+    {
       "id": "trap.gamble",
       "kind": "Trap",
       "subtype": "Normal",

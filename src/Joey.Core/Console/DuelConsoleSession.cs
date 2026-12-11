@@ -338,14 +338,16 @@ public sealed partial class DuelConsoleSession
             else
             {
                 if (words.Length is < 3 or > 6 || !Slot(words[2], out int slot))
-                    return new(false, "Expected summon|set INDEX SLOT [tribute slots].");
+                    return new(false, "Expected summon|set INDEX SLOT [tribute slots, oSLOT for a lent opponent's monster].");
                 var tributes = new List<int>();
+                int? opponentTribute = null;
                 foreach (string token in words.Skip(3))
                 {
+                    if (token.StartsWith('o') && opponentTribute is null && Slot(token[1..], out int lent)) { opponentTribute = lent; continue; }
                     if (!Slot(token, out int tribute)) return new(false, "Invalid tribute slot.");
                     tributes.Add(tribute);
                 }
-                ok = duel.TryQueueNormalPlacement(index, slot, op == "set", out message, tributes, ActionOrigin.Console);
+                ok = duel.TryQueueNormalPlacement(index, slot, op == "set", out message, tributes, ActionOrigin.Console, opponentTribute);
             }
         }
         else if (op == "equip")

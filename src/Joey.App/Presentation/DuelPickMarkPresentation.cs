@@ -54,14 +54,18 @@ static partial class Game
         return new TributeHold(NativeTributeFrame.ParticleOrigins(center, radii, effectCosine));
     }
 
+    // The picked Tributes as (side, zone): own zones, then the opponent's monster lent by Soul Exchange.
+    static IEnumerable<(int Side, int Zone)> PickedTributeZones() =>
+        tributeZones.Select(zone => (ViewPlayer, zone)).Concat(lentTribute is int lent ? [(1 - ViewPlayer, lent)] : []);
+
     /// <summary>The human summon was submitted: keep each picked mark held until its tribute event.</summary>
     static void CommitTributeHolds()
     {
-        foreach (int zone in tributeZones)
+        foreach (var (side, zone) in PickedTributeZones())
         {
-            var key = (ViewPlayer, zone);
-            if (!tributeHolds.TryGetValue(key, out var hold)) tributeHolds[key] = hold = NewTributeHold(ViewPlayer, zone);
-            hold.Committed = duel.Monsters[ViewPlayer, zone];
+            var key = (side, zone);
+            if (!tributeHolds.TryGetValue(key, out var hold)) tributeHolds[key] = hold = NewTributeHold(side, zone);
+            hold.Committed = duel.Monsters[side, zone];
         }
     }
 
@@ -86,13 +90,13 @@ static partial class Game
                 ? hold.Playing || !cardEffects.Pending.Any(step => step.Kind is TributePlacement t && t.Hold == hold)
                 : hold.Committed is { } card
                 ? !ReferenceEquals(duel.Monsters[key.Side, key.Zone], card)
-                : !choosingTributes || key.Side != ViewPlayer || !tributeZones.Contains(key.Zone);
+                : !choosingTributes || !PickedTributeZones().Contains((key.Side, key.Zone));
             if (stale) tributeHolds.Remove(key);
         }
         if (choosingTributes)
-            foreach (int zone in tributeZones)
-                if (!tributeHolds.ContainsKey((ViewPlayer, zone)))
-                    tributeHolds[(ViewPlayer, zone)] = NewTributeHold(ViewPlayer, zone);
+            foreach (var (side, zone) in PickedTributeZones())
+                if (!tributeHolds.ContainsKey((side, zone)))
+                    tributeHolds[(side, zone)] = NewTributeHold(side, zone);
         if (tributeHolds.Count == 0)
         {
             tributeHoldClock.Reset();

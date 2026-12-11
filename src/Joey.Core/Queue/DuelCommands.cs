@@ -97,6 +97,7 @@ internal sealed record BanishUntilStandbyCommand(int Side, CardTarget Target) : 
 }
 internal sealed record ReturnHeldMonsterCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
 internal sealed record LinkSpellTrapCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
+internal sealed record AllowTributeCommand(int Side, CardTarget Target) : DuelCommand(Side);
 internal sealed record StandbyDefenseCommand(int Side, int ExpectedTurn, CardTarget Source) : DuelCommand(Side);
 public sealed record DrawCommand(int Side) : DuelCommand(Side); // exactly one card
 internal sealed record FinishCardDestructionCommand(int Side, bool OpponentDeckOut) : DuelCommand(Side);
@@ -553,9 +554,10 @@ internal static class DuelCommandValidation
                 break;
             case PrepareNormalPlacementCommand prepare when prepare.Slot is >= 0 and < 5:
                 Target(prepare.Source, prepare.Side, DuelZone.Hand);
-                if (prepare.FirstTribute is { } first) Target(first, prepare.Side, DuelZone.Monster);
-                if (prepare.SecondTribute is { } second) Target(second, prepare.Side, DuelZone.Monster);
-                foreach (var more in prepare.MoreTributes) Target(more, prepare.Side, DuelZone.Monster);
+                // A Tribute may be the opponent's monster lent by Soul Exchange; the admission checks which one.
+                if (prepare.FirstTribute is { } first) Target(first, first.Side, DuelZone.Monster);
+                if (prepare.SecondTribute is { } second) Target(second, second.Side, DuelZone.Monster);
+                foreach (var more in prepare.MoreTributes) Target(more, more.Side, DuelZone.Monster);
                 break;
             case TributeCommand tribute:
                 Target(tribute.Target, tribute.Side, DuelZone.Hand, DuelZone.Monster);
@@ -663,6 +665,9 @@ internal static class DuelCommandValidation
             case MoveEquipmentCommand moveEquipment:
                 Target(moveEquipment.Source, moveEquipment.Source.Side, DuelZone.SpellTrap);
                 Target(moveEquipment.Target, moveEquipment.Target.Side, DuelZone.Monster);
+                break;
+            case AllowTributeCommand allowTribute:
+                Target(allowTribute.Target, allowTribute.Target.Side, DuelZone.Monster);
                 break;
             case LinkSpellTrapCommand spellLink:
                 Target(spellLink.Source, spellLink.Side, DuelZone.SpellTrap);

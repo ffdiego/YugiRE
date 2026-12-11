@@ -443,7 +443,7 @@ public sealed partial class Duel
     }
 
     private int AvailableNormalTributes() =>
-        Enumerable.Range(0, 5).Count(z => CanTributeForSummon(ActivePlayer, z));
+        Enumerable.Range(0, 5).Count(z => CanTributeForSummon(ActivePlayer, z)) + (LentTributeSlot(ActivePlayer) is null ? 0 : 1);
 
     public bool CanSummonFromHand(int index) => CanPlaceFromHand(index, false);
 

@@ -518,4 +518,8 @@ public sealed record BanishUntilNextStandby(FieldMonster Monster) : EffectStep;
 /// <see cref="EffectContext.LinkedSpellTrap"/> afterwards, and the source is destroyed when it leaves the field.</summary>
 public sealed record LinkSelfToSpellTrap(FieldSpellTrap Target) : EffectStep;
 
+/// <summary>For the rest of the turn, <paramref name="Side"/> may offer this opponent's monster as one Tribute for a
+/// Normal Summon or Set (Soul Exchange).</summary>
+public sealed record AllowTributeOf(int Side, FieldMonster Monster) : EffectStep;
+
 public sealed record NegateCurrentAttack(bool EndBattlePhase = false) : EffectStep;

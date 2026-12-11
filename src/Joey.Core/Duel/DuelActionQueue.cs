@@ -193,7 +193,7 @@ public sealed partial class Duel
 
     /// <summary>Opt-in normal Summon or monster Set; all costs validated before admission.</summary>
     public bool TryQueueNormalPlacement(int index, int zone, bool faceDown, out string message,
-        IReadOnlyList<int>? tributeZones = null, ActionOrigin origin = ActionOrigin.Player)
+        IReadOnlyList<int>? tributeZones = null, ActionOrigin origin = ActionOrigin.Player, int? opponentTribute = null)
     {
         message = "Choose a legal Normal Summon/Set and distinct tracked tributes.";
         if (primitiveActionQueue is not { IsBusy: false } queue || !CanPlaceFromHand(index, faceDown) ||
@@ -210,7 +210,12 @@ public sealed partial class Duel
         }
         int side = ActivePlayer;
         int[] slots = tributeZones?.ToArray() ?? [];
-        if (zone is < 0 or >= 5 || slots.Length != NormalTributesFor(side, Hand[index]) ||
+        // Soul Exchange: one opponent's monster lent for this turn replaces one own Tribute (0058E160 link mode 3).
+        if (opponentTribute is int lentSlot && (LentTributeSlot(side) != lentSlot || NamedTributes(Hand[index]) is not null ||
+            !TryCaptureCardTarget(1 - side, DuelZone.Monster, lentSlot, out _)))
+            return false;
+        int lentCount = opponentTribute is null ? 0 : 1;
+        if (zone is < 0 or >= 5 || slots.Length + lentCount != NormalTributesFor(side, Hand[index]) ||
             slots.Distinct().Count() != slots.Length ||
             (Monsters[side, zone] is not null && !slots.Contains(zone)) || ZoneBlocked(side, zone)) return false;
         var targets = new List<CardTarget>();
@@ -219,6 +224,12 @@ public sealed partial class Duel
             if (slot is < 0 or >= 5 || !CanQueueMonsterRemoval(side, slot) || !CanTributeForSummon(side, slot) ||
                 !TryCaptureCardTarget(side, DuelZone.Monster, slot, out var target)) return false;
             targets.Add(target);
+        }
+        if (opponentTribute is int lent)
+        {
+            if (!CanQueueMonsterRemoval(1 - side, lent) || !TryCaptureCardTarget(1 - side, DuelZone.Monster, lent, out var lentTarget))
+                return false;
+            targets.Add(lentTarget);
         }
         if (!NamedTributesMatch(Hand[index], targets)) return false;
         queue.Enqueue(new PrepareNormalPlacementCommand(side, source, zone, faceDown,
@@ -720,6 +731,8 @@ public sealed partial class Duel
                     return duel.LinkEquipment(link);
                 case LinkSpellTrapCommand spellLink:
                     return duel.LinkSpellTrap(spellLink);
+                case AllowTributeCommand allowTribute:
+                    return duel.AllowTribute(allowTribute);
                 case MoveEquipmentCommand moveEquipment:
                     return duel.MoveEquipment(moveEquipment);
                 case BecomeEquipCardCommand becomeEquip:

@@ -304,7 +304,7 @@ static partial class Game
         handActionsWereEnabled = false;
         setHandAction = choosingTributes = choosingEquip = false;
         handActionCycle = 0;
-        tributeZones.Clear();
+        tributeZones.Clear(); lentTribute = null;
         Array.Clear(handLift);
         Array.Clear(cpuHandDrop);
     }
@@ -372,7 +372,7 @@ static partial class Game
         // tribute count, 005BF9A0(1, 0) at 0059E7F7); "yes" goes straight to the field pick, with no
         // caption or further prompt (dlg 0x03-0x05 are not shown there).
         bool set = setHandAction;
-        tributeZones.Clear();
+        tributeZones.Clear(); lentTribute = null;
         choosingTributes = false;
         if (LoadDialogResources())
             ShowYesNoDialog(("tribute", index, card), needed == 1 ? TributeQuestion1 : TributeQuestion2,
@@ -381,7 +381,7 @@ static partial class Game
                 {
                     if (!yes) return;
                     hand = index; setHandAction = set;
-                    tributeZones.Clear(); choosingTributes = true;
+                    tributeZones.Clear(); lentTribute = null; choosingTributes = true;
                 });
         else
             choosingTributes = true;
@@ -405,18 +405,19 @@ static partial class Game
         {
             var card = ViewHand[index];
             int[] chosen = tributeZones.ToArray();
+            int? lent = lentTribute;
             ShowPositionDialog(("hand-special", card), card, defenseFaceDown: false,
                 () => index < ViewHand.Count && ReferenceEquals(ViewHand[index], card),
                 defense =>
                 {
                     int target = duel.FirstFreeMonsterZone(chosen);
-                    if (duel.Submit(new NormalPlacementIntent(index, target, defense, chosen), out message)) ClearDuelSelection();
+                    if (duel.Submit(new NormalPlacementIntent(index, target, defense, chosen, lent), out message)) ClearDuelSelection();
                 });
             ClearDuelSelection();
             return true;
         }
         int zone = duel.FirstFreeMonsterZone(tributeZones);
-        if (!duel.Submit(new NormalPlacementIntent(index, zone, setHandAction, tributeZones), out message)) return false;
+        if (!duel.Submit(new NormalPlacementIntent(index, zone, setHandAction, tributeZones, lentTribute), out message)) return false;
         CommitTributeHolds();
         ClearDuelSelection();
         return true;
@@ -683,8 +684,16 @@ static partial class Game
                         if (tributeZones.Contains(zone)) continue;
                         tributeZones.Add(zone);
                         int needed = duel.SummonTributesFor(hand);
-                        if (tributeZones.Count != needed || !CommitHumanSummon(hand))
-                            message = $"Choose {needed - tributeZones.Count} more tribute(s).";
+                        if (PickedTributes != needed || !CommitHumanSummon(hand))
+                            message = $"Choose {needed - PickedTributes} more tribute(s).";
+                    }
+                    else if (choosingTributes && !own && monster != null && lentTribute is null && duel.LentTributeSlot(ViewPlayer) == zone)
+                    {
+                        // Soul Exchange (0058E160 link mode 3): the lent opponent's monster is one of the Tributes.
+                        lentTribute = zone;
+                        int needed = duel.SummonTributesFor(hand);
+                        if (PickedTributes != needed || !CommitHumanSummon(hand))
+                            message = $"Choose {needed - PickedTributes} more tribute(s).";
                     }
                     else if (choosingEquip)
                     {

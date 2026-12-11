@@ -92,6 +92,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public EffectStep Destroy(FieldMonster monster) => new Destroy(monster);
     public EffectStep BanishUntilNextStandby(FieldMonster monster) => new BanishUntilNextStandby(monster);
     public EffectStep LinkSelfToSpellTrap(FieldSpellTrap target) => new LinkSelfToSpellTrap(target);
+    public EffectStep AllowTributeOf(FieldMonster monster) => new AllowTributeOf(Owner, monster);
     public EffectStep DestroyAndBanish(FieldMonster monster) => new Destroy(monster) { Banish = true };
     public EffectStep DestroyAndBanish(FieldSpellTrap card) => new DestroySpellTrap(card) { Banish = true };
     public EffectStep BanishFromDecks(Func<CardInfo, bool> filter) => new BanishFromDecks(Owner, filter);

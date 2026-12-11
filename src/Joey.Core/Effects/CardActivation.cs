@@ -875,6 +875,10 @@ public sealed partial class Duel
                 return [new LockSummonsCommand(lockSummons.Side)];
             case SkipNextStandbyPhase skipStandby:
                 return [new SkipNextStandbyPhaseCommand(skipStandby.Side)];
+            case AllowTributeOf allow:
+                return allow.Monster.Side != allow.Side &&
+                    TryCaptureCardTarget(allow.Monster.Side, DuelZone.Monster, allow.Monster.Slot, out var lentMonster)
+                    ? [new AllowTributeCommand(allow.Side, lentMonster)] : [];
             case SkipBattlePhase skipBattle:
                 return [new SkipBattlePhaseCommand(skipBattle.Side)];
             case ReverseStatChangesThisTurn reverse:
