@@ -69,8 +69,15 @@ Status: `Em andamento`. Armadilhas normais por classe (A10.2) e respostas a ataq
 Estado em 11/12/2026: Jam Defender (Armadilha Contínua oferecida de novo a cada ataque), Tailor of the Fickle e
 Collected Power (`MoveEquipment`, `BoardView.EquipFits`, só Equip Spells; a CPU só usa quando ganha), Painful Choice
 (`ChooseFromZone.Among`, `SendFromDeckToGraveyard`), Penguin Knight (`FromDeck`, `ReturnGraveyardToDeck`) e a trava de
-posição do Spellbinding Circle. Pendentes: Chain Energy, Ultimate Offering, Armored Glass, Thunder Dragon; Gust,
-Driving Snow e Fake Trap aguardam observação nativa.
+posição do Spellbinding Circle. Depois, no mesmo dia: Kunai with Chain (janela de 3 opções, passo `ChooseOption`),
+7 Completed, Magic-Arm Shield, Dark Spirit of the Silent, Light of Intervention (`FieldRule.MonstersCannotBeFaceDown`),
+Chain Energy (`FieldRule.HandPlaysCostLifePoints`), Dimensionhole (`BanishUntilNextStandby`, zona retida), Mask of Dispel
+(`LinkSelfToSpellTrap`), Soul Exchange (`AllowTributeOf`, tributo emprestado), Major Riot (evento
+`MonsterReturnedToHand`, dlg 0xC7), Chain Destruction completa (qualquer lado; a CPU pesa o evento com
+`CpuWantsToRespond`) e Big Shield Gardna completa (passo `SpellShield`). 726/771. Pendentes: Ultimate Offering (Normal
+Summon dentro do efeito), Armored Glass (janela após equipar), Thunder Dragon (efeito ativado da mão), Spirit Elimination
+(consumidores do sinal nativo desconhecidos), Drill Bug (pergunta dlg 0x47 no lote de batalha); Gust, Driving Snow e Fake
+Trap aguardam observação nativa; as cartas de menu/revelação ficam por último.
 
 [Histórico](history/CARDS.md#c06--demais-armadilhas-e-janelas-de-respostacorrentes)
 
