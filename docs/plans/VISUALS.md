@@ -497,6 +497,14 @@ no `Archive.Read` (Core): o arquivo é a entrada decodificada, como `Joey.Tools 
 intensidades e o decodificador YGA nativos continuam valendo; manifestos e caminhos fora do DAT não são trocados.
 O App lista na partida os sprites trocados e avisa BMP de tamanho diferente (desenhado no próprio tamanho).
 
-Pendente: sprites maiores (HD) desenhados no tamanho lógico do original; efeitos que ainda desenham a miniatura DAT (pose de campo, quebra, banimento, equipamento, fusão, lista de
+Sprites ampliados (11/12/2026): PNG no caminho de um BMP do overlay, múltiplo uniforme inteiro ≥ 2 (±1 px), troca
+a textura; o `Texture2D` informa as dimensões nativas, então retângulos, células de atlas e vértices seguem nativos
+(o raylib normaliza o UV por Width/Height) e só a densidade de texels cresce. Alpha = máscara nativa reamostrada
+(bilinear), salvo PNG com alpha próprio; intensidade dos números de campo reaplicada; mipmaps + trilinear. Máscaras
+de clique seguem nativas. Pipeline reproduzível em `tools/upscale/` (Real-ESRGAN ncnn Vulkan v0.2.5.0 fixado por
+SHA-256; entrada exportada pelo próprio App com as regras de transparência do jogo e sangria das bordas; regras por
+sprite em `sprites.conf`; manifesto com hashes). Ver [README](../../tools/upscale/README.md).
+
+Pendente: YGA ampliados (animações empacotadas) e texturas compostas em tempo de execução (`AffectTexture`); efeitos que ainda desenham a miniatura DAT (pose de campo, quebra, banimento, equipamento, fusão, lista de
 seleção, banco aleatório), escolher uma variante para os IDs alternativos do Joey (+2000, 1210), ícones/rótulos dos tipos de
 Magia/Armadilha conferidos contra cartas reais, demais recursos do Enhanced (tabuleiro, HUD, textos).

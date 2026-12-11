@@ -1,3 +1,4 @@
+using Joey.LookAndFeel.Enhanced.Sprites;
 using Joey.Core;
 using Joey.LookAndFeel;
 using Raylib_cs;
@@ -282,13 +283,100 @@ sealed class DatGraphics : IDisposable
         else
         {
             var image = ReadImage(name, fieldIntensity, cornerKey);
-            try { texture = Raylib.LoadTextureFromImage(image); }
+            try
+            {
+                if (archive!.Overlay?.HighResolutionPathFor(name) is string hd &&
+                    UploadHighResolution(name, image, hd, fieldIntensity) is Texture2D upscaled)
+                {
+                    cache.Add(cacheKey, upscaled);
+                    return upscaled;
+                }
+                texture = Raylib.LoadTextureFromImage(image);
+            }
             finally { Raylib.UnloadImage(image); }
         }
         if (texture.Id == 0) throw new InvalidDataException($"Cannot upload texture {name}");
         Raylib.SetTextureFilter(texture, TextureFilter.Point);
         cache.Add(cacheKey, texture);
         return texture;
+    }
+
+    readonly HashSet<string> rejectedHighResolution = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// --enhanced: an upscaled PNG drawn in place of the prepared native image. Its alpha is the native mask
+    /// (unless the PNG brings its own), field-atlas intensity is reapplied, and mipmaps are built. The texture
+    /// then reports the native dimensions, so every draw keeps its native rectangles: raylib normalizes the
+    /// source rectangle by Texture2D.Width/Height, and the GPU samples the denser image.
+    /// </summary>
+    unsafe Texture2D? UploadHighResolution(string name, Image native, string path, int fieldIntensity)
+    {
+        var hd = Raylib.LoadImage(path);
+        try
+        {
+            int? factor = Raylib.IsImageValid(hd)
+                ? HighResolutionSprite.Factor(native.Width, native.Height, hd.Width, hd.Height) : null;
+            if (factor is not int k)
+            {
+                if (rejectedHighResolution.Add(name))
+                    Console.Error.WriteLine($"[enhanced] {path}: {hd.Width}x{hd.Height} is not a uniform 2x+ " +
+                        $"multiple of {native.Width}x{native.Height}; using the original.");
+                return null;
+            }
+            Raylib.ImageFormat(ref hd, PixelFormat.UncompressedR8G8B8A8);
+            if (hd.Width != native.Width * k || hd.Height != native.Height * k)
+                Raylib.ImageResize(ref hd, native.Width * k, native.Height * k);
+            var pixels = new Span<byte>(hd.Data, hd.Width * hd.Height * 4);
+            if (!HighResolutionSprite.HasTransparency(pixels))
+            {
+                var copy = Raylib.ImageCopy(native);
+                try
+                {
+                    Raylib.ImageFormat(ref copy, PixelFormat.UncompressedR8G8B8A8);
+                    var mask = new ReadOnlySpan<byte>(copy.Data, copy.Width * copy.Height * 4);
+                    if (HighResolutionSprite.HasTransparency(mask))
+                        HighResolutionSprite.ApplyNativeAlpha(mask, copy.Width, copy.Height, pixels, hd.Width, hd.Height);
+                }
+                finally { Raylib.UnloadImage(copy); }
+            }
+            if (FieldAttributeFonts.Contains(name, StringComparer.OrdinalIgnoreCase) &&
+                fieldIntensity == NativeFieldAttributeFrame.InactiveOpacity)
+                for (int i = 0; i < pixels.Length; i += 4)
+                {
+                    ushort scaled = NativeIntensityPixel.ScalePacked(
+                        NativeFieldAttributePixels.Pack(pixels[i], pixels[i + 1], pixels[i + 2]),
+                        NativeSurfaceFormat.Rgb565, fieldIntensity >> 4);
+                    int r = scaled >> 11, g = (scaled >> 5) & 63, b = scaled & 31;
+                    pixels[i] = (byte)((r << 3) | (r >> 2));
+                    pixels[i + 1] = (byte)((g << 2) | (g >> 4));
+                    pixels[i + 2] = (byte)((b << 3) | (b >> 2));
+                }
+            var texture = Raylib.LoadTextureFromImage(hd);
+            if (texture.Id == 0) return null;
+            Raylib.GenTextureMipmaps(ref texture);
+            Raylib.SetTextureFilter(texture, TextureFilter.Trilinear);
+            texture.Width = native.Width;
+            texture.Height = native.Height;
+            return texture;
+        }
+        finally { Raylib.UnloadImage(hd); }
+    }
+
+    /// <summary>
+    /// The prepared native image of a BMP sprite (the game's own key and RGB565 rules), with transparent
+    /// pixels bled from their nearest opaque colour and made opaque: the input of tools/upscale.
+    /// </summary>
+    public unsafe void ExportUpscaleInput(string name, string path)
+    {
+        var image = ReadImage(name);
+        try
+        {
+            Raylib.ImageFormat(ref image, PixelFormat.UncompressedR8G8B8A8);
+            HighResolutionSprite.Bleed(new Span<byte>(image.Data, image.Width * image.Height * 4), image.Width, image.Height);
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            if (!Raylib.ExportImage(image, path)) throw new IOException("Cannot write " + path);
+        }
+        finally { Raylib.UnloadImage(image); }
     }
     // Derived assets are owned and disposed with the usual texture cache.
     public unsafe Texture2D AffectTexture(string background,string mask)

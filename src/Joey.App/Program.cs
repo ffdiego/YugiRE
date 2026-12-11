@@ -112,6 +112,8 @@ static partial class Game
             var overlay = (presentation.Style as EnhancedLookAndFeel)?.CreateResourceOverlay();
             var archive = graphics.Open(path, overlay);
             if (overlay is not null) ReportResourceOverlay(archive, overlay);
+            if (Option(args, "--export-upscale-input=") is string upscaleInput)
+                return ExportUpscaleInput(archive, upscaleInput, Option(args, "--sprite-prefix=") ?? "j/");
             ConfigureDisabledChainReview(args, archive);
             ConfigureChainReview(args, archive);
             ConfigureTurnNotice(archive);
@@ -524,7 +526,9 @@ static partial class Game
     static void ReportResourceOverlay(Archive archive, ResourceOverlay overlay)
     {
         var replaced = overlay.Replaced(archive).ToList();
-        Console.WriteLine($"[enhanced] {replaced.Count} sprite(s) from {overlay.Directory} replace data.dat entries.");
+        int upscaled = archive.Entries.Count(e => overlay.HighResolutionPathFor(e.Name) is not null);
+        Console.WriteLine($"[enhanced] {replaced.Count} sprite(s) from {overlay.Directory} replace data.dat entries; " +
+            $"{upscaled} have an upscaled PNG.");
         overlay.Paused = true;
         try
         {
@@ -542,6 +546,32 @@ static partial class Game
             }
         }
         finally { overlay.Paused = false; }
+    }
+
+    /// <summary>
+    /// tools/upscale: writes every BMP sprite under <paramref name="prefix"/> as an opaque PNG, prepared by the
+    /// game's own rules and bled into its transparent pixels, at OUT/&lt;DAT path&gt;.png. No window is opened.
+    /// </summary>
+    static int ExportUpscaleInput(Archive archive, string output, string prefix)
+    {
+        string normalized = prefix.Replace('/', '\\');
+        var names = archive.Entries.Select(e => e.Name)
+            .Where(n => n.StartsWith(normalized, StringComparison.OrdinalIgnoreCase) &&
+                        n.EndsWith(".bmp", StringComparison.OrdinalIgnoreCase))
+            .Order(StringComparer.OrdinalIgnoreCase).ToList();
+        int written = 0, failed = 0;
+        foreach (string name in names)
+        {
+            string path = Path.Combine(output, Path.ChangeExtension(name, ".png").Replace('\\', Path.DirectorySeparatorChar));
+            try { graphics.ExportUpscaleInput(name, path); written++; }
+            catch (Exception ex) when (ex is InvalidDataException or IOException)
+            {
+                Console.Error.WriteLine($"[upscale] {name}: {ex.Message}");
+                failed++;
+            }
+        }
+        Console.WriteLine($"[upscale] {written} sprite(s) under {prefix} -> {Path.GetFullPath(output)}; {failed} failed.");
+        return failed == 0 ? 0 : 1;
     }
 
     /// <summary>Matches the --enhanced canvas to the window: 800x600 times the fit scale, at most MaxCanvasScale.</summary>

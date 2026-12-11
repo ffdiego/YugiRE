@@ -1876,3 +1876,14 @@ console OK. Replay Classic `chainlink-replay.ydr` pelo harness do App (antes des
 `/data/` no `.gitignore`. Validação: 51530 checks (2 novos: troca de sprite por caminho sem caixa, manifesto e caminho
 novo ignorados, leitura pausada), console OK; sob Xvfb a 2×, `fie_normal.bmp` extraído, alterado e posto no overlay
 substituiu o tabuleiro no duelo ("1 sprite(s) ... replace data.dat entries").
+
+### 11/12/2026 — V49 sprites ampliados e pipeline reproduzível
+
+`HighResolutionSprite` (Enhanced: fator, sangria, alpha nativo reamostrado), `ResourceOverlay.HighResolutionPathFor`,
+`DatGraphics.UploadHighResolution` (dimensões nativas no `Texture2D`, mipmaps, trilinear) e
+`--export-upscale-input=DIR --sprite-prefix=P` (sem janela; 419 sprites de `j/duel`, 0 falhas).
+`tools/upscale/upscale_sprites.sh` + `pinned.env` (Real-ESRGAN ncnn Vulkan v0.2.5.0, SHA-256 e5aa6eb1…0c96) +
+`sprites.conf`. Primeiro uso: tabuleiro `fie_normal` 4× (`realesrgan-x4plus`, 2280×2400) e `j/duel/life/` 2×
+(anime, 18 sprites); 1 min 29 s numa Intel ADL-N. Duas execuções independentes: mesmos SHA-256 nos 19 arquivos.
+Sob Xvfb a 2×: HUD de LP com bordas limpas e sem halo verde, mesma geometria; o modelo geral alisa demais o granulado
+da pedra do tabuleiro (escolha estética em aberto). Validação: build Release, 51535 checks (5 novos).

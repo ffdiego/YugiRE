@@ -33,6 +33,14 @@ public sealed class ResourceOverlay
     public string? PathFor(string name, bool ignorePause = false) =>
         (ignorePause || !Paused) && filter(name) && files.TryGetValue(Key(name), out string? path) ? path : null;
 
+    /// <summary>
+    /// An upscaled PNG for the BMP entry <paramref name="name"/> (same path, <c>.png</c>), if any. The presentation
+    /// decides how it is drawn; <see cref="Archive.Read(string)"/> never returns it.
+    /// </summary>
+    public string? HighResolutionPathFor(string name) =>
+        !Paused && name.EndsWith(".bmp", StringComparison.OrdinalIgnoreCase) && filter(name) &&
+        files.TryGetValue(Key(Path.ChangeExtension(name, ".png")), out string? path) ? path : null;
+
     /// <summary>The DAT entries this overlay replaces.</summary>
     public IEnumerable<string> Replaced(Archive archive) =>
         archive.Entries.Select(entry => entry.Name).Where(name => PathFor(name, ignorePause: true) is not null);
