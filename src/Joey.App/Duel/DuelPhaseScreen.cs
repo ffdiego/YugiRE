@@ -19,6 +19,9 @@ static partial class Game
     static bool turnDrawDue;
     static bool LivePhasePresentation => labSession is null || replayFrameElapsed is not null;
     static bool ReplayOwnsCommands => labSession is not null && replayFrameElapsed is not null;
+    // The turn draw comes from outside this App: from the replay, or online from the remote seat (O04). The Draw
+    // banner then waits for that draw to be admitted, as for a replay.
+    static bool TurnDrawFromOutside => ReplayOwnsCommands || online is { } match && duel.ActivePlayer != match.Side;
     static bool ReplayTurnDrawAdmitted()
     {
         if (queuedDuel is not { IsBusy: true } queue) return false;
@@ -136,7 +139,7 @@ static partial class Game
         }
         if (drawNoticePending)
         {
-            bool replayDrew = ReplayOwnsCommands && ReplayTurnDrawAdmitted(); // the replay may issue it before the notice
+            bool replayDrew = TurnDrawFromOutside && ReplayTurnDrawAdmitted(); // the replay may issue it before the notice
             if (queuedDuel?.IsBusy == true && !replayDrew) return;
             drawNoticePending = false;
             turnNoticePlan = null;
@@ -146,8 +149,10 @@ static partial class Game
         }
         if (turnDrawDue)
         {
+            // Online, the own draw waits until the server's check of the last move has arrived.
+            if (!TurnDrawFromOutside && duel.CanDraw && !OnlineInputOpen) return;
             turnDrawDue = false;
-            if (ReplayOwnsCommands) replayTurnDrawDue = ReplayTurnDrawAdmitted() || duel.CanDraw;
+            if (TurnDrawFromOutside) replayTurnDrawDue = ReplayTurnDrawAdmitted() || duel.CanDraw;
             else if (duel.CanDraw)
             {
                 var origin = cpuOpponent?.Player == duel.ActivePlayer ? ActionOrigin.Cpu : ActionOrigin.Player;

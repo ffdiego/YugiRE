@@ -21,7 +21,7 @@ static partial class Game
 
     static PendingEffectDecision? HumanRitualDecision =>
         queuedDuel?.PendingDecision is { Kind: EffectDecisionKind.RitualTribute } request && request.Owner == ViewPlayer &&
-        (cpuOpponent is null || request.Owner == 0) ? request : null;
+        OnlineInputOpen && (HotSeat || request.Owner == HumanSide) ? request : null;
 
     /// <summary>True when the faithful mode can show the native ritual window (DAT dialog resources present).</summary>
     static bool NativeRitualWindowAvailable() =>

@@ -343,7 +343,7 @@ static partial class Game
     /// </summary>
     static bool IsOpponentHandPick(PendingCardSelection request) =>
         request is { Source: CardSelectionSource.Hand } && request.Owner == ViewPlayer &&
-        request.SourceSide != ViewPlayer && cpuOpponent is not null && queuedDuel is not null &&
+        request.SourceSide != ViewPlayer && !HotSeat && queuedDuel is not null &&
         duel.UsesZoneChoice(request) && LoadDialogResources() && LoadDialogTable() is not null;
 
     const int OpponentHandPromptText = 0xF4; // "Select 1 card from your opponent's hand."

@@ -19,7 +19,7 @@ static partial class Game
 
     static bool HumanOwesEndDiscards =>
         duel.PendingEndDiscards > 0 && !duel.GameOver && duel.ActivePlayer == ViewPlayer &&
-        (cpuOpponent is null || duel.ActivePlayer == 0);
+        OnlineInputOpen && (HotSeat || duel.ActivePlayer == HumanSide);
 
     /// <summary>
     /// Runs every duel frame. The window opens while the viewed human owes discards and only informs: the cards

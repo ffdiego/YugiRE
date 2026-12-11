@@ -78,7 +78,22 @@ Conteúdo:
 
 Aceitação: o App contra o bot do O03 termina o duelo sem divergência de hash. Captura de tela no lobby e no duelo.
 
-Status: `Parcial` (05/12/2026). Branch `online-o04-submit`: o App joga por `Duel.Submit`, com guarda estático; falta a integração online, que precisa de validação com tela. [Relato](history/ONLINE.md#o04)
+Status: `Parcial` (10/12/2026). O App joga online por argumentos (decisão do mantenedor em 10/12/2026: menu depois):
+- `--online=ws://… --name= --room= --deck=`, com tela de espera até o pareamento;
+- o duelo da tela é o espelho do `MatchClient`, com o gate do App em volta do `HoldingGate`, sem edição de laboratório;
+- vista fixa no assento local (lado 0 ou 1); a compra de turno, as respostas automáticas e a CPU local só agem com `CanAct`;
+- a compra do lado remoto segura o banner de Draw como a do replay;
+- aviso de W.O., desconexão e divergência por cima do duelo;
+- `--online-cpu`, `--online-exit` e `--online-trace=` para testes com script.
+
+Validado em Xvfb: 19 partidas App × bot (17 `--instant`, 2 Classic) e 3 App × App com espectador, sem divergência e com o mesmo hash final; capturas do lobby e dos lados 0 e 1.
+
+Falta:
+- o mantenedor jogar com cliques humanos (os testes usam a CPU no assento);
+- item de menu;
+- console e Reset desligados online, sem alternativa.
+
+[Relato](history/ONLINE.md#o04-cliente)
 
 ## O05
 

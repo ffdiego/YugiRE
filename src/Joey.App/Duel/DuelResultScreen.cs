@@ -16,7 +16,7 @@ static partial class Game
     {
         if (!duel.GameOver || (duel.ExodiaWinner is not null && ExodiaOpeningQueued)) return;
 
-        bool liveCpuResult = cpuOpponent is not null && labSession is null;
+        bool liveCpuResult = !HotSeat && labSession is null;
         if (liveCpuResult && (MotionBusy || queuedDuel?.IsBusy == true)) return;
 
         const int fullBanner = NativeDuelEndFrame.MaxCounter / NativeDuelEndFrame.UpdateIncrement;

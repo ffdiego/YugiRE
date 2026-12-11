@@ -54,6 +54,8 @@ procura `passion/data.dat` nos diretórios acima da pasta atual. Controles, tela
 | `--include-unused` | Card List com os 1114 registros internos, inclusive os sem nome. |
 | `--duel-console`, `--duel-script=ARQ` | Console de laboratório vazio, ou executando um roteiro. |
 | `--duel-headless` | Duelo CPU × CPU sem janela, para regressão. |
+| `--online=ws://HOST:5180/ws [--name=] [--room=] [--deck=]` | Duelo online contra outro jogador no `Joey.Server`, com o deck de `--deck=` ou um aleatório. |
+| `--online-cpu`, `--persona=`, `--online-exit`, `--online-trace=ARQ` | Online: a CPU joga o assento local; persona do assento; sai ao fim (código 0 sem divergência); grava cada mensagem do protocolo. |
 | `--replay-timing=X.ydr [--timing-out=out.json]` | Toca um replay do original e grava o tempo de cada comando. |
 | `--duel-theme=DIR`, `--duel-board-dat=`, `--duel-back-dat=` | Tema, tabuleiro e verso de carta alternativos. |
 | `--check-data`, `--check-deck`, `--check-graphics`, `--check-console-startup` | Verificações sem jogar (o CI usa a última). |
@@ -61,7 +63,7 @@ procura `passion/data.dat` nos diretórios acima da pasta atual. Controles, tela
 | `--review-*=…` | Telas isoladas de revisão visual (cadeias, fusões, dados, moeda, reações etc.). |
 | `--native-cosine=ARQ`, `--legacy-selection`, `--raylib-verbose` | Diagnóstico. |
 
-### Joey.Server — servidor online (pausado)
+### Joey.Server — servidor online
 
 `dotnet run --project src/Joey.Server -- --dat ../passion/data.dat [--urls http://0.0.0.0:5180]`
 

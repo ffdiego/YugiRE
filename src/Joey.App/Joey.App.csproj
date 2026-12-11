@@ -10,6 +10,7 @@
         <ProjectReference Include="../Joey.Core/Joey.Core.csproj" />
         <ProjectReference Include="../Joey.LookAndFeel/Joey.LookAndFeel.csproj" />
         <ProjectReference Include="../Joey.Lab/Joey.Lab.csproj" />
+        <ProjectReference Include="../Joey.Online/Joey.Online.csproj" />
         <PackageReference Include="Raylib-cs" Version="7.0.2" />
     </ItemGroup>
 </Project>

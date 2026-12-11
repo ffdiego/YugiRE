@@ -158,3 +158,33 @@ Falta para fechar O04 (precisa de tela para validar):
 5. Fila do espelho: `HoldingGate` do `MatchClient` em volta do `AppActionPresentationGate`, sem `allowLabEdits`.
 6. Rede: a recepção do socket só enfileira; o `Pump` roda no laço principal.
 7. Entrada: argumentos (`--online= --name= --room= --deck=`) ou item de menu, a decidir pelo mantenedor.
+
+## O04 — cliente online no App (10/12/2026)
+
+<a id="o04-cliente"></a>
+
+O mantenedor aprovou a entrada por argumentos ("pode fazer, não tem problema ser tudo por argumentos agora").
+
+Entregue:
+- `Joey.Online/OnlineConnection.cs`: socket com recepção em segundo plano para uma fila thread-safe, drenada pelo laço do App; envios serializados; trace opcional de cada mensagem.
+- `Joey.App/Duel/OnlineDuelScreen.cs`: opções, tela de espera, início da partida a partir de `matchStarted`, laço por quadro (mensagens → `Pump(maxTicks: 1)` → envios) e aviso de fim.
+- O espelho do `MatchClient` é o `duel` da tela. `StartDuelPresentation` recebe a fila já configurada pelo cliente, com o `AppActionPresentationGate` dentro do `HoldingGate` e sem `allowLabEdits`.
+- Lados sem suposição de "humano = 0": `HotSeat`, `HumanSide` e `ViewPlayer`. A mão de cima, o hover, a distribuição inicial e o ataque já mirado usam `1 - ViewPlayer`. Os diálogos de descarte e de ritual e a escolha na mão do oponente seguem o lado humano.
+- Toda jogada local espera `CanAct`: cliques, compra de turno, respostas automáticas (botão direito, avisos desligados) e a CPU local. Uma jogada fora disso enfileiraria atrás de um `settled` pendente e travaria o cliente.
+- A compra do lado remoto segue o caminho da compra do replay (`TurnDrawFromOutside`): o banner de Draw espera a compra admitida.
+- As jogadas remotas usam o gate normal, como as da CPU (Set, invocação, ativação, ataque). A cola de `AdvanceCpuDuel` só vale para o caminho imediato antigo.
+- Online ficam desligados o console de laboratório e o Reset do debug.
+
+Achado e corrigido no `DuelStateHash`. O .NET compartilha um enumerador único para todo array vazio do mesmo tipo (`SZGenericArrayEnumerator<T>`), e o hash entrava no `_index` dele (o `Rest` das `ActivationSteps` de uma carta à espera de escolha). Um servidor que já tinha rodado outras partidas calculava outro hash para o mesmo estado, e os dois clientes acusavam divergência, sempre numa ativação com escolha (Kunai with Chain, The Emperor's Holiday, Mystical Space Typhoon). O teste é o mesmo duelo reaplicado antes e depois de outros no mesmo processo. Agora um enumerador vazio do runtime entra no hash como vazio, com um check em `OnlineSnapshotChecks`. O `online-local` não pegava o problema porque roda deck inicial, em sequência e sem essas cartas.
+
+Validação:
+- build;
+- suíte C# (51772 checks);
+- testes Python de `RE/tests` como no CI;
+- `duel_smoke.sh 1 60` com logs idênticos aos do HEAD anterior, fora o caminho do DAT;
+- no Xvfb local: 17 partidas App × `online-bot` em `--instant` e 2 em Classic com a CPU no assento do App, sem divergência e com o hash final igual ao do bot; 3 App × App com `online-watch`, os três com o mesmo hash;
+- capturas do lobby, do lado 0 à espera do clique e do lado 1 com o turno remoto animado;
+- W.O. ao derrubar o bot.
+
+Não validado: cliques humanos online (diálogos, alvos, fusão), que ficam com o mantenedor. O aviso de fim é texto do App, sem equivalente nativo.
+

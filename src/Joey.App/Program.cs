@@ -81,7 +81,9 @@ static partial class Game
             ConfigureChainReview(args, archive);
             ConfigureTurnNotice(archive);
             ValidatePlacementBank(archive);
-            cards = CardArtwork.WithoutPlaceholders(archive, Catalog.Load(archive));
+            // Online identity is the whole catalogue, as the server loads it; the App plays without placeholders.
+            onlineCatalog = Catalog.Load(archive);
+            cards = CardArtwork.WithoutPlaceholders(archive, onlineCatalog);
             graphics.LoadArtwork(cards);
             ConfigureCardStatusReview(args, archive);
             ConfigureFusionReview(args, archive);
@@ -138,6 +140,8 @@ static partial class Game
         if (OperatingSystem.IsLinux() && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DISPLAY")) && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WAYLAND_DISPLAY")))
         { Console.Error.WriteLine("No graphical session available. Run from a desktop terminal; use --check-data or --check-graphics for validation."); return 2; }
         duel = new(cards);
+        onlineOptions = ParseOnlineOptions(args);
+        if (onlineOptions is not null && error.Length > 0) return 1;
         string? labScriptPath = Option(args, "--duel-script=");
         if (args.Contains("--duel-console") || labScriptPath is not null)
         {
@@ -146,7 +150,7 @@ static partial class Game
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
             { Console.Error.WriteLine(ex.Message); return 1; }
         }
-        else if (error.Length == 0 && chainReview is null && disabledChainReviewTarget is null && statusReviewCard is null && fusionReviewCard is null && generalFusionReview is null && layerFontReviewMode is null && diceReview is null && coinReview is null && altExReviewMode is null && !ReactionReviewActive && breakReviewCardPath is null && args.Contains("--duel")) StartCpuDuel();
+        else if (onlineOptions is null && error.Length == 0 && chainReview is null && disabledChainReviewTarget is null && statusReviewCard is null && fusionReviewCard is null && generalFusionReview is null && layerFontReviewMode is null && diceReview is null && coinReview is null && altExReviewMode is null && !ReactionReviewActive && breakReviewCardPath is null && args.Contains("--duel")) StartCpuDuel();
         // Suppress routine INFO texture/cache messages, not warnings/errors.
         // Do not initialize raylib solely to configure logging in headless modes.
         Raylib.SetTraceLogLevel(args.Contains("--raylib-verbose") ? TraceLogLevel.Info : TraceLogLevel.Warning);
@@ -269,8 +273,12 @@ static partial class Game
             replayDriver = StartReplayTiming(args, timingReplay, Option(args, "--timing-out=") ?? "scratch/replay-timing.json");
             screen = "duel";
         }
+        // Online: connect once the window exists, so that the lobby can show the connection's progress.
+        if (onlineOptions is not null) StartOnline(onlineOptions);
+        float onlineExitDelay = 3;
         while (!Raylib.WindowShouldClose() && !quit)
         {
+            if (onlineExitCode is not null && (onlineExitDelay -= Raylib.GetFrameTime()) <= 0) quit = true;
             if (replayDriver is not null && !replayDriver.BeginFrame()) break;
             const int width = 800, height = 600;
             duelAudio?.UpdateMusic(args.Contains("--no-music") ? null : screen == "duel" && duel is not null
@@ -293,6 +301,7 @@ static partial class Game
                 if (Raylib.IsKeyPressed(KeyboardKey.Escape))
                 {
                     ResetLiveOpeningBust();
+                    LeaveOnline();
                     screen = "menu";
                 }
                 else DrawLiveOpeningBust();
@@ -388,10 +397,12 @@ static partial class Game
             }
             else
             {
-                if (screen == "duel") ReadDuelConsoleToggle();
+                // Online the console stays closed: it would change the mirror behind the server's back.
+                if (screen == "duel" && online is null) ReadDuelConsoleToggle();
                 if (Raylib.IsKeyPressed(KeyboardKey.Escape) && !ConsoleCapturesInput)
                 {
                     StopLiveActivationReaction();
+                    LeaveOnline();
                     screen = "menu";
                 }
                 if (screen == "cards") DrawCards();
@@ -399,7 +410,7 @@ static partial class Game
                 {
                     debugOverlay.BeginDuelFrame(Raylib.IsKeyPressed(KeyboardKey.F3),
                         !ConsoleCapturesInput && Raylib.IsMouseButtonPressed(MouseButton.Left), !ConsoleCapturesInput && Raylib.IsMouseButtonPressed(MouseButton.Right),
-                        mouse.X, mouse.Y, cpuOpponent is null);
+                        mouse.X, mouse.Y, HotSeat);
                     if (Raylib.IsKeyPressed(KeyboardKey.F6))
                     {
                         visualReviewPaused = !visualReviewPaused;
@@ -409,6 +420,7 @@ static partial class Game
                     DrawDuel();
                 }
                 else if (screen == "deck") DrawDeck();
+                else if (screen == "online") DrawOnlineLobby();
             }
 
             Raylib.EndTextureMode();
@@ -448,7 +460,9 @@ static partial class Game
         if (useNativeCursor) Raylib.ShowCursor();
         Raylib.UnloadRenderTexture(canvas);
         duelTheme.Dispose();
-        graphics.Dispose(); Raylib.CloseWindow(); return replayDriver?.ExitCode ?? 0;
+        graphics.Dispose(); Raylib.CloseWindow();
+        LeaveOnline();
+        return replayDriver?.ExitCode ?? onlineExitCode ?? 0;
     }
     static string? Option(string[] args, string prefix) =>
         args.FirstOrDefault(arg => arg.StartsWith(prefix, StringComparison.Ordinal))?[prefix.Length..];

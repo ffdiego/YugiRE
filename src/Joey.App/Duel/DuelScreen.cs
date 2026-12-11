@@ -266,7 +266,7 @@ static partial class Game
     static void UpdateCpuHandHover(int updates)
     {
         hoverCpuHand = -1;
-        if (cpuOpponent is null) return;
+        if (HotSeat) return;
         int opponent = 1 - ViewPlayer;
         var cards = VisibleHand(opponent);
         if (cpuHandDrop.Length < cards.Count) Array.Resize(ref cpuHandDrop, cards.Count);
@@ -832,7 +832,7 @@ static partial class Game
         bool joeySpeaking = IsJoeySpeaking();
         if (!joeySpeaking) UpdateCpuHandHover(hoverUpdates);
         else hoverCpuHand = -1;
-        if (cpuOpponent is not null) DrawCpuHand();
+        if (!HotSeat) DrawCpuHand();
         DrawPhasePanel(turnInput && queuedSpellTrapSelection is null && queuedEquipChoice is null &&
             banishSummonChoice is null && ritualBoardChoice is null);
 
@@ -903,7 +903,7 @@ static partial class Game
         AdvanceLifePresentation(frameElapsed);
         DrawDuelDetail();
         DrawSidePiles();
-        if (cpuOpponent is not null) DrawCpuHandHover();
+        if (!HotSeat) DrawCpuHandHover();
         DrawDuelHand();
         DrawPickMarks(frameElapsed);
         DrawCardEffects();
@@ -946,9 +946,11 @@ static partial class Game
         DrawGraveyardBrowse(canBrowseGraveyard);
         DrawLiveActivationReaction();
         DrawDuelResultNotice(frameElapsed);
+        DrawOnlineNotice();
         if (duelDebug) DrawDuelDebug(selectingCard);
         if (!ConsoleCapturesInput && !visualReviewPaused && !cpuBlocked && !MotionBusy && (!PhaseBusy || PhaseWaitsOnQueue) &&
-            queuedDuel?.PendingDecision is { Owner: var decisionOwner } && decisionOwner == ViewPlayer)
+            queuedDuel?.PendingDecision is { Owner: var decisionOwner } && decisionOwner == ViewPlayer &&
+            (online is null || decisionOwner == HumanSide && OnlineInputOpen))
             DrawEffectDecisionOverlay();
         else if (actionInput && !joeySpeaking && shownBanishChoice is not null &&
                  ReferenceEquals(shownBanishChoice, banishSummonChoice))
@@ -985,9 +987,10 @@ static partial class Game
         if (debugOverlay.PressedControl == DebugOverlayControl.Reset)
         {
             if (labSession is not null) StartConsoleLab(labOriginalLines);
+            else if (online is not null) message = "An online duel cannot be reset.";
             else if (cpuOpponent is null) StartDebugDuel(); else StartCpuDuel();
         }
-        if (cpuOpponent is null)
+        if (HotSeat)
         {
             DrawControl(optionalEffectPrompts == EffectPromptMode.Ask
                 ? "Prompts: ON" : "Prompts: OFF", DebugOverlayState.PromptsBounds, !selectingCard);

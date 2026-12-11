@@ -11,11 +11,19 @@ static partial class Game
     static string duelStartError = "";
     // Replay Mode views the duel from side 1 (00A54E5C&1): the replay timing run sets it so Joey is side 0 there too.
     static int? fixedViewPlayer;
-    static int ViewPlayer => fixedViewPlayer ?? (cpuOpponent is null ? duel.ActivePlayer : 0);
-    static IReadOnlyList<Card> ViewHand => cpuOpponent is null ? duel.Hand : duel.HandFor(0);
-    static bool HumanChoice => !duel.GameOver && (cpuOpponent is null || CpuDuelController.PendingOwner(duel) == 0);
-    static bool CanPlayTurn => !duel.GameOver && (cpuOpponent is null || duel.ActivePlayer == 0);
-    static bool CanPlayMainOrBattle => CanPlayTurn && (cpuOpponent is null || !duel.CanDraw);
+    // Hotseat: one human plays both sides and the view follows the active player. Otherwise the view stays on one side
+    // (the local seat online, the side facing the CPU offline) and the human plays at most that side (O04).
+    static bool HotSeat => cpuOpponent is null && online is null;
+    static int ViewPlayer => fixedViewPlayer ?? (HotSeat ? duel.ActivePlayer : HumanSide ?? 0);
+    // The side the human clicks for: none when an online seat is played by a local CPU (--online-cpu).
+    static int? HumanSide => HotSeat ? duel.ActivePlayer
+        : online is { } match ? (match.LocalCpu ? null : match.Side)
+        : 1 - cpuOpponent!.Player;
+    static IReadOnlyList<Card> ViewHand => HotSeat ? duel.Hand : duel.HandFor(ViewPlayer);
+    static bool HumanChoice => !duel.GameOver && OnlineInputOpen &&
+        (HotSeat || CpuDuelController.PendingOwner(duel) is int owner && owner == HumanSide);
+    static bool CanPlayTurn => !duel.GameOver && OnlineInputOpen && (HotSeat || duel.ActivePlayer == HumanSide);
+    static bool CanPlayMainOrBattle => CanPlayTurn && (HotSeat || !duel.CanDraw);
 
     sealed record CardFlight(Card Card, bool Hidden, bool Defense, int Player, int Zone, bool Spell,
         Rectangle Origin, Rectangle Destination, bool Field = false);
@@ -105,11 +113,13 @@ static partial class Game
         return match.GameOver ? 0 : 1;
     }
 
-    static void StartDuelPresentation()
+    /// <param name="onlineQueue">Online, the mirror's queue, already configured by the match client with this App's
+    /// gate and without laboratory edits.</param>
+    static void StartDuelPresentation(ActionQueue? onlineQueue = null)
     {
         PreloadDuelGraphics();
         ResetDuelPresentation();
-        queuedDuel = duel.ConfigureActionQueue(new AppActionPresentationGate(), allowLabEdits: true);
+        queuedDuel = onlineQueue ?? duel.ConfigureActionQueue(new AppActionPresentationGate(), allowLabEdits: true);
     }
 
     /// <summary>Queues the duel's UI, sounds and the artwork of every card in it. Nothing loads here: the main
@@ -282,7 +292,7 @@ static partial class Game
         attackClock.Reset();
         attackUpdates = 0;
         PlayDuelSound(DuelSoundCue.Attack);
-        attackCue = new(from, to, near, alreadyAimed ?? (target >= 0 && (cpuOpponent is null || player == 0)), hiddenTarget);
+        attackCue = new(from, to, near, alreadyAimed ?? (target >= 0 && (HotSeat || player == HumanSide)), hiddenTarget);
     }
 
     static bool IsHiddenAttackTargetBeforeImpact(int player, int zone) =>
@@ -435,7 +445,7 @@ static partial class Game
         // F7 steps presentation, never authorizes a new CPU decision.
         // Without this gate a paused idle duel could still mutate Joey.Core.
         if (visualReviewPaused) return;
-        if (labSession is not null || ConsoleCapturesInput || cpuOpponent is not { } cpu || cpuBlocked || duel.GameOver || MotionBusy || PhaseBusy || queuedDuel?.IsBusy == true) return;
+        if (labSession is not null || ConsoleCapturesInput || cpuOpponent is not { } cpu || cpuBlocked || duel.GameOver || MotionBusy || PhaseBusy || queuedDuel?.IsBusy == true || !OnlineInputOpen) return;
         cpuDelay -= elapsed;
         if (cpuDelay > TimeSpan.Zero) return;
         int? owner = CpuDuelController.PendingOwner(duel);
@@ -506,16 +516,17 @@ static partial class Game
     }
 
     static Rectangle CpuHandBounds(int index, int count) =>
-        ToRectangle(handLayouts[1].Bounds(index, count, CpuHandDropAt(index)));
+        ToRectangle(handLayouts[1 - ViewPlayer].Bounds(index, count, CpuHandDropAt(index)));
 
     static void DrawCpuHand()
     {
-        var visible = VisibleHand(1);
-        SynchronizeHand(1, visible);
+        int opponent = 1 - ViewPlayer;
+        var visible = VisibleHand(opponent);
+        SynchronizeHand(opponent, visible);
         int count = visible.Count;
         for (int i = 0; i < count; i++)
         {
-            if (i == hoverCpuHand || IncomingTransferInFlight(1, i, visible[i]))
+            if (i == hoverCpuHand || IncomingTransferInFlight(opponent, i, visible[i]))
                 continue;
             var rect = CpuHandBounds(i, count);
             DrawCpuHandCard(visible[i], rect);
@@ -527,9 +538,10 @@ static partial class Game
     // draw layer, above the side piles too. The back remains hidden even on hover.
     static void DrawCpuHandHover()
     {
-        var visible = VisibleHand(1);
+        int opponent = 1 - ViewPlayer;
+        var visible = VisibleHand(opponent);
         int count = visible.Count;
-        if (hoverCpuHand < 0 || hoverCpuHand >= count || IncomingTransferInFlight(1, hoverCpuHand, visible[hoverCpuHand]))
+        if (hoverCpuHand < 0 || hoverCpuHand >= count || IncomingTransferInFlight(opponent, hoverCpuHand, visible[hoverCpuHand]))
             return;
         var rect = CpuHandBounds(hoverCpuHand, count);
         DrawCpuHandCard(visible[hoverCpuHand], rect);

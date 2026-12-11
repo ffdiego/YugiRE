@@ -205,38 +205,54 @@ static partial class Game
 
     static void AdvanceQueuedDuel()
     {
+        // Online the match client drives the queue, also while it is idle: the server's messages arrive then.
+        if (online is not null)
+        {
+            if (!visualReviewPaused && !cpuBlocked) AdvanceOnlineDuel();
+            return;
+        }
         if (queuedDuel is not { IsBusy: true } queue || visualReviewPaused || cpuBlocked) return;
         try
         {
             // Only one scheduler passage per frame; the Core never reads time.
-            if (labSession is null && !ConsoleCapturesInput && queue.PendingDecision is { } request)
-            {
-                // Original UI: holding the right mouse button skips the activation prompt (answers no).
-                bool skipActivation = request.Kind == EffectDecisionKind.ActivateCard &&
-                    !ConsoleCapturesInput && Raylib.IsMouseButtonDown(MouseButton.Right);
-                bool cpuOwned = cpuOpponent is { } cpu && request.Owner == cpu.Player;
-                var cpuDecision = cpuOwned ? CpuDuelController.DecideActivation(duel, request) : default;
-                EffectDecisionAnswer? answer = cpuOwned
-                    ? cpuDecision.Answer
-                    : skipActivation ? EffectDecisionAnswer.Decline
-                    : EffectDecisionPolicies.Choose(optionalEffectPrompts, request,
-                        effect => effect.Kind == EffectDecisionKind.OptionalEffect
-                            ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline);
-                if (answer is { } choice) duel.Submit(new DecisionIntent(request.Id, choice, cpuOwned ? cpuDecision.Choice : null), out _,
-                    cpuOwned ? ActionOrigin.Cpu : ActionOrigin.Player);
-            }
+            AnswerQueuedDecision(queue);
             queue.Tick();
-            if (!queue.IsBusy)
-            {
-                queuedPreviewSource = null;
-                queuedSpellDeparture = null;
-                queuedTurnDraw = false;
-            }
+            if (!queue.IsBusy) QueuedDuelSettled();
         }
         catch (InvalidOperationException ex)
         {
             cpuBlocked = true;
             message = "Queued action fault: " + ex.Message;
+        }
+    }
+
+    static void QueuedDuelSettled()
+    {
+        queuedPreviewSource = null;
+        queuedSpellDeparture = null;
+        queuedTurnDraw = false;
+    }
+
+    /// <summary>The CPU's answers, and the human's automatic ones (right button held, prompts off). Online only for
+    /// a decision of the local seat, once the server has confirmed everything before it.</summary>
+    static void AnswerQueuedDecision(ActionQueue queue)
+    {
+        if (labSession is null && !ConsoleCapturesInput && queue.PendingDecision is { } request &&
+            (online is not { } match || request.Owner == match.Side && OnlineInputOpen))
+        {
+            // Original UI: holding the right mouse button skips the activation prompt (answers no).
+            bool skipActivation = request.Kind == EffectDecisionKind.ActivateCard &&
+                !ConsoleCapturesInput && Raylib.IsMouseButtonDown(MouseButton.Right);
+            bool cpuOwned = cpuOpponent is { } cpu && request.Owner == cpu.Player;
+            var cpuDecision = cpuOwned ? CpuDuelController.DecideActivation(duel, request) : default;
+            EffectDecisionAnswer? answer = cpuOwned
+                ? cpuDecision.Answer
+                : skipActivation ? EffectDecisionAnswer.Decline
+                : EffectDecisionPolicies.Choose(optionalEffectPrompts, request,
+                    effect => effect.Kind == EffectDecisionKind.OptionalEffect
+                        ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline);
+            if (answer is { } choice) duel.Submit(new DecisionIntent(request.Id, choice, cpuOwned ? cpuDecision.Choice : null), out _,
+                cpuOwned ? ActionOrigin.Cpu : ActionOrigin.Player);
         }
     }
 }
