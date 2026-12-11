@@ -522,4 +522,12 @@ public sealed record LinkSelfToSpellTrap(FieldSpellTrap Target) : EffectStep;
 /// Normal Summon or Set (Soul Exchange).</summary>
 public sealed record AllowTributeOf(int Side, FieldMonster Monster) : EffectStep;
 
+/// <summary>A Spell about to act on the one monster it designated: if that monster is a face-down card that cancels
+/// such Spells (<see cref="CardBehavior.CancelsDesignatingSpells"/>), it turns face-up in Defense Position and
+/// <see cref="Cancelled"/> is set; the Spell then does nothing more.</summary>
+public sealed record SpellShield(FieldMonster Monster) : EffectStep
+{
+    public bool Cancelled { get; internal set; }
+}
+
 public sealed record NegateCurrentAttack(bool EndBattlePhase = false) : EffectStep;

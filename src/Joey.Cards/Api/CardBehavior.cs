@@ -61,6 +61,11 @@ public abstract class CardBehavior
     /// Flip Summon procedure 005AC990).</summary>
     public virtual bool DestroysFlipSummoned(EffectContext ctx, FieldMonster monster) => false;
 
+    /// <summary>While this monster is face-down and its effects are not negated, a Spell that designates it alone
+    /// (<see cref="EffectContext.SpellShield"/>) is cancelled and it turns face-up in Defense Position without a FLIP
+    /// effect (Big Shield Gardna, native 00583510).</summary>
+    public virtual bool CancelsDesignatingSpells => false;
+
     /// <summary>
     /// While this card is face-up on the field, each opponent's monster that declares an attack
     /// is linked to it as by <see cref="HalveAttack"/> (Mirror Wall, native 0058D860).

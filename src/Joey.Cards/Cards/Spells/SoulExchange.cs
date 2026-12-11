@@ -19,8 +19,13 @@ public sealed class SoulExchange : SpellCard
         var pick = (ctx.ChooseMonster(monster => Lendable(ctx, monster), monster => monster.Attack) with
             { Prompt = "Designate which one of your opponent's monsters that you wish to offer as tribute." }).OnActivation(); // dlg 0x96
         yield return pick;
+        if (pick.Chosen is not { } monster) yield break;
+        // 0058E160 checks the monster with 00583510 (Big Shield Gardna) before anything else: then nothing is skipped.
+        var shield = ctx.SpellShield(monster);
+        yield return shield;
+        if (shield.Cancelled) yield break;
         yield return ctx.SkipBattlePhase();
-        if (pick.Chosen is { } monster) yield return ctx.AllowTributeOf(monster);
+        yield return ctx.AllowTributeOf(monster);
     }
 
     private static bool Lendable(EffectContext ctx, FieldMonster monster) => monster.Side != ctx.Owner && !monster.Shielded;

@@ -400,6 +400,17 @@ public sealed partial class Duel
                     }
                     if (OpenZoneChoice(source, fromZone, steps, after) is { } opened) return opened;
                     continue;
+                case SpellShield shield:
+                {
+                    if (commands.Count > 0) return new(commands, flushed => RunSteps(source, Prepend(shield, steps), after));
+                    var (shieldSide, shieldSlot) = (shield.Monster.Side, shield.Monster.Slot);
+                    shield.Cancelled = Monsters[shieldSide, shieldSlot] is { } shielding && shielding.Id == shield.Monster.Card.Id &&
+                        MonsterFaceDown[shieldSide, shieldSlot] && CardRegistry.For(shielding.Id).CancelsDesignatingSpells &&
+                        !CardEffectsNegated(shielding, shieldSide);
+                    if (shield.Cancelled && TryCaptureCardTarget(shieldSide, DuelZone.Monster, shieldSlot, out var revealed))
+                        commands.Add(new RevealFaceUpAttackCommand(shieldSide, revealed, ToAttack: false, ActivateFlip: false));
+                    continue;
+                }
                 case RollDie roll:
                     // The die only rolls: later steps run after it has landed (one visible change per command).
                     var dieCommand = new RollDieCommand(roll.Side, DieRegion(source), roll);

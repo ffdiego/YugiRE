@@ -1950,3 +1950,14 @@ no histórico V48 de [VISUALS](VISUALS.md).
   invocações do oponente. Sem isso a CPU encadeava a própria carta na invocação própria (smoke caía de 966 para 946).
 - Validação: 51522 checks C#, 303 testes RE, 8 replays (7 Match, relinquished 987), smoke 60/60 (966 ataques), console
   (Feral Imp invocado pelo dono destrói as 2 cópias da mão e a do Deck).
+
+### 11/12/2026 — C06 Big Shield Gardna completa
+
+- Big Shield Gardna ([evidência](../../../RE/docs/evidence/c-big-shield-gardna.txt)): a rotina nativa `00583510` só é
+  chamada, na resolução, por Tribute to the Doomed e Thousand Knives (`00585C80` testa os IDs 0x3FF/0x4BB), Nobleman of
+  Crossout (`0058C080`) e Soul Exchange (`0058E160`); com a Gardna de face para baixo e sem negação (`0056B440`), ela vira
+  de face para cima em Defesa (`00574F40`, sem FLIP) e a magia não faz mais nada.
+- Engine: passo genérico `SpellShield(FieldMonster)` (`Cancelled`), propriedade `CardBehavior.CancelsDesignatingSpells`;
+  as quatro magias rendem o passo antes de agir.
+- Validação: 51522 checks C#, 303 testes RE, 8 replays (7 Match, relinquished 987), smoke 60/60 (966 ataques), console
+  (Tribute to the Doomed na Gardna baixada: virada em Defesa 100/2600, nada destruído).

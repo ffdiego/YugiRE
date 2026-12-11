@@ -3176,17 +3176,19 @@
       "kind": "Monster",
       "subtype": "Effect",
       "mechanics": [
-        "After being attacked its battle position changes (OnAttacked, perdi-por-cartas 181-195)"
+        "After being attacked its battle position changes (OnAttacked, perdi-por-cartas 181-195)",
+        "Face-down and not negated: a Spell designating it alone at resolution is cancelled and it turns face-up in Defense Position (CardBehavior.CancelsDesignatingSpells, step SpellShield)"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         1201
       ],
       "evidence": [
-        "src/Joey.Cards/Cards/Monsters/BigShieldGardna.cs"
+        "src/Joey.Cards/Cards/Monsters/BigShieldGardna.cs",
+        "RE/docs/evidence/c-big-shield-gardna.txt"
       ],
       "limitations": [
-        "The Spell-cancelling part (a Spell that designates one monster) is not modeled. Lab script on 2026-12-03."
+        "Native 00583510 is called only by Tribute to the Doomed and Thousand Knives (00585C80), Nobleman of Crossout (0058C080) and Soul Exchange (0058E160), at resolution; those four yield SpellShield. The native presentation command 0xB1 of the reveal is shown as the plain face-up turn. Lab script on 2026-12-03 (battle) and console on 2026-12-11 (Tribute to the Doomed on the Set Gardna); no native capture of the cancel."
       ]
     },
     {

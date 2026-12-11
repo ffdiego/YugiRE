@@ -21,7 +21,11 @@ public sealed class TributeToTheDoomed : SpellCard
         var target = ctx.ChooseMonster(monster => true,
             monster => monster.Side == ctx.Opponent ? monster.Attack : -1 - monster.Attack).OnActivation();
         yield return target;
-        if (target.Chosen is { } chosen) yield return ctx.Destroy(chosen);
+        if (target.Chosen is not { } chosen) yield break;
+        // Native 00585C80: for this card the designated monster is first checked by 00583510 (Big Shield Gardna).
+        var shield = ctx.SpellShield(chosen);
+        yield return shield;
+        if (!shield.Cancelled) yield return ctx.Destroy(chosen);
     }
 }
 
@@ -38,7 +42,11 @@ public sealed class ThousandKnives : SpellCard
     {
         var target = ctx.ChooseMonster(monster => monster.Side == ctx.Opponent, monster => monster.Attack).OnActivation();
         yield return target;
-        if (target.Chosen is { } chosen) yield return ctx.Destroy(chosen);
+        if (target.Chosen is not { } chosen) yield break;
+        // Native 00585C80: for this card the designated monster is first checked by 00583510 (Big Shield Gardna).
+        var shield = ctx.SpellShield(chosen);
+        yield return shield;
+        if (!shield.Cancelled) yield return ctx.Destroy(chosen);
     }
 }
 
