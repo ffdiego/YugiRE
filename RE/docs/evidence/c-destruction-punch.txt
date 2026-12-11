@@ -1,0 +1,47 @@
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+TRANSIENT FUNCTION 0058de30
+TRANSIENT FUNCTION 00583370
+FUNCTION FUN_0058de30 @0058de30
+
+uint FUN_0058de30(undefined2 *param_1)
+
+{
+  ushort uVar1;
+  uint uVar2;
+  
+  uVar2 = 0;
+  if ((*(byte *)(param_1 + 2) & 4) == 0) {
+    uVar1 = *(ushort *)(&DAT_00a57854 + (DAT_00a577f8._2_1_ & 1) * -0x10);
+    uVar2 = (&DAT_00a55d74)[(uVar1 >> 1 & 7) * 0x24 + (uVar1 & 1) * 0x351];
+    if ((uVar2 & 0xfff) != 0) {
+      uVar2 = FUN_005747e0(*(byte *)(param_1 + 1) & 1,*param_1,
+                           CONCAT11((byte)uVar1 >> 1,
+                                    (char)*(ushort *)
+                                           (&DAT_00a57854 + (DAT_00a577f8._2_1_ & 1) * -0x10)) &
+                           0x701,3);
+    }
+  }
+  return uVar2 & 0xffff0000;
+}
+
+
+FUNCTION FUN_00583370 @00583370
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+undefined4 FUN_00583370(int param_1,undefined4 param_2,int param_3)
+
+{
+  if (param_3 == 0) {
+    if ((*(ushort *)(param_1 + 2) & 0xfc0) == 0x340) {
+      if ((((*(ushort *)(param_1 + 2) & 1) == 1 - (ram0x00a577fa & 1)) &&
+          (((&DAT_00a57854)[(ram0x00a577fa & 1) * -0x10] & 0x20) != 0)) &&
+         (*(ushort *)(param_1 + 0x10) < *(ushort *)(param_1 + 0x12))) {
+        return 1;
+      }
+    }
+  }
+  return 0;
+}
+
+

@@ -1991,3 +1991,13 @@ no histórico V48 de [VISUALS](VISUALS.md).
 - Validação: 51523 checks C#, 303 testes RE, 8 replays (7 Match, relinquished 987), smoke 60/60 (966 ataques; os decks do
   smoke não têm a carta), console (sim, não, Deck sem cópia), teste de clique no App (Activate, pergunta, 2 adicionadas,
   Deck 36→34) e um passo da CPU num teste temporário.
+
+### 11/12/2026 — C06 Destruction Punch
+
+- Destruction Punch ([evidência](../../../RE/docs/evidence/c-destruction-punch.txt)): a disponibilidade `00583370` pede o
+  tempo 0xD, o bit de defesa 0x20 do bloco de batalha do alvo (`005B7C50`) e ATK do atacante menor que a DEF; o primário
+  `0058DE30` destrói o atacante. Classe `AttackResponseTrap`.
+- Hipótese: a engine só tem a janela de declaração de ataque; a nativa vem depois do cálculo dos valores de batalha
+  (um alvo face-down já estaria revelado). Registrado no manifesto.
+- Validação: 51523 checks C#, 303 testes RE, 8 replays (7 Match, relinquished 987), smoke 60/60, console (alvo em
+  defesa: atacante destruído e ataque encerrado; alvo em ataque: sem janela).

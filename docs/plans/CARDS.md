@@ -75,7 +75,8 @@ Chain Energy (`FieldRule.HandPlaysCostLifePoints`), Dimensionhole (`BanishUntilN
 (`LinkSelfToSpellTrap`), Soul Exchange (`AllowTributeOf`, tributo emprestado), Major Riot (evento
 `MonsterReturnedToHand`, dlg 0xC7), Chain Destruction completa (qualquer lado; a CPU pesa o evento com
 `CpuWantsToRespond`), Big Shield Gardna completa (passo `SpellShield`), a pergunta do Drill Bug (dlg 0x47) e Thunder Dragon
-(efeito de monstro ativado da mão, `ActivatesFromHand`, passo `AddFirstFromDeck`). 728/771. Pendentes: Ultimate Offering
+(efeito de monstro ativado da mão, `ActivatesFromHand`, passo `AddFirstFromDeck`) e Destruction Punch (janela de
+declaração; a nativa vem no cálculo de dano). 729/771. Pendentes: Ultimate Offering
 (Normal Summon dentro do efeito), Armored Glass (janela após equipar), Spirit Elimination
 (consumidores do sinal nativo desconhecidos); Gust, Driving Snow e Fake
 Trap aguardam observação nativa; as cartas de menu/revelação ficam por último.

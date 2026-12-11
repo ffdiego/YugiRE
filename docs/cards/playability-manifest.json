@@ -6958,6 +6958,25 @@
       "limitations": [
         "Native availability 0057F930 (only in the hand) and primary 00585730 read: the first copy is added without a choice (00576050), a human is asked dlg 0x1C for the second, the CPU always takes it, then the Deck is shuffled (command 0x60, every path). When the Deck holds no copy (state 0x6F) the native also calls 005BCF20→005BCC70 type 7 for the opponent (probably showing them the Deck); the engine omits that window. New hand-monster activation (EffectMonster.ActivatesFromHand, HandMonsterEffectIntent): the discard is the cost and the effect shows on the Graveyard pile; it is not opened to a chain (the native chain window for it was not observed). The CPU activating it (fewer than 2 copies visible outside its hand) is a choice, not native; it does not count its other hand copies. Validated on 2026-12-11 in the Lab console (yes, no, no copy in the Deck), an App click test and a CPU step; no native comparison."
       ]
+    },
+    {
+      "id": "trap.destruction-punch",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "status": "Done",
+      "resourceIds": [
+        1535
+      ],
+      "mechanics": [
+        "When an opponent's monster attacks one of your Defense Position monsters with less ATK than its DEF, destroy the attacking monster"
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/DestructionPunch.cs",
+        "RE/docs/evidence/c-destruction-punch.txt"
+      ],
+      "limitations": [
+        "Native availability 00583370 (timing 0xD, Defense bit 0x20 of the attacked battle block, ATK below DEF) and primary 0058DE30 (destroys the attacker) read. Hypothesis: offered in the engine's attack declaration window; the native window comes after the battle values are computed (005B7C50), so a face-down target would already be revealed there. Console-validated on 2026-12-11 (defense target: attacker destroyed, attack skipped; attack-position target: no window); no native comparison."
+      ]
     }
   ]
 }
