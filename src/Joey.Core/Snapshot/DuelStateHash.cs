@@ -56,7 +56,7 @@ public static class DuelStateHash
         typeof(WeakReference).IsAssignableFrom(type) ||
         type.IsGenericType && type.GetGenericTypeDefinition() == typeof(WeakReference<>);
 
-    private static string Text(object? value, Duel duel)
+    internal static string Text(object? value, Duel duel)
     {
         var text = new StringBuilder();
         Write(text, value, duel, new(ReferenceEqualityComparer.Instance), 0);
@@ -81,6 +81,7 @@ public static class DuelStateHash
         var type = value.GetType();
         if (Excluded(type)) { text.Append('-'); return; }
         if (depth >= MaxDepth) { text.Append("<deep>"); return; }
+        if (IsEmptyRuntimeEnumerator(value, type)) { text.Append(type.Name).Append("{empty}"); return; }
         bool reference = !type.IsValueType;
         if (reference && !visiting.Add(value)) { text.Append("<cycle>"); return; }
         try
@@ -130,6 +131,15 @@ public static class DuelStateHash
             if (reference) visiting.Remove(value);
         }
     }
+
+    /// <summary>
+    /// The runtime shares one enumerator for every empty array of a type (<c>SZGenericArrayEnumerator&lt;T&gt;</c>),
+    /// so its position field carries over from whatever enumerated an empty array before, in this duel or in another
+    /// one of the same process (a server's earlier matches). It has nothing to enumerate either way: hash it as empty.
+    /// </summary>
+    private static bool IsEmptyRuntimeEnumerator(object value, Type type) =>
+        value is IEnumerator && type.Assembly == typeof(object).Assembly &&
+        type.GetField("_endIndex", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(value) is 0;
 
     private static string Nested(object? value, Duel duel, HashSet<object> visiting, int depth)
     {

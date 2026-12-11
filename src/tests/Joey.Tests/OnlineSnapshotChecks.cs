@@ -99,5 +99,19 @@ internal static class OnlineSnapshotChecks
         }
         check(ran && same && a.GameOver && b.GameOver,
             $"O01 two identical CPU duels share every settled hash ({steps} steps, winner {a.Winner})");
+
+        // O04: the runtime shares one enumerator for every empty array of a type. Activation steps keep one as their
+        // rest; its position must not leak another duel's (or a server's earlier match's) use into the hash.
+        IEnumerator<int> rest = ((IEnumerable<int>)Array.Empty<int>()).GetEnumerator();
+        rest.Reset(); // position -1, whatever ran before this check
+        string unused = DuelStateHash.Text(rest, fresh);
+        IEnumerator<int> elsewhere = ((IEnumerable<int>)Array.Empty<int>()).GetEnumerator();
+        while (elsewhere.MoveNext()) { }
+        check(DuelStateHash.Text(rest, fresh) == unused,
+            "O04 an empty array's shared enumerator hashes the same however other code used it");
+        IEnumerator<int> started = ((IEnumerable<int>)new[] { 1, 2 }).GetEnumerator();
+        string beforeMove = DuelStateHash.Text(started, fresh);
+        started.MoveNext();
+        check(DuelStateHash.Text(started, fresh) != beforeMove, "O04 a non-empty enumerator still hashes its position");
     }
 }
