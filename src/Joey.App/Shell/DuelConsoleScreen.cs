@@ -88,7 +88,11 @@ static partial class Game
             SelectPresentationStyle(["--fast"]).UpdatesPerSecond != 60 ||
             SelectPresentationStyle(["--classic"]).GetType() != typeof(DuelLookAndFeel) ||
             SelectPresentationStyle(["--instant", "--fast"]) is not InstantLookAndFeel ||
-            SelectPresentationStyle(["--mute-joey"]).PlayJoeyVoice)
+            SelectPresentationStyle(["--mute-joey"]).PlayJoeyVoice ||
+            SelectPresentationStyle(["--enhanced"]) is not Joey.LookAndFeel.Enhanced.EnhancedLookAndFeel ||
+            SelectPresentationStyle(["--enhanced"]).UpdatesPerSecond != 60 ||
+            SelectPresentationStyle(["--fast", "--enhanced"]) is not Joey.LookAndFeel.Enhanced.EnhancedLookAndFeel ||
+            SelectPresentationStyle(["--enhanced", "--mute-joey"]).PlayJoeyVoice)
         {
             Console.Error.WriteLine("Presentation CLI profile regression.");
             return 1;

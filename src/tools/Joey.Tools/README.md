@@ -81,8 +81,9 @@ O `--enhanced` do App desenha o frame da carta em código e usa só a arte quadr
 ```sh
 dotnet run --project src/tools/Joey.Tools -- hd-art fetch
 # Regenerar o mapa (após baixar o banco uma vez):
-curl -o scratch/cardinfo.json "https://db.ygoprodeck.com/api/v7/cardinfo.php?misc=yes"
-dotnet run --project src/tools/Joey.Tools -- hd-art map ../passion/data.dat scratch/cardinfo.json
+curl -o scratch/cardinfo.json "https://db.ygoprodeck.com/api/v7/cardinfo.php"
+curl -o scratch/cardinfo-misc.json "https://db.ygoprodeck.com/api/v7/cardinfo.php?misc=yes"
+dotnet run --project src/tools/Joey.Tools -- hd-art map ../passion/data.dat scratch/cardinfo.json scratch/cardinfo-misc.json
 # Jogar:
 dotnet run --project src/Joey.App -- ../passion/data.dat --enhanced
 ```

@@ -26,13 +26,25 @@ static partial class Game
     static string previousDuelMessage = "";
     // Classic (30 updates/s, the original's cadence) is the App default so that timing comparisons with the original
     // use the same profile; --fast (2x) and --instant are explicit opt-ins. Explicit profile precedence is kept.
-    static DuelLookAndFeel SelectPresentationStyle(string[] args) =>
-        args.Contains("--instant") ? new InstantLookAndFeel()
-        : args.Contains("--fast") ? new FastLookAndFeel()
-        : args.Contains("--mute-joey") ? new SilentLookAndFeel()
-        : args.Contains("--enhanced") ? new EnhancedLookAndFeel
-            { ArtworkDirectory = Option(args, "--hd-art=") ?? HdArtworkStore.DefaultDirectory }
-        : new DuelLookAndFeel();
+    // --enhanced is a resource profile and wins over the timing profiles: it is already Fast and
+    // honours --mute-joey; --instant is reported as ignored instead of silently dropping the HD faces.
+    static DuelLookAndFeel SelectPresentationStyle(string[] args)
+    {
+        if (args.Contains("--enhanced"))
+        {
+            if (args.Contains("--instant"))
+                Console.Error.WriteLine("[enhanced] --instant is ignored: --enhanced plays at the Fast speed.");
+            return new EnhancedLookAndFeel
+            {
+                ArtworkDirectory = Option(args, "--hd-art=") ?? HdArtworkStore.DefaultDirectory,
+                MuteJoey = args.Contains("--mute-joey"),
+            };
+        }
+        return args.Contains("--instant") ? new InstantLookAndFeel()
+            : args.Contains("--fast") ? new FastLookAndFeel()
+            : args.Contains("--mute-joey") ? new SilentLookAndFeel()
+            : new DuelLookAndFeel();
+    }
 
     // --enhanced (not the native presentation): the logical 800x600 scene is drawn into a canvas
     // up to EnhancedLookAndFeel.MaxCanvasScale times larger, through a Camera2D, so that its

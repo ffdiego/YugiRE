@@ -1857,3 +1857,14 @@ decodificação de um Warrior de Efeito e de uma Equip), `--check-console-startu
 famílias: Normal, Efeito, Fusão, Ritual, Magias normal/Equip/Campo/Contínua/Rápida/Ritual, Armadilhas normal/Contínua/
 Contador) e um duelo a 2× (mão HD, tabuleiro e HUD intactos). Sem comparação de pixels do Classic antes/depois: o
 caminho Classic não cria câmera nem renderer e mantém o canvas 800×600 com filtro point (inspeção de código).
+
+### 11/12/2026 — V49 arte mais antiga e Fast por padrão
+
+O mantenedor notou Dark Magician e Red-Eyes com arte diferente. Causa: no `cardinfo.php?misc=yes` o `id` de 15 cartas é
+uma arte alternativa (Dark Magician 46986420 em vez de 46986414). `hd-art map` agora lê o passcode canônico do banco
+simples (primeira impressão = arte mais antiga) e o `misc` só para nomes beta; o mapa lista todas as variantes e o
+`fetch` baixa todas (80 novas, 1177 no total, 0 falhas), referenciando só a canônica. 8 cartas trocaram de arte
+(Dark Magician ×3, Red-Eyes, Flame Swordsman ×2, Blue-Eyes Ultimate, Parasite Paracide), conferidas na folha de revisão.
+`EnhancedLookAndFeel` passa a Speed 2 (Fast) e tem precedência sobre os perfis de tempo (respeita `--mute-joey`, avisa
+que ignora `--instant`); `--check-console-startup` cobre os casos. Validação: build Release, 51528 checks,
+console OK. Replay Classic `chainlink-replay.ydr` pelo harness do App (antes desta troca): Match, 143 comandos.

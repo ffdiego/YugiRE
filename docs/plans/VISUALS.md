@@ -481,12 +481,16 @@ Cada face é composta uma vez numa textura 472×688 com mipmaps, fora do passe d
 passa a 800k×600k (k = escala da janela, até 4) com `Camera2D`; coordenadas lógicas, mouse e assets DAT (filtro point)
 inalterados; tesoura via `BeginLogicalScissor`. Faces HD em `DrawArtwork` (mão, campo, painel de detalhe, lista de cartas)
 e na viagem de invocação (`DrawPlacementTravelCard`). Sem arte HD a carta segue com a imagem DAT.
-Mapeamento: `Joey.Tools hd-art map` casa nomes do DAT com `cardinfo.php?misc=yes` (nome atual, depois nome beta) →
-`docs/cards/hd-art-passcodes.json` (1109/1110; 21 correções manuais em `hd-art-overrides.json`; 1903 "Glory of the
+Mapeamento: `Joey.Tools hd-art map` casa nomes do DAT com `cardinfo.php` (nome atual) e `?misc=yes` (só nome beta) →
+`docs/cards/hd-art-passcodes.json`. A face usa o passcode canônico (primeira impressão, arte mais antiga): o `id` do
+banco simples; o `misc` reordena as imagens de 15 cartas e escolhia arte alternativa (Dark Magician, Red-Eyes). Todas
+as variantes ficam em `images` e no cache (1177 imagens), só a canônica é referenciada (pedido do mantenedor). (1109/1110; 21 correções manuais em `hd-art-overrides.json`; 1903 "Glory of the
 King's Hand", classe 23 sem texto, fica sem). `hd-art fetch` baixa `cards_cropped/<passcode>.jpg` para
 `<LocalApplicationData>/YugiRE/hd-art` (nunca versionado; ≤ 10 req/s). Fontes só do sistema (Liberation/Times/Arial,
-kanji do atributo por fonte japonesa do sistema ou nome em inglês).
+kanji do atributo por fonte japonesa do sistema ou nome em inglês). O Enhanced roda na velocidade Fast por padrão
+(pedido do mantenedor) e tem precedência sobre `--fast`/`--instant`/`--mute-joey` (respeita o mute; avisa que ignora
+`--instant`).
 
 Pendente: efeitos que ainda desenham a miniatura DAT (pose de campo, quebra, banimento, equipamento, fusão, lista de
-seleção, banco aleatório), arte alternativa (+2000) pela segunda imagem do ygoprodeck, ícones/rótulos dos tipos de
+seleção, banco aleatório), escolher uma variante para os IDs alternativos do Joey (+2000, 1210), ícones/rótulos dos tipos de
 Magia/Armadilha conferidos contra cartas reais, demais recursos do Enhanced (tabuleiro, HUD, textos).
