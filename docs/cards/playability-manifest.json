@@ -6956,7 +6956,7 @@
         "RE/docs/evidence/c-thunder-dragon.txt"
       ],
       "limitations": [
-        "Native availability 0057F930 (only in the hand) and primary 00585730 read: the first copy is added without a choice (00576050), a human is asked dlg 0x1C for the second, the CPU always takes it, then the Deck is shuffled. New hand-monster activation (EffectMonster.ActivatesFromHand, HandMonsterEffectIntent): the discard is the cost and the effect shows on the Graveyard pile; it is not opened to a chain (the native chain window for it was not observed). The CPU activating it (fewer than 2 copies visible outside its hand) is a choice, not native. Validated on 2026-12-11 in the Lab console (yes, no, no copy in the Deck), an App click test and a CPU step; no native comparison."
+        "Native availability 0057F930 (only in the hand) and primary 00585730 read: the first copy is added without a choice (00576050), a human is asked dlg 0x1C for the second, the CPU always takes it, then the Deck is shuffled (command 0x60, every path). When the Deck holds no copy (state 0x6F) the native also calls 005BCF20→005BCC70 type 7 for the opponent (probably showing them the Deck); the engine omits that window. New hand-monster activation (EffectMonster.ActivatesFromHand, HandMonsterEffectIntent): the discard is the cost and the effect shows on the Graveyard pile; it is not opened to a chain (the native chain window for it was not observed). The CPU activating it (fewer than 2 copies visible outside its hand) is a choice, not native; it does not count its other hand copies. Validated on 2026-12-11 in the Lab console (yes, no, no copy in the Deck), an App click test and a CPU step; no native comparison."
       ]
     }
   ]
