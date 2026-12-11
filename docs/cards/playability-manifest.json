@@ -6939,6 +6939,25 @@
       "limitations": [
         "Native primary 00584440 (commands 0xD6 then 0x60). New ReturnGraveyardToDeck step, read when it runs. Lab console on 2026-12-11 with Needle Worm; no native comparison."
       ]
+    },
+    {
+      "id": "monster.thunder-dragon",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "status": "Done",
+      "resourceIds": [
+        424
+      ],
+      "mechanics": [
+        "In your Main Phase, discard it from your hand to add up to 2 Thunder Dragon from your Deck to your hand; the Deck is then shuffled"
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/ThunderDragon.cs",
+        "RE/docs/evidence/c-thunder-dragon.txt"
+      ],
+      "limitations": [
+        "Native availability 0057F930 (only in the hand) and primary 00585730 read: the first copy is added without a choice (00576050), a human is asked dlg 0x1C for the second, the CPU always takes it, then the Deck is shuffled. New hand-monster activation (EffectMonster.ActivatesFromHand, HandMonsterEffectIntent): the discard is the cost and the effect shows on the Graveyard pile; it is not opened to a chain (the native chain window for it was not observed). The CPU activating it (fewer than 2 copies visible outside its hand) is a choice, not native. Validated on 2026-12-11 in the Lab console (yes, no, no copy in the Deck), an App click test and a CPU step; no native comparison."
+      ]
     }
   ]
 }

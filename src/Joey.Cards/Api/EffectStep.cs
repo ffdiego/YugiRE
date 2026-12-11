@@ -139,6 +139,15 @@ public sealed record ChooseFromZone(int Chooser, int Side, CardZone Zone, Func<C
 /// <summary>Move a card from a Deck or Graveyard to its owner's hand.</summary>
 public sealed record AddToHand(ZoneCard Card) : EffectStep;
 
+/// <summary>Move the first matching card of a side's Deck to its hand, without a selection window (native
+/// 00576050). <see cref="Added"/> says whether one was there; <see cref="Remaining"/> counts the matching cards
+/// still in that Deck afterwards.</summary>
+public sealed record AddFirstFromDeck(int Side, Func<CardInfo, bool> Filter) : EffectStep
+{
+    public bool Added { get; internal set; }
+    public int Remaining { get; internal set; }
+}
+
 /// <summary>Take a card from the other player's Graveyard into <paramref name="Borrower"/>'s hand for the rest of the turn (Graverobber).
 /// It keeps its owner: it goes back to that Graveyard when used, or at the end of the turn.</summary>
 public sealed record BorrowSpell(ZoneCard Card, int Borrower) : EffectStep;

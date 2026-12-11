@@ -19,7 +19,7 @@ internal static class OnlineMatchChecks
         "TryQueueEquipment(DuelZone,Int32,Int32,Int32)", "TryQueueFieldSpellActivation(DuelZone,Int32)",
         "TryQueueFinalDestiny(CardTarget,IReadOnlyList`1)",
         "TryQueueFusionSummon(PendingFusionSummon,Int32,IReadOnlyList`1,Nullable`1)",
-        "TryQueueGraveyardBanishSummon(CardTarget,Int32,IReadOnlyList`1,Boolean)",
+        "TryQueueGraveyardBanishSummon(CardTarget,Int32,IReadOnlyList`1,Boolean)", "TryQueueHandMonsterEffect(Int32)",
         "TryQueueLifePointSpell(DuelZone,Int32)", "TryQueueMonsterEffect(Int32)", "TryQueueMonsterWipe(DuelZone,Int32)",
         "TryQueueNormalPlacement(Int32,Int32,Boolean,IReadOnlyList`1,Nullable`1)", "TryQueueRaigekiFromHand(Int32)",
         "TryQueueRitualSummon(CardTarget,CardTarget,Int32,IReadOnlyList`1,Boolean)", "TryQueueSpellTrapSet(Int32)",

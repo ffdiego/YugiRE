@@ -161,6 +161,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
         Func<CardInfo, int> cpuPrefers) => new(side, side, CardZone.Graveyard, filter, min, max, cpuPrefers);
 
     public EffectStep AddToHand(ZoneCard card) => new AddToHand(card);
+    public AddFirstFromDeck AddFirstFromDeck(Func<CardInfo, bool> filter) => new(Owner, filter);
     public EffectStep BorrowSpell(ZoneCard card) => new BorrowSpell(card, Owner);
     /// <summary>Let this card's owner pick cards from the opponent's Graveyard.</summary>
     public ChooseFromZone ChooseFromOpponentGraveyard(Func<CardInfo, bool> filter, int min, int max, Func<CardInfo, int> cpuPrefers) =>

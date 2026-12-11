@@ -212,6 +212,7 @@ public sealed partial class Duel
     private bool CanActivateCard(CardTarget source) =>
         TryResolveCardTarget(source, out int slot, out var card) &&
         (source.Zone == DuelZone.Monster ? CanIgniteMonster(source, slot, card) :
+            source.Zone == DuelZone.Hand && card.IsMonster ? CanActivateFromHand(source, card) :
             HasCardActivation(card) &&
             (card.ClassCode == 21 ? CanActivateOwnMainTrap(source, slot) : CanActivateOwnSpell(source, slot))) &&
         CardRegistry.For(card.Id).CanActivate(ActivationContext(card, source.Side, source)) &&
@@ -238,6 +239,33 @@ public sealed partial class Duel
         source.Side == ActivePlayer && Phase == DuelPhase.Main && slot is >= 0 and < 5 &&
         !MonsterFaceDown[source.Side, slot] && CardRegistry.For(card.Id) is EffectMonster monster &&
         !(monster.OncePerTurn && Modifier<MonsterEffectUsedModifier>(card)?.Turn == Turn);
+
+    // A monster whose effect is activated from the hand (Thunder Dragon: 0057F930 only asks that it is in the hand),
+    // in its controller's Main Phase.
+    private bool CanActivateFromHand(CardTarget source, Card card) =>
+        source.Side == ActivePlayer && Phase == DuelPhase.Main && PendingEndDiscards == 0 &&
+        CardRegistry.For(card.Id) is EffectMonster { ActivatesFromHand: true };
+
+    /// <summary>Whether the active player's hand monster can activate its effect from the hand now.</summary>
+    public bool CanQueueHandMonsterEffect(int index) =>
+        primitiveActionQueue is { IsBusy: false } && !ActionsBlocked &&
+        TryCaptureCardTarget(ActivePlayer, DuelZone.Hand, index, out var source) &&
+        TryResolveCardTarget(source, out _, out var card) && card.IsMonster && CanActivateCard(source);
+
+    /// <summary>Activate the effect of a hand monster (discarding it as the cost).</summary>
+    public bool TryQueueHandMonsterEffect(int index, out string message, ActionOrigin origin = ActionOrigin.Player)
+    {
+        message = "This monster's effect cannot be activated now.";
+        return CanQueueHandMonsterEffect(index) &&
+               TryCaptureCardTarget(ActivePlayer, DuelZone.Hand, index, out var source) &&
+               TryQueueCardActivation(source, out message, origin);
+    }
+
+    /// <summary>CPU hint for the effect of a monster in its hand.</summary>
+    internal bool CpuWantsHandMonsterEffect(int index) =>
+        TryCaptureCardTarget(ActivePlayer, DuelZone.Hand, index, out var source) &&
+        TryResolveCardTarget(source, out _, out var card) &&
+        CardRegistry.For(card.Id).CpuWantsToActivate(ActivationContext(card, ActivePlayer, source));
 
     /// <summary>Whether the active player's face-up monster can start its own effect now.</summary>
     public bool CanQueueMonsterEffect(int slot) =>
@@ -299,6 +327,16 @@ public sealed partial class Duel
             return new(CommandOutcome.Rejected, "Card activation requires an isolated action.");
         if (!CanActivateCard(command.Source) || !TryResolveCardTarget(command.Source, out _, out var card))
             return new(CommandOutcome.Skipped, "The card can no longer be activated.");
+        // A monster's effect from the hand: discarding it is the cost, then its effect shows on the Graveyard pile and
+        // resolves (not opened to a chain here; the native chain window for it was not observed).
+        if (command.Source.Zone == DuelZone.Hand && card.IsMonster)
+        {
+            int side = command.Source.Side;
+            queue.Enqueue(new DiscardCommand(side, command.Source));
+            queue.ScheduleContinuation(_ => StartMonsterEffect(card, side,
+                CardRegistry.For(card.Id).OnActivate(ActivationContext(card, side)).GetEnumerator()));
+            return new(CommandOutcome.Applied);
+        }
         // The activated card is the first chain link (005BAFD0): face-up on the field,
         // the other player and then its controller may chain, and it goes to the
         // Graveyard after it resolves.
@@ -944,6 +982,15 @@ public sealed partial class Duel
                 return [new ShuffleDeckCommand(shuffle.Side)];
             case AddToHand toHand:
                 return PlanZoneCardStep(toHand.Card, banish: false);
+            case AddFirstFromDeck first:
+            {
+                var deck = decks[first.Side].ToArray();
+                int index = Array.FindIndex(deck, card => first.Filter(CardEffects.Info(card)));
+                first.Added = index >= 0;
+                first.Remaining = deck.Count(card => first.Filter(CardEffects.Info(card))) - (first.Added ? 1 : 0);
+                return first.Added && TryCaptureCardTarget(first.Side, DuelZone.Deck, index, out var top)
+                    ? [new MoveToHandCommand(first.Side, top)] : [];
+            }
             case Joey.Cards.Banish banish:
                 return PlanZoneCardStep(banish.Card, banish: true);
             case ReturnBanishedToGraveyard back:

@@ -215,6 +215,8 @@ static partial class Game
             if (duel.CanSetFromHand(index)) actions.Add(NativeCursorAction.Set);
             // A Monster Card activated as an Equip Spell (Cocoon of Evolution).
             if (IsQueuedEquip(ViewHand[index]) && CanActivateHandCard(index)) actions.Add(NativeCursorAction.Activate);
+            // A monster whose effect is activated from the hand (Thunder Dragon).
+            else if (queuedDuel is not null && duel.CanQueueHandMonsterEffect(index)) actions.Add(NativeCursorAction.Activate);
         }
         else
         {
@@ -323,6 +325,10 @@ static partial class Game
         if (action is null) return;
         if (card.IsMonster && action == NativeCursorAction.Activate && queuedDuel is not null && IsQueuedEquip(card))
             StartQueuedEquipChoice(DuelZone.Hand, index);
+        else if (card.IsMonster && action == NativeCursorAction.Activate)
+        {
+            if (duel.Submit(new HandMonsterEffectIntent(index), out message)) ClearDuelSelection();
+        }
         else if (card.IsMonster)
         {
             if (action == NativeCursorAction.SpecialSummonAttack && TryStartBanishSummon(index)) return;

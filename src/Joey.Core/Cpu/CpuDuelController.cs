@@ -236,6 +236,12 @@ public sealed class CpuDuelController
                     }
                 }
             }
+            for (int i = 0; i < duel.Hand.Count; i++)
+            {
+                int index = i;
+                if (duel.Hand[i].IsMonster && duel.CanQueueHandMonsterEffect(index) && duel.CpuWantsHandMonsterEffect(index))
+                    return Act(CpuAction.Selection, (out string m) => duel.Submit(new HandMonsterEffectIntent(index), out m, ActionOrigin.Cpu));
+            }
             for (int slot = 0; slot < 5; slot++)
             {
                 int zone = slot;

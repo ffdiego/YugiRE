@@ -243,6 +243,10 @@ public abstract class EffectMonster : MonsterCard
     /// </summary>
     public virtual bool QuickEffect => false;
 
+    /// <summary>The effect is activated from the hand in its controller's Main Phase, discarding this card as the
+    /// cost (Thunder Dragon 0057F930); <see cref="CardBehavior.OnActivate"/> holds the effect.</summary>
+    public virtual bool ActivatesFromHand => false;
+
     /// <summary>"Once per turn": the effect can be started only once per turn by this card.</summary>
     public virtual bool OncePerTurn => false;
 

@@ -1977,3 +1977,17 @@ no histórico V48 de [VISUALS](VISUALS.md).
 - Dívida: o efeito continua na tabela legada `BattleDamageEffectRules`, por ID.
 - Validação: 51522 checks C#, 303 testes RE, 8 replays (7 Match, relinquished 987; jam, 1062 e relinquished respondem a
   pergunta pelos próprios registros, sem decisões inferidas), smoke 60/60 (966 ataques), console (ataque direto, sim e não).
+
+### 11/12/2026 — C06 Thunder Dragon
+
+- Thunder Dragon ([evidência](../../../RE/docs/evidence/c-thunder-dragon.txt)): a disponibilidade nativa `0057F930` só exige
+  a carta na mão; o primário `00585730` adiciona a primeira cópia do Deck sem escolha (`00576050`), pergunta ao humano dlg
+  0x1C pela segunda (a CPU sempre aceita) e embaralha o Deck.
+- Novo caminho genérico de efeito de monstro ativado da mão: `EffectMonster.ActivatesFromHand`, `HandMonsterEffectIntent`
+  (Main Phase do controlador), cursor Activate no App, `activate hand N` no console e laço da CPU. O descarte é o custo;
+  o efeito aparece na pilha do Cemitério e resolve sem abrir corrente (janela nativa não observada). Novo passo
+  `AddFirstFromDeck` (sem janela de escolha, com `Added`/`Remaining`).
+- A CPU ativa quando vê menos de 2 cópias fora da mão (escolha, não nativa).
+- Validação: 51523 checks C#, 303 testes RE, 8 replays (7 Match, relinquished 987), smoke 60/60 (966 ataques; os decks do
+  smoke não têm a carta), console (sim, não, Deck sem cópia), teste de clique no App (Activate, pergunta, 2 adicionadas,
+  Deck 36→34) e um passo da CPU num teste temporário.

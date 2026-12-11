@@ -420,6 +420,11 @@ public sealed partial class DuelConsoleSession
             return new(false, usage);
 
         bool fromSet = words[1] == "set";
+        if (words.Length == 3 && !fromSet && index < duel.Hand.Count && duel.Hand[index].IsMonster)
+        {
+            bool started = duel.TryQueueHandMonsterEffect(index, out string handMessage, ActionOrigin.Console);
+            return new(started, handMessage, started);
+        }
         if (words.Length == 3)
         {
             bool accepted = duel.TryQueueActivation(index, fromSet, out string detail, ActionOrigin.Console);

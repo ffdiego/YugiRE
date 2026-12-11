@@ -27,6 +27,7 @@ namespace Joey.Core;
 [JsonDerivedType(typeof(ActivationIntent), "activation")]
 [JsonDerivedType(typeof(FieldSpellActivationIntent), "fieldSpellActivation")]
 [JsonDerivedType(typeof(MonsterEffectIntent), "monsterEffect")]
+[JsonDerivedType(typeof(HandMonsterEffectIntent), "handMonsterEffect")]
 [JsonDerivedType(typeof(TargetedMonsterSpellIntent), "targetedMonsterSpell")]
 [JsonDerivedType(typeof(PaidTargetedMonsterSpellIntent), "paidTargetedMonsterSpell")]
 [JsonDerivedType(typeof(TargetedSpellTrapIntent), "targetedSpellTrap")]
@@ -83,6 +84,7 @@ public sealed record BeginRitualSummonIntent(CardTarget Spell) : DuelIntent;
 public sealed record ActivationIntent(int Index, bool FromSet) : DuelIntent;
 public sealed record FieldSpellActivationIntent(DuelZone Zone, int Index) : DuelIntent;
 public sealed record MonsterEffectIntent(int Slot) : DuelIntent;
+public sealed record HandMonsterEffectIntent(int Index) : DuelIntent;
 public sealed record TargetedMonsterSpellIntent(CardTarget Source, CardTarget Target) : DuelIntent;
 public sealed record PaidTargetedMonsterSpellIntent(CardTarget Source, CardTarget Cost, CardTarget Target) : DuelIntent;
 public sealed record TargetedSpellTrapIntent(CardTarget Source, CardTarget Target) : DuelIntent;
