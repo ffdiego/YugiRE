@@ -1762,6 +1762,8 @@ public sealed partial class Duel
     {
         if (!TryResolveCardTarget(command.Target, out int slot, out var monster) || MonsterFaceDown[command.Side, slot])
             return new(CommandOutcome.Skipped, "The monster is no longer face-up.");
+        // Light of Intervention (005754A0 skips the face-down flip).
+        if (FaceDownForbidden(command.Side)) return new(CommandOutcome.Skipped, "Monsters cannot be face-down.");
         bool defense = DefensePosition[command.Side, slot];
         MonsterFaceDown[command.Side, slot] = true;
         MonsterPositionChanged?.Invoke(new(command.Side, slot, monster, false, defense, true, defense));

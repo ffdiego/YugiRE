@@ -6339,6 +6339,26 @@
       ]
     },
     {
+      "id": "trap.light-of-intervention",
+      "kind": "Trap",
+      "subtype": "Continuous",
+      "mechanics": [
+        "Field rule MonstersCannotBeFaceDown: a monster Set from the hand is a Normal Summon in face-up Defense Position, a face-down Special Summon lands face-up in Defense, and effects do not turn monsters face-down"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1151
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/FieldRuleCards.cs",
+        "src/Joey.Core/Duel/DuelActionQueue.cs",
+        "RE/docs/evidence/c-light-of-intervention.txt"
+      ],
+      "limitations": [
+        "Native rule 0x47F (005699C0) read: 00570AC0 lets a Set happen only when a Normal Summon could (00570A70), modelled by admitting the Set as a summon; 005AD740/005ADB10 force the face-up bit. 005754A0 keeps a monster face-up in one card's position change (caller 00587C7F); refusing every effect-driven face-down turn is a generalisation (hypothesis). Console-validated in the Lab on 2026-12-11 (Set and The Shallow Grave); no native capture."
+      ]
+    },
+    {
       "id": "trap.gamble",
       "kind": "Trap",
       "subtype": "Normal",

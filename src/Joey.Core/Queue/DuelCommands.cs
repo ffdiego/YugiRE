@@ -93,7 +93,11 @@ internal sealed record ReturnSetAsideCommand(int Side, int ExpectedTurn) : DuelC
 internal sealed record StandbyDefenseCommand(int Side, int ExpectedTurn, CardTarget Source) : DuelCommand(Side);
 public sealed record DrawCommand(int Side) : DuelCommand(Side); // exactly one card
 internal sealed record FinishCardDestructionCommand(int Side, bool OpponentDeckOut) : DuelCommand(Side);
-public sealed record SummonCommand(int Side, CardTarget Source, int Slot) : DuelCommand(Side);
+public sealed record SummonCommand(int Side, CardTarget Source, int Slot) : DuelCommand(Side)
+{
+    /// <summary>A Normal Summon in face-up Defense Position: a Set under Light of Intervention ("considered summoned").</summary>
+    public bool Defense { get; init; }
+}
 public sealed record SetCommand(int Side, CardTarget Source, DuelZone Destination, int Slot) : DuelCommand(Side)
 {
     /// <summary>Set by a card's effect (Dust Tornado): allowed outside its owner's Main Phase.</summary>

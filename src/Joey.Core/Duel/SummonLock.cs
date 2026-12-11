@@ -41,6 +41,9 @@ public sealed partial class Duel
     /// <summary>No monster of the side can be offered as a Tribute (a face-up card's CannotTribute rule).</summary>
     internal bool TributesForbidden(int side) => FieldRuleActive(FieldRule.CannotTribute, side);
 
+    /// <summary>Light of Intervention: the side's monsters cannot be placed or turned face-down.</summary>
+    internal bool FaceDownForbidden(int side) => FieldRuleActive(FieldRule.MonstersCannotBeFaceDown, side);
+
     /// <summary>The side Normal, Flip or Special Summoned a monster this turn.</summary>
     internal bool SummonedThisTurn(int side) => summonedTurn[side] == Turn;
 

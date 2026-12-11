@@ -80,3 +80,12 @@ public sealed class AntiSpellFragrance : TrapCard
 {
     public override IReadOnlyList<FieldRuleEffect> FieldRules { get; } = [new(FieldRule.SpellsMustBeSetFirst)];
 }
+
+// "Monster Cards cannot be played face-down. Monsters Set in Defense Position are played face-up on the field and are
+// considered summoned." Native rule id 0x47F (005699C0): 00570AC0 gates, 005754A0 skips turning a monster face-down, and
+// the placement routines 005AD740/005ADB10 force the face-up bit, so a Set lands as a face-up Defense Position summon.
+[CardId(1151)]
+public sealed class LightOfIntervention : TrapCard
+{
+    public override IReadOnlyList<FieldRuleEffect> FieldRules { get; } = [new(FieldRule.MonstersCannotBeFaceDown)];
+}

@@ -517,12 +517,12 @@ public sealed partial class Duel
     private static bool SummonedInDefense(Card monster) =>
         CardEffects.Behavior(monster) is MonsterCard { SummonedInDefense: true };
 
-    private void CommitNormalPlacement(int index, int player, int zone, bool faceDown)
+    private void CommitNormalPlacement(int index, int player, int zone, bool faceDown, bool defense = false)
     {
         Monsters[player, zone] = hands[player][index];
         hands[player].RemoveAt(index);
         summoned = true;
-        DefensePosition[player, zone] = faceDown || SummonedInDefense(Monsters[player, zone]!);
+        DefensePosition[player, zone] = faceDown || defense || SummonedInDefense(Monsters[player, zone]!);
         MonsterFaceDown[player, zone] = faceDown;
         MonsterWasFlipped[player, zone] = false;
         MonsterSummonTurn[player, zone] = faceDown ? 0 : Turn;
@@ -964,6 +964,8 @@ public sealed partial class Duel
     private void PlaceSelectedMonster(int owner, int zone, Card card, bool faceDownDefense, bool faceUpDefense = false,
         IReadOnlyList<Card>? fusionMaterials = null, Joey.Cards.CardZone? from = null)
     {
+        // Light of Intervention (005ADB10): a face-down Special Summon lands face-up in Defense Position.
+        if (faceDownDefense && FaceDownForbidden(owner)) (faceDownDefense, faceUpDefense) = (false, true);
         Monsters[owner, zone] = card;
         MonsterFaceDown[owner, zone] = faceDownDefense;
         DefensePosition[owner, zone] = faceDownDefense || faceUpDefense;

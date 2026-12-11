@@ -36,6 +36,10 @@ public enum FieldRule
     CannotBanishFromGraveyards,
     /// <summary>No monster can be Special Summoned (Jowgen the Spiritualist, native 00570AF0).</summary>
     CannotSpecialSummon,
+    /// <summary>Monsters cannot be placed face-down: a Set from the hand is a face-up Defense Position summon, a face-down
+    /// Special Summon is face-up, and effects do not turn monsters face-down (Light of Intervention, native 005699C0(0x47F)
+    /// in 00570AC0, 005754A0, 005AD740 and 005ADB10).</summary>
+    MonstersCannotBeFaceDown,
 }
 
 /// <summary>Which players a field rule applies to, seen from the card's controller. <see cref="EquippedMonster"/>

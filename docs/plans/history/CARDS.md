@@ -1855,3 +1855,13 @@ no histórico V48 de [VISUALS](VISUALS.md).
   relinquished 987), console (ATK/DEF, alvo não Machine recusado, tomada e redirecionamento, troca de atacante), Xvfb (janela
   do 7 Completed), smoke 60/60 (966 ataques).
 
+
+### 11/12/2026 — C06 Light of Intervention
+
+- Light of Intervention (regra nativa 0x47F; [evidência](../../../RE/docs/evidence/c-light-of-intervention.txt)): nova
+  `FieldRule.MonstersCannotBeFaceDown`. Um Set da mão vira Normal Summon em Defesa com a face para cima (`SummonCommand.Defense`,
+  conta como invocado; `005AD740`/`005ADB10` forçam o bit de face), admitido só quando a Normal Summon seria (`00570AC0` →
+  `00570A70`); invocação especial com a face para baixo cai com a face para cima em Defesa; efeitos não viram monstros para
+  baixo (`005754A0` mantém a face num único chamador, `00587C7F`: generalização como hipótese).
+- Validação: 51523 checks C#, 8 replays (7 Match, relinquished 987), console (Set do Feral Imp em Defesa de face para cima;
+  The Shallow Grave traz os dois monstros de face para cima em Defesa).

@@ -200,6 +200,13 @@ public sealed partial class Duel
         // A monster summoned by its own Special Summon is never Set: faceDown asks for face-up Defense.
         bool special = SummonsAsSpecial(index), defense = special && faceDown;
         if (special) faceDown = false;
+        // Light of Intervention: the Set is a Normal Summon in face-up Defense Position (005AD740 forces the face-up bit).
+        if (faceDown && FaceDownForbidden(ActivePlayer))
+        {
+            if (!CanPlaceFromHand(index, false)) return false;
+            faceDown = false;
+            defense = true;
+        }
         int side = ActivePlayer;
         int[] slots = tributeZones?.ToArray() ?? [];
         if (zone is < 0 or >= 5 || slots.Length != NormalTributesFor(side, Hand[index]) ||
@@ -623,7 +630,7 @@ public sealed partial class Duel
                         ? DestroyMonster(tribute.Target, followups, RemovalCause.Tribute)
                         : PayTribute(tribute);
                 case SummonCommand summon:
-                    return PlaceMonster(summon.Source, summon.Slot, false, followups);
+                    return PlaceMonster(summon.Source, summon.Slot, false, followups, summon.Defense);
                 case SetCommand set when set.Destination == DuelZone.Monster:
                     return PlaceMonster(set.Source, set.Slot, true, followups);
                 case SetCommand set:
@@ -1246,7 +1253,7 @@ public sealed partial class Duel
                 ? new SpecialSummonCommand(prepare.Side, prepare.Source, prepare.Slot, FaceUpDefense: prepare.Defense)
                 : prepare.FaceDown
                 ? new SetCommand(prepare.Side, prepare.Source, DuelZone.Monster, prepare.Slot)
-                : new SummonCommand(prepare.Side, prepare.Source, prepare.Slot);
+                : new SummonCommand(prepare.Side, prepare.Source, prepare.Slot) { Defense = prepare.Defense };
             queue.EnqueueBatch(batch.Append(move));
             foreach (var pair in plans) plannedLinks.Add(pair.Key, pair.Value);
             placement = prepare;
@@ -1284,7 +1291,8 @@ public sealed partial class Duel
             return new(CommandOutcome.Applied);
         }
 
-        private CommandResult PlaceMonster(CardTarget source, int slot, bool faceDown, IActionCommandSink followups)
+        private CommandResult PlaceMonster(CardTarget source, int slot, bool faceDown, IActionCommandSink followups,
+            bool defense = false)
         {
             if (placement is { } current && (current.Source != source || current.Slot != slot ||
                 current.FaceDown != faceDown || !paidTributes.SetEquals(Tributes(current))))
@@ -1300,8 +1308,8 @@ public sealed partial class Duel
             // Direct, unprepared commands may only place level 1–4 monsters.
             // A response/choice is opened on a later pass, after the summon gate.
             var observation = new PlacementObservation(source, card.Id, index, DuelZone.Monster,
-                slot, faceDown, faceDown, paidTributes.Count, TributeWaived: Duel.NormalTributes(card) > 0 && paidTributes.Count == 0);
-            duel.CommitNormalPlacement(index, source.Side, slot, faceDown);
+                slot, faceDown, faceDown || defense, paidTributes.Count, TributeWaived: Duel.NormalTributes(card) > 0 && paidTributes.Count == 0);
+            duel.CommitNormalPlacement(index, source.Side, slot, faceDown, defense);
             // A summon that waived its Tribute is an inherent Special Summon: the turn's Normal Summon stays available (relinquished 598-618).
             if (observation.TributeWaived) duel.summoned = false;
             placement = null;
