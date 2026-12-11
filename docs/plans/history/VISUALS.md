@@ -1823,3 +1823,11 @@ OK 0x6D e clique no monstro do Nível. Novos: `EffectContext.ActivatedWhileFaceU
 escolhe a maior contagem que acerta um monstro do oponente). Corrigido um travamento antigo do App: a oferta "activate
 a card?" do início do turno esperava a fase e a fase esperava a oferta (`PhaseWaitsOnQueue`). Validação: 51517 checks
 C#, 303 testes RE (8 pulados), smoke 20/20, Xvfb (Skull Lair completo na vez da CPU, com a contagem errada reaberta).
+
+### 11/12/2026 — V48 Rigras Leever como no original
+
+`0058EA30` lido no Ghidra headless ([v48-rigras.txt](../../../RE/docs/evidence/v48-rigras.txt)): cada jogador descarta 1
+carta da própria mão, primeiro o dono do FLIP, pelo descarte tipo 1 (`005BCDC0` → `005A90E0`, janela tipo 8 para o
+humano). A classe trocou "escolher na mão do outro" por `ChooseFromHandOf(lado) with { Discards = true }`. Unfriendly
+Amazon e o ramo 0x480 do Kunai ficaram pendentes (sem rotina achada; ramo só da CPU). Validação: 51520 checks C#,
+303 testes RE (8 pulados), smoke 60/60 (938 ataques). Sem captura nativa nem conferência sob Xvfb.

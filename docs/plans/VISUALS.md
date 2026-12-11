@@ -437,3 +437,11 @@ Defesa). Skull Lair: sim/não 0x10E só quando virada do Set; OK 0xA4 e a lista 
 reaberta sem texto quando a contagem não acerta Nível algum; OK 0x6D e clique no alvo. Janela de N botões (tipos 2/3,
 `0043FD20`, `3taku_*`) lida em `v48-nbutton.txt`, ainda sem uso no App. Travamento da oferta do início do turno
 corrigido (`PhaseWaitsOnQueue`): o original pergunta com DP aceso.
+
+Rigras Leever (11/12/2026): o FLIP nativo (`0058EA30`, [evidência](../../RE/docs/evidence/v48-rigras.txt)) não segue o
+texto. No estado 0x80 o dono descarta 1 carta da própria mão (`005BCDC0(lado, 1, 0, 0)`, tipo 1 → `005A90E0`: dlg 0xEB
+na janela tipo 8 para o humano) e no 0x7F o outro jogador descarta 1 da própria (`005BCDC0(outro, 1, 0, 1)`, flag 2
+passada a `00575970`); mão vazia pula o lado. Portado: cada lado escolhe da própria mão com `Discards`. Unfriendly
+Amazon (P001): nenhuma comparação com 0x597 nem com o índice 0x3A0 no `.text`; a manutenção deve vir de uma tabela,
+precisa de captura antes de trocar o pedido. Kunai 0x480: o original só dá o modo de mudar o atacante à CPU; a API
+comum de cartas não distingue humano e CPU, então fica pendente de decisão.

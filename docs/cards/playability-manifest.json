@@ -5404,12 +5404,13 @@
         1255
       ],
       "mechanics": [
-        "Rigras Leever FLIP: each player in turn picks a card from the other's hand and discards it; the monster that destroys it in battle loses 500 ATK/DEF",
+        "Rigras Leever FLIP: as in the original (0058EA30), the controller and then the other player each discard 1 card of their own hand; the monster that destroys it in battle loses 500 ATK/DEF",
         "Electromagnetic Bagworm FLIP: take control of one face-up Machine-Type opposing monster until end of turn; same destroyer penalty"
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Monsters/Flip/RigrasLeever.cs",
-        "src/Joey.Cards/Cards/Monsters/Flip/ElectromagneticBagworm.cs"
+        "src/Joey.Cards/Cards/Monsters/Flip/ElectromagneticBagworm.cs",
+        "RE/docs/evidence/v48-rigras.txt"
       ],
       "limitations": [
         "Checked in the lab console (flip, hand picks, control transfer); no native replay yet.",

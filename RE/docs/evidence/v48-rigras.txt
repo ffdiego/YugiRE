@@ -1,0 +1,30 @@
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+TRANSIENT FUNCTION 0058ea30
+FUNCTION FUN_0058ea30 @0058ea30
+
+undefined4 FUN_0058ea30(int param_1)
+
+{
+  uint uVar1;
+  
+  if ((*(byte *)(param_1 + 4) & 4) != 0) {
+    return 0;
+  }
+  if (DAT_00a55c88._2_1_ == '\x7f') {
+    uVar1 = *(byte *)(param_1 + 2) & 1;
+    if (*(char *)(&DAT_00a55d68 + (-uVar1 - 1 & 1) * 0x6a2) != '\0') {
+      FUN_005bcdc0(1 - uVar1,1,0,1);
+    }
+    return 0x7e;
+  }
+  if (DAT_00a55c88._2_1_ != -0x80) {
+    return 0;
+  }
+  uVar1 = *(byte *)(param_1 + 2) & 1;
+  if (*(char *)(&DAT_00a55d68 + uVar1 * 0x6a2) != '\0') {
+    FUN_005bcdc0(uVar1,1,0,0);
+  }
+  return 0x7f;
+}
+
+
