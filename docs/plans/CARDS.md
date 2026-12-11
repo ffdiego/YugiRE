@@ -74,9 +74,9 @@ posição do Spellbinding Circle. Depois, no mesmo dia: Kunai with Chain (janela
 Chain Energy (`FieldRule.HandPlaysCostLifePoints`), Dimensionhole (`BanishUntilNextStandby`, zona retida), Mask of Dispel
 (`LinkSelfToSpellTrap`), Soul Exchange (`AllowTributeOf`, tributo emprestado), Major Riot (evento
 `MonsterReturnedToHand`, dlg 0xC7), Chain Destruction completa (qualquer lado; a CPU pesa o evento com
-`CpuWantsToRespond`) e Big Shield Gardna completa (passo `SpellShield`). 726/771. Pendentes: Ultimate Offering (Normal
+`CpuWantsToRespond`) Big Shield Gardna completa (passo `SpellShield`) e a pergunta do Drill Bug (dlg 0x47). 727/771. Pendentes: Ultimate Offering (Normal
 Summon dentro do efeito), Armored Glass (janela após equipar), Thunder Dragon (efeito ativado da mão), Spirit Elimination
-(consumidores do sinal nativo desconhecidos), Drill Bug (pergunta dlg 0x47 no lote de batalha); Gust, Driving Snow e Fake
+(consumidores do sinal nativo desconhecidos); Gust, Driving Snow e Fake
 Trap aguardam observação nativa; as cartas de menu/revelação ficam por último.
 
 [Histórico](history/CARDS.md#c06--demais-armadilhas-e-janelas-de-respostacorrentes)

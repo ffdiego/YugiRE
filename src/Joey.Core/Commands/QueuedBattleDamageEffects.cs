@@ -25,6 +25,17 @@ public sealed partial class Duel
         return CardEffectShown(source, controller) is { } show ? [show, effect] : [effect];
     }
 
+    // Drill Bug's "you may" (native 0058F640): a human is asked dlg 0x47 with the card's name; the CPU always places it
+    // (DAT_00a558b4 = 1). Declined, the battle goes on without it.
+    private ActionContinuationStep AskParasiteSearch(Card source, ResolveBattleParasiteSearchCommand search, IReadOnlyList<DuelCommand> rest)
+    {
+        var confirm = new Joey.Cards.Confirm(search.Side) { Question = "Do you wish to place @2Parasite Paracide@0 at the top of the Deck?" };
+        IEnumerable<Joey.Cards.EffectStep> Ask() { yield return confirm; }
+        return RunSteps(source, Ask().GetEnumerator(), () => confirm.Accepted
+            ? new([search], rest.Count > 0 ? _ => new(rest) : null)
+            : new(rest));
+    }
+
     private void EnqueueDirectBattleDamage(Card source, int controller, int damage, IActionBatchSink queue)
     {
         if (damage <= 0 || BattleDamagePrevented(1 - controller)) return;
@@ -33,7 +44,12 @@ public sealed partial class Duel
         int guardIndex = GameOver ? -1 : hands[damaged].FindIndex(card => CardEffects.Behavior(card).CancelsBattleDamageFromHand);
         if (guardIndex < 0)
         {
-            queue.EnqueueBatch(hit);
+            if (hit.OfType<ResolveBattleParasiteSearchCommand>().FirstOrDefault() is { } search)
+            {
+                queue.EnqueueBatch(hit.Where(command => command != search));
+                queue.ScheduleContinuation(_ => AskParasiteSearch(source, search, []));
+            }
+            else queue.EnqueueBatch(hit);
             return;
         }
         // Kuriboh against a direct attack: asked before the Life Points drop, as in a monster battle (exodia2 624-630);
@@ -55,7 +71,7 @@ public sealed partial class Duel
     {
         private FinishBattleDamageDrawCommand? pendingBattleDrawFinish;
 
-        // Drill Bug: the Paracide goes from the Deck to the top of it after the shuffle (the "you may" is taken as yes for now).
+        // Drill Bug: the Paracide goes from the Deck to the top of it after the shuffle (asked first: AskParasiteSearch).
         private CommandResult ResolveBattleParasiteSearch(ResolveBattleParasiteSearchCommand command)
         {
             var deck = duel.decks[command.Side].ToList();

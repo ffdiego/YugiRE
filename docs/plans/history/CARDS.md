@@ -1967,3 +1967,13 @@ no histórico V48 de [VISUALS](VISUALS.md).
   quebrava o replay jam (#608), então a regra vale só para `MonsterReturnedToHand`. As re-invocações agora respeitam as
   zonas bloqueadas (Dimensionhole). Validação: 51522 checks C#, 303 testes RE, 8 replays (7 Match, relinquished 987),
   smoke 60/60 (966 ataques), console (duas Major Riot: sem segunda janela, segue para a escolha da mão).
+
+### 11/12/2026 — C06 Drill Bug completa
+
+- Drill Bug ([evidência](../../../RE/docs/evidence/c-chain-destruction-drill-bug.txt)): o primário nativo `0058F640`
+  pergunta ao humano dlg 0x47 ("Do you wish to place Parasite Paracide at the top of the Deck?"); a CPU sempre aceita
+  (`DAT_00a558b4 = 1`). O lote de batalha agora para depois da ativação (072): a pergunta (`AskParasiteSearch`) vem antes
+  da busca e da explosão (07C), no ataque a monstro e no direto.
+- Dívida: o efeito continua na tabela legada `BattleDamageEffectRules`, por ID.
+- Validação: 51522 checks C#, 303 testes RE, 8 replays (7 Match, relinquished 987; jam, 1062 e relinquished respondem a
+  pergunta pelos próprios registros, sem decisões inferidas), smoke 60/60 (966 ataques), console (ataque direto, sim e não).

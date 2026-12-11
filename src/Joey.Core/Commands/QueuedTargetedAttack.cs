@@ -416,8 +416,19 @@ public sealed partial class Duel
         else
         {
             // The removal snapshot (03C) still precedes the damage (043) and the effect that follows it (Drill Bug, jam replay 648-652).
-            queue.EnqueueBatch([.. removals.Take(snapshots), .. damage, .. effect]);
-            if (removals.Count > snapshots) { var rest = removals.Skip(snapshots).ToList(); queue.ScheduleContinuation(_ => new(rest)); }
+            var rest = removals.Skip(snapshots).ToList();
+            if (effect.OfType<ResolveBattleParasiteSearchCommand>().FirstOrDefault() is { } search)
+            {
+                // Drill Bug asks after its activation (072), before the battle explosion (07C).
+                queue.EnqueueBatch([.. removals.Take(snapshots), .. damage, .. effect.Where(command => command != search)]);
+                var source = delta < 0 ? b.Card : a.Card;
+                queue.ScheduleContinuation(_ => AskParasiteSearch(source, search, rest));
+            }
+            else
+            {
+                queue.EnqueueBatch([.. removals.Take(snapshots), .. damage, .. effect]);
+                if (rest.Count > 0) queue.ScheduleContinuation(_ => new(rest));
+            }
         }
         queuedBattleRemoved[0]=removeA?a:null;
         queuedBattleRemoved[1]=removeB?b:null;
