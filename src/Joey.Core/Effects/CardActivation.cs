@@ -162,6 +162,8 @@ public sealed partial class Duel
             Counters = Counters(monster),
             WasFlipped = MonsterWasFlipped[side, slot],
             SpecialSummoned = Modifier<SpecialSummonedModifier>(monster) is not null,
+            Owner = OwnerOr(monster, side),
+            IsToken = IsToken(monster),
         };
 
     /// <summary>Context of a monster's own effect while it is on the field (FLIP, summon).</summary>
@@ -1185,6 +1187,7 @@ public sealed partial class Duel
             : e.FlipSummon ? ActivationPromptEvent.FlipSummoned : ActivationPromptEvent.Summoned,
         DuelEventKind.MonsterSet => ActivationPromptEvent.MonsterSet,
         DuelEventKind.CardsDrawn => ActivationPromptEvent.CardsDrawn,
+        DuelEventKind.MonsterReturnedToHand => ActivationPromptEvent.ReturnedToHand,
         _ => ActivationPromptEvent.PositionChanged,
     }, e.Side);
 

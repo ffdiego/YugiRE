@@ -97,6 +97,7 @@ static partial class Game
                 : "You have delivered damage to your opponent as a result of battle.",                              // 0xBA
             ActivationPromptEvent.Damage => self ? "You have received damage." : "You have damaged your opponent.", // 0xBD/0xBE
             ActivationPromptEvent.SentToGraveyard => "The card(s) has/have been sent to the Graveyard.",             // 0x10C
+            ActivationPromptEvent.ReturnedToHand => "A monster on the Field has been returned to the hand.",         // 0xC7
             ActivationPromptEvent.CardsDrawn => "A player drew a card.",                                             // 0xC5/0xC6
             ActivationPromptEvent.TurnEnding => "Your opponent is about to end his turn.",                          // 0xFB
             _ => "Your opponent's Battle Phase will soon end.",                                                     // 0x110

@@ -1047,6 +1047,8 @@ public sealed partial class Duel
         {
             hands[owner].Add(card);
             CheckExodia(owner);
+            RaiseEvent(new(DuelEventKind.MonsterReturnedToHand, owner)
+                { Card = CardEffects.Info(card), FieldSide = player, EffectOfSide = currentEffectSide }, card);
         }
     }
 

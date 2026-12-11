@@ -1923,3 +1923,18 @@ no histórico V48 de [VISUALS](VISUALS.md).
 - Validação: 51522 checks C#, 303 testes RE, 8 replays (7 Match, relinquished 987), smoke 60/60 (966 ataques), console
   (Soul Exchange no Feral Imp do oponente, Tribute Summon de nível 5–6 só com `o3`, Battle Phase
   pulada).
+
+### 11/12/2026 — C06 Major Riot
+
+- Major Riot ([evidência](../../../RE/docs/evidence/c-batch-1211c.txt)): disponibilidade `00581790` (monstro da zona de
+  monstro do ativador para a mão, evento 0x1C com destino 0xB, por efeito do oponente), primário `0058BB10` (conta os
+  monstros de cada dono sem fichas, devolve todos e então, o ativador primeiro, Special Summon da mão em Defesa face-down de
+  min(contagem, monstros de nível ≤ 4 elegíveis, zonas livres)). A pergunta usa a linha dlg 0xC7 (`00597B50` caso 0x1C).
+- Engine: evento novo `DuelEventKind.MonsterReturnedToHand` (dono, `FieldSide`, `EffectOfSide`) levantado em
+  `Duel.ReturnMonsterToHand` com janela de resposta (`ActivationPromptEvent.ReturnedToHand`); `FieldMonster.Owner` e
+  `IsToken`; Special Summon face-down da mão por efeito de carta passa a ser aceito.
+- Hipóteses: as escolhas são obrigatórias quando há monstro elegível; monstros de Fusão voltam ao Fusion Deck e não
+  contam; a CPU ativa quando o oponente tem ao menos tantos monstros.
+- Validação: 51522 checks C#, 303 testes RE, 8 replays (7 Match, relinquished 987), smoke 60/60 (966 ataques), console
+  (Hane-Hane do oponente devolve o Feral Imp; Major Riot devolve os 3 monstros; Feral Imp volta face-down; o oponente
+  invoca 2 de nível 4; Summoned Skull de nível 6 não é oferecido).

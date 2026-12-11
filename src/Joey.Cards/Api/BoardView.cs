@@ -24,6 +24,12 @@ public sealed record FieldMonster(int Side, int Slot, CardInfo Card, bool FaceDo
 
     /// <summary>It was Special Summoned (tokens included) and has stayed on the field since.</summary>
     public bool SpecialSummoned { get; init; }
+
+    /// <summary>The player who owns it: the hand, Deck or Graveyard it goes back to.</summary>
+    public int Owner { get; init; }
+
+    /// <summary>A token: it vanishes instead of going to a hand, Deck or Graveyard.</summary>
+    public bool IsToken { get; init; }
 }
 
 /// <summary>

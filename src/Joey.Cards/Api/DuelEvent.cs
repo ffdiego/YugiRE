@@ -47,6 +47,10 @@ public enum DuelEventKind
     /// <summary>A monster declared an attack (<see cref="DuelEventView.Monster"/> is the attacker, <see cref="DuelEventView.Side"/>
     /// its controller). Heard only by face-up cards, as a trigger before the attack's response window (Fairy Box).</summary>
     AttackDeclared,
+
+    /// <summary>A monster left the field for its owner's hand (dlg 0xC7); <see cref="DuelEventView.Side"/> is its owner,
+    /// <see cref="DuelEventView.FieldSide"/> its controller then and <see cref="DuelEventView.EffectOfSide"/> who returned it.</summary>
+    MonsterReturnedToHand,
 }
 
 /// <summary>
@@ -71,7 +75,7 @@ public sealed record DuelEventView(DuelEventKind Kind, int Side)
     public bool DuringDrawPhase { get; init; }
     /// <summary>For a Special Summon: the zone the monster came from (null: the Fusion Deck).</summary>
     public CardZone? SummonedFrom { get; init; }
-    /// <summary>For a monster sent to the Graveyard: the field it was on (its controller then).</summary>
+    /// <summary>For a monster sent to the Graveyard or returned to the hand: the field it was on (its controller then).</summary>
     public int? FieldSide { get; init; }
     /// <summary>For a monster sent to the Graveyard: it was in Defense Position when it left.</summary>
     public bool WasInDefense { get; init; }
@@ -83,7 +87,7 @@ public sealed record DuelEventView(DuelEventKind Kind, int Side)
     public FieldSpellTrap? SpellTrap { get; init; }
     /// <summary>For <see cref="DuelEventKind.CardSentToGraveyard"/>: the card was discarded from the hand.</summary>
     public bool Discarded { get; init; }
-    /// <summary>For cards sent to a Graveyard: the side that controls the card whose effect did it (null: battle,
+    /// <summary>For cards sent to a Graveyard or monsters returned to the hand: the side that controls the card whose effect did it (null: battle,
     /// a rule or a cost-free move). "By your opponent's card effect" is <c>EffectOfSide == ctx.Opponent</c>.</summary>
     public int? EffectOfSide { get; init; }
     /// <summary>For <see cref="DuelEventKind.CardSentToGraveyard"/>: the card came straight from a Deck.</summary>

@@ -6439,6 +6439,25 @@
       ]
     },
     {
+      "id": "trap.major-riot",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "Responds to an own monster returned from the field to the hand by an opponent's effect (DuelEventKind.MonsterReturnedToHand, dlg 0xC7); returns every monster on the field to its owner's hand, then each player, the activator first, Special Summons from the hand in face-down Defense Position as many Level 4 or lower monsters as they had returned (FieldMonster.Owner/IsToken)"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1149
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/MajorRiot.cs",
+        "RE/docs/evidence/c-batch-1211c.txt"
+      ],
+      "limitations": [
+        "Native 00581790 (availability: own monster zone to hand, event caused by the opponent), 0058BB10 (count per owner without tokens, return, then min(count, eligible Level <= 4 hand monsters, free zones) face-down Defense summons, activator first) and 00597B50 (prompt 0xC7) read. The picks are mandatory once a side has an eligible monster (no cancel seen in 005ADA20); Fusion Monsters go to the Fusion Deck and are not counted (hypothesis). The CPU riots when the opponent has at least as many monsters (choice, not native). Console-validated in the Lab on 2026-12-11 (Hane-Hane on an own monster); App not click-tested; no native capture."
+      ]
+    },
+    {
       "id": "trap.gamble",
       "kind": "Trap",
       "subtype": "Normal",

@@ -1664,7 +1664,9 @@ public sealed partial class Duel
                     paidSummon.Slot == summon.Slot && paidSummon.Defense == summon.FaceUpDefense &&
                     banishSummonPaid == GraveyardBanishSummonRules.QueuedRequiredCount(card) && banishSummonCosts.Count == 0;
                 bool paidHandSummon = IsPaidHandSpecialSummon(summon);
-                if (summon.FaceDownDefense || !(summon.ByCardEffect || paidInherentSummon || IsPaidRitualSummon(summon) || paidHandSummon))
+                // A card effect may summon from the hand face-down (Major Riot); the paid procedures are face-up only.
+                if (summon.FaceDownDefense && !summon.ByCardEffect ||
+                    !(summon.ByCardEffect || paidInherentSummon || IsPaidRitualSummon(summon) || paidHandSummon))
                     return new(CommandOutcome.Rejected, "Hand Special Summon requires the reserved fully paid procedure.");
                 duel.hands[summon.Side].RemoveAt(index);
                 if (paidHandSummon) { placement = null; paidTributes.Clear(); }

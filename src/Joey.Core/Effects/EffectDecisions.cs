@@ -54,6 +54,8 @@ public enum ActivationPromptEvent
 {
     Summoned, FlipSummoned, SpecialSummoned, MonsterSet, PositionChanged,
     BattleDeclared, BattleDamage, Damage, SentToGraveyard, TurnEnding, BattlePhaseEnding, CardsDrawn,
+    /// <summary>00597B50 case 0x1C with the hand as destination: dlg 0xC7.</summary>
+    ReturnedToHand,
     /// <summary>"&lt;card&gt; is activated. Chain another card?" (dlg 8, or 7 for a monster's effect).</summary>
     ChainLink
 }
