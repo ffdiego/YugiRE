@@ -5,6 +5,8 @@ namespace Joey.Cards;
 [CardId(1027)]
 public sealed class ChangeOfHeart : SpellCard
 {
+    public override bool TargetsOneMonster => true;
+
     public override bool CanActivate(EffectContext ctx) =>
         ctx.Board.MonstersOf(ctx.Opponent).Any() && ctx.Board.MonstersOf(ctx.Owner).Count() < 5;
 

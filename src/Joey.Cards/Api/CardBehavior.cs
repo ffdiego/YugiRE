@@ -142,6 +142,10 @@ public abstract class SpellCard : CardBehavior
 
     /// <summary>While face-up on the field (an Equip Spell), its effect can be activated again in its owner's Main
     /// Phase (Magical Labyrinth), checked by <see cref="CardBehavior.CanActivate"/>.</summary>
+    /// <summary>A Spell on the native list of cards that target exactly 1 monster (00567C90, Equip Spells via 00567B00):
+    /// Fairy's Hand Mirror may switch its target. Equip Spells count without it.</summary>
+    public virtual bool TargetsOneMonster => false;
+
     public virtual bool ActivatesAgainWhileFaceUp => false;
 }
 

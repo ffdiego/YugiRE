@@ -8,6 +8,8 @@ namespace Joey.Cards;
 [CardId(1546)]
 public sealed class DeFusion : SpellCard
 {
+    public override bool TargetsOneMonster => true;
+
     private static bool IsFusion(FieldMonster monster) => monster.Card.Kind == MonsterKind.Fusion && !monster.FaceDown;
 
     public override bool CanActivate(EffectContext ctx) =>

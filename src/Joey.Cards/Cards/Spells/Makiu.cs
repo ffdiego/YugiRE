@@ -8,6 +8,8 @@ namespace Joey.Cards;
 [CardId(1248)]
 public sealed class Makiu : SpellCard
 {
+    public override bool TargetsOneMonster => true;
+
     private const int ThunderType = 19;
     private const ushort SummonedSkull = 21;
 

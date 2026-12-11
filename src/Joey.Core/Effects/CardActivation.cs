@@ -1314,20 +1314,28 @@ public sealed partial class Duel
         private Chain? outer;
         // The monsters each link's activation picked (what "targets 1 monster" reads).
         private readonly Dictionary<int, IReadOnlyList<FieldMonster>> targets = [];
-        // Redirected links: their steps may already hold the old target (the step after the activation ones is read
-        // when the activation steps end), so each step resolving for that link gets the new one in its place.
-        private readonly Dictionary<int, (FieldMonster From, FieldMonster To)> redirected = [];
+        // Redirected links. The step after a link's activation steps was already read (and may hold the old target,
+        // also inside closures), so such a link runs its card's effect again from the start: its activation steps
+        // take the answers given when it was activated, the redirected pick the new monster, and are not performed again.
+        private readonly HashSet<int> redirected = [];
+        private readonly Dictionary<int, IReadOnlyList<EffectStep>> activationAnswers = [];
 
-        private static IEnumerator<EffectStep> Retargeted(IEnumerator<EffectStep> steps, FieldMonster from, FieldMonster to)
+        private static IEnumerator<EffectStep> Replayed(IEnumerable<EffectStep> effect, IReadOnlyList<EffectStep> answered,
+            ChooseMonster pick, FieldMonster target)
         {
-            while (steps.MoveNext())
+            int index = 0;
+            foreach (var step in effect)
             {
-                var step = steps.Current;
-                foreach (var property in step.GetType().GetProperties())
-                    if (property.PropertyType == typeof(FieldMonster) && property.CanWrite &&
-                        property.GetValue(step) is FieldMonster held &&
-                        held.Side == from.Side && held.Slot == from.Slot && held.Card.Id == from.Card.Id)
-                        property.SetValue(step, to);
+                if (index < answered.Count && step.AtActivation && step.GetType() == answered[index].GetType())
+                {
+                    foreach (var property in step.GetType().GetProperties())
+                        if (property.SetMethod is { IsPublic: false } && property.GetMethod is { IsPublic: true })
+                            property.SetValue(step, property.GetValue(answered[index]));
+                    if (ReferenceEquals(answered[index], pick)) ((ChooseMonster)step).Chosen = target;
+                    index++;
+                    continue;
+                }
+                index = answered.Count;
                 yield return step;
             }
         }
@@ -1335,11 +1343,13 @@ public sealed partial class Duel
         // A link's single target pick at activation (not a cost), which a redirect may change.
         private readonly Dictionary<int, ChooseMonster> targetPicks = [];
 
-        /// <summary>A Spell link that picked exactly 1 monster: the others its own pick would accept now (00582520).</summary>
+        /// <summary>A single-target Spell link that picked exactly 1 monster: the others its own pick would accept now (00582520).</summary>
         public ChainLinkView WithOtherTargets(Duel duel, ChainLinkView link)
         {
             int index = link.Number - 1;
-            if (index < 0 || index >= links.Count || links[index].Card.ClassCode != 22 ||
+            // The native single-target list (00567C90, Equip Spells through 00567B00), as declared by the card classes.
+            if (index < 0 || index >= links.Count || links[index].Card is not { ClassCode: 22 } spell ||
+                !(spell.SpellSubtype == 3 || CardRegistry.For(spell.Id) is SpellCard { TargetsOneMonster: true }) ||
                 !targetPicks.TryGetValue(index, out var pick) || pick.Chosen is not { } current) return link;
             return link with
             {
@@ -1356,7 +1366,7 @@ public sealed partial class Duel
             var now = WithOtherTargets(duel, View(index)).OtherTargets
                 .FirstOrDefault(monster => monster.Side == target.Side && monster.Slot == target.Slot && monster.Card.Id == target.Card.Id);
             if (now is null) return false;
-            if (pick.Chosen is { } before) redirected[index] = (before, now);
+            redirected.Add(index);
             pick.Chosen = now;
             targets[index] = [now];
             return true;
@@ -1447,7 +1457,10 @@ public sealed partial class Duel
                 links[index] = (link, card, activation.Rest);
                 targets[index] = [.. activation.Ran.OfType<ChooseMonster>().Select(pick => pick.Chosen).OfType<FieldMonster>()];
                 if (activation.Ran.OfType<ChooseMonster>().ToList() is [{ IgnoresShield: false, Chosen: not null } single])
+                {
                     targetPicks[index] = single;
+                    activationAnswers[index] = [.. activation.Ran];
+                }
                 return Used(then);
             });
 
@@ -1512,7 +1525,8 @@ public sealed partial class Duel
                 // A Field or Continuous card negated for the turn (P171) does nothing; an Equip Spell still equips, without its bonus.
                 link.Zone != DuelZone.Monster && card.SpellSubtype != 3 && duel.NegatedThisTurn(card) ? Enumerable.Empty<EffectStep>().GetEnumerator()
                 : rest ?? (linkSteps[index]?.Invoke() ?? steps(card, link)).GetEnumerator();
-            if (redirected.TryGetValue(index, out var swap)) effect = Retargeted(effect, swap.From, swap.To);
+            if (redirected.Contains(index) && rest is not null && ReferenceEquals(effect, rest) && targetPicks[index].Chosen is { } newTarget)
+                effect = Replayed(linkSteps[index]?.Invoke() ?? steps(card, link), activationAnswers[index], targetPicks[index], newTarget);
             return duel.RunSteps(card, effect, () =>
                 !duel.GameOver && link.Zone is not (DuelZone.Monster or DuelZone.FieldSpell) && !card.IsContinuous && !CardRegistry.For(card.Id).StaysFaceUpAfterResolving &&
                 duel.TryResolveCardTarget(link, out _, out _) && !duel.IsEquipmentSource(link)

@@ -7,6 +7,8 @@ namespace Joey.Cards;
 [CardId(1316)]
 public sealed class MonsterRecovery : SpellCard
 {
+    public override bool TargetsOneMonster => true;
+
     public override bool CanActivate(EffectContext ctx) => ctx.Board.MonstersOf(ctx.Owner).Any();
 
     public override bool CpuWantsToActivate(EffectContext ctx) => false;

@@ -8,6 +8,8 @@ namespace Joey.Cards;
 [CardId(1319)]
 public sealed class Dimensionhole : SpellCard
 {
+    public override bool TargetsOneMonster => true;
+
     // The CPU's use of it is not known (no AI routine read): it never plays it.
     public override bool CpuWantsToActivate(EffectContext ctx) => false;
 

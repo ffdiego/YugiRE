@@ -8,6 +8,8 @@ namespace Joey.Cards;
 [CardId(1157)]
 public sealed class NoblemanOfCrossout : SpellCard
 {
+    public override bool TargetsOneMonster => true;
+
     public override bool CanActivate(EffectContext ctx) => ctx.Board.Monsters.Any(monster => monster.FaceDown);
 
     public override bool CpuWantsToActivate(EffectContext ctx) => ctx.Board.MonstersOf(ctx.Opponent).Any(monster => monster.FaceDown);

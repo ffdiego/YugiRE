@@ -8,6 +8,8 @@ namespace Joey.Cards;
 [CardId(1220)]
 public sealed class SoulExchange : SpellCard
 {
+    public override bool TargetsOneMonster => true;
+
     public override bool CanActivate(EffectContext ctx) =>
         ctx.Board.IsMainPhase1 && ctx.Board.Monsters.Any(monster => Lendable(ctx, monster));
 

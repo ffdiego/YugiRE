@@ -7,6 +7,8 @@ namespace Joey.Cards;
 [CardId(1072)]
 public sealed class DarknessApproaches : SpellCard
 {
+    public override bool TargetsOneMonster => true;
+
     public override bool CanActivate(EffectContext ctx) =>
         ctx.Board.Monsters.Any(Candidate) && ctx.Board.HandCount(ctx.Owner) - (ctx.SelfSpellTrap is null ? 1 : 0) >= 2;
 

@@ -231,13 +231,24 @@ public sealed partial class Duel
             queuedBattleRemoved[1]=null;
         }
         queuedBattleReveal=null;
+        // Dimensional Warrior on either side of the battle: both battlers are removed from play after it (0058CC00).
+        bool banishBoth = BanishesBattlers(reserved.Attacker, reserved.Attacker.Target.Side) ||
+            BanishesBattlers(reserved.Defender, reserved.Defender.Target.Side);
+        var batch = new List<DuelCommand>();
+        bool defenderRemoved = false;
         if (queuedBattleRemoved[1] is { } marked)
         {
             queuedBattleRemoved[1] = marked = marked with { Defense = DefensePosition[marked.Target.Side, marked.Slot] };
-            var batch = new List<DuelCommand> { new DetachBattleRemovalCommand(command.Side, marked.Target, 1) };
-            PlanBattleRemoval(marked, 1, batch, reserved.Attacker);
-            queue.EnqueueBatch(batch);
+            batch.Add(new DetachBattleRemovalCommand(command.Side, marked.Target, 1));
+            PlanBattleRemoval(marked, 1, batch, reserved.Attacker, banishBoth);
+            defenderRemoved = true;
         }
+        if (banishBoth && !GameOver)
+        {
+            batch.Add(new BanishCommand(reserved.Attacker.Target.Side, reserved.Attacker.Target));
+            if (!defenderRemoved) batch.Add(new BanishCommand(reserved.Defender.Target.Side, reserved.Defender.Target));
+        }
+        if (batch.Count > 0) queue.EnqueueBatch(batch);
         return new(CommandOutcome.Applied);
     }
 

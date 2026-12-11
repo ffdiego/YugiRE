@@ -2026,3 +2026,17 @@ no histórico V48 de [VISUALS](VISUALS.md).
   aceita a zona de monstros. A regra morta por ID (`DimensionalWarriorRules`) e seus checks não executados foram removidos.
 - Validação: 51523 checks C#, 303 testes RE, 8 replays (7 Match, relinquished 987), smoke 60/60, console (atacando e
   destruindo; face-down revelado por atacante mais fraco; Sangan banido sem busca).
+
+### 11/12/2026 — Revisão: Fairy's Hand Mirror, Dimensional Warrior e Destruction Punch
+
+- Fairy's Hand Mirror: a lista nativa de magias de alvo único (`00567C90`, mais Equip Spells por `00567B00`,
+  [evidência](../../../RE/docs/evidence/c-fairys-hand-mirror-gate.txt)) agora é declarada nas classes
+  (`SpellCard.TargetsOneMonster`, 13 magias; Equip Spells pelo subtipo), em vez de valer para qualquer magia com uma
+  escolha. O redirecionamento por reflexão não alcançava alvos capturados em lambdas (Nobleman of Crossout usa o nome do
+  alvo no filtro do Deck): o elo redirecionado agora reexecuta o efeito da carta do início, com as respostas gravadas da
+  ativação e o novo alvo. Console: Change of Heart, Snatch Steal e Nobleman of Crossout redirecionados.
+- Dimensional Warrior também bane depois do efeito de um FLIP atacado (`FinishBattleFlip`), que tinha caminho próprio.
+  Console: FLIP sobrevivente e destruído; o Equip Spell de um sobrevivente banido vai ao Cemitério.
+- Destruction Punch: só alvo face-up em defesa. A janela nativa vem depois da revelação, e destruir o atacante antes
+  dela pularia a revelação e o FLIP.
+- Validação: 51523 checks C#, 303 testes RE, 8 replays (7 Match, relinquished 987), smoke 60/60; CI verde até cca5d81.

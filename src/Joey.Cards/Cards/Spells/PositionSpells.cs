@@ -6,6 +6,8 @@ namespace Joey.Cards;
 [CardId(319)]
 public sealed class StopDefense : SpellCard
 {
+    public override bool TargetsOneMonster => true;
+
     public override bool CanActivate(EffectContext ctx) => Targets(ctx).Any();
 
     // The CPU picks a face-up monster that defends better than it attacks.
@@ -30,6 +32,8 @@ public sealed class StopDefense : SpellCard
 [CardId(1043)]
 public sealed class BlockAttack : SpellCard
 {
+    public override bool TargetsOneMonster => true;
+
     public override bool CanActivate(EffectContext ctx) => Targets(ctx).Any();
 
     // The CPU picks the monster that attacks better than it defends.

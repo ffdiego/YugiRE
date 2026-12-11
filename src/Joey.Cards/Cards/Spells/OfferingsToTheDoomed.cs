@@ -5,6 +5,8 @@ namespace Joey.Cards;
 [CardId(1451)]
 public sealed class OfferingsToTheDoomed : SpellCard
 {
+    public override bool TargetsOneMonster => true;
+
     public override bool CanActivate(EffectContext ctx) => ctx.Board.Monsters.Any(monster => !monster.FaceDown);
 
     public override bool CpuWantsToActivate(EffectContext ctx) =>

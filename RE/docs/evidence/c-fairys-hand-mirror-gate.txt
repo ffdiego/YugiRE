@@ -1,0 +1,109 @@
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+TRANSIENT FUNCTION 00567b00
+FUNCTION FUN_00567b00 @00567b00
+
+undefined4 FUN_00567b00(undefined4 param_1)
+
+{
+  ushort uVar1;
+  bool bVar2;
+  
+  uVar1 = FUN_004022e0(param_1);
+  if (uVar1 < 0x423) {
+    if (uVar1 == 0x422) {
+      return 1;
+    }
+    if (uVar1 < 0x292) {
+      if (0x28f < uVar1) {
+        return 1;
+      }
+      if (0x147 < uVar1) {
+        if (uVar1 < 0x28a) {
+          return 0;
+        }
+        if (uVar1 < 0x28c) {
+          return 1;
+        }
+        if (uVar1 == 0x28d) {
+          return 1;
+        }
+        return 0;
+      }
+      if (0x13f < uVar1) {
+        return 1;
+      }
+      if (uVar1 < 300) {
+        return 0;
+      }
+      if (uVar1 < 0x13d) {
+        return 1;
+      }
+      if (uVar1 == 0x13e) {
+        return 1;
+      }
+      return 0;
+    }
+    if (0x3f5 < uVar1) {
+      if (uVar1 == 0x412) {
+        return 1;
+      }
+      if (uVar1 < 0x416) {
+        return 0;
+      }
+      if (uVar1 < 0x418) {
+        return 1;
+      }
+      return 0;
+    }
+    if (0x3f3 < uVar1) {
+      return 1;
+    }
+    if (uVar1 == 0x29b) {
+      return 1;
+    }
+    bVar2 = uVar1 == 0x3c2;
+  }
+  else {
+    if (0x58e < uVar1) {
+      switch(uVar1) {
+      case 0x5a8:
+      case 0x5a9:
+      case 0x5aa:
+      case 0x604:
+      case 0x60c:
+      case 0x60e:
+        return 1;
+      default:
+        return 0;
+      }
+    }
+    if (uVar1 == 0x58e) {
+      return 1;
+    }
+    if (0x49e < uVar1) {
+      if (uVar1 == 0x521) {
+        return 1;
+      }
+      if (uVar1 < 0x58b) {
+        return 0;
+      }
+      if (uVar1 < 0x58d) {
+        return 1;
+      }
+      return 0;
+    }
+    if (uVar1 == 0x49e) {
+      return 1;
+    }
+    if (uVar1 == 0x424) {
+      return 1;
+    }
+    bVar2 = uVar1 == 0x42c;
+  }
+  if (bVar2) {
+    return 1;
+  }
+  return 0;
+}
+
+

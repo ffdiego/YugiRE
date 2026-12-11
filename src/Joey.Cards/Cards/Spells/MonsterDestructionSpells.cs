@@ -6,6 +6,8 @@ namespace Joey.Cards;
 [CardId(1023)]
 public sealed class TributeToTheDoomed : SpellCard
 {
+    public override bool TargetsOneMonster => true;
+
     public override bool CanActivate(EffectContext ctx) =>
         // Besides this card when it is still in the hand, one card to discard.
         ctx.Board.Monsters.Count > 0 && ctx.Board.HandCount(ctx.Owner) - (ctx.SelfSpellTrap is null ? 1 : 0) >= 1;
@@ -34,6 +36,8 @@ public sealed class TributeToTheDoomed : SpellCard
 [CardId(1211)]
 public sealed class ThousandKnives : SpellCard
 {
+    public override bool TargetsOneMonster => true;
+
     public override bool CanActivate(EffectContext ctx) =>
         ctx.Board.MonstersOf(ctx.Owner).Any(monster => !monster.FaceDown && monster.Card.Name == "Dark Magician") &&
         ctx.Board.MonstersOf(ctx.Opponent).Any();
