@@ -1917,7 +1917,9 @@ no histórico V48 de [VISUALS](VISUALS.md).
   `Duel.LentTributeSlot` oferece o monstro emprestado como tributo extra (`NormalPlacementIntent.OpponentTribute`, console
   `oN`); a validação do tributo usa o lado de cada tributo. App: clicar no monstro emprestado durante a escolha de tributos.
 - Hipóteses: um monstro emprestado por invocação; o empréstimo vale só no turno da ativação; a CPU não a usa.
-- Pendente: clique no App sob Xvfb não exercitado (os cliques na mão não abriram a invocação no modo `--duel-script`).
+- App (Xvfb, duelo `--duel` com o console ao vivo F10 para montar o cenário): ativação, dlg 0x96, pergunta de tributo,
+  clique no Feral Imp do oponente, Summoned Skull invocado e Battle Phase recusada. O modo `--duel-script` não aceita
+  entrada de turno (por desenho).
 - Validação: 51522 checks C#, 303 testes RE, 8 replays (7 Match, relinquished 987), smoke 60/60 (966 ataques), console
   (Soul Exchange no Feral Imp do oponente, Tribute Summon de nível 5–6 só com `o3`, Battle Phase
   pulada).
