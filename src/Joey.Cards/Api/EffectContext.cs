@@ -136,6 +136,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public EffectStep SpecialSummonTo(ZoneCard card, int side, bool defense) =>
         new SpecialSummon(card) { ToSide = side, FaceUpDefense = defense };
     public EffectStep ShuffleDeck(int side) => new ShuffleDeck(side);
+    public EffectStep ReturnGraveyardToDeck(int side) => new ReturnGraveyardToDeck(side);
 
     public OfferToPayLifePoints OfferToPayLifePoints(int amount) => new(Owner, amount);
     public ReviveAtNextStandby ReviveAtNextStandby() => new(Owner);

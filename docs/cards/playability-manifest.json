@@ -3579,9 +3579,9 @@
       "kind": "Trap",
       "subtype": "Continuous",
       "mechanics": [
-        "Offered when the opponent declares an attack: the attacker cannot attack while the card is face-up and the attack is negated"
+        "Offered when the opponent declares an attack: the selected opponent monster cannot attack or change its battle position while the card is face-up, the card is destroyed with it, and the attack is negated when it was the attacker"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         348
       ],
@@ -3589,7 +3589,7 @@
         "src/Joey.Cards/Cards/Traps/SpellbindingCircle.cs"
       ],
       "limitations": [
-        "The position lock and the destruction when the selected monster is destroyed are not modeled; the monster is the attacker (as in the exodia replay)."
+        "The player selects any opponent monster when the opponent attacks; the attack is negated only when it is the attacker (exodia replay 657-665). The position lock is HoldsPosition on the linked monster and the destruction follows the equipment link. Lab console on 2026-12-11; no native comparison."
       ]
     },
     {
@@ -6732,6 +6732,25 @@
       ],
       "limitations": [
         "Native 00589EB0 (dlg 0x2B, 0x108; opponent pick 005BCFE0 not presented natively in the App: it uses the shared selection list). Lab console on 2026-12-11; no native comparison."
+      ]
+    },
+    {
+      "id": "monster.penguin-knight",
+      "kind": "Monster",
+      "subtype": "Effect",
+      "status": "Done",
+      "resourceIds": [
+        198
+      ],
+      "mechanics": [
+        "Sent from your Deck to the Graveyard by an opponent's card effect: your Graveyard goes into your Deck, which is shuffled"
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Monsters/SmallTriggers.cs",
+        "RE/docs/evidence/c-batch-1211b.txt"
+      ],
+      "limitations": [
+        "Native primary 00584440 (commands 0xD6 then 0x60). New ReturnGraveyardToDeck step, read when it runs. Lab console on 2026-12-11 with Needle Worm; no native comparison."
       ]
     }
   ]

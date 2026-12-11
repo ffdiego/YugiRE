@@ -86,6 +86,8 @@ public sealed record DuelEventView(DuelEventKind Kind, int Side)
     /// <summary>For cards sent to a Graveyard: the side that controls the card whose effect did it (null: battle,
     /// a rule or a cost-free move). "By your opponent's card effect" is <c>EffectOfSide == ctx.Opponent</c>.</summary>
     public int? EffectOfSide { get; init; }
+    /// <summary>For <see cref="DuelEventKind.CardSentToGraveyard"/>: the card came straight from a Deck.</summary>
+    public bool FromDeck { get; init; }
     /// <summary>With <see cref="Discarded"/>: the discard was the End Phase hand limit, not an effect or cost.</summary>
     public bool ByHandLimit { get; init; }
     /// <summary>For <see cref="DuelEventKind.MonsterControlChanged"/>: the player who owns the card.</summary>

@@ -552,7 +552,7 @@ public sealed partial class Duel
                     // (a Time Machine that returns the monster first makes it fizzle: chainlink 377-393 vs 414-416).
                     declaredRevivals.Add((revive.Side, source, revive.Cost));
                     break;
-                case DiscardHand or ReturnHandToDeck or MillDeck or BanishTopOfDeck or BanishRandomFromHand or DiscardRandomFromHand or SetAsideRandomFromHand or DrawAndDiscard
+                case DiscardHand or ReturnHandToDeck or ReturnGraveyardToDeck or MillDeck or BanishTopOfDeck or BanishRandomFromHand or DiscardRandomFromHand or SetAsideRandomFromHand or DrawAndDiscard
                     or ExcavateUntilMonsters or PickUpTopCard or ReturnToDeck:
                     // Index-based plans: earlier commands must change the zones first.
                     if (commands.Count > 0) return new(commands, flushed => RunSteps(source, Prepend(steps.Current, steps), after));
@@ -689,6 +689,9 @@ public sealed partial class Duel
                 handBack.Count = hands[handBack.Side].Count;
                 return new([.. Captured(handBack.Side, DuelZone.Hand, Enumerable.Range(0, hands[handBack.Side].Count))
                     .Select(target => new ReturnToDeckCommand(handBack.Side, target))], resume);
+            case ReturnGraveyardToDeck graveBack:
+                return new([.. Captured(graveBack.Side, DuelZone.Graveyard, Enumerable.Range(0, graves[graveBack.Side].Count))
+                    .Select(target => new PutInDeckCommand(graveBack.Side, target, false))], resume);
             case MillDeck mill:
                 return new([.. Captured(mill.Side, DuelZone.Deck, Enumerable.Range(0, Math.Min(mill.Count, decks[mill.Side].Count)))
                     .Select(target => new SendToGraveyardCommand(mill.Side, target))], resume);

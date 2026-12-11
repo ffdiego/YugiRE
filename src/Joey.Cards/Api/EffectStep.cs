@@ -188,6 +188,10 @@ public sealed record EquipFromField(FieldMonster Card, FieldMonster Monster, int
 /// target for it (<see cref="BoardView.EquipFits"/>); the card stays in its zone (native 00574AC0).</summary>
 public sealed record MoveEquipment(FieldSpellTrap Equip, FieldMonster Monster) : EffectStep;
 
+/// <summary>Put every card of a player's Graveyard into that player's Deck, read when the step runs (shuffle with
+/// <see cref="ShuffleDeck"/>; native command 0xD6).</summary>
+public sealed record ReturnGraveyardToDeck(int Side) : EffectStep;
+
 /// <summary>Shuffle a player's Deck.</summary>
 public sealed record ShuffleDeck(int Side) : EffectStep;
 

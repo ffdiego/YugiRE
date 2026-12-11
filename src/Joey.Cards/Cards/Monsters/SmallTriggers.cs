@@ -90,3 +90,18 @@ public sealed class Griggle : ControlShiftTrigger
 {
     protected override IEnumerable<EffectStep> Effect(EffectContext ctx, int owner) => [ctx.GainLifePoints(owner, 3000)];
 }
+
+// "When this card is sent directly from your Deck to the Graveyard by an opponent's card effect, combine your Graveyard
+// cards with your own Deck, shuffle them and form a new Deck."
+// Native primary 00584440 (RE/docs/evidence/c-batch-1211b.txt): state 0x7F issues command 0xD6 (the Graveyard into the
+// Deck), state 0x7E command 0x60 (shuffle).
+[CardId(198)]
+public sealed class PenguinKnight : EffectMonster
+{
+    public override IEnumerable<EffectStep> OnArrivedInGraveyard(EffectContext ctx)
+    {
+        if (ctx.Arrival is not { FromDeck: true } arrival || arrival.EffectOfSide != ctx.Opponent) yield break;
+        yield return ctx.ReturnGraveyardToDeck(ctx.Owner);
+        yield return ctx.ShuffleDeck(ctx.Owner);
+    }
+}

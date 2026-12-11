@@ -730,22 +730,25 @@ public sealed partial class Duel
             return;
         }
         graves[owner].Add(card);
-        RaiseCardSentEvent(owner, card, discarded, byHandLimit);
+        RaiseCardSentEvent(owner, card, discarded, byHandLimit, fromDeck: from == DuelZone.Deck);
     }
 
     // The side whose card effect issued the command being executed (null otherwise).
     internal int? currentEffectSide;
 
-    private void RaiseCardSentEvent(int owner, Card card, bool discarded = false, bool byHandLimit = false)
+    private void RaiseCardSentEvent(int owner, Card card, bool discarded = false, bool byHandLimit = false, bool fromDeck = false)
     {
         if (currentEffectSide is int actor && actor != owner) sentByOpponentEffectTurn[card] = Turn;
         sentAsFusionMaterial.Remove(card); // a new arrival; a Fusion payment marks it again right after
-        RaiseCardSentEventCore(owner, card, discarded, byHandLimit);
+        RaiseCardSentEventCore(owner, card, discarded, byHandLimit, fromDeck);
     }
 
-    private void RaiseCardSentEventCore(int owner, Card card, bool discarded, bool byHandLimit) =>
+    private void RaiseCardSentEventCore(int owner, Card card, bool discarded, bool byHandLimit, bool fromDeck = false) =>
         RaiseEvent(new(Joey.Cards.DuelEventKind.CardSentToGraveyard, owner)
-            { Card = CardEffects.Info(card), Discarded = discarded, ByHandLimit = byHandLimit, EffectOfSide = currentEffectSide }, card);
+        {
+            Card = CardEffects.Info(card), Discarded = discarded, ByHandLimit = byHandLimit, EffectOfSide = currentEffectSide,
+            FromDeck = fromDeck,
+        }, card);
 
     private void SendFieldSpellToGraveyard(int owner)
     {

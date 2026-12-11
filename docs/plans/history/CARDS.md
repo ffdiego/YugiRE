@@ -1813,3 +1813,11 @@ e destrói depois, como `00590BA0`). Painful Choice (1081): `ChooseFromZone.Amon
 mostradas) e `SendFromDeckToGraveyard`. Validação: console do Lab nos quatro cenários, 51520 checks C#, 303 testes RE
 (8 pulados), smoke 60/60 (938 ataques), replays 6 Match + relinquished Inconclusive (987, como antes) + exodia2
 Mismatch em #850, igual ao HEAD anterior (não é regressão). Sem comparação nativa nem conferência no App. 712/771.
+
+### 11/12/2026 — Penguin Knight e trava do Spellbinding Circle
+
+Penguin Knight (198, nativo `00584440`, comandos 0xD6 e 0x60): `DuelEventView.FromDeck` na chegada ao cemitério e o
+passo `ReturnGraveyardToDeck`, planejado na hora de rodar (o cemitério lido na chegada perdia as cartas moídas depois).
+Spellbinding Circle (348) passa a Done: `HoldsPosition` no monstro ligado. Validação: console (Needle Worm moendo o
+Penguin Knight; posição recusada só no monstro preso), 51520 checks C#, 303 testes RE, smoke 60/60, replays como
+antes (6 Match, exodia2 Mismatch #850 e relinquished Inconclusive 987 preexistentes). 714/771.
