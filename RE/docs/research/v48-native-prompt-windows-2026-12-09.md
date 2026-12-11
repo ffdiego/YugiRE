@@ -118,8 +118,9 @@ Evidência: [v48-kunai.txt](../evidence/v48-kunai.txt), [v48-skull-lair.txt](../
 
 - Kunai with Chain: `0057FAE0` só aceita fora do contexto 0x480 um monstro próprio de face; `00594520` mostra
   "Designate one of your own monster that you wish to equip." (OK) e o humano clica; a carta fica equipada (+500).
-  Capturado sob Proton com o Kunai forçado no deck. No contexto 0x480 (declaração de ataque) a CPU muda o atacante
-  para Defesa; o "activate a card?" do humano não entrega esse contexto. Não portado.
+  Capturado sob Proton com o Kunai forçado no deck. No contexto 0x480 (declaração de ataque, atacante do oponente de
+  face em Ataque e não blindado) o humano recebe dlg 0x103 na janela tipo 3 e a CPU fica com "ambos"; observado pelo
+  mantenedor no original em 11/12/2026 (a nota anterior, "só a CPU", estava errada). Portado (passo `ChooseOption`).
 - Skull Lair: `00583240` devolve 3 para a carta baixada (sempre ativável) e 2 quando há monstro de face com Nível
   entre 1 e o tamanho do próprio Cemitério; com 2 e virada do Set, sim/não 0x10E "Use the effect now?" (não: fica
   de face sem efeito). `0057CE80`: OK 0xA4 "Select the number of monsters to remove from the graveyard.", lista
@@ -128,4 +129,9 @@ Evidência: [v48-kunai.txt](../evidence/v48-kunai.txt), [v48-skull-lair.txt](../
   clique (região 0xE000E0, `0057C1C0`) escolhe o alvo. A CPU toma a maior contagem que acerta um monstro do oponente,
   senão um próprio.
 - `0043FD20`: janela de N botões (tipos 2/3 de `005BF9A0`), botões `3taku_*` de `button_e.txt` a 0x17 px um do outro.
+  Vtable `005DADA8`: Update `004402A0` (setas 1/2 movem o foco +ECh e o cursor; entrada 6 clica o foco; o botão clicado
+  grava o índice em +10h), Draw `00440470` (moldura, botões, depois o texto), entrada `004401C0` (botão direito ou 0x14
+  só com padrão +F0h ≥ 0), espera `00440260`. Base `00487E70(texto, 0)`: sem a faixa 0x28. Centro do botão i de n:
+  `cy + alturaTexto + 0xE + (i − n)·0x17 − h/2`. Evidência: [v48-nbutton-window.txt](../evidence/v48-nbutton-window.txt),
+  [v48-nbutton-ins.txt](../evidence/v48-nbutton-ins.txt), [v48-nbutton-vtable.txt](../evidence/v48-nbutton-vtable.txt).
 

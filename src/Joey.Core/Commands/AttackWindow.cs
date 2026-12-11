@@ -55,7 +55,7 @@ public sealed partial class Duel
         TryCaptureCardTarget(link.TargetPlayer, DuelZone.Monster, link.TargetZone, out _);
 
     // The defender's Set Traps offered at an attack: attack-response classes and
-    // plain Normal Traps whose own condition holds.
+    // plain Normal Traps whose own condition holds (or, for one that also answers attacks, this attack's).
     private IEnumerable<CardTarget> DefenderAttackOffers(int attacker, AttackView? attack = null)
     {
         int side = 1 - attacker;
@@ -67,6 +67,9 @@ public sealed partial class Duel
                     AttackResponseTrap response => attack is null ||
                         response.RespondsToAttack(ActivationContext(card, side), attack),
                     EventResponseTrap => false,
+                    // A Trap usable at any time that also answers attacks (Kunai with Chain): offered when either holds.
+                    TrapCard and IAttackResponse both => ((TrapCard)both).CanActivate(ActivationContext(card, side)) ||
+                        attack is not null && both.RespondsToAttack(ActivationContext(card, side), attack),
                     TrapCard plain => plain.CanActivate(ActivationContext(card, side)),
                     _ => false,
                 } &&

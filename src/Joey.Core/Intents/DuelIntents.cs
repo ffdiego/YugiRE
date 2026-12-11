@@ -107,7 +107,9 @@ public sealed record DeclineCardChoiceIntent(long ChoiceId) : DuelIntent;
 public sealed record ZoneChoiceIntent(IReadOnlyList<int> SourceIndices, bool FaceDownDefense = false) : DuelIntent;
 public sealed record HandSelectionIntent(int? SourceIndex) : DuelIntent;
 public sealed record DeckSearchIntent(CardTarget? Target) : DuelIntent;
-public sealed record DecisionIntent(long DecisionId, EffectDecisionAnswer Answer, CardTarget? Choice = null) : DuelIntent;
+/// <param name="Option">A ChooseOption decision's 0-based option (with Accept; null: its default).</param>
+public sealed record DecisionIntent(long DecisionId, EffectDecisionAnswer Answer, CardTarget? Choice = null,
+    int? Option = null) : DuelIntent;
 
 /// <summary>A successfully admitted intent and the side that sent it.</summary>
 public sealed record AdmittedIntent(int Side, DuelIntent Intent, ActionOrigin Origin);

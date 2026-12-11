@@ -2,8 +2,9 @@ using System.Globalization;
 
 namespace Joey.LookAndFeel;
 
-/// <summary>button_e.txt groups: 0 = OK (the type-0 one-button window, 0043F120), 1/2 = yes/no (0043F740).</summary>
-public enum NativeYesNoButton { Ok = 0, Yes = 1, No = 2 }
+/// <summary>button_e.txt groups: 0 = OK (the type-0 one-button window, 0043F120), 1/2 = yes/no (0043F740). The option
+/// buttons of the type-2/3 window (0043FD20) all use group 3 (`3taku_*`); <see cref="Option0"/> + i is option i.</summary>
+public enum NativeYesNoButton { Ok = 0, Yes = 1, No = 2, Option0 = 0x100 }
 
 public enum NativeYesNoButtonFace { Normal, Focus, Pressed }
 
@@ -62,12 +63,27 @@ public sealed class NativeYesNoDialog
     // 00488080: text bitmap Y = top + 6, X centered on CenterX.
     public const int TextTopInset = 6;
 
+    /// <summary>0043FD20 creates each option button as `0043E2D0(3, i)`: button_e.txt group 3.</summary>
+    public const int OptionGroup = 3;
+    // 0043FD20: option i's centre Y offset is text height + 0xE + (i - count) * 0x17 - frame height / 2.
+    public const int OptionSpacing = 0x17;
+    public const int OptionBelowText = 0xE;
+
+    public static NativeYesNoButton Option(int index) => NativeYesNoButton.Option0 + index;
+    public static int? OptionIndex(NativeYesNoButton button) =>
+        button >= NativeYesNoButton.Option0 ? button - NativeYesNoButton.Option0 : null;
+
+    /// <summary>The button_e.txt group of a button (its entries are group*4 .. group*4+3).</summary>
+    public static int Group(NativeYesNoButton button) => OptionIndex(button) is null ? (int)button : OptionGroup;
+
     public int Counter { get; private set; } = OpeningCounter;
     public bool Settled => Counter == 0;
     public bool Closing => Counter < 0;
     public bool Closed { get; private set; }
     public bool AnswerPending { get; private set; }
     public bool? Answer { get; private set; }
+    /// <summary>The button whose click wrote the answer (an option window's answer is its index, 0043E0A0(i)).</summary>
+    public NativeYesNoButton? Chosen { get; private set; }
     public NativeYesNoButton? Hovered { get; private set; }
     public NativeYesNoButton? Held { get; private set; }
     public NativeYesNoButton? Pressed { get; private set; }
@@ -132,6 +148,7 @@ public sealed class NativeYesNoDialog
         if (!Settled || AnswerPending) return;
         Pressed = button;
         PressRemaining = PressCounter;
+        Chosen = button;
         Answer = button == NativeYesNoButton.Yes;
         AnswerPending = true;
     }
@@ -179,12 +196,22 @@ public sealed class NativeYesNoDialog
         return (int)((-(long)cosine[(elapsed * 2 + 0x80) & 0x1ff] << 5) >> 16);
     }
 
-    /// <summary>00488140: frame height for a text bitmap of the given height.</summary>
-    public static int FrameHeight(int textBlockHeight)
+    /// <summary>00488140: frame height for a text bitmap of the given height. The 0x28 band is added when the base
+    /// constructor 00487E70 got a nonzero mode (OK 0043F120 and yes/no 0043F740 pass 2; the option window 0043FD20 passes 0).</summary>
+    public static int FrameHeight(int textBlockHeight, bool buttonBand = true)
     {
-        int height = textBlockHeight + ButtonBand;
+        int height = textBlockHeight + (buttonBand ? ButtonBand : 0);
         return height + (height & 1);
     }
+
+    /// <summary>
+    /// 0043FD20 + 0043E5B0: option <paramref name="index"/> of <paramref name="count"/> is centred at
+    /// (cx + X, cy + Y + textHeight + 0xE + (index - count) * 0x17 - frameHeight / 2), X/Y being entries 12/13 of
+    /// button_e.txt (0 for `3taku_*`): the buttons sit on the last <paramref name="count"/> lines of the text.
+    /// </summary>
+    public static (int X, int Y) OptionCenter(int frameHeight, int textBlockHeight, int index, int count, int offsetX, int offsetY) =>
+        (CenterX + offsetX,
+         CenterY + offsetY + textBlockHeight + OptionBelowText + (index - count) * OptionSpacing - frameHeight / 2);
 
     /// <summary>
     /// 00488350 base piece: `dial_base.bmp` cropped to height+areaY, drawn at

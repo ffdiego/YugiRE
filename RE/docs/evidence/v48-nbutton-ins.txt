@@ -1,0 +1,536 @@
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+INS_WINDOW_BEGIN 0043FD20 count=150
+INS 0043fd20 PUSH -0x1
+INS 0043fd22 PUSH 0x5d1ed7
+INS 0043fd27 MOV EAX,FS:[0x0]
+INS 0043fd2d PUSH EAX
+INS 0043fd2e MOV dword ptr FS:[0x0],ESP
+INS 0043fd35 SUB ESP,0x1c
+INS 0043fd38 PUSH EBX
+INS 0043fd39 PUSH EBP
+INS 0043fd3a PUSH ESI
+INS 0043fd3b MOV ESI,ECX
+INS 0043fd3d PUSH EDI
+INS 0043fd3e MOV dword ptr [ESP + 0x14],ESI
+INS 0043fd42 CALL 0x0043ff80
+INS 0043fd47 MOV AL,byte ptr [ESP + 0x3c]
+INS 0043fd4b XOR EBX,EBX
+INS 0043fd4d LEA ECX,[ESI + 0x34]
+INS 0043fd50 PUSH EBX
+INS 0043fd51 MOV dword ptr [ESP + 0x38],EBX
+INS 0043fd55 MOV byte ptr [ECX],AL
+INS 0043fd57 CALL 0x00402850
+INS 0043fd5c LEA EDI,[ESI + 0x48]
+INS 0043fd5f MOV byte ptr [ESP + 0x34],0x1
+INS 0043fd64 MOV ECX,EDI
+INS 0043fd66 CALL 0x0043f880
+INS 0043fd6b LEA ECX,[ESI + 0x5c]
+INS 0043fd6e MOV byte ptr [ESP + 0x34],0x2
+INS 0043fd73 CALL 0x0041ae80
+INS 0043fd78 MOV ECX,dword ptr [ESP + 0x3c]
+INS 0043fd7c PUSH EBX
+INS 0043fd7d PUSH ECX
+INS 0043fd7e MOV ECX,ESI
+INS 0043fd80 MOV dword ptr [ESP + 0x3c],0x3
+INS 0043fd88 MOV dword ptr [ESI],0x5dad30
+INS 0043fd8e CALL 0x00487e70
+INS 0043fd93 MOV EDX,dword ptr [ESP + 0x40]
+INS 0043fd97 MOV EAX,dword ptr [ESP + 0x44]
+INS 0043fd9b MOV CL,byte ptr [ESP + 0x3c]
+INS 0043fd9f MOV dword ptr [ESI + 0xe8],EDX
+INS 0043fda5 MOV dword ptr [ESI + 0xf0],EAX
+INS 0043fdab MOV dword ptr [ESP + 0x34],0x4
+INS 0043fdb3 MOV byte ptr [ESI + 0xf4],CL
+INS 0043fdb9 MOV dword ptr [ESI + 0xf8],EBX
+INS 0043fdbf MOV dword ptr [ESI + 0xfc],EBX
+INS 0043fdc5 MOV dword ptr [ESI + 0x100],EBX
+INS 0043fdcb MOV EAX,dword ptr [ESI + 0xf0]
+INS 0043fdd1 MOV byte ptr [ESP + 0x34],0x5
+INS 0043fdd6 CMP EAX,EBX
+INS 0043fdd8 MOV dword ptr [ESI],0x5dada8
+INS 0043fdde JL 0x0043fe05
+INS 0043fde0 MOV ECX,dword ptr [0x005f33e0]
+INS 0043fde6 MOV EDX,dword ptr [ECX]
+INS 0043fde8 CALL dword ptr [EDX + 0x8]
+INS 0043fdeb TEST AL,AL
+INS 0043fded JZ 0x0043fe05
+INS 0043fdef MOV EAX,dword ptr [ESI + 0xf0]
+INS 0043fdf5 MOV ECX,ESI
+INS 0043fdf7 PUSH EAX
+INS 0043fdf8 CALL 0x0043e0a0
+INS 0043fdfd MOV byte ptr [ESI + 0x4],BL
+INS 0043fe00 JMP 0x0043ff63
+INS 0043fe05 MOV EDX,dword ptr [EDI]
+INS 0043fe07 MOV ECX,EDI
+INS 0043fe09 CALL dword ptr [EDX + 0x8]
+INS 0043fe0c MOV EDX,dword ptr [EAX]
+INS 0043fe0e LEA ECX,[ESP + 0x10]
+INS 0043fe12 PUSH ECX
+INS 0043fe13 LEA ECX,[ESP + 0x1c]
+INS 0043fe17 PUSH ECX
+INS 0043fe18 MOV ECX,EAX
+INS 0043fe1a CALL dword ptr [EDX + 0x38]
+INS 0043fe1d MOV EAX,dword ptr [ESI + 0xe8]
+INS 0043fe23 XOR EBP,EBP
+INS 0043fe25 CMP EAX,EBX
+INS 0043fe27 MOV dword ptr [ESP + 0x3c],EBP
+INS 0043fe2b JLE 0x0043ff63
+INS 0043fe31 PUSH 0x38
+INS 0043fe33 CALL 0x0054a1d0
+INS 0043fe38 ADD ESP,0x4
+INS 0043fe3b MOV dword ptr [ESP + 0x40],EAX
+INS 0043fe3f CMP EAX,EBX
+INS 0043fe41 MOV byte ptr [ESP + 0x34],0x6
+INS 0043fe46 JZ 0x0043fe56
+INS 0043fe48 PUSH EBP
+INS 0043fe49 PUSH 0x3
+INS 0043fe4b MOV ECX,EAX
+INS 0043fe4d CALL 0x0043e2d0
+INS 0043fe52 MOV EDI,EAX
+INS 0043fe54 JMP 0x0043fe58
+INS 0043fe56 XOR EDI,EDI
+INS 0043fe58 MOV EAX,dword ptr [ESI + 0x20]
+INS 0043fe5b MOV ECX,dword ptr [ESI + 0x1c]
+INS 0043fe5e MOV EDX,dword ptr [EDI]
+INS 0043fe60 PUSH EAX
+INS 0043fe61 PUSH ECX
+INS 0043fe62 MOV ECX,EDI
+INS 0043fe64 MOV byte ptr [ESP + 0x3c],0x5
+INS 0043fe69 CALL dword ptr [EDX + 0x4]
+INS 0043fe6c MOV EDX,dword ptr [ESI + 0xe8]
+INS 0043fe72 MOV EAX,EBP
+INS 0043fe74 SUB EAX,EDX
+INS 0043fe76 MOV ECX,dword ptr [EDI]
+INS 0043fe78 MOV dword ptr [ESP + 0x40],ECX
+INS 0043fe7c MOV ECX,EDI
+INS 0043fe7e LEA EDX,[EAX + EAX*0x2]
+INS 0043fe81 SHL EDX,0x3
+INS 0043fe84 SUB EDX,EAX
+INS 0043fe86 MOV EAX,dword ptr [ESI + 0x30]
+INS 0043fe89 MOV EBP,EDX
+INS 0043fe8b CDQ
+INS 0043fe8c SUB EAX,EDX
+INS 0043fe8e SAR EAX,0x1
+INS 0043fe90 SUB EBP,EAX
+INS 0043fe92 MOV EAX,dword ptr [ESP + 0x10]
+INS 0043fe96 LEA EDX,[EAX + EBP*0x1 + 0xe]
+INS 0043fe9a MOV EAX,dword ptr [ESP + 0x40]
+INS 0043fe9e PUSH EDX
+INS 0043fe9f PUSH EBX
+INS 0043fea0 CALL dword ptr [EAX + 0xc]
+INS 0043fea3 MOV EBP,0x5dada0
+INS 0043fea8 MOV dword ptr [ESP + 0x20],EBX
+INS 0043feac MOV dword ptr [ESP + 0x1c],EBP
+INS 0043feb0 MOV dword ptr [ESP + 0x28],EBX
+INS 0043feb4 MOV dword ptr [ESP + 0x24],EBX
+INS 0043feb8 LEA ECX,[ESP + 0x1c]
+INS 0043febc MOV byte ptr [ESP + 0x34],0x7
+INS 0043fec1 CALL dword ptr [0x005dada4]
+INS 0043fec7 CMP EDI,EBX
+INS 0043fec9 JZ 0x0043fedf
+INS 0043fecb LEA ECX,[ESP + 0x1c]
+INS 0043fecf LEA EDX,[ESP + 0x1c]
+INS 0043fed3 MOV dword ptr [ESP + 0x20],EDI
+INS 0043fed7 MOV dword ptr [ESP + 0x28],ECX
+INS 0043fedb MOV dword ptr [ESP + 0x24],EDX
+INS 0043fedf MOV EAX,dword ptr [ESI + 0xfc]
+INS 0043fee5 LEA ECX,[ESI + 0xf4]
+INS 0043feeb LEA EDX,[ESP + 0x1c]
+INS 0043feef PUSH EDX
+INS 0043fef0 PUSH 0x1
+INS 0043fef2 PUSH EAX
+INS 0043fef3 CALL 0x004430c0
+INS 0043fef8 MOV dword ptr [ESP + 0x1c],EBP
+INS 0043fefc MOV EAX,dword ptr [ESP + 0x24]
+INS 0043ff00 MOV byte ptr [ESP + 0x34],0x8
+INS 0043ff05 CMP EAX,EBX
+INS 0043ff07 JZ 0x0043ff3b
+INS 0043ff09 LEA ECX,[ESP + 0x1c]
+INS 0043ff0d CMP EAX,ECX
+INS 0043ff0f JNZ 0x0043ff21
+INS 0043ff11 MOV ECX,dword ptr [ESP + 0x20]
+INS 0043ff15 CMP ECX,EBX
+INS_WINDOW_END 0043FD20 actual=150
+TRANSIENT FUNCTION 0043e2d0
+TRANSIENT FUNCTION 0043e9c0
+FUNCTION FUN_0043e2d0 @0043e2d0
+ CALLER 0043f253 FUN_0043f120
+ CALLER 0043f7e2 FUN_0043f740
+ CALLER 0043f7f7 FUN_0043f740
+ CALLER 0043fe4d FUN_0043fd20
+
+undefined4 * __thiscall FUN_0043e2d0(undefined4 *param_1,undefined ***param_2,int *param_3)
+
+{
+  int iVar1;
+  int *piVar2;
+  undefined4 uVar3;
+  undefined4 uVar4;
+  bool bVar5;
+  undefined **local_54;
+  undefined4 local_50;
+  char *local_4c;
+  undefined4 *local_48;
+  void *pvStack_24;
+  int iStack_14;
+  void *pvStack_c;
+  undefined1 *puStack_8;
+  int local_4;
+  
+  puStack_8 = &LAB_005d1b43;
+  pvStack_c = ExceptionList;
+  ExceptionList = &pvStack_c;
+  param_1[2] = 0;
+  param_1[1] = &PTR_FUN_005daa58;
+  param_1[4] = 0;
+  param_1[3] = 0;
+  param_1[8] = 0;
+  param_1[6] = 0;
+  param_1[7] = 0;
+  param_1[5] = 0;
+  *(undefined1 *)(param_1 + 9) = 1;
+  *(undefined1 *)((int)param_1 + 0x25) = 0;
+  *(undefined1 *)((int)param_1 + 0x26) = 0;
+  param_1[10] = 0;
+  param_1[0xb] = 0;
+  param_1[0xc] = param_2;
+  param_1[0xd] = param_3;
+  *param_1 = &PTR_FUN_005dacc4;
+  local_4 = 0;
+  iVar1 = DAT_005f3028 + 1;
+  bVar5 = DAT_005f3028 == 0;
+  DAT_005f3028 = iVar1;
+  if (bVar5) {
+    local_48 = (undefined4 *)0x8c;
+    local_4c = (char *)0x43e357;
+    piVar2 = (int *)FUN_0054a1d0();
+    local_4._0_1_ = 1;
+    param_3 = piVar2;
+    if (piVar2 == (int *)0x0) {
+      piVar2 = (int *)0x0;
+    }
+    else {
+      local_48 = (undefined4 *)0x43e370;
+      FUN_00417f80();
+      local_4._0_1_ = 2;
+      local_48 = (undefined4 *)0x43e37d;
+      FUN_0044c710();
+      *piVar2 = (int)&PTR_FUN_005da4b0;
+      *(undefined1 *)(piVar2 + 0x1b) = 0;
+      piVar2[0x1e] = 0;
+      piVar2[0x1d] = 0;
+      piVar2[0x1c] = 0;
+      local_48 = &param_2;
+      local_4._0_1_ = 3;
+      local_4c = (char *)0x43e3a1;
+      FUN_00486050();
+      *piVar2 = (int)&PTR_FUN_005da45c;
+    }
+    local_48 = &param_2;
+    local_4 = (uint)local_4._1_3_ << 8;
+    local_4c = s_duel_dialog_button___txt_005eba50;
+    local_50 = 0x43e3c8;
+    DAT_005f302c = piVar2;
+    uVar3 = FUN_0040e960();
+    local_48 = &param_3;
+    local_4c = s_data_J__005eb5e0;
+    local_4._0_1_ = 4;
+    local_50 = 0x43e3e2;
+    uVar4 = FUN_0040e960();
+    local_4._0_1_ = 5;
+    FUN_0040eed0(&local_54,uVar4,uVar3);
+    (**(code **)*piVar2)();
+    local_48 = (undefined4 *)0x1;
+    local_4._0_1_ = 4;
+    local_4c = (char *)0x43e411;
+    FUN_00402850();
+    local_48 = (undefined4 *)0x1;
+    local_4 = (uint)local_4._1_3_ << 8;
+    local_4c = (char *)0x43e420;
+    FUN_00402850();
+  }
+  local_48 = (undefined4 *)0x43e425;
+  local_50 = FUN_0041c370();
+  param_2 = &local_54;
+  local_54 = &PTR_FUN_005daa58;
+  local_48 = (undefined4 *)0x0;
+  local_4c = (char *)0x0;
+  FUN_0041c0c0();
+  piVar2 = DAT_005f302c;
+  param_2 = (undefined ***)(param_1[0xc] << 2);
+  local_48 = &param_2;
+  local_4c = (char *)0x43e460;
+  (*(code *)**(undefined4 **)DAT_005f302c[0x14])();
+  local_4c = (char *)0xffffffff;
+  local_54 = (undefined **)0x43e46e;
+  (**(code **)(*piVar2 + 8))();
+  *(undefined4 *)(piVar2[10] + (int)puStack_8 * 4) = 0;
+  piVar2 = DAT_005f302c;
+  puStack_8 = (undefined1 *)(param_1[0xc] * 4 + 1);
+  local_54 = &puStack_8;
+  (*(code *)**(undefined4 **)DAT_005f302c[0x14])();
+  (**(code **)(*piVar2 + 8))(pvStack_c,0xffffffff);
+  *(undefined4 *)(piVar2[10] + iStack_14 * 4) = 0;
+  ExceptionList = pvStack_24;
+  return param_1;
+}
+
+
+FUNCTION FUN_0043e9c0 @0043e9c0
+ CALLER 005dacd8 null
+
+undefined4 __fastcall FUN_0043e9c0(int param_1)
+
+{
+  int *piVar1;
+  int iVar2;
+  undefined4 uVar3;
+  int iVar4;
+  int iVar5;
+  int iVar6;
+  int *unaff_EBX;
+  int unaff_EBP;
+  int *unaff_EDI;
+  int *piVar7;
+  int iStack_50;
+  int iStack_4c;
+  int *piStack_48;
+  int *piStack_44;
+  undefined1 **ppuStack_40;
+  int iStack_3c;
+  int iStack_38;
+  int *piStack_34;
+  undefined1 *puStack_30;
+  undefined1 *puStack_2c;
+  int iStack_28;
+  int iStack_24;
+  undefined4 uStack_20;
+  undefined1 auStack_a [2];
+  int iStack_8;
+  int iStack_4;
+  
+  piVar1 = DAT_005f302c;
+  iStack_4 = *(int *)(param_1 + 0x30) << 2;
+  uStack_20 = &iStack_4;
+  iStack_24 = 0x43e9e5;
+  (*(code *)**(undefined4 **)DAT_005f302c[0x14])();
+  iStack_24 = -1;
+  iStack_28 = iStack_8;
+  puStack_2c = (undefined1 *)0x43e9f3;
+  (**(code **)(*piVar1 + 8))();
+  *(undefined4 *)(piVar1[10] + (int)unaff_EBX * 4) = 0;
+  puStack_2c = auStack_a + -0xe;
+  puStack_30 = auStack_a + -10;
+  piStack_34 = (int *)0x43ea1b;
+  (**(code **)(**(int **)(piVar1[0x18] + 4 + (int)unaff_EBX * 8) + 0x38))();
+  piVar1 = DAT_005f302c;
+  if (*(int *)(param_1 + 0x30) == 3) {
+    if ((*(int *)(param_1 + 0x28) != 0) || (*(int *)(param_1 + 0x2c) != 0)) {
+      piStack_34 = (int *)(auStack_a + -6);
+      iStack_38 = 0x43ea57;
+      (*(code *)**(undefined4 **)DAT_005f302c[0x14])();
+      iStack_38 = 0xffffffff;
+      ppuStack_40 = (undefined1 **)0x43ea65;
+      iStack_3c = unaff_EBP;
+      (**(code **)(*piVar1 + 8))();
+      *(undefined4 *)(piVar1[10] + (int)unaff_EDI * 4) = 0;
+      ppuStack_40 = &puStack_2c;
+      piStack_44 = &iStack_28;
+      piStack_48 = (int *)0x43ea8d;
+      (**(code **)(**(int **)(piVar1[0x18] + 4 + (int)unaff_EDI * 8) + 0x38))();
+      piVar1 = DAT_005f302c;
+      if ((*(char *)(param_1 + 0x25) == '\0') && (*(int *)(param_1 + 0x2c) == 0)) {
+        iVar2 = *(int *)(param_1 + 0x28) * 0x10;
+        iVar4 = 0x100;
+        if (iVar2 < 0x101) {
+          iVar4 = iVar2;
+        }
+        iStack_24 = *(int *)(param_1 + 0x30) * 4 + 3;
+        piStack_48 = &iStack_24;
+        iStack_4c = 0x43ead7;
+        (*(code *)**(undefined4 **)DAT_005f302c[0x14])();
+        iStack_4c = -1;
+        iStack_50 = iStack_28;
+        (**(code **)(*piVar1 + 8))();
+        *(undefined4 *)(piVar1[10] + (int)puStack_30 * 4) = 0;
+        iStack_38 = *unaff_EBX;
+        (**(code **)(iStack_38 + 0x48))
+                  (*(undefined4 *)(piVar1[0x18] + 4 + (int)puStack_30 * 8),
+                   (*(int *)(param_1 + 0x18) - iStack_3c / 2) + *(int *)(param_1 + 0x14),
+                   (*(int *)(param_1 + 0x20) - (int)ppuStack_40 / 2) + 3 + *(int *)(param_1 + 0x1c),
+                   iVar4,0,0,0);
+      }
+      else {
+        iStack_24 = *(int *)(param_1 + 0x30) * 4 + 4;
+        piStack_48 = &iStack_24;
+        iStack_4c = 0x43eb61;
+        (*(code *)**(undefined4 **)DAT_005f302c[0x14])();
+        iStack_4c = -1;
+        iStack_50 = iStack_28;
+        (**(code **)(*piVar1 + 8))();
+        *(undefined4 *)(piVar1[10] + (int)puStack_30 * 4) = 0;
+        (**(code **)(*unaff_EBX + 0x4c))
+                  (*(undefined4 *)(piVar1[0x18] + 4 + (int)puStack_30 * 8),
+                   (*(int *)(param_1 + 0x18) - iStack_3c / 2) + *(int *)(param_1 + 0x14),
+                   (*(int *)(param_1 + 0x20) - (int)ppuStack_40 / 2) + 3 + *(int *)(param_1 + 0x1c),
+                   0,0,0);
+      }
+    }
+    piVar1 = DAT_005f302c;
+    piStack_34 = (int *)(auStack_a + -6);
+    iStack_38 = 0x43ebe0;
+    (*(code *)**(undefined4 **)DAT_005f302c[0x14])();
+    iStack_38 = 0xffffffff;
+    ppuStack_40 = (undefined1 **)0x43ebee;
+    iStack_3c = unaff_EBP;
+    (**(code **)(*piVar1 + 8))();
+    *(undefined4 *)(piVar1[10] + (int)unaff_EDI * 4) = 0;
+    ppuStack_40 = &puStack_2c;
+    piStack_44 = &iStack_28;
+    piStack_48 = (int *)0x43ec16;
+    (**(code **)(**(int **)(piVar1[0x18] + 4 + (int)unaff_EDI * 8) + 0x38))();
+    piVar1 = DAT_005f302c;
+    if ((*(int *)(param_1 + 0x28) == 0) && (*(int *)(param_1 + 0x2c) == 0)) {
+      if (*(int *)(param_1 + 0x34) == 0) {
+        iStack_24 = *(int *)(param_1 + 0x30) * 4 + 1;
+        piStack_48 = &iStack_24;
+        iStack_4c = 0x43ec53;
+        (*(code *)**(undefined4 **)DAT_005f302c[0x14])();
+        iStack_4c = -1;
+        iStack_50 = iStack_28;
+        (**(code **)(*piVar1 + 8))();
+        *(undefined4 *)(piVar1[10] + (int)puStack_30 * 4) = 0;
+        (**(code **)(*unaff_EBX + 0x4c))
+                  (*(undefined4 *)(piVar1[0x18] + 4 + (int)puStack_30 * 8),
+                   (*(int *)(param_1 + 0x18) - iStack_3c / 2) + *(int *)(param_1 + 0x14),
+                   (*(int *)(param_1 + 0x20) - (int)ppuStack_40 / 2) + -9 + *(int *)(param_1 + 0x1c)
+                   ,0,0,0);
+      }
+      piVar1 = DAT_005f302c;
+      iStack_24 = *(int *)(param_1 + 0x30) * 4 + 1;
+      piStack_48 = &iStack_24;
+      iStack_4c = 0x43ecd2;
+      (*(code *)**(undefined4 **)DAT_005f302c[0x14])();
+      iStack_4c = -1;
+      iStack_50 = iStack_28;
+      (**(code **)(*piVar1 + 8))();
+      *(undefined4 *)(piVar1[10] + (int)puStack_30 * 4) = 0;
+      iVar2 = *unaff_EBX;
+      iVar4 = (*(int *)(param_1 + 0x20) - (int)ppuStack_40 / 2) + 0xe + *(int *)(param_1 + 0x1c);
+      iVar6 = piVar1[0x18];
+      iVar5 = (*(int *)(param_1 + 0x18) - iStack_3c / 2) + *(int *)(param_1 + 0x14);
+    }
+    else {
+      iStack_24 = *(int *)(param_1 + 0x30) * 4 + 2;
+      piStack_48 = &iStack_24;
+      iStack_4c = 0x43ed4c;
+      (*(code *)**(undefined4 **)DAT_005f302c[0x14])();
+      iStack_4c = -1;
+      iStack_50 = iStack_28;
+      (**(code **)(*piVar1 + 8))();
+      *(undefined4 *)(piVar1[10] + (int)puStack_30 * 4) = 0;
+      (**(code **)(*unaff_EBX + 0x4c))
+                (*(undefined4 *)(piVar1[0x18] + 4 + (int)puStack_30 * 8),
+                 (*(int *)(param_1 + 0x18) - iStack_3c / 2) + *(int *)(param_1 + 0x14),
+                 (*(int *)(param_1 + 0x20) - (int)ppuStack_40 / 2) + -9 + *(int *)(param_1 + 0x1c),0
+                 ,0,0);
+      piVar1 = DAT_005f302c;
+      piStack_48 = (int *)(*(int *)(param_1 + 0x30) * 4 + 2);
+      (*(code *)**(undefined4 **)DAT_005f302c[0x14])(&piStack_48);
+      (**(code **)(*piVar1 + 8))(iStack_4c,0xffffffff);
+      *(undefined4 *)(piVar1[10] + (int)puStack_30 * 4) = 0;
+      iVar2 = *unaff_EBX;
+      iVar4 = (*(int *)(param_1 + 0x20) - (int)ppuStack_40 / 2) + 0xe + *(int *)(param_1 + 0x1c);
+      iVar6 = piVar1[0x18];
+      iVar5 = (*(int *)(param_1 + 0x18) - iStack_3c / 2) + *(int *)(param_1 + 0x14);
+    }
+    (**(code **)(iVar2 + 0x4c))(*(undefined4 *)(iVar6 + 4 + (int)puStack_30 * 8),iVar5,iVar4,0,0,0);
+    if (*(int *)(param_1 + 0x2c) != 0) {
+      *(int *)(param_1 + 0x2c) = *(int *)(param_1 + 0x2c) + -0x40;
+    }
+    return 0;
+  }
+  if (*(int *)(param_1 + 0x2c) != 0) {
+    *(int *)(param_1 + 0x2c) = *(int *)(param_1 + 0x2c) + -0x20;
+    piVar1 = DAT_005f302c;
+    piStack_34 = (int *)(auStack_a + -0xe);
+    iStack_38 = 0x43ee71;
+    (*(code *)**(undefined4 **)DAT_005f302c[0x14])();
+    iStack_38 = -1;
+    ppuStack_40 = (undefined1 **)0x43ee7f;
+    (**(code **)(*piVar1 + 8))();
+    ppuStack_40 = (undefined1 **)0x0;
+    *(undefined4 *)(piVar1[10] + iStack_24 * 4) = 0;
+    piStack_44 = (int *)0x0;
+    piStack_48 = (int *)0x0;
+    iStack_4c = (*(int *)(param_1 + 0x20) - (int)puStack_2c / 2) + *(int *)(param_1 + 0x1c);
+    iStack_50 = (*(int *)(param_1 + 0x18) - iStack_28 / 2) + *(int *)(param_1 + 0x14);
+    iVar4 = *(int *)(piVar1[0x18] + 4 + iStack_24 * 8);
+    (**(code **)(*unaff_EDI + 0x4c))();
+    piVar1 = DAT_005f302c;
+    iVar2 = 0xe0 - *(int *)(param_1 + 0x2c);
+    iVar2 = (int)(iVar2 + (iVar2 >> 0x1f & 0x1fU)) >> 5;
+    if (3 < iVar2) {
+      iVar2 = 3;
+    }
+    piStack_34 = (int *)(iVar2 + 0x11);
+    (*(code *)**(undefined4 **)DAT_005f302c[0x14])(&piStack_34);
+    iVar5 = -1;
+    iVar6 = iStack_38;
+    (**(code **)(*piVar1 + 8))(iStack_38,0xffffffff);
+    *(undefined4 *)(piVar1[10] + (int)ppuStack_40 * 4) = 0;
+    piVar7 = &iStack_50;
+    (**(code **)(**(int **)(piVar1[0x18] + 4 + (int)ppuStack_40 * 8) + 0x38))(&iStack_4c,piVar7);
+    piVar1 = DAT_005f302c;
+    iStack_50 = *(int *)(DAT_005f302c[2] + 0x14 + *(int *)(param_1 + 0x30) * 0x20);
+    piStack_48 = (int *)(iVar2 + 0x11);
+    (*(code *)**(undefined4 **)DAT_005f302c[0x14])(&piStack_48);
+    (**(code **)(*piVar1 + 8))(iStack_4c,0xffffffff);
+    *(undefined4 *)(piVar1[10] + iVar4 * 4) = 0;
+    uVar3 = (**(code **)(*unaff_EDI + 0x4c))
+                      (*(undefined4 *)(piVar1[0x18] + 4 + iVar4 * 8),
+                       (*(int *)(param_1 + 0x18) - iVar6 / 2) + *(int *)(param_1 + 0x14) + iVar5,
+                       (*(int *)(param_1 + 0x20) - (int)piVar7 / 2) + *(int *)(param_1 + 0x1c),0,0,0
+                      );
+    return uVar3;
+  }
+  if (*(int *)(param_1 + 0x28) == 0) {
+    piStack_34 = (int *)(auStack_a + -0xe);
+    iStack_38 = 0x43f07f;
+    (*(code *)**(undefined4 **)DAT_005f302c[0x14])();
+    iStack_38 = 0xffffffff;
+    ppuStack_40 = (undefined1 **)0x43f08d;
+    (**(code **)(*piVar1 + 8))();
+    *(undefined4 *)(piVar1[10] + iStack_24 * 4) = 0;
+    iVar4 = piVar1[0x18];
+  }
+  else if (*(char *)(param_1 + 0x25) == '\0') {
+    piStack_34 = (int *)(auStack_a + -0xe);
+    iStack_38 = 0x43f03d;
+    (*(code *)**(undefined4 **)DAT_005f302c[0x14])();
+    iStack_38 = 0xffffffff;
+    ppuStack_40 = (undefined1 **)0x43f04b;
+    (**(code **)(*piVar1 + 8))();
+    *(undefined4 *)(piVar1[10] + iStack_24 * 4) = 0;
+    iVar4 = piVar1[0x18];
+  }
+  else {
+    piStack_34 = (int *)(auStack_a + -0xe);
+    iStack_38 = 0x43f001;
+    (*(code *)**(undefined4 **)DAT_005f302c[0x14])();
+    iStack_38 = 0xffffffff;
+    ppuStack_40 = (undefined1 **)0x43f00f;
+    (**(code **)(*piVar1 + 8))();
+    *(undefined4 *)(piVar1[10] + iStack_24 * 4) = 0;
+    iVar4 = piVar1[0x18];
+  }
+  ppuStack_40 = (undefined1 **)0x0;
+  piStack_44 = (int *)0x0;
+  iStack_4c = (*(int *)(param_1 + 0x20) - (int)puStack_2c / 2) + *(int *)(param_1 + 0x1c);
+  piStack_48 = (int *)0x0;
+  iStack_50 = (*(int *)(param_1 + 0x18) - iStack_28 / 2) + *(int *)(param_1 + 0x14);
+  uVar3 = (**(code **)(*unaff_EDI + 0x4c))(*(undefined4 *)(iVar4 + 4 + iStack_24 * 8));
+  return uVar3;
+}
+
+

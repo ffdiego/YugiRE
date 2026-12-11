@@ -8,7 +8,7 @@ public sealed record DuelConsoleResult(bool Success, string Message, bool Enqueu
 /// The host must opt in and drive Queue.Tick; parsing never mutates duel state.</summary>
 public sealed partial class DuelConsoleSession
 {
-    public const string Help = "coin SIDE REGION COUNT BITS HIGHLIGHT | dice SIDE REGION INDEX | draw N [side] | damage N [side] | heal N [side] | destroy side slot | spawn ID side zone [slot [attack|defense|set]] | give NAME|ID | give-to SIDE NAME|ID | reset-summon | move side zone index dest [slot [attack|defense|set]] | move-id ID side zone index dest [slot [attack|defense|set]] | summon INDEX SLOT [tribute...] | summon-banish HAND SLOT attack|defense GRAVE [GRAVE [GRAVE]] | set INDEX [SLOT [tribute...]] | flip SLOT | position SLOT attack|defense | activate hand|set INDEX [SIDE field|SIDE spell SLOT|SIDE monster SLOT] | activate field | equip hand|set INDEX SIDE SLOT | ritual hand|set SPELL MONSTER SLOT attack|defense (hand|field INDEX)... | battle begin|end | turn draw|end | discard-end INDEX | attack SLOT direct|TARGET_SLOT | discard SIDE INDEX | send SIDE INDEX | state | diff | trace | decision ID accept [SIDE SLOT]|decline | choices | select-hand INDEX|decline | select-flip SIDE SLOT|SIDE st SLOT|SIDE field|decline | help";
+    public const string Help = "coin SIDE REGION COUNT BITS HIGHLIGHT | dice SIDE REGION INDEX | draw N [side] | damage N [side] | heal N [side] | destroy side slot | spawn ID side zone [slot [attack|defense|set]] | give NAME|ID | give-to SIDE NAME|ID | reset-summon | move side zone index dest [slot [attack|defense|set]] | move-id ID side zone index dest [slot [attack|defense|set]] | summon INDEX SLOT [tribute...] | summon-banish HAND SLOT attack|defense GRAVE [GRAVE [GRAVE]] | set INDEX [SLOT [tribute...]] | flip SLOT | position SLOT attack|defense | activate hand|set INDEX [SIDE field|SIDE spell SLOT|SIDE monster SLOT] | activate field | equip hand|set INDEX SIDE SLOT | ritual hand|set SPELL MONSTER SLOT attack|defense (hand|field INDEX)... | battle begin|end | turn draw|end | discard-end INDEX | attack SLOT direct|TARGET_SLOT | discard SIDE INDEX | send SIDE INDEX | state | diff | trace | decision ID accept [SIDE SLOT]|decline | decision ID option N | choices | select-hand INDEX|decline | select-flip SIDE SLOT|SIDE st SLOT|SIDE field|decline | help";
     private readonly Duel duel;
     private readonly Dictionary<ushort, Card> catalog;
     private string[]? baseline;
@@ -76,6 +76,16 @@ public sealed partial class DuelConsoleSession
             if (Queue.PendingDecision is { Choices: { Count: > 0 } choices })
                 return new(true, string.Join("\n", choices.Select(DescribeChoice).Append("decline")));
             return HasPendingFlipSelection ? ReadFlipChoices() : ReadHandChoices();
+        }
+        if (op == "decision" && words.Length == 4 && words[2] == "option")
+        {
+            // A window of option buttons (ChooseOption): the 0-based option.
+            if (!long.TryParse(words[1], NumberStyles.None, CultureInfo.InvariantCulture, out long optionId) ||
+                !Index(words[3], out int option))
+                return new(false, "Expected decision ID option N.");
+            if (Queue.Fault is not null) return new(false, "Queue faulted; do not retry.");
+            bool chosen = Queue.SubmitDecision(optionId, EffectDecisionAnswer.Accept, option: option);
+            return new(chosen, chosen ? "Decision submitted; waiting for scheduler." : "No matching option decision.");
         }
         if (op == "decision" && words.Length is 3 or 5 or 6)
         {

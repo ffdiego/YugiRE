@@ -4244,17 +4244,19 @@
       "mechanics": [
         "Shift an opposing Attack Position monster to Defense; +500 ATK to one of your monsters"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         650
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Traps/KunaiWithChain.cs",
-        "src/Joey.Core/Effects/CardChoice.cs"
+        "src/Joey.Core/Commands/AttackWindow.cs",
+        "RE/docs/evidence/v48-field-pick-targets.txt",
+        "RE/docs/evidence/v48-nbutton-window.txt"
       ],
       "limitations": [
         "Activated from Set in the owner's Main Phase, or offered in the opponent's turn after a modeled event (summon, Set, damage, monster to Graveyard; native prompt events). Offered only when activatable: after events in the opponent's turn, at the opponent's attack declaration, and at its owner's own attack declaration (maintainer observation of the original; see native-activation-prompt-events). Also offered before the opponent ends their turn or Battle Phase (dlg 0xFB/0x110). No chains. Card class in Joey.Cards (A10); no native comparison.",
-        "Each part is chosen whenever a monster qualifies (not skippable); the +500 ATK lasts while the monster stays on the field (text gives no duration)."
+        "As the original (00594520/0058CCA0): against an opponent's attack by a face-up, unshielded Attack Position monster the human picks Defense shift / Equip +500 / Both in the option window (dlg 0x103, type 3) and the CPU takes both; with no own face-up monster only the shift happens; otherwise only the equip. Equipped, it stays face-up as an Equip Trap (+500 ATK); Defense-only goes to the Graveyard. Maintainer saw the 3 options in the original (2026-12-11); console-validated, App window checked under Xvfb."
       ]
     },
     {

@@ -24,6 +24,10 @@ static partial class Game
         /// <summary>Yes/no (type 1, 0043F740) or the single OK of the type-0 prompt window (0043F120).</summary>
         public NativeYesNoButton[] Buttons { get; } = buttons ?? [NativeYesNoButton.Yes, NativeYesNoButton.No];
         public bool IsPrompt => Buttons.Length == 1;
+        /// <summary>The option window (types 2/3, 0043FD20): one `3taku` button per option line, no cancel.</summary>
+        public bool IsOptions => NativeYesNoDialog.OptionIndex(Buttons[0]) is not null;
+        /// <summary>Option windows only: runs with the chosen 0-based option when closing starts.</summary>
+        public Action<int>? Choose { get; init; }
         public object Key { get; } = key;
         public string Text { get; } = text;
         public Func<bool> IsCurrent { get; } = isCurrent;
@@ -167,6 +171,18 @@ static partial class Game
             ShowCoinCallDialog(id);
             return;
         }
+        if (request is { Kind: EffectDecisionKind.ChooseOption, OptionCount: > 0 })
+        {
+            ShowOptionDialog(id, request.Text ?? "", request.OptionCount, () => queuedDuel?.PendingDecision?.Id == id,
+                option =>
+                {
+                    if (queuedDuel?.PendingDecision?.Id == id &&
+                        duel.Submit(new DecisionIntent(id, EffectDecisionAnswer.Accept, Option: option), out _))
+                        message = "Decision admitted.";
+                    ClearDuelSelection();
+                });
+            return;
+        }
         if (request.Kind == EffectDecisionKind.SummonPosition)
         {
             ShowPositionDialog(id, request.Source, PositionDefenseFaceDown(request),
@@ -204,6 +220,18 @@ static partial class Game
             yesNoDialog = new YesNoDialogView(key, text, isCurrent, _ => acknowledged(), [NativeYesNoButton.Ok]);
     }
 
+    /// <summary>
+    /// The native option window (005BF9A0 type 2/3 → 0043FD20, vtable 005DADA8): the text lists the options on its last
+    /// <paramref name="count"/> lines and a `3taku` button lies on each. Its input (004401C0) cancels only with a default
+    /// answer (+F0h ≥ 0), which the callers here (Kunai with Chain: -1) do not give.
+    /// </summary>
+    static void ShowOptionDialog(object key, string text, int count, Func<bool> isCurrent, Action<int> choose)
+    {
+        if (yesNoDialog is null || !Equals(yesNoDialog.Key, key))
+            yesNoDialog = new YesNoDialogView(key, text, isCurrent, _ => { },
+                Enumerable.Range(0, count).Select(NativeYesNoDialog.Option).ToArray()) { Choose = choose };
+    }
+
     /// <summary>Runs every duel frame so the closing slide outlives the Core decision.</summary>
     static void AdvanceAndDrawYesNoDialog(TimeSpan elapsed)
     {
@@ -231,7 +259,7 @@ static partial class Game
             // lighting "no". Holding it earlier skips the prompt (AdvanceQueuedDuel). The OK window has no cancel:
             // its input entry (vtable 005DACF8 +20h, 0043F4D0) only runs the button, while the yes/no one (0043FAF0)
             // reads the right button (+34h) or key 0x14.
-            if (!view.IsPrompt && !debugOverlay.CapturesPointerPress && Raylib.IsMouseButtonReleased(MouseButton.Right))
+            if (!view.IsPrompt && !view.IsOptions && !debugOverlay.CapturesPointerPress && Raylib.IsMouseButtonReleased(MouseButton.Right))
                 model.Cancel();
             else
             {
@@ -254,7 +282,9 @@ static partial class Game
         if (model.Closing && !view.Submitted && model.Answer is bool yes)
         {
             view.Submitted = true;
-            view.Answer(yes);
+            if (view.Choose is { } choose && model.Chosen is { } chosen && NativeYesNoDialog.OptionIndex(chosen) is int option)
+                choose(option);
+            else view.Answer(yes);
         }
         if (model.Closed)
         {
@@ -271,8 +301,19 @@ static partial class Game
     {
         var baseTexture = DialogTexture(dialogFrameEntries![0].Name);
         var (width, height) = MeasureDialogText(view.Text, DialogTextWrapWidth(baseTexture.Width));
-        return new(NativeYesNoDialog.FrameHeight(height + NativeDialogText.BlockPadding),
+        return new(NativeYesNoDialog.FrameHeight(height + NativeDialogText.BlockPadding, buttonBand: !view.IsOptions),
                    baseTexture.Width, width, height);
+    }
+
+    /// <summary>A button's centre: yes/no/OK by their button_e.txt offsets, options on their text lines.</summary>
+    static (int X, int Y) YesNoButtonCenter(YesNoDialogView view, YesNoLayout layout, NativeYesNoButton button)
+    {
+        int id = NativeYesNoDialog.Group(button) * 4;
+        int offsetX = dialogButtonEntries![id].Value, offsetY = dialogButtonEntries[id + 1].Value;
+        return NativeYesNoDialog.OptionIndex(button) is int option
+            ? NativeYesNoDialog.OptionCenter(layout.FrameHeight, layout.TextHeight + NativeDialogText.BlockPadding,
+                option, view.Buttons.Length, offsetX, offsetY)
+            : NativeYesNoDialog.ButtonCenter(layout.FrameHeight, offsetX, offsetY);
     }
 
     // 00488140/00487E70: text area width = base width - 2*areaX, wrapped at that minus 8.
@@ -283,10 +324,9 @@ static partial class Game
     {
         foreach (var button in view.Buttons)
         {
-            int id = (int)button * 4;
+            int id = NativeYesNoDialog.Group(button) * 4;
             var mask = DialogTexture(dialogButtonEntries![id].Name);
-            var (cx, cy) = NativeYesNoDialog.ButtonCenter(layout.FrameHeight,
-                dialogButtonEntries[id].Value, dialogButtonEntries[id + 1].Value);
+            var (cx, cy) = YesNoButtonCenter(view, layout, button);
             var bounds = new Rectangle(cx - mask.Width / 2, cy - mask.Height / 2, mask.Width, mask.Height);
             if (Hit(bounds)) return button;
         }
@@ -310,13 +350,14 @@ static partial class Game
         if (!model.DrawsContents) return;
 
         var (tx, ty) = NativeYesNoDialog.TextOrigin(layout.FrameHeight, layout.TextWidth);
-        DrawDialogText(view.Text, tx, ty, DialogTextWrapWidth(baseTexture.Width), model.RevealedUnits);
+        // The option window draws its buttons first and the text over them (00440470); the others the other way round.
+        if (!view.IsOptions)
+            DrawDialogText(view.Text, tx, ty, DialogTextWrapWidth(baseTexture.Width), model.RevealedUnits);
         foreach (var button in view.Buttons)
         {
-            int id = (int)button * 4;
+            int id = NativeYesNoDialog.Group(button) * 4;
             var mask = DialogTexture(dialogButtonEntries![id].Name);
-            var (cx, cy) = NativeYesNoDialog.ButtonCenter(layout.FrameHeight,
-                dialogButtonEntries[id].Value, dialogButtonEntries[id + 1].Value);
+            var (cx, cy) = YesNoButtonCenter(view, layout, button);
             var face = DialogTexture(dialogButtonEntries[id + NativeYesNoDialog.FaceEntry(model.Face(button))].Name);
             Raylib.DrawTexture(face, cx - mask.Width / 2, cy - mask.Height / 2, Color.White);
             if (model.CircleFrame(button) is int frame)
@@ -326,6 +367,8 @@ static partial class Game
                     cy - circle.Height / 2, Color.White);
             }
         }
+        if (view.IsOptions)
+            DrawDialogText(view.Text, tx, ty, DialogTextWrapWidth(baseTexture.Width), model.RevealedUnits);
         model.AfterButtonsDrawn();
     }
 

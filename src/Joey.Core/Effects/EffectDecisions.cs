@@ -7,7 +7,7 @@ namespace Joey.Core;
 /// <summary><see cref="SummonPosition"/>: Accept = Attack, Decline = Defense (native window 0xF7, index 0/1).</summary>
 /// <summary><see cref="CoinCall"/>: Accept calls Heads, Decline calls Tails.</summary>
 /// <summary><see cref="Notice"/>: a card's native text with OK only; any answer goes on.</summary>
-public enum EffectDecisionKind { PayLifePointsForRevival, ActivateCard, OptionalEffect, SummonPosition, CoinCall, RitualTribute, Notice }
+public enum EffectDecisionKind { PayLifePointsForRevival, ActivateCard, OptionalEffect, SummonPosition, CoinCall, RitualTribute, Notice, ChooseOption }
 public enum EffectDecisionAnswer { Accept, Decline }
 public enum EffectPromptMode { Ask, Automatic, Off }
 
@@ -34,6 +34,12 @@ public sealed record PendingEffectDecision(
 
     /// <summary>The answer a CPU-owned decision gives, when the card fixes it.</summary>
     public EffectDecisionAnswer? CpuAnswer { get; init; }
+
+    /// <summary>ChooseOption only: how many options (buttons) the window has; <see cref="Text"/> lists them on its last lines.</summary>
+    public int OptionCount { get; init; }
+
+    /// <summary>ChooseOption only: the option an Accept without an explicit option takes (the CPU's).</summary>
+    public int DefaultOption { get; init; }
 }
 
 /// <summary>

@@ -272,6 +272,23 @@ internal static class ActionQueueChecks
         check(decisionExecutor.Executed.SequenceEqual([new DrawCommand(0), new DrawCommand(0)]),
             "A02 accepted choice resumes through FIFO");
 
+        // An option window (ChooseOption) takes a 0-based option in range with an Accept; other decisions take none.
+        var options = new PendingEffectDecision(3, 0, source, EffectDecisionKind.ChooseOption, 0, 1) { OptionCount = 3 };
+        int? seenOption = -1;
+        queue = new ActionQueue(new RecordingExecutor());
+        queue.ScheduleContinuation(_ => new([], answer => { seenOption = queue.DecisionOption; return new([]); }, options));
+        queue.Tick();
+        check(!queue.SubmitDecision(3, EffectDecisionAnswer.Accept, option: 3) &&
+            !queue.SubmitDecision(3, EffectDecisionAnswer.Decline, option: 1) &&
+            queue.SubmitDecision(3, EffectDecisionAnswer.Accept, option: 2), "A02 option answer validated against its window");
+        queue.Tick();
+        check(seenOption == 2 && queue.DecisionOption is null, "A02 option visible only inside its continuation");
+        var yesNo = new PendingEffectDecision(4, 0, source, EffectDecisionKind.OptionalEffect, 0, 1);
+        queue = new ActionQueue(new RecordingExecutor());
+        queue.ScheduleContinuation(_ => new([], answer => new([]), yesNo));
+        queue.Tick();
+        check(!queue.SubmitDecision(4, EffectDecisionAnswer.Accept, option: 0), "A02 yes/no decision takes no option");
+
         var throwing = new ThrowingExecutor();
         queue = new ActionQueue(throwing);
         queue.Enqueue(new DrawCommand(0));

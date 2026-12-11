@@ -443,5 +443,17 @@ texto. No estado 0x80 o dono descarta 1 carta da própria mão (`005BCDC0(lado, 
 na janela tipo 8 para o humano) e no 0x7F o outro jogador descarta 1 da própria (`005BCDC0(outro, 1, 0, 1)`, flag 2
 passada a `00575970`); mão vazia pula o lado. Portado: cada lado escolhe da própria mão com `Discards`. Unfriendly
 Amazon (P001): nenhuma comparação com 0x597 nem com o índice 0x3A0 no `.text`; a manutenção deve vir de uma tabela,
-precisa de captura antes de trocar o pedido. Kunai 0x480: o original só dá o modo de mudar o atacante à CPU; a API
-comum de cartas não distingue humano e CPU, então fica pendente de decisão.
+precisa de captura antes de trocar o pedido. Kunai 0x480: corrigido abaixo (o humano também recebe as 3 opções).
+
+Kunai with Chain e janela de opções (11/12/2026): o mantenedor viu no original, como jogador, "Activate which effect?"
+com 3 linhas; a nota anterior ("só a CPU") estava errada. `00594520` caso 0: no contexto 0x480 com atacante do oponente
+de face, em Ataque e não blindado (`0056C510`), o humano recebe dlg 0x103 + `005BF9A0(3, -1)` e a CPU fica com "ambos";
+sem monstro próprio, só a troca, sem janela; fora do ataque, só o equipamento. Caso 1 grava opção + 1 (1 = só Defesa,
+sem escolha; 2 = só equipar; 3 = ambos). Portado: passo genérico `ChooseOption` (decisão `ChooseOption` do Core, opção
+0-based no `DecisionIntent`, console `decision ID option N`) e a janela tipo 3 (`0043FD20`, vtable `005DADA8`, evidência
+[v48-nbutton-window.txt](../../RE/docs/evidence/v48-nbutton-window.txt)): base sem a faixa 0x28 (00487E70 modo 0), um
+botão do grupo 3 de `button_e.txt` (`3taku_*`: máscara, waku, waku2, on) por opção, centro em
+`cy + texto + 0xE + (i − n)·0x17 − h/2` (sobre as últimas n linhas), botões desenhados antes do texto (`00440470`),
+sem cancelamento (004401C0 só cancela com padrão ≥ 0). Conferido sob Xvfb (janela e clique em "Equip effect").
+Pendente: setas do teclado (`004402A0` move o foco e o cursor, entrada 1/2) e o recuo de 2 espaços das linhas (nosso
+quebrador descarta espaços no começo da linha; sem captura que mostre o recuo).

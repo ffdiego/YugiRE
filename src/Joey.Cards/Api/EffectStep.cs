@@ -341,6 +341,17 @@ public sealed record Confirm(int Side) : EffectStep
     public bool CpuAccepts { get; init; } = true;
 }
 
+/// <summary>
+/// <see cref="Chooser"/> picks one of <see cref="Count"/> options listed on the last lines of <see cref="Text"/> (the native
+/// window type 3, 0043FD20: one button per option line, no cancel). <see cref="Chosen"/> is the 0-based option; the CPU takes
+/// <see cref="CpuOption"/>.
+/// </summary>
+public sealed record ChooseOption(int Chooser, string Text, int Count) : EffectStep
+{
+    public int CpuOption { get; init; }
+    public int Chosen { get; internal set; }
+}
+
 /// <summary>Set a Spell/Trap from its owner's hand on their field (by an effect, in any phase).</summary>
 public sealed record SetFromHand(ZoneCard Card) : EffectStep;
 

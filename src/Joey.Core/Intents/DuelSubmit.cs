@@ -111,7 +111,7 @@ public sealed partial class Duel
             case DecisionIntent i:
                 if (primitiveActionQueue.PendingDecision?.Id != i.DecisionId)
                     return Refuse(out message, $"Decision {i.DecisionId} is not pending.");
-                bool answered = primitiveActionQueue.SubmitDecision(i.DecisionId, i.Answer, i.Choice);
+                bool answered = primitiveActionQueue.SubmitDecision(i.DecisionId, i.Answer, i.Choice, i.Option);
                 message = answered ? "Decision answered." : "Decision answer rejected.";
                 return answered;
             default:

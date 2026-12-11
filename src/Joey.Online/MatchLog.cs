@@ -65,6 +65,8 @@ public sealed class MatchLog
         var selection = duel.PendingCardSelection;
         string? text = intent switch
         {
+            DecisionIntent d when decision is { Kind: EffectDecisionKind.ChooseOption } =>
+                $"chose option {(d.Option ?? decision.DefaultOption) + 1} for {Name(decision.Source)}",
             DecisionIntent d when decision is not null =>
                 $"chose \"{(d.Answer == EffectDecisionAnswer.Accept ? "Yes" : "No")}\" for {Name(decision.Source)} " +
                 $"({decision.Kind})" + (d.Choice is { } picked && Name(picked) != Name(decision.Source) ? $", picking {Name(picked)}" : ""),

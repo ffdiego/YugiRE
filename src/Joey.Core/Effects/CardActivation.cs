@@ -543,6 +543,23 @@ public sealed partial class Duel
                             answer ?? EffectDecisionAnswer.Decline, Turn, Life[confirm.Side], Life[confirm.Side]));
                         return RunSteps(source, steps, after);
                     }, question));
+                case ChooseOption chooseOption:
+                {
+                    var optionQuestion = new PendingEffectDecision(++nextEffectDecisionId, chooseOption.Chooser, source,
+                        EffectDecisionKind.ChooseOption, 0, Turn)
+                    {
+                        Text = chooseOption.Text,
+                        OptionCount = chooseOption.Count,
+                        DefaultOption = Math.Clamp(chooseOption.CpuOption, 0, chooseOption.Count - 1),
+                    };
+                    return new(commands, flushed => new([], answer =>
+                    {
+                        chooseOption.Chosen = Actions.DecisionOption ?? optionQuestion.DefaultOption;
+                        effectDecisionHistory.Add(new(optionQuestion.Id, chooseOption.Chooser, optionQuestion.Kind,
+                            answer ?? EffectDecisionAnswer.Accept, Turn, Life[chooseOption.Chooser], Life[chooseOption.Chooser]));
+                        return RunSteps(source, steps, after);
+                    }, optionQuestion));
+                }
                 case Announce announce:
                     var notice = new PendingEffectDecision(++nextEffectDecisionId, announce.Side, source,
                         EffectDecisionKind.Notice, 0, Turn) { Text = announce.Text };

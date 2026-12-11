@@ -76,7 +76,7 @@ public sealed class CpuDuelController
             ? EffectDecisionAnswer.Decline :
         request.Kind is EffectDecisionKind.ActivateCard or EffectDecisionKind.PayLifePointsForRevival or
             EffectDecisionKind.OptionalEffect or EffectDecisionKind.CoinCall or EffectDecisionKind.RitualTribute or
-            EffectDecisionKind.Notice
+            EffectDecisionKind.Notice or EffectDecisionKind.ChooseOption
             ? EffectDecisionAnswer.Accept : EffectDecisionAnswer.Decline;
 
     /// <summary>

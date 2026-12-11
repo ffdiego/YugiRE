@@ -1831,3 +1831,17 @@ carta da própria mão, primeiro o dono do FLIP, pelo descarte tipo 1 (`005BCDC0
 humano). A classe trocou "escolher na mão do outro" por `ChooseFromHandOf(lado) with { Discards = true }`. Unfriendly
 Amazon e o ramo 0x480 do Kunai ficaram pendentes (sem rotina achada; ramo só da CPU). Validação: 51520 checks C#,
 303 testes RE (8 pulados), smoke 60/60 (938 ataques). Sem captura nativa nem conferência sob Xvfb.
+
+### 11/12/2026 — V48 Kunai with Chain com a janela de 3 opções
+
+O mantenedor testou o original: como jogador, o Kunai ativado contra um ataque abre "Activate which effect?" com 3
+opções. A nota de que o ramo 0x480 era só da CPU estava errada (`00594520` caso 0 testa o bit de CPU só para escolher
+entre a janela e "ambos"). Portados: passo `ChooseOption` e decisão `EffectDecisionKind.ChooseOption` (opção no
+`DecisionIntent`/`SubmitDecision`, `decision ID option N` no console, CPU com `CpuOption`); a janela tipo 3 `0043FD20`
+(Update `004402A0`, Draw `00440470`, entrada `004401C0`; [evidência](../../../RE/docs/evidence/v48-nbutton-window.txt),
+[instruções](../../../RE/docs/evidence/v48-nbutton-ins.txt), [vtable](../../../RE/docs/evidence/v48-nbutton-vtable.txt)).
+Kunai: só Defesa (sem escolha do monstro, vai ao Cemitério), só equipar ou ambos; sem monstro próprio, só a troca;
+o Kunai do atacante só equipa. Armadilhas normais que também respondem a ataque são oferecidas quando o
+`RespondsToAttack` vale, mesmo sem o `CanActivate`. Validação: 51523 checks C# (com checagens novas da opção na
+fila), 303 testes RE (8 pulados), smoke 60/60 (966 ataques), 8 replays (7 Match, relinquished Inconclusive em 987 como antes), console (opções
+0/1/2, sem monstro próprio, Kunai do atacante), Xvfb (janela e clique em "Equip effect": equipou e a batalha seguiu).

@@ -1831,3 +1831,10 @@ pergunta do mesmo efeito que acabou de escolher no campo quando o replay nomeia 
 usada. Resultado: 7 Match (exodia2 1065/1065) e relinquished Inconclusive 987, como em 05/12. Tailor of the Fickle e
 Collected Power ganham `CpuWantsToActivate` (`EquipmentEffects.Helps`: bônus no próprio monstro, penalidade no do
 oponente), para a CPU não mover Germ Infection ou Paralyzing Potion para si nem destruir os próprios equipamentos.
+
+### 11/12/2026 — C06 Kunai with Chain completo
+
+Com a observação do mantenedor (o humano recebe as 3 opções no original), o Kunai with Chain responde ao ataque do
+oponente como `00594520`/`0058CCA0`: só Defesa, só equipar ou ambos (`ChooseOption`, janela tipo 3; CPU: ambos), só a
+troca sem monstro próprio para equipar, só o equipamento fora do ataque. Passa a `Done` (715/771). Detalhes e validação
+no histórico V48 de [VISUALS](VISUALS.md).

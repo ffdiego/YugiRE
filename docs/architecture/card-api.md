@@ -85,6 +85,7 @@ toda classe com `[CardId]`. Monstro sem efeito não precisa de classe.
 | `OnSummoned` (`EffectMonster`) | `ChooseFromDeck`, `AddToHand`, `ShuffleDeck`, `ChooseMonster`, `PreventAttack` | Sonic Bird, Senju of the Thousand Hands (`SummonSearcher`), Invitation to a Dark Sleep |
 | `OnSentToGraveyard` (do campo) | `ChooseFromDeck`, `AddToHand`, `SpecialSummon`, `ShuffleDeck`, LP/dano | Sangan, Witch of the Black Forest, recrutadores por atributo, Nimble Momonga, Giant Germ |
 | `CanActivate` + `OnActivate` (`TrapCard`) | `Draw`, `GainLifePoints`, `SkipNextDrawPhase`, `ChangePosition`, `ChangeStats`, `RevealFaceUp`, `Damage`, `ChooseMonster` | Jar of Greed, Gift of the Mystical Elf, Time Seal, Windstorm of Etaqua, Ceasefire, Kunai with Chain |
+| `TrapCard` + `IAttackResponse` | o mesmo; oferecida no ataque quando `CanActivate` ou `RespondsToAttack` vale, e `OnOpponentAttack` roda nesse caso | Kunai with Chain (`ChooseOption` 0x103) |
 | `CanActivate` + `OnActivate` (`EffectMonster`, ignição) | os mesmos, `Tribute` (custo, `.OnActivation()`) | Hysteric Fairy, Amazon Archer (`TwoTributeIgnition`). Monstro virado para cima, Main Phase do dono (`005A0530` bit 8); vira elo e fica no campo |
 | `CanActivate` + `OnActivate` (`SpellCard`) | os mesmos, `ChooseSpellTrap`, `DestroySpellTrap` | Mystical Space Typhoon, Offerings to the Doomed, Riryoku, magias de compra e LP |
 | `CanActivate` + `OnActivate` com `ctx.PreviousLink` (respostas a um elo) | `NegateActivation`, `ChooseFromHand`/`ChooseFromHandOf`, `ChooseDiscards` (escolha da mão para descartar: a apresentação usa a janela nativa de descarte; `Prompt` em `ChooseFromZone`, `ChooseMonster` e `ChooseSpellTrap` leva o texto nativo mostrado com OK antes da escolha; `Announce(text)` mostra ao dono um texto nativo só com OK), `Discard`, `Tribute` | Magic Jammer, Riryoku Field, Magic Drain (armadilhas de contra-ataque, velocidade 3); Maryokutai (`QuickEffect`, velocidade 2). `PreviousLink` traz o card, o lado e os monstros escolhidos na ativação daquele elo |
@@ -120,6 +121,8 @@ exemplo ao oponente; `ctx.SendFromDeckToGraveyard(carta)` manda uma carta escolh
 - `ctx.SetFromHand(carta)`: seta uma Magia/Armadilha escolhida da mão, em qualquer fase (`DustTornado.cs`).
 - `ctx.Confirm() with { Question = "...", CpuAccepts = false }`: pergunta com o texto nativo da carta
   e resposta fixa da CPU.
+- `new ChooseOption(lado, texto, n) { CpuOption = k }`: janela nativa de opções (tipo 3, `0043FD20`), um botão por
+  linha nas últimas n linhas do texto, sem cancelamento; `Chosen` é a opção 0-based (Kunai with Chain, dlg 0x103).
 - Equip Spell com efeito extra: uma classe derivada de `CardBehavior` com o mesmo `[CardId]` da entrada
   de `EquipmentEffects` (o bônus continua na tabela), por exemplo `OnStandbyPhase` (`MaskOfBrutality.cs`)
   ou `DestroysBattleOpponentAtBattlePhaseEnd` (`SwordOfDragonsSoul.cs`).

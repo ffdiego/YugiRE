@@ -108,6 +108,7 @@ public sealed class ActionQueue : IActionCommandSink
     private ActionContinuation? decisionContinuation;
     private EffectDecisionAnswer? decisionAnswer;
     private CardTarget? decisionChoice;
+    private int? decisionOption;
 
     public ActionQueue(IDuelCommandExecutor executor, IPresentationGate? gate = null, Func<bool>? externalAdmission = null, bool allowLabEdits = false)
     {
@@ -200,11 +201,15 @@ public sealed class ActionQueue : IActionCommandSink
     /// Answer the pending decision. For a decision with <see cref="PendingEffectDecision.Choices"/>,
     /// an Accept names the chosen card (default: the first choice) and it must be one of them.
     /// </summary>
-    public bool SubmitDecision(long id, EffectDecisionAnswer answer, CardTarget? choice = null)
+    public bool SubmitDecision(long id, EffectDecisionAnswer answer, CardTarget? choice = null, int? option = null)
     {
         EnsureHealthy();
         if (ticking || PendingDecision is not { } pending || pending.Id != id || decisionAnswer.HasValue ||
             !Enum.IsDefined(answer))
+            return false;
+        // A ChooseOption decision takes its option with an Accept (default: DefaultOption); nothing else takes one.
+        if (option is int picked && (pending.Kind != EffectDecisionKind.ChooseOption || answer != EffectDecisionAnswer.Accept ||
+                                     picked < 0 || picked >= pending.OptionCount))
             return false;
         CardTarget? chosen = null;
         if (answer == EffectDecisionAnswer.Accept && pending.Choices is { Count: > 0 } choices)
@@ -215,11 +220,15 @@ public sealed class ActionQueue : IActionCommandSink
         else if (choice is not null) return false;
         decisionAnswer = answer;
         decisionChoice = chosen;
+        decisionOption = option;
         return true;
     }
 
     /// <summary>The card chosen with the decision being resumed; valid inside its continuation.</summary>
     public CardTarget? DecisionChoice { get; private set; }
+
+    /// <summary>The option given with the decision being resumed (ChooseOption); valid inside its continuation.</summary>
+    public int? DecisionOption { get; private set; }
 
     public ActionTickResult Tick()
     {
@@ -257,8 +266,10 @@ public sealed class ActionQueue : IActionCommandSink
                 decisionAnswer = null;
                 DecisionChoice = decisionChoice;
                 decisionChoice = null;
+                DecisionOption = decisionOption;
+                decisionOption = null;
                 try { Resume(resume, answer); }
-                finally { DecisionChoice = null; }
+                finally { DecisionChoice = null; DecisionOption = null; }
                 return ActionTickResult.Continued;
             }
 
