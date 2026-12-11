@@ -1183,7 +1183,9 @@ public sealed partial class Duel
     /// </summary>
     internal void OfferEventResponses(DuelEventView e, IActionCommandSink followups, Func<ActionContinuationStep>? after = null)
     {
-        if (GameOver || !EventResponders(e).Any())
+        // Hypothesis: a return to the hand during a chain's resolution (Major Riot's own mass return) opens no window; the
+        // native event list is cleared when the chain ends.
+        if (GameOver || e.Kind == DuelEventKind.MonsterReturnedToHand && openChain is not null || !EventResponders(e).Any())
         {
             if (after is not null) followups.ScheduleContinuation(_ => after());
             return;

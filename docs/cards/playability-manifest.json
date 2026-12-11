@@ -6457,7 +6457,7 @@
         "RE/docs/evidence/c-major-riot.txt"
       ],
       "limitations": [
-        "Native 00581790 (availability: own monster zone to hand, event caused by the opponent), 0058BB10 (count per owner without tokens, return, then min(count, eligible Level <= 4 hand monsters, free zones) face-down Defense summons, activator first) and 00597B50 (prompt 0xC7) read. The picks are mandatory once a side has an eligible monster (no cancel seen in 005ADA20); Fusion Monsters go to the Fusion Deck and are not counted (hypothesis). The CPU riots when the opponent has at least as many monsters (choice, not native). Console-validated in the Lab on 2026-12-11 (Hane-Hane on an own monster); App not click-tested; no native capture."
+        "Native 00581790 (availability: own monster zone to hand, event caused by the opponent), 0058BB10 (count per owner without tokens, return, then min(count, eligible Level <= 4 hand monsters, free zones) face-down Defense summons, activator first) and 00597B50 (prompt 0xC7) read. The picks are mandatory once a side has an eligible monster (no cancel seen in 005ADA20); Fusion Monsters go to the Fusion Deck and are not counted (hypothesis). The CPU riots when the opponent has at least as many monsters (choice, not native). Console-validated in the Lab on 2026-12-11 (Hane-Hane on an own monster); App not click-tested (the human's hand pick when the CPU riots); no native capture. Hypothesis: returns made while a chain resolves (Major Riot's own mass return) open no window, as the native event list is cleared when the chain ends; without it a second Major Riot opened mid-effect and stalled the queue (console 2026-12-11). Free zones = 5 minus the side's blocked zones (BoardView.BlockedMonsterZones)."
       ]
     },
     {

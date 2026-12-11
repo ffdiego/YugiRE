@@ -30,7 +30,9 @@ public sealed class MajorRiot : EventResponseTrap
         foreach (int side in new[] { ctx.Owner, ctx.Opponent })
         {
             if (ctx.Board.SummonsLocked[side]) continue;
-            for (int i = 0; i < Math.Min(returned[side], 5); i++)
+            // Every monster has left; only blocked zones stay taken (a Dimensionhole-held monster, zones blocked by an effect).
+            int freeZones = 5 - ctx.Board.BlockedMonsterZones.Count(zone => zone.Side == side);
+            for (int i = 0; i < Math.Min(returned[side], freeZones); i++)
             {
                 if (!ctx.Board.HandHas(side, Summonable)) break;
                 var pick = ctx.ChooseFromHandOf(side, Summonable, min: 1, max: 1, card => card.Defense);

@@ -1961,3 +1961,9 @@ no histórico V48 de [VISUALS](VISUALS.md).
   as quatro magias rendem o passo antes de agir.
 - Validação: 51522 checks C#, 303 testes RE, 8 replays (7 Match, relinquished 987), smoke 60/60 (966 ataques), console
   (Tribute to the Doomed na Gardna baixada: virada em Defesa 100/2600, nada destruído).
+- Correção (mesmo dia): com Major Riot baixada dos dois lados, a segunda era oferecida no meio do efeito da primeira e a
+  resposta travava a fila (escolha legada pendente). Hipótese adotada: devoluções à mão durante a resolução de uma corrente
+  não abrem janela (a lista nativa de eventos é limpa no fim da corrente); bloquear todas as janelas no meio da corrente
+  quebrava o replay jam (#608), então a regra vale só para `MonsterReturnedToHand`. As re-invocações agora respeitam as
+  zonas bloqueadas (Dimensionhole). Validação: 51522 checks C#, 303 testes RE, 8 replays (7 Match, relinquished 987),
+  smoke 60/60 (966 ataques), console (duas Major Riot: sem segunda janela, segue para a escolha da mão).
