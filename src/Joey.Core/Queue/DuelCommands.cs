@@ -644,6 +644,10 @@ internal static class DuelCommandValidation
                 Target(becomeEquip.Source, becomeEquip.Source.Side, DuelZone.Graveyard, DuelZone.Monster);
                 Target(becomeEquip.Target, becomeEquip.Target.Side, DuelZone.Monster);
                 break;
+            case MoveEquipmentCommand moveEquipment:
+                Target(moveEquipment.Source, moveEquipment.Source.Side, DuelZone.SpellTrap);
+                Target(moveEquipment.Target, moveEquipment.Target.Side, DuelZone.Monster);
+                break;
             case LinkEquipmentCommand link:
                 Target(link.Source, link.Side, DuelZone.SpellTrap);
                 if (link.Target.Zone != DuelZone.Monster) throw new ArgumentException("An equipment link targets a monster.");

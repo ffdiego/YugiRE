@@ -62,6 +62,13 @@ public sealed partial class Duel
         else
             options = ZoneCards(choose.Side, choose.Zone).Select((card, index) => new CardSelectionCandidate(index, card))
                 .Where(option => ZoneChoiceAllows(choose, source, option.Card)).ToArray();
+        if (choose.Among is { } among)
+        {
+            // Earlier picks, by occurrence: copies of the same card elsewhere in the zone are not offered.
+            var picked = among.Select(card => CaptureZoneCard(card, out var at) && TryResolveCardTarget(at, out _, out var found) ? found : null)
+                .OfType<Card>().ToHashSet(ReferenceEqualityComparer.Instance);
+            options = options.Where(option => picked.Contains(option.Card)).ToArray();
+        }
         if (options.Length < Math.Max(1, choose.Min))
         {
             choose.Chosen = [];

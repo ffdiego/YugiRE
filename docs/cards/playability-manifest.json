@@ -6657,6 +6657,82 @@
       "limitations": [
         "Native P256 availability 00583150 and primary 00590A20 (states 0x80-0x7C, candidates by Graveyard record flag 0x100000 in 00599E30 case 0x5F4, 00575D50 to hand). The mark is set when a Fusion Summon sends a material to the Graveyard and dropped on any later arrival. The human message 0x58 before the list is not shown. Lab script on 2026-12-05; no native comparison."
       ]
+    },
+    {
+      "id": "trap.continuous.jam-defender",
+      "kind": "Trap",
+      "subtype": "Continuous",
+      "status": "Done",
+      "resourceIds": [
+        1428
+      ],
+      "mechanics": [
+        "When an opponent's monster attacks one of your monsters while you control a face-up Revival Jam, redirect the attack to Revival Jam; offered again at each attack while face-up"
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/JamDefender.cs",
+        "RE/docs/evidence/c-batch-1211.txt"
+      ],
+      "limitations": [
+        "Native 00582C70/0057C100/0058DBD0. Lab console on 2026-12-11 (two attacks redirected); no native comparison."
+      ]
+    },
+    {
+      "id": "spell.tailor-of-the-fickle",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "status": "Done",
+      "resourceIds": [
+        1074
+      ],
+      "mechanics": [
+        "Switch a face-up Equip Spell to another correct target (MoveEquipment step)"
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/TailorOfTheFickle.cs",
+        "RE/docs/evidence/c-batch-1211.txt"
+      ],
+      "limitations": [
+        "Native 0057B3B0/00595780/00589C70 (dlg 0x8B, 0x8C). Only Equip Spells move: Equip Traps and card-class links are not offered. A moved Equip keeps its per-Standby count. Lab console on 2026-12-11; no native comparison."
+      ]
+    },
+    {
+      "id": "trap.collected-power",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "status": "Done",
+      "resourceIds": [
+        1527
+      ],
+      "mechanics": [
+        "Every face-up Equip Spell switches to the selected face-up monster; the ones that cannot equip it are destroyed"
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/CollectedPower.cs",
+        "RE/docs/evidence/c-batch-1211.txt"
+      ],
+      "limitations": [
+        "Native 00583180/0057AE20/00590BA0: switches first, then destroys. Equip Traps and card-class links stay where they are (hypothesis). Lab console on 2026-12-11; no native comparison."
+      ]
+    },
+    {
+      "id": "spell.painful-choice",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "status": "Done",
+      "resourceIds": [
+        1081
+      ],
+      "mechanics": [
+        "Pick 5 Deck cards; the opponent picks 1 of them for your hand, the other 4 go to the Graveyard, then the Deck is shuffled"
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/PainfulChoice.cs",
+        "RE/docs/evidence/c-batch-1211b.txt"
+      ],
+      "limitations": [
+        "Native 00589EB0 (dlg 0x2B, 0x108; opponent pick 005BCFE0 not presented natively in the App: it uses the shared selection list). Lab console on 2026-12-11; no native comparison."
+      ]
     }
   ]
 }

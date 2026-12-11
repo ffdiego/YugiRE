@@ -109,6 +109,9 @@ escolhidas (vazio se havia menos que `min` candidatas). Use `ctx.AddToHand(carta
 ou `ctx.Banish(carta)` sobre elas. Com `with { ExcludeSource = true, OffersFaceDownDefense = true }`
 a carta não oferece a si mesma e deixa o jogador escolher defesa face para baixo
 (`pick.FaceDownDefense`); ver `SpearCretin.cs`. Exemplos: `BackupSoldier.cs`, `SkullLair.cs`.
+Com `Among = escolhaAnterior.Chosen` só as cartas já escolhidas (por ocorrência) são oferecidas, por
+exemplo ao oponente; `ctx.SendFromDeckToGraveyard(carta)` manda uma carta escolhida do Deck ao cemitério
+(`PainfulChoice.cs`).
 
 ### Moeda, Set pela carta e perguntas próprias
 
@@ -120,6 +123,11 @@ a carta não oferece a si mesma e deixa o jogador escolher defesa face para baix
 - Equip Spell com efeito extra: uma classe derivada de `CardBehavior` com o mesmo `[CardId]` da entrada
   de `EquipmentEffects` (o bônus continua na tabela), por exemplo `OnStandbyPhase` (`MaskOfBrutality.cs`)
   ou `DestroysBattleOpponentAtBattlePhaseEnd` (`SwordOfDragonsSoul.cs`).
+- `ctx.MoveEquipment(equipamento, monstro)` passa uma Equip Spell já ligada para outro monstro;
+  `ctx.Board.EquipFits(equipamento, monstro)` diz se ele é um alvo correto (`TailorOfTheFickle.cs`,
+  `CollectedPower.cs`).
+- Armadilha Contínua que responde a cada ataque: `AttackResponseTrap` com `ActivatesAgainWhileFaceUp`
+  (`JamDefender.cs`); de face, ela volta a ser oferecida na janela de ataque.
 
 ### Escolhas
 

@@ -67,6 +67,8 @@ internal sealed record TurnFaceDownCommand(int Side, CardTarget Target) : DuelCo
 internal sealed record LinkEquipmentCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
 /// <summary>A Graveyard or field monster card becomes an Equip Card in <see cref="Slot"/> of <see cref="DuelCommand.Side"/>
 /// (EquipFromGraveyard, EquipFromField).</summary>
+/// <summary>A linked Equip Card switches to another monster (Tailor of the Fickle, Collected Power).</summary>
+internal sealed record MoveEquipmentCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
 internal sealed record BecomeEquipCardCommand(int Side, CardTarget Source, CardTarget Target, int Slot) : DuelCommand(Side);
 
 public sealed partial class Duel
@@ -97,6 +99,7 @@ public sealed partial class Duel
             TributesForbidden = [TributesForbidden(0), TributesForbidden(1)],
             DeckHas = (side, filter) => decks[side].Any(card => filter(CardEffects.Info(card))),
             HandHas = (side, filter) => hands[side].Any(card => filter(CardEffects.Info(card))),
+            EquipFits = (equip, monster) => EquipmentFits(equip.Side, equip.Slot, monster.Side, monster.Slot),
             Banished = [banished[0].Select(CardEffects.Info).ToArray(), banished[1].Select(CardEffects.Info).ToArray()],
             FusionDecks = [fusionDecks[0].Select(CardEffects.Info).ToArray(), fusionDecks[1].Select(CardEffects.Info).ToArray()],
         };
@@ -835,6 +838,9 @@ public sealed partial class Duel
                 return openChain?.Negate(this, negate.Link) ?? [];
             case Joey.Cards.Discard discard:
                 return PlanDiscard(discard.Card);
+            case SendFromDeckToGraveyard sent:
+                return sent.Card.Zone == CardZone.Deck && CaptureZoneCard(sent.Card, out var sentCard)
+                    ? [new SendToGraveyardCommand(sent.Card.Side, sentCard)] : [];
             case PutInDeck putInDeck:
                 return PlanPutInDeck(putInDeck);
             case ReturnHandCardToDeck back:
@@ -903,6 +909,10 @@ public sealed partial class Duel
                     return [];
                 int equipSlot = Enumerable.Range(0, 5).FirstOrDefault(z => Spells[fromGrave.Controller, z] is null, -1);
                 return equipSlot < 0 ? [] : [new BecomeEquipCardCommand(fromGrave.Controller, equipSource, equipTarget, equipSlot)];
+            case MoveEquipment move:
+                return TryCaptureCardTarget(move.Equip.Side, DuelZone.SpellTrap, move.Equip.Slot, out var moved) &&
+                    TryCaptureCardTarget(move.Monster.Side, DuelZone.Monster, move.Monster.Slot, out var movedTo)
+                    ? [new MoveEquipmentCommand(move.Equip.Side, moved, movedTo)] : [];
             case EquipFromField fromField:
                 if (!TryCaptureCardTarget(fromField.Card.Side, DuelZone.Monster, fromField.Card.Slot, out var fieldSource) ||
                     !TryCaptureCardTarget(fromField.Monster.Side, DuelZone.Monster, fromField.Monster.Slot, out var fieldTarget))
@@ -1636,6 +1646,36 @@ public sealed partial class Duel
         if (equipment.Any(e => e.Owner == command.Side && e.SourceZone == slot))
             return new(CommandOutcome.Rejected, "The card is already linked.");
         equipment.Add(new(card, command.Side, slot, command.Target.Side, zone, monster) { LinkOnly = true, Turn = Turn });
+        return new(CommandOutcome.Applied);
+    }
+
+    // A linked Equip Spell fits a face-up monster other than its own: the same checks as equipping it from the hand
+    // (own-monster equips, the audited target predicates).
+    internal bool EquipmentFits(int owner, int slot, int side, int zone)
+    {
+        int index = equipment.FindIndex(e => e.Owner == owner && e.SourceZone == slot && ReferenceEquals(e.Card, Spells[owner, slot]));
+        if (index < 0 || equipment[index] is { LinkOnly: true } || SpellFaceDown[owner, slot] ||
+            Monsters[side, zone] is null || MonsterFaceDown[side, zone]) return false;
+        var link = equipment[index];
+        if (link.TargetPlayer == side && link.TargetZone == zone) return false;
+        if (Joey.Cards.EquipmentEffects.For(link.Card.Id) is { OwnMonsterOnly: true } && side != owner) return false;
+        if (!EquipmentRules.SupportsQueued(link.Card.Id)) return false;
+        // Equip Spells only: Equip Traps and Premature Burial are card-class links, and a monster treated as an Equip
+        // Card (Kiseitai) is not offered.
+        if (link.Card.IsMonster || link.Card.ClassCode != 22) return false;
+        return EquipmentRules.QueuedEligibility(link.Card.Id, DuelEquipmentTarget(side, zone)) is { IsSupported: true, Value: true };
+    }
+
+    internal CommandResult MoveEquipment(MoveEquipmentCommand command)
+    {
+        if (!TryResolveCardTarget(command.Source, out int slot, out _) ||
+            !TryResolveCardTarget(command.Target, out int zone, out var monster))
+            return new(CommandOutcome.Skipped, "The Equip Card or the monster left the field.");
+        if (!EquipmentFits(command.Source.Side, slot, command.Target.Side, zone))
+            return new(CommandOutcome.Skipped, "The monster is not a correct target for the Equip Card.");
+        int index = equipment.FindIndex(e => e.Owner == command.Source.Side && e.SourceZone == slot);
+        var moved = equipment[index] with { TargetPlayer = command.Target.Side, TargetZone = zone, TargetCard = monster, Turn = Turn };
+        equipment[index] = moved;
         return new(CommandOutcome.Applied);
     }
 

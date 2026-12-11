@@ -1802,3 +1802,14 @@ Monster Reborn (1008) Partial. Definição em Joey.Cards, produtor ativação→
 ### Lote CARDS — manipulação da mão
 
 Graceful Charity (968), Delinquent Duo (1071), Confiscation (1070), The Forceful Sentry (1077) Done no escopo sem correntes. Definições puras em Joey.Cards e produtor genérico de seleção Hand→GY/Deck. Owner é quem escolhe, SourceSide é quem possui a mão; escolha obrigatória sequencial, ocorrência revalidada, RNG somente no executor. Reutilizados Draw/Discard/ReturnToDeck/Shuffle e lista genérica; CPU usa valores somente na janela de escolha. Graceful adia Exodia ao fim do efeito. Custo de LP usa primitiva existente, não significa dano de efeito nativo; ACTIONS distinguir semântica, RNG nativo e correntes. VISUALS deve reproduzir janela original da mão. Sem teste individual novo, CI estrutural e validação diferencial pendente. Cobertura proposta 473/771, 38 Partial.
+
+### 11/12/2026 — Lote CARDS: Jam Defender, Tailor of the Fickle, Collected Power, Painful Choice
+
+Callbacks nativos lidos no Ghidra headless ([c-batch-1211](../../../RE/docs/evidence/c-batch-1211.txt),
+[c-batch-1211b](../../../RE/docs/evidence/c-batch-1211b.txt)). Jam Defender (1428): `AttackResponseTrap` contínua; a
+janela de ataque agora também oferece Armadilhas de face com `ActivatesAgainWhileFaceUp`. Tailor of the Fickle (1074)
+e Collected Power (1527): passo `MoveEquipment` + `BoardView.EquipFits` (só Equip Spells; Collected Power move primeiro
+e destrói depois, como `00590BA0`). Painful Choice (1081): `ChooseFromZone.Among` (o oponente escolhe entre as 5
+mostradas) e `SendFromDeckToGraveyard`. Validação: console do Lab nos quatro cenários, 51520 checks C#, 303 testes RE
+(8 pulados), smoke 60/60 (938 ataques), replays 6 Match + relinquished Inconclusive (987, como antes) + exodia2
+Mismatch em #850, igual ao HEAD anterior (não é regressão). Sem comparação nativa nem conferência no App. 712/771.

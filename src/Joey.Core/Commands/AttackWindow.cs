@@ -72,8 +72,15 @@ public sealed partial class Duel
                 } &&
                 TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var target))
                 yield return target;
-        // Face-up monsters whose effect answers this attack (Kazejin); only with the attack known.
+        // A face-up Continuous Trap that answers each attack again (Jam Defender); only with the attack known.
         if (attack is null) yield break;
+        for (int slot = 0; slot < 5; slot++)
+            if (ActivatesAgain(side, slot) && Spells[side, slot] is { } faceUpTrap &&
+                CardRegistry.For(faceUpTrap.Id) is AttackResponseTrap again && !CardEffectsNegated(faceUpTrap, side) &&
+                again.RespondsToAttack(ActivationContext(faceUpTrap, side), attack) &&
+                TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var faceUpTarget))
+                yield return faceUpTarget;
+        // Face-up monsters whose effect answers this attack (Kazejin).
         for (int slot = 0; slot < 5; slot++)
             if (Monsters[side, slot] is { } monster && !MonsterFaceDown[side, slot] &&
                 CardRegistry.For(monster.Id) is AttackedMonsterEffect effect &&

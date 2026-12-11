@@ -94,6 +94,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public Tribute Tribute(FieldMonster monster) => new(monster);
     public NegateActivation NegateActivation(ChainLinkView link) => new(link);
     public Discard Discard(ZoneCard card) => new(card);
+    public EffectStep SendFromDeckToGraveyard(ZoneCard card) => new SendFromDeckToGraveyard(card);
     public ChooseFromZone ChooseFromHand(Func<CardInfo, bool> filter, int min, int max, Func<CardInfo, int> cpuPrefers) =>
         new(Owner, Owner, CardZone.Hand, filter, min, max, cpuPrefers);
     /// <summary>Pick cards of the own hand to discard (the card then yields <see cref="Discard"/> for each).</summary>
@@ -167,6 +168,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     /// <summary>Let this card's owner pick a monster; <paramref name="cpuPrefers"/> ranks options for the CPU.</summary>
     /// <summary>This Spell/Trap stays on the field, linked to the monster like an Equip Card.</summary>
     public EquipSelf EquipSelfTo(FieldMonster monster) => new(monster);
+    public MoveEquipment MoveEquipment(FieldSpellTrap equip, FieldMonster monster) => new(equip, monster);
 
     public ChooseMonster ChooseMonster(Func<FieldMonster, bool> filter, Func<FieldMonster, int> cpuPrefers) =>
         new(Owner, filter, cpuPrefers);

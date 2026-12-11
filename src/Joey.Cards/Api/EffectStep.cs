@@ -129,6 +129,9 @@ public sealed record ChooseFromZone(int Chooser, int Side, CardZone Zone, Func<C
     /// <summary>The native text the human is shown with OK before picking (005BF800 without a window type).</summary>
     public string? Prompt { get; init; }
 
+    /// <summary>Only these earlier picks are offered (Painful Choice: the opponent picks among the 5 shown cards).</summary>
+    public IReadOnlyList<ZoneCard>? Among { get; init; }
+
     /// <summary>How many cards the CPU picks (null: <see cref="Max"/>), when the card decides the count itself.</summary>
     public int? CpuCount { get; init; }
 }
@@ -181,6 +184,10 @@ public sealed record EquipFromGraveyard(ZoneCard Card, FieldMonster Monster, int
 /// (Kiseitai, Blast Sphere); with no free Spell &amp; Trap Zone of <see cref="Controller"/> it is destroyed instead (native 00577840).</summary>
 public sealed record EquipFromField(FieldMonster Card, FieldMonster Monster, int Controller) : EffectStep;
 
+/// <summary>A face-up Equip Card already linked to a monster switches to <see cref="Monster"/>, which must be a correct
+/// target for it (<see cref="BoardView.EquipFits"/>); the card stays in its zone (native 00574AC0).</summary>
+public sealed record MoveEquipment(FieldSpellTrap Equip, FieldMonster Monster) : EffectStep;
+
 /// <summary>Shuffle a player's Deck.</summary>
 public sealed record ShuffleDeck(int Side) : EffectStep;
 
@@ -202,6 +209,9 @@ public sealed record NegateActivation(ChainLinkView Link) : EffectStep;
 
 /// <summary>Discard a card from the hand to the Graveyard.</summary>
 public sealed record Discard(ZoneCard Card) : EffectStep;
+
+/// <summary>Send a picked card from a Deck to its owner's Graveyard (not a discard).</summary>
+public sealed record SendFromDeckToGraveyard(ZoneCard Card) : EffectStep;
 
 /// <summary>Turn a face-down monster face-up in Attack Position; its FLIP effect is activated
 /// immediately only when <paramref name="ActivateFlip"/> is set.</summary>

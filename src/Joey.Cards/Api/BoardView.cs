@@ -128,6 +128,10 @@ public sealed record BoardView(IReadOnlyList<FieldMonster> Monsters, IReadOnlyLi
     /// native game checks against the hand (The Flute of Summoning Dragon 00580360).</summary>
     public Func<int, Func<CardInfo, bool>, bool> HandHas { get; init; } = (_, _) => false;
 
+    /// <summary>Whether this linked Equip Card could be switched to that face-up monster: a correct target for it other
+    /// than the one it equips now (native 0056FC50). False for links that are not Equip Cards (Premature Burial).</summary>
+    public Func<FieldSpellTrap, FieldMonster, bool> EquipFits { get; init; } = (_, _) => false;
+
     public IEnumerable<FieldSpellTrap> SpellTrapsOf(int side) => SpellTraps.Where(card => card.Side == side);
 
     /// <summary>A face-up Field Spell with this ID is on the field (the active field, native 0056B220).</summary>
