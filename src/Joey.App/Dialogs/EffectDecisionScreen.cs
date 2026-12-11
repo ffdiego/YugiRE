@@ -28,6 +28,8 @@ static partial class Game
         public bool IsOptions => NativeYesNoDialog.OptionIndex(Buttons[0]) is not null;
         /// <summary>Option windows only: runs with the chosen 0-based option when closing starts.</summary>
         public Action<int>? Choose { get; init; }
+        /// <summary>Option windows only: the option the cancel gives (004401C0 with a default answer ≥ 0); null: no cancel.</summary>
+        public int? CancelOption { get; init; }
         public object Key { get; } = key;
         public string Text { get; } = text;
         public Func<bool> IsCurrent { get; } = isCurrent;
@@ -173,7 +175,7 @@ static partial class Game
         }
         if (request is { Kind: EffectDecisionKind.ChooseOption, OptionCount: > 0 })
         {
-            ShowOptionDialog(id, request.Text ?? "", request.OptionCount, () => queuedDuel?.PendingDecision?.Id == id,
+            ShowOptionDialog(id, request.Text ?? "", request.OptionCount, request.CancelOption, () => queuedDuel?.PendingDecision?.Id == id,
                 option =>
                 {
                     if (queuedDuel?.PendingDecision?.Id == id &&
@@ -223,13 +225,14 @@ static partial class Game
     /// <summary>
     /// The native option window (005BF9A0 type 2/3 → 0043FD20, vtable 005DADA8): the text lists the options on its last
     /// <paramref name="count"/> lines and a `3taku` button lies on each. Its input (004401C0) cancels only with a default
-    /// answer (+F0h ≥ 0), which the callers here (Kunai with Chain: -1) do not give.
+    /// answer (+F0h ≥ 0): that answer, at once, with no button animation. The dispatcher 005BF9C0 gives type 2 (2 buttons) -1 and
+    /// type 3 (3 buttons) the caller's argument (Kunai with Chain: -1; 7 Completed is type 2: no cancel either).
     /// </summary>
-    static void ShowOptionDialog(object key, string text, int count, Func<bool> isCurrent, Action<int> choose)
+    static void ShowOptionDialog(object key, string text, int count, int? cancelOption, Func<bool> isCurrent, Action<int> choose)
     {
         if (yesNoDialog is null || !Equals(yesNoDialog.Key, key))
             yesNoDialog = new YesNoDialogView(key, text, isCurrent, _ => { },
-                Enumerable.Range(0, count).Select(NativeYesNoDialog.Option).ToArray()) { Choose = choose };
+                Enumerable.Range(0, count).Select(NativeYesNoDialog.Option).ToArray()) { Choose = choose, CancelOption = cancelOption };
     }
 
     /// <summary>Runs every duel frame so the closing slide outlives the Core decision.</summary>
@@ -259,7 +262,8 @@ static partial class Game
             // lighting "no". Holding it earlier skips the prompt (AdvanceQueuedDuel). The OK window has no cancel:
             // its input entry (vtable 005DACF8 +20h, 0043F4D0) only runs the button, while the yes/no one (0043FAF0)
             // reads the right button (+34h) or key 0x14.
-            if (!view.IsPrompt && !view.IsOptions && !debugOverlay.CapturesPointerPress && Raylib.IsMouseButtonReleased(MouseButton.Right))
+            if (!view.IsPrompt && (!view.IsOptions || view.CancelOption is not null) && !debugOverlay.CapturesPointerPress &&
+                Raylib.IsMouseButtonReleased(MouseButton.Right))
                 model.Cancel();
             else
             {
@@ -282,8 +286,12 @@ static partial class Game
         if (model.Closing && !view.Submitted && model.Answer is bool yes)
         {
             view.Submitted = true;
-            if (view.Choose is { } choose && model.Chosen is { } chosen && NativeYesNoDialog.OptionIndex(chosen) is int option)
-                choose(option);
+            if (view.Choose is { } choose)
+            {
+                // A click gives its option; the cancel (no button chosen) gives the window's default answer.
+                if ((model.Chosen is { } chosen ? NativeYesNoDialog.OptionIndex(chosen) : view.CancelOption) is int option)
+                    choose(option);
+            }
             else view.Answer(yes);
         }
         if (model.Closed)

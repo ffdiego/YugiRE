@@ -21,6 +21,9 @@ internal sealed record NegateAttackCommand(int Side, bool EndBattlePhase) : Duel
 /// <summary>The attack in the current window now aims at <see cref="NewTarget"/>.</summary>
 internal sealed record RedirectAttackCommand(int Side, CardTarget NewTarget) : DuelCommand(Side);
 
+/// <summary>The attack in the current window is now made by <see cref="NewAttacker"/> (it counts as having attacked).</summary>
+internal sealed record ReplaceAttackerCommand(int Side, CardTarget NewAttacker) : DuelCommand(Side);
+
 public sealed partial class Duel
 {
     // Set by a NegateAttack step while an attack's response window is open.
@@ -28,6 +31,9 @@ public sealed partial class Duel
 
     // Set by a RedirectAttack step: the monster the declared attack now aims at.
     private CardTarget? attackRedirect;
+
+    // Set by a ReplaceAttacker step: the monster that now makes the declared attack.
+    private CardTarget? attackReplacement;
 
     // AttackValue/DefenseValue already include the active field contribution.
     // Queue consistency only, not a card allowlist: every field card is a
@@ -123,16 +129,18 @@ public sealed partial class Duel
     {
         attackNegated = false;
         attackRedirect = null;
+        attackReplacement = null;
         CardTarget? Defender() => attackRedirect ?? command.Defender;
+        CardTarget Attacker() => attackReplacement ?? command.Attacker;
         // A negated attack, or one whose combatants are gone, closes the window.
-        IEnumerable<CardTarget> Offers() => attackNegated || DescribeQueuedAttack(command.Attacker, Defender()) is null
+        IEnumerable<CardTarget> Offers() => attackNegated || DescribeQueuedAttack(Attacker(), Defender()) is null
             ? [] : PlainTrapOffers(command.Side).Concat(DefenderAttackOffers(command.Side,
-                DescribeQueuedAttack(command.Attacker, Defender()) is { } now ? DescribeAttack(now) : null));
+                DescribeQueuedAttack(Attacker(), Defender()) is { } now ? DescribeAttack(now) : null));
         // The attack as it stands when each card is activated, before it is paid:
         // a cost leaving the field must not change the values its effect reads.
         var atActivation = new Dictionary<Card, AttackView?>(ReferenceEqualityComparer.Instance);
         void Snapshot(Card card) => atActivation[card] =
-            DescribeQueuedAttack(command.Attacker, Defender()) is { } attack ? DescribeAttack(attack) : null;
+            DescribeQueuedAttack(Attacker(), Defender()) is { } attack ? DescribeAttack(attack) : null;
         IEnumerable<EffectStep> Steps(Card card, CardTarget at)
         {
             var ctx = ActivationContext(card, at.Side, at);
@@ -145,9 +153,11 @@ public sealed partial class Duel
             bool negated = attackNegated;
             attackNegated = false;
             var defender = Defender();
+            var attacker = Attacker();
             attackRedirect = null;
+            attackReplacement = null;
             return negated ? new([]) :
-                new([new ContinueAttackCommand(command.Side, command.Attacker, defender, command.PresentAs)]);
+                new([new ContinueAttackCommand(command.Side, attacker, defender, command.PresentAs)]);
         }
         // Face-up cards that act on each attack (Fairy Box) trigger first; then the response window.
         followups.ScheduleContinuation(start => RunTriggers(AttackTriggers(command.Side, command.Attacker),
@@ -168,6 +178,15 @@ public sealed partial class Duel
     private CommandResult RedirectAttack(RedirectAttackCommand command)
     {
         attackRedirect = command.NewTarget;
+        return new(CommandOutcome.Applied);
+    }
+
+    private CommandResult ReplaceAttacker(ReplaceAttackerCommand command)
+    {
+        if (!TryResolveCardTarget(command.NewAttacker, out int slot, out var card) || command.NewAttacker.Side != ActivePlayer)
+            return new(CommandOutcome.Skipped, "New attacker is no longer available.");
+        RecordBattleAttack(command.NewAttacker.Side, slot, card);
+        attackReplacement = command.NewAttacker;
         return new(CommandOutcome.Applied);
     }
 

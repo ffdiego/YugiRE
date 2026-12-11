@@ -31,6 +31,9 @@ public sealed record StatModifier(int Attack, int Defense, bool UntilEndOfTurn) 
 /// <summary>The Monster Type the controller chose for this card's rule (DNA Surgery).</summary>
 public sealed record ChosenTypeModifier(int Type) : CardModifier;
 
+/// <summary>The option the controller chose for this card (ChooseOption.Remember; 7 Completed's ATK/DEF).</summary>
+public sealed record ChosenOptionModifier(int Option) : CardModifier;
+
 /// <summary>Manual position changes are refused through the given turn.</summary>
 public sealed record PositionLockModifier(int ThroughTurn) : CardModifier;
 

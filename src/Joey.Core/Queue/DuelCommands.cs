@@ -283,6 +283,7 @@ internal static class DuelCommandValidation
                 break;
             case NegateAttackCommand:
             case RedirectAttackCommand:
+            case ReplaceAttackerCommand:
                 break;
             case ShowChainLinksCommand show when show.Links.Count >= 2:
                 break;

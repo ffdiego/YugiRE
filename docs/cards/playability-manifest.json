@@ -2666,6 +2666,27 @@
       ]
     },
     {
+      "id": "equipment.seven-completed",
+      "kind": "Spell",
+      "subtype": "Equip",
+      "mechanics": [
+        "7 Completed: Machine-Type only; +700 ATK or +700 DEF, chosen once in the native option window (dlg 0x7F, type 2) right after the target and kept while the card stays face-up"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        962
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/SevenCompleted.cs",
+        "src/Joey.Cards/Data/EquipmentEffects.cs",
+        "src/Joey.Core/Commands/QueuedEquipment.cs",
+        "RE/docs/evidence/c-7completed.txt"
+      ],
+      "limitations": [
+        "Native 005948B0: the human picks the Machine (OK 0x65) and then ATK/DEF; no cancel (type 2: 0043FD20(text, 2, -1)); the CPU always takes ATK. Here the choice is asked right after the link resolves (no chain on equips here). Console-validated in the Lab on 2026-12-11; no native capture."
+      ]
+    },
+    {
       "id": "equipment.horn-of-light",
       "kind": "Spell",
       "subtype": "Equip",
@@ -6678,6 +6699,46 @@
       ],
       "limitations": [
         "Native 00582C70/0057C100/0058DBD0. Lab console on 2026-12-11 (two attacks redirected); no native comparison."
+      ]
+    },
+    {
+      "id": "trap.magic-arm-shield",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "At the opponent's attack declaration: take 1 of the opponent's other face-up monsters and make it the attack's target"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        990
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/MagicArmShield.cs",
+        "src/Joey.Core/Effects/CardActivation.cs",
+        "RE/docs/evidence/c-batch-1211c.txt"
+      ],
+      "limitations": [
+        "Native 00581210/0057B0E0/0058D220 read; control is kept (no return marker, unlike Change of Heart 00589200/00574900): a hypothesis without capture. Console-validated in the Lab on 2026-12-11."
+      ]
+    },
+    {
+      "id": "trap.dark-spirit-of-the-silent",
+      "kind": "Trap",
+      "subtype": "Normal",
+      "mechanics": [
+        "At the opponent's attack declaration: another of the opponent's face-up monsters makes the attack instead (to Attack Position first), against the same target or directly; step ReplaceAttacker"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1529
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Traps/DarkSpiritOfTheSilent.cs",
+        "src/Joey.Core/Commands/AttackWindow.cs",
+        "RE/docs/evidence/c-batch-1211c.txt"
+      ],
+      "limitations": [
+        "Native 005831F0/0057B0E0/0058DCC0 read; the new attacker counts as having attacked. Console-validated in the Lab on 2026-12-11; no native capture."
       ]
     },
     {

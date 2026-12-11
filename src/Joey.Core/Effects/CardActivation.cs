@@ -398,6 +398,21 @@ public sealed partial class Duel
                     var dieCommand = new RollDieCommand(roll.Side, DieRegion(source), roll);
                     if (commands.Count > 0) return new(commands, flushed => new([dieCommand], Resume()));
                     return new([dieCommand], Resume());
+                case RedirectAttack redirect when commands.Count > 0:
+                {
+                    // The new target may move first (Magic-Arm Shield takes it): aim at the same card where it ends up.
+                    if (!TryCaptureCardTarget(redirect.Target.Side, DuelZone.Monster, redirect.Target.Slot, out var aimed)) continue;
+                    return new(commands, flushed =>
+                    {
+                        if (CardOfOccurrence(aimed.Occurrence) is { } aimedCard)
+                            for (int side = 0; side < 2; side++)
+                            for (int zone = 0; zone < 5; zone++)
+                                if (ReferenceEquals(Monsters[side, zone], aimedCard) &&
+                                    TryCaptureCardTarget(side, DuelZone.Monster, zone, out var now))
+                                    return new([new RedirectAttackCommand(ActivePlayer, now)], Resume());
+                        return RunSteps(source, steps, after);
+                    });
+                }
                 case PickAtRandom random:
                     random.Index = random.Count > 0 ? effectRandom.Next(random.Count) : 0;
                     continue;
@@ -552,10 +567,12 @@ public sealed partial class Duel
                         Text = chooseOption.Text,
                         OptionCount = chooseOption.Count,
                         DefaultOption = Math.Clamp(chooseOption.CpuOption, 0, chooseOption.Count - 1),
+                        CancelOption = chooseOption.CancelOption is int cancel ? Math.Clamp(cancel, 0, chooseOption.Count - 1) : null,
                     };
                     return new(commands, flushed => new([], answer =>
                     {
                         chooseOption.Chosen = Actions.DecisionOption ?? optionQuestion.DefaultOption;
+                        if (chooseOption.Remember) SetModifier(source, new ChosenOptionModifier(chooseOption.Chosen));
                         effectDecisionHistory.Add(new(optionQuestion.Id, chooseOption.Chooser, optionQuestion.Kind,
                             answer ?? EffectDecisionAnswer.Accept, Turn, Life[chooseOption.Chooser], Life[chooseOption.Chooser]));
                         return RunSteps(source, steps, after);
@@ -804,6 +821,9 @@ public sealed partial class Duel
             case RedirectAttack redirect:
                 return TryCaptureCardTarget(redirect.Target.Side, DuelZone.Monster, redirect.Target.Slot, out var redirected)
                     ? [new RedirectAttackCommand(ActivePlayer, redirected)] : [];
+            case ReplaceAttacker replace:
+                return TryCaptureCardTarget(replace.NewAttacker.Side, DuelZone.Monster, replace.NewAttacker.Slot, out var replacing)
+                    ? [new ReplaceAttackerCommand(ActivePlayer, replacing)] : [];
             case NegateCurrentAttack negate:
                 return [new NegateAttackCommand(ActivePlayer, negate.EndBattlePhase)];
             case Joey.Cards.Damage damage:

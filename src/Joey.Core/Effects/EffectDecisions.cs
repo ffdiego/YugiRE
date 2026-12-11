@@ -40,6 +40,9 @@ public sealed record PendingEffectDecision(
 
     /// <summary>ChooseOption only: the option an Accept without an explicit option takes (the CPU's).</summary>
     public int DefaultOption { get; init; }
+
+    /// <summary>ChooseOption only: the option the window's cancel gives (native default answer ≥ 0); null: no cancel.</summary>
+    public int? CancelOption { get; init; }
 }
 
 /// <summary>

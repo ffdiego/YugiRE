@@ -121,8 +121,12 @@ exemplo ao oponente; `ctx.SendFromDeckToGraveyard(carta)` manda uma carta escolh
 - `ctx.SetFromHand(carta)`: seta uma Magia/Armadilha escolhida da mão, em qualquer fase (`DustTornado.cs`).
 - `ctx.Confirm() with { Question = "...", CpuAccepts = false }`: pergunta com o texto nativo da carta
   e resposta fixa da CPU.
-- `new ChooseOption(lado, texto, n) { CpuOption = k }`: janela nativa de opções (tipo 3, `0043FD20`), um botão por
+- `new ChooseOption(lado, texto, n) { CpuOption = k }`: janela nativa de opções (tipos 2/3, `0043FD20`), um botão por
   linha nas últimas n linhas do texto, sem cancelamento; `Chosen` é a opção 0-based (Kunai with Chain, dlg 0x103).
+  `Remember = true` guarda a opção na carta (`AttackOrDefense` de `EquipmentEffects`: 7 Completed).
+- `OnEquipActivated(ctx, alvo)`: passos de uma Equip Spell logo depois de vincular (7 Completed).
+- `ctx.ReplaceAttacker(monstro)`: numa resposta a ataque, outro monstro faz o ataque contra o mesmo alvo (Dark Spirit
+  of the Silent); `ctx.RedirectAttack` segue a carta se ela mudou de lado antes (Magic-Arm Shield).
 - Equip Spell com efeito extra: uma classe derivada de `CardBehavior` com o mesmo `[CardId]` da entrada
   de `EquipmentEffects` (o bônus continua na tabela), por exemplo `OnStandbyPhase` (`MaskOfBrutality.cs`)
   ou `DestroysBattleOpponentAtBattlePhaseEnd` (`SwordOfDragonsSoul.cs`).

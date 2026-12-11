@@ -568,7 +568,7 @@ public sealed partial class Duel
                         duel.RaiseEvent(new(DuelEventKind.LifePointsGained, heal.Side) { Amount = heal.Amount });
                     return new(CommandOutcome.Applied);
                 case EquipCommand equip:
-                    return duel.ApplyQueuedEquipment(equip);
+                    return duel.ApplyQueuedEquipment(equip, followups);
                 case CardsDrawnCommand drawnCards:
                     duel.RaiseEvent(new(DuelEventKind.CardsDrawn, drawnCards.Side) { Amount = drawnCards.Count });
                     return new(CommandOutcome.Applied);
@@ -679,6 +679,8 @@ public sealed partial class Duel
                     return duel.OfferAttackResponses(offer, followups);
                 case RedirectAttackCommand redirect:
                     return duel.RedirectAttack(redirect);
+                case ReplaceAttackerCommand replace:
+                    return duel.ReplaceAttacker(replace);
                 case NegateAttackCommand negate:
                     return duel.NegateAttack(negate, followups);
                 case ShowChainLinksCommand or ReleaseChainLinkCommand:

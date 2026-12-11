@@ -805,7 +805,10 @@ public sealed partial class Duel
             if (Joey.Cards.EquipmentEffects.For(e.Card.Id) is { } definition)
             {
                 if (definition.SetsOwnStats) stats = stats with { Attack = e.Card.Attack, Defense = e.Card.Defense };
-                sum = new(sum.Attack + definition.Attack + definition.AttackPerStandby * e.StandbyPhases, sum.Defense + definition.Defense);
+                bool defenseChosen = definition.AttackOrDefense && Modifier<ChosenOptionModifier>(e.Card)?.Option == 1;
+                int attackBonus = definition.AttackOrDefense && defenseChosen ? 0 : definition.Attack;
+                int defenseBonus = definition.AttackOrDefense && !defenseChosen ? 0 : definition.Defense;
+                sum = new(sum.Attack + attackBonus + definition.AttackPerStandby * e.StandbyPhases, sum.Defense + defenseBonus);
                 continue;
             }
             if (e.Card.Id == EquipmentRules.FairyMeteorCrush) continue;

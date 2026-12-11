@@ -8,11 +8,12 @@ namespace Joey.Cards;
 /// AttackPerStandby: added once per Standby Phase of the equipped monster's controller, counted on the link
 /// by the card's class (Cards/Spells/EquipmentRiders.cs), so it ends when the card leaves.
 /// MonsterAsEquip: a Monster Card its owner may activate from the hand as an Equip Spell (Cocoon of Evolution).
-/// SetsOwnStats: the equipped monster's ATK/DEF become this card's printed ATK/DEF.</summary>
+/// SetsOwnStats: the equipped monster's ATK/DEF become this card's printed ATK/DEF.
+/// AttackOrDefense: only one of Attack/Defense applies, the option its class remembered (ChooseOption.Remember: 0 ATK, 1 DEF).</summary>
 public readonly record struct EquipmentEffect(int Attack, int Defense,
     byte? RequiredType = null, bool HasPendingRider = false, bool OwnMonsterOnly = false,
     byte? ExcludedType = null, bool Hinders = false, int AttackPerStandby = 0, ushort? RequiredCard = null,
-    bool MonsterAsEquip = false, bool SetsOwnStats = false);
+    bool MonsterAsEquip = false, bool SetsOwnStats = false, bool AttackOrDefense = false);
 
 public static class EquipmentEffects
 {
@@ -27,6 +28,7 @@ public static class EquipmentEffects
         657 => new(300, 300), // Metalmorph (an Equip Trap linked by its class: Cards/Traps/Metalmorph.cs)
         650 => new(500, 0, OwnMonsterOnly: true), // Kunai with Chain (an Equip Trap linked by its class: Cards/Traps/KunaiWithChain.cs)
         310 => new(500, 0), // Black Pendant
+        962 => new(700, 700, RequiredType: 7, AttackOrDefense: true), // 7 Completed (choice: Cards/Spells/SevenCompleted.cs)
         312 => new(0, 800), // Horn of Light
         313 => new(700, 700), // Horn of the Unicorn
         320 => new(700, 0), // Malevolent Nuzzler

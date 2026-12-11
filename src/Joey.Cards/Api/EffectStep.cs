@@ -349,6 +349,12 @@ public sealed record Confirm(int Side) : EffectStep
 public sealed record ChooseOption(int Chooser, string Text, int Count) : EffectStep
 {
     public int CpuOption { get; init; }
+
+    /// <summary>The option the window's cancel (right button) gives; null: no cancel (native default answer -1).</summary>
+    public int? CancelOption { get; init; }
+
+    /// <summary>Keep the choice on the source card while it stays on the field (<see cref="EquipmentEffect.AttackOrDefense"/>).</summary>
+    public bool Remember { get; init; }
     public int Chosen { get; internal set; }
 }
 
@@ -499,5 +505,9 @@ public sealed record AddCounter(FieldMonster Monster) : EffectStep;
 /// <summary>The attack being answered now aims at <paramref name="Target"/> instead (Shift, Magic-Arm Shield).
 /// Only in an attack response; the battle is then calculated against the new target.</summary>
 public sealed record RedirectAttack(FieldMonster Target) : EffectStep;
+
+/// <summary>The attack being answered is made by <paramref name="NewAttacker"/> instead, against the same target (Dark Spirit of
+/// the Silent): the first attacker's attack ends and the new one counts as having attacked. Only in an attack response.</summary>
+public sealed record ReplaceAttacker(FieldMonster NewAttacker) : EffectStep;
 
 public sealed record NegateCurrentAttack(bool EndBattlePhase = false) : EffectStep;

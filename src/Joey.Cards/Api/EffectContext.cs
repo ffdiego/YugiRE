@@ -104,6 +104,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
         Func<CardInfo, int> cpuPrefers) => new(side, side, CardZone.Hand, filter, min, max, cpuPrefers);
     public PickAtRandom PickAtRandom(int count) => new(count);
     public EffectStep RedirectAttack(FieldMonster target) => new RedirectAttack(target);
+    public EffectStep ReplaceAttacker(FieldMonster newAttacker) => new ReplaceAttacker(newAttacker);
     public EffectStep NegateAttack(bool endBattlePhase = false) => new NegateCurrentAttack(endBattlePhase);
     public EffectStep FlipFaceUpAttack(FieldMonster monster, bool activateFlip = false) =>
         new FlipFaceUpAttack(monster, activateFlip);

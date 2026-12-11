@@ -106,6 +106,10 @@ public abstract class CardBehavior
     /// current ATK is <paramref name="targetAttack"/>, during that damage calculation (Metalmorph).</summary>
     public virtual int EquippedAttackerBonus(int targetAttack) => 0;
 
+    /// <summary>This Equip Spell was just activated and linked to <paramref name="target"/>: its own steps right after the
+    /// target (the rest of the native target_preparation, e.g. 7 Completed's ATK/DEF window). Not a chain link.</summary>
+    public virtual IEnumerable<EffectStep> OnEquipActivated(EffectContext ctx, FieldMonster target) => [];
+
     /// <summary>While this card is face-up, its controller takes no Battle Damage (Tornado Wall with Umi; the native
     /// battle damage calculation 005B8210 zeroes it like Waboku's flag).</summary>
     public virtual bool PreventsBattleDamageToController(EffectContext ctx) => false;

@@ -100,7 +100,7 @@ public sealed partial class Duel
         equipment.Add(new(card, owner, slot, targetSide, targetIndex, monster) { Turn = Turn });
     }
 
-    private CommandResult ApplyQueuedEquipment(EquipCommand command)
+    private CommandResult ApplyQueuedEquipment(EquipCommand command, IActionCommandSink followups)
     {
         if (!TryResolveCardTarget(command.Source, out _, out _) ||
             !TryResolveCardTarget(command.Target, out _, out _))
@@ -121,6 +121,14 @@ public sealed partial class Duel
             Monster = Monster(command.Target.Side, targetIndex, monster),
             SpellTrap = new(owner, slot, CardEffects.Info(card), false),
         }, monster);
+        // The card's own steps after its target (7 Completed's ATK/DEF window), run once the link is made.
+        if (Overrides(card, nameof(Joey.Cards.CardBehavior.OnEquipActivated)) &&
+            TryCaptureCardTarget(owner, DuelZone.SpellTrap, slot, out var at))
+        {
+            var view = Monster(command.Target.Side, targetIndex, monster);
+            followups.ScheduleContinuation(_ => RunSteps(card,
+                Joey.Cards.CardRegistry.For(card.Id).OnEquipActivated(ActivationContext(card, owner, at), view).GetEnumerator()));
+        }
         return new(CommandOutcome.Applied);
     }
 }

@@ -1838,3 +1838,20 @@ Com a observação do mantenedor (o humano recebe as 3 opções no original), o 
 oponente como `00594520`/`0058CCA0`: só Defesa, só equipar ou ambos (`ChooseOption`, janela tipo 3; CPU: ambos), só a
 troca sem monstro próprio para equipar, só o equipamento fora do ataque. Passa a `Done` (715/771). Detalhes e validação
 no histórico V48 de [VISUALS](VISUALS.md).
+
+### 11/12/2026 — C06 7 Completed, Magic-Arm Shield e Dark Spirit of the Silent
+
+- 7 Completed (`005948B0`, `00584500`; [evidência](../../../RE/docs/evidence/c-7completed.txt)): só em Machine; depois do
+  alvo, dlg 0x7F na janela de 2 opções (tipo 2 = `0043FD20(texto, 2, -1)`, sem cancelamento: o despachante `005BF9C0` só
+  passa resposta padrão ao tipo 3). A escolha fica na carta (`ChooseOption.Remember`, `ChosenOptionModifier`) e a entrada
+  `EquipmentEffects` com `AttackOrDefense` soma só ATK ou só DEF. Novo gancho `CardBehavior.OnEquipActivated` (passos da
+  própria magia de equipamento logo após o vínculo, fora de corrente). CPU: sempre ATK (`00592A50(carta, 1)`).
+- Magic-Arm Shield (`00581210`, `0057B0E0`, `0058D220`): no ataque do oponente, toma outro monstro de face dele e o faz
+  alvo do ataque. Sem marcador de retorno (o Change of Heart chama `00574900`), então o controle fica: hipótese sem
+  captura. `RedirectAttack` depois de passos pendentes passa a seguir a carta para onde ela foi.
+- Dark Spirit of the Silent (`005831F0`, `0058DCC0`): outro monstro de face do oponente faz o ataque no lugar (para Ataque
+  antes, se em Defesa), contra o mesmo alvo; passo novo `ReplaceAttacker` (conta como ataque do novo atacante).
+- [Evidência](../../../RE/docs/evidence/c-batch-1211c.txt). Validação: 51523 checks C#, 303 testes RE, 8 replays (7 Match,
+  relinquished 987), console (ATK/DEF, alvo não Machine recusado, tomada e redirecionamento, troca de atacante), Xvfb (janela
+  do 7 Completed), smoke 60/60 (966 ataques).
+
