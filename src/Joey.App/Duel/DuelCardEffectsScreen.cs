@@ -251,14 +251,12 @@ static partial class Game
 
     static void QueueOpeningDeal()
     {
-        // The near hand deals first, card by card with the far one; online the near side can be side 1.
-        int nearSide = HotSeat ? 0 : ViewPlayer;
-        var near = duel.HandFor(nearSide);
-        var far = duel.HandFor(1 - nearSide);
+        var near = duel.HandFor(0);
+        var far = duel.HandFor(1);
         for (int index = 0; index < Math.Max(near.Count, far.Count); index++)
         {
-            if (index < near.Count) QueueCardEffect(new HandTransfer(new(nearSide, index, near[index], true)), CardTravel.Updates);
-            if (index < far.Count) QueueCardEffect(new HandTransfer(new(1 - nearSide, index, far[index], true)), CardTravel.Updates);
+            if (index < near.Count) QueueCardEffect(new HandTransfer(new(0, index, near[index], true)), CardTravel.Updates);
+            if (index < far.Count) QueueCardEffect(new HandTransfer(new(1, index, far[index], true)), CardTravel.Updates);
         }
     }
 

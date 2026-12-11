@@ -172,17 +172,20 @@ Entregue:
 - Lados sem suposição de "humano = 0": `HotSeat`, `HumanSide` e `ViewPlayer`. A mão de cima, o hover, a distribuição inicial e o ataque já mirado usam `1 - ViewPlayer`. Os diálogos de descarte e de ritual e a escolha na mão do oponente seguem o lado humano.
 - Toda jogada local espera `CanAct`: cliques, compra de turno, respostas automáticas (botão direito, avisos desligados) e a CPU local. Uma jogada fora disso enfileiraria atrás de um `settled` pendente e travaria o cliente.
 - A compra do lado remoto segue o caminho da compra do replay (`TurnDrawFromOutside`): o banner de Draw espera a compra admitida.
-- As jogadas remotas usam o gate normal, como as da CPU (Set, invocação, ativação, ataque). A cola de `AdvanceCpuDuel` só vale para o caminho imediato antigo.
+- As jogadas remotas usam o gate normal, como as da CPU (Set, invocação, ativação, ataque). Inferido do código, sem medição: a cola de `AdvanceCpuDuel` (voo, golpe, ativação) só age quando a jogada deixa a fila ociosa, o caminho imediato antigo.
 - Online ficam desligados o console de laboratório e o Reset do debug.
+- A distribuição inicial continua começando pelo lado 0, também online no lado 1: não há evidência nativa de outra ordem.
+- Efeito no modo replay-timing (`fixedViewPlayer = 1`, CPU no lado 1): antes, a mão de cima desenhava de novo o lado 1 e a do Joey (lado 0) não aparecia. Agora aparece em cima, como no Replay Mode. O JSON de tempos do `chainlink-replay.ydr` ficou idêntico byte a byte ao do commit anterior (09d5757).
 
-Achado e corrigido no `DuelStateHash`. O .NET compartilha um enumerador único para todo array vazio do mesmo tipo (`SZGenericArrayEnumerator<T>`), e o hash entrava no `_index` dele (o `Rest` das `ActivationSteps` de uma carta à espera de escolha). Um servidor que já tinha rodado outras partidas calculava outro hash para o mesmo estado, e os dois clientes acusavam divergência, sempre numa ativação com escolha (Kunai with Chain, The Emperor's Holiday, Mystical Space Typhoon). O teste é o mesmo duelo reaplicado antes e depois de outros no mesmo processo. Agora um enumerador vazio do runtime entra no hash como vazio, com um check em `OnlineSnapshotChecks`. O `online-local` não pegava o problema porque roda deck inicial, em sequência e sem essas cartas.
+Achado e corrigido no `DuelStateHash`. O .NET compartilha um enumerador único para todo array vazio do mesmo tipo (`SZGenericArrayEnumerator<T>`), e o hash entrava no `_index` dele (o `Rest` das `ActivationSteps` de uma carta à espera de escolha). Um servidor que já tinha rodado outras partidas calculava outro hash para o mesmo estado, e os dois clientes acusavam divergência, sempre numa ativação com escolha (Kunai with Chain, The Emperor's Holiday, Mystical Space Typhoon). O teste é o mesmo duelo reaplicado antes e depois de outros no mesmo processo. Agora um enumerador vazio do runtime entra no hash como vazio, com um check em `OnlineSnapshotChecks`. Pelo mesmo motivo, o hash ignora o `<>l__initialThreadId` dos iteradores gerados pelo compilador. Ele não apareceu nos 34 traces, mas guarda o id da thread, que difere entre o App e o servidor. O `online-local` não pegava o problema porque roda deck inicial, em sequência e sem essas cartas.
 
 Validação:
 - build;
 - suíte C# (51772 checks);
 - testes Python de `RE/tests` como no CI;
 - `duel_smoke.sh 1 60` com logs idênticos aos do HEAD anterior, fora o caminho do DAT;
-- no Xvfb local: 17 partidas App × `online-bot` em `--instant` e 2 em Classic com a CPU no assento do App, sem divergência e com o hash final igual ao do bot; 3 App × App com `online-watch`, os três com o mesmo hash;
+- `--check-console-startup`;
+- no Xvfb local, com o servidor corrigido: 16 partidas App × `online-bot` (14 `--instant`, 2 Classic) com a CPU no assento do App, sem divergência e com o hash final igual ao do bot; 4 App × App com `online-watch` (o App também no lado 0), os três clientes com o mesmo hash;
 - capturas do lobby, do lado 0 à espera do clique e do lado 1 com o turno remoto animado;
 - W.O. ao derrubar o bot.
 

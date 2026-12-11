@@ -86,7 +86,7 @@ Status: `Parcial` (10/12/2026). O App joga online por argumentos (decisão do ma
 - aviso de W.O., desconexão e divergência por cima do duelo;
 - `--online-cpu`, `--online-exit` e `--online-trace=` para testes com script.
 
-Validado em Xvfb: 19 partidas App × bot (17 `--instant`, 2 Classic) e 3 App × App com espectador, sem divergência e com o mesmo hash final; capturas do lobby e dos lados 0 e 1.
+Validado em Xvfb: 16 partidas App × bot (14 `--instant`, 2 Classic) e 4 App × App com espectador, sem divergência e com o mesmo hash final; capturas do lobby e dos lados 0 e 1.
 
 Falta:
 - o mantenedor jogar com cliques humanos (os testes usam a CPU no assento);
