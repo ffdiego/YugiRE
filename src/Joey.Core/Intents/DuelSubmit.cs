@@ -38,6 +38,11 @@ public sealed partial class Duel
     private bool Dispatch(DuelIntent intent, out string message, ActionOrigin origin)
     {
         message = "";
+        if (PlaysFromHand(intent) && !HandPlayAffordable(ActivePlayer))
+        {
+            message = $"Playing a card from the hand costs {HandPlayCost} Life Points.";
+            return false;
+        }
         switch (intent)
         {
             case TurnDrawIntent: return TryQueueTurnDraw(out message, origin);

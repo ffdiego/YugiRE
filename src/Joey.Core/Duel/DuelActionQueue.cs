@@ -45,7 +45,8 @@ public sealed partial class Duel
                 admittingQueuedDeckSearch && CanAdmitQueuedDeckSearch() ||
                 admittingQueuedFusion && CanAdmitQueuedFusion() ||
                 CanAdmitCardChoice()) &&
-                (PendingEndDiscards == 0 || admittingQueuedEndDiscard && CanAdmitQueuedEndDiscard()));
+                (PendingEndDiscards == 0 || admittingQueuedEndDiscard && CanAdmitQueuedEndDiscard()))
+        { AdmissionPrelude = HandPlayCostPrelude };
 
     /// <summary>
     /// Opt-in legal hand activation for Raigeki only. No mutation at admission.
@@ -550,7 +551,9 @@ public sealed partial class Duel
                     return new(CommandOutcome.Applied);
                 case DamageCommand damage:
                     duel.ChangeLife(damage.Side, -damage.Amount, damage.DeferDuelResult);
-                    if (damage.Amount > 0 && !damage.DeferDuelResult)
+                    // A paid cost is not damage (native 043 argument 3 = 0, no 0xBD): Numinous Healer and Attack and Receive
+                    // do not answer it.
+                    if (damage.Amount > 0 && !damage.DeferDuelResult && !damage.Paid)
                         duel.RaiseEvent(new(DuelEventKind.DamageTaken, damage.Side)
                             { Amount = damage.Amount, ByBattle = damage.Battle, DirectAttack = damage.DirectAttack }, damage.Inflictor);
                     return new(CommandOutcome.Applied);

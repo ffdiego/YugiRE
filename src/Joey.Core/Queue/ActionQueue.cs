@@ -103,6 +103,8 @@ public sealed class ActionQueue : IActionCommandSink
     private bool executingCommand;
     private bool startedBatch;
     private readonly Func<bool>? externalAdmission;
+    /// <summary>Commands the owner puts before an admitted player/CPU/console batch (a hand play's Life Point cost).</summary>
+    internal Func<DuelCommand, ActionOrigin, IEnumerable<DuelCommand>>? AdmissionPrelude { get; init; }
     private bool allowLabEdits;
     private bool configurationSealed;
     private ActionContinuation? decisionContinuation;
@@ -155,6 +157,11 @@ public sealed class ActionQueue : IActionCommandSink
         EnsureHealthy();
         CheckAdmission();
         SealConfiguration();
+        if (AdmissionPrelude is { } prelude && origin != ActionOrigin.Effect)
+        {
+            var batch = commands.ToArray();
+            if (batch.Length > 0) commands = prelude(batch[0], origin).Concat(batch).ToArray();
+        }
         AppendBatch(commands, origin);
     }
 

@@ -1066,7 +1066,7 @@ public sealed partial class Duel
                 spellSetTurn[side, slot] < Turn && RespondsAsQuickSpell(card, side, e) &&
                 TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var target))
                 yield return target;
-        if (side != ActivePlayer || !Enumerable.Range(0, 5).Any(z => Spells[side, z] is null)) yield break;
+        if (side != ActivePlayer || !HandPlayAffordable(side) || !Enumerable.Range(0, 5).Any(z => Spells[side, z] is null)) yield break;
         for (int index = 0; index < hands[side].Count; index++)
             if (hands[side][index] is { IsQuickPlay: true } card && RespondsAsQuickSpell(card, side, e) &&
                 TryCaptureCardTarget(side, DuelZone.Hand, index, out var target))
@@ -1107,7 +1107,7 @@ public sealed partial class Duel
                 TryCaptureCardTarget(side, DuelZone.SpellTrap, slot, out var target) &&
                 CardRegistry.For(card.Id).CanActivate(ActivationContext(card, side, target)))
                 yield return target;
-        if (side != ActivePlayer || !Enumerable.Range(0, 5).Any(z => Spells[side, z] is null)) yield break;
+        if (side != ActivePlayer || !HandPlayAffordable(side) || !Enumerable.Range(0, 5).Any(z => Spells[side, z] is null)) yield break;
         for (int index = 0; index < hands[side].Count; index++)
             if (hands[side][index] is { IsQuickPlay: true } card && IsPlainQuickSpell(card) &&
                 TryCaptureCardTarget(side, DuelZone.Hand, index, out var target) &&
@@ -1253,7 +1253,8 @@ public sealed partial class Duel
             if (!duel.TryResolveCardTarget(picked, out _, out var card)) return links.Count == 0
                 ? after?.Invoke() ?? new([]) : Ask(duel, opponent: true);
             onActivate?.Invoke(card);
-            return new([new RevealResponseActivationCommand(picked.Side, picked)], revealed =>
+            // Chain Energy: a Quick-Play Spell from the hand pays before it is placed (0059FD60 → 005796C0).
+            return new([.. duel.HandPlayCostBefore(picked), new RevealResponseActivationCommand(picked.Side, picked)], revealed =>
             {
                 var link = duel.revealedLink;
                 duel.revealedLink = null;

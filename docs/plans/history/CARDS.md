@@ -1865,3 +1865,21 @@ no histórico V48 de [VISUALS](VISUALS.md).
   baixo (`005754A0` mantém a face num único chamador, `00587C7F`: generalização como hipótese).
 - Validação: 51523 checks C#, 8 replays (7 Match, relinquished 987), console (Set do Feral Imp em Defesa de face para cima;
   The Shallow Grave traz os dois monstros de face para cima em Defesa).
+
+### 11/12/2026 — C06 Chain Energy
+
+- Chain Energy (regra nativa 0x436; [evidência](../../../RE/docs/evidence/c-chain-energy.txt)): nova
+  `FieldRule.HandPlaysCostLifePoints`. Custo = 500 × cópias de face para cima e não negadas nos dois lados (`005699C0` →
+  `00569820`). Pago por `0059D040` (registro 043 de custo) em cada colocação a partir da mão: magia/armadilha ativada ou
+  baixada (`005796C0` via `0059FD60`), Normal Summon/Set (`005AD740`) e Special Summon da mão (`005ADBF0`). As portas
+  `00570A10`/`0057EAC0` só permitem a jogada enquanto o custo for menor que os PV.
+- Engine: `ActionQueue.AdmissionPrelude` põe um `DamageCommand { Paid = true }` antes do primeiro comando de uma jogada da
+  mão admitida por jogador/CPU/console (`HandPlayCost.cs`); a magia rápida da mão numa corrente paga antes do
+  `RevealResponseActivationCommand`. A porta fica no despachante de intenções e em `CanPlaceFromHand`/`CanSetFromHand`/
+  `CanActivateFromHand` e nas ofertas de magia rápida da mão.
+- Custo pago deixa de gerar `DamageTaken` (argumento 3 do 043 = 0, sem 0xBD): Numinous Healer e Attack and Receive não
+  respondem a pagamentos. Replays inalterados.
+- Pendente: o registro de anúncio 0x1E (destaque da carta) não é apresentado. Light of Intervention: monstro só invocável
+  por Flip não comparado sob a regra (anotado no manifesto).
+- Validação: 51523 checks C#, 8 replays (7 Match, relinquished 987), console (Normal Summon e Set pagam 500 cada, Chain
+  Energy não paga por si mesma, recusa com 500 PV, Numinous Healer não oferecido), smoke 60/60.

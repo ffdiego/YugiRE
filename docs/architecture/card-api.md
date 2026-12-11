@@ -95,7 +95,7 @@ toda classe com `[CardId]`. Monstro sem efeito não precisa de classe.
 `EventResponseTrap` responde aos eventos que, no original, abrem o prompt
 "quer ativar uma Quick-play ou armadilha?" ([lista nativa](../../RE/docs/research/native-activation-prompt-events-2026-11-28.md)).
 `DuelEventKind` cresce conforme as cartas precisarem; hoje existe
-`DamageTaken`. Depois do evento, a engine pergunta ao dono de cada armadilha
+`DamageTaken` (só dano; PV pagos como custo não geram o evento). Depois do evento, a engine pergunta ao dono de cada armadilha
 elegível; no sim, paga a carta e roda os passos. `ctx.AdditionalCopiesInGraveyard()`
 conta as outras cópias no cemitério do dono. `CardInfo` também traz
 `Attribute` e `Kind` (Normal, Effect, Fusion, Ritual), com `IsEffectMonster`.

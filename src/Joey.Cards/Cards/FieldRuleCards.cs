@@ -89,3 +89,12 @@ public sealed class LightOfIntervention : TrapCard
 {
     public override IReadOnlyList<FieldRuleEffect> FieldRules { get; } = [new(FieldRule.MonstersCannotBeFaceDown)];
 }
+
+// "As long as this card remains face-up on the field, both you and your opponent must pay 500 Life Points per card to
+// play or Set cards from your respective hands." Native callback 00583F30 is empty: the rule is the count 005699C0(0x436)
+// read by the hand-play gates 00570A10/0057EAC0 and paid by 0059D040 at each placement from the hand.
+[CardId(1078)]
+public sealed class ChainEnergy : SpellCard
+{
+    public override IReadOnlyList<FieldRuleEffect> FieldRules { get; } = [new(FieldRule.HandPlaysCostLifePoints)];
+}

@@ -8,7 +8,7 @@ namespace Joey.Cards;
 /// </summary>
 public enum DuelEventKind
 {
-    /// <summary>A player's Life Points were reduced (0xB9 battle / 0xBD effect).</summary>
+    /// <summary>A player's Life Points were reduced by damage (0xB9 battle / 0xBD effect); Life Points paid as a cost are not damage.</summary>
     DamageTaken,
 
     /// <summary>A monster on the field was sent to its owner's Graveyard (0xCB).</summary>

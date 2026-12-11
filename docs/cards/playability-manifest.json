@@ -6355,7 +6355,27 @@
         "RE/docs/evidence/c-light-of-intervention.txt"
       ],
       "limitations": [
-        "Native rule 0x47F (005699C0) read: 00570AC0 lets a Set happen only when a Normal Summon could (00570A70), modelled by admitting the Set as a summon; 005AD740/005ADB10 force the face-up bit. 005754A0 keeps a monster face-up in one card's position change (caller 00587C7F); refusing every effect-driven face-down turn is a generalisation (hypothesis). Console-validated in the Lab on 2026-12-11 (Set and The Shallow Grave); no native capture."
+        "Native rule 0x47F (005699C0) read: 00570AC0 lets a Set happen only when a Normal Summon could (00570A70), modelled by admitting the Set as a summon; 005AD740/005ADB10 force the face-up bit. 005754A0 keeps a monster face-up in one card's position change (caller 00587C7F); refusing every effect-driven face-down turn is a generalisation (hypothesis). Console-validated in the Lab on 2026-12-11 (Set and The Shallow Grave); no native capture. A monster that can only be Flip Summoned is not compared against the original under this rule."
+      ]
+    },
+    {
+      "id": "spell.chain-energy",
+      "kind": "Spell",
+      "subtype": "Continuous",
+      "mechanics": [
+        "Field rule HandPlaysCostLifePoints: every card played or Set from the hand (Normal Summon/Set, Spell/Trap activation or Set, Special Summon from the hand, Quick-Play from the hand in a chain) first pays 500 Life Points per face-up Chain Energy as a separate paid command; the play is allowed only while that cost is below the player's Life Points"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1078
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/FieldRuleCards.cs",
+        "src/Joey.Core/Duel/HandPlayCost.cs",
+        "RE/docs/evidence/c-chain-energy.txt"
+      ],
+      "limitations": [
+        "Native 00570A10, 0057EAC0, 0059D040 (record 043, a cost), 005796C0, 005AD740, 005ADBF0 and 00569820 read. The payment comes before the play here; the native's 0x1E announcement record (Chain Energy card highlight) is not presented yet. Console-validated in the Lab on 2026-12-11 (summon and Set pay 500 each, refused at 500 LP, Numinous Healer not offered); no native capture."
       ]
     },
     {

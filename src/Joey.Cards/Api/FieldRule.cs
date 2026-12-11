@@ -40,6 +40,10 @@ public enum FieldRule
     /// Special Summon is face-up, and effects do not turn monsters face-down (Light of Intervention, native 005699C0(0x47F)
     /// in 00570AC0, 005754A0, 005AD740 and 005ADB10).</summary>
     MonstersCannotBeFaceDown,
+    /// <summary>Each face-up copy makes both players pay 500 Life Points per card played or Set from the hand; a hand play
+    /// is allowed only while that cost is below the player's Life Points (Chain Energy, native 005699C0(0x436) in 00570A10,
+    /// 0057EAC0 and 0059D040).</summary>
+    HandPlaysCostLifePoints,
 }
 
 /// <summary>Which players a field rule applies to, seen from the card's controller. <see cref="EquippedMonster"/>

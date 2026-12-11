@@ -447,7 +447,7 @@ public sealed partial class Duel
 
     public bool CanSummonFromHand(int index) => CanPlaceFromHand(index, false);
 
-    internal bool CanPlaceFromHand(int index, bool forSet) => CanAttemptNormalSummon(index, forSet) &&
+    internal bool CanPlaceFromHand(int index, bool forSet) => CanAttemptNormalSummon(index, forSet) && HandPlayAffordable(ActivePlayer) &&
         AvailableNormalTributes() >= NormalTributesFor(ActivePlayer, Hand[index]) &&
         (NormalTributesFor(ActivePlayer, Hand[index]) > 0 || FirstFreeMonsterZone() >= 0);
 
@@ -499,9 +499,11 @@ public sealed partial class Duel
     public bool CanSetFromHand(int index) => index >= 0 && index < Hand.Count && (Hand[index].IsMonster
         ? CanPlaceFromHand(index, true) && !SummonsAsSpecial(index)
         : !ActionsBlocked && Phase == DuelPhase.Main && !SpellTrapsLocked && Hand[index].ClassCode is 21 or 22 or 23 &&
+           HandPlayAffordable(ActivePlayer) &&
            !DestinyBoardRules.IsMessage(Hand[index].Id) &&
           (FieldSpellRules.Supports(Hand[index].Id) ? FieldSpells[ActivePlayer] is null : FirstFreeSpellZone() >= 0));
     public bool CanActivateFromHand(int index) => !ActionsBlocked && Phase == DuelPhase.Main && !SpellTrapsLocked &&
+        HandPlayAffordable(ActivePlayer) &&
         index >= 0 && index < Hand.Count &&
         (FieldSpellRules.Supports(Hand[index].Id) && !HandSpellsMustBeSet ||
         (HandSpellZone() >= 0 && ((Hand[index].ClassCode == 22 && EquipmentRules.Supports(Hand[index].Id)) ||
