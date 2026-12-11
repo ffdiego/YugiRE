@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Joey.LookAndFeel/Joey.LookAndFeel.csproj" />
+    <ProjectReference Include="../Joey.Core/Joey.Core.csproj" />
+    <PackageReference Include="Raylib-cs" Version="7.0.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- DAT resource ID -> Konami passcode (Joey.Tools hd-art map). The images themselves stay in a local cache. -->
+    <EmbeddedResource Include="../../docs/cards/hd-art-passcodes.json" LogicalName="Joey.LookAndFeel.Enhanced.hd-art-passcodes.json" />
+  </ItemGroup>
+</Project>

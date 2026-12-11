@@ -6,7 +6,7 @@ using Joey.Cards;
 namespace Joey.Core;
 
 /// <summary>Monster subtype per resource ID, from the versioned docs/cards/monster-subtypes.json.</summary>
-internal static class MonsterSubtypeCatalog
+public static class MonsterSubtypeCatalog
 {
     private static readonly FrozenDictionary<ushort, MonsterKind> Kinds = Load();
 

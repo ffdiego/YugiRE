@@ -303,7 +303,7 @@ static partial class Game
 
         // The native panel is clipped; unbounded text should never cover
         // the LP bar, card image or adjacent duel field.
-        Raylib.BeginScissorMode(NativeDetailPanel.TextX,
+        BeginLogicalScissor(NativeDetailPanel.TextX,
             NativeDetailPanel.TextY, NativeDetailPanel.TextWidth,
             NativeDetailPanel.TextBottomFor(card.IsMonster) - NativeDetailPanel.TextY);
         for (int i = 0; i < visibleLines && i + duelDescriptionScroll < lines.Count; i++)

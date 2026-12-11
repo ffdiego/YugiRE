@@ -262,6 +262,9 @@ static partial class Game
             else if(duelTheme.CardBack is Texture2D back)texture=back;
             else return;
         }
+        // --enhanced: the HD face with the same squeezed, rotated rectangle as the DAT image below.
+        else if(cardFaces?.TryDraw(card,new Rectangle(cell.X+cell.Width/2,cell.Y+cell.Height/2,width,cell.Height),
+            new Vector2(width/2f,cell.Height/2f),pose.AngleIndex*(360f/512),Color.White)==true)return;
         else
         {
             string? name=mini?graphics.Artwork.MiniFor(card):graphics.Artwork.For(card);

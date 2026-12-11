@@ -1845,3 +1845,15 @@ o Kunai do atacante só equipa. Armadilhas normais que também respondem a ataqu
 `RespondsToAttack` vale, mesmo sem o `CanActivate`. Validação: 51523 checks C# (com checagens novas da opção na
 fila), 303 testes RE (8 pulados), smoke 60/60 (966 ataques), 8 replays (7 Match, relinquished Inconclusive em 987 como antes), console (opções
 0/1/2, sem monstro próprio, Kunai do atacante), Xvfb (janela e clique em "Equip effect": equipou e a batalha seguiu).
+
+### 11/12/2026 — V49 Look and feel Enhanced com cartas HD
+
+Novo assembly `Joey.LookAndFeel.Enhanced` (referencia LookAndFeel, Core e Raylib-cs) com `EnhancedLookAndFeel` e
+`CardFaceRenderer`; App: `--enhanced`, `--hd-art=DIR`, `--window-scale=N` e `--hd-card-review=OUT.png
+[--hd-card-ids=...]` (folha de faces, sem tela). `Joey.Tools hd-art map/fetch`; `MonsterSubtypeCatalog` passou a
+público para o Enhanced. Download: 1097 passcodes distintos, 0 falhas (118 MB no cache local). Validação: build Release
+da solução, 51528 checks C# (5 novos em `HdCardFaceChecks`: normalização de nomes, mapa embutido, queda para a arte DAT,
+decodificação de um Warrior de Efeito e de uma Equip), `--check-console-startup`; sob Xvfb a folha de revisão (13
+famílias: Normal, Efeito, Fusão, Ritual, Magias normal/Equip/Campo/Contínua/Rápida/Ritual, Armadilhas normal/Contínua/
+Contador) e um duelo a 2× (mão HD, tabuleiro e HUD intactos). Sem comparação de pixels do Classic antes/depois: o
+caminho Classic não cria câmera nem renderer e mantém o canvas 800×600 com filtro point (inspeção de código).

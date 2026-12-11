@@ -1,4 +1,6 @@
 using Joey.LookAndFeel;
+using Joey.LookAndFeel.Enhanced;
+using Joey.LookAndFeel.Enhanced.CardFaces;
 using Joey.Core;
 using Raylib_cs;
 using System.Numerics;
@@ -28,7 +30,22 @@ static partial class Game
         args.Contains("--instant") ? new InstantLookAndFeel()
         : args.Contains("--fast") ? new FastLookAndFeel()
         : args.Contains("--mute-joey") ? new SilentLookAndFeel()
+        : args.Contains("--enhanced") ? new EnhancedLookAndFeel
+            { ArtworkDirectory = Option(args, "--hd-art=") ?? HdArtworkStore.DefaultDirectory }
         : new DuelLookAndFeel();
+
+    // --enhanced (not the native presentation): the logical 800x600 scene is drawn into a canvas
+    // up to EnhancedLookAndFeel.MaxCanvasScale times larger, through a Camera2D, so that its
+    // HD card faces reach the window. Classic keeps the native 800x600 canvas untouched.
+    static EnhancedLookAndFeel? enhanced;
+    static CardFaceRenderer? cardFaces;
+    /// <summary>Canvas pixels per logical pixel; 1 outside --enhanced.</summary>
+    static float canvasZoom = 1;
+
+    /// <summary>BeginScissorMode in logical 800x600 coordinates (the camera does not scale scissors).</summary>
+    static void BeginLogicalScissor(int x, int y, int width, int height) =>
+        Raylib.BeginScissorMode((int)MathF.Floor(x * canvasZoom), (int)MathF.Floor(y * canvasZoom),
+            (int)MathF.Ceiling(width * canvasZoom), (int)MathF.Ceiling(height * canvasZoom));
 
     public static int Run(string[] args)
     {
@@ -160,6 +177,19 @@ static partial class Game
         Raylib.SetConfigFlags(ConfigFlags.ResizableWindow);
         Raylib.InitWindow(800, 600, "YugiRE");
         duelTheme = new();
+        if (Option(args, "--window-scale=") is string windowScale &&
+            float.TryParse(windowScale, System.Globalization.CultureInfo.InvariantCulture, out float factor) && factor > 0)
+            Raylib.SetWindowSize((int)(800 * factor), (int)(600 * factor));
+        enhanced = presentation.Style as EnhancedLookAndFeel;
+        cardFaces = enhanced?.CreateCardFaces();
+        if (Option(args, "--hd-card-review=") is string hdReview)
+        {
+            int code = RunHdCardFaceReview(hdReview, Option(args, "--hd-card-ids="));
+            cardFaces?.Dispose();
+            duelTheme.Dispose();
+            Raylib.CloseWindow();
+            return code;
+        }
         try
         {
             if (Option(args, "--duel-theme=") is string directory) duelTheme.Load(directory);
@@ -293,7 +323,10 @@ static partial class Game
             mouse = (Raylib.GetMousePosition() - origin) / scale;
             AdvanceClickFeedback();
             debugOverlay.ResetFrame();
+            if (enhanced is not null) ResizeEnhancedCanvas(ref canvas, scale);
+            cardFaces?.ComposePending(TimeSpan.FromMilliseconds(8));
             Raylib.BeginTextureMode(canvas); Raylib.ClearBackground(Background);
+            if (canvasZoom != 1) Raylib.BeginMode2D(new Camera2D { Zoom = canvasZoom });
             if (screen == "break-review")
             {
                 if (Raylib.IsKeyPressed(KeyboardKey.Escape)) quit = true;
@@ -426,6 +459,7 @@ static partial class Game
                 else if (screen == "online") DrawOnlineLobby();
             }
 
+            if (canvasZoom != 1) Raylib.EndMode2D();
             Raylib.EndTextureMode();
             if (replayDriver is not null) CaptureReplayTimingShot(canvas);
             if ((screen is "duel" or "active-chain-review" or "chain-review" or "status-review" or "fusion-review" or "general-fusion-review" or "layerfont-review" or "dice-review" or "coin-review" or "alt-ex-review" or "reaction-review" or "break-review") && Raylib.IsKeyPressed(KeyboardKey.F12))
@@ -449,7 +483,7 @@ static partial class Game
                 { Console.Error.WriteLine("[visual-review] screenshot failed: " + ex.Message); }
             }
             Raylib.BeginDrawing(); Raylib.ClearBackground(Color.Black);
-            Raylib.DrawTexturePro(canvas.Texture, new Rectangle(0, 0, width, -height),
+            Raylib.DrawTexturePro(canvas.Texture, new Rectangle(0, 0, canvas.Texture.Width, -canvas.Texture.Height),
                 new Rectangle(origin.X, origin.Y, width * scale, height * scale),
                 Vector2.Zero, 0, Color.White);
             DrawClickFeedback(origin, scale);
@@ -462,10 +496,24 @@ static partial class Game
         audio?.Dispose();
         if (useNativeCursor) Raylib.ShowCursor();
         Raylib.UnloadRenderTexture(canvas);
+        cardFaces?.Dispose();
         duelTheme.Dispose();
         graphics.Dispose(); Raylib.CloseWindow();
         LeaveOnline();
         return replayDriver?.ExitCode ?? onlineExitCode ?? 0;
+    }
+    /// <summary>Matches the --enhanced canvas to the window: 800x600 times the fit scale, at most MaxCanvasScale.</summary>
+    static void ResizeEnhancedCanvas(ref RenderTexture2D canvas, float windowScale)
+    {
+        float zoom = Math.Clamp(windowScale, 1, Math.Max(1, enhanced!.MaxCanvasScale));
+        int width = (int)MathF.Round(800 * zoom), height = (int)MathF.Round(600 * zoom);
+        if (canvas.Texture.Width != width || canvas.Texture.Height != height)
+        {
+            Raylib.UnloadRenderTexture(canvas);
+            canvas = Raylib.LoadRenderTexture(width, height);
+            Raylib.SetTextureFilter(canvas.Texture, TextureFilter.Bilinear);
+        }
+        canvasZoom = width / 800f;
     }
     static string? Option(string[] args, string prefix) =>
         args.FirstOrDefault(arg => arg.StartsWith(prefix, StringComparison.Ordinal))?[prefix.Length..];
@@ -525,6 +573,7 @@ static partial class Game
         // Native 0041A800 loads independent card/ and mini/ catalogs. Do
         // not downscale a 200x290 texture to 50x72 for the field: the
         // original game ships precomputed 50x72 card miniatures.
+        if (TryDrawCardFace(card, x, y, w, h, degrees)) return;
         bool miniature = NativeCardRaster.IsNativeMiniDestination(w, h);
         string? name = miniature ? graphics.Artwork.MiniFor(card) : graphics.Artwork.For(card);
         if (name is null && DuelArtworkPolicy.AllowInspectionFallback(includeUnused, screen == "duel",
@@ -542,6 +591,15 @@ static partial class Game
             texture.Width, texture.Height, w, h, degrees);
         Raylib.DrawTexturePro(texture, new Rectangle(0, 0, texture.Width, texture.Height),
             new Rectangle(x + w / 2f, y + h / 2f, width, height),
+            new Vector2(width / 2f, height / 2f), degrees, Color.White);
+    }
+    /// <summary>--enhanced: the HD face of the card centred in (x, y, w, h); false keeps the DAT image.</summary>
+    static bool TryDrawCardFace(Card card, int x, int y, int w, int h, int degrees)
+    {
+        if (cardFaces is null) return false;
+        // Same aspect fit as the DAT artwork, for the HD face's 59x86 proportions.
+        var (width, height) = NativeCardRaster.Project(CardFaceRenderer.Width, CardFaceRenderer.Height, w, h, degrees);
+        return cardFaces.TryDraw(card, new Rectangle(x + w / 2f, y + h / 2f, width, height),
             new Vector2(width / 2f, height / 2f), degrees, Color.White);
     }
     static void DrawCards()

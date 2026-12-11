@@ -72,3 +72,19 @@ dotnet run --project src/Joey.App -- --deck=scratch/my.ydc --deck-1=scratch/othe
 Limits come from the candidate native table (RE/docs/research/joey-native-banlist.md, not Verified): over-limit
 cards are reported, `--strict` fails. The 8-byte header is copied (default or `--header-from`); whether the
 original game's deck editor accepts a generated header is not yet validated.
+
+## Arte HD (look and feel Enhanced)
+
+O `--enhanced` do App desenha o frame da carta em código e usa só a arte quadrada do ygoprodeck, em cache local
+(nunca versionado). O mapa DAT → passcode já está em `docs/cards/hd-art-passcodes.json`; para baixar as imagens:
+
+```sh
+dotnet run --project src/tools/Joey.Tools -- hd-art fetch
+# Regenerar o mapa (após baixar o banco uma vez):
+curl -o scratch/cardinfo.json "https://db.ygoprodeck.com/api/v7/cardinfo.php?misc=yes"
+dotnet run --project src/tools/Joey.Tools -- hd-art map ../passion/data.dat scratch/cardinfo.json
+# Jogar:
+dotnet run --project src/Joey.App -- ../passion/data.dat --enhanced
+```
+
+Correções de nomes que não casam ficam em `docs/cards/hd-art-overrides.json` (ID de recurso → passcode).

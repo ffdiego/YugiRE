@@ -460,3 +460,33 @@ O texto aparece todo de uma vez: `004402A0` chama o +10h do objeto de texto com 
 foco e o cursor, entrada 1/2), o foco inicial na opção 0 com o cursor levado a ela (`00440170`), o recuo de 2 espaços
 das linhas (nosso quebrador descarta espaços no começo da linha; sem captura que mostre o recuo) e o runner de replays
 (responde a opção padrão; um replay com só Defesa ou só equipar ainda não é mapeado).
+
+## V49 — Look and feel Enhanced: cartas em alta definição
+
+<a id="v49"></a>
+
+Status: `Em andamento`. **Fora da fidelidade nativa por definição**: opt-in (`--enhanced`), nunca padrão; o Classic não muda.
+Pedido do mantenedor (11/12/2026): assembly `Joey.LookAndFeel.Enhanced` que sobrescreve recursos do look and feel
+original por herança, começando por cartas HD com o frame construído em código e só a arte quadrada baixada do
+ygoprodeck. Decisões do mantenedor: canvas escalado (não overlay), Enhanced referencia Raylib, atributo/tipo do frame
+decodificados do DAT (não do JSON do ygoprodeck).
+
+Feito (11/12/2026): `EnhancedLookAndFeel : DuelLookAndFeel` (mesmas durações; `MaxCanvasScale`, `ArtworkDirectory`,
+`CreateCardFaces` virtuais) e `CardFaceRenderer` (cada etapa virtual: frame, nome, atributo, estrelas, linha de
+Magia/Armadilha com ícone do subtipo, arte, caixa de texto com ajuste de fonte e ATK/DEF). Dados só do DAT:
+`CardFaceModel` usa classe (tipo, `NativeDetailPanel.TypeLine`), subtipo bits 17-19, atributo bits 29-31 (00402650),
+nível, ATK/DEF, texto e `monster-subtypes.json` (Normal/Efeito/Fusão/Ritual); "Token" no nome dá o frame de ficha.
+Cada face é composta uma vez numa textura 472×688 com mipmaps, fora do passe do canvas (`ComposePending` antes de
+`BeginTextureMode`, orçamento de 8 ms; a primeira exibição mostra a arte DAT por um quadro), LRU de 160. No App, o canvas
+passa a 800k×600k (k = escala da janela, até 4) com `Camera2D`; coordenadas lógicas, mouse e assets DAT (filtro point)
+inalterados; tesoura via `BeginLogicalScissor`. Faces HD em `DrawArtwork` (mão, campo, painel de detalhe, lista de cartas)
+e na viagem de invocação (`DrawPlacementTravelCard`). Sem arte HD a carta segue com a imagem DAT.
+Mapeamento: `Joey.Tools hd-art map` casa nomes do DAT com `cardinfo.php?misc=yes` (nome atual, depois nome beta) →
+`docs/cards/hd-art-passcodes.json` (1109/1110; 21 correções manuais em `hd-art-overrides.json`; 1903 "Glory of the
+King's Hand", classe 23 sem texto, fica sem). `hd-art fetch` baixa `cards_cropped/<passcode>.jpg` para
+`<LocalApplicationData>/YugiRE/hd-art` (nunca versionado; ≤ 10 req/s). Fontes só do sistema (Liberation/Times/Arial,
+kanji do atributo por fonte japonesa do sistema ou nome em inglês).
+
+Pendente: efeitos que ainda desenham a miniatura DAT (pose de campo, quebra, banimento, equipamento, fusão, lista de
+seleção, banco aleatório), arte alternativa (+2000) pela segunda imagem do ygoprodeck, ícones/rótulos dos tipos de
+Magia/Armadilha conferidos contra cartas reais, demais recursos do Enhanced (tabuleiro, HUD, textos).

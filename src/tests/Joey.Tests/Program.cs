@@ -49,6 +49,7 @@ try
 }
 finally { File.Delete(malformed); }
 DatToolChecks.Run(Check);
+HdCardFaceChecks.Run(Check);
 GraphicsTests.Run(Check, Reject);
 DuelArtworkPolicyChecks.Run(Check, Reject);
 NativeRngTests.Run(Check);
