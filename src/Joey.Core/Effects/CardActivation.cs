@@ -545,6 +545,7 @@ public sealed partial class Duel
                     }, question));
                 case ChooseOption chooseOption:
                 {
+                    if (chooseOption.Count <= 0) { chooseOption.Chosen = 0; continue; }
                     var optionQuestion = new PendingEffectDecision(++nextEffectDecisionId, chooseOption.Chooser, source,
                         EffectDecisionKind.ChooseOption, 0, Turn)
                     {

@@ -455,5 +455,8 @@ sem escolha; 2 = só equipar; 3 = ambos). Portado: passo genérico `ChooseOption
 botão do grupo 3 de `button_e.txt` (`3taku_*`: máscara, waku, waku2, on) por opção, centro em
 `cy + texto + 0xE + (i − n)·0x17 − h/2` (sobre as últimas n linhas), botões desenhados antes do texto (`00440470`),
 sem cancelamento (004401C0 só cancela com padrão ≥ 0). Conferido sob Xvfb (janela e clique em "Equip effect").
-Pendente: setas do teclado (`004402A0` move o foco e o cursor, entrada 1/2) e o recuo de 2 espaços das linhas (nosso
-quebrador descarta espaços no começo da linha; sem captura que mostre o recuo).
+O texto aparece todo de uma vez: `004402A0` chama o +10h do objeto de texto com -1, não com 1 como `004880E0`
+(inferido: o original mostra o texto e -1 só faz sentido como "tudo"). Pendente: setas do teclado (`004402A0` move o
+foco e o cursor, entrada 1/2), o foco inicial na opção 0 com o cursor levado a ela (`00440170`), o recuo de 2 espaços
+das linhas (nosso quebrador descarta espaços no começo da linha; sem captura que mostre o recuo) e o runner de replays
+(responde a opção padrão; um replay com só Defesa ou só equipar ainda não é mapeado).

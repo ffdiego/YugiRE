@@ -367,8 +367,10 @@ static partial class Game
                     cy - circle.Height / 2, Color.White);
             }
         }
+        // 004402A0 calls the text object's +10h with -1 instead of 1 (004880E0): the whole text at once (inferred: the
+        // window shows its text and -1 is the only argument), not one unit per Update.
         if (view.IsOptions)
-            DrawDialogText(view.Text, tx, ty, DialogTextWrapWidth(baseTexture.Width), model.RevealedUnits);
+            DrawDialogText(view.Text, tx, ty, DialogTextWrapWidth(baseTexture.Width), int.MaxValue);
         model.AfterButtonsDrawn();
     }
 
