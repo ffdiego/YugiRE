@@ -639,6 +639,7 @@ public sealed partial class Duel
         if (card is null) return;
         if (zone == SpellTrapTargetRules.FieldZone)
         {
+            NoteSpellTrapLeaving(card);
             FieldSpells[player] = null;
             FieldSpellFaceDown[player] = false;
         }
@@ -704,6 +705,7 @@ public sealed partial class Duel
         // Links it made end with it, also if the same card comes back later.
         if (Spells[owner, zone] is Card leaving)
         {
+            NoteSpellTrapLeaving(leaving);
             RemoveModifiers(modifier => ReferenceEquals(modifier.Source, leaving));
             modifiers.Remove(leaving);
             if (!SpellFaceDown[owner, zone] && Overrides(leaving, nameof(CardBehavior.OnLeftField)))
@@ -755,6 +757,7 @@ public sealed partial class Duel
     private void SendFieldSpellToGraveyard(int owner)
     {
         if (FieldSpells[owner] is not Card field) return;
+        NoteSpellTrapLeaving(field);
         FieldSpells[owner] = null;
         SendToOwnerGraveyard(owner, field, DuelZone.FieldSpell);
         FieldSpellFaceDown[owner] = false;

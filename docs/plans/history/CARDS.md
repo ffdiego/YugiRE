@@ -1896,3 +1896,15 @@ no histórico V48 de [VISUALS](VISUALS.md).
   estado do tabuleiro); a CPU não a usa.
 - Validação: 51523 checks C#, 303 testes RE, 8 replays (7 Match, relinquished 987), smoke 60/60 (966 ataques), console
   (remoção, zona 2 recusada para invocação, volta na Standby do turno 3 em Defesa e nada na Standby do oponente; ficha fica).
+
+### 11/12/2026 — C06 Mask of Dispel
+
+- Mask of Dispel ([evidência](../../../RE/docs/evidence/c-mask-of-dispel.txt)): candidato `0057C060` (carta de face para
+  cima, não armadilha, nas zonas de magia/armadilha ou de campo de qualquer lado, exceto ela mesma), dlg 0x9E, primário
+  `0058FF70` (vínculo `005747E0` modo 2); as limpezas de vínculo `00574D10`/`00576360`/`00577280` destroem a 0x589 junto.
+- Engine: passo `LinkSelfToSpellTrap` → `LinkSpellTrapCommand` (`SpellTrapLinkModifier`), `EffectContext.LinkedSpellTrap`;
+  `Duel.NoteSpellTrapLeaving` (em `ClearSpellTrapSlot` e nas saídas da zona de campo) marca os vinculados e
+  `DestroyOrphanedSpellTrapLinks` os destrói na passada de eventos após o comando. `OnStandbyPhase`: 500 de dano ao
+  controlador da carta vinculada na Standby dele (rotina nativa do dano não localizada; segue o texto).
+- Validação: 51523 checks C#, 8 replays (7 Match, relinquished 987), console (vínculo na Chain Energy do oponente, 500 na
+  Standby dele, MST na Chain Energy destrói a Mask em seguida), 303 testes RE, smoke 60/60.

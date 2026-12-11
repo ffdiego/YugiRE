@@ -718,6 +718,8 @@ public sealed partial class Duel
                     return duel.TurnFaceDown(hide);
                 case LinkEquipmentCommand link:
                     return duel.LinkEquipment(link);
+                case LinkSpellTrapCommand spellLink:
+                    return duel.LinkSpellTrap(spellLink);
                 case MoveEquipmentCommand moveEquipment:
                     return duel.MoveEquipment(moveEquipment);
                 case BecomeEquipCardCommand becomeEquip:

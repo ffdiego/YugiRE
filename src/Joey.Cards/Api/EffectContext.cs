@@ -15,6 +15,8 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     /// <summary>For <see cref="CardBehavior.OnLeftField"/>: the monster this card was linked to
     /// (<see cref="EquipSelf"/>), when it is still on the field.</summary>
     public FieldMonster? LinkedMonster { get; init; }
+    /// <summary>The Spell/Trap this card was linked to by <see cref="Joey.Cards.LinkSelfToSpellTrap"/>, while it is on the field.</summary>
+    public FieldSpellTrap? LinkedSpellTrap { get; init; }
 
     /// <summary>For <see cref="EffectMonster.OnAttacked"/>: the monster that attacked this card.</summary>
     public FieldMonster? BattleAttacker { get; init; }
@@ -89,6 +91,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public EffectStep UnloggedDamage(int side, int amount) => new Damage(side, amount) { Unlogged = true };
     public EffectStep Destroy(FieldMonster monster) => new Destroy(monster);
     public EffectStep BanishUntilNextStandby(FieldMonster monster) => new BanishUntilNextStandby(monster);
+    public EffectStep LinkSelfToSpellTrap(FieldSpellTrap target) => new LinkSelfToSpellTrap(target);
     public EffectStep DestroyAndBanish(FieldMonster monster) => new Destroy(monster) { Banish = true };
     public EffectStep DestroyAndBanish(FieldSpellTrap card) => new DestroySpellTrap(card) { Banish = true };
     public EffectStep BanishFromDecks(Func<CardInfo, bool> filter) => new BanishFromDecks(Owner, filter);

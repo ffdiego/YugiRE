@@ -514,4 +514,8 @@ public sealed record ReplaceAttacker(FieldMonster NewAttacker) : EffectStep;
 /// it then returns to that zone in the same position (Dimensionhole).</summary>
 public sealed record BanishUntilNextStandby(FieldMonster Monster) : EffectStep;
 
+/// <summary>Link the resolving face-up Spell/Trap to another face-up Spell/Trap (Mask of Dispel): the linked card is
+/// <see cref="EffectContext.LinkedSpellTrap"/> afterwards, and the source is destroyed when it leaves the field.</summary>
+public sealed record LinkSelfToSpellTrap(FieldSpellTrap Target) : EffectStep;
+
 public sealed record NegateCurrentAttack(bool EndBattlePhase = false) : EffectStep;

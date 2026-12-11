@@ -96,6 +96,7 @@ internal sealed record BanishUntilStandbyCommand(int Side, CardTarget Target) : 
     public RemovalCause Cause => RemovalCause.Banish;
 }
 internal sealed record ReturnHeldMonsterCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
+internal sealed record LinkSpellTrapCommand(int Side, CardTarget Source, CardTarget Target) : DuelCommand(Side);
 internal sealed record StandbyDefenseCommand(int Side, int ExpectedTurn, CardTarget Source) : DuelCommand(Side);
 public sealed record DrawCommand(int Side) : DuelCommand(Side); // exactly one card
 internal sealed record FinishCardDestructionCommand(int Side, bool OpponentDeckOut) : DuelCommand(Side);
@@ -662,6 +663,11 @@ internal static class DuelCommandValidation
             case MoveEquipmentCommand moveEquipment:
                 Target(moveEquipment.Source, moveEquipment.Source.Side, DuelZone.SpellTrap);
                 Target(moveEquipment.Target, moveEquipment.Target.Side, DuelZone.Monster);
+                break;
+            case LinkSpellTrapCommand spellLink:
+                Target(spellLink.Source, spellLink.Side, DuelZone.SpellTrap);
+                if (spellLink.Target.Zone is not (DuelZone.SpellTrap or DuelZone.FieldSpell))
+                    throw new ArgumentException("A Spell/Trap link targets a Spell/Trap.");
                 break;
             case LinkEquipmentCommand link:
                 Target(link.Source, link.Side, DuelZone.SpellTrap);

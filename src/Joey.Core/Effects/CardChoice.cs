@@ -88,6 +88,7 @@ public sealed partial class Duel
             followups.ScheduleContinuation(start => StartMonsterEffect(card, owner, steps));
         }
         leftField.Clear();
+        DestroyOrphanedSpellTrapLinks(followups);
         if (raisedEvents.Count == 0) return;
         var events = raisedEvents.ToArray();
         raisedEvents.Clear();

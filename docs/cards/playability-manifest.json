@@ -6399,6 +6399,26 @@
       ]
     },
     {
+      "id": "spell.mask-of-dispel",
+      "kind": "Spell",
+      "subtype": "Continuous",
+      "mechanics": [
+        "Links to a face-up Spell of either side (step LinkSelfToSpellTrap, SpellTrapLinkModifier); the linked card's controller takes 500 damage in each of their Standby Phases; destroyed when the linked card leaves the field"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1417
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/MaskOfDispel.cs",
+        "src/Joey.Core/Duel/SpellTrapLinks.cs",
+        "RE/docs/evidence/c-mask-of-dispel.txt"
+      ],
+      "limitations": [
+        "Native 0057C060 (candidate: face-up non-Trap in a Spell & Trap or Field Zone, not itself), 00592BB0 (dlg 0x9E), 0058FF70 (link mode 2) and the link cleanups 00574D10/00576360/00577280 read. The Standby damage routine was not located: 500 as effect damage to the linked card's controller follows the text. The CPU masks only the opponent's Spells (choice, not native). Console-validated in the Lab on 2026-12-11; no native capture."
+      ]
+    },
+    {
       "id": "trap.gamble",
       "kind": "Trap",
       "subtype": "Normal",

@@ -33,6 +33,8 @@ public sealed record ChosenTypeModifier(int Type) : CardModifier;
 
 /// <summary>The option the controller chose for this card (ChooseOption.Remember; 7 Completed's ATK/DEF).</summary>
 public sealed record ChosenOptionModifier(int Option) : CardModifier;
+/// <summary>This face-up Spell/Trap is linked to <paramref name="Target"/> (Mask of Dispel) and is destroyed when it leaves.</summary>
+public sealed record SpellTrapLinkModifier(Card Target) : CardModifier;
 
 /// <summary>Manual position changes are refused through the given turn.</summary>
 public sealed record PositionLockModifier(int ThroughTurn) : CardModifier;

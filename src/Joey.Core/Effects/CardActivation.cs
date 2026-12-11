@@ -179,6 +179,9 @@ public sealed partial class Duel
                 ? Monster(place.Side, zone, self) : null,
             PreviousLink = openChain?.PreviousLink(at),
             LinkedMonster = LinkedMonsterOf(card),
+            LinkedSpellTrap = Modifier<SpellTrapLinkModifier>(card) is { } spellLink
+                ? SpellTrapViews().FirstOrDefault(view => ReferenceEquals(SpellTrapCardAt(view.Side, view.IsFieldSpell ? SpellTrapTargetRules.FieldZone : view.Slot), spellLink.Target))
+                : null,
             SelfFaceUpSinceTurn = FaceUpSince(card, at),
             ActivatedWhileFaceUp = at is { } again && reactivatedLinks.Contains(again),
         };
@@ -623,6 +626,12 @@ public sealed partial class Duel
                     var destroyCommand = new DestroyCommand(doomed.Side, doomed) { Banish = destroy.Banish };
                     if (commands.Count > 0) return new(commands, flushed => new([destroyCommand], Resume()));
                     return new([destroyCommand], Resume());
+                case LinkSelfToSpellTrap spellLink:
+                    if (FaceUpSpellTrapTarget(source) is { } spellLinkSource &&
+                        TryCaptureCardTarget(spellLink.Target.Side, spellLink.Target.IsFieldSpell ? DuelZone.FieldSpell : DuelZone.SpellTrap,
+                            spellLink.Target.IsFieldSpell ? 0 : spellLink.Target.Slot, out var spellLinked))
+                        commands.Add(new LinkSpellTrapCommand(spellLinkSource.Side, spellLinkSource, spellLinked));
+                    break;
                 case EquipSelf link:
                     if (FaceUpSpellTrapTarget(source) is { } linkSource &&
                         TryCaptureCardTarget(link.Monster.Side, DuelZone.Monster, link.Monster.Slot, out var linked))
