@@ -1926,7 +1926,7 @@ no histórico V48 de [VISUALS](VISUALS.md).
 
 ### 11/12/2026 — C06 Major Riot
 
-- Major Riot ([evidência](../../../RE/docs/evidence/c-batch-1211c.txt)): disponibilidade `00581790` (monstro da zona de
+- Major Riot ([evidência](../../../RE/docs/evidence/c-major-riot.txt), com Ultimate Offering e Spirit Elimination): disponibilidade `00581790` (monstro da zona de
   monstro do ativador para a mão, evento 0x1C com destino 0xB, por efeito do oponente), primário `0058BB10` (conta os
   monstros de cada dono sem fichas, devolve todos e então, o ativador primeiro, Special Summon da mão em Defesa face-down de
   min(contagem, monstros de nível ≤ 4 elegíveis, zonas livres)). A pergunta usa a linha dlg 0xC7 (`00597B50` caso 0x1C).
