@@ -375,8 +375,16 @@ public sealed partial class Duel
         // The damage response window (Numinous Healer, Attack and Receive) opens between the Life Points (043) and the
         // battle explosion (07C): jam replay records 500-509.
         int beforeRemoval = removals.Count;
-        if (removeA) PlanBattleRemoval(a, 0, removals, removeB ? null : b);
-        if (removeB) PlanBattleRemoval(b, 1, removals, removeA ? null : a);
+        // Dimensional Warrior (0058CC00): after the damage both battlers are removed from play, each side's in turn
+        // from the turn player's: a destroyed one instead of going to the Graveyard, a survivor from the field.
+        bool banishBoth = BanishesBattlers(a, p) || BanishesBattlers(b, e);
+        if (removeA) PlanBattleRemoval(a, 0, removals, removeB ? null : b, banishBoth);
+        if (removeB) PlanBattleRemoval(b, 1, removals, removeA ? null : a, banishBoth);
+        if (banishBoth)
+        {
+            if (!removeA) removals.Add(new BanishCommand(p, a.Target));
+            if (!removeB) removals.Add(new BanishCommand(e, b.Target));
+        }
         int guardIndex = effect.Length == 0 && attacked is null && damage.Length != 0 && !GameOver
             ? hands[damaged].FindIndex(card => CardEffects.Behavior(card).CancelsBattleDamageFromHand) : -1;
         if (guardIndex >= 0 && damage.OfType<DamageCommand>().Any(d => d.Side == damaged))
@@ -442,11 +450,15 @@ public sealed partial class Duel
         return Run().GetEnumerator();
     }
 
-    private void PlanBattleRemoval(BattleReservation removed, int role, List<DuelCommand> batch, BattleReservation? survivor)
+    private bool BanishesBattlers(BattleReservation battler, int side) =>
+        CardRegistry.For(battler.Card.Id) is MonsterCard { BanishesBattlersAfterDamage: true } && !CardEffectsNegated(battler.Card, side);
+
+    private void PlanBattleRemoval(BattleReservation removed, int role, List<DuelCommand> batch, BattleReservation? survivor,
+        bool banish = false)
     {
         if (!TryPlanRemovalLinks(removed.Target.Side, removed.Slot, out var links))
             throw new InvalidOperationException("Reserved battle removal links changed.");
-        batch.Add(new FinishBattleRemovalCommand(removed.Target.Side, removed.Target, role));
+        batch.Add(new FinishBattleRemovalCommand(removed.Target.Side, removed.Target, role) { Banish = banish });
         foreach (var link in links)
         {
             if (link is not DestroyCommand { Target.Zone: DuelZone.SpellTrap } equipmentDestroy)
@@ -545,7 +557,7 @@ public sealed partial class Duel
             return new(CommandOutcome.Rejected,"No detached combatant to send.");
         // Preserve the Card reference for effects triggered by its arrival.
         int owner = OwnerOr(r.Card, command.Side);
-        if (GraveyardBanishes)
+        if (GraveyardBanishes || command.Banish)
         {
             banished[owner].Add(r.Card); // removed from play: no Graveyard event
             CardBanished?.Invoke(new(owner, DuelZone.Monster, r.Card));

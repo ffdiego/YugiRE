@@ -1,0 +1,32 @@
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+TRANSIENT FUNCTION 0058cc00
+FUNCTION FUN_0058cc00 @0058cc00
+
+uint FUN_0058cc00(undefined4 param_1)
+
+{
+  ushort uVar1;
+  uint uVar2;
+  uint uVar3;
+  uint uVar4;
+  
+  uVar4 = 0;
+  do {
+    uVar1 = *(ushort *)(&DAT_00a57844 + (DAT_00a577f8._2_1_ & 1 ^ uVar4) * 0x10);
+    if ((uVar1 & 0x10) == 0) {
+      uVar3 = uVar1 >> 1 & 7;
+      uVar2 = (uint)(uVar1 >> 8);
+      if (((uint)(&DAT_00a55d74)[uVar3 * 0x24 + (uVar1 & 1) * 0x351] >> 0xc & 1) +
+          ((uint)(&DAT_00a55d74)[uVar3 * 0x24 + (uVar1 & 1) * 0x351] >> 0x18 & 0x7f) * 2 == uVar2) {
+        uVar2 = FUN_00577950(param_1,uVar1 & 1,uVar3,0);
+      }
+    }
+    else {
+      uVar2 = func_0x00578250(param_1,uVar4,0);
+    }
+    uVar4 = uVar4 + 1;
+  } while ((int)uVar4 < 2);
+  return uVar2 & 0xffff0000;
+}
+
+

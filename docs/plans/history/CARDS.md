@@ -2015,3 +2015,14 @@ no histórico V48 de [VISUALS](VISUALS.md).
 - Limitação: só magias de classe na corrente (Equip Spells e magias de alvo legadas não formam elo).
 - Validação: 51523 checks C#, 303 testes RE, 8 replays (7 Match, relinquished 987), smoke 60/60 (966 ataques), console
   (Change of Heart redirecionado; sem segundo alvo, sem oferta). Teste de clique no App não concluído.
+
+### 11/12/2026 — C03 Dimensional Warrior pela fila
+
+- Dimensional Warrior ([evidência](../../../RE/docs/evidence/c-dimensional-warrior.txt)): o primário `0058CC00` percorre
+  os dois blocos de batalha a partir do jogador da vez; o monstro ainda no campo é banido (`00577950`) e o marcado como
+  destruído (0x10) é banido em vez de ir ao Cemitério (`00578250`).
+- Engine: `MonsterCard.BanishesBattlersAfterDamage`; o destruído sai na explosão (07C) para os banidos
+  (`FinishBattleRemovalCommand.Banish`, sem eventos de Cemitério) e cada sobrevivente sai com `BanishCommand`, que agora
+  aceita a zona de monstros. A regra morta por ID (`DimensionalWarriorRules`) e seus checks não executados foram removidos.
+- Validação: 51523 checks C#, 303 testes RE, 8 replays (7 Match, relinquished 987), smoke 60/60, console (atacando e
+  destruindo; face-down revelado por atacante mais fraco; Sangan banido sem busca).

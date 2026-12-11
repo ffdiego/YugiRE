@@ -752,7 +752,10 @@ public sealed partial class Duel
                 case PrepareGraveyardBanishSummonCommand prepareBanish:
                     return PrepareGraveyardBanishSummon(prepareBanish, followups);
                 case BanishCommand banish:
-                    return BanishFromSource(banish.Target);
+                    // A monster removed from play from the field (Dimensional Warrior): no Graveyard event.
+                    return banish.Target.Zone == DuelZone.Monster
+                        ? DestroyMonster(banish.Target, followups, RemovalCause.Banish, banish: true)
+                        : BanishFromSource(banish.Target);
                 case DiscardCommand discard:
                     var discarded = SendHandToGraveyard(discard.Target, discard: true);
                     if (finalDestinyPayment is not null)

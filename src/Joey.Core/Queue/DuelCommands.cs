@@ -65,6 +65,8 @@ internal sealed record FinishBattleRemovalCommand(int Side, CardTarget Target, i
     /// <summary>Only the native 07C record, for a defender whose own FLIP effect already took it off the field
     /// (Morphing Jar #2 returns itself to the Deck): no state changes. Slot and resource come from the reservation.</summary>
     public (int Slot, ushort ResourceId)? RecordOnly { get; init; }
+    /// <summary>The destroyed monster is removed from play instead of going to the Graveyard (Dimensional Warrior).</summary>
+    public bool Banish { get; init; }
 }
 internal sealed record ApplyBattleDestructionStatChangeCommand(int Side, CardTarget Survivor, CardTarget Destroyed) : DuelCommand(Side);
 public sealed record ChangeBattlePhaseCommand(int Side, int ExpectedTurn, bool EnterBattle) : DuelCommand(Side);

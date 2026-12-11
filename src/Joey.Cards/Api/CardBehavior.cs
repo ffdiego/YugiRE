@@ -216,6 +216,10 @@ public class MonsterCard : CardBehavior
     /// <summary>It cannot be offered as a Tribute for a Tribute Summon (Sheep and Kuriboh Tokens).</summary>
     public virtual bool CannotBeTributedForSummon => false;
 
+    /// <summary>After damage calculation of a battle it takes part in, both battlers are removed from play; a destroyed
+    /// one instead of going to the Graveyard (Dimensional Warrior 0058CC00).</summary>
+    public virtual bool BanishesBattlersAfterDamage => false;
+
     /// <summary>The monster may be Normal Summoned without Tributes right now (The Fiend Megacyber: the opponent has 2 or more
     /// monsters than you).</summary>
     public virtual bool SummonsWithoutTribute(EffectContext ctx) => false;

@@ -1383,27 +1383,17 @@
       "resourceIds": [
         255
       ],
-      "status": "Partial",
+      "status": "Done",
       "mechanics": [
-        "Dimensional Warrior (255): when it battles a monster, apply normal damage calculation first, then banish both physical combatant occurrences",
-        "Shared banished zone with Fusion Gate and P051/P052; no sending battlers to Graveyard",
-        "Do not trigger Sangan/Witch, Giant Germ/Nimble Momonga, Spear Cretin or The Immortal of Thunder field-to-Graveyard effects when banished",
-        "Identity guard prevents replacing a battle participant during a pending FLIP choice from banishing another card occupying its old slot",
-        "Direct attacks do not trigger two-monster banishment, and attack-response traps can cancel the battle before damage calculation",
-        "Cleanup attached equips when a combatant leaves the field via banishment"
+        "When it battles another monster, after damage calculation both battlers are removed from play: a battle-destroyed one instead of going to the Graveyard (no Graveyard triggers), a survivor from the field; direct attacks do nothing"
       ],
       "evidence": [
-        "src/Joey.Core/Rules/DimensionalWarriorRules.cs",
-        "src/Joey.Core/Duel/Duel.cs",
-        "src/tests/Joey.Tests/DimensionalWarriorChecks.cs",
-        "docs/cards/p188-dimensional-warrior-battle-banish-sandbox.md"
+        "src/Joey.Cards/Cards/Monsters/DimensionalWarrior.cs",
+        "src/Joey.Core/Commands/QueuedTargetedAttack.cs",
+        "RE/docs/evidence/c-dimensional-warrior.txt"
       ],
       "limitations": [
-        "Native P188 primary callback 0058CC00 is catalogued in the SQLite but not decompiled; timing and any suppression/negation rules require native evidence.",
-        "Historical 2004 Joey card text says both are removed from play on attacking/being attacked; later rulings indicate after damage calculation; sandbox chooses the latter ordering.",
-        "Only direct monster-versus-monster battle with both original combatants still present is modeled; chains, unrelated replacement of slots mid-resolution, return-from-banish, owner/controller divergence and exact timing not native-verified.",
-        "Full .NET 10 solution built and 3,340 synthetic checks passed (15 P188 cases) in PR #60; no native original parity verified.",
-        "C12: the targeted battle executor rejects this ID; the historical dual-banish resolver has been removed. Reimplement through the queue. Partial status unchanged."
+        "Native primary 0058CC00 read: for each battle block from the turn player's side, a monster still on the field is removed from play (00577950) and one flagged destroyed (0x10) goes through 00578250 instead of the Graveyard. Engine: MonsterCard.BanishesBattlersAfterDamage; the destroyed battler leaves with its battle explosion (07C) into the banished zone, then each survivor is removed by a BanishCommand; the visible order and any activation display were not observed natively. Replaces the dead ID-keyed DimensionalWarriorRules and its unused checks. Console-validated on 2026-12-11 (attacking and destroying, face-down defender revealed by a weaker attacker, Sangan banished without its search); no native comparison."
       ]
     },
     {

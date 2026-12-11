@@ -1,5 +1,7 @@
 # P188 — Dimensional Warrior: banish both combatants after damage calculation
 
+> Superado em 11/12/2026: a carta agora é a classe `DimensionalWarrior` (`BanishesBattlersAfterDamage`) com o primário nativo `0058CC00` lido ([evidência](../../RE/docs/evidence/c-dimensional-warrior.txt)); `DimensionalWarriorRules` e seus checks foram removidos. O texto abaixo é histórico.
+
 ## Basis and limits
 
 Original Joey pack includes **Dimensional Warrior**, resource ID `255`,
