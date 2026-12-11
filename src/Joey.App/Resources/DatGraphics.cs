@@ -194,9 +194,9 @@ sealed class DatGraphics : IDisposable
 
     public void EndDuel() => cache.EndDuel();
 
-    public Archive Open(string path)
+    public Archive Open(string path, ResourceOverlay? overlay = null)
     {
-        archive = new Archive(path);
+        archive = new Archive(path) { Overlay = overlay };
         Menu = MenuResources.Load(archive);
         CardList = CardListResources.Load(archive);
         string fonts = System.Text.Encoding.Latin1.GetString(archive.Read(LifeNumberManifest));

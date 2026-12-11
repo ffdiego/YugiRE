@@ -72,7 +72,7 @@ static class DatToolChecks
         finally { Directory.Delete(root, recursive: true); }
     }
 
-    private static void WriteDat(string path, (string name, byte[] stored, uint decoded)[] entries)
+    internal static void WriteDat(string path, (string name, byte[] stored, uint decoded)[] entries)
     {
         using var writer = new BinaryWriter(File.Create(path));
         writer.Write(Encoding.ASCII.GetBytes("KCEJYUGI"));

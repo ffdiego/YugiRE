@@ -491,6 +491,12 @@ kanji do atributo por fonte japonesa do sistema ou nome em inglês). O Enhanced 
 (pedido do mantenedor) e tem precedência sobre `--fast`/`--instant`/`--mute-joey` (respeita o mute; avisa que ignora
 `--instant`).
 
-Pendente: efeitos que ainda desenham a miniatura DAT (pose de campo, quebra, banimento, equipamento, fusão, lista de
+Sprites soltos (pedido do mantenedor, 11/12/2026): no `--enhanced`, `data/` (diretório de trabalho; `--data-overlay=DIR`)
+tem precedência sobre as entradas `.bmp`/`.yga` do data.dat de mesmo caminho (sem diferenciar caixa). `ResourceOverlay`
+no `Archive.Read` (Core): o arquivo é a entrada decodificada, como `Joey.Tools dat extract` grava, então chaves de cor,
+intensidades e o decodificador YGA nativos continuam valendo; manifestos e caminhos fora do DAT não são trocados.
+O App lista na partida os sprites trocados e avisa BMP de tamanho diferente (desenhado no próprio tamanho).
+
+Pendente: sprites maiores (HD) desenhados no tamanho lógico do original; efeitos que ainda desenham a miniatura DAT (pose de campo, quebra, banimento, equipamento, fusão, lista de
 seleção, banco aleatório), escolher uma variante para os IDs alternativos do Joey (+2000, 1210), ícones/rótulos dos tipos de
 Magia/Armadilha conferidos contra cartas reais, demais recursos do Enhanced (tabuleiro, HUD, textos).

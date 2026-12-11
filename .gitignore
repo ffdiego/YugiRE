@@ -10,3 +10,5 @@ __pycache__/
 *.csproj.user
 **.venv-frida/
 match-logs/
+# Local sprite overlay of the Enhanced look and feel (game assets, never versioned).
+/data/

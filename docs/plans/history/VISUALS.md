@@ -1868,3 +1868,11 @@ simples (primeira impressão = arte mais antiga) e o `misc` só para nomes beta;
 `EnhancedLookAndFeel` passa a Speed 2 (Fast) e tem precedência sobre os perfis de tempo (respeita `--mute-joey`, avisa
 que ignora `--instant`); `--check-console-startup` cobre os casos. Validação: build Release, 51528 checks,
 console OK. Replay Classic `chainlink-replay.ydr` pelo harness do App (antes desta troca): Match, 143 comandos.
+
+### 11/12/2026 — V49 sprites de data/ com precedência sobre o data.dat
+
+`ResourceOverlay` (Core) ligado ao `Archive.Read`; `EnhancedLookAndFeel.SpriteOverlayDirectory`/`OverridesResource`/
+`CreateResourceOverlay` (virtuais; padrão `data`, `.bmp`/`.yga`); App: `--data-overlay=DIR`, relatório na partida.
+`/data/` no `.gitignore`. Validação: 51530 checks (2 novos: troca de sprite por caminho sem caixa, manifesto e caminho
+novo ignorados, leitura pausada), console OK; sob Xvfb a 2×, `fie_normal.bmp` extraído, alterado e posto no overlay
+substituiu o tabuleiro no duelo ("1 sprite(s) ... replace data.dat entries").

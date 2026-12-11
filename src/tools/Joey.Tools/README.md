@@ -88,4 +88,11 @@ dotnet run --project src/tools/Joey.Tools -- hd-art map ../passion/data.dat scra
 dotnet run --project src/Joey.App -- ../passion/data.dat --enhanced
 ```
 
+No `--enhanced`, sprites em `data/` (ou `--data-overlay=DIR`) com o mesmo caminho de uma entrada BMP/YGA do DAT têm
+precedência. Extraia, edite e coloque no mesmo caminho:
+
+```sh
+dotnet run --project src/tools/Joey.Tools -- dat extract ../passion/data.dat --name j/duel/field/fie_normal.bmp --output data
+```
+
 Correções de nomes que não casam ficam em `docs/cards/hd-art-overrides.json` (ID de recurso → passcode).

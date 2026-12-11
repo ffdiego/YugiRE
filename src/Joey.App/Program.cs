@@ -37,6 +37,7 @@ static partial class Game
             return new EnhancedLookAndFeel
             {
                 ArtworkDirectory = Option(args, "--hd-art=") ?? HdArtworkStore.DefaultDirectory,
+                SpriteOverlayDirectory = Option(args, "--data-overlay=") ?? "data",
                 MuteJoey = args.Contains("--mute-joey"),
             };
         }
@@ -108,7 +109,9 @@ static partial class Game
                 using var inspected = new Archive(path);
                 return VisualManifestProbe.Export(inspected);
             }
-            var archive = graphics.Open(path);
+            var overlay = (presentation.Style as EnhancedLookAndFeel)?.CreateResourceOverlay();
+            var archive = graphics.Open(path, overlay);
+            if (overlay is not null) ReportResourceOverlay(archive, overlay);
             ConfigureDisabledChainReview(args, archive);
             ConfigureChainReview(args, archive);
             ConfigureTurnNotice(archive);
@@ -514,6 +517,33 @@ static partial class Game
         LeaveOnline();
         return replayDriver?.ExitCode ?? onlineExitCode ?? 0;
     }
+    /// <summary>
+    /// --enhanced: lists the loose sprites that replace DAT entries. A replacement BMP of another size is
+    /// drawn at its own size (the draws use the texture's dimensions), so it is reported.
+    /// </summary>
+    static void ReportResourceOverlay(Archive archive, ResourceOverlay overlay)
+    {
+        var replaced = overlay.Replaced(archive).ToList();
+        Console.WriteLine($"[enhanced] {replaced.Count} sprite(s) from {overlay.Directory} replace data.dat entries.");
+        overlay.Paused = true;
+        try
+        {
+            foreach (string name in replaced.Where(n => n.EndsWith(".bmp", StringComparison.OrdinalIgnoreCase)))
+            {
+                try
+                {
+                    var original = BitmapInfo.Read(archive.Read(name));
+                    var loose = BitmapInfo.Read(File.ReadAllBytes(overlay.PathFor(name, ignorePause: true)!));
+                    if (original.Width != loose.Width || original.Height != loose.Height)
+                        Console.WriteLine($"[enhanced]   {name}: {loose.Width}x{loose.Height} replaces " +
+                            $"{original.Width}x{original.Height} and is drawn at its own size.");
+                }
+                catch (InvalidDataException ex) { Console.Error.WriteLine($"[enhanced]   {name}: {ex.Message}"); }
+            }
+        }
+        finally { overlay.Paused = false; }
+    }
+
     /// <summary>Matches the --enhanced canvas to the window: 800x600 times the fit scale, at most MaxCanvasScale.</summary>
     static void ResizeEnhancedCanvas(ref RenderTexture2D canvas, float windowScale)
     {
