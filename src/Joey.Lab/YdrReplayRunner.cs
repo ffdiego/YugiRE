@@ -74,6 +74,10 @@ public static class YdrReplayRunner
         int answeredDecisions = 0, answeredSelections = 0, inferredDecisions = 0;
         var usedPositions = new HashSet<int>();
         var usedActivations = new HashSet<int>();
+        // Field picks already answered from a record, and the card whose effect made the last one: a follow-up
+        // question of the same effect ("return another monster?") is answered by whether another pick record follows.
+        var usedPickRecords = new HashSet<int>();
+        int? lastPickSourceId = null;
         var moreCopies = new Dictionary<int, int>(); // extra accepted questions of a recruiter, from the 070 records of one effect
         var pendingTributes = new List<int>(); // 057 names a field slot offered as a Tribute; the CE that follows uses them
         var reshuffledAt = new int?[2]; // engine side -> record of the effect that reshuffled its Deck
@@ -240,6 +244,11 @@ public static class YdrReplayRunner
                     // A same-name recruiter (Nimble Momonga) asks once per copy but the replay records one 072 and one 070 per copy.
                     if (!yes && d.Kind == EffectDecisionKind.OptionalEffect && moreCopies.TryGetValue(d.Source.Id, out int copiesLeft) && copiesLeft > 0)
                     { yes = true; moreCopies[d.Source.Id] = copiesLeft - 1; }
+                    // A further question of the effect that just picked on the field (Penguin Soldier's "another monster?"):
+                    // yes when the replay names one more field pick for it.
+                    if (!yes && d.Kind == EffectDecisionKind.OptionalEffect && lastPickSourceId == d.Source.Id &&
+                        Lookahead().Any(x => !usedPickRecords.Contains(x.Index) && x.Op is 0x79 or 0x08))
+                        yes = true;
                     // The window offers several Set cards (Source is only the first): accept the one the replay activates.
                     string pickArgs = "";
                     if (!yes && d.Kind == EffectDecisionKind.ActivateCard && d.Choices is { Count: > 1 })
@@ -302,7 +311,7 @@ public static class YdrReplayRunner
                         {
                             // 079 records the card removed from the field: raw side, then slot (0-4 monster, 5-9 Spell/Trap, 10 field).
                             // 083 records a control change: source as slot*256 + native side (Change of Heart).
-                            var removed = Lookahead().Select(x => x.Op switch
+                            var removed = Lookahead().Where(x => !usedPickRecords.Contains(x.Index)).Select(x => (x.Index, Pick: x.Op switch
                             {
                                 0x95 when x.A < 5 => $"{x.Side ^ first} {x.A}", // 095: the Tribute offered
                                 0x79 => $"{x.Side ^ first} " + (x.A < 5 ? $"{x.A}" : x.A < 10 ? $"st {x.A - 5}" : "field"),
@@ -311,13 +320,14 @@ public static class YdrReplayRunner
                                 0x08 when x.A < 2 && (x.B & 0xFF) is 0 or 5 or 10 && x.B >> 8 < 5 =>
                                     $"{x.A ^ first} " + ((x.B & 0xFF) == 0 ? $"{x.B >> 8}" : (x.B & 0xFF) == 5 ? $"st {x.B >> 8}" : "field"),
                                 _ => null
-                            }).Where(o => o is not null).Select(o => o!).ToArray(); // in record order: the first the replay names, not the first option
-                            var match = removed.Where(o => options.Contains(o)).Take(1).ToArray(); // the first removal the replay names, not the first option
-                            if (match.Length >= 1) options = [match[0]];
+                            })).Where(o => o.Pick is not null).ToArray(); // in record order: the first the replay names, not the first option
+                            var match = removed.Where(o => options.Contains(o.Pick)).Take(1).ToArray(); // the first removal the replay names, not the first option
+                            if (match.Length >= 1) { options = [match[0].Pick!]; usedPickRecords.Add(match[0].Index); }
                         }
                         if (options.Length != 1)
                         { stop = $"Engine offers {options.Length} field targets and the replay's target record is not decoded: " + string.Join(" | ", options); return false; }
                         if (Environment.GetEnvironmentVariable("YDR_TRACE") == "1") Console.Error.WriteLine($"   field choice -> select-flip {options[0]} (only option)");
+                        lastPickSourceId = duel.PendingCardChoice?.Source.Id;
                         var forced = session.Execute($"select-flip {options[0]}");
                         if (!forced.Success) { stop = $"Field choice rejected: {forced.Message}"; return false; }
                         answeredSelections++;

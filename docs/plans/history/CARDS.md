@@ -1812,7 +1812,7 @@ e Collected Power (1527): passo `MoveEquipment` + `BoardView.EquipFits` (só Equ
 e destrói depois, como `00590BA0`). Painful Choice (1081): `ChooseFromZone.Among` (o oponente escolhe entre as 5
 mostradas) e `SendFromDeckToGraveyard`. Validação: console do Lab nos quatro cenários, 51520 checks C#, 303 testes RE
 (8 pulados), smoke 60/60 (938 ataques), replays 6 Match + relinquished Inconclusive (987, como antes) + exodia2
-Mismatch em #850, igual ao HEAD anterior (não é regressão). Sem comparação nativa nem conferência no App. 712/771.
+Mismatch em #850 (regressão de `12e3c6c`, corrigida no runner na entrada seguinte). Sem comparação nativa nem conferência no App. 712/771.
 
 ### 11/12/2026 — Penguin Knight e trava do Spellbinding Circle
 
@@ -1820,4 +1820,14 @@ Penguin Knight (198, nativo `00584440`, comandos 0xD6 e 0x60): `DuelEventView.Fr
 passo `ReturnGraveyardToDeck`, planejado na hora de rodar (o cemitério lido na chegada perdia as cartas moídas depois).
 Spellbinding Circle (348) passa a Done: `HoldsPosition` no monstro ligado. Validação: console (Needle Worm moendo o
 Penguin Knight; posição recusada só no monstro preso), 51520 checks C#, 303 testes RE, smoke 60/60, replays como
-antes (6 Match, exodia2 Mismatch #850 e relinquished Inconclusive 987 preexistentes). 714/771.
+antes (6 Match, exodia2 Mismatch #850, relinquished Inconclusive 987). 714/771.
+
+### 11/12/2026 — exodia2 volta a Match; CPU no Tailor e Collected Power
+
+O exodia2 dava Match até 87a3f22; `git bisect` aponta `12e3c6c` (V48, perguntas nativas antes das escolhas no campo).
+O Penguin Soldier passou a perguntar "return another monster?" antes da segunda escolha, e o `ydr-replay` respondia
+essa pergunta pela próxima ativação 0x72, que não existe: devolvia um monstro só. O runner agora responde sim a uma
+pergunta do mesmo efeito que acabou de escolher no campo quando o replay nomeia mais uma escolha (0x79/0x08) ainda não
+usada. Resultado: 7 Match (exodia2 1065/1065) e relinquished Inconclusive 987, como em 05/12. Tailor of the Fickle e
+Collected Power ganham `CpuWantsToActivate` (`EquipmentEffects.Helps`: bônus no próprio monstro, penalidade no do
+oponente), para a CPU não mover Germ Infection ou Paralyzing Potion para si nem destruir os próprios equipamentos.

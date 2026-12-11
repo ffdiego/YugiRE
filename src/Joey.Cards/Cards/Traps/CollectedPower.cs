@@ -26,6 +26,24 @@ public sealed class CollectedPower : TrapCard
         foreach (var equip in others.Except(fitting)) yield return ctx.Destroy(equip);
     }
 
+    // The CPU gathers on its strongest monster only when that wins more than it loses: bonuses moved to it or handicaps
+    // destroyed count for it; handicaps moved to it and its own bonuses destroyed count against it.
+    public override bool CpuWantsToActivate(EffectContext ctx)
+    {
+        if (ctx.Board.MonstersOf(ctx.Owner).Where(monster => !monster.FaceDown).MaxBy(monster => monster.Attack) is not { } target)
+            return false;
+        int score = 0;
+        foreach (var equip in ctx.Board.SpellTraps.Where(IsEquipSpell))
+        {
+            if (equip.EquippedTo is not { } on || on == (target.Side, target.Slot)) continue;
+            bool helps = EquipmentEffects.Helps(equip.Card.Id), ownSide = on.Side == ctx.Owner;
+            score += ctx.Board.EquipFits(equip, target)
+                ? helps ? (ownSide ? 0 : 1) : -1
+                : helps == ownSide ? -1 : 1;
+        }
+        return score > 0;
+    }
+
     private static bool IsEquipSpell(FieldSpellTrap card) =>
         !card.FaceDown && card.Card.IsSpell && card.Card.SpellSubtype == 3 && card.EquippedTo is not null;
 }

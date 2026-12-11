@@ -45,6 +45,14 @@ public static class EquipmentEffects
         _ => null
     };
 
+    /// <summary>CPU estimate: the Equip Card helps the monster it equips (the type/attribute bonuses of the fixed table
+    /// do); false for handicaps (Germ Infection, Ring of Magnetism, Mask of the Accursed, Ekibyo Drakmord).</summary>
+    public static bool Helps(ushort id)
+    {
+        if (id is 1419 or 1548) return false;
+        return For(id) is not { } effect || !(effect.Hinders || effect.Attack + effect.Defense < 0 || effect.AttackPerStandby < 0);
+    }
+
     // One live Lightning Blade affects every face-up WATER monster.
     public static int GlobalAttackDelta(ushort sourceId, byte targetAttribute) =>
         sourceId == LightningBlade && targetAttribute == 3 ? -500 : 0;
