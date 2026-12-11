@@ -3,12 +3,14 @@ namespace Joey.Core;
 public sealed partial class Duel
 {
     /// <summary>Whether a face-up card keeps this Monster Card Zone from being used.</summary>
-    internal bool ZoneBlocked(int side, int slot) => blockedZones.Any(zone => zone.Side == side && zone.Slot == slot && SourceStillFaceUp(zone.Source));
+    internal bool ZoneBlocked(int side, int slot) => blockedZones.Any(zone => zone.Side == side && zone.Slot == slot && SourceStillFaceUp(zone.Source)) ||
+        heldMonsters.Any(held => held.Side == side && held.Slot == slot);
 
     internal bool ZoneFree(int side, int slot) => Monsters[side, slot] is null && !ZoneBlocked(side, slot);
 
     public IReadOnlyList<(int Side, int Slot)> BlockedMonsterZones => blockedZones
-        .Where(zone => SourceStillFaceUp(zone.Source)).Select(zone => (zone.Side, zone.Slot)).Distinct().ToArray();
+        .Where(zone => SourceStillFaceUp(zone.Source)).Select(zone => (zone.Side, zone.Slot))
+        .Concat(heldMonsters.Select(held => (held.Side, held.Slot))).Distinct().ToArray();
 
     private bool SourceStillFaceUp(Card source)
     {

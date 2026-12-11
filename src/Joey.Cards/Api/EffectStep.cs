@@ -510,4 +510,8 @@ public sealed record RedirectAttack(FieldMonster Target) : EffectStep;
 /// the Silent): the first attacker's attack ends and the new one counts as having attacked. Only in an attack response.</summary>
 public sealed record ReplaceAttacker(FieldMonster NewAttacker) : EffectStep;
 
+/// <summary>Remove the monster from play until its controller's next Standby Phase, keeping its Monster Card Zone in use;
+/// it then returns to that zone in the same position (Dimensionhole).</summary>
+public sealed record BanishUntilNextStandby(FieldMonster Monster) : EffectStep;
+
 public sealed record NegateCurrentAttack(bool EndBattlePhase = false) : EffectStep;

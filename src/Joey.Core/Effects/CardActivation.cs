@@ -611,6 +611,12 @@ public sealed partial class Duel
                     if (commands.Count > 0) return new(commands, flushed =>
                         new([new TributeCommand(offered.Side, offered)], Resume()));
                     return new([new TributeCommand(offered.Side, offered)], Resume());
+                case BanishUntilNextStandby held:
+                    if (!TryCaptureCardTarget(held.Monster.Side, DuelZone.Monster, held.Monster.Slot, out var removed))
+                        continue;
+                    var holdCommand = new BanishUntilStandbyCommand(removed.Side, removed);
+                    if (commands.Count > 0) return new(commands, flushed => new([holdCommand], Resume()));
+                    return new([holdCommand], Resume());
                 case Joey.Cards.Destroy destroy:
                     if (!TryCaptureCardTarget(destroy.Monster.Side, DuelZone.Monster, destroy.Monster.Slot, out var doomed))
                         continue;

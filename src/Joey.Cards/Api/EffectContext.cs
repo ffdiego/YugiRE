@@ -88,6 +88,7 @@ public sealed record EffectContext(CardInfo Self, int Owner, CardZone From, bool
     public EffectStep Damage(int side, int amount) => new Damage(side, amount);
     public EffectStep UnloggedDamage(int side, int amount) => new Damage(side, amount) { Unlogged = true };
     public EffectStep Destroy(FieldMonster monster) => new Destroy(monster);
+    public EffectStep BanishUntilNextStandby(FieldMonster monster) => new BanishUntilNextStandby(monster);
     public EffectStep DestroyAndBanish(FieldMonster monster) => new Destroy(monster) { Banish = true };
     public EffectStep DestroyAndBanish(FieldSpellTrap card) => new DestroySpellTrap(card) { Banish = true };
     public EffectStep BanishFromDecks(Func<CardInfo, bool> filter) => new BanishFromDecks(Owner, filter);

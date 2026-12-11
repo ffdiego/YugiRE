@@ -90,6 +90,12 @@ internal sealed record ResolveStandbyRevivalCommand(int Side, int ExpectedTurn) 
 /// <summary>A hand card goes face-down outside the field until the Standby Phase of turn <paramref name="DueTurn"/>.</summary>
 internal sealed record SetAsideFromHandCommand(int Side, CardTarget Target, int DueTurn) : DuelCommand(Side);
 internal sealed record ReturnSetAsideCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
+/// <summary>Dimensionhole: the monster is removed from play and its zone held until its controller's next Standby Phase.</summary>
+internal sealed record BanishUntilStandbyCommand(int Side, CardTarget Target) : DuelCommand(Side), ICardRemovalCommand
+{
+    public RemovalCause Cause => RemovalCause.Banish;
+}
+internal sealed record ReturnHeldMonsterCommand(int Side, int ExpectedTurn) : DuelCommand(Side);
 internal sealed record StandbyDefenseCommand(int Side, int ExpectedTurn, CardTarget Source) : DuelCommand(Side);
 public sealed record DrawCommand(int Side) : DuelCommand(Side); // exactly one card
 internal sealed record FinishCardDestructionCommand(int Side, bool OpponentDeckOut) : DuelCommand(Side);
@@ -386,6 +392,7 @@ internal static class DuelCommandValidation
             case BeginStandbyPhaseCommand { ExpectedTurn: > 0 }:
             case ResolveStandbyRevivalCommand { ExpectedTurn: > 0 }:
             case ReturnSetAsideCommand { ExpectedTurn: > 0 }:
+            case ReturnHeldMonsterCommand { ExpectedTurn: > 0 }:
             case DrawCommand:
             case FinishFieldRemovalCommand:
                 break;
@@ -591,6 +598,9 @@ internal static class DuelCommandValidation
                 break;
             case SetAsideFromHandCommand setAside:
                 Target(setAside.Target, setAside.Side, DuelZone.Hand);
+                break;
+            case BanishUntilStandbyCommand held:
+                Target(held.Target, held.Target.Side, DuelZone.Monster);
                 break;
             case DestroyCommand destroy:
                 Target(destroy.Target, destroy.Side, DuelZone.Monster, DuelZone.SpellTrap, DuelZone.FieldSpell);

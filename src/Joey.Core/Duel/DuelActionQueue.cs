@@ -537,6 +537,20 @@ public sealed partial class Duel
                     return duel.SetAsideFromHand(setAside);
                 case ReturnSetAsideCommand returnSetAside:
                     return duel.ReturnSetAside(returnSetAside, followups);
+                case BanishUntilStandbyCommand held:
+                {
+                    if (!duel.TryResolveCardTarget(held.Target, out int heldSlot, out var heldCard))
+                        return new(CommandOutcome.Skipped, "Monster occurrence is no longer present.");
+                    // 0058F2D0 leaves the tokens (resources 0x780-0x783) where they are.
+                    if (Duel.IsToken(heldCard)) return new(CommandOutcome.Skipped, "A token is not removed from play.");
+                    bool heldDefense = duel.DefensePosition[held.Target.Side, heldSlot], heldDown = duel.MonsterFaceDown[held.Target.Side, heldSlot];
+                    var removal = DestroyMonster(held.Target, followups, RemovalCause.Banish, banish: true);
+                    if (removal.Outcome == CommandOutcome.Applied)
+                        duel.HoldMonster(held.Target.Side, heldSlot, heldCard, heldDefense, heldDown);
+                    return removal;
+                }
+                case ReturnHeldMonsterCommand returnHeld:
+                    return duel.ReturnHeldMonster(returnHeld, followups);
                 case StandbyDefenseCommand standbyDefense:
                     return duel.ExecuteStandbyDefense(standbyDefense);
                 case DrawCommand draw:

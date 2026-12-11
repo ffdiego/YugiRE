@@ -6379,6 +6379,26 @@
       ]
     },
     {
+      "id": "spell.dimensionhole",
+      "kind": "Spell",
+      "subtype": "Normal",
+      "mechanics": [
+        "Choose one of your monsters (not shielded): it is removed from play (equips go with it) and its Monster Card Zone stays in use until your next Standby Phase, when it returns to that zone in the same position without counting as a summon; step BanishUntilNextStandby"
+      ],
+      "status": "Done",
+      "resourceIds": [
+        1319
+      ],
+      "evidence": [
+        "src/Joey.Cards/Cards/Spells/Dimensionhole.cs",
+        "src/Joey.Core/Duel/HeldMonsters.cs",
+        "RE/docs/evidence/c-dimensionhole.txt"
+      ],
+      "limitations": [
+        "Native 0057BD90 (candidate), 00592BB0 (dlg 0x7E), 0058F2D0 and 00579790 (removal with mode 0x23 keeping face and position) read; a chosen token (resources 0x780-0x783) stays, as natively. The return routine was not found: same zone and position, no summon, is a hypothesis; the return has no presentation yet (the card reappears from the board state). The CPU never plays it (no AI routine read). Console-validated in the Lab on 2026-12-11; no native capture."
+      ]
+    },
+    {
       "id": "trap.gamble",
       "kind": "Trap",
       "subtype": "Normal",

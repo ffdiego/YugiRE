@@ -1883,3 +1883,16 @@ no histórico V48 de [VISUALS](VISUALS.md).
   por Flip não comparado sob a regra (anotado no manifesto).
 - Validação: 51523 checks C#, 8 replays (7 Match, relinquished 987), console (Normal Summon e Set pagam 500 cada, Chain
   Energy não paga por si mesma, recusa com 500 PV, Numinous Healer não oferecido), smoke 60/60.
+
+### 11/12/2026 — C06 Dimensionhole
+
+- Dimensionhole ([evidência](../../../RE/docs/evidence/c-dimensionhole.txt)): candidato `0057BD90` (monstro numa zona de
+  monstro do ativador, sem escudo `0056C510`), dlg 0x7E, primário `0058F2D0` (remoção por `00579790` → `005747E0`, modo
+  0x23 com os bits de face e posição; fichas 0x780–0x783 ficam). Passo novo `BanishUntilNextStandby` →
+  `BanishUntilStandbyCommand` (remoção com vínculos, como uma destruição com banimento, mas causa `Banish`) e
+  `Duel.HeldMonsters`: a zona fica ocupada (`ZoneBlocked`, `BlockedMonsterZones`) e o monstro volta na Standby Phase seguinte
+  do controlador (`ReturnHeldMonsterCommand`), na mesma zona e posição, sem contar como invocação.
+- Hipóteses: a rotina de retorno não está no cache de decompilação; a volta não tem apresentação (a carta reaparece pelo
+  estado do tabuleiro); a CPU não a usa.
+- Validação: 51523 checks C#, 303 testes RE, 8 replays (7 Match, relinquished 987), smoke 60/60 (966 ataques), console
+  (remoção, zona 2 recusada para invocação, volta na Standby do turno 3 em Defesa e nada na Standby do oponente; ficha fica).

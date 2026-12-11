@@ -1,0 +1,141 @@
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+TRANSIENT FUNCTION 0058f2d0
+TRANSIENT FUNCTION 0057bd90
+TRANSIENT FUNCTION 00594b70
+FUNCTION FUN_0058f2d0 @0058f2d0
+
+uint FUN_0058f2d0(undefined2 *param_1)
+
+{
+  ushort uVar1;
+  uint in_EAX;
+  int iVar2;
+  uint uVar3;
+  uint uVar4;
+  uint uVar5;
+  uint uVar6;
+  
+  if ((*(byte *)(param_1 + 2) & 4) == 0) {
+    iVar2 = FUN_00583470(param_1,0,0);
+    in_EAX = 0;
+    if (iVar2 != 0) {
+      uVar3 = FUN_00583440(param_1,0);
+      uVar5 = uVar3 >> 8 & 0xff;
+      iVar2 = FUN_00583510(param_1,uVar3 & 0xff,uVar5);
+      in_EAX = 0;
+      if (iVar2 != 0) {
+        in_EAX = (&DAT_00a55d74)[uVar5 * 0x24 + (uVar3 & 1) * 0x351];
+        if ((in_EAX & 0xfff) != 0) {
+          uVar6 = in_EAX >> 0x18;
+          uVar4 = in_EAX >> 0xc;
+          iVar2 = FUN_00577950(param_1,uVar3 & 0xff,uVar5,0x40);
+          in_EAX = 0;
+          if (iVar2 != 0) {
+            uVar1 = FUN_004022e0(*(ushort *)(&DAT_00a55d74 + uVar5 * 0x24 + (uVar3 & 1) * 0x351) &
+                                 0xfff);
+            if (0x77f < uVar1) {
+              in_EAX = FUN_004022e0(*(ushort *)(&DAT_00a55d74 + uVar5 * 0x24 + (uVar3 & 1) * 0x351)
+                                    & 0xfff);
+              if ((ushort)in_EAX < 0x784) goto LAB_0058f3c8;
+            }
+            in_EAX = FUN_00579790(*(byte *)(param_1 + 1) & 1,*param_1,
+                                  ((uVar4 & 1) + (uVar6 & 0x7f) * 2) * 0x100 | 0x23);
+          }
+        }
+      }
+    }
+  }
+LAB_0058f3c8:
+  return in_EAX & 0xffff0000;
+}
+
+
+FUNCTION FUN_0057bd90 @0057bd90
+
+bool FUN_0057bd90(undefined2 *param_1,uint param_2)
+
+{
+  ushort uVar1;
+  short sVar2;
+  int iVar3;
+  uint uVar4;
+  undefined2 extraout_var;
+  uint uVar5;
+  
+  uVar5 = param_2 & 0xff;
+  uVar4 = param_2 >> 8 & 0xff;
+  uVar1 = *(ushort *)(&DAT_00a55d74 + uVar4 * 0x24 + (param_2 & 1) * 0x351);
+  iVar3 = FUN_0056c510(uVar5,uVar4);
+  if (iVar3 == 0) {
+    return false;
+  }
+  sVar2 = FUN_004025d0(CONCAT22(extraout_var,*param_1));
+  if (sVar2 == 0x16) {
+    iVar3 = FUN_0056c460(uVar5,uVar4);
+    if (iVar3 != 0) {
+      return false;
+    }
+  }
+  if (uVar5 != (*(byte *)(param_1 + 1) & 1)) {
+    return false;
+  }
+  if (uVar4 < 5) {
+    return (uVar1 & 0xfff) != 0;
+  }
+  return false;
+}
+
+
+FUNCTION FUN_00594b70 @00594b70
+
+void FUN_00594b70(int param_1,undefined4 param_2)
+
+{
+  if (((DAT_00a54e5c >> 1 & 3) >> (*(byte *)(param_1 + 2) & 1) & 1) == 0) {
+    FUN_00593440(param_1,param_2);
+    return;
+  }
+  FUN_005b3fa0(param_1,param_2,0);
+  return;
+}
+
+
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+TRANSIENT FUNCTION 00579790
+TRANSIENT FUNCTION 00577950
+FUNCTION FUN_00579790 @00579790
+ CALLER 005771f9 FUN_00576f40
+ CALLER 00586026 FUN_00585f50
+ CALLER 005795c4 FUN_00579330
+ CALLER 005a1fe7 null
+ CALLER 005a37a6 null
+ CALLER 005a395c null
+ CALLER 00577f90 FUN_00577cf0
+
+void __thiscall
+FUN_00579790(undefined4 param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4)
+
+{
+  FUN_005747e0(param_2,param_3,
+               CONCAT22((short)((uint)param_1 >> 0x10),(ushort)(byte)param_2) | 0xb00,param_4);
+  return;
+}
+
+
+FUNCTION FUN_00577950 @00577950
+ CALLER 0058c156 FUN_0058c080
+ CALLER 005928c8 null
+ CALLER 0057d2bc null
+
+bool FUN_00577950(undefined4 param_1,char param_2,char param_3,undefined4 param_4)
+
+{
+  uint uVar1;
+  uint uVar2;
+  
+  uVar2 = 1 << (param_2 * '\x10' + param_3 & 0x1fU);
+  uVar1 = FUN_00576960(param_1,uVar2,0xf,param_4);
+  return (uVar1 & uVar2) != 0;
+}
+
+

@@ -53,6 +53,8 @@ public sealed partial class Duel
             followups.Enqueue(new ResolveStandbyRevivalCommand(command.Side, command.ExpectedTurn));
         if (setAsideCards.Any(held => held.Owner == command.Side && held.DueTurn <= Turn))
             followups.Enqueue(new ReturnSetAsideCommand(command.Side, command.ExpectedTurn));
+        if (heldMonsters.Any(held => held.Side == command.Side && held.DueTurn <= Turn))
+            followups.Enqueue(new ReturnHeldMonsterCommand(command.Side, command.ExpectedTurn));
         if (Enumerable.Range(0, 5).Any(slot => Monsters[command.Side, slot]?.Id == DarkZebra))
             followups.ScheduleContinuation(_ => new(GameOver ? [] : PlanStandbyEffects(command.Side, command.ExpectedTurn)));
         if (StandbyCards(command.Side) is { Count: > 0 } standby)
