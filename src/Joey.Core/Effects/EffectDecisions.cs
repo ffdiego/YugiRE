@@ -23,6 +23,9 @@ public sealed record PendingEffectDecision(
     /// <summary>RitualTribute only: the stars the Ritual asks for (window type 9, 00441780).</summary>
     public int RitualRequiredLevel { get; init; }
 
+    /// <summary>ActivateCard after a duel event: the event the candidates answer (what the CPU weighs).</summary>
+    public Joey.Cards.DuelEventView? Event { get; init; }
+
     /// <summary>RitualTribute only: the stars still to match (00599840).</summary>
     public int RitualRemainingLevel { get; init; }
 

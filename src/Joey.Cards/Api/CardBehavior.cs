@@ -319,6 +319,9 @@ public interface IEventResponse
     bool RespondsTo(EffectContext ctx, DuelEventView e);
 
     IEnumerable<EffectStep> OnEvent(EffectContext ctx, DuelEventView e);
+
+    /// <summary>The CPU's wish to answer this event (default: <see cref="CardBehavior.CpuWantsToActivate"/>).</summary>
+    bool CpuWantsToRespond(EffectContext ctx, DuelEventView e) => ((CardBehavior)this).CpuWantsToActivate(ctx);
 }
 
 /// <summary>
@@ -333,6 +336,8 @@ public abstract class EventResponseTrap : TrapCard, IEventResponse
     public abstract bool RespondsTo(EffectContext ctx, DuelEventView e);
 
     public abstract IEnumerable<EffectStep> OnEvent(EffectContext ctx, DuelEventView e);
+
+    public virtual bool CpuWantsToRespond(EffectContext ctx, DuelEventView e) => CpuWantsToActivate(ctx);
 }
 
 /// <summary>
@@ -347,6 +352,8 @@ public abstract class EventResponseSpell : SpellCard, IEventResponse
     public abstract bool RespondsTo(EffectContext ctx, DuelEventView e);
 
     public abstract IEnumerable<EffectStep> OnEvent(EffectContext ctx, DuelEventView e);
+
+    public virtual bool CpuWantsToRespond(EffectContext ctx, DuelEventView e) => CpuWantsToActivate(ctx);
 }
 
 /// <summary>A card offered in the window after an opponent's attack declaration (Traps and monster effects).</summary>

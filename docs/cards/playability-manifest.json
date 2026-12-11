@@ -4226,16 +4226,17 @@
       "mechanics": [
         "When a monster with ATK 2000 or less is summoned: same-name cards in the summoner's hand and Deck go to the Graveyard; Deck shuffled"
       ],
-      "status": "Partial",
+      "status": "Done",
       "resourceIds": [
         969
       ],
       "evidence": [
         "src/Joey.Cards/Cards/Traps/ChainDestruction.cs",
-        "src/Joey.Core/Effects/CardActivation.cs"
+        "src/Joey.Core/Effects/CardActivation.cs",
+        "RE/docs/evidence/c-chain-destruction-drill-bug.txt"
       ],
       "limitations": [
-        "Offered only for the opponent's Normal, Flip or Special Summons; the text also allows your own. Event-response window (native prompt events 0xA9-0xAE). No chains; no native comparison."
+        "Native 00580450 / 0057B010 (Normal, Flip or Special Summon event kinds 5-7 of a face-up, non-shielded monster with ATK <= 2000, on either side) and 0058CFD0 (same-name cards of that monster's controller) read. The CPU answers only the opponent's summons, also inside a chain opened by the summon window (choice, not native). Console-validated in the Lab on 2026-12-11 (own summon); no native capture."
       ]
     },
     {

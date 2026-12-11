@@ -1938,3 +1938,15 @@ no histórico V48 de [VISUALS](VISUALS.md).
 - Validação: 51522 checks C#, 303 testes RE, 8 replays (7 Match, relinquished 987), smoke 60/60 (966 ataques), console
   (Hane-Hane do oponente devolve o Feral Imp; Major Riot devolve os 3 monstros; Feral Imp volta face-down; o oponente
   invoca 2 de nível 4; Summoned Skull de nível 6 não é oferecido).
+
+### 11/12/2026 — C06 Chain Destruction completa
+
+- Chain Destruction ([evidência](../../../RE/docs/evidence/c-chain-destruction-drill-bug.txt)): disponibilidade `00580450`
+  e candidato `0057B010` aceitam invocação Normal, Flip ou Special (eventos 5–7) de monstro de face para cima, sem escudo
+  (`0056C510`), ATK ≤ 2000, de qualquer lado; o primário `0058CFD0` destrói as cópias do controlador do monstro. A carta
+  agora responde também à invocação do próprio dono.
+- CPU: `IEventResponse.CpuWantsToRespond(ctx, e)` (padrão `CpuWantsToActivate`) recebe o evento da janela, também nos elos
+  da corrente aberta por ela (`PendingEffectDecision.Event`, `Chain.Answered`); a Chain Destruction da CPU só responde a
+  invocações do oponente. Sem isso a CPU encadeava a própria carta na invocação própria (smoke caía de 966 para 946).
+- Validação: 51522 checks C#, 303 testes RE, 8 replays (7 Match, relinquished 987), smoke 60/60 (966 ataques), console
+  (Feral Imp invocado pelo dono destrói as 2 cópias da mão e a do Deck).

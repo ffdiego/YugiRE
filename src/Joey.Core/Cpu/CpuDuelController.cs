@@ -91,7 +91,7 @@ public sealed class CpuDuelController
             request.Choices is not { Count: > 0 } choices)
             return (answer, null);
         foreach (var choice in choices)
-            if (duel.TryResolveCardTarget(choice, out _, out var card) && duel.CpuWantsToActivate(card, request.Owner))
+            if (duel.TryResolveCardTarget(choice, out _, out var card) && duel.CpuWantsToActivate(card, request.Owner, request.Event))
                 return (EffectDecisionAnswer.Accept, choice);
         return (EffectDecisionAnswer.Decline, null);
     }

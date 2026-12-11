@@ -269,9 +269,11 @@ public sealed partial class Duel
          Spells[source.Side, slot] is { } faceUp && CardRegistry.For(faceUp.Id) is SpellCard { ActivatesAgainWhileFaceUp: true } &&
          !CardEffectsNegated(faceUp, source.Side));
 
-    /// <summary>CPU hint of a card class (false for cards without one).</summary>
-    internal bool CpuWantsToActivate(Card card, int owner) =>
-        HasCardActivation(card) && CardRegistry.For(card.Id).CpuWantsToActivate(ActivationContext(card, owner));
+    /// <summary>CPU hint of a card class (false for cards without one); an event response also weighs the event.</summary>
+    internal bool CpuWantsToActivate(Card card, int owner, DuelEventView? answered = null) =>
+        HasCardActivation(card) && (answered is not null && CardRegistry.For(card.Id) is IEventResponse response
+            ? response.CpuWantsToRespond(ActivationContext(card, owner), answered)
+            : CardRegistry.For(card.Id).CpuWantsToActivate(ActivationContext(card, owner)));
 
     /// <summary>CPU hint for the card at a hand index or Set zone (it knows where it is).</summary>
     internal bool CpuWantsToActivate(Card card, int owner, DuelZone zone, int index) =>
@@ -1176,7 +1178,7 @@ public sealed partial class Duel
             return;
         }
         followups.ScheduleContinuation(start => AskEach(() => EventResponders(e),
-            (card, at) => EventSteps(card, at, e), after, [], PromptFor(e)));
+            (card, at) => EventSteps(card, at, e), after, [], PromptFor(e), answered: e));
     }
 
     private static ActivationPrompt PromptFor(DuelEventView e) => new(e.Kind switch
@@ -1201,9 +1203,9 @@ public sealed partial class Duel
     /// </summary>
     private ActionContinuationStep AskEach(Func<IEnumerable<CardTarget>> candidates,
         Func<Card, CardTarget, IEnumerable<EffectStep>> steps, Func<ActionContinuationStep>? after, HashSet<CardTarget> asked,
-        ActivationPrompt? prompt, Action<Card>? onActivate = null)
+        ActivationPrompt? prompt, Action<Card>? onActivate = null, DuelEventView? answered = null)
     {
-        ActionContinuationStep Next() => AskEach(candidates, steps, after, asked, prompt, onActivate);
+        ActionContinuationStep Next() => AskEach(candidates, steps, after, asked, prompt, onActivate, answered);
         var open = GameOver ? [] : candidates().Where(target => !asked.Contains(target)).ToList();
         if (open.Count == 0) return after?.Invoke() ?? new([]);
         int side = open[0].Side;
@@ -1214,7 +1216,7 @@ public sealed partial class Duel
             return Next();
         }
         var request = new PendingEffectDecision(++nextEffectDecisionId, side, first,
-            EffectDecisionKind.ActivateCard, 0, Turn, choices.AsReadOnly(), prompt);
+            EffectDecisionKind.ActivateCard, 0, Turn, choices.AsReadOnly(), prompt) { Event = answered };
         return new([], answer =>
         {
             if (answer != EffectDecisionAnswer.Accept || Actions.DecisionChoice is not { } next)
@@ -1222,7 +1224,7 @@ public sealed partial class Duel
                 asked.UnionWith(choices);
                 return Next();
             }
-            var chain = new Chain(candidates, steps, after, onActivate);
+            var chain = new Chain(candidates, steps, after, onActivate) { Answered = answered };
             return chain.Activate(this, next);
         }, request);
     }
@@ -1240,6 +1242,8 @@ public sealed partial class Duel
         Func<Card, CardTarget, IEnumerable<EffectStep>> steps, Func<ActionContinuationStep>? after, Action<Card>? onActivate)
     {
         private const int MaxLinks = 15;
+        /// <summary>The event of the window that opened the chain: its candidates may still answer it at each link.</summary>
+        public DuelEventView? Answered { get; init; }
         // Remaining: what is left to resolve of a card whose leading steps ran on activation.
         private readonly List<(CardTarget Target, Card Card, IEnumerator<EffectStep>? Remaining)> links = [];
         private readonly HashSet<int> released = [];
@@ -1357,7 +1361,7 @@ public sealed partial class Duel
             if (choices.Count == 0 || !duel.TryResolveCardTarget(choices[0], out _, out var first)) return Pass();
             var request = new PendingEffectDecision(++duel.nextEffectDecisionId, side, first,
                 EffectDecisionKind.ActivateCard, 0, duel.Turn, choices.AsReadOnly(),
-                new(ActivationPromptEvent.ChainLink, controller, last));
+                new(ActivationPromptEvent.ChainLink, controller, last)) { Event = Answered };
             return new([], answer => answer == EffectDecisionAnswer.Accept && duel.Actions.DecisionChoice is { } next
                 ? Activate(duel, next) : Pass(), request);
         }
