@@ -1886,3 +1886,8 @@ Quadros do App (persiana, faixa, START DUEL, saída) comparados com as capturas 
 sequência. Lidos os tipos 0x20 (`00555570`) e 0x4B (`00557DE0`/`00558880`) e portados nas trocas menu → abertura e
 abertura → janken. Validação: checks C# sem falhas (2 novos), capturas Xvfb das duas transições.
 
+### 12/12/2026 — V52 conferido sob Proton; V53 registrado
+
+Capturas do original: íris 0x20 do submenu Duel Mode para a abertura e faixas 0x4B da abertura para o janken iguais
+às do App; o primeiro quadro do janken na transição já tem as caixas. Novo achado: submenu Duel Mode (V53).
+

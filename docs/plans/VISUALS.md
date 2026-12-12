@@ -557,5 +557,16 @@ por update. A abertura não avança durante a íris; o janken faz um Update/Draw
 depois espera. Conferido sob Xvfb (íris do menu para o muro "duel", faixas da abertura para as caixas). Testes em
 `NativeJankenChecks`.
 
-Inferido/pendente: que a cena nova atualize uma vez antes de o slot 2 ser tirado (`+45`); comparação quadro a
-quadro com o original.
+Conferido sob Proton (12/12/2026, capturas privadas em `scratch/v52-proton/`): a íris abre do centro sobre o muro
+"duel" e as faixas descem da abertura para as caixas do janken, como no App; o quadro novo do janken já mostra as
+caixas e a faixa vermelha sem texto, o que bate com a cena nova desenhando uma vez antes do slot 2. Inferido: o
+mecanismo exato desse primeiro quadro (`+45`). O original parte do submenu Duel Mode (V53).
+
+## V53 — Submenu Duel Mode
+
+<a id="v53"></a>
+
+Status: `Pendente`. Visto sob Proton (12/12/2026): Duel Mode troca os botões do menu por Single Duel, Match Duel, uma
+linha desabilitada, Replay Mode e 2-Player Duel, sobre o mesmo fundo; Single Duel inicia a íris 0x20 para a abertura.
+O App inicia o duelo contra a CPU direto da linha Duel Mode. Próximo: ler a cena do menu (`0048AD46` e vizinhos) para
+a troca de botões e a transição entre os dois menus.
