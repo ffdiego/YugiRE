@@ -1863,3 +1863,10 @@ Depois: smoke 60/60 com o lado 1 começando (`YUGIRE_FIRST_PLAYER=1`, escolhido 
 ataques), 60/60 com o lado 0 (966, igual a antes), 8 replays (7 Match, relinquished Inconclusive em 987 como antes).
 A cena só abre no duelo contra a CPU (sem console, online, replay) e a escolha tardia não derruba o App se algo já
 agiu. Áudio não ouvido (capturas com `--no-audio`); `cursor.wav` e `m_jyank.wav` existem nos caminhos usados.
+
+### 12/12/2026 — V51 transição do janken e fundo do Duel Start
+
+O mantenedor lembrou do escurecimento com o "Duel Start". Lidos `0055D4F0`, `0055C350`/`0055C320`/`0055C370`, o laço
+`00411336`, `0054DC50`, os tipos 0x2A/0x2B (`00553A40`/`00553C40`), as saídas do janken e a Draw `00451980`.
+Portados a persiana 0x2A do último quadro para a cópia a 0x80 e o fundo do Duel Start. Validação: 51792 checks C#
+(1 novo), Xvfb (sequência completa). Pendente: confirmar sob Proton o ramo offline (ver V51).

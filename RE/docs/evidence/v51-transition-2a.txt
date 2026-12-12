@@ -1,0 +1,137 @@
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+TRANSIENT FUNCTION 00553a40
+TRANSIENT FUNCTION 00553c40
+FUNCTION FUN_00553a40 @00553a40
+ CALLER 005ecbf8 null
+
+undefined4
+FUN_00553a40(int *param_1,int *param_2,int param_3,undefined4 param_4,int param_5,undefined4 param_6
+            ,undefined4 param_7,undefined4 param_8)
+
+{
+  undefined4 uVar1;
+  int iVar2;
+  int unaff_ESI;
+  int *piVar3;
+  uint yTop;
+  tagRECT tStack_18;
+  int *piStack_4;
+  
+  iVar2 = param_5;
+  if (param_5 < 1) {
+    return 0;
+  }
+  if (0xff < param_5) {
+    switch(param_6) {
+    case 0:
+      uVar1 = (**(code **)(*param_1 + 0xc))(param_2,param_3,param_4,0,0,param_8);
+      return uVar1;
+    case 1:
+      uVar1 = (**(code **)(*param_1 + 8))(param_2,param_3,param_4,0,0,param_8);
+      return uVar1;
+    case 2:
+      uVar1 = (**(code **)(*param_1 + 0x20))(param_2,param_3,param_4,param_7,0,0,param_8);
+      return uVar1;
+    case 3:
+      uVar1 = (**(code **)(*param_1 + 0x4c))(param_2,param_3,param_4,0,0,param_8);
+      return uVar1;
+    }
+  }
+  (**(code **)(*param_2 + 0x38))(&tStack_18.top,&param_5);
+  uVar1 = param_6;
+  yTop = 0;
+  if (0 < param_3) {
+    iVar2 = iVar2 >> 4;
+    piVar3 = param_2;
+    do {
+      if ((int)(yTop & 0xf) <= iVar2) {
+        SetRect(&tStack_18,0,yTop,unaff_ESI,(1 - (int)param_2) + (int)piVar3);
+        switch(param_4) {
+        case 0:
+          (**(code **)(*piStack_4 + 0xc))(param_2,param_1,piVar3,&tStack_18,0,uVar1);
+          break;
+        case 1:
+          (**(code **)(*piStack_4 + 8))(param_2,param_1,piVar3,&tStack_18,0,uVar1);
+          break;
+        case 2:
+          (**(code **)(*piStack_4 + 0x20))(param_2,param_1,piVar3,param_5,&tStack_18,0,uVar1);
+          break;
+        case 3:
+          (**(code **)(*piStack_4 + 0x4c))(param_2,param_1,piVar3,&tStack_18,0,uVar1);
+        }
+      }
+      yTop = yTop + 1;
+      piVar3 = (int *)((int)piVar3 + 1);
+    } while ((int)yTop < param_3);
+  }
+  return 0;
+}
+
+
+FUNCTION FUN_00553c40 @00553c40
+ CALLER 005ecbfc null
+
+undefined4
+FUN_00553c40(int *param_1,int *param_2,int param_3,undefined4 param_4,int param_5,undefined4 param_6
+            ,undefined4 param_7,undefined4 param_8)
+
+{
+  undefined4 uVar1;
+  int unaff_ESI;
+  int iVar2;
+  int *piVar3;
+  uint yTop;
+  tagRECT tStack_18;
+  int *piStack_4;
+  
+  iVar2 = param_5;
+  if (param_5 < 1) {
+    return 0;
+  }
+  if (0xff < param_5) {
+    switch(param_6) {
+    case 0:
+      uVar1 = (**(code **)(*param_1 + 0xc))(param_2,param_3,param_4,0,0,param_8);
+      return uVar1;
+    case 1:
+      uVar1 = (**(code **)(*param_1 + 8))(param_2,param_3,param_4,0,0,param_8);
+      return uVar1;
+    case 2:
+      uVar1 = (**(code **)(*param_1 + 0x20))(param_2,param_3,param_4,param_7,0,0,param_8);
+      return uVar1;
+    case 3:
+      uVar1 = (**(code **)(*param_1 + 0x4c))(param_2,param_3,param_4,0,0,param_8);
+      return uVar1;
+    }
+  }
+  (**(code **)(*param_2 + 0x38))(&tStack_18.top,&param_5);
+  uVar1 = param_6;
+  yTop = 0;
+  if (0 < param_3) {
+    iVar2 = iVar2 >> 4;
+    piVar3 = param_2;
+    do {
+      if ((int)(0xf - (yTop & 0xf)) <= iVar2) {
+        SetRect(&tStack_18,0,yTop,unaff_ESI,(1 - (int)param_2) + (int)piVar3);
+        switch(param_4) {
+        case 0:
+          (**(code **)(*piStack_4 + 0xc))(param_2,param_1,piVar3,&tStack_18,0,uVar1);
+          break;
+        case 1:
+          (**(code **)(*piStack_4 + 8))(param_2,param_1,piVar3,&tStack_18,0,uVar1);
+          break;
+        case 2:
+          (**(code **)(*piStack_4 + 0x20))(param_2,param_1,piVar3,param_5,&tStack_18,0,uVar1);
+          break;
+        case 3:
+          (**(code **)(*piStack_4 + 0x4c))(param_2,param_1,piVar3,&tStack_18,0,uVar1);
+        }
+      }
+      yTop = yTop + 1;
+      piVar3 = (int *)((int)piVar3 + 1);
+    } while ((int)yTop < param_3);
+  }
+  return 0;
+}
+
+

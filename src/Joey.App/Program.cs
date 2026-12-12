@@ -338,6 +338,7 @@ static partial class Game
             duelAudio?.UpdateMusic(args.Contains("--no-music") ? null : screen == "duel" && duel is not null
                 ? DuelSoundAssets.DuelMusic(duel.Life[0], duel.Life[1]) : DuelSoundAssets.Music(screen));
             graphics.BeginFrame();
+            CaptureJankenExit();
             PumpResources();
             float scale = Math.Min(Raylib.GetScreenWidth() / (float)width, Raylib.GetScreenHeight() / (float)height);
             Vector2 origin = new((Raylib.GetScreenWidth() - width * scale) / 2, (Raylib.GetScreenHeight() - height * scale) / 2);
@@ -363,6 +364,15 @@ static partial class Game
                     screen = "menu";
                 }
                 else DrawLiveOpeningBust();
+            }
+            else if (screen == "janken-wipe")
+            {
+                if (Raylib.IsKeyPressed(KeyboardKey.Escape))
+                {
+                    ResetLiveJanken();
+                    screen = "menu";
+                }
+                else DrawJankenWipe();
             }
             else if (screen == "janken")
             {

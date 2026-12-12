@@ -613,6 +613,7 @@ static partial class Game
 
     static void DrawDuelOpening(int elapsedUpdates)
     {
+        DrawDuelStartBackdrop();
         var frame = NativeDuelStartFrame.FromUpdate(elapsedUpdates, effectCosine);
         if (frame.Opacity == 0) return;
         DrawEffectStamp(DatGraphics.DuelStartEnglish, new CardPoint(400, 300),

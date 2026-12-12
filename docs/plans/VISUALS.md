@@ -499,3 +499,29 @@ lido); cor de preenchimento do +44 (preto); fundo limpo a preto por quadro (equi
 ramo de revanche do Init (pula o jogo) e o fade `0055D4F0(0x2A, 0x10, 0, 0x100)` da saída não modelados; caminho de
 link (`00461370`) só offline; RNG da cena separado do RNG do duelo (`Random.Shared`, não o fluxo UI `0055C140`);
 empate de Exodia inicial resolvido pela ordem de quem começa (fora do corpus). Falta captura nativa sob Proton.
+
+## V51 — Transição do janken para o duelo e fundo do Duel Start
+
+<a id="v51"></a>
+
+Status: `Parcial`. O mantenedor viu no original um escurecimento da tela inteira junto do "Duel Start" (12/12/2026).
+Lido no Ghidra headless (evidências `RE/docs/evidence/v51-*.txt`). `0055D4F0(tipo, passo, início, fim)` no gerenciador
+de cenas (jogo + 0x38C) liga +44/+45, guarda o tipo em +6C e arma o fader +48 (`0055C350`/`0055C320`). O laço
+principal (`00411336`..`004113D3`) não atualiza a cena nova enquanto +44 vale: no primeiro quadro (+45) copia a tela no
+slot 2 (`00411750(2)`, superfície 800×600 em +28); a cada quadro copia o slot 1 (+18) na tela, chama `0054DC50(tipo,
+tela, slot 2, 0, 0, nível, 0, 0xFF, 0)` e avança o fader (`0055C370`: nível += passo até o fim); acabou, +44 = 0. Tipo
+0x2A (`00553A40`, tabela `005ECB50`): a linha y do slot 2 é desenhada quando `(y & 15) <= nível >> 4` (0 nada, 0x100
+tudo); 0x2B é a ordem inversa. Saídas do janken: `00461040` copia a tela no slot 1, pede 0x2A e troca para a cena 3;
+`004611A8` copia a tela no slot 2, escurece com `004F64E0(0x80)`, pede 0x2A e troca para a 4 (mesmo padrão em
+`00421CC3` e `0044DEDE`). A Draw do Duel Start (`00451980`, Update `00451950` com o som `0x10000004`) pinta o slot 2
+(jogo + 0x3B4) na tela inteira antes do logo.
+
+Implementado (12/12/2026): `NativeSceneWipe` (LookAndFeel) com o fader e a regra da persiana; o App redesenha a
+última lista do janken numa textura 800×600, faz a cópia a 0x80 (`DatGraphics.ScaleIntensity`, tabela 0062EE04), roda
+a persiana do quadro para a cópia (16 quadros no ritmo do perfil) e o Duel Start desenha a cópia sob o logo. Teste
+em `NativeJankenChecks`; conferido sob Xvfb (listras, quadro escurecido, "Start Duel" por cima, tabuleiro depois).
+
+Inferido/pendente: o ramo seguido offline. O que foi portado (slot 1 = quadro, slot 2 = cópia escura) bate com o
+que o mantenedor vê e com o Duel Start pintando o slot 2; a leitura estática de `00461040`/`00461370` sugeria o ramo
+sem escurecer, e o +45 recopia a tela no slot 2, o que não fecha. Conferir sob Proton. Sem janken (console, online,
+hotseat) o Duel Start segue sem fundo. Outras trocas de cena (abertura → janken, resultado) não usam a transição ainda.

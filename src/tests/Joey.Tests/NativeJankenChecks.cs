@@ -48,6 +48,19 @@ internal static class NativeJankenChecks
         check(rulesHold, "V50 janken outcome, loser darkening, pick/decide cues and first player follow the model");
         check(sawTie && sawPlayerWin && sawCpuWin, "V50 janken seeds cover a tie replay, a player win and a CPU win");
 
+        // V51: 0055C370 / 00553A40 blind, 0x10 per update from 0 to 0x100.
+        var wipe = new NativeSceneWipe();
+        var levels = new List<int>();
+        bool bands = true;
+        while (!wipe.Finished)
+        {
+            levels.Add(wipe.Level);
+            for (int y = 0; y < 32; y++) bands &= wipe.ShowsNew(y) == (wipe.Level > 0 && (y & 15) <= wipe.Level >> 4);
+            wipe.Step();
+        }
+        check(levels.Count == 16 && levels[0] == 0 && levels[^1] == 0xF0 && bands && wipe.Level == 0x100,
+            "V51 scene blind draws 16 frames, 16-row bands growing one row per 0x10");
+
         const string manifest = "// comment\nbg_l1.yga 0\nbg_top.bmp\nbg_r1.yga\nbg_l2.yga\nbg_bot.bmp\nbg_r2.yga\n" +
             "bg_mid_l.bmp\nbg_mid_m1.bmp\nbg_mid_m2_?.bmp\nbg_mid_r.bmp\n" +
             "gu1.bmp\ngu2.bmp\ngu3.bmp\ngu4.bmp\ngu5.bmp\ncyo1.bmp\ncyo2.bmp\ncyo3.bmp\ncyo4.bmp\ncyo5.bmp\n" +

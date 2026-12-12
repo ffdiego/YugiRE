@@ -244,18 +244,7 @@ sealed class DatGraphics : IDisposable
         Texture2D texture;
         try
         {
-            var pixels = new Span<byte>(image.Data, checked(image.Width * image.Height * 4));
-            for (int i = 0; i < pixels.Length; i += 4)
-            {
-                if (pixels[i + 3] == 0) continue;
-                ushort scaled = NativeIntensityPixel.ScalePacked(
-                    NativeFieldAttributePixels.Pack(pixels[i], pixels[i + 1], pixels[i + 2]),
-                    NativeSurfaceFormat.Rgb565, intensity >> 4);
-                int r = scaled >> 11, g = (scaled >> 5) & 63, b = scaled & 31;
-                pixels[i] = (byte)((r << 3) | (r >> 2));
-                pixels[i + 1] = (byte)((g << 2) | (g >> 4));
-                pixels[i + 2] = (byte)((b << 3) | (b >> 2));
-            }
+            ScaleIntensity(image, intensity);
             texture = Raylib.LoadTextureFromImage(image);
         }
         finally { Raylib.UnloadImage(image); }
@@ -263,6 +252,24 @@ sealed class DatGraphics : IDisposable
         Raylib.SetTextureFilter(texture, TextureFilter.Point);
         cache.Add(cacheKey, texture);
         return texture;
+    }
+
+    /// <summary>004F64E0: every opaque pixel of an RGBA8 image through the 0062EE04 table at level intensity / 16
+    /// (RGB565 surfaces).</summary>
+    public static unsafe void ScaleIntensity(Image image, int intensity)
+    {
+        var pixels = new Span<byte>(image.Data, checked(image.Width * image.Height * 4));
+        for (int i = 0; i < pixels.Length; i += 4)
+        {
+            if (pixels[i + 3] == 0) continue;
+            ushort scaled = NativeIntensityPixel.ScalePacked(
+                NativeFieldAttributePixels.Pack(pixels[i], pixels[i + 1], pixels[i + 2]),
+                NativeSurfaceFormat.Rgb565, intensity >> 4);
+            int r = scaled >> 11, g = (scaled >> 5) & 63, b = scaled & 31;
+            pixels[i] = (byte)((r << 3) | (r >> 2));
+            pixels[i + 1] = (byte)((g << 2) | (g >> 4));
+            pixels[i + 2] = (byte)((b << 3) | (b >> 2));
+        }
     }
 
     readonly Dictionary<string, (int Width, bool[] Opaque)> keyedMasks = new(StringComparer.OrdinalIgnoreCase);

@@ -1,0 +1,70 @@
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+INS_WINDOW_BEGIN 0055D4F0 count=16
+INS 0055d4f0 MOV EDX,dword ptr [ESP + 0x10]
+INS 0055d4f4 MOV AL,0x1
+INS 0055d4f6 MOV byte ptr [ECX + 0x44],AL
+INS 0055d4f9 MOV byte ptr [ECX + 0x45],AL
+INS 0055d4fc MOV EAX,dword ptr [ESP + 0x4]
+INS 0055d500 PUSH ESI
+INS 0055d501 MOV dword ptr [ECX + 0x6c],EAX
+INS 0055d504 MOV EAX,dword ptr [ESP + 0x10]
+INS 0055d508 LEA ESI,[ECX + 0x48]
+INS 0055d50b MOV ECX,dword ptr [ESP + 0xc]
+INS 0055d50f PUSH ECX
+INS 0055d510 PUSH EDX
+INS 0055d511 PUSH EAX
+INS 0055d512 MOV ECX,ESI
+INS 0055d514 CALL 0x0055c350
+INS 0055d519 MOV ECX,ESI
+INS_WINDOW_END 0055D4F0 actual=16
+REFERENCES TO 0055d450
+ XREF From: 0040f7ab To: 0055d450 Type: UNCONDITIONAL_CALL Op: 0 DEFAULT FUNCTION 0040f670
+REFERENCES TO 0055c2e0
+ XREF From: 0055d491 To: 0055c2e0 Type: UNCONDITIONAL_CALL Op: 0 DEFAULT FUNCTION 0055d450
+FUNCTION FUN_0055d450 @0055d450
+ CALLER 0040f7ab FUN_0040f670
+
+undefined4 * __fastcall FUN_0055d450(undefined4 *param_1)
+
+{
+  void *local_c;
+  undefined1 *puStack_8;
+  undefined4 local_4;
+  
+  local_4 = 0xffffffff;
+  puStack_8 = &LAB_005d90ac;
+  local_c = ExceptionList;
+  ExceptionList = &local_c;
+  FUN_005c3e67(param_1 + 1,0x10,4,&LAB_0055d4e0,FUN_00412260);
+  local_4 = 0;
+  FUN_0055c2e0();
+  param_1[0x1d] = 0;
+  param_1[0x1c] = &PTR_FUN_005da680;
+  param_1[0x1f] = 0;
+  param_1[0x1e] = 0;
+  local_4 = CONCAT31(local_4._1_3_,2);
+  *param_1 = &PTR_FUN_005da688;
+  *(undefined1 *)(param_1 + 0x11) = 0;
+  *(undefined1 *)((int)param_1 + 0x45) = 0;
+  *(undefined1 *)(param_1 + 0x20) = 0;
+  FUN_0055c350(0,0x100,0x10);
+  ExceptionList = local_c;
+  return param_1;
+}
+
+
+FUNCTION FUN_0055c2e0 @0055c2e0
+ CALLER 0055d491 FUN_0055d450
+
+undefined4 * __fastcall FUN_0055c2e0(undefined4 *param_1)
+
+{
+  *param_1 = &PTR_FUN_005dc8e8;
+  FUN_0055c350(0,0x7fffffff,1);
+  *(undefined1 *)(param_1 + 7) = 0;
+  *(undefined1 *)((int)param_1 + 0x1a) = 0;
+  FUN_0055c320();
+  return param_1;
+}
+
+

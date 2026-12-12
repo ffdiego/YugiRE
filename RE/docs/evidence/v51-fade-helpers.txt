@@ -1,0 +1,43 @@
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+REFERENCES TO 0055c350
+ XREF From: 0055d4c7 To: 0055c350 Type: UNCONDITIONAL_CALL Op: 0 DEFAULT FUNCTION 0055d450
+ XREF From: 0055c2f2 To: 0055c350 Type: UNCONDITIONAL_CALL Op: 0 DEFAULT FUNCTION 0055c2e0
+ XREF From: 0055d514 To: 0055c350 Type: UNCONDITIONAL_CALL Op: 0 DEFAULT FUNCTION 0055d4f0
+REFERENCES TO 0055c320
+ XREF From: 0055c301 To: 0055c320 Type: UNCONDITIONAL_CALL Op: 0 DEFAULT FUNCTION 0055c2e0
+ XREF From: 0055d51b To: 0055c320 Type: UNCONDITIONAL_CALL Op: 0 DEFAULT FUNCTION 0055d4f0
+FUNCTION FUN_0055c350 @0055c350
+ CALLER 0055d4c7 FUN_0055d450
+ CALLER 0055c2f2 FUN_0055c2e0
+ CALLER 0055d514 FUN_0055d4f0
+
+void __thiscall FUN_0055c350(int param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4)
+
+{
+  *(undefined4 *)(param_1 + 0x10) = param_4;
+  *(undefined4 *)(param_1 + 8) = param_2;
+  *(undefined4 *)(param_1 + 0xc) = param_3;
+  return;
+}
+
+
+FUNCTION FUN_0055c320 @0055c320
+ CALLER 0055c301 FUN_0055c2e0
+ CALLER 0055d51b FUN_0055d4f0
+
+void __fastcall FUN_0055c320(int param_1)
+
+{
+  *(undefined4 *)(param_1 + 0x14) = 0;
+  *(undefined1 *)(param_1 + 0x18) = 0;
+  *(undefined1 *)(param_1 + 0x19) = 0;
+  *(undefined1 *)(param_1 + 0x1b) = 0;
+  if (*(char *)(param_1 + 0x1c) == '\0') {
+    *(undefined4 *)(param_1 + 4) = *(undefined4 *)(param_1 + 8);
+    return;
+  }
+  *(undefined4 *)(param_1 + 4) = *(undefined4 *)(param_1 + 0x20);
+  return;
+}
+
+

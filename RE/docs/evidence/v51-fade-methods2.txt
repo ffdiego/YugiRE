@@ -1,0 +1,124 @@
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+TRANSIENT FUNCTION 00548fc0
+TRANSIENT FUNCTION 005477d0
+TRANSIENT FUNCTION 00547800
+TRANSIENT FUNCTION 004117e0
+TRANSIENT FUNCTION 00549080
+TRANSIENT FUNCTION 00549060
+FUNCTION FUN_00548fc0 @00548fc0
+ CALLER 005dc8f4 null
+ CALLER 005dc940 null
+ CALLER 005dc970 null
+ CALLER 005dc998 null
+
+undefined4 __thiscall FUN_00548fc0(int param_1,int param_2)
+
+{
+  param_2 = *(int *)(param_1 + 4) * 0x100 + param_2;
+  return CONCAT31((int3)((uint)param_2 >> 8),*(char *)(param_2 + 8 + param_1) != '\0');
+}
+
+
+FUNCTION FUN_005477d0 @005477d0
+ CALLER 005dc8f8 null
+ CALLER 005dc944 null
+ CALLER 005dc974 null
+ CALLER 005dc99c null
+
+int __thiscall FUN_005477d0(int param_1,int param_2)
+
+{
+  int iVar1;
+  uint3 uVar2;
+  
+  iVar1 = *(int *)(param_1 + 4) * 0x100;
+  uVar2 = (uint3)((uint)iVar1 >> 8);
+  if (*(char *)(iVar1 + param_2 + 8 + param_1) == '\0') {
+    return (uint)uVar2 << 8;
+  }
+  return CONCAT31(uVar2,*(char *)(param_2 + *(int *)(param_1 + 4) * -0x100 + 0x108 + param_1) ==
+                        '\0');
+}
+
+
+FUNCTION FUN_00547800 @00547800
+ CALLER 005dc6bc null
+ CALLER 005dc8fc null
+ CALLER 005dc948 null
+ CALLER 005dc978 null
+ CALLER 005dc9a0 null
+
+int __fastcall FUN_00547800(int param_1)
+
+{
+  return *(int *)(param_1 + 4) * 0x100 + 8 + param_1;
+}
+
+
+FUNCTION FUN_004117e0 @004117e0
+ CALLER 005da68c null
+
+void __thiscall FUN_004117e0(int param_1,undefined4 param_2)
+
+{
+  char cVar1;
+  int iVar2;
+  int iVar3;
+  CHAR aCStack_40 [64];
+  
+  cVar1 = FUN_005664a0(0x15);
+  if (cVar1 != '\0') {
+    DAT_005f2fbe = DAT_005f2fbe == '\0';
+  }
+  if (DAT_005f2fbe != '\0') {
+    iVar2 = FUN_00545720();
+    iVar3 = FUN_005458c0();
+    if (iVar2 <= iVar3) {
+      iVar3 = iVar2;
+    }
+    wsprintfA(aCStack_40,s_FPS__d__d_005eb734,iVar3,iVar2);
+    FUN_005450c0(param_1 + 0x10,aCStack_40);
+    FUN_00545200(param_2,0,0);
+  }
+  return;
+}
+
+
+FUNCTION FUN_00549080 @00549080
+ CALLER 005da598 null
+ CALLER 005da690 null
+ CALLER 005dc9a8 null
+ CALLER 005dc9bc null
+ CALLER 005dc9d0 null
+ CALLER 005dc9e4 null
+ CALLER 005dcac0 null
+
+void __thiscall FUN_00549080(int *param_1,int param_2)
+
+{
+  if (param_2 == 0) {
+    (**(code **)(*param_1 + 0x10))(0);
+    return;
+  }
+  (**(code **)(*param_1 + 0x10))(param_2 + 4);
+  return;
+}
+
+
+FUNCTION FUN_00549060 @00549060
+ CALLER 005da59c null
+ CALLER 005da694 null
+ CALLER 005dc9ac null
+ CALLER 005dc9c0 null
+ CALLER 005dc9d4 null
+ CALLER 005dc9e8 null
+ CALLER 005dcac4 null
+
+void __thiscall FUN_00549060(int *param_1,int param_2)
+
+{
+  (**(code **)(*param_1 + 0x10))(param_2 + 0x120);
+  return;
+}
+
+

@@ -66,6 +66,91 @@ static partial class Game
     {
         liveJanken = null;
         pendingJanken = false;
+        jankenWipe = null;
+        jankenCaptureDue = false;
+        UnloadJankenExit();
+    }
+
+    // V51: the exit of 004610xx. The last frame goes to slot 1 and a copy darkened by 004F64E0(0x80) to slot 2
+    // (the 004611A8 path; the same pattern as 00421CC3 and 0044DEDE); 0055D4F0(0x2A, 0x10, 0, 0x100) then blinds
+    // slot 1 into slot 2, and the Duel Start Draw (00451980) paints slot 2 under its logo.
+    const int JankenExitIntensity = 0x80;
+    static NativeSceneWipe? jankenWipe;
+    static bool jankenCaptureDue;
+    static double jankenWipeRemainder;
+    static Texture2D? jankenExitFrame, jankenExitDark;
+
+    static void UnloadJankenExit()
+    {
+        if (jankenExitFrame is { } frame) Raylib.UnloadTexture(frame);
+        if (jankenExitDark is { } dark) Raylib.UnloadTexture(dark);
+        jankenExitFrame = jankenExitDark = null;
+    }
+
+    /// <summary>Runs between frames (no render target bound): redraws the janken's last draw list at 800x600.</summary>
+    static void CaptureJankenExit()
+    {
+        if (!jankenCaptureDue) return;
+        jankenCaptureDue = false;
+        if (liveJanken is not { } scene || liveJankenResources is not { } resources) return;
+        UnloadJankenExit();
+        var target = Raylib.LoadRenderTexture(800, 600);
+        float zoom = canvasZoom;
+        canvasZoom = 1;
+        try
+        {
+            Raylib.BeginTextureMode(target);
+            Raylib.ClearBackground(Color.Black);
+            DrawJankenList(scene, resources);
+            Raylib.EndTextureMode();
+        }
+        finally { canvasZoom = zoom; }
+        var image = Raylib.LoadImageFromTexture(target.Texture);
+        Raylib.UnloadRenderTexture(target);
+        try
+        {
+            Raylib.ImageFlipVertical(ref image);
+            Raylib.ImageFormat(ref image, PixelFormat.UncompressedR8G8B8A8);
+            var frame = Raylib.LoadTextureFromImage(image);
+            DatGraphics.ScaleIntensity(image, JankenExitIntensity);
+            var dark = Raylib.LoadTextureFromImage(image);
+            Raylib.SetTextureFilter(frame, TextureFilter.Point);
+            Raylib.SetTextureFilter(dark, TextureFilter.Point);
+            jankenExitFrame = frame;
+            jankenExitDark = dark;
+        }
+        finally { Raylib.UnloadImage(image); }
+    }
+
+    static void DrawJankenWipe()
+    {
+        if (jankenWipe is not { } wipe || jankenExitFrame is not { } frame || jankenExitDark is not { } dark)
+        {
+            jankenWipe = null;
+            screen = "duel";
+            return;
+        }
+        // The new scene does not update during the transition; one fader step per native update.
+        double rate = presentation.Style.PlayAnimations ? presentation.Style.UpdatesPerSecond : JankenFallbackUpdatesPerSecond;
+        double units = jankenWipeRemainder + Raylib.GetFrameTime() * rate;
+        int updates = (int)Math.Min(8, Math.Floor(units));
+        jankenWipeRemainder = units - Math.Floor(units);
+        for (int update = 0; update < updates && !wipe.Finished; update++) wipe.Step();
+        Raylib.DrawTexture(frame, 0, 0, Color.White);
+        for (int y = 0; y < 600; y++)
+            if (wipe.ShowsNew(y))
+                Raylib.DrawTextureRec(dark, new Rectangle(0, y, 800, 1), new Vector2(0, y), Color.White);
+        if (wipe.Finished)
+        {
+            jankenWipe = null;
+            screen = "duel";
+        }
+    }
+
+    /// <summary>00451980 paints slot 2 over the whole screen before the Duel Start logo.</summary>
+    static void DrawDuelStartBackdrop()
+    {
+        if (jankenExitDark is { } dark) Raylib.DrawTexture(dark, 0, 0, Color.White);
     }
 
     static (int Width, int Height) JankenTextureSize(NativeJankenResources resources, int sprite)
@@ -129,8 +214,11 @@ static partial class Game
             playerFirst = duel.ActivePlayer == 0;
         }
         message = playerFirst ? "Your turn." : "Opponent's turn.";
-        ResetLiveJanken();
-        screen = "duel";
+        pendingJanken = false;
+        jankenCaptureDue = true;
+        jankenWipe = new NativeSceneWipe();
+        jankenWipeRemainder = 0;
+        screen = "janken-wipe";
     }
 
     static void WarpLogicalMouse(int x, int y)
