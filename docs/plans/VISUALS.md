@@ -465,46 +465,4 @@ das linhas (nosso quebrador descarta espaços no começo da linha; sem captura q
 
 <a id="v49"></a>
 
-Status: `Em andamento`. **Fora da fidelidade nativa por definição**: opt-in (`--enhanced`), nunca padrão; o Classic não muda.
-Pedido do mantenedor (11/12/2026): assembly `Joey.LookAndFeel.Enhanced` que sobrescreve recursos do look and feel
-original por herança, começando por cartas HD com o frame construído em código e só a arte quadrada baixada do
-ygoprodeck. Decisões do mantenedor: canvas escalado (não overlay), Enhanced referencia Raylib, atributo/tipo do frame
-decodificados do DAT (não do JSON do ygoprodeck).
-
-Feito (11/12/2026): `EnhancedLookAndFeel : DuelLookAndFeel` (mesmas durações; `MaxCanvasScale`, `ArtworkDirectory`,
-`CreateCardFaces` virtuais) e `CardFaceRenderer` (cada etapa virtual: frame, nome, atributo, estrelas, linha de
-Magia/Armadilha com ícone do subtipo, arte, caixa de texto com ajuste de fonte e ATK/DEF). Dados só do DAT:
-`CardFaceModel` usa classe (tipo, `NativeDetailPanel.TypeLine`), subtipo bits 17-19, atributo bits 29-31 (00402650),
-nível, ATK/DEF, texto e `monster-subtypes.json` (Normal/Efeito/Fusão/Ritual); "Token" no nome dá o frame de ficha.
-Cada face é composta uma vez numa textura 472×688 com mipmaps, fora do passe do canvas (`ComposePending` antes de
-`BeginTextureMode`, orçamento de 8 ms; a primeira exibição mostra a arte DAT por um quadro), LRU de 160. No App, o canvas
-passa a 800k×600k (k = escala da janela, até 4) com `Camera2D`; coordenadas lógicas, mouse e assets DAT (filtro point)
-inalterados; tesoura via `BeginLogicalScissor`. Faces HD em `DrawArtwork` (mão, campo, painel de detalhe, lista de cartas)
-e na viagem de invocação (`DrawPlacementTravelCard`). Sem arte HD a carta segue com a imagem DAT.
-Mapeamento: `Joey.Tools hd-art map` casa nomes do DAT com `cardinfo.php` (nome atual) e `?misc=yes` (só nome beta) →
-`docs/cards/hd-art-passcodes.json`. A face usa o passcode canônico (primeira impressão, arte mais antiga): o `id` do
-banco simples; o `misc` reordena as imagens de 15 cartas e escolhia arte alternativa (Dark Magician, Red-Eyes). Todas
-as variantes ficam em `images` e no cache (1177 imagens), só a canônica é referenciada (pedido do mantenedor). (1109/1110; 21 correções manuais em `hd-art-overrides.json`; 1903 "Glory of the
-King's Hand", classe 23 sem texto, fica sem). `hd-art fetch` baixa `cards_cropped/<passcode>.jpg` para
-`<LocalApplicationData>/YugiRE/hd-art` (nunca versionado; ≤ 10 req/s). Fontes só do sistema (Liberation/Times/Arial,
-kanji do atributo por fonte japonesa do sistema ou nome em inglês). O Enhanced roda na velocidade Fast por padrão
-(pedido do mantenedor) e tem precedência sobre `--fast`/`--instant`/`--mute-joey` (respeita o mute; avisa que ignora
-`--instant`).
-
-Sprites soltos (pedido do mantenedor, 11/12/2026): no `--enhanced`, `data/` (diretório de trabalho; `--data-overlay=DIR`)
-tem precedência sobre as entradas `.bmp`/`.yga` do data.dat de mesmo caminho (sem diferenciar caixa). `ResourceOverlay`
-no `Archive.Read` (Core): o arquivo é a entrada decodificada, como `Joey.Tools dat extract` grava, então chaves de cor,
-intensidades e o decodificador YGA nativos continuam valendo; manifestos e caminhos fora do DAT não são trocados.
-O App lista na partida os sprites trocados e avisa BMP de tamanho diferente (desenhado no próprio tamanho).
-
-Sprites ampliados (11/12/2026): PNG no caminho de um BMP do overlay, múltiplo uniforme inteiro ≥ 2 (±1 px), troca
-a textura; o `Texture2D` informa as dimensões nativas, então retângulos, células de atlas e vértices seguem nativos
-(o raylib normaliza o UV por Width/Height) e só a densidade de texels cresce. Alpha = máscara nativa reamostrada
-(bilinear), salvo PNG com alpha próprio; intensidade dos números de campo reaplicada; mipmaps + trilinear. Máscaras
-de clique seguem nativas. Pipeline reproduzível em `tools/upscale/` (Real-ESRGAN ncnn Vulkan v0.2.5.0 fixado por
-SHA-256; entrada exportada pelo próprio App com as regras de transparência do jogo e sangria das bordas; regras por
-sprite em `sprites.conf`; manifesto com hashes). Ver [README](../../tools/upscale/README.md).
-
-Pendente: YGA ampliados (animações empacotadas) e texturas compostas em tempo de execução (`AffectTexture`); efeitos que ainda desenham a miniatura DAT (pose de campo, quebra, banimento, equipamento, fusão, lista de
-seleção, banco aleatório), escolher uma variante para os IDs alternativos do Joey (+2000, 1210), ícones/rótulos dos tipos de
-Magia/Armadilha conferidos contra cartas reais, demais recursos do Enhanced (tabuleiro, HUD, textos).
+Status: `Movido para ENHANCEMENTS` (11/12/2026). O trabalho e as pendências viraram os itens E1–E4 da trilha [ENHANCEMENTS](ENHANCEMENTS.md). O ID fica reservado aqui, sem renumeração.
