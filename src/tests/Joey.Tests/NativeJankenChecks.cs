@@ -61,6 +61,19 @@ internal static class NativeJankenChecks
         check(levels.Count == 16 && levels[0] == 0 && levels[^1] == 0xF0 && bands && wipe.Level == 0x100,
             "V51 scene blind draws 16 frames, 16-row bands growing one row per 0x10");
 
+        // V52: 0x20 iris (00555570) and 0x4B strips (00558880, band 0x10, from the top).
+        var iris = new NativeSceneWipe(type: NativeSceneWipe.IrisType);
+        iris.Step(); // level 0x10: d = 1400 * 16 >> 8 = 87, rows 257..342
+        var irisCentre = iris.NewSpan(300);
+        check(irisCentre == (400 - 43, 86) && iris.NewSpan(256).Width == 0 && iris.NewSpan(257).Width > 0 &&
+              iris.NewSpan(343).Width == 0 && new NativeSceneWipe(type: NativeSceneWipe.IrisType).NewSpan(300).Width == 0,
+            "V52 iris: centred circle of diameter (W + H) * level >> 8");
+        var strips = new NativeSceneWipe(type: NativeSceneWipe.StripType);
+        for (int i = 0; i < 4; i++) strips.Step(); // level 0x40: p = 54 * 64 >> 8 = 13
+        check(strips.ShowsNew(0) && strips.ShowsNew(12) && !strips.ShowsNew(13) && strips.ShowsNew(12 * 16) && !strips.ShowsNew(12 * 16 + 1) &&
+              !strips.ShowsNew(13 * 16) && strips.ShowsNew(11 * 16 + 1) && !strips.ShowsNew(11 * 16 + 2),
+            "V52 strips: strip k shows min(16, p - k) rows from its top");
+
         // V51: duel dim (00486290 / 004246F0) around Duel Start, speed 0x20.
         var opening = NativeDuelDim.Opening(NativeDuelStartFrame.Updates);
         int firstLogo = opening.ToList().FindIndex(step => step.LogoUpdate == 0);

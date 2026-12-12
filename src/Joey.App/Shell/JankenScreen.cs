@@ -58,7 +58,10 @@ static partial class Game
             return;
         }
         liveJankenRemainder = 0;
+        jankenPrimed = false;
         jankenClick = jankenUp = jankenDown = jankenLeft = jankenRight = jankenConfirm = false;
+        if (openingJustEnded) RequestSceneTransition(NativeSceneWipe.StripType);
+        openingJustEnded = false;
         screen = "janken";
     }
 
@@ -68,13 +71,16 @@ static partial class Game
         pendingJanken = false;
         jankenWipe = null;
         jankenCaptureDue = false;
+        openingJustEnded = false;
         UnloadJankenExit();
+        ResetSceneTransition();
     }
 
     // V51: the offline exit 00461080 (observed under Proton). The last janken frame goes to slot 1 and the scene
     // switches to the duel (scene 3, 0044C3E0); 0055D4F0(0x2A, 0x10, 0, 0x100) then blinds slot 1 into the duel
     // board, which does not update meanwhile (00411336). No darkening here: that is the duel's dim (NativeDuelDim).
     static NativeSceneWipe? jankenWipe;
+    static bool openingJustEnded, jankenPrimed;
     static bool jankenCaptureDue;
     static double jankenWipeRemainder;
     static Texture2D? jankenExitFrame;
@@ -163,10 +169,14 @@ static partial class Game
         jankenLeft |= Raylib.IsKeyPressed(KeyboardKey.Left);
         jankenRight |= Raylib.IsKeyPressed(KeyboardKey.Right);
         jankenConfirm |= Raylib.IsKeyPressed(KeyboardKey.Enter) || Raylib.IsKeyPressed(KeyboardKey.KpEnter);
+        if (SceneTransitionActive || !jankenPrimed) jankenClick = jankenUp = jankenDown = jankenLeft = jankenRight = jankenConfirm = false;
         double rate = presentation.Style.PlayAnimations ? presentation.Style.UpdatesPerSecond : JankenFallbackUpdatesPerSecond;
         double units = liveJankenRemainder + Raylib.GetFrameTime() * rate;
-        int updates = (int)Math.Min(8, Math.Floor(units));
-        liveJankenRemainder = units - Math.Floor(units);
+        // The scene's first Update/Draw gives the transition its new frame; then it waits for the fader.
+        bool frozen = SceneTransitionActive && jankenPrimed;
+        int updates = frozen ? 0 : jankenPrimed ? (int)Math.Min(8, Math.Floor(units)) : 1;
+        liveJankenRemainder = frozen || !jankenPrimed ? 0 : units - Math.Floor(units);
+        jankenPrimed = true;
         try
         {
             for (int update = 0; update < updates && !scene.Finished; update++)

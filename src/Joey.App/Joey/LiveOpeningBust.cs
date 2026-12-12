@@ -9,6 +9,7 @@ static partial class Game
     static NativeOpeningPlayback? liveOpeningPlayback;
     static readonly PresentationTickClock liveOpeningClock = new();
     static bool liveOpeningTexturesReady, liveOpeningVoiceStarted;
+    static bool duelFromMenu;
 
     static void ConfigureLiveOpeningBust(Archive archive)
     {
@@ -35,6 +36,7 @@ static partial class Game
         liveOpeningTexturesReady=false;
         liveOpeningVoiceStarted=false;
         liveOpeningClock.Reset();
+        if(duelFromMenu)RequestSceneTransition(NativeSceneWipe.IrisType);
         screen="opening-bust";
     }
 
@@ -63,7 +65,8 @@ static partial class Game
                 ValidateOpeningBustTextures(bank);
                 liveOpeningTexturesReady=true;
             }
-            if(liveOpeningClock.Advance(TimeSpan.FromSeconds(Raylib.GetFrameTime()),presentation.Style)>0)
+            // The new scene does not update during the transition from the menu.
+            if(!SceneTransitionActive && liveOpeningClock.Advance(TimeSpan.FromSeconds(Raylib.GetFrameTime()),presentation.Style)>0)
             {
                 bool audioComplete=!liveOpeningVoiceStarted || duelAudio?.OpeningVoiceComplete!=false;
                 if(playback.AdvanceNativeUpdate(audioComplete) is uint request && presentation.Style.PlayJoeyVoice)
@@ -74,6 +77,7 @@ static partial class Game
                 if(!playback.Active)
                 {
                     ResetLiveOpeningBust();
+                    openingJustEnded=true;
                     screen="duel";
                 }
             }

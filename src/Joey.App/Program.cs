@@ -339,6 +339,7 @@ static partial class Game
                 ? DuelSoundAssets.DuelMusic(duel.Life[0], duel.Life[1]) : DuelSoundAssets.Music(screen));
             graphics.BeginFrame();
             CaptureJankenExit();
+            CaptureSceneTransition(canvas);
             PumpResources();
             float scale = Math.Min(Raylib.GetScreenWidth() / (float)width, Raylib.GetScreenHeight() / (float)height);
             Vector2 origin = new((Raylib.GetScreenWidth() - width * scale) / 2, (Raylib.GetScreenHeight() - height * scale) / 2);
@@ -451,7 +452,7 @@ static partial class Game
                     if (duelStartError.Length > 0) Wrap(duelStartError, 535, 475, 240, 13);
                     if (!debugMenuClicked && screen == "menu" && Raylib.IsMouseButtonPressed(MouseButton.Left))
                     {
-                        if (hover == 0) StartCpuDuel();
+                        if (hover == 0) { duelFromMenu = true; StartCpuDuel(); duelFromMenu = false; }
                         if (hover == 1) screen = "deck";
                         if (hover == 2) screen = "cards";
                         if (hover == 4) quit = true;
@@ -491,6 +492,7 @@ static partial class Game
                 else if (screen == "online") DrawOnlineLobby();
             }
 
+            DrawSceneTransition();
             if (canvasZoom != 1) Raylib.EndMode2D();
             Raylib.EndTextureMode();
             if (replayDriver is not null) CaptureReplayTimingShot(canvas);

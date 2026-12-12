@@ -540,3 +540,22 @@ Inferido/pendente: a ordem exata das linhas da borda inferior em `004246F0` (tom
 faixa e o logo coincidem no quadro em que o nível chega a 0x100; o som do Duel Start no início do dim (não no
 primeiro update escuro). Outras trocas de cena (0x20, 0x4B) não usam a transição ainda.
 
+## V52 — Transições menu → abertura e abertura → janken
+
+<a id="v52"></a>
+
+Status: `Parcial`. Sob Proton (roteiro 95, `scratch/v51-proton/janken-exit.log`) o menu pede `0055D4F0(0x20, 0x10, 0,
+0x100)` em `0048AD46` e a abertura do Joey pede `0055D4F0(0x4B, 0x10, 0, 0x100)` em `0041828B` (tabela `005ECB50`;
+evidências `RE/docs/evidence/v52-transition-*.txt`). Tipo 0x20 (`00555570`): d = (W + H)·nível >> 8; linhas H/2 − d/2
+.. H/2 + d/2, cada uma com largura `_ftol(2·sqrt(d·d/4 − i²))` centrada em W/2, recortada na tela. Tipo 0x4B
+(`00557DE0` chama `00558880` com faixa 0x10 e sentido 1): (H + 17)/16 faixas; com p = (faixas + 16)·nível >> 8, a faixa
+k mostra suas primeiras min(16, p − k) linhas (de cima). Nível ≥ 0x100 copia tudo.
+
+Implementado (12/12/2026): `NativeSceneWipe.NewSpan` para 0x2A, 0x20 e 0x4B; `SceneTransitionScreen` guarda o
+último quadro do canvas (slot 1), deixa a cena nova desenhar e desenha o slot 1 fora do alcance do efeito, um passo
+por update. A abertura não avança durante a íris; o janken faz um Update/Draw (sem isso o primeiro quadro é preto) e
+depois espera. Conferido sob Xvfb (íris do menu para o muro "duel", faixas da abertura para as caixas). Testes em
+`NativeJankenChecks`.
+
+Inferido/pendente: que a cena nova atualize uma vez antes de o slot 2 ser tirado (`+45`); comparação quadro a
+quadro com o original.

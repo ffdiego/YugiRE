@@ -1880,3 +1880,9 @@ construtor do Duel Start (`00451738`, velocidade 0x20) e desligado pela Draw `00
 fundo de janken escurecido. Validação: checks C# sem falhas (2 novos), smoke 60/60 com cada lado começando (966 e
 992 ataques). Pendente: borda inferior exata da faixa e comparação quadro a quadro com as capturas nativas.
 
+### 12/12/2026 — V51 conferido e V52 transições do menu e da abertura
+
+Quadros do App (persiana, faixa, START DUEL, saída) comparados com as capturas nativas de `scratch/v51-proton/`: mesma
+sequência. Lidos os tipos 0x20 (`00555570`) e 0x4B (`00557DE0`/`00558880`) e portados nas trocas menu → abertura e
+abertura → janken. Validação: checks C# sem falhas (2 novos), capturas Xvfb das duas transições.
+

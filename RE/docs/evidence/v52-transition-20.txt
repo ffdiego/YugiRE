@@ -1,0 +1,101 @@
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+TRANSIENT FUNCTION 00555570
+FUNCTION FUN_00555570 @00555570
+ CALLER 005ecbd0 null
+
+undefined4
+FUN_00555570(int *param_1,int *param_2,int param_3,undefined4 param_4,int param_5,undefined4 param_6
+            ,undefined4 param_7,undefined4 param_8)
+
+{
+  int *piVar1;
+  undefined4 uVar2;
+  int iVar3;
+  int iVar4;
+  int iVar5;
+  int iVar6;
+  int xLeft;
+  int unaff_EDI;
+  int yTop;
+  undefined4 unaff_retaddr;
+  int iStack_24;
+  int iStack_20;
+  int iStack_1c;
+  tagRECT tStack_18;
+  int *piStack_4;
+  
+  if (param_5 < 1) {
+    return 0;
+  }
+  if (0xff < param_5) {
+    switch(param_6) {
+    case 0:
+      uVar2 = (**(code **)(*param_1 + 0xc))(param_2,param_3,param_4,0,0,param_8);
+      return uVar2;
+    case 1:
+      uVar2 = (**(code **)(*param_1 + 8))(param_2,param_3,param_4,0,0,param_8);
+      return uVar2;
+    case 2:
+      uVar2 = (**(code **)(*param_1 + 0x20))(param_2,param_3,param_4,param_7,0,0,param_8);
+      return uVar2;
+    case 3:
+      uVar2 = (**(code **)(*param_1 + 0x4c))(param_2,param_3,param_4,0,0,param_8);
+      return uVar2;
+    }
+  }
+  (**(code **)(*param_2 + 0x38))(&iStack_1c,&iStack_20);
+  piVar1 = piStack_4;
+  iStack_1c = (unaff_EDI + iStack_24) * param_5;
+  iVar3 = iStack_1c >> 8;
+  iVar6 = unaff_EDI >> 1;
+  iStack_1c = iStack_1c >> 9;
+  param_3 = iVar6 - iStack_1c;
+  iVar4 = -iStack_1c;
+  if (param_3 < iVar6 + iStack_1c) {
+    iVar3 = iVar3 * iVar3;
+    iStack_20 = (int)(iVar3 + (iVar3 >> 0x1f & 3U)) >> 2;
+    do {
+      piStack_4 = (int *)(iStack_20 - iVar4 * iVar4);
+      iVar3 = __ftol();
+      xLeft = (iStack_24 >> 1) - (iVar3 >> 1);
+      iVar5 = 1;
+      if (xLeft < 0) {
+        xLeft = 0;
+      }
+      yTop = param_3;
+      if (param_3 < 0) {
+        yTop = 0;
+      }
+      if (iStack_24 < xLeft + iVar3) {
+        iVar3 = iStack_24 - xLeft;
+      }
+      if (unaff_EDI < yTop + 1) {
+        iVar5 = unaff_EDI - yTop;
+      }
+      SetRect(&tStack_18,xLeft,yTop,xLeft + iVar3,iVar5 + yTop);
+      switch(param_4) {
+      case 0:
+        (**(code **)(*piVar1 + 0xc))
+                  (unaff_retaddr,xLeft + (int)param_1,yTop + (int)param_2,&tStack_18,0,param_6);
+        break;
+      case 1:
+        (**(code **)(*piVar1 + 8))
+                  (unaff_retaddr,xLeft + (int)param_1,yTop + (int)param_2,&tStack_18,0,param_6);
+        break;
+      case 2:
+        (**(code **)(*piVar1 + 0x20))
+                  (unaff_retaddr,xLeft + (int)param_1,yTop + (int)param_2,param_5,&tStack_18,0,
+                   param_6);
+        break;
+      case 3:
+        (**(code **)(*piVar1 + 0x4c))
+                  (unaff_retaddr,xLeft + (int)param_1,yTop + (int)param_2,&tStack_18,0,param_6);
+      }
+      param_3 = param_3 + 1;
+      iVar4 = iVar4 + 1;
+    } while (param_3 < iVar6 + iStack_1c);
+  }
+  return 0;
+}
+
+
