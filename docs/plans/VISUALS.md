@@ -466,3 +466,36 @@ das linhas (nosso quebrador descarta espaços no começo da linha; sem captura q
 <a id="v49"></a>
 
 Status: `Movido para ENHANCEMENTS` (11/12/2026). O trabalho e as pendências viraram os itens E1–E4 da trilha [ENHANCEMENTS](ENHANCEMENTS.md). O ID fica reservado aqui, sem renumeração.
+
+## V50 — Pedra, papel e tesoura antes do duelo
+
+<a id="v50"></a>
+
+Status: `Parcial`. Pedido do mantenedor (11/12/2026). Lido no Ghidra headless (evidências `RE/docs/evidence/v50-*.txt`):
+a cena de vtable `005DBB80` (Init `0045E670`, Update `00460640`, que atualiza e desenha) roda entre a abertura do
+Joey e o duelo. Recursos: `j\janken\janken.txt`, índice = ordem das linhas (0x19 `jya_eye_1`, 0x21 `belt1`, 0x27
+`bg_kabe_l`), posição X·1000 + Y, `?` = letra do idioma. Init pede `0x20000002` (stream 2, `m_jyank.wav`). Estados:
+0 esteiras aceleram (32 updates); 1 o jogador escolhe a caixa da fileira de baixo (hover freia a esteira; clique ou
+grupo 6; setas = grupos 3/4 com warp `0047FC80`), som 0 (`cursor.wav`) e o sorteio offline da CPU (`00461210(0xFC65)`:
+símbolo `rand % 3`, um novo sorteio se empatar a partir da 2ª rodada, `rand & 1` = quem começa se a CPU vencer);
+2 as duas fileiras centram as caixas escolhidas (16 updates); 3 as caixas se abrem (+0x10 até 0x100) e o resultado é
+`(cpu − jogador) mod 3` (0 empate, 1 jogador vence, 2 CPU vence); 4 no empate conta 8 e volta pelo estado 3 de −0x100
+até 0, e então nova escolha; fora do empate, no contador 8 a mão perdedora (sprite `símbolo·5 + 13`) é escurecida no
+lugar por `004F64E0(0xA0)` e em 0x20 segue; 5 entram as caixas First/Second; 6 o vencedor humano escolhe (fileira de
+cima = o próprio assento, de baixo = o outro), som 1 (`decide.wav`); 7 a escolhida centraliza e a cena termina em
+contador > 0x180. `005F328C` = assento que começa; só o XOR com `005F3288` importa. Blits pela vtable de superfície
+`005DC6EC` (+0C opaco, +08/+4C chave do canto, +18 intensidade, +44 preenchimento do palco, `004226C0` 90°,
+`00422A20`/`00422C00` rotozoom recortado em (200,50)–(600,550)).
+
+Implementado (11/12/2026): `NativeJankenScene` e `NativeJankenResources` (LookAndFeel), `JankenScreen` (App, tick no
+ritmo do perfil; Instant usa 30/s porque é um jogo), `DatGraphics.DimmedCornerKeyedBitmapTexture`, `Duel.FirstPlayer`
+/ `ChooseFirstPlayer` (Core; padrão 0, travado no primeiro intent admitido). Só no duelo contra a CPU; headless,
+replay de tempo, console, online e hotseat seguem com o lado 0 começando. Teste `NativeJankenChecks` (64 sementes:
+empate, vitória do jogador e da CPU; escurecimento, sons, quem começa; ordem do manifesto). Conferido sob Xvfb:
+escolha, mãos, WIN, First/Second, duelo com a CPU começando ao escolher Second.
+
+Inferido/pendente: teclas físicas dos grupos (setas, Enter); o warp só segue o teclado (gate de `0047FC80` não
+lido); cor de preenchimento do +44 (preto); fundo limpo a preto por quadro (equivalente, cada Update cobre a tela);
+ramo de revanche do Init (pula o jogo) e o fade `0055D4F0(0x2A, 0x10, 0, 0x100)` da saída não modelados; caminho de
+link (`00461370`) só offline; RNG da cena separado do RNG do duelo (`Random.Shared`, não o fluxo UI `0055C140`);
+empate de Exodia inicial resolvido pela ordem de quem começa (fora do corpus). Falta captura nativa sob Proton.

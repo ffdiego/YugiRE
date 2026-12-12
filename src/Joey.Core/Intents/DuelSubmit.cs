@@ -31,6 +31,7 @@ public sealed partial class Duel
         ArgumentNullException.ThrowIfNull(intent);
         int side = ExpectedActor ?? ActivePlayer;
         bool admitted = Dispatch(intent, out message, origin);
+        if (admitted) firstPlayerLocked = true;
         if (admitted) IntentAdmitted?.Invoke(new(side, intent, origin));
         return admitted;
     }

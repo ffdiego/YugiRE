@@ -65,6 +65,8 @@ static partial class Game
         QueueOpeningDeal();
         QueueInitialExodiaOpening();
         BeginLiveOpeningBust();
+        // The main loop opens rock-paper-scissors once the opening hands the screen to the duel.
+        pendingJanken = duel.ExodiaWinner is null;
         message = "Your turn.";
     }
 
@@ -155,7 +157,7 @@ static partial class Game
     {
         var resources = graphics.Resources;
         if (resources.Pending == 0) return;
-        if (screen == "opening-bust") resources.Pump(TimeSpan.FromMilliseconds(2));
+        if (screen is "opening-bust" or "janken") resources.Pump(TimeSpan.FromMilliseconds(2));
         else resources.Complete();
     }
 
@@ -163,6 +165,7 @@ static partial class Game
     {
         ResetLiveOpeningBust();
         ResetLiveResultBust();
+        ResetLiveJanken();
         screen = "duel";
         labSession = null;
         liveConsoleSession = null;

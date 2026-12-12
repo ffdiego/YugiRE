@@ -1849,3 +1849,13 @@ fila), 303 testes RE (8 pulados), smoke 60/60 (966 ataques), 8 replays (7 Match,
 ### 11/12/2026 — V49 movido para ENHANCEMENTS
 
 Os relatos do V49 foram movidos para [history/ENHANCEMENTS.md](ENHANCEMENTS.md) (itens E1–E4).
+
+### 11/12/2026 — V50 pedra, papel e tesoura antes do duelo
+
+Pedido do mantenedor. Cena `005DBB80` lida no Ghidra headless (Init `0045E670`, Update `00460640`, Draw `0045E9F0`,
+`0045F0F0`, `0045FA60`, `00460200`/`0045FFA0`, ajudantes `00461210`/`00461370`/`0047FC80`, vtable de superfície
+`005DC6EC`, tabela de sons `005EFD48`; evidências `RE/docs/evidence/v50-*.txt`). Portado em `NativeJankenScene`,
+`NativeJankenResources` e `JankenScreen`; o Core ganhou `FirstPlayer`/`ChooseFirstPlayer`, travado só por intent
+admitido (o hash de estado do O02 não muda numa jogada recusada). Validação: 51791 checks C# (4 novos do V50),
+Xvfb (rodada completa com WIN e First; outra com Second e a CPU comprando e agindo no turno 1). Pendentes: captura
+Proton, revanche, fade, gate do warp, teclas físicas.

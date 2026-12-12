@@ -1,0 +1,161 @@
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+MATCH janken @005ebefc
+ XREF From: 0045e6b6 To: 005ebefc Type: DATA Op: 0 ANALYSIS FUNCTION 0045e670
+MATCH janken @005ebf03
+FUNCTION FUN_0045e670 @0045e670
+ CALLER 005dbb94 null
+
+/* WARNING: Removing unreachable block (ram,0x0045e983) */
+/* WARNING: Removing unreachable block (ram,0x0045e98d) */
+/* WARNING: Removing unreachable block (ram,0x0045e997) */
+/* WARNING: Removing unreachable block (ram,0x0045e991) */
+
+void __fastcall FUN_0045e670(int param_1)
+
+{
+  int *piVar1;
+  byte bVar2;
+  char cVar3;
+  undefined4 uVar4;
+  undefined4 uVar5;
+  int *piVar6;
+  uint uVar7;
+  int iVar8;
+  uint uVar9;
+  char *pcVar10;
+  char *pcVar11;
+  undefined1 auStack_6c [4];
+  undefined4 uStack_68;
+  char *pcStack_64;
+  char *pcStack_60;
+  undefined4 *puVar12;
+  undefined4 uStack_4c;
+  undefined4 uStack_48;
+  undefined1 *puStack_40;
+  void *pvStack_24;
+  undefined4 uStack_1c;
+  uint uStack_14;
+  void *pvStack_c;
+  undefined1 *puStack_8;
+  undefined4 uStack_4;
+  
+  uStack_4 = 0xffffffff;
+  puStack_8 = &LAB_005d46e8;
+  pvStack_c = ExceptionList;
+  pcStack_60 = (char *)0x45e69c;
+  ExceptionList = &pvStack_c;
+  FUN_005664f0();
+  pcStack_60 = (char *)0x45e6ae;
+  (**(code **)(*(int *)(*(int *)(param_1 + 0xc) + 0x248) + 0x18))();
+  pcStack_60 = (char *)((int)&uStack_4c + 2);
+  pcStack_64 = s_janken_janken_txt_005ebefc;
+  uStack_68 = 0x45e6c4;
+  uVar4 = FUN_0040e960();
+  pcStack_60 = (char *)((int)&uStack_4c + 3);
+  pcStack_64 = s_data_J__005eb5e0;
+  uStack_4 = 0;
+  uStack_68 = 0x45e6df;
+  uVar5 = FUN_0040e960();
+  puStack_40 = auStack_6c;
+  uStack_4 = CONCAT31(uStack_4._1_3_,1);
+  FUN_0040eed0(auStack_6c,uVar5,uVar4);
+  (*(code *)**(undefined4 **)(param_1 + 0x10))();
+  uStack_14 = uStack_14 & 0xffffff00;
+  FUN_00402850(1);
+  uStack_14 = 0xffffffff;
+  FUN_00402850(1);
+  *(undefined4 *)(param_1 + 0xe8) = 0;
+  *(undefined4 *)(param_1 + 0xec) = 200;
+  *(undefined4 *)(param_1 + 0xf0) = 600;
+  *(undefined4 *)(param_1 + 0xf4) = 0x32;
+  *(undefined4 *)(param_1 + 0xf8) = 0xfa;
+  *(undefined4 *)(param_1 + 0xfc) = 0x15e;
+  *(undefined4 *)(param_1 + 0x100) = 0x226;
+  piVar6 = (int *)FUN_00417f40(0x19);
+  piVar1 = (int *)(param_1 + 0xe0);
+  (**(code **)(*piVar6 + 0x38))(piVar1,param_1 + 0xe4);
+  *(undefined4 *)(param_1 + 0xbc) = 0;
+  uVar7 = NextUiDeckMtUInt32_0055C140();
+  *(undefined4 *)(param_1 + 0xd4) = 0;
+  *(uint *)(param_1 + 0xac) = (uVar7 % 3 + 5) * *piVar1 * 0x100;
+  *(int *)(param_1 + 0xb4) = *piVar1 * 0x500;
+  *(undefined4 *)(param_1 + 200) = 0xffffffff;
+  *(undefined4 *)(param_1 + 0xc4) = 0xffffffff;
+  *(undefined4 *)(param_1 + 0xa4) = 0;
+  *(undefined4 *)(param_1 + 0xcc) = 0xffffffff;
+  *(undefined4 *)(param_1 + 0xd8) = 0xffffffff;
+  *(undefined1 *)(param_1 + 0xdc) = 0;
+  FUN_005c03d0(0x20000002,0xf);
+  iVar8 = FUN_0044b970();
+  if ((((iVar8 == 0) || (DAT_005f325b < 2)) ||
+      (bVar2 = *(byte *)((int)&DAT_005f3254 + DAT_005f325b + 2), bVar2 == 0)) || (2 < bVar2)) {
+    iVar8 = FUN_0044b980();
+    if (iVar8 != 0) {
+      puVar12 = &DAT_005f3264;
+      do {
+        uVar4 = FUN_0040f650(1);
+        FUN_00544b80(uVar4);
+        FUN_00544b30(0xffff);
+        FUN_00544b40(0xffffffff);
+        FUN_00544b70(700);
+        FUN_00544b20(0x12);
+        pcStack_60 = &DAT_005da40c;
+        if ((char *)*puVar12 != (char *)0x0) {
+          pcStack_60 = (char *)*puVar12;
+        }
+        uVar7 = 0xffffffff;
+        uStack_4c = 0;
+        uStack_48 = 0;
+        pcVar10 = pcStack_60;
+        do {
+          if (uVar7 == 0) break;
+          uVar7 = uVar7 - 1;
+          cVar3 = *pcVar10;
+          pcVar10 = pcVar10 + 1;
+        } while (cVar3 != '\0');
+        uVar7 = ~uVar7 - 1;
+        cVar3 = FUN_00402980(uVar7,1);
+        if (cVar3 != '\0') {
+          pcVar10 = pcStack_60;
+          pcVar11 = (char *)0x0;
+          for (uVar9 = uVar7 >> 2; uVar9 != 0; uVar9 = uVar9 - 1) {
+            *(undefined4 *)pcVar11 = *(undefined4 *)pcVar10;
+            pcVar10 = pcVar10 + 4;
+            pcVar11 = pcVar11 + 4;
+          }
+          for (uVar9 = uVar7 & 3; uVar9 != 0; uVar9 = uVar9 - 1) {
+            *pcVar11 = *pcVar10;
+            pcVar10 = pcVar10 + 1;
+            pcVar11 = pcVar11 + 1;
+          }
+          FUN_00402960(uVar7);
+        }
+        uStack_1c = 2;
+        FUN_00544f80(auStack_6c + 0x18);
+        uStack_1c = 0xffffffff;
+        uStack_4c = 0;
+        uStack_48 = 0;
+        FUN_00564900();
+        puVar12 = puVar12 + 4;
+      } while ((int)puVar12 < 0x5f3284);
+    }
+    *(undefined4 *)(param_1 + 0xa0) = 0;
+  }
+  else {
+    *(undefined4 *)(param_1 + 0x9c) = 400;
+    *(uint *)(param_1 + 0xd0) = 2 - (uint)(bVar2 != 1);
+    iVar8 = (*piVar1 * 7 - (800 - *piVar1) / 2) * 0x100;
+    *(int *)(param_1 + 0xb4) = iVar8;
+    *(int *)(param_1 + 0xac) = iVar8;
+    *(undefined4 *)(param_1 + 200) = 7;
+    *(undefined4 *)(param_1 + 0xc4) = 7;
+    uVar7 = NextUiDeckMtUInt32_0055C140();
+    *(undefined4 *)(param_1 + 0xa0) = 6;
+    *(uint *)(param_1 + 0xd8) = uVar7 & 1;
+  }
+  *(undefined4 *)(param_1 + 0xa8) = 0;
+  ExceptionList = pvStack_24;
+  return;
+}
+
+

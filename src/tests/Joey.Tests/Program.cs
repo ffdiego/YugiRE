@@ -99,6 +99,7 @@ NativeJoeyReactionChecks.Run(Check);
 NativeReactionPlaybackChecks.Run(Check);
 NativeReactionBankChecks.Run(Check);
 NativeOpeningBustChecks.Run(Check);
+NativeJankenChecks.Run(Check);
 NativeResultBustChecks.Run(Check);
 NativeJoeyCinematicRoutingChecks.Run(Check);
 NativeVoiceAudioChecks.Run(Check, Reject);

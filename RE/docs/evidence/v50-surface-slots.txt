@@ -1,0 +1,85 @@
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+TRANSIENT FUNCTION 0041ad50
+TRANSIENT FUNCTION 0041ad20
+TRANSIENT FUNCTION 0041add0
+TRANSIENT FUNCTION 0041ab40
+TRANSIENT FUNCTION 0041ad80
+FUNCTION FUN_0041ad50 @0041ad50
+ CALLER 005da914 null
+ CALLER 005daacc null
+ CALLER 005dc6f4 null
+
+void FUN_0041ad50(undefined4 param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4,
+                 undefined4 param_5,undefined4 param_6)
+
+{
+  FUN_004b1760(param_1,param_2,param_3,param_4,param_5,param_6);
+  return;
+}
+
+
+FUNCTION FUN_0041ad20 @0041ad20
+ CALLER 005da918 null
+ CALLER 005daad0 null
+ CALLER 005dc6f8 null
+
+void FUN_0041ad20(undefined4 param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4,
+                 undefined4 param_5,undefined4 param_6)
+
+{
+  FUN_004ad9c0(param_1,param_2,param_3,param_4,param_5,param_6);
+  return;
+}
+
+
+FUNCTION FUN_0041add0 @0041add0
+ CALLER 005da924 null
+ CALLER 005daadc null
+ CALLER 005dc704 null
+
+void __thiscall
+FUN_0041add0(int *param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4,
+            undefined4 param_5,undefined4 param_6,undefined4 param_7,undefined4 param_8)
+
+{
+  (**(code **)(*param_1 + 0x7c))(param_2,param_3,param_4,param_5,param_6,param_7,param_8);
+  return;
+}
+
+
+FUNCTION FUN_0041ab40 @0041ab40
+ CALLER 005da958 null
+ CALLER 005dab10 null
+ CALLER 005dc580 null
+ CALLER 005dc738 null
+
+void __thiscall
+FUN_0041ab40(int *param_1,int *param_2,undefined4 param_3,undefined4 param_4,undefined4 param_5,
+            undefined4 param_6,undefined4 param_7)
+
+{
+  char cVar1;
+  
+  cVar1 = (**(code **)(*param_2 + 0x40))();
+  if (cVar1 == '\0') {
+    (**(code **)(*param_1 + 8))();
+    return;
+  }
+  (**(code **)(*param_1 + 0x28))(param_2,param_3,param_4,param_5,param_6,param_7);
+  return;
+}
+
+
+FUNCTION FUN_0041ad80 @0041ad80
+ CALLER 005da950 null
+ CALLER 005dab08 null
+ CALLER 005dc730 null
+
+void FUN_0041ad80(undefined4 param_1)
+
+{
+  FUN_004b1160(param_1);
+  return;
+}
+
+

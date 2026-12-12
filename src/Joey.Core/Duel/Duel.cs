@@ -160,7 +160,20 @@ public sealed partial class Duel
         .Select(p => FieldSpells[p]).FirstOrDefault(card => card is not null);
     public int[] Life { get; } = [8000, 8000];
     public int Turn { get; private set; } = 1;
-    public int ActivePlayer => (Turn - 1) % 2;
+    /// <summary>Side that plays turn 1 (decided before the duel, e.g. by the App's rock-paper-scissors scene).</summary>
+    public int FirstPlayer { get; private set; }
+    private bool firstPlayerLocked;
+
+    /// <summary>Sets the side that plays turn 1 when it is decided after the duel is built (the App's
+    /// rock-paper-scissors scene runs after Joey's opening, as the original does). Allowed only before the first
+    /// admitted intent or turn change; the opening hands are already dealt and do not depend on it.</summary>
+    public void ChooseFirstPlayer(int side)
+    {
+        if (side is < 0 or > 1) throw new ArgumentOutOfRangeException(nameof(side));
+        if (firstPlayerLocked || Turn != 1) throw new InvalidOperationException("The first player is fixed once the duel has started.");
+        FirstPlayer = side;
+    }
+    public int ActivePlayer => (Turn - 1 + FirstPlayer) % 2;
     public DuelPhase Phase { get; private set; }
     public bool IsMainPhase2 => Phase == DuelPhase.Main && battlePhaseEndedThisTurn;
     public int? Winner { get; private set; }
@@ -236,11 +249,13 @@ public sealed partial class Duel
     private Duel() { primitiveActionQueue = BuildActionQueue(); }
     // Demo orchestration: seeded shuffle and identical-deck local matches are not native RE claims.
     public static Duel FromDecks(IReadOnlyList<Card> first, IReadOnlyList<Card> second, int seed = 1979,
-        IReadOnlyList<Card>? firstFusionDeck = null, IReadOnlyList<Card>? secondFusionDeck = null, bool shuffle = true)
+        IReadOnlyList<Card>? firstFusionDeck = null, IReadOnlyList<Card>? secondFusionDeck = null, bool shuffle = true,
+        int firstPlayer = 0)
     {
         if (first.Count is < 40 or > 80 || second.Count is < 40 or > 80)
             throw new ArgumentException("Imported main decks must contain 40 to 80 cards");
-        var duel = new Duel { effectRandom = new Random(unchecked(seed ^ 0x4D4A3220)) };
+        if (firstPlayer is < 0 or > 1) throw new ArgumentOutOfRangeException(nameof(firstPlayer));
+        var duel = new Duel { effectRandom = new Random(unchecked(seed ^ 0x4D4A3220)), FirstPlayer = firstPlayer };
         duel.LoadFusionDeck(0, firstFusionDeck);
         duel.LoadFusionDeck(1, secondFusionDeck);
         var random = new Random(seed);
@@ -254,8 +269,8 @@ public sealed partial class Duel
         // Opening-hand win. Simultaneous Exodia opening hands are outside
         // the observed Joey replay corpus; the seeded sandbox resolves the
         // first player's hand first rather than claiming native priority.
-        duel.CheckExodia(0);
-        duel.CheckExodia(1);
+        duel.CheckExodia(firstPlayer);
+        duel.CheckExodia(1 - firstPlayer);
         return duel;
     }
     /// <summary>

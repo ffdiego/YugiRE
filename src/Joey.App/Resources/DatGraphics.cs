@@ -234,6 +234,37 @@ sealed class DatGraphics : IDisposable
         return Texture(name,NativeFieldAttributeFrame.ActiveOpacity,cornerKey:true);
     }
 
+    /// <summary>A corner-keyed bitmap whose surface was darkened in place by 004F64E0 (per-pixel 0062EE04 table at
+    /// level intensity / 16, RGB565): e.g. the losing hand of the rock-paper-scissors scene (V50).</summary>
+    public unsafe Texture2D DimmedCornerKeyedBitmapTexture(string name, int intensity)
+    {
+        string cacheKey = $"{name}#corner-key#dim{intensity}";
+        if (cache.TryGet(cacheKey, out var cached)) return cached;
+        var image = ReadImage(name, cornerKey: true);
+        Texture2D texture;
+        try
+        {
+            var pixels = new Span<byte>(image.Data, checked(image.Width * image.Height * 4));
+            for (int i = 0; i < pixels.Length; i += 4)
+            {
+                if (pixels[i + 3] == 0) continue;
+                ushort scaled = NativeIntensityPixel.ScalePacked(
+                    NativeFieldAttributePixels.Pack(pixels[i], pixels[i + 1], pixels[i + 2]),
+                    NativeSurfaceFormat.Rgb565, intensity >> 4);
+                int r = scaled >> 11, g = (scaled >> 5) & 63, b = scaled & 31;
+                pixels[i] = (byte)((r << 3) | (r >> 2));
+                pixels[i + 1] = (byte)((g << 2) | (g >> 4));
+                pixels[i + 2] = (byte)((b << 3) | (b >> 2));
+            }
+            texture = Raylib.LoadTextureFromImage(image);
+        }
+        finally { Raylib.UnloadImage(image); }
+        if (texture.Id == 0) throw new InvalidDataException($"Cannot upload texture {name}");
+        Raylib.SetTextureFilter(texture, TextureFilter.Point);
+        cache.Add(cacheKey, texture);
+        return texture;
+    }
+
     readonly Dictionary<string, (int Width, bool[] Opaque)> keyedMasks = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Opaque pixels of a corner-keyed bitmap, for hit tests on the drawn shape (e.g. 00440D70).</summary>

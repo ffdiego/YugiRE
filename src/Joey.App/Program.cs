@@ -140,6 +140,7 @@ static partial class Game
             ConfigureReactionReview(args, archive);
             ConfigureLiveActivationReaction(archive);
             ConfigureLiveOpeningBust(archive);
+            ConfigureLiveJanken(archive);
             ConfigureLiveResultBust(archive);
             ConfigureBreakFieldReview(args, archive);
             if (new[] { chainReview is not null, statusReviewCard is not null, disabledChainReviewTarget is not null, fusionReviewCard is not null, generalFusionReview is not null, layerFontReviewMode is not null, diceReview is not null, coinReview is not null, altExReviewMode is not null, ReactionReviewActive, breakReviewCardPath is not null }.Count(active => active) > 1)
@@ -330,6 +331,8 @@ static partial class Game
         {
             if (onlineExitCode is not null && (onlineExitDelay -= Raylib.GetFrameTime()) <= 0) quit = true;
             if (replayDriver is not null && !replayDriver.BeginFrame()) break;
+            // Native order: Joey's opening, then rock-paper-scissors (0045E670), then the duel.
+            if (screen == "duel" && pendingJanken) BeginLiveJanken();
             const int width = 800, height = 600;
             duelAudio?.UpdateMusic(args.Contains("--no-music") ? null : screen == "duel" && duel is not null
                 ? DuelSoundAssets.DuelMusic(duel.Life[0], duel.Life[1]) : DuelSoundAssets.Music(screen));
@@ -358,6 +361,15 @@ static partial class Game
                     screen = "menu";
                 }
                 else DrawLiveOpeningBust();
+            }
+            else if (screen == "janken")
+            {
+                if (Raylib.IsKeyPressed(KeyboardKey.Escape))
+                {
+                    ResetLiveJanken();
+                    screen = "menu";
+                }
+                else DrawLiveJanken();
             }
             else if (screen == "result-bust")
             {

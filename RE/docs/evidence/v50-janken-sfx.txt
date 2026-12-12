@@ -1,0 +1,167 @@
+SHA256: db8fe7b7ea4b12f18a9bb1777b5f5b8eab254011db2a52571a0264725505b6de
+FUNCTION FUN_004f64e0 @004f64e0
+ CALLER 004a9769 FUN_004a9750
+ CALLER 004863a7 FUN_00486290
+ CALLER 00486438 FUN_00486290
+ CALLER 0044dee8 FUN_0044dd00
+ CALLER 00421ccd null
+ CALLER 004611b2 null
+ CALLER 004249cc FUN_004248a0
+ CALLER 004249f7 FUN_004248a0
+ CALLER 00460d77 null
+
+undefined4 __thiscall FUN_004f64e0(int param_1,uint param_2,undefined4 param_3)
+
+{
+  uint uVar1;
+  int iVar2;
+  int *piVar3;
+  uint uVar4;
+  int iVar5;
+  int local_1c;
+  undefined1 local_10 [16];
+  
+  iVar2 = FUN_004ac200();
+  if (iVar2 != 0) {
+    return 1;
+  }
+  switch(*(undefined4 *)(param_1 + 0x74)) {
+  case 3:
+    param_2 = param_2 & 0xff;
+    piVar3 = (int *)FUN_00496c10(local_10,param_3);
+    uVar4 = piVar3[2] - *piVar3 & 7;
+    iVar2 = piVar3[2] - *piVar3 >> 3;
+    if (piVar3[1] < piVar3[3]) {
+      local_1c = piVar3[3] - piVar3[1];
+      do {
+        iVar5 = iVar2;
+        uVar1 = uVar4;
+        if (0 < iVar2) {
+          do {
+            FUN_004f6900(param_2);
+            FUN_004f6900(param_2);
+            FUN_004f6900(param_2);
+            FUN_004f6900(param_2);
+            FUN_004f6900(param_2);
+            FUN_004f6900(param_2);
+            FUN_004f6900(param_2);
+            FUN_004f6900(param_2);
+            iVar5 = iVar5 + -1;
+          } while (iVar5 != 0);
+        }
+        for (; uVar1 != 0; uVar1 = uVar1 - 1) {
+          FUN_004f6900(param_2);
+        }
+        local_1c = local_1c + -1;
+      } while (local_1c != 0);
+    }
+    break;
+  case 4:
+    param_2 = param_2 & 0xff;
+    piVar3 = (int *)FUN_00496c10(local_10,param_3);
+    uVar4 = piVar3[2] - *piVar3 & 7;
+    iVar2 = piVar3[2] - *piVar3 >> 3;
+    if (piVar3[1] < piVar3[3]) {
+      local_1c = piVar3[3] - piVar3[1];
+      do {
+        iVar5 = iVar2;
+        uVar1 = uVar4;
+        if (0 < iVar2) {
+          do {
+            FUN_004f6930(param_2);
+            FUN_004f6930(param_2);
+            FUN_004f6930(param_2);
+            FUN_004f6930(param_2);
+            FUN_004f6930(param_2);
+            FUN_004f6930(param_2);
+            FUN_004f6930(param_2);
+            FUN_004f6930(param_2);
+            iVar5 = iVar5 + -1;
+          } while (iVar5 != 0);
+        }
+        for (; uVar1 != 0; uVar1 = uVar1 - 1) {
+          FUN_004f6930(param_2);
+        }
+        local_1c = local_1c + -1;
+      } while (local_1c != 0);
+    }
+    break;
+  case 5:
+    FUN_0051c390(param_2 & 0xffffff,param_1 + 0xc,param_2 & 0xff,param_3);
+    FUN_004ac2b0();
+    return 0;
+  case 6:
+    FUN_0051c600(param_2 & 0xffffff,param_1 + 0xc,param_2 & 0xff,param_3);
+    FUN_004ac2b0();
+    return 0;
+  case 7:
+    FUN_0051c870(param_2,param_1 + 0xc,param_2 & 0xff,param_3);
+    FUN_004ac2b0();
+    return 0;
+  case 8:
+    FUN_0051cae0(param_2,param_1 + 0xc,param_2 & 0xff,param_3);
+    FUN_004ac2b0();
+    return 0;
+  case 10:
+    FUN_0051cd50(param_2,param_1 + 0xc,param_2 & 0xff,param_3);
+    FUN_004ac2b0();
+    return 0;
+  case 0xb:
+    FUN_0051d0d0(param_2,param_1 + 0xc,param_2 & 0xff,param_3);
+    FUN_004ac2b0();
+    return 0;
+  case 0xc:
+    FUN_0051d440(param_2,param_1 + 0xc,param_2 & 0xff,param_3);
+    FUN_004ac2b0();
+    return 0;
+  case 0xd:
+    FUN_0051d6b0(param_2,param_1 + 0xc,param_2 & 0xff,param_3);
+    FUN_004ac2b0();
+    return 0;
+  }
+  FUN_004ac2b0();
+  return 0;
+}
+
+
+FUNCTION FUN_0055d4f0 @0055d4f0
+ CALLER 00418286 FUN_004181d0
+ CALLER 0044e00f FUN_0044dd00
+ CALLER 0047f8bb FUN_0047f790
+ CALLER 0044ddf4 FUN_0044dd00
+ CALLER 0044de3f FUN_0044dd00
+ CALLER 0044df01 FUN_0044dd00
+ CALLER 00421ce6 null
+ CALLER 004477db null
+ CALLER 004611cb null
+ CALLER 0046e8d4 null
+ CALLER 004764e5 null
+ CALLER 0048e3c7 null
+ CALLER 0048e46c null
+ CALLER 0046107b null
+ CALLER 0048a343 null
+ CALLER 0048a389 null
+ CALLER 0048a5ab null
+ CALLER 0048ab8d null
+ CALLER 0048ac6c null
+ CALLER 0048acbe null
+ CALLER 0048ad41 null
+ CALLER 0048adf8 null
+ CALLER 0048b238 null
+ CALLER 0048b47c null
+ CALLER 0048b87a null
+
+void __thiscall
+FUN_0055d4f0(int param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4,undefined4 param_5
+            )
+
+{
+  *(undefined1 *)(param_1 + 0x44) = 1;
+  *(undefined1 *)(param_1 + 0x45) = 1;
+  *(undefined4 *)(param_1 + 0x6c) = param_2;
+  FUN_0055c350(param_4,param_5,param_3);
+  FUN_0055c320();
+  return;
+}
+
+

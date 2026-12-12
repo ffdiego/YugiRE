@@ -5,8 +5,8 @@ Denominador: **rotinas Draw nativas distintas identificadas** em
 compartilhada por várias famílias conta uma vez. Funções Draw ainda
 desconhecidas não entram no denominador, que poderá aumentar.
 
-**Implementadas (inclusive parciais): 33/40 (82.50%).**
-**Validadas no Joey original: 0/40.**
+**Implementadas (inclusive parciais): 34/41 (82.93%).**
+**Validadas no Joey original: 0/41.**
 
 Partial indica um componente visual C# relacionado, mas divergências
 conhecidas. Done exige escopo visual concluído em C#; Verified exige
@@ -59,6 +59,7 @@ desconhecido ainda não entram neste denominador. Ver
 | `00416BC0` | Busto de reação | Partial | `src/Joey.App/Joey/LiveActivationReaction.cs` |
 | `00444490` | Saída do banner de resultado | Pending | — |
 | `0043FCE0` | Caixa de sim/não | Partial | `src/Joey.App/Dialogs/EffectDecisionScreen.cs` |
+| `00460640` | Pedra, papel e tesoura | Partial | `src/Joey.App/Shell/JankenScreen.cs` |
 
 O conjunto de endereços deve corresponder ao inventário.
 Diálogos e ícones com Draw desconhecido permanecem listados no

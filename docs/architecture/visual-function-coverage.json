@@ -145,7 +145,12 @@
       "status": "Partial",
       "client": "src/Joey.App/Duel/DuelCardEffectsScreen.cs"
     },
-    {"address": "0041F870", "family": "Corrente", "status": "Partial", "client": "src/Joey.App/Presentation/DuelChainPresentation.cs"},
+    {
+      "address": "0041F870",
+      "family": "Corrente",
+      "status": "Partial",
+      "client": "src/Joey.App/Presentation/DuelChainPresentation.cs"
+    },
     {
       "address": "004531C0",
       "family": "Indicador de corrente desativada",
@@ -229,6 +234,12 @@
       "family": "Caixa de sim/não",
       "status": "Partial",
       "client": "src/Joey.App/Dialogs/EffectDecisionScreen.cs"
+    },
+    {
+      "address": "00460640",
+      "family": "Pedra, papel e tesoura",
+      "status": "Partial",
+      "client": "src/Joey.App/Shell/JankenScreen.cs"
     }
   ]
 }

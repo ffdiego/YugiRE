@@ -1,0 +1,61 @@
+using Joey.LookAndFeel;
+
+/// <summary>V50: the rock-paper-scissors model (0045E670 / 00460640) end to end, offline.</summary>
+internal static class NativeJankenChecks
+{
+    internal static void Run(Action<bool, string> check)
+    {
+        bool sawTie = false, sawPlayerWin = false, sawCpuWin = false, allFinished = true, rulesHold = true;
+        for (int seed = 0; seed < 64; seed++)
+        {
+            var source = new Random(seed);
+            var values = new List<uint>();
+            uint Next() { uint value = (uint)source.NextInt64(0, 1L << 32); values.Add(value); return value; }
+            var scene = new NativeJankenScene(Next, sprite => sprite == NativeJankenScene.CrateEye ? (206, 200) : (200, 200), _ => 0);
+            int picks = 0, decides = 0, rounds = 0, updates = 0, lastState = -1;
+            while (!scene.Finished && updates++ < 5000)
+            {
+                bool click = scene.State is 1 or 6 && updates % 4 == 0;
+                int mouseY = scene.State == 6 ? 150 : 450; // state 6: the top crate is the player's own seat (First)
+                int before = values.Count;
+                foreach (var cue in scene.Update(new JankenInput(400, mouseY, click)))
+                {
+                    if (cue == JankenCue.Pick) picks++;
+                    else decides++;
+                }
+                if (values.Count > before) rounds++;
+                if (lastState == 4 && scene.State == 3) sawTie = true;
+                if (scene.State == 4 && scene.Counter == 8 && scene.Outcome != 0)
+                {
+                    int loser = scene.Outcome == 1 ? scene.CpuIndex : scene.PlayerIndex;
+                    rulesHold &= scene.DarkenedSprite == NativeJankenScene.Symbol(loser) * 5 + 13;
+                }
+                lastState = scene.State;
+            }
+            allFinished &= scene.Finished;
+            int outcome = scene.Outcome;
+            rulesHold &= outcome == ((scene.CpuIndex - scene.PlayerIndex) % 3 + 3) % 3 && outcome != 0;
+            rulesHold &= picks == rounds && decides == 1;
+            if (outcome == 1) { sawPlayerWin = true; rulesHold &= scene.PlayerFirst == true; }
+            if (outcome == 2)
+            {
+                sawCpuWin = true;
+                // The CPU's first/second choice is the last pick's rand & 1 (005F328C), local seat 0.
+                rulesHold &= scene.PlayerFirst == ((values[^1] & 1) == 0);
+            }
+        }
+        check(allFinished, "V50 janken finishes for 64 seeds with a scripted player");
+        check(rulesHold, "V50 janken outcome, loser darkening, pick/decide cues and first player follow the model");
+        check(sawTie && sawPlayerWin && sawCpuWin, "V50 janken seeds cover a tie replay, a player win and a CPU win");
+
+        const string manifest = "// comment\nbg_l1.yga 0\nbg_top.bmp\nbg_r1.yga\nbg_l2.yga\nbg_bot.bmp\nbg_r2.yga\n" +
+            "bg_mid_l.bmp\nbg_mid_m1.bmp\nbg_mid_m2_?.bmp\nbg_mid_r.bmp\n" +
+            "gu1.bmp\ngu2.bmp\ngu3.bmp\ngu4.bmp\ngu5.bmp\ncyo1.bmp\ncyo2.bmp\ncyo3.bmp\ncyo4.bmp\ncyo5.bmp\n" +
+            "pa1.bmp\npa2.bmp\npa3.bmp\npa4.bmp\npa5.bmp\njya_eye_1.bmp\njya_eye_2.bmp\njya_eye_3.bmp\njya_win_?.yga\n" +
+            "start_first_?1.bmp\nstart_first_?2.bmp\nstart_second_?1.bmp\nstart_second_?2.bmp\n" +
+            "belt1.bmp\nbelt2.bmp\nbelt3.bmp\nbelt4.bmp\nbelt5.bmp\nbelt6.bmp\nbg_kabe_l.bmp 001000\nbg_kabe_r.bmp 009000\nbg_plus1.bmp\nbg_plus2.bmp\n";
+        var resources = NativeJankenResources.Parse(manifest);
+        check(resources.Count == 43 && resources.Name(8) == @"j\janken\bg_mid_m2_e.bmp" && resources.Position(40) == 9000,
+            "V50 janken.txt order, language letter and positions");
+    }
+}
