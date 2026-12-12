@@ -323,6 +323,7 @@ static partial class Game
         {
             replayDriver = StartReplayTiming(args, timingReplay, Option(args, "--timing-out=") ?? "scratch/replay-timing.json");
             screen = "duel";
+            pendingJanken = false;
         }
         // Online: connect once the window exists, so that the lobby can show the connection's progress.
         if (onlineOptions is not null) StartOnline(onlineOptions);
@@ -357,6 +358,7 @@ static partial class Game
                 if (Raylib.IsKeyPressed(KeyboardKey.Escape))
                 {
                     ResetLiveOpeningBust();
+                    ResetLiveJanken();
                     LeaveOnline();
                     screen = "menu";
                 }

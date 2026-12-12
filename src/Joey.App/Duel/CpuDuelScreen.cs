@@ -87,6 +87,8 @@ static partial class Game
             var fusion = StarterDeck.CreateFusionDeck(playableCards);
             match = Duel.FromDecks(deck, deck, seed, fusion, fusion);
         }
+        // Regression knob: side 1 plays first, set after the build as the App's rock-paper-scissors does.
+        if (Environment.GetEnvironmentVariable("YUGIRE_FIRST_PLAYER") == "1") match.ChooseFirstPlayer(1);
         var queue = match.Actions;
         CpuDuelController[] sides = [new(0), new(1)];
         for (int i = 0; i < 5000 && !match.GameOver; i++)

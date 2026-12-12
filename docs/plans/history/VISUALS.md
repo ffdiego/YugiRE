@@ -1859,3 +1859,7 @@ Pedido do mantenedor. Cena `005DBB80` lida no Ghidra headless (Init `0045E670`, 
 admitido (o hash de estado do O02 não muda numa jogada recusada). Validação: 51791 checks C# (4 novos do V50),
 Xvfb (rodada completa com WIN e First; outra com Second e a CPU comprando e agindo no turno 1). Pendentes: captura
 Proton, revanche, fade, gate do warp, teclas físicas.
+Depois: smoke 60/60 com o lado 1 começando (`YUGIRE_FIRST_PLAYER=1`, escolhido após o build como no App; 992
+ataques), 60/60 com o lado 0 (966, igual a antes), 8 replays (7 Match, relinquished Inconclusive em 987 como antes).
+A cena só abre no duelo contra a CPU (sem console, online, replay) e a escolha tardia não derruba o App se algo já
+agiu. Áudio não ouvido (capturas com `--no-audio`); `cursor.wav` e `m_jyank.wav` existem nos caminhos usados.

@@ -41,7 +41,9 @@ static partial class Game
     static void BeginLiveJanken()
     {
         pendingJanken = false;
-        if (liveJankenResources is not { } resources || duel is null) return;
+        // CPU duel only: the console lab, online and hotseat keep side 0 first.
+        if (liveJankenResources is not { } resources || duel is null || cpuOpponent is null || labSession is not null || online is not null)
+            return;
         try
         {
             liveJanken = new NativeJankenScene(
@@ -119,7 +121,13 @@ static partial class Game
     static void FinishLiveJanken(NativeJankenScene scene)
     {
         bool playerFirst = scene.PlayerFirst ?? true;
-        duel.ChooseFirstPlayer(playerFirst ? 0 : 1);
+        try { duel.ChooseFirstPlayer(playerFirst ? 0 : 1); }
+        catch (InvalidOperationException ex)
+        {
+            // Something already acted (e.g. a replay driver): the duel keeps side 0 first.
+            Console.Error.WriteLine("[janken] " + ex.Message);
+            playerFirst = duel.ActivePlayer == 0;
+        }
         message = playerFirst ? "Your turn." : "Opponent's turn.";
         ResetLiveJanken();
         screen = "duel";
