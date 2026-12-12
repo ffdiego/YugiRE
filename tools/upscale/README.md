@@ -14,6 +14,21 @@ dotnet run --project src/Joey.App -- ../passion/data.dat --enhanced
 Requirements: .NET 10, ImageMagick 7 (`magick`), curl, unzip, a Vulkan driver (any GPU; Mesa's llvmpipe works
 on the CPU, slowly).
 
+### Windows
+
+`upscale_sprites.ps1` does the same with the Windows build of the same Real-ESRGAN release (Windows PowerShell 5.1
+or PowerShell 7; .NET 10 and ImageMagick 7 with `magick.exe` on PATH; any recent GPU driver provides Vulkan):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\upscale\upscale_sprites.ps1
+powershell -ExecutionPolicy Bypass -File tools\upscale\upscale_sprites.ps1 -Prefix j/duel/field/fie_normal,j/duel/life/ -Gpu 0
+dotnet run --project src\Joey.App -- ..\passion\data.dat --enhanced
+```
+
+The Windows build's hash is pinned on first use. While `ESRGAN_WINDOWS_SHA256` is empty in `pinned.env`, the
+script downloads the zip, prints its SHA-256 and stops. Check it, record it in `pinned.env` (and commit it), then
+run again; from then on every run verifies it.
+
 ## Pipeline
 
 1. **Upscaler**: `pinned.env` fixes the Real-ESRGAN ncnn Vulkan release (BSD-3-Clause) and its SHA-256. It is

@@ -1887,3 +1887,11 @@ substituiu o tabuleiro no duelo ("1 sprite(s) ... replace data.dat entries").
 (anime, 18 sprites); 1 min 29 s numa Intel ADL-N. Duas execuções independentes: mesmos SHA-256 nos 19 arquivos.
 Sob Xvfb a 2×: HUD de LP com bordas limpas e sem halo verde, mesma geometria; o modelo geral alisa demais o granulado
 da pedra do tabuleiro (escolha estética em aberto). Validação: build Release, 51535 checks (5 novos).
+
+### 11/12/2026 — V49 upscale no Windows
+
+`tools/upscale/upscale_sprites.ps1` (Windows PowerShell 5.1 / PowerShell 7): mesmo pipeline, `pinned.env`,
+`sprites.conf` e manifesto do `upscale_sprites.sh`, com o build Windows da mesma versão do Real-ESRGAN. O hash desse
+zip é fixado no primeiro uso (o script baixa, mostra o SHA-256 e para até `ESRGAN_WINDOWS_SHA256` ser preenchido);
+nada foi baixado nesta máquina, a pedido do mantenedor. Não executado: sem PowerShell aqui, o primeiro uso no Windows
+é o teste.
