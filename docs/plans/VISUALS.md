@@ -516,12 +516,27 @@ tudo); 0x2B é a ordem inversa. Saídas do janken: `00461040` copia a tela no sl
 `00421CC3` e `0044DEDE`). A Draw do Duel Start (`00451980`, Update `00451950` com o som `0x10000004`) pinta o slot 2
 (jogo + 0x3B4) na tela inteira antes do logo.
 
-Implementado (12/12/2026): `NativeSceneWipe` (LookAndFeel) com o fader e a regra da persiana; o App redesenha a
-última lista do janken numa textura 800×600, faz a cópia a 0x80 (`DatGraphics.ScaleIntensity`, tabela 0062EE04), roda
-a persiana do quadro para a cópia (16 quadros no ritmo do perfil) e o Duel Start desenha a cópia sob o logo. Teste
-em `NativeJankenChecks`; conferido sob Xvfb (listras, quadro escurecido, "Start Duel" por cima, tabuleiro depois).
+Proton (12/12/2026, roteiro 95 e um watchpoint; capturas privadas em `scratch/v51-proton/`): a saída offline é
+`00461080` (tipo 0x2A, sem escurecer no janken): o último quadro do janken vai para o slot 1 e a cena 3 (duelo,
+`0044C3E0`) começa; a persiana termina no tabuleiro vazio. Outros tipos vistos: menu → abertura 0x20 (`0048AD46`),
+abertura → janken 0x4B (`0041828B`), mão perdedora 0xA0 (`00460D7C`). O escurecimento é o objeto dim da cena do
+duelo (cena + 0x10, global `005F3400`, Update `00486290` chamado de `0044DD98`): +4 estado, +5 alvo, +8 modo, +C
+nível 0..0x100, +10 velocidade. O construtor do Duel Start (`00451738`) liga alvo 1, modo 0, velocidade 0x20.
+Ligando (nível 0): slot 1 e slot 2 recebem a tela, o slot 2 é escurecido por `004F64E0(0x80)`, nível += 0x10; depois
+`004246F0(tela, slot 2, slot 1, 0, 0, nível)` desenha o slot 2 numa faixa no meio [300 − off, 300 + off), off =
+300·nível >> 8, com borda de 32 linhas misturada a i·8, e nível += 0x20 até 0x100 (tela = slot 2). Enquanto o dim
+está ligado ou o nível não é 0 a cena do duelo não atualiza; escuro, só a camada 2 de efeitos (onde vive o Duel
+Start) atualiza e desenha. A Draw `00451980` pinta o slot 2 (jogo + 0x3B4) e o logo e, no contador 0x140, zera o
+alvo: o dim sai pelo caminho inverso e o deal começa.
 
-Inferido/pendente: o ramo seguido offline. O que foi portado (slot 1 = quadro, slot 2 = cópia escura) bate com o
-que o mantenedor vê e com o Duel Start pintando o slot 2; a leitura estática de `00461040`/`00461370` sugeria o ramo
-sem escurecer, e o +45 recopia a tela no slot 2, o que não fecha. Conferir sob Proton. Sem janken (console, online,
-hotseat) o Duel Start segue sem fundo. Outras trocas de cena (abertura → janken, resultado) não usam a transição ainda.
+Implementado (12/12/2026): `NativeSceneWipe` (fader e persiana) e `NativeDuelDim` (estado, faixa, linha do tempo
+`Opening`: captura, 8 passos de faixa, 40 updates do Duel Start no escuro, escuro, 8 passos de saída). O App redesenha
+o último quadro do janken, passa direto à cena do duelo com os efeitos parados e mostra as linhas do quadro que a
+persiana ainda não cobriu; o efeito `DuelOpening` dura a linha do tempo inteira e é desenhado por último, sobre o
+quadro do duelo (preto a meia opacidade = intensidade 0x80, aproximação sem a quantização RGB565). Testes em
+`NativeJankenChecks`.
+
+Inferido/pendente: a ordem exata das linhas da borda inferior em `004246F0` (tomada como espelho da superior); se a
+faixa e o logo coincidem no quadro em que o nível chega a 0x100; o som do Duel Start no início do dim (não no
+primeiro update escuro). Outras trocas de cena (0x20, 0x4B) não usam a transição ainda.
+

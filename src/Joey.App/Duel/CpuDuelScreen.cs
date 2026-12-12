@@ -159,7 +159,7 @@ static partial class Game
     {
         var resources = graphics.Resources;
         if (resources.Pending == 0) return;
-        if (screen is "opening-bust" or "janken" or "janken-wipe") resources.Pump(TimeSpan.FromMilliseconds(2));
+        if (screen is "opening-bust" or "janken") resources.Pump(TimeSpan.FromMilliseconds(2));
         else resources.Complete();
     }
 

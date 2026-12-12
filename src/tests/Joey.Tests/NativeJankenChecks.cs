@@ -61,6 +61,21 @@ internal static class NativeJankenChecks
         check(levels.Count == 16 && levels[0] == 0 && levels[^1] == 0xF0 && bands && wipe.Level == 0x100,
             "V51 scene blind draws 16 frames, 16-row bands growing one row per 0x10");
 
+        // V51: duel dim (00486290 / 004246F0) around Duel Start, speed 0x20.
+        var opening = NativeDuelDim.Opening(NativeDuelStartFrame.Updates);
+        int firstLogo = opening.ToList().FindIndex(step => step.LogoUpdate == 0);
+        var logos = opening.Where(step => step.LogoUpdate >= 0).Select(step => step.LogoUpdate).ToList();
+        check(opening[0].Draw == DuelDimDraw.Capture && firstLogo == 9 &&
+              logos.SequenceEqual(Enumerable.Range(0, NativeDuelStartFrame.Updates)) &&
+              opening[firstLogo + logos.Count].Draw == DuelDimDraw.Dark && opening[^1].Draw == DuelDimDraw.Band &&
+              opening.Count == firstLogo + logos.Count + 9,
+            "V51 duel dim: capture, 8 band steps, Duel Start only while dark, then dark and 8 band steps out");
+        check(NativeDuelDim.RowIntensity(300, 0x10) == 256 && NativeDuelDim.RowIntensity(0, 0x80) == 0 &&
+              NativeDuelDim.Band(0x80) == (150, 450) && NativeDuelDim.RowIntensity(149, 0x80) == 248 &&
+              NativeDuelDim.RowIntensity(118, 0x80) == 0 && NativeDuelDim.RowIntensity(450, 0x80) == 248 &&
+              NativeDuelDim.RowIntensity(0, 0x100) == 256,
+            "V51 duel dim band: middle rows dark, 32-row edge at i*8, full at 0x100");
+
         const string manifest = "// comment\nbg_l1.yga 0\nbg_top.bmp\nbg_r1.yga\nbg_l2.yga\nbg_bot.bmp\nbg_r2.yga\n" +
             "bg_mid_l.bmp\nbg_mid_m1.bmp\nbg_mid_m2_?.bmp\nbg_mid_r.bmp\n" +
             "gu1.bmp\ngu2.bmp\ngu3.bmp\ngu4.bmp\ngu5.bmp\ncyo1.bmp\ncyo2.bmp\ncyo3.bmp\ncyo4.bmp\ncyo5.bmp\n" +

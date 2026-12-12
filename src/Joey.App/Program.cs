@@ -365,15 +365,6 @@ static partial class Game
                 }
                 else DrawLiveOpeningBust();
             }
-            else if (screen == "janken-wipe")
-            {
-                if (Raylib.IsKeyPressed(KeyboardKey.Escape))
-                {
-                    ResetLiveJanken();
-                    screen = "menu";
-                }
-                else DrawJankenWipe();
-            }
             else if (screen == "janken")
             {
                 if (Raylib.IsKeyPressed(KeyboardKey.Escape))

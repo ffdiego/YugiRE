@@ -246,7 +246,7 @@ static partial class Game
 
     static void QueueDuelOpening()
     {
-        QueueCardEffect(new DuelOpening(), NativeDuelStartFrame.Updates);
+        QueueCardEffect(new DuelOpening(), DuelOpeningSteps.Count);
     }
 
     static void QueueOpeningDeal()
@@ -263,6 +263,8 @@ static partial class Game
     static void AdvanceCardEffects(TimeSpan elapsed)
     {
         if (cardEffects.Current is not { } current) return;
+        // The new scene does not update while the scene manager's transition runs (00411336).
+        if (JankenWipeActive) return;
         int updates = cardEffectClock.Advance(elapsed, presentation.Style);
         // The logical hand count changes at transfer START, not when the
         // animation ends. SynchronizeHand performs the reflow; removing
@@ -548,7 +550,7 @@ static partial class Game
                 DrawSpecialSummon(special.Summon, cardEffects.ElapsedUpdates);
                 break;
             case DuelOpening:
-                DrawDuelOpening(cardEffects.ElapsedUpdates);
+                // Drawn last, over the whole duel frame (DrawDuelOpening): the dim composes the screen.
                 break;
             case ShuffleDeck shuffled:
                 DrawDeckShuffle(shuffled.Player, cardEffects.ElapsedUpdates);
@@ -611,10 +613,23 @@ static partial class Game
         DrawEffectStamp(DatGraphics.ShuffleSprites[frame.SpriteFrame], NativeShuffleFrame.DeckSpriteCenter, 0, 0x10000, 255);
     }
 
-    static void DrawDuelOpening(int elapsedUpdates)
+    // V51: Duel Start runs inside the duel scene's dim (NativeDuelDim): dim in, logo while dark, dim out.
+    static readonly IReadOnlyList<DuelStartStep> DuelOpeningSteps = NativeDuelDim.Opening(NativeDuelStartFrame.Updates);
+
+    /// <summary>Called at the end of DrawDuel: the dim covers everything the duel drew, then the logo.</summary>
+    static void DrawDuelOpening()
     {
-        DrawDuelStartBackdrop();
-        var frame = NativeDuelStartFrame.FromUpdate(elapsedUpdates, effectCosine);
+        if (!CanPlayCardEffects || cardEffects.Current is not { Kind: DuelOpening }) return;
+        var step = DuelOpeningSteps[Math.Clamp(cardEffects.ElapsedUpdates, 0, DuelOpeningSteps.Count - 1)];
+        // The dark copy is the screen at intensity 0x80 (004F64E0): black at half alpha over the same frame.
+        if (step.Draw == DuelDimDraw.Dark)
+            Raylib.DrawRectangle(0, 0, 800, 600, new Color(0, 0, 0, NativeDuelDim.DarkIntensity));
+        else if (step.Draw == DuelDimDraw.Band)
+            for (int y = 0; y < NativeDuelDim.Height; y++)
+                if (NativeDuelDim.RowIntensity(y, step.Level) is > 0 and var intensity)
+                    Raylib.DrawRectangle(0, y, 800, 1, new Color(0, 0, 0, NativeDuelDim.DarkIntensity * intensity >> 8));
+        if (step.LogoUpdate < 0) return;
+        var frame = NativeDuelStartFrame.FromUpdate(step.LogoUpdate, effectCosine);
         if (frame.Opacity == 0) return;
         DrawEffectStamp(DatGraphics.DuelStartEnglish, new CardPoint(400, 300),
             0, frame.ScaleFixed8 << 8, frame.Opacity);

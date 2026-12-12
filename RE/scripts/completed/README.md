@@ -98,3 +98,11 @@ Cada bundle permanece privado em `scratch/coord-evidence/v16/`.
   recuperou seis funções, três janelas e dois blocos de memória.
   Ligou consumidores e pedidos de viagem de 83, 8E e 8F.
   [Evidência V32](../../docs/research/native-card-transfer-and-battle-handoff.md).
+
+## 95 — Saída do janken e escurecimento do Duel Start (V51)
+
+[95-wine-janken-exit.gdb](95-wine-janken-exit.gdb), executado em 12/12/2026 sob Proton isolado (log privado
+`scratch/v51-proton/janken-exit.log`, watchpoint do dim em `scratch/v51-proton/dim-watch.log`). Conclusão: saída offline
+`00461080` (0x2A, sem escurecer); o escurecimento é o dim da cena do duelo (`00486290`), ligado em `00451738` com
+velocidade 0x20. Ver [V51](../../../docs/plans/VISUALS.md#v51). Sem importação no SQLite.
+

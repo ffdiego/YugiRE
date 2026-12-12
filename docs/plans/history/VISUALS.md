@@ -1870,3 +1870,13 @@ O mantenedor lembrou do escurecimento com o "Duel Start". Lidos `0055D4F0`, `005
 `00411336`, `0054DC50`, os tipos 0x2A/0x2B (`00553A40`/`00553C40`), as saídas do janken e a Draw `00451980`.
 Portados a persiana 0x2A do último quadro para a cópia a 0x80 e o fundo do Duel Start. Validação: 51792 checks C#
 (1 novo), Xvfb (sequência completa). Pendente: confirmar sob Proton o ramo offline (ver V51).
+
+### 12/12/2026 — V51 corrigido com o original sob Proton
+
+Roteiro 95 e watchpoints sob Proton mostraram que o primeiro modelo estava errado: a saída offline é `00461080`
+(persiana 0x2A do janken para o tabuleiro, sem escurecer) e o escurecimento vem do dim da cena do duelo, ligado pelo
+construtor do Duel Start (`00451738`, velocidade 0x20) e desligado pela Draw `00451980` no contador 0x140. Lidos
+`00486290`, `004246F0`, `0044DD00`. Portados `NativeDuelDim` e a persiana para a cena do duelo parada; removido o
+fundo de janken escurecido. Validação: checks C# sem falhas (2 novos), smoke 60/60 com cada lado começando (966 e
+992 ataques). Pendente: borda inferior exata da faixa e comparação quadro a quadro com as capturas nativas.
+
