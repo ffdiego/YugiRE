@@ -12,6 +12,22 @@ registrar conclusões em docs/research e mover o roteiro para [completed](../com
 
 Ficha mínima para novos scripts: `número | ID da trilha | ambiente | pré-requisitos | comando | saída | pergunta | estado da coleta/importação | referência de conclusão`. Não executar automaticamente.
 
+## V51 — Saída do janken e fundo do Duel Start (95)
+
+`95 | V51 | Proton isolado + GDB com Python | Joey original no pedra-papel-tesoura de um duelo contra a CPU | ver abaixo | scratch/janken-exit.log | qual saída do janken roda offline (00461040, sem escurecer, cena 3 × 004611A8, slot 2 a 0x80, cena 4) e se algo escurece o slot 2 antes do Duel Start | coleta pendente | docs/plans/VISUALS.md#v51`
+
+Anexe antes de o resultado sair (ex.: no estado de escolha de First/Second) e termine a escolha:
+
+```bash
+timeout --signal=INT 120s gdb -nx -q -batch -p "$joey_test_pid" \
+  -x scripts/pending/95-wine-janken-exit.gdb > scratch/janken-exit.log 2>&1
+```
+
+O roteiro registra cada `0055D4F0` (chamador, tipo, passo), cada `004F64E0` (chamador, nível, superfície) e para
+na primeira Draw do Duel Start (`00451980`). Encerramento: chamador `004611CB` com escurecimento `004611B2` confirma
+o que o App faz; `0046107B` sem escurecimento pede achar outra fonte do escurecimento visto (Draw do janken no
+estado 7 ou a cena do duelo).
+
 ## V21 — Comando e cadência do dado em duelo (69)
 
 Use o [Joey original em Proton isolado](../../docs/research/joey-proton-validation.md)
